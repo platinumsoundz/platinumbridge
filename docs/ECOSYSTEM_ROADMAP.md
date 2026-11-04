@@ -198,3 +198,26 @@ The Support and Case Management System is a **SmartHub-owned shared service**, d
 - **Implementation sequence:** define and document the integration contract; audit the Sanctuary inbox and data/RLS first; build the SmartHub service and staff workflows; integrate Sanctuary as the first complete in-product app; then add other products through the same contract. Test origin attribution, session expiry, authorisation, case isolation, attachments, accessibility, failure/retry and audit events.
 - **No production migration, external account federation, provider/payment action, merge or deployment is authorised by this specification.** Implement on isolated branches and obtain approval before production changes.
 
+
+
+### Architecture correction: two independent Support Centres (supersedes the earlier shared-service integration wording)
+
+The intended design is **not one shared case-management backend embedded into every product**. Build the support capability twice, with a consistent feature set but separate ownership, records, permissions and operation.
+
+**A. SmartHub Support Centre — central portfolio support**
+- SmartHub is the central support headquarters for the user's wider app and creator ecosystem. It handles support, feedback and complaints for The Guild, Platinum Studio, The 5 Sleeves games, Cipher Scanner and other products explicitly onboarded to SmartHub support.
+- Every SmartHub case has immutable origin metadata: product ID/key, product display name, source app/surface, product area, category, creation time and unique case reference. Staff can filter and report by originating product.
+- SmartHub provides the central staff inbox, case triage, assignment, responses, evidence handling, status history, refund-review workflow, escalation and audit trail for those products.
+- Products can provide an entry point or submit a case to SmartHub only where deliberately integrated and authorised. Do not assume all products are already integrated or that SmartHub can access their private data by default.
+
+**B. Sanctuary Support Centre — independent implementation inside Sanctuary**
+- Sanctuary keeps its existing Feedback page as the user-facing entry point and develops the same class of support mechanics there: structured feedback/complaint intake, conditional questions, secure attachments, confirmation/reference, case history/status, staff inbox, replies, triage, escalation, permissioned resolution actions and audit history.
+- Sanctuary's implementation is a separate Sanctuary-native system, with its own case records, database/storage policies, staff permissions, governance and support administration. It must remain usable if SmartHub is unavailable.
+- Do not embed, iframe, redirect to, authenticate through, or make Sanctuary dependent on the SmartHub Support Centre. Do not automatically copy Sanctuary cases into SmartHub or expose Sanctuary case content to SmartHub staff.
+- Preserve Sanctuary's existing feedback records and page behaviour while extending it; any migration must be deliberate, reviewed, reversible and approved. Keep Sanctuary's independent governance, data and revenue boundaries.
+
+**Shared product principles, not shared infrastructure:** both implementations should follow the same documented UX patterns, case lifecycle, category concepts, privacy/security standards, audit expectations and legal safeguards where appropriate. Reuse written specifications and independently portable components where safe, but do not share production case tables, credentials, staff roles, storage buckets or runtime dependencies merely to avoid duplicated work.
+
+**Boundary and exceptions:** Sanctuary is a separately governed platform and is not automatically part of SmartHub's central support operation. If the owner later wants a cross-platform referral or reporting arrangement, design it as an explicit, consented, minimal-data hand-off with separate permissions and approval; it is not part of the current scope.
+
+**Implementation order:** build SmartHub's portfolio Support Centre first for Guild, Studio, games and other onboarded products; then implement the parallel Sanctuary-native Support Centre using the same functional specification while preserving its existing Feedback page and records. Work on isolated branches. No production data migration, account federation, live provider/payment action, merge or deployment without explicit approval.
