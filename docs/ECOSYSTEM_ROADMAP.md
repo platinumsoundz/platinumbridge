@@ -53,17 +53,12 @@ A project is ready for personal testing when its main journey works end-to-end i
 - Do not activate ads, checkout, real wallet spending, real account federation or cross-game production saves as part of personal-test batches.
 
 ## Project-specific direction
-- Keep this repository's purpose narrow: define and implement only the shared contracts or lightweight integration utilities that genuinely cannot live in the owning product.
-- Do not duplicate SmartHub's account service, Guild's Creative Library, Studio's editor, Sanctuary's community features or game-specific gameplay logic.
-- Prefer versioned schemas, SDK examples, integration test fixtures and documentation over a new monolithic backend.
-- Any cross-product identity, save or token contract must have a named owning service, security review, versioning and explicit participating-product opt-in.
-- No Sanctuary/Guild co-mingling and no financial routing decisions are made here.
-
-## Sessions to personal testing (2 focused sessions)
-1. **Purpose and contract decision:** confirm whether Platinum Bridge is needed as a separate project; map every proposed responsibility to its owning repo and remove duplication.
-2. **Minimal integration kit:** if justified, deliver versioned contract schemas, mock adapters, examples and cross-repo compatibility tests; otherwise keep the repo archived/documentation-only by owner decision.
-
-**Target:** 2 sessions, conditional on proving a distinct need. Do not build another platform just to connect existing platforms.
+- PlatinumBridge is a Minecraft Paper plugin whose core purpose is to connect, coordinate and enhance other server plugins.
+- Preserve verified specialist-plugin integrations and custom PlatinumBridge mechanics; modernise the architecture rather than replacing the product with a generic API-contract repository.
+- Keep third-party adapters optional and independently managed. Missing optional plugins must not stop the core plugin from loading.
+- Build toward a single installable JAR with internal modules and a future optional standalone mode. Do not remove existing adapters merely because equivalent native modules may be added later.
+- Guild owns the player-facing connected-game profile experience; Minecraft/Paper remains authoritative for gameplay. SmartHub coordinates development, builds, release and approved operations, not game runtime.
+- Keep cross-product identity, save and token contracts versioned and separately owned. Do not merge product databases, bypass Sanctuary's co-ownership or make Guild mandatory for Minecraft gameplay.
 
 
 ## Legal, terms, payments and support workstream (queued — not yet implemented)
@@ -179,7 +174,7 @@ For each case, present only relevant actions with required permissions, a confir
 - **Platinum Studio:** editor bugs, project recovery/export, asset licensing, creator publishing and accessibility feedback.
 - **2D / 3D / Fighting Game:** in-game bug reports, controls/performance/save issues, gameplay feedback and purchase cases only if paid features are introduced.
 - **Cipher Scanner:** scan errors, incorrect product matching, reward/cooldown issues, privacy/camera concerns and purchase cases only if paid features are introduced.
-- **Platinum Bridge:** if retained, route integration/connector incidents into the same case model; do not create a competing support platform.
+- **PlatinumBridge:** Minecraft plugin/runtime incidents may be routed through the relevant product's support process using redacted diagnostics; do not expose player data, secrets or raw server logs by default.
 
 **Important:** Submission of feedback or a complaint does not itself decide entitlement to a refund, legal remedy, moderation outcome or account action. The workflow must preserve applicable consumer, privacy and other statutory rights. This is a development specification, not a legal determination.
 
@@ -221,3 +216,54 @@ The intended design is **not one shared case-management backend embedded into ev
 **Boundary and exceptions:** Sanctuary is a separately governed platform and is not automatically part of SmartHub's central support operation. If the owner later wants a cross-platform referral or reporting arrangement, design it as an explicit, consented, minimal-data hand-off with separate permissions and approval; it is not part of the current scope.
 
 **Implementation order:** build SmartHub's portfolio Support Centre first for Guild, Studio, games and other onboarded products; then implement the parallel Sanctuary-native Support Centre using the same functional specification while preserving its existing Feedback page and records. Work on isolated branches. No production data migration, account federation, live provider/payment action, merge or deployment without explicit approval.
+
+
+## PlatinumBridge — Minecraft plugin rebuild and ecosystem integration roadmap
+
+### Confirmed product identity
+PlatinumBridge is a **Minecraft Paper plugin** whose original purpose is to connect, coordinate and enhance other plugins. Preserve that identity. This repository is not merely a generic cross-product schema package, and it must not be archived on the assumption that its responsibilities belong elsewhere.
+
+### Integration-first strategy
+- Rebuild the plugin's foundations and improve lifecycle, configuration, persistence, diagnostics, testing and compatibility while retaining its existing feature set and integration purpose.
+- Keep specialist plugins as specialist providers. Maintain optional adapters for the existing ecosystem (including AuraSkills, Vault, PlaceholderAPI, EliteMobs and other verified integrations) rather than immediately reimplementing every feature.
+- Missing optional plugins must not prevent PlatinumBridge from starting. Each adapter must detect availability/version compatibility, register and unregister cleanly, and fail safely.
+- Add PlatinumBridge-native modules where they provide genuinely custom value. Over time, make skills, progression, rewards, combat, movement and profiles available as optional standalone modules. Existing integrations remain supported where practical, so server owners can choose native or third-party providers.
+- Target a single installable PlatinumBridge JAR initially, with internal module boundaries. Do not split it into multiple required plugins without a demonstrated need.
+
+### Guild player-profile integration
+- Minecraft/Paper remains authoritative for Minecraft UUIDs, characters, inventory, world state and gameplay progression.
+- Guild is the player-facing identity and profile destination. A member can request a short-lived, single-use pairing code in Guild, enter it in-game, prove control of their Minecraft account, review the requested scopes and explicitly confirm linking.
+- Sync only approved profile summaries/events, such as username/avatar, selected server, playtime, skills/levels, achievements, quest milestones and selected public statistics. Do not transmit chat, private messages, inventory, IP address, precise location or command history by default.
+- Linking must be optional and revocable. Support scope changes, unlinking, data export/deletion and server-side account isolation.
+- Use an approved HTTPS API with per-server revocable credentials, TLS, signed requests, timestamps/nonces or equivalent replay protection, rate limits, versioned payloads, audit events and idempotency keys. Never embed Supabase service-role/database secrets in the JAR.
+- Queue events durably and retry when Guild/API is offline. Keep all network/database work off the Minecraft main thread; gameplay must remain available when external services fail.
+- GitHub is only for source, issues, branches, PRs and build artifacts. **Never send player data to GitHub.**
+
+### SmartHub operations and releases
+- SmartHub coordinates development, build artifacts, compatibility reporting, release notes and approved server monitoring.
+- GitHub remains authoritative for source/branches/PRs; CI for build/test results; the Minecraft host for installed version, runtime and deployment state.
+- Initially, SmartHub provides a tested release artifact and the owner manually uploads `PlatinumBridge.jar` to the server's `plugins` folder and restarts it.
+- Host-specific automated deployment may be added later if supported, with least-privilege credentials, explicit approval, pre-deploy backup, health verification and rollback. Do not claim SmartHub can deploy to a host until that integration exists and is tested.
+
+### Rebuild phases
+1. **Foundation and compatibility:** confirm Minecraft/Paper target versions; consolidate the build system; establish clean plugin lifecycle, configuration, logging and CI.
+2. **Integration recovery:** repair optional dependency detection, bridge registration/unregistration, reload lifecycle and compatibility tests; preserve verified existing adapters.
+3. **Profiles and persistence:** UUID-based durable profiles, migrations, bounded caches, safe shutdown/restart and offline placeholder support.
+4. **Gameplay restoration:** restore and test existing custom movement, combat, rewards, progression, menus, commands and configured features.
+5. **Guild linking:** sandbox pairing challenge, UUID proof, consent scopes, unlink/revoke and profile API contract.
+6. **Profile sync:** reliable event/outbox queue, idempotent sync, privacy controls, export/deletion and Guild profile rendering.
+7. **SmartHub operations:** release artifact, compatibility matrix, server heartbeat, plugin version, connector health and redacted diagnostics.
+8. **Standalone expansion:** optional native skill/progression/combat/movement/reward modules while retaining third-party adapters.
+
+### Installation and release model
+- The first delivery remains a normal Paper plugin JAR. The owner uploads the tested JAR to the Minecraft server's `plugins` directory and restarts the server.
+- Do not add a second connector file/plugin for Guild; the Guild connector is an optional built-in PlatinumBridge module.
+- Automated installation/update is a later host-specific capability, not assumed. Require explicit owner approval, backup, staged rollout, health check and rollback before any automatic deployment.
+
+### Acceptance and safety gates
+- Test startup with each optional integration present, absent and incompatible; one missing adapter must never disable core features.
+- Test clean install, upgrade, reload, shutdown/restart, database/API outage, duplicate event delivery and recovery.
+- Verify UUID ownership, one-time pairing expiry, consent scopes, unlink/revoke, cross-account isolation and no unauthorised data fields.
+- Verify no secrets or player data enter JAR contents, GitHub, CI logs or public diagnostics.
+- Do not claim a feature or compatibility target complete until a reproducible Paper server test and CI evidence exist.
+- No production player-data sync, server credential installation, production database migration, live server deployment or automatic update is authorised by this roadmap entry.
