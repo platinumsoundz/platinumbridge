@@ -112,3 +112,73 @@ A project is ready for personal testing when its main journey works end-to-end i
 6. Publish only after owner approval and legal review. No merge or deployment is authorised by this roadmap entry.
 
 **Important:** This roadmap is a development brief, not legal advice or a final contract. Do not present draft wording as solicitor-approved or claim that it guarantees protection from claims.
+
+
+## Shared SmartHub Support, Feedback and Complaints Case System (queued)
+
+### Product direction
+Build one shared, secure case-management foundation coordinated by SmartHub, with an easy-to-find Support / Feedback entry point in every product. Each product keeps its own context, rules and support categories, but cases flow into one authorised staff inbox with clear product labels and permission boundaries. Do not expose one product's private case data to another product's moderators or collaborators unless their role and the case purpose explicitly require it.
+
+### User intake: guided, structured and accessible
+- Start with a clear choice: **Feedback / idea**, **Complaint**, **Refund or payment**, **Technical problem**, **Account or access**, **Safety / abuse report**, **Privacy or data request**, **Copyright / creator-content report**, or **Other**. Offer a short explanation of each category.
+- Use conditional questions based on the selected category rather than one huge form. Collect only what is needed: affected product/feature, what happened, when it happened, expected outcome, relevant transaction/reference ID where applicable, device/browser or error details for technical issues, and optional supporting evidence.
+- For complaints, ask what the user would like us to consider (for example explanation, correction, apology, investigation, refund review, account review or another resolution), while making clear this is a request and not a guaranteed outcome.
+- For payment/refund requests, collect transaction reference, date, product, item/subscription, amount/currency where known, reason, whether the content/service was accessed or used, and the user's requested resolution. Never request full card numbers, security codes, passwords or unnecessary sensitive information.
+- For safety, privacy, legal and copyright reports, provide category-specific prompts, safe evidence upload guidance and clear urgent-risk instructions. Do not require a public post or expose reports to the reported user.
+- Show a review screen before submission, a privacy explanation, accessibility-friendly labels, confirmation receipt and unique case reference. Let users add information later and view status securely.
+- Offer anonymous feedback only where practical; explain that anonymous reports may limit follow-up or investigation. Keep feedback distinct from formal complaints and statutory rights requests.
+
+### Staff inbox and case workflow
+- Provide one authorised staff inbox with filters for product, category, severity, status, date, payment/provider reference and assigned owner. Show a concise case summary, original answers, evidence links, history and audit trail.
+- Use a controlled lifecycle such as: received → triage → assigned → awaiting user → investigating → decision proposed → resolved / closed, with reopened and escalated states. Record timestamps and reasons for status changes.
+- Provide configurable priority and escalation rules. Urgent safety threats, account compromise, privacy/data rights, legal notices, suspected fraud and payment-provider disputes must be routed to appropriately authorised staff promptly. Do not promise an instant or fixed response time unless the team can meet it.
+- Assign cases to roles, not just named individuals. Enforce least privilege, product boundaries, private notes vs user-visible replies, secure evidence access and complete audit logs. Owner-only actions must remain owner-only.
+- Provide saved response templates that staff can edit; templates must not substitute for reading the case or giving an accurate individual response.
+- Keep a reasonable small-team support notice visible: responses may take time, cases are prioritised by risk and complexity, and support is not a 24/7 service. Publish a realistic target only after capacity is assessed.
+
+### Resolution workspace: options, not automatic decisions
+For each case, present only relevant actions with required permissions, a confirmation step and a recorded reason:
+- **Reply / request more information:** send a message, ask a focused follow-up, attach approved help guidance, or explain the next step.
+- **Acknowledge / thank:** mark feedback as received, thank the user, tag an idea for product review, or record that no response beyond acknowledgement is required.
+- **Investigate / correct:** assign technical investigation, link a bug or development issue, apply a fix through the normal branch/PR process, or explain why a requested change will not be made.
+- **Refund review:** show the verified transaction and applicable policy context; allow an authorised person to approve, decline with a reason, or request more evidence. If approved, initiate the supported payment-provider refund only after explicit confirmation and verify the provider result before marking complete. Record amount, currency, transaction, reason, actor and provider reference. Never promise a refund before confirmation.
+- **Subscription / entitlement action:** provide safe routes to explain cancellation, stop future renewal, correct an entitlement, or investigate duplicate billing. Do not cancel, revoke paid access or alter balances automatically merely because a complaint was submitted.
+- **Payment dispute / chargeback:** mark separately from ordinary refund requests, preserve relevant evidence and deadlines, restrict access to authorised finance/owner roles, and follow provider rules. Do not tell users that a chargeback is only valid if the platform accepts it.
+- **Moderation / safety action:** route to authorised moderators; support warning, content restriction/removal, account restriction, escalation and appeal workflows with evidence and reasons. Avoid automatic sanctions from unverified allegations.
+- **Legal / privacy / copyright response:** escalate to owner or designated authorised reviewer; support acknowledgement, evidence preservation, lawful takedown/retention review and a carefully approved response. Do not let general moderators issue legal conclusions or disclose private information.
+- **Close / reopen / escalate:** require a resolution summary and category/outcome tags; allow users to reopen or add information within a clearly stated process, without removing statutory complaint or legal routes.
+
+### Categories, reporting and quality controls
+- Maintain standard category, subcategory, severity, product, outcome and root-cause taxonomies so reports can be compared across products without merging their governance.
+- Dashboards should show case volumes, age, backlog, response/resolution times, repeat issues, refund requests and outcomes, bug clusters, safety/legal escalations and user satisfaction. Use aggregate reporting and restrict access to identifiable details.
+- Feedback ideas may be tagged for product planning and linked to roadmap items, but submitting an idea does not transfer ownership of the user's intellectual property or guarantee implementation.
+- Add duplicate detection suggestions without silently merging separate people or complaints. Allow linked cases for recurring incidents.
+- Provide exportable audit history for authorised review and periodic checks for overdue, miscategorised or incorrectly closed cases.
+
+### Data protection and security
+- Collect the minimum necessary personal data; clearly explain purpose, visibility, retention and contact routes. Avoid collecting payment card data or passwords.
+- Encrypt evidence and sensitive case fields in transit and at rest; use private storage, expiring access links, malware/type/size checks and access logs. Do not place private complaint content in public GitHub issues or public feeds.
+- Apply role-based access, product scoping, owner/legal/finance restrictions, secure staff authentication and audit every read/write of sensitive cases.
+- Define retention and deletion schedules with legal review, while preserving records where a lawful obligation, dispute hold or legitimate investigation requires it. Support applicable access, correction and erasure requests.
+- Do not use complaint content to train public models or expose it to other users. Do not send marketing messages as a result of a complaint.
+
+### Implementation sequence and release gates
+1. Audit existing Sanctuary feedback inbox, support routes, current admin/moderation roles, database schema, storage policies and any existing case history. Preserve existing submissions and migrate carefully.
+2. Design shared case schema, product scoping, categories, statuses, audit events, evidence storage and role matrix. Use server-side authorisation and row-level security; never trust client-supplied roles or case ownership.
+3. Build guided user intake and case receipt/status view; make the form conditional and concise for each selected category.
+4. Build staff inbox, assignment, private notes, user replies, templates, filters and escalation controls.
+5. Build permission-gated resolution actions, initially with **manual-only refund decisions** and no automatic provider calls. Add provider integration only in a separately approved phase with test-mode verification and explicit confirmation.
+6. Add dashboards, reporting, retention controls, accessibility checks, abuse/rate limits and audit review.
+7. Test all roles, cross-product isolation, guest/basic/VIP/moderator/admin/developer/owner permissions, attachments, deletion/retention, refund edge cases, chargeback handling, safety/legal escalations and mobile layouts.
+8. Release only after owner approval, security review and legal/privacy review. No production data migration, payment-provider action, merge or deployment is authorised by this roadmap entry.
+
+### Product-specific entry points
+- **SmartHub:** central Support Centre, account/billing/product access cases, cross-product routing and owner-level overview.
+- **The Sanctuary:** faith/community feedback, conduct and safeguarding-sensitive reports, existing feedback inbox migration; retain Sanctuary-specific governance and access.
+- **The Guild:** community, game launch, creator library, copyright/licensing and marketplace-related categories when those features exist.
+- **Platinum Studio:** editor bugs, project recovery/export, asset licensing, creator publishing and accessibility feedback.
+- **2D / 3D / Fighting Game:** in-game bug reports, controls/performance/save issues, gameplay feedback and purchase cases only if paid features are introduced.
+- **Cipher Scanner:** scan errors, incorrect product matching, reward/cooldown issues, privacy/camera concerns and purchase cases only if paid features are introduced.
+- **Platinum Bridge:** if retained, route integration/connector incidents into the same case model; do not create a competing support platform.
+
+**Important:** Submission of feedback or a complaint does not itself decide entitlement to a refund, legal remedy, moderation outcome or account action. The workflow must preserve applicable consumer, privacy and other statutory rights. This is a development specification, not a legal determination.
