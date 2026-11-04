@@ -64,3 +64,51 @@ A project is ready for personal testing when its main journey works end-to-end i
 2. **Minimal integration kit:** if justified, deliver versioned contract schemas, mock adapters, examples and cross-repo compatibility tests; otherwise keep the repo archived/documentation-only by owner decision.
 
 **Target:** 2 sessions, conditional on proving a distinct need. Do not build another platform just to connect existing platforms.
+
+
+## Legal, terms, payments and support workstream (queued — not yet implemented)
+
+### Proposed agreement structure
+- Create one **SmartHub Master Terms of Service** as the account-level contract, presented during SmartHub registration and before account activation. The user must actively tick an unchecked acceptance box; record the exact terms version, timestamp and account identifier in an auditable acceptance record. Reject signup if required acceptance is absent.
+- The Master Terms should explain that one SmartHub account may provide access to separately governed products: SmartHub, The Sanctuary, The Guild, Platinum Studio and supported games (including The 5 Sleeves 2D, 3D, Fighting Game and Cipher Scanner). Signing up does **not** automatically grant every role, paid tier, feature, creator permission, product entitlement or beta access. Each product remains distinct, with its own purpose, community rules, moderation, availability and any product-specific schedule.
+- Preserve the Sanctuary's existing agreement as source material and migrate/rewrite it into the SmartHub-wide agreement after a legal/content audit; do not silently discard the old version or existing acceptance records. The Sanctuary may retain a clearly linked product-specific community schedule. Each other product should have concise supplemental rules only where needed, not conflicting duplicate master contracts.
+- Keep the **Privacy Notice** separate from contractual Terms, and provide separate cookie information where applicable. A terms checkbox must not be treated as blanket consent to optional analytics, marketing, profiling or cross-product account linking.
+
+### Required legal topics to draft and review
+1. Correct legal operator identity, trading name, contact email and geographic/business address; service description; contract formation; eligibility/minimum age and parental-consent rules; account security and accurate information.
+2. SmartHub account scope, optional product access, roles/permissions, beta/early-access status, product-specific rules, availability, maintenance, feature changes and discontinuation.
+3. User content and creator tools: ownership remains with the creator; a limited, purpose-specific licence to host, process, display and distribute content as needed to operate chosen features; separate opt-in publishing/licensing; attribution, third-party assets, infringement reports, moderation, takedowns and appeals.
+4. Community conduct, prohibited content/behaviour, reports, moderation powers, suspensions, termination, appeals, evidence retention and lawful disclosures.
+5. Monetisation disclosures: clear GBP prices and taxes where applicable; one-off purchases, recurring subscriptions and renewal/cancellation terms; voluntary contributions/support payments; virtual tokens/credits and their limits; digital goods, creator marketplace fees/payouts (only when launched); promotional offers; third-party payment processors; receipts and transaction records. Never describe a payment as a charitable donation unless the legal structure and recipient genuinely support that description.
+6. Refunds/cancellations: a fair, clear policy stating that purchases are generally non-refundable **only to the extent permitted by applicable law**, while preserving statutory rights, cooling-off/cancellation rights where applicable, remedies for faulty/misdescribed digital content or services, duplicate/unauthorised payments and other mandatory rights. Explain any lawful digital-content early-supply consent/acknowledgement flow at checkout. Do not use an absolute "no refunds" clause or make refunds conditional only on the operator accepting a payment dispute.
+7. Payment disputes, chargebacks, suspected fraud, account compromise, duplicate webhook protection, entitlement reversal where lawful, evidence handling and cooperation with payment providers. A chargeback is not the same as an ordinary refund request; no retaliation or blanket account closure without a proportionate review.
+8. Liability and disclaimers drafted fairly and transparently, with no exclusion of liability that cannot legally be excluded (including applicable consumer rights, death/personal injury caused by negligence, fraud and other mandatory protections). No blanket waiver of all responsibility.
+9. Support expectations: explain that this is a small development team, responses may take time, support is not a 24/7 or guaranteed-response service unless expressly offered, and provide a reasonable target/triage approach without misleading users or removing legal remedies.
+10. Governing law, complaints process, notices, term updates/versioning, severability, assignment, third-party services, data export/deletion and account closure.
+
+### Technical implementation and release gates
+- SmartHub signup: clear link to current Terms and Privacy Notice; required unchecked Terms acceptance; separate optional consent toggles; accessible summary; block account creation without acceptance; store immutable version/hash and timestamp; make accepted version viewable/downloadable.
+- Product launches: pass SmartHub identity and product entitlement securely; show relevant product rules before first use where supplementary terms apply; never silently widen consent or access.
+- Purchases: show item, total price, currency, billing frequency, renewal/cancellation route and digital-content supply terms before confirmation; server-verified payment events only; idempotent fulfilment and auditable ledger; accessible refund/support route.
+- Maintain previous terms versions and acceptance history; re-consent when legally/materially required; do not rewrite historical acceptance records. Test guest, basic, VIP, moderator, admin, developer and owner boundaries without granting extra access.
+- Do not enable live checkout, subscriptions, creator payouts, token sales, or new account federation as part of the legal-document task. Payment/provider settings and production data remain untouched without explicit owner approval.
+
+### Open decisions — must be resolved before publication
+- Legal operator: individual or registered business/entity, exact legal name, service address and contact details.
+- Minimum age per product, parental/guardian consent and any child-safety requirements.
+- Governing law and consumer markets served (UK-first assumption only; confirm before publication).
+- Privacy controller identity, data categories, lawful bases, retention, processors, international transfers, cookies and user rights.
+- Exact monetisation model and what each payment buys; whether any creator marketplace or payouts will exist.
+- Cancellation route, subscription renewal/cancellation mechanics, digital-content instant-supply consent and refund workflow.
+- Support contact and realistic response target; complaint and moderation appeal route.
+- Whether any third-party collaborator has rights/obligations as an operator, co-owner or data controller.
+
+### Delivery sequence
+1. Audit the current Sanctuary Terms, signup acceptance implementation, stored acceptance records and all existing product/legal pages.
+2. Draft SmartHub Master Terms plus separate Privacy Notice, Cookie Notice (if needed), Refund/Cancellation Policy and product/community schedules.
+3. Obtain review from a UK-qualified solicitor familiar with consumer digital services, privacy and platform/creator marketplaces; resolve all open decisions.
+4. Implement versioned acceptance and product-specific supplemental rules in SmartHub and each product's entry points.
+5. Test signup blocking, consent separation, records, access boundaries, purchases/refunds in test mode, support links and account deletion.
+6. Publish only after owner approval and legal review. No merge or deployment is authorised by this roadmap entry.
+
+**Important:** This roadmap is a development brief, not legal advice or a final contract. Do not present draft wording as solicitor-approved or claim that it guarantees protection from claims.
