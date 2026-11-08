@@ -6,6 +6,14 @@
 **Current default branch:** `master`  
 **Planning branch:** `docs/platinumbridge-blueprint-2026-11-08`
 
+## Owner-approved direction update — 2026-11-08
+
+The owner has selected **full independence** as the target: PlatinumBridge is to become one deployable JAR containing internally modular native gameplay and administration systems, rather than primarily an integration bridge that depends on third-party gameplay plugins. The detailed, current product direction is documented in [PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md](PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md).
+
+The specification also establishes the in-game control panel as the primary owner/admin experience, with a separately permissioned Developer Mode for advanced configuration and audited player-state operations (including cash, XP, levels and skill values). YAML remains the inspectable source for server settings/content; persistent player balances and progression belong in the data layer.
+
+**How to read this older blueprint:** preserve its useful reliability, security, migration, testing and release-safety principles. Where its integration-first product direction conflicts with the independent-platform specification, the newer owner-approved specification takes precedence. Third-party adapters are transitional compatibility/migration tools, not the long-term product identity.
+
 ## 1. Purpose and direction
 
 PlatinumBridge is the Minecraft server-side integration and gameplay plugin in the Platinum ecosystem. The existing plugin was originally built with DeepSeek. This blueprint treats that code as the starting product and preserves useful working behaviour, design intent, configuration compatibility and attribution where appropriate. It does **not** assume that the existing implementation should be discarded or rewritten wholesale.
