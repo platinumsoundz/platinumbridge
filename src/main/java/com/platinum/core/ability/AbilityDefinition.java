@@ -3,6 +3,7 @@ package com.platinum.core.ability;
 import org.bukkit.entity.Player;
 
 import java.util.Objects;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -50,7 +51,7 @@ public final class AbilityDefinition {
     }
 
     private static String normalizeId(String id) {
-        String normalized = Objects.requireNonNull(id, "id").trim().toLowerCase();
+        String normalized = Objects.requireNonNull(id, "id").trim().toLowerCase(Locale.ROOT);
         if (!normalized.matches("[a-z0-9][a-z0-9._-]*")) {
             throw new IllegalArgumentException("Invalid ability id: " + id);
         }
