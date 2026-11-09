@@ -57,3 +57,12 @@ The separate-server installation and acceptance checklist is [docs/PRIVATE_TEST_
 ### Current first-test blocker
 
 A source audit has added module dependency tests and hardened Auto-Sell Chest protections. The current GitHub Actions job is still failing before any runner is assigned (`runner_id=0`, zero steps); this is not a Java compile result. No installable JAR is available until CI actually executes and passes.
+
+
+## First cross-play test target — Samsung Galaxy S23+
+
+Paper is the selected baseline for the first private test candidate. The immediate goal is to validate server-authoritative Platinum gameplay from the S23+ Bedrock client through MineKeep's managed Geyser/Floodgate route. This does not require two gameplay plugins: the core gameplay remains on the Paper server, with Bedrock-specific presentation and mappings added only where needed.
+
+The S23+ test plan is [docs/S23_BEDROCK_TEST_PLAN.md](docs/S23_BEDROCK_TEST_PLAN.md). Purpur remains a later Paper-derived compatibility option; it is not the first target. The configured build baseline is Java 25 / Paper API 26.1.2 build 74, but MineKeep's actual server/runtime must be confirmed before installation.
+
+The first test should use vanilla-compatible item representations and validate joining, the Nether Star menu, progression, survival, events and shared world behaviour. Custom Bedrock pack delivery/mappings are a separate gate. No live MineKeep changes or JAR installation are authorised by this plan.
