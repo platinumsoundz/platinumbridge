@@ -1,56 +1,49 @@
 # PlatinumBridge
 
-**A modular, independent Paper Minecraft platform delivered as one plugin JAR.**
+**A standalone, modular Paper gameplay plugin delivered as one JAR.**
 
-PlatinumBridge is intended to become a reusable game platform for multiple Minecraft servers. The same core codebase can power the normal Platinum survival/RPG server and a separate future **The 5 Sleeves** server. Each server uses its own profile, configuration, worlds, player data, economy and backups.
+PlatinumBridge is being built as the shared foundation for Platinum Survival/RPG and, later, a separately isolated **The 5 Sleeves** server profile. It should own the gameplay systems deliberately brought into scope, with one consistent player experience and a Nether Star control centre.
 
-> **Current status:** planning and build-foundation preparation. Existing code has not yet been restructured against the final architecture. No live-server changes, plugin removals, merges to the default branch or deployments are authorised by this work.
+> **Current state (2026-11-09):** active implementation on `feature/standalone-core`. Several native systems are present in source, but the build has not yet been verified successfully and no clean Paper boot or player-facing acceptance test has been recorded. This is not yet a publishable release.
 
 ## Start here
 
-1. [Project Start Guide](docs/START_HERE.md) — how to resume the project and what to do first.
-2. [Master Roadmap](ROADMAP.md) — phases, gates and current status.
-3. [Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md) — dependency-ordered work packages and acceptance criteria.
-4. [Decision Register](docs/DECISION_REGISTER.md) — confirmed direction, constraints and unresolved technical decisions.
-5. [Independent Platform Specification](docs/PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md) — complete product and architecture requirements.
-6. [Development Blueprint](docs/PLATINUMBRIDGE_BLUEPRINT.md) — repository audit and delivery batches.
-7. [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md) — intended Gradle pipeline, dependency policy and clean Paper test-server setup.
-8. [IntelliJ Setup](docs/INTELLIJ_SETUP.md) — how to clone the GitHub repository and open/build it in IntelliJ IDEA.
-9. [Phase 0 Audit Report](docs/PHASE_0_AUDIT_REPORT.md) — current source/build findings and blockers.
-10. [Dependency and Source Register](docs/DEPENDENCY_AND_SOURCE_REGISTER.md) — local JAR inventory and direct API usage.
-11. [Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md) — existing config and gameplay coverage.
-12. [Tracked Server Tree Audit](docs/SERVER_TREE_AUDIT.md) — checked-in server/world data footprint.
-13. [Current Bootstrap and Lifecycle](docs/CURRENT_BOOTSTRAP_AND_LIFECYCLE.md) — startup order and lifecycle risks.
+1. [Current Release Readiness](docs/RELEASE_READINESS.md) — authoritative snapshot of what exists, what is safe to expose, and the release gates.
+2. [Master Roadmap](ROADMAP.md) — current phases and priorities.
+3. [Start Guide](docs/START_HERE.md) — project rules and development handover.
+4. [Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md) — ordered work packages.
+5. [Decision Register](docs/DECISION_REGISTER.md) — confirmed decisions and unresolved technical choices.
+6. [Standalone Parity and Dependency Review](docs/STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md) — reference feature comparison and dependency policy.
+7. [UI Integration and Preservation](docs/UI_INTEGRATION_AND_PRESERVATION.md) — preserve existing menu designs and route player actions through shared navigation.
+8. [Core Foundation Implementation](docs/CORE_FOUNDATION_IMPLEMENTATION.md) — earlier foundation work and its limitations.
+9. [Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md) — configuration and feature inventory.
 
-## Product decisions at a glance
+## Confirmed direction
 
-- One deployable Paper plugin JAR; internally modular, service-oriented and lifecycle-managed.
-- Core gameplay systems belong to PlatinumBridge; third-party gameplay plugins are optional migration references/adapters, not permanent requirements.
-- A central UI/HUD coordinator owns managed display channels to prevent plugins/modules fighting for screen space.
-- Admin Mode handles routine administration. Developer Mode exposes controlled technical and content tools with strict permissions and audit.
-- All important gameplay settings are discoverable, typed, validated and editable through a shared settings registry.
-- Data-driven content packs provide server-specific identities and content without forking core mechanics.
-- The 5 Sleeves content pack is disabled by default and used only on its separately profiled server unless explicitly enabled by the Owner.
-- Server profiles and player/economy data are isolated by default. Cross-server sharing is future opt-in work.
-- Build, test and stage before any production migration. Owner approval is required before merge, live changes, plugin retirement or deployment.
+- One Paper plugin JAR, internally modular. Paper API and the Java runtime are platform requirements, not bundled gameplay plugins.
+- Reimplement desired gameplay behaviour natively; do not embed or copy third-party plugin JARs/source without verified licence rights.
+- Keep routine player actions in the Nether Star GUI. Commands remain optional shortcuts and staff/diagnostic tools.
+- Preserve the existing designed menus and upgrade them; do not replace them with disconnected menu systems.
+- Implemented features should be usable; incomplete features should be visibly marked **Coming soon** or **Disabled** and must not lead into broken flows.
+- Feature modules must use shared profiles, item identities, economy/transaction services, permissions, audit and UI navigation.
+- The Platinum Sword and Sleeve prototype remain the limited custom-equipment test scope. No expanded melee catalogue until separately approved.
+- The 5 Sleeves remains disabled by default and isolated to its own future server profile.
+- Work on a feature branch. No merge, public release, live server edit, plugin retirement or deployment without explicit Owner approval.
 
-## Repository notes
+## Current engineering snapshot
 
-The current repository contains an existing Java plugin and mechanics/integration code. It has both Gradle and Maven descriptors, a Gradle wrapper configured for 9.6.1, a Java 21 / Paper 1.20.1 Gradle target, a plugin descriptor with hard dependencies on AuraSkills and PlaceholderAPI, a Node-oriented hourly workflow, and a tracked `server/` directory plus numerous JARs under `libs/`.
+Native source currently includes player profiles and progression, an 11-skill catalogue, internal placeholders, movement/ability and combat foundations, Platinum Sword identity/modifier, native economy and shop catalogue, Auto-Sell Chest, whitelisted spawner items, survival needs/conditions/medical items, Blood Moon and Acid Rain events, Forge upgrade foundations, and player trading with a Nether Star GUI.
 
-Gradle is the **intended authoritative build path**, pending a reproducible build and dependency audit. The Maven descriptor is retained for now because it declares a different dependency set and has not been proven redundant. The current Paper/Java versions are repository settings, not a verified compatibility promise.
-
-These are **audit findings and readiness tasks**, not permission to delete or rewrite anything. See the [Start Guide](docs/START_HERE.md), [Decision Register](docs/DECISION_REGISTER.md) and [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md).
+This list describes source coverage, **not verified release readiness**. Important gaps remain: successful build and runtime boot, full menu/action verification, durable trade escrow recovery, complete economy/shop transaction safety, and feature-specific gameplay tests. See the [release-readiness report](docs/RELEASE_READINESS.md) for the exact evidence labels.
 
 ## Build and release
 
-A dedicated Gradle Paper build workflow has been added on the build-foundation branch. It deliberately runs the current Gradle baseline (compile, tests and package) so existing failures are visible. A green workflow is not yet a production release: the Paper/Java target, dependencies, tests and fresh-server integration still need verification.
+The intended delivery is one plugin JAR. The current CI target is Java 25 with Paper API 26.1.2 build 74, but the latest GitHub Actions run failed without exposing job steps or logs. No successful build or clean server boot has been confirmed. Do not install this branch yet.
 
-Do not install the artifact on MineKeep until the Owner explicitly approves a tested release.
+A first test release should be a clearly labelled **private test candidate**, not a public stable release. It may expose only features that pass build, startup, permission, GUI, persistence and gameplay checks. Everything else should be visibly disabled or marked Coming soon. Public release and production migration require separate Owner approval.
 
-## Planning and development branches
+## Branch
 
-- Planning baseline: `docs/platinumbridge-blueprint-2026-11-08`
-- Build-foundation work: `docs/fresh-server-gradle-foundation`
+Active work: `feature/standalone-core`
 
-The roadmap is a plan, not a claim that any listed feature is implemented.
+Do not merge into the default branch or alter the live MineKeep server without explicit approval.
