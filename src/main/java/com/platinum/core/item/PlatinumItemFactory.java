@@ -1,5 +1,7 @@
 package com.platinum.core.item;
 
+import com.platinum.core.content.BuiltInContentCatalog;
+import com.platinum.core.content.ContentId;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -28,6 +30,7 @@ public final class PlatinumItemFactory {
         return create(
                 Material.FISHING_ROD,
                 GRAPPLING_HOOK_ID,
+                BuiltInContentCatalog.GRAPPLING_HOOK,
                 "§bGrappling Hook",
                 List.of("§7A Platinum utility item.", "§8Identity: " + GRAPPLING_HOOK_ID)
         );
@@ -37,12 +40,14 @@ public final class PlatinumItemFactory {
         return create(
                 Material.DIAMOND_SWORD,
                 PLATINUM_SWORD_ID,
+                BuiltInContentCatalog.PLATINUM_SWORD,
                 "§6Platinum Sword",
                 List.of("§7A weapon forged for Platinum adventurers.", "§8Identity: " + PLATINUM_SWORD_ID)
         );
     }
 
-    private ItemStack create(Material material, String id, String displayName, List<String> lore) {
+    private ItemStack create(Material material, String id, ContentId contentId,
+                             String displayName, List<String> lore) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
@@ -51,6 +56,7 @@ public final class PlatinumItemFactory {
         meta.setDisplayName(displayName);
         meta.setLore(lore);
         item.setItemMeta(meta);
-        return identities.tag(item, id);
+        identities.tag(item, id);
+        return identities.tagContent(item, contentId);
     }
 }
