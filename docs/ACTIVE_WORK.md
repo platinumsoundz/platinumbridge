@@ -2,11 +2,13 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Last verified branch HEAD before this handover update:** `77ef13705b8adbf12cfac9bdffbdbd313dc471ac`  
+**Last verified branch HEAD before this handover update:** `b7b1e5ec8e34a4822379484d24a07e6d6087ed66`  
 **Current batch:** Batch 0 — Repository and build reliability  
 **Release status:** Not release-ready
 
 This is the fast-resume page for the next coding-agent session. Update it at the end of each meaningful batch/session.
+
+**Batch 0 tracker:** [Issue #5 — Restore CI runner, generate agent index, finish repository audit](https://github.com/platinumsoundz/platinumbridge/issues/5).
 
 ## Current objective
 
