@@ -17,10 +17,16 @@ class DiagnosticServiceTest {
     @TempDir
     Path temporaryDirectory;
 
+    private static Logger quietLogger(String name) {
+        Logger logger = Logger.getLogger(name);
+        logger.setLevel(java.util.logging.Level.OFF);
+        return logger;
+    }
+
     @Test
     void groupsRepeatedFailuresIntoOneDiagnostic() {
         DiagnosticService diagnostics = new DiagnosticService(
-                Logger.getLogger("diagnostic-test-repeat"), temporaryDirectory,
+                quietLogger("diagnostic-test-repeat"), temporaryDirectory,
                 Clock.fixed(Instant.parse("2026-11-09T12:00:00Z"), ZoneOffset.UTC));
 
         DiagnosticEntry first = diagnostics.record(DiagnosticSeverity.ERROR, "Shop",
@@ -37,7 +43,7 @@ class DiagnosticServiceTest {
     @Test
     void writesSanitisedReportAndTracksRecovery() throws Exception {
         DiagnosticService diagnostics = new DiagnosticService(
-                Logger.getLogger("diagnostic-test-report"), temporaryDirectory);
+                quietLogger("diagnostic-test-report"), temporaryDirectory);
         DiagnosticEntry entry = diagnostics.record(DiagnosticSeverity.WARNING, "database",
                 DiagnosticPhase.RUNTIME, "Connection password=hunter2 unavailable", null);
 
@@ -54,7 +60,7 @@ class DiagnosticServiceTest {
     @Test
     void boundsTheNumberOfUniqueEntries() {
         DiagnosticService diagnostics = new DiagnosticService(
-                Logger.getLogger("diagnostic-test-bound"), temporaryDirectory);
+                quietLogger("diagnostic-test-bound"), temporaryDirectory);
         for (int index = 0; index < DiagnosticService.MAX_ENTRIES + 2; index++) {
             diagnostics.record(DiagnosticSeverity.INFO, "test-" + index,
                     DiagnosticPhase.VALIDATION, "Check " + index, null);
