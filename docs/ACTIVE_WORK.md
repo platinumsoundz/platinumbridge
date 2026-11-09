@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 2 — player journey, persistence and shared content-instance contracts
 **Release status:** Not release-ready
-**Latest implementation commit before this handover update:** `af5bcc14e761390dc545a927e44886b50c59ba4d`
+**Latest implementation commit before this handover update:** `69d1ca7b6d7d3052739d7664dd118699dfca4e58`
 
 ## Owner rules
 
@@ -70,7 +70,7 @@ Batch 1 source implementation and test additions are committed. The tests have n
 - Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file. Isolated tests now cover schema 6 round-trip, corrupt/missing primary recovery, backup preservation, failed backup rotation and future-schema rejection.
 - Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
 - Backup rotation validates the existing primary identity/schema first, so a damaged primary cannot overwrite the known-good backup.
-- Added 34 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata, generic ownership, item/content dependency and backup-aware profile deletion.
+- Added 33 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata, generic ownership, item/content dependency and backup-aware profile deletion.
 - Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup. Isolated tests cover state reload, duplicate protection, recovery of uncertain STARTED transactions without automatic replay and preservation of the good backup while replacing a damaged primary.
 - The Nether Star profile now links to progression and skills; skill entries open a detail page, and the route safely reports when the skills module is disabled.
 - Canonical content definitions now support namespaced IDs, kind (including a dedicated Sleeve category), schema version, display name, tags, finite numeric attributes, platform asset references and validated canonical behaviour/interaction/progression/reward extension references.
