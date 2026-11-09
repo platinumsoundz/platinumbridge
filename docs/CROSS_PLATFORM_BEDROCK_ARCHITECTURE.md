@@ -3,7 +3,7 @@
 **Status:** Architecture baseline approved for development; implementation and live compatibility are not yet verified.
 **Primary test client:** Minecraft Bedrock Edition on Samsung Galaxy S23+, joining the user's MineKeep server.
 **Server topology:** MineKeep-managed Java server with Geyser/Floodgate cross-play at the network proxy, according to MineKeep's public documentation.
-**Current PlatinumBridge build target:** Paper API 1.20.1 / Java 21 (from the current foundation branch; this is not confirmation of the live MineKeep version).
+**Current configured PlatinumBridge build target:** Paper API `26.1.2.build.74` / Java 25 (from `build.gradle`; this is not confirmation of the live MineKeep version).
 
 ## 1. Compatibility decision
 
@@ -98,7 +98,7 @@ Before enabling custom content on MineKeep, record:
 - whether Bedrock custom content is enabled
 - Java resource-pack URL and Bedrock pack-delivery route
 
-The current foundation config targets Paper 1.20.1 / Java 21. Geyser's newer item-model mapping path is for Java 1.21.4+; legacy CustomModelData mappings remain relevant for earlier Java versions. Do not use the 1.21.4+ item-model path unless the actual backend and Geyser versions support it.
+The current Gradle build targets Paper API `26.1.2.build.74` / Java 25. This is the repository's configured compile target, not proof of the live MineKeep runtime. Geyser's newer item-model mapping path is for Java 1.21.4+; legacy CustomModelData mappings remain relevant for earlier Java versions. Do not use the 1.21.4+ item-model path unless the actual backend and Geyser versions support it.
 
 All version-specific pack and mapping output must declare its target version. A server or client update must not silently reuse incompatible generated artifacts.
 
@@ -227,3 +227,14 @@ PlatinumBridge's primary release target is the user's survival servers. The Five
 - Future developer commands, GUI controls and test rewards must enforce the same developer-only boundary.
 
 The delivery priority is: (1) complete and stabilise the survival plugin, (2) finish its Java/Bedrock compatibility and packaging, and (3) continue the Five Sleeves sandbox in parallel only where it does not delay or destabilise the survival release.
+
+
+## 14. First S23+ test decision — 2026-11-09
+
+Paper is the selected first-test server platform. PlatinumBridge already targets the Paper API, and the immediate objective is to establish a stable, reproducible Paper build before testing optional Paper-derived alternatives. Purpur is a possible later compatibility target because it is Paper-derived, but it does not replace Geyser/Floodgate or Bedrock pack/mapping work. Do not change the MineKeep server software merely to begin the first test.
+
+The primary client is Minecraft Bedrock on the Samsung Galaxy S23+. The first acceptance pass deliberately prioritises normal connection, touch controls, Nether Star navigation, player progression, survival systems, event HUD, mobs and shared world behaviour. Use vanilla-compatible item representations first. Custom Bedrock packs and Geyser custom mappings are a later, separately verified milestone.
+
+The exact test sequence, mobile usability checks, version capture and safety gates are in [S23 Bedrock Test Plan](S23_BEDROCK_TEST_PLAN.md). Before installation, record the actual MineKeep backend software/version and Java runtime, Bedrock client version, Bedrock address/port and the MineKeep-managed Geyser/Floodgate versions. The configured Paper API/Java target must be reconciled with the host's actual runtime; never assume they match.
+
+**Current source status:** platform resolver and pack metadata/archive utilities exist in source, with unit tests present. The core resolver intentionally returns `UNKNOWN` until an approved integration provider can reliably identify the client. The pack archive builder packages prepared assets only; it does not generate custom textures/models, install proxy mappings, publish packs or configure MineKeep. No S23+ runtime test has yet been recorded.
