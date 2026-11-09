@@ -96,6 +96,8 @@ Package: `com.platinum.manager`
 - Reward attempts are written to the existing audit service when available.
 - If the ledger cannot load or save, reward distribution is disabled rather than proceeding without duplicate protection.
 - Added read-only ledger state counts and reward-provider registration snapshots.
+- Provider diagnostics track invocation, eligibility, success and failure counts plus the last outcome/error; a provider exception is attributed to its provider before the transaction is marked failed.
+- `/platinum rewards inspect <transaction-id>` performs a read-only lookup of a transaction's current state.
 - `/platinum rewards` displays ledger availability, transaction counts and registered provider identifiers/classes to Admin users; it never replays or mutates transactions.
 - Reward providers receive a backward-compatible default diagnostic ID based on their implementation class name; implementations may override it.
 - The legacy three-argument distribution method remains source-compatible, but generates a fresh ID and therefore does not deduplicate caller retries. Retry-capable event handlers must migrate to the stable-ID overload.
