@@ -62,6 +62,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleHealthDiagnostics(sender);
             return true;
         }
+        if (args.length > 0 && "platform".equalsIgnoreCase(args[0])) {
+            handlePlatformDiagnostics(sender);
+            return true;
+        }
         if (args.length > 0 && "modules".equalsIgnoreCase(args[0])) {
             handleModuleDiagnostics(sender);
             return true;
@@ -475,6 +479,52 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     + " registered, " + failed + " failed");
         }
         sender.sendMessage(ChatColor.DARK_GRAY + "Read-only report • no reload or configuration changes performed.");
+    }
+
+    private void handlePlatformDiagnostics(CommandSender sender) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect platform compatibility.");
+            return;
+        }
+
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Cross-play diagnostics");
+        sender.sendMessage(ChatColor.GRAY + "Backend: " + Bukkit.getName()
+                + " | Minecraft/API: " + Bukkit.getBukkitVersion());
+        sender.sendMessage(ChatColor.GRAY + "Java runtime: " + System.getProperty("java.version"));
+
+        var platformModule = plugin.getPlatformModule();
+        if (platformModule == null) {
+            sender.sendMessage(ChatColor.RED + "Platform module: NOT INITIALIZED");
+            return;
+        }
+
+        var service = platformModule.service();
+        sender.sendMessage(ChatColor.GRAY + "Identity providers: "
+                + (service.providerIds().isEmpty() ? "none registered" : String.join(", ", service.providerIds())));
+
+        if (sender instanceof Player player) {
+            var detected = service.resolve(player.getUniqueId());
+            ChatColor colour = detected == com.platinum.core.platform.ClientPlatform.UNKNOWN
+                    ? ChatColor.YELLOW : ChatColor.GREEN;
+            sender.sendMessage(ChatColor.GRAY + "Your client platform: " + colour + detected);
+        } else {
+            sender.sendMessage(ChatColor.GRAY + "Client platform: console sender (not applicable)");
+        }
+
+        boolean geyserBackend = Bukkit.getPluginManager().isPluginEnabled("Geyser-Spigot")
+                || Bukkit.getPluginManager().isPluginEnabled("Geyser");
+        boolean floodgateBackend = Bukkit.getPluginManager().isPluginEnabled("floodgate")
+                || Bukkit.getPluginManager().isPluginEnabled("Floodgate");
+        sender.sendMessage(ChatColor.GRAY + "Backend-visible Geyser plugin: "
+                + (geyserBackend ? ChatColor.GREEN + "present" : ChatColor.YELLOW + "not detected"));
+        sender.sendMessage(ChatColor.GRAY + "Backend-visible Floodgate plugin: "
+                + (floodgateBackend ? ChatColor.GREEN + "present" : ChatColor.YELLOW + "not detected"));
+        sender.sendMessage(ChatColor.DARK_GRAY
+                + "A MineKeep proxy-managed Geyser/Floodgate service may not appear in the backend plugin list.");
+        sender.sendMessage(ChatColor.DARK_GRAY
+                + "UNKNOWN is intentional when no trusted platform provider is connected; usernames are never guessed.");
+        sender.sendMessage(ChatColor.DARK_GRAY
+                + "Read-only report • no settings, packs, mappings or server files changed.");
     }
 
     private void handleModuleDiagnostics(CommandSender sender) {
