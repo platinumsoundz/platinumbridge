@@ -2,7 +2,8 @@
 core:
   modules:
     trade:
-      enabled: true
+      # Keep player trading unavailable until durable escrow/restart recovery is verified.
+      enabled: false
   profiles:
     autosave-seconds: 300
   survival:
