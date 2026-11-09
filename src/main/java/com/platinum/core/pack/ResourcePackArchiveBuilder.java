@@ -71,13 +71,13 @@ public final class ResourcePackArchiveBuilder {
             throw new IOException("Archive output must have a parent directory.");
         }
         Files.createDirectories(parent);
-        Path temporary = Files.createTempFile(parent, output.getFileName().toString(), ".tmp");
+        Path temporary = Files.createTempFile(parent, "pack-" + output.getFileName(), ".tmp");
         boolean moved = false;
         try {
             try (OutputStream fileOutput = Files.newOutputStream(temporary);
                  ZipOutputStream zip = new ZipOutputStream(fileOutput)) {
                 for (Path path : files) {
-                    String entryName = root.relativize(path).toString().replace('\\\\', '/');
+                    String entryName = root.relativize(path).toString().replace('\\', '/');
                     if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
                         if (!entryName.endsWith("/")) {
                             entryName += "/";
