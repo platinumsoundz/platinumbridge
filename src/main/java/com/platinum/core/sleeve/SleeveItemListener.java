@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.Material;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -59,7 +60,7 @@ public final class SleeveItemListener implements Listener {
 
             if (held != null) {
                 if (held.getAmount() <= 1) {
-                    player.getInventory().setItemInMainHand(null);
+                    player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
                 } else {
                     held.setAmount(held.getAmount() - 1);
                 }
