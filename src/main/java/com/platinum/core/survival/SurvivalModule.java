@@ -4,6 +4,7 @@ import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileModule;
+import com.platinum.core.item.ItemIdentityService;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -17,6 +18,8 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.block.Action;
 import org.bukkit.Material;
 import org.bukkit.potion.PotionMeta;
 import org.bukkit.potion.PotionType;
@@ -38,13 +41,19 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String TEMPERATURE = "survival.temperature";
     private static final String INITIALISED = "survival.initialised";
     private final PlayerProfileModule profiles;
+    private final ItemIdentityService identities;
+    private final MedicalItemFactory medicalItems;
     private final Random random = new Random();
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
     private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> lastDamage = new HashMap<>();
     private final Map<UUID, Long> lastAcidExposure = new HashMap<>();
 
-    public SurvivalModule(PlayerProfileModule profiles) { this.profiles = profiles; }
+    public SurvivalModule(PlayerProfileModule profiles, ItemIdentityService identities) {
+        this.profiles = profiles;
+        this.identities = identities;
+        this.medicalItems = new MedicalItemFactory(identities);
+    }
     @Override public String id() { return "survival"; }
     @Override public String displayName() { return "Platinum Survival, Health & Events"; }
 
@@ -167,6 +176,56 @@ public final class SurvivalModule implements PlatinumModule {
                 e.getPlayer().sendMessage("§bYou drink clean water. Hydration restored.");
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Hydration update failed: " + ex.getMessage());
+            }
+        }
+
+        @EventHandler public void onMedicalUse(PlayerInteractEvent e) {
+            Action action = e.getAction();
+            if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+            var held = e.getItem();
+            if (held == null) return;
+            String id = identities.identity(held).orElse("");
+            if (!id.startsWith("medical.")) return;
+            e.setCancelled(true);
+            Player player = e.getPlayer();
+            try {
+                PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                boolean treated = switch (id) {
+                    case MedicalItemFactory.BANDAGE -> {
+                        if (p.statistic(BLEEDING) <= 0) yield false;
+                        p.setStatistic(BLEEDING, 0);
+                        yield true;
+                    }
+                    case MedicalItemFactory.SPLINT -> {
+                        if (p.statistic(FRACTURE) <= 0) yield false;
+                        p.setStatistic(FRACTURE, 0);
+                        yield true;
+                    }
+                    case MedicalItemFactory.ANTISEPTIC, MedicalItemFactory.ANTIBIOTICS -> {
+                        if (p.statistic(INFECTION) <= 0) yield false;
+                        p.setStatistic(INFECTION, id.equals(MedicalItemFactory.ANTIBIOTICS) ? 0 : Math.max(0, p.statistic(INFECTION) - 1));
+                        yield true;
+                    }
+                    case MedicalItemFactory.MEDICAL_KIT -> {
+                        boolean any = p.statistic(BLEEDING) > 0 || p.statistic(FRACTURE) > 0;
+                        if (!any) yield false;
+                        p.setStatistic(BLEEDING, 0);
+                        p.setStatistic(FRACTURE, Math.max(0, p.statistic(FRACTURE) - 1));
+                        yield true;
+                    }
+                    default -> false;
+                };
+                if (!treated) {
+                    player.sendMessage("§7This medical supply cannot treat any current condition.");
+                    return;
+                }
+                if (held.getAmount() <= 1) player.getInventory().setItemInMainHand(null);
+                else held.setAmount(held.getAmount() - 1);
+                player.sendMessage("§aTreatment successful. Your condition has improved.");
+                player.playSound(player.getLocation(), org.bukkit.Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.7f, 1.2f);
+            } catch (IOException | RuntimeException ex) {
+                context.plugin().getLogger().warning("[Survival] Medical treatment failed: " + ex.getMessage());
+                player.sendMessage("§cTreatment failed. Your supply has not been consumed.");
             }
         }
 
