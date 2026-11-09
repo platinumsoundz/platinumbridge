@@ -288,8 +288,31 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void upgradeLegacyMenuItems(Player player) {
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (isMenuItem(item)) tagMenuItem(item);
+        var inventory = player.getInventory();
+        boolean retained = false;
+        ItemStack[] storage = inventory.getStorageContents();
+        for (int slot = 0; slot < storage.length; slot++) {
+            ItemStack item = storage[slot];
+            if (!isMenuItem(item)) continue;
+            if (!retained) {
+                tagMenuItem(item);
+                item.setAmount(1);
+                inventory.setItem(slot, item);
+                retained = true;
+            } else {
+                inventory.setItem(slot, null);
+            }
+        }
+
+        ItemStack offhand = inventory.getItemInOffHand();
+        if (isMenuItem(offhand)) {
+            if (!retained) {
+                tagMenuItem(offhand);
+                offhand.setAmount(1);
+                inventory.setItemInOffHand(offhand);
+            } else {
+                inventory.setItemInOffHand(null);
+            }
         }
     }
 
