@@ -4,6 +4,7 @@ import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import org.bukkit.NamespacedKey;
 import org.bukkit.ChatColor;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
@@ -11,14 +12,20 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 /**
- * Persistent mob identity foundation. This assigns safe baseline metadata only;
- * rank scaling and special AI remain independently disabled until implemented.
+ * First native mob identity and bounded difficulty-scaling layer.
+ *
+ * Rank and level are written once to persistent entity data. Scaling is
+ * independently configurable and never repeatedly compounds on chunk reload.
+ * Special movement AI remains a separate, disabled phase.
  */
 public final class MobProfileModule implements PlatinumModule, Listener {
     private org.bukkit.plugin.java.JavaPlugin plugin;
     private NamespacedKey levelKey;
     private NamespacedKey rankKey;
+    private NamespacedKey scaledKey;
 
     @Override public String id() { return "mob-profiles"; }
     @Override public String displayName() { return "Mob Profiles and Rank Foundation"; }
@@ -28,34 +35,98 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         plugin = context.plugin();
         levelKey = new NamespacedKey(plugin, "mob_level");
         rankKey = new NamespacedKey(plugin, "mob_rank");
+        scaledKey = new NamespacedKey(plugin, "mob_profile_scaled");
         context.registerListener(this);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
-        if (!(event.getEntity() instanceof Monster monster)) return;
-        if (!plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
+        if (!(event.getEntity() instanceof Monster monster)
+                || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
+
         var data = monster.getPersistentDataContainer();
         if (!data.has(levelKey, PersistentDataType.INTEGER)) {
-            int level = Math.max(1, plugin.getConfig().getInt("core.mobs.default-level", 1));
-            int maximum = Math.max(level, plugin.getConfig().getInt("core.mobs.max-level", 30));
-            data.set(levelKey, PersistentDataType.INTEGER, Math.min(level, maximum));
+            data.set(levelKey, PersistentDataType.INTEGER, calculateLevel(monster));
         }
         if (!data.has(rankKey, PersistentDataType.STRING)) {
-            data.set(rankKey, PersistentDataType.STRING, "common");
+            data.set(rankKey, PersistentDataType.STRING, rollRank());
         }
-        if (plugin.getConfig().getBoolean("core.hud.enabled", true)
-                && plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
-                && !monster.hasCustomName()) {
-            String rank = data.get(rankKey, PersistentDataType.STRING);
-            boolean commonVisible = plugin.getConfig().getBoolean("core.hud.nameplates.common-mobs-visible", false);
-            if (!"common".equalsIgnoreCase(rank) || commonVisible) {
-                Integer mobLevel = data.get(levelKey, PersistentDataType.INTEGER);
-                monster.setCustomName(ChatColor.GRAY + monster.getType().name().replace('_', ' ')
-                        + ChatColor.DARK_GRAY + " [Lv. " + (mobLevel == null ? 1 : mobLevel) + "]");
-                monster.setCustomNameVisible(true);
-            }
+
+        if (!data.has(scaledKey, PersistentDataType.BYTE)
+                && plugin.getConfig().getBoolean("core.mobs.rank-scaling.enabled", false)) {
+            applyRankScaling(monster, rank(monster));
+            data.set(scaledKey, PersistentDataType.BYTE, (byte) 1);
         }
+        updateNameplate(monster);
+    }
+
+    private int calculateLevel(Monster monster) {
+        int base = Math.max(1, plugin.getConfig().getInt("core.mobs.default-level", 1));
+        int maximum = Math.max(base, plugin.getConfig().getInt("core.mobs.max-level", 30));
+        if (!plugin.getConfig().getBoolean("core.mobs.level-scaling.enabled", false)) return base;
+        int blocksPerLevel = Math.max(1, plugin.getConfig().getInt(
+                "core.mobs.level-scaling.blocks-from-world-spawn-per-level", 500));
+        double distance = monster.getLocation().distance(monster.getWorld().getSpawnLocation());
+        int bonus = (int) Math.floor(distance / blocksPerLevel);
+        int depthBonus = Math.max(0, (monster.getWorld().getSeaLevel() - monster.getLocation().getBlockY())
+                / Math.max(1, plugin.getConfig().getInt("core.mobs.level-scaling.depth-blocks-per-level", 24)));
+        return Math.max(1, Math.min(maximum, base + bonus + depthBonus));
+    }
+
+    private String rollRank() {
+        if (!plugin.getConfig().getBoolean("core.mobs.ranks.enabled", false)) return "common";
+        double roll = ThreadLocalRandom.current().nextDouble(100.0D);
+        double cursor = 0.0D;
+        String[] ranks = {"champion", "elite", "veteran", "hardened"};
+        for (String rank : ranks) {
+            cursor += Math.max(0.0D, plugin.getConfig().getDouble(
+                    "core.mobs.ranks.chances." + rank, 0.0D));
+            if (roll < cursor) return rank;
+        }
+        return "common";
+    }
+
+    private void applyRankScaling(Monster monster, String rank) {
+        double healthMultiplier = Math.max(0.1D, plugin.getConfig().getDouble(
+                "core.mobs.ranks.multipliers." + rank + ".health", 1.0D));
+        double damageMultiplier = Math.max(0.1D, plugin.getConfig().getDouble(
+                "core.mobs.ranks.multipliers." + rank + ".damage", 1.0D));
+        var health = monster.getAttribute(Attribute.MAX_HEALTH);
+        if (health != null) {
+            double maximum = Math.max(1.0D, Math.min(2048.0D, health.getBaseValue() * healthMultiplier));
+            health.setBaseValue(maximum);
+            monster.setHealth(maximum);
+        }
+        var damage = monster.getAttribute(Attribute.ATTACK_DAMAGE);
+        if (damage != null) {
+            damage.setBaseValue(Math.max(0.0D, Math.min(2048.0D,
+                    damage.getBaseValue() * damageMultiplier)));
+        }
+    }
+
+    private void updateNameplate(Monster monster) {
+        if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
+                || monster.getCustomName() != null) return;
+        String rank = rank(monster);
+        boolean commonVisible = plugin.getConfig().getBoolean(
+                "core.hud.nameplates.common-mobs-visible", false);
+        if ("common".equalsIgnoreCase(rank) && !commonVisible) return;
+        ChatColor rankColor = switch (rank.toLowerCase()) {
+            case "hardened" -> ChatColor.GREEN;
+            case "veteran" -> ChatColor.BLUE;
+            case "elite" -> ChatColor.LIGHT_PURPLE;
+            case "champion" -> ChatColor.GOLD;
+            default -> ChatColor.GRAY;
+        };
+        monster.setCustomName(rankColor + (rank.equals("common") ? "" : title(rank) + " ")
+                + monster.getType().name().replace('_', ' ')
+                + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]");
+        monster.setCustomNameVisible(true);
+    }
+
+    private String title(String rank) {
+        return rank.substring(0, 1).toUpperCase() + rank.substring(1).toLowerCase();
     }
 
     public int level(LivingEntity entity) {
