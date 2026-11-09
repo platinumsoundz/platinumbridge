@@ -20,6 +20,14 @@ softdepend:
   - EconomyShopGUI
   - DeluxeMenus
 
+permissions:
+  platinum.admin:
+    description: Access Platinum administration tools.
+    default: op
+  platinum.developer:
+    description: Access validated Platinum developer tools.
+    default: op
+
 commands:
   platinum:
     description: Master command routing executor for Platinum.
