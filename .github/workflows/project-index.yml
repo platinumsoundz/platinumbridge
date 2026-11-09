@@ -8,6 +8,11 @@ on:
       - 'docs/**'
       - '.github/workflows/**'
       - 'tools/project_index.py'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
   pull_request:
     branches: [feature/standalone-core]
     paths:
