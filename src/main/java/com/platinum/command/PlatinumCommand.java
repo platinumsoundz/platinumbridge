@@ -556,11 +556,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sender.sendMessage(ChatColor.YELLOW + "That ability is already " + (unlock ? "unlocked." : "locked."));
                 return;
             }
+            boolean wasExplicitlyLocked = profile.isAbilityLocked(abilityId);
             if (unlock) profile.unlockAbility(abilityId); else profile.lockAbility(abilityId);
             try {
                 profiles.save(target.getUniqueId());
             } catch (Exception saveFailure) {
-                if (unlock) profile.lockAbility(abilityId); else profile.unlockAbility(abilityId);
+                if (unlock) {
+                    profile.removeAbilityUnlock(abilityId);
+                    if (wasExplicitlyLocked) profile.lockAbility(abilityId);
+                } else {
+                    profile.unlockAbility(abilityId);
+                }
                 throw saveFailure;
             }
             boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
