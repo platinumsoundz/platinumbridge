@@ -65,7 +65,7 @@ public final class ModuleContext implements AutoCloseable {
             try {
                 task.run();
             } catch (Exception | LinkageError failure) {
-                recordTaskFailure("Repeating task failed and was cancelled.", failure);
+                recordTaskFailure("Repeating task failed and was cancelled: " + safeFailureMessage(failure), failure);
                 BukkitTask scheduled = scheduledReference.get();
                 if (scheduled != null) {
                     scheduled.cancel();
@@ -89,7 +89,7 @@ public final class ModuleContext implements AutoCloseable {
             try {
                 task.run();
             } catch (Exception | LinkageError failure) {
-                recordTaskFailure("One-shot task failed.", failure);
+                recordTaskFailure("One-shot task failed: " + safeFailureMessage(failure), failure);
             }
         };
         BukkitTask scheduled = Bukkit.getScheduler().runTaskLater(plugin, guardedTask, delayTicks);
@@ -101,6 +101,12 @@ public final class ModuleContext implements AutoCloseable {
         ensureOpen();
         resources.push(Objects.requireNonNull(resource, "resource"));
         return resource;
+    }
+
+    private static String safeFailureMessage(Throwable failure) {
+        String message = failure.getMessage();
+        return message == null || message.isBlank()
+                ? failure.getClass().getSimpleName() : message;
     }
 
     private void recordTaskFailure(String message, Throwable failure) {
@@ -130,7 +136,7 @@ public final class ModuleContext implements AutoCloseable {
             } catch (Exception | LinkageError exception) {
                 if (diagnostics != null) {
                     diagnostics.record(DiagnosticSeverity.WARNING, moduleId, DiagnosticPhase.MODULE_SHUTDOWN,
-                            "Module resource cleanup failed: " + exception.getClass().getSimpleName(), exception);
+                            "Module resource cleanup failed: " + safeFailureMessage(exception), exception);
                 } else {
                     plugin.getLogger().warning("[Module:" + moduleId + "] Resource cleanup failed: "
                             + exception.getMessage());
