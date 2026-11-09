@@ -104,24 +104,58 @@ public final class RewardTransactionLedger {
     }
 
     private void load() {
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
         try {
-            if (!Files.exists(file)) {
+            if (!Files.isRegularFile(file)) {
+                if (Files.isRegularFile(backup)) {
+                    transactions.putAll(readLedger(backup));
+                    plugin.getLogger().warning("Primary reward ledger missing; recovered its last known-good backup.");
+                }
                 return;
             }
-            YamlConfiguration yaml = new YamlConfiguration();
-            yaml.load(file.toFile());
-            for (String id : yaml.getKeys(false)) {
-                String rawState = yaml.getString(id);
-                try {
-                    transactions.put(id, State.valueOf(rawState));
-                } catch (RuntimeException invalid) {
-                    throw new IOException("Invalid reward transaction entry: " + id, invalid);
-                }
+            try {
+                transactions.putAll(readLedger(file));
+            } catch (Exception primaryFailure) {
+                if (!Files.isRegularFile(backup)) throw primaryFailure;
+                transactions.putAll(readLedger(backup));
+                plugin.getLogger().warning("Primary reward ledger was invalid; loaded the last known-good backup. "
+                        + "The damaged primary file was preserved for inspection.");
             }
         } catch (Exception failure) {
             available = false;
             plugin.getLogger().severe("Reward ledger could not be loaded; reward distribution is disabled: "
                     + failure.getMessage());
+        }
+    }
+
+    private static Map<String, State> readLedger(Path source) throws IOException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(source.toFile());
+        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+            throw new IOException("Invalid reward ledger YAML: " + source, invalid);
+        }
+        Map<String, State> restored = new LinkedHashMap<>();
+        for (String key : yaml.getKeys(false)) {
+            String decoded;
+            try {
+                decoded = new String(Base64.getUrlDecoder().decode(key), StandardCharsets.UTF_8);
+                if (!storageKey(decoded).equals(key)) throw new IllegalArgumentException("Non-canonical transaction key.");
+                restored.put(key, State.valueOf(yaml.getString(key)));
+            } catch (RuntimeException invalid) {
+                throw new IOException("Invalid reward transaction entry: " + key, invalid);
+            }
+        }
+        return restored;
+    }
+
+    static boolean isValidLedgerFile(Path candidate) {
+        if (!Files.isRegularFile(candidate)) return false;
+        try {
+            readLedger(candidate);
+            return true;
+        } catch (IOException invalid) {
+            return false;
         }
     }
 
@@ -134,6 +168,14 @@ public final class RewardTransactionLedger {
                 yaml.set(entry.getKey(), entry.getValue().name());
             }
             Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
+            Path backup = file.resolveSibling(file.getFileName() + ".bak");
+            if (Files.isRegularFile(file)) {
+                if (isValidLedgerFile(file)) {
+                    Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                } else if (!Files.isRegularFile(backup)) {
+                    throw new IOException("Refusing to replace an invalid reward ledger without a known-good backup.");
+                }
+            }
             try {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
