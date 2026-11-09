@@ -36,7 +36,6 @@ public class Platinum extends JavaPlugin implements Listener {
     private static Platinum instance;
 
     private ConfigurationEngine configEngine;
-    private BridgeManager bridgeManager;
     private MechanicsManager mechanicsManager;
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
@@ -140,9 +139,6 @@ public class Platinum extends JavaPlugin implements Listener {
         if (moduleRegistry != null) {
             moduleRegistry.disableAll();
         }
-        if (bridgeManager != null) {
-            bridgeManager.shutdown();
-        }
         if (mechanicsManager != null) {
             mechanicsManager.shutdown();
         }
@@ -154,10 +150,6 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public static Platinum getInstance() {
         return instance;
-    }
-
-    public BridgeManager getBridgeManager() {
-        return bridgeManager;
     }
 
     public MechanicsManager getMechanicsManager() {
