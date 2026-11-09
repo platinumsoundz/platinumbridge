@@ -2,9 +2,9 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 2 — player-data precision and persistence hardening
+**Current work:** Batch 2 — player journey, persistence and shared content-instance contracts
 **Release status:** Not release-ready
-**Latest implementation commit before this handover update:** `3da5a8ba7fed2c2a53e8b903dbdea2c7ae05ef8b`
+**Latest implementation commit before this handover update:** `af5bcc14e761390dc545a927e44886b50c59ba4d`
 
 ## Owner rules
 
