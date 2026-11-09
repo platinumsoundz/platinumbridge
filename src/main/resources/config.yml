@@ -28,6 +28,9 @@ core:
       farming-harvest-xp: 2
       fishing-catch-xp: 5
       fighting-kill-xp: 3
+      foraging-block-xp: 1
+      excavation-block-xp: 1
+      archery-hit-xp: 2
     catalogue:
       - archery
       - fighting
