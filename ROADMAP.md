@@ -142,3 +142,16 @@ Use these labels:
 - **Release ready:** all applicable gates above pass and the Owner approves.
 
 Do not combine these labels into a misleading single completion percentage.
+
+## Latest readiness pass — 2026-11-09
+
+- [x] Nether Star destinations now display unavailable/Coming Soon states based on module readiness for Shop, Skills, Profile, Progression, Survival, Sleeves, Forge, Trading and developer test equipment.
+- [x] Sleeve prototype grants are guarded while the Sleeve module is disabled.
+- [x] Platinum Sword developer grants are guarded by both item and combat module readiness.
+- [x] Explicit module enable defaults are now declared in `core.modules`; Sleeves and Trading default off.
+- [x] First test archive naming/version aligned to `PlatinumBridge-0.1.0-test.jar` without changing the plugin data-folder identity.
+- [x] Stale Forge mod boilerplate removed from Gradle properties.
+- [x] CI workflow now avoids cancelling in-progress builds and verifies the packaged JAR descriptor/main class plus SHA-256 checksum.
+- [x] Separate-server test checklist added: [docs/PRIVATE_TEST_SERVER_CHECKLIST.md](docs/PRIVATE_TEST_SERVER_CHECKLIST.md).
+
+**Still blocking the candidate:** GitHub Actions creates the Gradle job but assigns no runner (`runner_id=0`), executes zero steps and produces no logs/artifacts. This is currently a runner allocation/infrastructure failure, not evidence of a Java compile failure or a passing build. See [Release Readiness](docs/RELEASE_READINESS.md).
