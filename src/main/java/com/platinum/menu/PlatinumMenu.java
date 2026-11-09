@@ -396,6 +396,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(24, button(Material.COMPARATOR, ChatColor.AQUA + "HUD & Display Settings",
                 "Toggle your personal sidebar and player nameplate.",
                 "Movement, flight and mob settings are being built."));
+        if (player.hasPermission("platinum.admin")) {
+            inventory.setItem(25, button(Material.REDSTONE_COMPARATOR, ChatColor.GOLD + "RPG Systems Controls",
+                    "Configure movement, flight and mob feature gates.",
+                    "Some advanced mechanics are still being implemented."));
+        }
         player.openInventory(inventory);
     }
 
