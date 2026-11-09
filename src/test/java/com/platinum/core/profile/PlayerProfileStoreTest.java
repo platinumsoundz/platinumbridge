@@ -191,6 +191,23 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void backupRotationFailureDoesNotReplaceThePrimaryProfile() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile first = new PlayerProfile(playerId);
+        first.setExperience(100L);
+        store().save(first);
+
+        Path directory = temporaryDirectory.resolve("profiles");
+        Path backup = directory.resolve(playerId + ".yml.bak");
+        Files.createDirectory(backup);
+
+        PlayerProfile replacement = new PlayerProfile(playerId);
+        replacement.setExperience(200L);
+        assertThrows(IOException.class, () -> store().save(replacement));
+        assertEquals(100L, store().load(playerId).experience());
+    }
+
+    @Test
     void refusesProfilesWrittenByAFutureSchema() throws IOException {
         UUID playerId = UUID.randomUUID();
         Path directory = temporaryDirectory.resolve("profiles");
