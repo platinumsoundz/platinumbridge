@@ -83,6 +83,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     public boolean toggleSidebar(Player player) {
         boolean next = !sidebarEnabled(player);
         player.getPersistentDataContainer().set(sidebarPreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
+        lastFrames.remove(player.getUniqueId());
         refresh(player);
         return next;
     }
@@ -144,12 +145,14 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (!sidebarEnabled(player)) {
             Objective existing = board.getObjective("platinum_hud");
             if (existing != null) existing.unregister();
+            lastFrames.remove(player.getUniqueId());
             return;
         }
         Objective objective = board.getObjective("platinum_hud");
         if (objective == null) {
             objective = board.registerNewObjective("platinum_hud", "dummy", ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "PLATINUM");
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+            lastFrames.remove(player.getUniqueId());
         }
 
         PlayerProfile profile = null;
