@@ -153,3 +153,17 @@ A first working Auto-Sell Chest foundation has now been added to the standalone 
 - The feature can be disabled with `core.shop.auto-sell-chest.enabled`; the interval is configurable with `core.shop.auto-sell-chest.interval-seconds`.
 
 This is committed to the development branch only. It still requires a successful Paper build and in-game testing, especially around tile-state persistence, chest placement/break behaviour, and restart recovery. The current GitHub Actions runner issue has prevented compilation verification.
+
+
+### Native mob spawner marketplace
+
+The marketplace now includes a dedicated Mob Spawners category with four typed products:
+
+- Zombie Spawner
+- Skeleton Spawner
+- Spider Spawner
+- Creeper Spawner
+
+These are not ordinary unconfigured spawner items. Each purchased item carries a Platinum persistent-data type. On placement, the standalone plugin configures the real Minecraft `CreatureSpawner` with the selected mob type and configurable delay, spawn count, nearby-entity cap, player activation range, and spawn range. The placed block stores its type and owner UUID. Only the owner or a Platinum administrator can reclaim it; reclaiming returns the correctly typed item. The spawner uses Minecraft's native spawning engine and remains subject to normal world, light, and player-range rules.
+
+The supported mob list is deliberately limited to zombie, skeleton, spider, and creeper for the initial economy balance. Spawner products cannot be sold back to the marketplace. Settings live under `core.shop.spawners`.
