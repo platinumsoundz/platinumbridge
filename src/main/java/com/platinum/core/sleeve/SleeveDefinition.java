@@ -19,7 +19,8 @@ public record SleeveDefinition(
         String displayName,
         String description,
         Map<String, Double> passiveModifiers,
-        Set<String> activeAbilityIds
+        Set<String> activeAbilityIds,
+        boolean canonApproved
 ) {
     public SleeveDefinition {
         Objects.requireNonNull(id, "id");
