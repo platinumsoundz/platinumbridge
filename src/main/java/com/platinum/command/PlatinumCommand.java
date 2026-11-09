@@ -116,8 +116,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return true;
         }
         if (args.length > 0 && ("confirm".equalsIgnoreCase(args[0]) || "cancel".equalsIgnoreCase(args[0]))) {
-            if (!requireCapability(sender, "developer.tools")) {
-                sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+            if (!requireCapability(sender, "developer.settings")) {
                 return true;
             }
             if (!(sender instanceof Player player)) {
@@ -179,7 +178,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if ("give".equalsIgnoreCase(args[1])) {
             if (!requireCapability(sender, "admin.panel")) {
-                sender.sendMessage(ChatColor.RED + "Only admins can issue medical supplies.");
                 return;
             }
             if (args.length < 4 || args.length > 5) {
@@ -294,8 +292,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleShopCommand(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.panel")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to manage the Platinum shop.");
+        if (!requireCapability(sender, "admin.config")) {
             return;
         }
         if (args.length != 2 || !"reload".equalsIgnoreCase(args[1])) {
@@ -319,7 +316,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     private void handleSkills(CommandSender sender, String[] args) {
         if (args.length >= 2 && "give".equalsIgnoreCase(args[1])) {
             if (!requireCapability(sender, "admin.panel")) {
-                sender.sendMessage(ChatColor.RED + "Only admins can award skill XP.");
                 return;
             }
             if (args.length != 5) {
@@ -362,7 +358,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         Player target;
         if (args.length == 2) {
             if (!requireCapability(sender, "admin.panel")) {
-                sender.sendMessage(ChatColor.RED + "Only admins can inspect another player's skills.");
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -403,7 +398,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         Player target;
         if (args.length == 2) {
             if (!requireCapability(sender, "admin.panel")) {
-                sender.sendMessage(ChatColor.RED + "Only admins can inspect another player's balance.");
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -433,7 +427,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleMoney(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.panel")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to manage balances.");
             return;
         }
         if (args.length != 4 || !("add".equalsIgnoreCase(args[2])
@@ -731,8 +724,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleDeveloperSetting(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "developer.tools")) {
-            sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+        if (!requireCapability(sender, "developer.settings")) {
             return;
         }
         if (args.length != 3) {
@@ -773,7 +765,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         Player target;
         if (args.length == 2) {
             if (!requireCapability(sender, "admin.panel")) {
-                sender.sendMessage(ChatColor.RED + "Only staff can inspect another player's progression.");
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -823,7 +814,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleExperienceCommand(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.panel")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to adjust Platinum XP.");
             return;
         }
         if (args.length != 4) {
@@ -888,7 +878,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleLevelCommand(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.panel")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to adjust Platinum levels.");
             return;
         }
         int maximumLevel = plugin.getProgressionService().maximumLevel();
@@ -937,7 +926,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleSleeveCommand(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "developer.tools")) {
-            sender.sendMessage(ChatColor.RED + "Sleeve testing requires platinum.developer.");
             return;
         }
         if (!(sender instanceof Player player)) {
@@ -1006,7 +994,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         Player target;
         if (args.length == 2) {
             if (!requireCapability(sender, "admin.panel")) {
-                sender.sendMessage(ChatColor.RED + "Only staff can inspect another player's abilities.");
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -1053,7 +1040,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleAbilityCommand(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.panel")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to manage Platinum abilities.");
             return;
         }
         if (args.length != 4 || !("unlock".equalsIgnoreCase(args[2]) || "revoke".equalsIgnoreCase(args[2]))) {
