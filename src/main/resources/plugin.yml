@@ -15,10 +15,7 @@ permissions:
 commands:
   platinum:
     description: Platinum control panel and command root.
-    usage: /platinum
+    usage: /platinum [trade|balance|shop|survival|skills]
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
-  trade:
-    description: Secure player-to-player item trading.
-    usage: /platinum trade <player|accept|deny|cancel>
