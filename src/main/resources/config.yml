@@ -4,6 +4,11 @@ core:
     base-xp-per-level: 100
     increment-per-level: 50
     maximum-level: 1000000
+    # Optional level-gated Platinum ability IDs. Example:
+    # ability-unlocks:
+    #   movement.air_dash: 5
+    #   movement.combat_roll: 10
+    ability-unlocks: {}
     rewards:
       # Hostile mob kills earn XP only when not spawned by a mob spawner.
       mob-kill-xp: 5
