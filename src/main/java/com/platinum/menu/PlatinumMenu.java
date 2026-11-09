@@ -185,7 +185,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 4 -> {
                 if (tradingEnabled()) openTradeRequests(player, 0);
             }
-            case SWORD_SLOT -> givePlatinumSword(player);
+            case SWORD_SLOT -> {
+                if (player.hasPermission("platinum.developer") && moduleEnabled("items") && moduleEnabled("combat")) {
+                    givePlatinumSword(player);
+                } else {
+                    player.sendMessage(ChatColor.YELLOW + "Platinum Sword test grants are unavailable.");
+                }
+            }
             case SLEEVE_TEST_SLOT -> {
                 if (player.hasPermission("platinum.developer") && sleevesEnabled()) giveSleevePrototype(player);
                 else player.sendMessage(ChatColor.YELLOW + "Sleeve prototype grants are disabled on this server profile.");
@@ -273,6 +279,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         boolean survivalReady = moduleEnabled("survival") && profileReady;
         boolean sleevesReady = sleevesEnabled() && profileReady;
         boolean forgeReady = moduleEnabled("forge");
+        boolean swordReady = moduleEnabled("items") && moduleEnabled("combat");
         int incomingTrades = tradingEnabled
                 ? plugin.getTradeModule().service().incomingRequests(player.getUniqueId()).size() : 0;
         inventory.setItem(4, button(tradingEnabled
@@ -312,8 +319,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 tradingEnabled ? "Browse online players and send secure trade requests."
                         : "Durable escrow and restart recovery are being completed."));
         if (player.hasPermission("platinum.developer")) {
-            inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD,
-                    ChatColor.GOLD + "Platinum Sword Test", "Developer test item."));
+            inventory.setItem(SWORD_SLOT, button(swordReady ? Material.DIAMOND_SWORD : Material.GRAY_STAINED_GLASS_PANE,
+                    swordReady ? ChatColor.GOLD + "Platinum Sword Test" : ChatColor.GRAY + "Platinum Sword • Unavailable",
+                    swordReady ? "Developer test item." : "Item identity or combat service is unavailable."));
             inventory.setItem(SLEEVE_TEST_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
                     sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Prototype Test" : ChatColor.GRAY + "Sleeve Prototype • Disabled",
                     sleevesReady ? "Developer test item; neutral prototype only." : "Enable the Sleeve module on a dedicated development profile first."));
