@@ -8,6 +8,7 @@ public final class SleeveModule implements PlatinumModule {
 
     private SleeveRegistry registry;
     private SleeveLoadoutService loadouts;
+    private SleeveItemFactory items;
 
     @Override
     public String id() {
@@ -23,6 +24,7 @@ public final class SleeveModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         registry = new SleeveRegistry();
         loadouts = new SleeveLoadoutService(registry);
+        items = new SleeveItemFactory(context.plugin());
     }
 
     public SleeveRegistry registry() {
@@ -30,6 +32,13 @@ public final class SleeveModule implements PlatinumModule {
             throw new IllegalStateException("Sleeve module is not enabled.");
         }
         return registry;
+    }
+
+    public SleeveItemFactory items() {
+        if (items == null) {
+            throw new IllegalStateException("Sleeve module is not enabled.");
+        }
+        return items;
     }
 
     public SleeveLoadoutService loadouts() {
