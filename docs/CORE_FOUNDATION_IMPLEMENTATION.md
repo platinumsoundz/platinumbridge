@@ -1,0 +1,69 @@
+# PlatinumBridge Core Foundation — Implemented Code
+
+**Branch:** `docs/fresh-server-gradle-foundation`
+**Status:** Initial source implementation committed; full Gradle compile and runtime verification still pending.
+**Compatibility target currently configured:** Paper API 1.20.1, Java 21.
+
+## What is now in source
+
+### Module lifecycle
+Package: `com.platinum.core.module`
+
+- `PlatinumModule` defines a stable module ID and enable/disable lifecycle.
+- `ModuleRegistry` registers modules, starts them in order and stops them in reverse order.
+- Individual module failures are isolated; a failed module's startup is rolled back without preventing independent modules from starting.
+- `ModuleContext` tracks Bukkit listeners, scheduled tasks and closeable resources, cleaning them up in reverse registration order.
+- Each module can be disabled through `core.modules.<id>.enabled` in config.
+
+### Player profiles
+Package: `com.platinum.core.profile`
+
+- UUID-keyed profile model with Platinum-owned XP, level, unlocked abilities and named statistics.
+- Versioned YAML storage in the plugin data folder under `profiles/<uuid>.yml`.
+- Atomic file replacement where supported, UUID mismatch checks and invalid-YAML rejection.
+- Main-thread profile service with explicit load, save, unload and shutdown-save operations.
+- Session module loads online players and handles join/quit lifecycle.
+
+**Ownership boundary:** The new profile does not claim balances, LuckPerms ranks, AuraSkills progression or other external plugin values. Those remain with their current authoritative systems until a deliberate migration is designed.
+
+**Known first-pass limitation:** File I/O is synchronous and intended for the initial foundation. A queued/asynchronous persistence adapter is required before high-volume production use. Save failures are logged; a future durability layer should add retry queues and backups.
+
+### Ability engine
+Package: `com.platinum.core.ability`
+
+- Stable ability IDs, permission gates, requirements predicates and action callbacks.
+- One activation entry point with consistent result codes.
+- Per-player/per-ability monotonic cooldown tracking.
+- Cooldowns are cleared on player quit.
+- Ability definitions can be registered incrementally while legacy handlers remain in place.
+
+The existing movement listeners have not yet been migrated to this service. This is intentional: the new engine is introduced alongside the legacy implementation so behaviour can be ported one mechanic at a time.
+
+## Bootstrap changes
+
+- `Platinum` now creates MechanicsManager before RewardsManager and BridgeManager, so reward providers have their dependencies available during bridge initialization.
+- The new profile and ability modules are registered during startup.
+- `EventsRegister` no longer creates a second MechanicsManager, avoiding duplicate mechanics listeners.
+- Command binding checks for missing plugin.yml declarations instead of dereferencing null.
+- Existing bridge adapters and legacy mechanics are retained.
+
+## Current safety / verification limits
+
+- No live MineKeep configuration, world data or installed plugins were changed.
+- No legacy mechanics have been deleted or silently replaced.
+- No Gradle build has yet been confirmed successful. The GitHub workflow has repeatedly failed before exposing readable job-step logs; do not treat source commits as proof of compilation.
+- The profile store is synchronous and is not yet production-hardened for large populations.
+- The new modules are the foundation, not completion of every planned feature. Movement, combat, weapons, economy, quests, pets, parties, guilds, HUD channels and Admin/Developer GUI still require implementation and parity testing.
+
+## Next implementation sequence
+
+1. Add module diagnostics and typed configuration access.
+2. Build a persistence abstraction and migration/backup support.
+3. Port the existing movement abilities through the new AbilityService, preserving legacy behaviour behind feature switches until verified.
+4. Build combat and item identity services.
+5. Build the central UI/HUD coordinator and replace unsafe fixed-slot menu behaviour.
+6. Add economy/reward transaction ownership and idempotency.
+7. Implement Admin and Developer Mode with permissions, validation and audit logs.
+8. Complete integrations and optional content modules, including The 5 Sleeves pack.
+
+**Approval boundary:** Source changes in this document are limited to the new first-party core foundation and safe bootstrap ordering. Production deployment and merging remain separate approvals.
