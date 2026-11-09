@@ -81,8 +81,13 @@ public final class ModuleRegistry {
             register(module);
             return module;
         } catch (Exception | LinkageError failure) {
-            diagnose(DiagnosticSeverity.ERROR, id, DiagnosticPhase.MODULE_STARTUP,
-                    "Module construction or registration failed: " + safeMessage(failure), failure);
+            String message = "Module construction or registration failed: " + safeMessage(failure);
+            if (diagnostics == null) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "[Modules] " + id + ": " + message, failure);
+            } else {
+                diagnose(DiagnosticSeverity.ERROR, id, DiagnosticPhase.MODULE_STARTUP, message, failure);
+            }
             return null;
         }
     }
