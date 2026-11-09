@@ -1,0 +1,134 @@
+package com.platinum.core.module;
+
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Owns the lifecycle of first-party PlatinumBridge modules.
+ *
+ * Modules start in registration order and stop in reverse order. A failed
+ * module is rolled back without preventing independent modules from starting.
+ */
+public final class ModuleRegistry {
+
+    private final JavaPlugin plugin;
+    private final Map<String, Entry> entries = new LinkedHashMap<>();
+    private boolean started;
+    private boolean closed;
+
+    public ModuleRegistry(JavaPlugin plugin) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+    }
+
+    public synchronized void register(PlatinumModule module) {
+        Objects.requireNonNull(module, "module");
+        if (started || closed) {
+            throw new IllegalStateException("Modules cannot be registered after startup has begun.");
+        }
+
+        String id = Objects.requireNonNull(module.id(), "module id").trim().toLowerCase();
+        if (!id.matches("[a-z0-9][a-z0-9._-]*")) {
+            throw new IllegalArgumentException("Invalid module id: " + id);
+        }
+        if (entries.containsKey(id)) {
+            throw new IllegalArgumentException("Duplicate module id: " + id);
+        }
+        entries.put(id, new Entry(module));
+    }
+
+    public synchronized void enableAll() {
+        if (closed) {
+            throw new IllegalStateException("Module registry is closed.");
+        }
+        if (started) {
+            return;
+        }
+        started = true;
+
+        for (Map.Entry<String, Entry> item : entries.entrySet()) {
+            String id = item.getKey();
+            Entry entry = item.getValue();
+            entry.context = new ModuleContext(plugin, id);
+            entry.state = ModuleState.ENABLING;
+
+            try {
+                entry.module.enable(entry.context);
+                entry.state = ModuleState.ENABLED;
+                plugin.getLogger().info("[Modules] Enabled " + entry.module.displayName() + " (" + id + ").");
+            } catch (Exception | LinkageError failure) {
+                entry.state = ModuleState.FAILED;
+                plugin.getLogger().severe("[Modules] Failed to enable " + id + ": " + failure.getMessage());
+                rollback(entry);
+            }
+        }
+    }
+
+    public synchronized void disableAll() {
+        if (closed) {
+            return;
+        }
+        List<Entry> reverse = new ArrayList<>(entries.values());
+        Collections.reverse(reverse);
+
+        for (Entry entry : reverse) {
+            if (entry.state == ModuleState.ENABLED || entry.state == ModuleState.DEGRADED
+                    || entry.state == ModuleState.FAILED) {
+                entry.state = ModuleState.DISABLING;
+                try {
+                    entry.module.disable();
+                } catch (Exception | LinkageError failure) {
+                    plugin.getLogger().warning("[Modules] Error disabling " + entry.module.id()
+                            + ": " + failure.getMessage());
+                } finally {
+                    if (entry.context != null) {
+                        entry.context.close();
+                    }
+                    entry.state = ModuleState.DISABLED;
+                }
+            } else if (entry.context != null) {
+                entry.context.close();
+            }
+        }
+        closed = true;
+    }
+
+    public synchronized ModuleState stateOf(String moduleId) {
+        Entry entry = entries.get(moduleId.toLowerCase());
+        return entry == null ? null : entry.state;
+    }
+
+    public synchronized Map<String, ModuleState> states() {
+        Map<String, ModuleState> snapshot = new LinkedHashMap<>();
+        entries.forEach((id, entry) -> snapshot.put(id, entry.state));
+        return Collections.unmodifiableMap(snapshot);
+    }
+
+    private void rollback(Entry entry) {
+        try {
+            entry.module.disable();
+        } catch (Exception | LinkageError cleanupFailure) {
+            plugin.getLogger().warning("[Modules] Rollback failed for " + entry.module.id()
+                    + ": " + cleanupFailure.getMessage());
+        } finally {
+            if (entry.context != null) {
+                entry.context.close();
+            }
+        }
+    }
+
+    private static final class Entry {
+        private final PlatinumModule module;
+        private ModuleContext context;
+        private ModuleState state = ModuleState.REGISTERED;
+
+        private Entry(PlatinumModule module) {
+            this.module = module;
+        }
+    }
+}
