@@ -99,6 +99,15 @@ core:
     auto-sell-chest:
       enabled: true
       interval-seconds: 60
+    spawners:
+      enabled: true
+      initial-delay-ticks: 200
+      minimum-delay-ticks: 200
+      maximum-delay-ticks: 800
+      spawn-count: 4
+      max-nearby-entities: 6
+      player-range: 16
+      spawn-range: 4
     products:
       grass_block:
         category: blocks
@@ -499,6 +508,38 @@ core:
         price: '120.00'
         sell-price: '30.00'
         name: Magma Blocks x16
+      zombie_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: ZOMBIE
+        amount: 1
+        price: '2500.00'
+        sell-price: '0.00'
+        name: Zombie Spawner
+      skeleton_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: SKELETON
+        amount: 1
+        price: '3000.00'
+        sell-price: '0.00'
+        name: Skeleton Spawner
+      spider_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: SPIDER
+        amount: 1
+        price: '2200.00'
+        sell-price: '0.00'
+        name: Spider Spawner
+      creeper_spawner:
+        category: spawners
+        material: SPAWNER
+        spawner-type: CREEPER
+        amount: 1
+        price: '4500.00'
+        sell-price: '0.00'
+        name: Creeper Spawner
   modules:
     profiles:
       enabled: true
