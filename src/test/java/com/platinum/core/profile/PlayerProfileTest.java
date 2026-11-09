@@ -3,6 +3,8 @@ package com.platinum.core.profile;
 import org.junit.jupiter.api.Test;
 
 import com.platinum.core.sleeve.SleeveIds;
+import com.platinum.core.content.ContentInstance;
+import com.platinum.core.content.ContentId;
 
 import java.util.UUID;
 
@@ -64,6 +66,37 @@ class PlayerProfileTest {
         profile.releaseContent(creature);
         assertFalse(profile.ownsContent(creature));
         assertTrue(profile.ownsContent(vehicle));
+    }
+
+    @Test
+    void supportsMultipleIndependentInstancesOfTheSameContentDefinition() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentId species = ContentId.parse("platinum:storm_wolf");
+        ContentInstance first = ContentInstance.create(species);
+        ContentInstance second = ContentInstance.create(species);
+
+        profile.addContentInstance(first);
+        profile.addContentInstance(second);
+        assertEquals(2, profile.contentInstances().size());
+        assertTrue(profile.ownsContent(species));
+        assertThrows(IllegalStateException.class, () -> profile.releaseContent(species));
+
+        profile.updateContentInstance(new ContentInstance(first.instanceId(), species,
+                4, 250L, "Tempest", java.util.Map.of("health", 50.0D), java.util.Map.of()));
+        assertEquals(4, profile.contentInstance(first.instanceId()).orElseThrow().level());
+        assertTrue(profile.removeContentInstance(first.instanceId()).isPresent());
+        assertTrue(profile.ownsContent(species));
+        assertTrue(profile.removeContentInstance(second.instanceId()).isPresent());
+        profile.releaseContent(species);
+        assertFalse(profile.ownsContent(species));
+    }
+
+    @Test
+    void rejectsDuplicateContentInstanceIds() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance instance = ContentInstance.create(ContentId.parse("platinum:hover_buggy"));
+        profile.addContentInstance(instance);
+        assertThrows(IllegalArgumentException.class, () -> profile.addContentInstance(instance));
     }
 
     @Test
