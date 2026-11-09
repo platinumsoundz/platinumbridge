@@ -194,3 +194,54 @@ For each task record:
 - Branch and commit.
 
 Do not start dependent gameplay modules until their shared contracts and test harness exist.
+## Immediate active work — private test candidate stabilisation (2026-11-09)
+
+The older epics remain useful for expansion, but they are not the immediate work order. The current branch already contains source implementations for several systems. Follow this evidence-first sequence before adding another large feature.
+
+### PB-RC01 — Restore actionable build verification (P0)
+- Inspect the current Gradle workflow and runner failures.
+- Ensure the job exposes actionable step summaries and retains build logs/test reports even on failure.
+- Run clean compile, tests and package on the configured Paper/Java target.
+- Fix concrete diagnostics in batches; do not guess at compiler errors when the runner provides no steps.
+- **Acceptance:** green clean CI run, JAR artifact, test reports and exact commit SHA.
+
+### PB-RC02 — Bootstrap and module readiness (P0)
+- Audit construction, registration order, required services and shutdown.
+- Add readiness states and reason strings: ENABLED, DISABLED_BY_CONFIG, UNAVAILABLE_DEPENDENCY, FAILED_STARTUP.
+- Keep independent modules available when an optional module fails.
+- **Acceptance:** startup smoke tests, null/dependency guards and deterministic shutdown.
+
+### PB-RC03 — Nether Star menu release audit (P0)
+- Inventory each menu page, slot, handler, permission and destination.
+- Preserve current layout; route routine player actions through the Nether Star.
+- Replace incomplete actions with non-clickable Coming soon/Disabled states.
+- Verify item recovery, drop/death/respawn, drag/click boundaries and full inventory.
+- **Acceptance:** no dead click, empty destination, permission bypass or menu-item duplication in the acceptance checklist.
+
+### PB-RC04 — Core data and progression hardening (P1)
+- Test profile create/load/save/quit/restart and corrupt-file behaviour.
+- Add XP event cooldowns/anti-farm and validate progression bounds.
+- **Acceptance:** restart and repeat-event tests pass; no lost or duplicated progression.
+
+### PB-RC05 — Economy and shop transaction hardening (P1)
+- Add durable transaction IDs/journal and idempotent buy/sell flows.
+- Verify item delivery, inventory capacity, rollback, Auto-Sell Chest ownership and spawner anti-farm.
+- Add quantity/confirmation and receipts to the player GUI.
+- **Acceptance:** retry, disconnect and restart cannot duplicate currency or items.
+
+### PB-RC06 — Durable player trade (P1; feature disabled until complete)
+- Persist escrow before acknowledging an offer change.
+- Recover/cancel/refund in-progress trades after restart.
+- Add atomic two-account currency transfer only after transaction gateway is durable.
+- **Acceptance:** two-player tests for accept/decline/cancel/modify/confirm/disconnect/restart/overflow; no lost or duplicated items.
+
+### PB-RC07 — Survival and combat verification (P1)
+- Test thirst/stamina/temperature/injury/medical treatment and event lifecycle.
+- Add jump/swing stamina costs only with configurable safe handling.
+- Verify Blood Moon/Acid Rain damage, armour protection, cleanup and restart state.
+- **Acceptance:** reproducible tests and documented balance defaults; unimplemented hordes/supply drops remain Coming soon.
+
+### PB-RC08 — Private candidate handover (P1)
+- Produce release notes, checksum, fresh-server instructions, known limitations and rollback.
+- Do not tag, publish or deploy until Owner reviews the artifact and explicitly approves.
+- **Acceptance:** private test candidate passes the Release Readiness gates.
