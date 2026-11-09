@@ -21,6 +21,8 @@ class BuiltInContentCatalogTest {
                 legacy.resolve("weapon.platinum_sword").orElseThrow());
         assertEquals(BuiltInContentCatalog.GRAPPLING_HOOK,
                 legacy.resolve("utility.grappling_hook").orElseThrow());
-        assertEquals(2, content.definitions().size());
+        assertEquals(7, content.definitions().size());
+        assertTrue(com.platinum.core.sleeve.SleeveIds.all().stream()
+                .allMatch(id -> content.find(id).orElseThrow().kind() == ContentKind.OTHER));
     }
 }
