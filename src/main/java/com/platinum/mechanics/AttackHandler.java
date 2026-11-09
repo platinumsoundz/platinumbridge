@@ -41,7 +41,7 @@ public class AttackHandler implements Listener {
         }
 
         if (isPlatinumSword) {
-            String strengthRaw = plugin.getBridgeManager().getPlaceholderValue(player, "%auraskills_strength%");
+            String strengthRaw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.strength%");
             double strengthLevel = 1.0;
             try { strengthLevel = Double.parseDouble(strengthRaw); } catch (Exception e) { strengthLevel = 1.0; }
 
