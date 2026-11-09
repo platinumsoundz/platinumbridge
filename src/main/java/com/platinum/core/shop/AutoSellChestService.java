@@ -83,8 +83,14 @@ public final class AutoSellChestService implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        if (!identities.is(event.getItemInHand(), ITEM_ID)) return;
         Block block = event.getBlockPlaced();
+        boolean placingAutoSell = identities.is(event.getItemInHand(), ITEM_ID);
+        if (block.getType() == Material.CHEST && wouldCreateAutoSellDoubleChest(block, placingAutoSell)) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cAuto-Sell Chests must remain single chests; they cannot be joined to another chest.");
+            return;
+        }
+        if (!placingAutoSell) return;
         if (!(block.getState() instanceof TileState state) || !(block.getState() instanceof Chest)) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cAuto-Sell Chests must be placed as single chests.");
@@ -156,6 +162,17 @@ public final class AutoSellChestService implements Listener {
     private boolean isAutoSellChest(Block block) {
         return block.getState() instanceof Chest chest
                 && chest.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE);
+    }
+
+    private boolean wouldCreateAutoSellDoubleChest(Block placed, boolean placingAutoSell) {
+        for (org.bukkit.block.BlockFace face : new org.bukkit.block.BlockFace[]{
+                org.bukkit.block.BlockFace.NORTH, org.bukkit.block.BlockFace.SOUTH,
+                org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.WEST}) {
+            Block adjacent = placed.getRelative(face);
+            if (adjacent.getType() != Material.CHEST) continue;
+            if (placingAutoSell || isAutoSellChest(adjacent)) return true;
+        }
+        return false;
     }
 
     private boolean isAutoSellChest(org.bukkit.inventory.Inventory inventory) {
