@@ -38,6 +38,9 @@ public final class MobBehaviourModule implements PlatinumModule {
     private static final Set<EntityType> AQUATIC_HUNTERS = Set.of(
             EntityType.DROWNED, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN
     );
+    private static final Set<EntityType> CRAWLERS = Set.of(
+            EntityType.SILVERFISH, EntityType.ENDERMITE, EntityType.CAVE_SPIDER
+    );
 
     private JavaPlugin plugin;
     private NamespacedKey groundCooldownKey;
@@ -45,6 +48,7 @@ public final class MobBehaviourModule implements PlatinumModule {
     private NamespacedKey climbingCooldownKey;
     private NamespacedKey aerialCooldownKey;
     private NamespacedKey aquaticCooldownKey;
+    private NamespacedKey crawlerCooldownKey;
 
     @Override public String id() { return "mob-behaviours"; }
     @Override public String displayName() { return "Budgeted Mob Behaviour AI"; }
@@ -57,6 +61,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         climbingCooldownKey = new NamespacedKey(plugin, "climber_next_pull");
         aerialCooldownKey = new NamespacedKey(plugin, "aerial_hunter_next_dive");
         aquaticCooldownKey = new NamespacedKey(plugin, "aquatic_hunter_next_burst");
+        crawlerCooldownKey = new NamespacedKey(plugin, "crawler_next_scamper");
         context.runTaskTimer(this::tickBehaviours, 10L, 10L);
     }
 
@@ -96,6 +101,10 @@ public final class MobBehaviourModule implements PlatinumModule {
                 } else if (config.getBoolean("core.mobs.movement.aquatic-hunter", false)
                         && AQUATIC_HUNTERS.contains(mob.getType())
                         && applyAquaticHunter(mob, player, now, config)) {
+                    updates++;
+                } else if (config.getBoolean("core.mobs.movement.crawler", false)
+                        && CRAWLERS.contains(mob.getType())
+                        && applyCrawler(mob, player, now, config)) {
                     updates++;
                 } else if (config.getBoolean("core.mobs.movement.ground-hunter", false)
                         && GROUND_HUNTERS.contains(mob.getType())
@@ -158,6 +167,29 @@ public final class MobBehaviourModule implements PlatinumModule {
         setNext(mob, aquaticCooldownKey, now,
                 config.getLong("core.mobs.movement.aquatic-hunter-cooldown-ms", 6_000L));
         announceNearby(mob, ChatColor.BLUE + "≈ " + mob.getType().name().replace('_', ' ') + " surges!");
+        return true;
+    }
+
+    private boolean applyCrawler(Monster mob, Player player, long now,
+                                 org.bukkit.configuration.file.FileConfiguration config) {
+        double distance = mob.getLocation().distance(player.getLocation());
+        double minimum = clamp(config.getDouble(
+                "core.mobs.movement.crawler-min-range", 2.5D), 1.5D, 8.0D);
+        double maximum = clamp(config.getDouble(
+                "core.mobs.movement.crawler-max-range", 13.0D), minimum + 1.0D, 24.0D);
+        if (distance < minimum || distance > maximum || !mob.isOnGround()
+                || mob.isInWater() || !ready(mob, crawlerCooldownKey, now,
+                config.getLong("core.mobs.movement.crawler-cooldown-ms", 5_500L))) return false;
+
+        Vector burst = toward(mob, player).multiply(clamp(config.getDouble(
+                "core.mobs.movement.crawler-force", 0.42D), 0.15D, 0.70D));
+        burst.add(mob.getVelocity().clone().setY(0.0D).multiply(0.20D));
+        capHorizontal(burst, 0.58D);
+        burst.setY(Math.max(0.08D, mob.getVelocity().getY()));
+        mob.setVelocity(burst);
+        setNext(mob, crawlerCooldownKey, now,
+                config.getLong("core.mobs.movement.crawler-cooldown-ms", 5_500L));
+        announceNearby(mob, ChatColor.DARK_GREEN + "⌁ " + mob.getType().name().replace('_', ' ') + " scampers!");
         return true;
     }
 
