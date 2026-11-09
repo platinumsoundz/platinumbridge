@@ -1,0 +1,79 @@
+package com.platinum.core.shop;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Guards the shipped marketplace catalogue against invalid YAML and item data. */
+class MarketplaceCatalogueTest {
+
+    private YamlConfiguration loadConfig() throws IOException, InvalidConfigurationException {
+        try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
+            assertNotNull(stream, "main config.yml must be available to tests");
+            YamlConfiguration yaml = new YamlConfiguration();
+            yaml.loadFromString(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            return yaml;
+        }
+    }
+
+    @Test
+    void catalogueContainsTheExpandedEightCategoryRange() throws Exception {
+        ConfigurationSection products = loadConfig().getConfigurationSection("core.shop.products");
+        assertNotNull(products, "core.shop.products must exist");
+        assertTrue(products.getKeys(false).size() >= 100,
+                "the reference marketplace catalogue should contain at least 100 products");
+
+        Set<String> categories = new HashSet<>();
+        for (String id : products.getKeys(false)) {
+            ConfigurationSection product = products.getConfigurationSection(id);
+            assertNotNull(product, "product " + id + " must be a configuration section");
+            categories.add(product.getString("category", "misc").toLowerCase(Locale.ROOT));
+        }
+        assertEquals(Set.of("blocks", "food", "ores", "weapons", "redstone", "misc", "nether", "spawners"),
+                categories);
+    }
+
+    @Test
+    void everyProductHasValidMaterialQuantityAndPrices() throws Exception {
+        ConfigurationSection products = loadConfig().getConfigurationSection("core.shop.products");
+        assertNotNull(products);
+
+        for (String id : products.getKeys(false)) {
+            ConfigurationSection product = products.getConfigurationSection(id);
+            assertNotNull(product, "product " + id);
+            Material material = Material.matchMaterial(product.getString("material", ""));
+            assertNotNull(material, id + " has an unknown material");
+            assertTrue(material.isItem(), id + " material must be an item");
+
+            int amount = product.getInt("amount", 1);
+            assertTrue(amount >= 1 && amount <= material.getMaxStackSize(),
+                    id + " amount exceeds the material stack limit");
+
+            BigDecimal buy = new BigDecimal(product.getString("price", "0"));
+            BigDecimal sell = new BigDecimal(product.getString("sell-price", "0"));
+            assertTrue(buy.signum() > 0, id + " buy price must be positive");
+            assertTrue(sell.signum() >= 0 && sell.compareTo(buy) <= 0,
+                    id + " sell price must be between zero and buy price");
+
+            String spawnerType = product.getString("spawner-type", "").trim();
+            if (!spawnerType.isEmpty()) {
+                assertEquals(Material.SPAWNER, material, id + " must use SPAWNER material");
+                assertTrue(Set.of("ZOMBIE", "SKELETON", "SPIDER", "CREEPER")
+                        .contains(spawnerType.toUpperCase(Locale.ROOT)), id + " has unsupported spawner type");
+                assertEquals(BigDecimal.ZERO, sell, id + " spawners must not be resellable");
+            }
+        }
+    }
+}
