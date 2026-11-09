@@ -148,9 +148,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == BACK_SLOT) openMain(player);
             }
             case SLEEVES -> handleSleeveClick(player, slot);
-            case SHOP -> {
-                if (slot == BACK_SLOT) openMain(player);
-            }
+            case SHOP -> handleShopClick(player, holder.pageIndex, slot);
         }
     }
 
@@ -393,7 +391,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private Inventory createInventory(MenuPage page, String title) {
-        MenuHolder holder = new MenuHolder(page);
+        return createInventory(page, 0, title);
+    }
+
+    private Inventory createInventory(MenuPage page, int pageIndex, String title) {
+        MenuHolder holder = new MenuHolder(page, pageIndex);
         Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE, title);
         holder.inventory = inventory;
         return inventory;
@@ -419,14 +421,77 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 + ChatColor.WHITE + " " + Math.round(percent) + "%";
     }
 
+    private static final int[] SHOP_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 25
+    };
+    private static final int SHOP_PREVIOUS_SLOT = 18;
+    private static final int SHOP_NEXT_SLOT = 26;
+    private static final int SHOP_PAGE_SIZE = SHOP_SLOTS.length;
+
     private void openShop(Player player) {
-        Inventory inventory = createInventory(MenuPage.SHOP, ChatColor.DARK_GREEN + "Platinum Shop");
-        inventory.setItem(13, button(Material.BARREL, ChatColor.GREEN + "Native Shop Catalogue",
-                "Platinum's own shop and transaction system is being built.",
-                "No external shop plugin is required."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
+        openShop(player, 0);
+    }
+
+    private void openShop(Player player, int page) {
+        var shop = plugin.getShopModule().service();
+        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products();
+        int pageCount = Math.max(1, (products.size() + SHOP_PAGE_SIZE - 1) / SHOP_PAGE_SIZE);
+        int safePage = Math.max(0, Math.min(page, pageCount - 1));
+        Inventory inventory = createInventory(MenuPage.SHOP, safePage,
+                ChatColor.DARK_GREEN + "Platinum Shop • " + (safePage + 1) + "/" + pageCount);
+        if (products.isEmpty()) {
+            inventory.setItem(13, button(Material.BARREL, ChatColor.GREEN + "Shop Catalogue",
+                    "No products have been configured yet.",
+                    "Admins can add products in config.yml."));
+        } else {
+            int start = safePage * SHOP_PAGE_SIZE;
+            for (int index = 0; index < SHOP_PAGE_SIZE && start + index < products.size(); index++) {
+                var product = products.get(start + index);
+                inventory.setItem(SHOP_SLOTS[index], button(product.material(),
+                        ChatColor.GREEN + product.name(),
+                        ChatColor.GRAY + "Price: " + product.price().toPlainString(),
+                        ChatColor.YELLOW + "Click to purchase",
+                        ChatColor.DARK_GRAY + "ID: " + product.id()));
+            }
+        }
+        if (safePage > 0) inventory.setItem(SHOP_PREVIOUS_SLOT,
+                button(Material.ARROW, ChatColor.YELLOW + "Previous Page"));
+        if (safePage + 1 < pageCount) inventory.setItem(SHOP_NEXT_SLOT,
+                button(Material.ARROW, ChatColor.YELLOW + "Next Page"));
+        inventory.setItem(BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Back",
                 "Return to PlatinumBridge."));
         player.openInventory(inventory);
+    }
+
+    private void handleShopClick(Player player, int page, int slot) {
+        if (slot == BACK_SLOT) {
+            openMain(player);
+            return;
+        }
+        if (slot == SHOP_PREVIOUS_SLOT) {
+            openShop(player, Math.max(0, page - 1));
+            return;
+        }
+        if (slot == SHOP_NEXT_SLOT) {
+            openShop(player, page + 1);
+            return;
+        }
+        for (int index = 0; index < SHOP_SLOTS.length; index++) {
+            if (SHOP_SLOTS[index] != slot) continue;
+            int productIndex = page * SHOP_PAGE_SIZE + index;
+            var products = plugin.getShopModule().service().products();
+            if (productIndex >= products.size()) return;
+            var result = plugin.getShopModule().service().purchase(player, products.get(productIndex).id());
+            switch (result.status()) {
+                case SUCCESS -> player.sendMessage(ChatColor.GREEN + result.message());
+                case INSUFFICIENT_FUNDS -> player.sendMessage(ChatColor.RED + "You cannot afford that item.");
+                case INVENTORY_FULL -> player.sendMessage(ChatColor.RED + result.message());
+                case REFUND_REQUIRED -> player.sendMessage(ChatColor.RED + result.message());
+                case UNKNOWN_PRODUCT, PAYMENT_FAILED -> player.sendMessage(ChatColor.RED + result.message());
+            }
+            openShop(player, page);
+            return;
+        }
     }
 
     private PlayerProfile loadedProfile(Player player) {
@@ -477,10 +542,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
+        private final int pageIndex;
         private Inventory inventory;
 
-        private MenuHolder(MenuPage page) {
+        private MenuHolder(MenuPage page, int pageIndex) {
             this.page = page;
+            this.pageIndex = pageIndex;
         }
 
         @Override
