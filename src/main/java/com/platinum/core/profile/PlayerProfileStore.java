@@ -57,8 +57,9 @@ public final class PlayerProfileStore {
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
         }
 
-        // Schema 0 is the initial unversioned format; its fields are compatible
-        // with schema 1 and are upgraded on the next save.
+        // Schema 0 is the initial unversioned format. Schemas 0 and 1 remain
+        // readable; Sleeve fields introduced in schema 2 are optional, so
+        // older profiles load with no owned or equipped Sleeves.
         long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
         int level = Math.max(1, yaml.getInt("progression.level", 1));
 
