@@ -95,6 +95,9 @@ Package: `com.platinum.manager`
 - Provider failures are isolated at the transaction boundary and logged with the number of providers that completed before the failure.
 - Reward attempts are written to the existing audit service when available.
 - If the ledger cannot load or save, reward distribution is disabled rather than proceeding without duplicate protection.
+- Added read-only ledger state counts and reward-provider registration snapshots.
+- `/platinum rewards` displays ledger availability, transaction counts and registered provider identifiers/classes to Admin users; it never replays or mutates transactions.
+- Reward providers receive a backward-compatible default diagnostic ID based on their implementation class name; implementations may override it.
 - The legacy three-argument distribution method remains source-compatible, but generates a fresh ID and therefore does not deduplicate caller retries. Retry-capable event handlers must migrate to the stable-ID overload.
 - `STARTED` and `FAILED` transactions are not automatically replayed. An external provider may have applied a reward before the plugin crashed or threw an exception; operators must reconcile those cases manually.
 - This is an at-most-once safety gate, not a fully atomic cross-plugin transaction. Existing bridge providers still need individual idempotency support for true end-to-end exactly-once delivery.
@@ -125,6 +128,7 @@ Package: `com.platinum.command`
 - `/platinum level <online-player> set <1-1000000>` changes the separately stored Platinum level; it does not silently recalculate XP.
 - `/platinum ability <online-player> <unlock|revoke> <ability-id>` changes a normalized Platinum ability ID in the profile.
 - These edits are restricted to online players because offline profile editing needs a separate safe load/save workflow. Profile mutations are rolled back in memory if their save fails.
+- `/platinum rewards` provides a read-only Admin diagnostic view of reward providers and durable transaction state counts.
 - The online-player inventory now has previous/next pagination controls (36 players per page).
 - The inventory click handler rechecks admin permission while the panel is open.
 - Inventory clicks are cancelled and routed only when the top inventory belongs to this panel; player inventory clicks are not intercepted.
