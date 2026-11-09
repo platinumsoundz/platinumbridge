@@ -237,6 +237,15 @@ Do not assume that adding a path to `.gitignore` removes files already tracked b
 
 **Recommended GitHub settings after CI is reliable:** protect `master` from direct pushes; require pull requests for changes to `master`; protect the active development branch from force-push/deletion; require the successful Gradle and index checks on pull requests; retain Owner review for merges. These are recommendations only; repository protection settings have not been changed by this audit.
 
+### Cleanup completed and preservation decisions
+
+- Removed tracked .idea/, .gradle/ and build/ generated/local files from the active feature branch (106 files, approximately 1.1 MB of blob content). The old build folder contained stale classes and an old JAR; it is not a valid current build artifact.
+- Added root ignore rules for /server/ and /libs/ to prevent new local server snapshots and downloaded JARs. Existing tracked content remains in Git.
+- Kept server/ because it contains Paper runtime files and three world folders with region/entity data.
+- Kept libs/ because its 52 JARs have not yet had a complete provenance, usage and licence review. Current Gradle build metadata does not declare them as dependencies.
+- Kept pom.xml pending confirmation that no contributor or automation still relies on the Maven descriptor.
+- See [Repository Hygiene Audit](REPOSITORY_HYGIENE_AUDIT.md) for the full inventory and remaining decisions.
+
 ## 8. Batch handover format
 
 Every batch report must include:
