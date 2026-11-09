@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-09  
-**Overall status:** Batch 0 and Batch 1 source foundations complete; Batch 2 player-data precision and persistence hardening in progress; release not ready.  
+**Overall status:** Batch 0 and Batch 1 source foundations complete; Batch 2 player journey, persistence and shared content-instance contracts in progress; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
 
 ## Product goal
