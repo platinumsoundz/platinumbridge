@@ -1,32 +1,93 @@
 package com.platinum.mechanics;
 
 import com.platinum.Platinum;
-import org.bukkit.block.BlockFace; // Corrected import
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.PlayerProfileService;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Tracks grounded movement distance.
+ *
+ * The historical getSteps API is retained for compatibility with existing
+ * placeholders and reward calculations. The value is now stored as the
+ * explicitly named movement.distance profile statistic when profiles are
+ * available, with a transient fallback for installations that disable profiles.
+ */
 public class StepCounterHandler implements Listener {
+    private static final String DISTANCE_STATISTIC = "movement.distance";
+
     private final Platinum plugin;
-    private final HashMap<UUID, Double> stepCount = new HashMap<>();
+    private final Map<UUID, Double> transientStepCount = new HashMap<>();
 
-    public StepCounterHandler(Platinum plugin) { this.plugin = plugin; }
+    public StepCounterHandler(Platinum plugin) {
+        this.plugin = plugin;
+    }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if (event.getTo() == null) return;
-        Player player = event.getPlayer();
+        if (event.getTo() == null || event instanceof PlayerTeleportEvent) {
+            return;
+        }
 
-        // Check if the block below the player is NOT air to verify they are on ground[cite: 14]
-        if (!player.getLocation().getBlock().getRelative(BlockFace.DOWN).getType().isAir()) {
-            double distance = event.getFrom().distance(event.getTo());
-            UUID uuid = player.getUniqueId();
-            stepCount.put(uuid, stepCount.getOrDefault(uuid, 0.0) + distance);
+        if (event.getFrom().getWorld() == null
+                || !event.getFrom().getWorld().equals(event.getTo().getWorld())) {
+            return;
+        }
+
+        double distance = event.getFrom().distance(event.getTo());
+        if (!Double.isFinite(distance) || distance <= 0.0D) {
+            return;
+        }
+
+        // Preserve the existing grounded-only rule, evaluated at the destination.
+        if (event.getTo().getBlock().getRelative(BlockFace.DOWN).getType().isAir()) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        Optional<PlayerProfile> profile = loadedProfile(player);
+        if (profile.isPresent()) {
+            profile.get().addStatistic(DISTANCE_STATISTIC, distance);
+        } else {
+            UUID playerId = player.getUniqueId();
+            transientStepCount.merge(playerId, distance, Double::sum);
         }
     }
 
-    public double getSteps(Player player) { return stepCount.getOrDefault(player.getUniqueId(), 0.0); }
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        transientStepCount.remove(event.getPlayer().getUniqueId());
+    }
+
+    /**
+     * Kept under its legacy name so existing reward and placeholder callers
+     * remain source-compatible. The value represents grounded movement distance,
+     * not literal footstep count.
+     */
+    public double getSteps(Player player) {
+        Optional<PlayerProfile> profile = loadedProfile(player);
+        return profile.map(value -> value.statistic(DISTANCE_STATISTIC))
+                .orElseGet(() -> transientStepCount.getOrDefault(player.getUniqueId(), 0.0D));
+    }
+
+    private Optional<PlayerProfile> loadedProfile(Player player) {
+        try {
+            PlayerProfileService profiles = plugin.getPlayerProfileModule().profiles();
+            return profiles.get(player.getUniqueId());
+        } catch (IllegalStateException unavailable) {
+            // Keep legacy behaviour if the profile module is disabled or not ready.
+            return Optional.empty();
+        }
+    }
 }
