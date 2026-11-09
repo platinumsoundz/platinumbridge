@@ -53,6 +53,8 @@ These are source-level observations. They are not a claim that each system has p
 - Full skill trees, attributes, perks, unlock/respec journey.
 - Complete survival HUD, event phases/rewards/history, zombie hordes, supply drops and stamina costs for jump/swing.
 - Full combat tags, safe zones, mob levels, elite mobs, bosses and encounter rewards.
+- Advanced player traversal (wall-running/climbing, ceiling traversal, grappling, gliding and aerial equipment) remains planned; the existing movement ability foundation is not equivalent to these complete systems.
+- Configurable mob movement archetypes, ranks, level scaling and difficulty presets are specified in [Mob Behaviour & Difficulty](MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md), but are not yet implemented.
 - Full UI/HUD coordinator coverage across scoreboard, tab, nametag, chat and holograms.
 - Complete Admin/Developer GUI and permissions/capability matrix.
 - Full homes, warps, kits, quests, parties, pets, dungeons, claims and player businesses.
