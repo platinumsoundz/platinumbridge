@@ -13,6 +13,7 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.logging.Logger;
 
 /**
  * Durable at-most-once gate for reward distribution.
@@ -36,14 +37,18 @@ public final class RewardTransactionLedger {
         UNAVAILABLE
     }
 
-    private final JavaPlugin plugin;
+    private final Logger logger;
     private final Path file;
     private final Map<String, State> transactions = new LinkedHashMap<>();
     private boolean available = true;
 
     public RewardTransactionLedger(JavaPlugin plugin) {
-        this.plugin = Objects.requireNonNull(plugin, "plugin");
-        this.file = plugin.getDataFolder().toPath().resolve("reward-transactions.yml");
+        this(plugin.getDataFolder().toPath(), plugin.getLogger());
+    }
+
+    RewardTransactionLedger(Path dataFolder, Logger logger) {
+        this.logger = Objects.requireNonNull(logger, "logger");
+        this.file = Objects.requireNonNull(dataFolder, "dataFolder").resolve("reward-transactions.yml");
         load();
     }
 
@@ -109,7 +114,7 @@ public final class RewardTransactionLedger {
             if (!Files.isRegularFile(file)) {
                 if (Files.isRegularFile(backup)) {
                     transactions.putAll(readLedger(backup));
-                    plugin.getLogger().warning("Primary reward ledger missing; recovered its last known-good backup.");
+                    logger.warning("Primary reward ledger missing; recovered its last known-good backup.");
                 }
                 return;
             }
@@ -118,12 +123,12 @@ public final class RewardTransactionLedger {
             } catch (Exception primaryFailure) {
                 if (!Files.isRegularFile(backup)) throw primaryFailure;
                 transactions.putAll(readLedger(backup));
-                plugin.getLogger().warning("Primary reward ledger was invalid; loaded the last known-good backup. "
+                logger.warning("Primary reward ledger was invalid; loaded the last known-good backup. "
                         + "The damaged primary file was preserved for inspection.");
             }
         } catch (Exception failure) {
             available = false;
-            plugin.getLogger().severe("Reward ledger could not be loaded; reward distribution is disabled: "
+            logger.severe("Reward ledger could not be loaded; reward distribution is disabled: "
                     + failure.getMessage());
         }
     }
@@ -185,12 +190,12 @@ public final class RewardTransactionLedger {
             return true;
         } catch (IOException failure) {
             available = false;
-            plugin.getLogger().severe("Reward ledger could not be saved; reward distribution is disabled: "
+            logger.severe("Reward ledger could not be saved; reward distribution is disabled: "
                     + failure.getMessage());
             try {
                 Files.deleteIfExists(temporary);
             } catch (IOException cleanupFailure) {
-                plugin.getLogger().warning("Could not remove temporary reward ledger: "
+                logger.warning("Could not remove temporary reward ledger: "
                         + cleanupFailure.getMessage());
             }
             return false;
