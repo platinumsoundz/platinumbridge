@@ -1,70 +1,124 @@
 package com.platinum;
 
 import com.platinum.config.ConfigurationEngine;
-import com.platinum.events.EventsRegister;
-import com.platinum.manager.*;
+import com.platinum.core.module.ModuleRegistry;
+import com.platinum.core.profile.PlayerProfileModule;
+import com.platinum.manager.BridgeManager;
+import com.platinum.manager.MechanicsManager;
+import com.platinum.manager.RewardsManager;
 import com.platinum.commands.BridgeReloadCommand;
-import com.platinum.command.BridgeCommand; // Added import for your new class
+import com.platinum.command.BridgeCommand;
 import com.platinum.placeholder.StepPlaceholderExpansion;
+import org.bukkit.command.CommandExecutor;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
+/**
+ * Existing Platinum Paper plugin entry point.
+ *
+ * The original managers and bridge integrations remain in place while the
+ * first-party module foundation is introduced alongside them.
+ */
 public class Platinum extends JavaPlugin implements Listener {
 
     private static Platinum instance;
+
     private ConfigurationEngine configEngine;
     private BridgeManager bridgeManager;
     private MechanicsManager mechanicsManager;
     private RewardsManager rewardsManager;
+    private ModuleRegistry moduleRegistry;
+    private PlayerProfileModule playerProfileModule;
 
     @Override
     public void onEnable() {
         instance = this;
 
         try {
-            // 1. Initialize Configuration
-            this.configEngine = new ConfigurationEngine(this);
-            this.configEngine.loadConfigurations();
+            configEngine = new ConfigurationEngine(this);
+            configEngine.loadConfigurations();
 
-            // 2. Initialize Managers
-            this.bridgeManager = new BridgeManager(this);
-            this.bridgeManager.init();
+            // Mechanics and rewards must exist before bridge providers can
+            // register or calculate rewards.
+            mechanicsManager = new MechanicsManager(this);
+            mechanicsManager.init();
 
-            this.mechanicsManager = new MechanicsManager(this);
-            this.mechanicsManager.init();
+            rewardsManager = new RewardsManager(this);
 
-            this.rewardsManager = new RewardsManager(this);
+            bridgeManager = new BridgeManager(this);
+            bridgeManager.init();
 
-            // 3. Register Events and Commands
-            new EventsRegister(this).registerAll();
-            getCommand("bridgereload").setExecutor(new BridgeReloadCommand(this));
+            // New first-party modules are introduced incrementally. Existing
+            // managers remain active until their replacement modules pass tests.
+            moduleRegistry = new ModuleRegistry(this);
+            playerProfileModule = new PlayerProfileModule();
+            moduleRegistry.register(playerProfileModule);
+            moduleRegistry.enableAll();
 
-            // Registered the new bridge command here
-            getCommand("open_sellgui").setExecutor(new BridgeCommand());
+            new com.platinum.events.EventsRegister(this).registerAll();
 
-            // 4. Register Placeholders if PAPI exists
-            if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-                new StepPlaceholderExpansion(this, this.mechanicsManager.getStepCounterHandler()).register();
+            bindCommand("bridgereload", new BridgeReloadCommand(this));
+            bindCommand("open_sellgui", new BridgeCommand());
+
+            if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null
+                    && mechanicsManager.getStepCounterHandler() != null) {
+                new StepPlaceholderExpansion(this, mechanicsManager.getStepCounterHandler()).register();
             }
 
-            getLogger().info("Platinum 3.0 system successfully loaded.");
-
-        } catch (Exception e) {
-            getLogger().severe("CRITICAL ERROR: Platinum 3.0 failed to initialize!");
-            e.printStackTrace();
+            getLogger().info("PlatinumBridge core and legacy feature set enabled.");
+        } catch (Exception | LinkageError failure) {
+            getLogger().severe("PlatinumBridge failed during startup: " + failure.getMessage());
+            failure.printStackTrace();
+            getServer().getPluginManager().disablePlugin(this);
         }
+    }
+
+    private void bindCommand(String name, CommandExecutor executor) {
+        if (getCommand(name) == null) {
+            getLogger().severe("Command '" + name + "' is missing from plugin.yml.");
+            return;
+        }
+        getCommand(name).setExecutor(executor);
     }
 
     @Override
     public void onDisable() {
-        if (bridgeManager != null) bridgeManager.shutdown();
-        if (mechanicsManager != null) mechanicsManager.shutdown();
-        if (configEngine != null) configEngine.saveConfigurations();
+        if (moduleRegistry != null) {
+            moduleRegistry.disableAll();
+        }
+        if (bridgeManager != null) {
+            bridgeManager.shutdown();
+        }
+        if (mechanicsManager != null) {
+            mechanicsManager.shutdown();
+        }
+        if (configEngine != null) {
+            configEngine.saveConfigurations();
+        }
         instance = null;
     }
 
-    public static Platinum getInstance() { return instance; }
-    public BridgeManager getBridgeManager() { return this.bridgeManager; }
-    public MechanicsManager getMechanicsManager() { return this.mechanicsManager; }
-    public RewardsManager getRewardsManager() { return this.rewardsManager; }
+    public static Platinum getInstance() {
+        return instance;
+    }
+
+    public BridgeManager getBridgeManager() {
+        return bridgeManager;
+    }
+
+    public MechanicsManager getMechanicsManager() {
+        return mechanicsManager;
+    }
+
+    public RewardsManager getRewardsManager() {
+        return rewardsManager;
+    }
+
+    public ModuleRegistry getModuleRegistry() {
+        return moduleRegistry;
+    }
+
+    public PlayerProfileModule getPlayerProfileModule() {
+        return playerProfileModule;
+    }
 }
