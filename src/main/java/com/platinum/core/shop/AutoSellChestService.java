@@ -84,6 +84,8 @@ public final class AutoSellChestService implements Listener {
             return;
         }
         state.getPersistentDataContainer().set(blockKey, PersistentDataType.BYTE, (byte) 1);
+        state.getPersistentDataContainer().set(new NamespacedKey(plugin, "auto_sell_owner"),
+                PersistentDataType.STRING, event.getPlayer().getUniqueId().toString());
         if (!state.update(true, false)) {
             event.setCancelled(true);
             return;
@@ -136,7 +138,11 @@ public final class AutoSellChestService implements Listener {
 
     private void sellContents(Chest chest) {
         var inventory = chest.getBlockInventory();
-        ItemStack[] before = inventory.getContents().clone();
+        ItemStack[] before = new ItemStack[inventory.getContents().length];
+        for (int index = 0; index < before.length; index++) {
+            ItemStack current = inventory.getItem(index);
+            before[index] = current == null ? null : current.clone();
+        }
         BigDecimal payout = BigDecimal.ZERO.setScale(2);
         int soldItems = 0;
         for (int slot = 0; slot < inventory.getSize(); slot++) {
