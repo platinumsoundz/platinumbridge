@@ -198,14 +198,21 @@ public final class PlayerProfile {
         if (contentInstances.containsKey(value.instanceId())) {
             throw new IllegalArgumentException("Content instance ID already exists: " + value.instanceId());
         }
+        if (contentInstances.size() >= 1_000) {
+            throw new IllegalStateException("Player content instance limit reached.");
+        }
         ownContent(value.contentId());
         contentInstances.put(value.instanceId(), value);
     }
 
     public void updateContentInstance(ContentInstance instance) {
         ContentInstance value = Objects.requireNonNull(instance, "instance");
-        if (!contentInstances.containsKey(value.instanceId())) {
+        ContentInstance existing = contentInstances.get(value.instanceId());
+        if (existing == null) {
             throw new IllegalArgumentException("Unknown content instance ID: " + value.instanceId());
+        }
+        if (!existing.contentId().equals(value.contentId())) {
+            throw new IllegalArgumentException("A content instance cannot change its canonical definition ID.");
         }
         if (!ownsContent(value.contentId())) {
             throw new IllegalStateException("Player does not own the content definition: " + value.contentId());
