@@ -110,8 +110,12 @@ public final class MovementAbilityModule implements PlatinumModule {
         if (!enabled) return;
         double cost = Math.max(0.0D, plugin.getConfig().getDouble(costPath, defaultCost));
         long cooldown = Math.max(250L, plugin.getConfig().getLong(cooldownPath, defaultCooldown));
+        int requiredAgility = Math.max(1, plugin.getConfig()
+                .getInt("core.movement.unlocks." + id.replace('_', '-'), 1));
         abilities.register(new AbilityDefinition(id, cooldown, null,
-                player -> stateCheck.test(player) && survival.hasStamina(player, cost),
+                player -> stateCheck.test(player)
+                        && agility(player, 1.0D) >= requiredAgility
+                        && survival.hasStamina(player, cost),
                 player -> {
                     if (survival.consumeStamina(player, id.replace('_', ' '), cost)) action.accept(player);
                 }));
