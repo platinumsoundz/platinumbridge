@@ -250,3 +250,15 @@ Source-only implementation; no successful compile or gameplay verification is cl
 - [ ] Ceiling traversal remains a reserved switch only; no ceiling-walking mechanic is claimed.
 
 Source-only implementation; compile and runtime verification remain outstanding.
+
+
+## 2026-11-09 — expanded traversal, mob AI and event HUD
+
+- [x] Crawler scamper bursts for Silverfish, Endermites and Cave Spiders, with independent range/force/cooldown.
+- [x] First wall-running mechanic with sprint/airborne/wall-facing conditions, stamina upkeep, configurable speed and status indicator.
+- [x] Expose wall-running in the Nether Star admin Flight & Mob Behaviours page.
+- [x] Connect Blood Moon and Acid Rain to owner-scoped boss bars with distinct colours, progress countdowns and automatic clearing when events end.
+- [ ] Test wall-running physics and event boss-bar arbitration on a clean Paper test server.
+- [ ] Implement ceiling traversal, wall vaulting, ledge grabs, corner transitions and full event reward/phase systems.
+
+All items above are source-only. No successful compile or runtime verification is claimed.
