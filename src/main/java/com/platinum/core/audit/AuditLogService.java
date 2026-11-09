@@ -6,6 +6,9 @@ import org.bukkit.scheduler.BukkitTask;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticService;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,6 +33,7 @@ public final class AuditLogService implements AutoCloseable {
 
     private final JavaPlugin plugin;
     private final Path directory;
+    private final DiagnosticService diagnostics;
     private final DiagnosticService diagnostics;
     private final Queue<AuditRecord> pending = new ArrayDeque<>();
     private final BukkitTask flushTask;
