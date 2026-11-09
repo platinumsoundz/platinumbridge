@@ -15,6 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -81,6 +82,26 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
     private final class GameplayListener implements Listener {
 
+        @EventHandler
+        public void onPlayerJoin(PlayerJoinEvent event) {
+            PlayerProfileService profiles = plugin.getPlayerProfileModule().profiles();
+            PlayerProfile profile = profiles.get(event.getPlayer().getUniqueId()).orElse(null);
+            if (profile == null) {
+                return;
+            }
+            try {
+                java.util.List<String> unlocked =
+                        plugin.getProgressionUnlockService().reconcile(profile);
+                if (!unlocked.isEmpty()) {
+                    profiles.save(event.getPlayer().getUniqueId());
+                    notifyUnlocks(event.getPlayer(), unlocked);
+                }
+            } catch (Exception failure) {
+                plugin.getLogger().severe("[Progression] Could not reconcile ability unlocks for "
+                        + event.getPlayer().getUniqueId() + ": " + failure.getMessage());
+            }
+        }
+
         @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
         public void onCreatureSpawn(CreatureSpawnEvent event) {
             if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
@@ -143,13 +164,16 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             long previousExperience = profile.experience();
             int previousLevel = profile.level();
             double previousClaimed = profile.statistic(MOVEMENT_MILESTONE_STATISTIC);
+            java.util.List<String> newlyUnlocked = java.util.List.of();
             try {
                 ProgressionService.ProgressionChange change =
                         progression.addExperience(profile, movementXp);
                 profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, milestone);
+                newlyUnlocked = plugin.getProgressionUnlockService().reconcile(profile);
                 plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                 if (!ledger.complete(transactionId)) {
                     rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
+                    newlyUnlocked.forEach(profile::lockAbility);
                     try {
                         plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                     } catch (IOException rollbackFailure) {
@@ -162,6 +186,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 }
                 player.sendMessage(ChatColor.GREEN + "+" + movementXp + " Platinum XP"
                         + ChatColor.GRAY + " • Exploration milestone");
+                notifyUnlocks(player, newlyUnlocked);
                 if (change.levelChanged()) {
                     player.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
                             + ChatColor.YELLOW + change.previousLevel()
@@ -169,6 +194,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 }
             } catch (Exception failure) {
                 rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
+                newlyUnlocked.forEach(profile::lockAbility);
                 try {
                     plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                 } catch (IOException rollbackFailure) {
@@ -239,16 +265,19 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             int previousLevel = profile.level();
             double previousKills = profile.statistic(KILLS_STATISTIC);
             double previousAwardAt = profile.statistic(LAST_KILL_XP_AT_STATISTIC);
+            java.util.List<String> newlyUnlocked = java.util.List.of();
 
             try {
                 profile.addStatistic(KILLS_STATISTIC, 1.0D);
                 ProgressionService.ProgressionChange change =
                         progression.addExperience(profile, mobKillXp);
                 profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, now);
+                newlyUnlocked = plugin.getProgressionUnlockService().reconcile(profile);
 
                 profiles.save(killer.getUniqueId());
                 if (!ledger.complete(transactionId)) {
                     rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
+                    newlyUnlocked.forEach(profile::lockAbility);
                     try {
                         profiles.save(killer.getUniqueId());
                     } catch (IOException rollbackFailure) {
@@ -262,6 +291,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
                 killer.sendMessage(ChatColor.GREEN + "+" + mobKillXp + " Platinum XP"
                         + ChatColor.GRAY + " • Hostile mob defeated");
+                notifyUnlocks(killer, newlyUnlocked);
                 if (change.levelChanged()) {
                     killer.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
                             + ChatColor.YELLOW + change.previousLevel()
@@ -269,6 +299,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 }
             } catch (Exception failure) {
                 rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
+                newlyUnlocked.forEach(profile::lockAbility);
                 try {
                     profiles.save(killer.getUniqueId());
                 } catch (IOException rollbackFailure) {
@@ -279,6 +310,13 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 plugin.getLogger().severe("[Progression] Mob-kill progression failed for "
                         + killer.getUniqueId() + ": " + failure.getMessage());
             }
+        }
+    }
+
+    private static void notifyUnlocks(Player player, java.util.List<String> abilityIds) {
+        for (String abilityId : abilityIds) {
+            player.sendMessage(ChatColor.LIGHT_PURPLE + "Ability unlocked: "
+                    + ChatColor.AQUA + abilityId);
         }
     }
 
