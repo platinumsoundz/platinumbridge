@@ -52,6 +52,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int PROGRESS_SLOT = 14;
     private static final int SURVIVAL_SLOT = 15;
     private static final int SLEEVE_COLLECTION_SLOT = 16;
+    private static final int FORGE_SLOT = 17;
     private static final int SWORD_SLOT = 20;
     private static final int SLEEVE_TEST_SLOT = 22;
     private static final int BACK_SLOT = 22;
@@ -168,7 +169,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROFILE_SLOT -> openProfile(player);
             case PROGRESS_SLOT -> openProgress(player);
             case SURVIVAL_SLOT -> openSurvival(player);
-            case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
+            case SLEEVE_COLLECTION_SLOT -> openSleeves(player);\n            case FORGE_SLOT -> openForge(player);
             case SWORD_SLOT -> givePlatinumSword(player);
             case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
             default -> { }
@@ -316,6 +317,56 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
+    }
+
+    private static final int[] FORGE_UPGRADE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25};
+
+    private void openForge(Player player) {
+        Inventory inventory = createInventory(MenuPage.FORGE, ChatColor.DARK_PURPLE + "Platinum Forge");
+        var forge = plugin.getForgeModule();
+        int index = 0;
+        for (var upgrade : forge.registry().all()) {
+            if (index >= FORGE_UPGRADE_SLOTS.length) break;
+            List<String> lore = new ArrayList<>();
+            lore.add(ChatColor.GRAY + upgrade.category().name() + " • " + upgrade.rarity().name());
+            lore.add(ChatColor.GRAY + "Skill: " + (upgrade.requiredSkill().isBlank()
+                    ? "None" : upgrade.requiredSkill() + " " + upgrade.requiredSkillLevel()));
+            lore.add(ChatColor.GRAY + "Currency: " + upgrade.currencyCost().toPlainString());
+            upgrade.ingredients().forEach((material, amount) ->
+                    lore.add(ChatColor.GRAY + amount + "x " + material));
+            lore.add(upgrade.enabled() && forge.enabled()
+                    ? ChatColor.GREEN + "Click while holding the base item to upgrade"
+                    : ChatColor.YELLOW + "Blueprint • Not yet enabled");
+            inventory.setItem(FORGE_UPGRADE_SLOTS[index++], button(
+                    upgrade.enabled() && forge.enabled() ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
+                    ChatColor.GOLD + upgrade.displayName(), lore.toArray(String[]::new)));
+        }
+        if (index == 0) {
+            inventory.setItem(13, button(Material.BARRIER, ChatColor.GRAY + "No upgrade paths configured",
+                    "Forge blueprints will appear here."));
+        }
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
+                "Return to PlatinumBridge."));
+        player.openInventory(inventory);
+    }
+
+    private void handleForgeClick(Player player, int slot) {
+        if (slot == BACK_SLOT) {
+            openMain(player);
+            return;
+        }
+        int[] slots = FORGE_UPGRADE_SLOTS;
+        List<com.platinum.core.forge.ForgeUpgradeDefinition> upgrades =
+                plugin.getForgeModule().registry().all().stream().toList();
+        for (int index = 0; index < slots.length && index < upgrades.size(); index++) {
+            if (slots[index] != slot) continue;
+            var upgrade = upgrades.get(index);
+            var result = plugin.getForgeModule().transactions().upgrade(player, upgrade);
+            player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
+                    : ChatColor.RED + result.message());
+            openForge(player);
+            return;
+        }
     }
 
     private void openSurvival(Player player) {
@@ -704,7 +755,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
