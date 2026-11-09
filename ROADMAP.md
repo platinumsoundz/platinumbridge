@@ -175,3 +175,13 @@ Do not combine these labels into a misleading single completion percentage.
 - Review upstream plugin documentation before designing equivalents; see [Third-Party Documentation Review](docs/THIRD_PARTY_DOCUMENTATION_REVIEW.md).
 - Survival stamina action costs now include sprinting, jumping and weapon swings in source. Jump/swing costs and cooldowns are configurable; automated tests cover the shared arithmetic helper. Runtime behaviour remains unverified.
 - Continue building through the untested implementation backlog while CI runner allocation is unavailable. Schedule a dedicated compile/test/fix and Paper acceptance session before issuing a test JAR.
+
+
+## 2026-11-09 — Unified RPG systems foundation
+
+- Added a native HUD module with a Platinum-owned sidebar and player overall-level nameplate teams. It skips players already assigned an external scoreboard and restores the main scoreboard on shutdown only if its own board is still active.
+- Added per-player sidebar and player-nameplate toggles through the Nether Star menu. Preferences persist in player persistent data.
+- Added persistent mob rank/level metadata foundation, gated behind `core.mobs.enabled` (off by default). This does not yet scale attributes or add special AI.
+- Added independent configuration switches for freerunning, mountaineering, traversal, aquatic movement, flight/Elytra, gliders, weather interactions, mob ranks, movement profiles and scaling sources. Unimplemented mechanics default off.
+- Added movement, mountaineering and aerial traversal specification.
+- Source is uncompiled and untested; no successful build or JAR is claimed.
