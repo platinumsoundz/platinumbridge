@@ -35,11 +35,13 @@ public final class ForgeTransactionService {
     private final Platinum plugin;
     private final NamespacedKey pathKey;
     private final NamespacedKey tierKey;
+    private final ForgeEquipmentIdentityService equipmentIdentities;
 
     public ForgeTransactionService(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.pathKey = new NamespacedKey(plugin, "forge_path");
         this.tierKey = new NamespacedKey(plugin, "forge_tier");
+        this.equipmentIdentities = new ForgeEquipmentIdentityService(plugin.getItemModule().identities());
     }
 
     public Result upgrade(Player player, ForgeUpgradeDefinition definition) {
@@ -186,18 +188,11 @@ public final class ForgeTransactionService {
     }
 
     private boolean matchesBaseItem(ItemStack item, String pathId) {
-        if (pathId.equals("weapon.platinum_sword")) {
-            return plugin.getItemModule().identities().is(item, "weapon.platinum_sword");
-        }
-        String suffix = pathId.substring(pathId.lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
-        if (pathId.startsWith("armour.leather")) {
-            return SetOfLeather.ARMOUR.contains(item.getType());
-        }
-        Material expected = Material.matchMaterial(suffix);
-        return expected != null && item.getType() == expected;
+        return equipmentIdentities.matchesPath(item, pathId);
     }
 
     private void applyUpgrade(ItemStack item, ForgeUpgradeDefinition definition) {
+        equipmentIdentities.tag(item, definition.pathId());
         ItemMeta meta = item.getItemMeta();
         if (meta == null) throw new IllegalStateException("Item metadata is unavailable.");
         meta.getPersistentDataContainer().set(pathKey, PersistentDataType.STRING, definition.pathId());
@@ -205,7 +200,7 @@ public final class ForgeTransactionService {
         meta.setDisplayName("§6" + definition.displayName());
         List<String> lore = meta.hasLore() && meta.getLore() != null
                 ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-        lore.removeIf(line -> line != null && line.startsWith("§8Forge Tier:"));
+        lore.removeIf(line -> line != null && (line.startsWith("§8Forge Tier:") || line.startsWith("§7Rarity:")));
         lore.add("§8Forge Tier: " + definition.toTier());
         lore.add("§7Rarity: §f" + titleCase(definition.rarity().name()));
         meta.setLore(lore);
@@ -262,12 +257,6 @@ public final class ForgeTransactionService {
         if (!Bukkit.isPrimaryThread()) {
             throw new IllegalStateException("Forge transactions must run on the server thread.");
         }
-    }
-
-    private static final class SetOfLeather {
-        private static final java.util.Set<Material> ARMOUR = java.util.Set.of(
-                Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE,
-                Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS);
     }
 
     public enum Status {
