@@ -449,7 +449,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Some advanced mechanics are still being implemented."));
         }
         if (player.hasPermission("platinum.developer")) {
-            inventory.setItem(26, button(Material.REDSTONE_COMPARATOR,
+            inventory.setItem(26, button(Material.REPEATER,
                     ChatColor.LIGHT_PURPLE + "System Diagnostics",
                     "Review collected errors, warnings and recovery status.",
                     "Latest conditions are grouped by system."));
