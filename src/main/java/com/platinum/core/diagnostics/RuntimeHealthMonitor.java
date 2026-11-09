@@ -47,34 +47,52 @@ public final class RuntimeHealthMonitor implements AutoCloseable {
     }
 
     private void checkSafely() {
+        checkConfigurationSafely();
+        checkModulesSafely();
+        checkStorageSafely();
+    }
+
+    private void checkConfigurationSafely() {
+        if (configuration == null) return;
         try {
-            check();
+            configuration.validateCurrent();
         } catch (RuntimeException | LinkageError failure) {
-            diagnostics.record(DiagnosticSeverity.ERROR, "health-monitor", DiagnosticPhase.RUNTIME,
-                    "Runtime health check failed; the next scheduled check will continue.", failure);
+            diagnostics.record(DiagnosticSeverity.ERROR, "configuration-health", DiagnosticPhase.RUNTIME,
+                    "Configuration health validation failed; module and storage checks will continue.", failure);
         }
     }
 
-    void check() {
-        if (configuration != null) configuration.validateCurrent();
-        for (var snapshot : modules.snapshots()) {
-            ModuleState previous = previousStates.put(snapshot.id(), snapshot.state());
-            if (previous == ModuleState.ENABLED && snapshot.state() != ModuleState.ENABLED) {
-                diagnostics.record(DiagnosticSeverity.ERROR, snapshot.id(), DiagnosticPhase.RUNTIME,
-                        "Module health changed from ENABLED to " + snapshot.state() + ".", null);
+    private void checkModulesSafely() {
+        try {
+            for (var snapshot : modules.snapshots()) {
+                ModuleState previous = previousStates.put(snapshot.id(), snapshot.state());
+                if (previous == ModuleState.ENABLED && snapshot.state() != ModuleState.ENABLED) {
+                    diagnostics.record(DiagnosticSeverity.ERROR, snapshot.id(), DiagnosticPhase.RUNTIME,
+                            "Module health changed from ENABLED to " + snapshot.state() + ".", null);
+                }
             }
+        } catch (RuntimeException | LinkageError failure) {
+            diagnostics.record(DiagnosticSeverity.ERROR, "module-health", DiagnosticPhase.RUNTIME,
+                    "Module health inspection failed; storage checks will continue.", failure);
         }
+    }
 
-        Path dataFolder = plugin.getDataFolder().toPath();
-        boolean writable = Files.isDirectory(dataFolder) && Files.isWritable(dataFolder);
-        if (!writable && !storageWarningActive) {
-            diagnostics.record(DiagnosticSeverity.CRITICAL, "storage", DiagnosticPhase.RUNTIME,
-                    "Plugin data folder is missing or not writable; persistence may be unavailable.", null);
-            storageWarningActive = true;
-        } else if (writable && storageWarningActive) {
-            diagnostics.record(DiagnosticSeverity.INFO, "storage", DiagnosticPhase.RECOVERY,
-                    "Plugin data folder access has recovered.", null);
-            storageWarningActive = false;
+    private void checkStorageSafely() {
+        try {
+            Path dataFolder = plugin.getDataFolder().toPath();
+            boolean writable = Files.isDirectory(dataFolder) && Files.isWritable(dataFolder);
+            if (!writable && !storageWarningActive) {
+                diagnostics.record(DiagnosticSeverity.CRITICAL, "storage", DiagnosticPhase.RUNTIME,
+                        "Plugin data folder is missing or not writable; persistence may be unavailable.", null);
+                storageWarningActive = true;
+            } else if (writable && storageWarningActive) {
+                diagnostics.record(DiagnosticSeverity.INFO, "storage", DiagnosticPhase.RECOVERY,
+                        "Plugin data folder access has recovered.", null);
+                storageWarningActive = false;
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            diagnostics.record(DiagnosticSeverity.ERROR, "storage", DiagnosticPhase.RUNTIME,
+                    "Storage health inspection failed.", failure);
         }
     }
 
