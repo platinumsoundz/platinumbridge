@@ -46,7 +46,6 @@ The collector caps memory at 500 unique entries. If the cap is exceeded, the old
 ## Not yet implemented
 
 - Fine-grained per-listener event-handler boundaries. Bukkit listener exceptions outside ModuleContext task wrappers still rely on the server logger until those handlers are individually guarded or routed through a shared event adapter.
-- Per-listener event-handler failure boundaries. Bukkit listener exceptions outside ModuleContext task wrappers still rely on the server logger until those handlers are individually guarded or routed through a shared event adapter.
 - Full configuration schema validation and per-key diagnostics.
 - Deep read/write storage checks and dependency-cycle validation.
 - A full searchable/paginated Nether Star diagnostic dashboard; the current menu entry provides a concise chat summary, and the staff command provides the recent list.
