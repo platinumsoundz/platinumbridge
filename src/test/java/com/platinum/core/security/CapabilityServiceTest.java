@@ -22,6 +22,14 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void malformedCapabilityIdsFailClosed() {
+        CapabilityService service = CapabilityService.standard();
+        assertFalse(service.allows("not a valid capability", permission -> true));
+        assertNull(service.find("not a valid capability"));
+        assertFalse(service.allows(null, permission -> true));
+    }
+
+    @Test
     void duplicateCapabilitiesAreRejected() {
         CapabilityService service = new CapabilityService();
         service.register(new CapabilityService.Capability("test.read", "platinum.admin", "Read."));
