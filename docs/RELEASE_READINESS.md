@@ -248,3 +248,13 @@ Latest reviewed source commit: `071b316abad800540bd6e7813e1b348ed3cbf540`. Lates
 - These changes are source-level only and still need a successful compile and Paper runtime test.
 
 Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbridge/actions/runs/42678622046). The GitHub job again reports `runner_id=0`, an empty runner name, zero steps and no artifacts. No JAR is available.
+
+
+## 13. Documentation-led parity pass and survival stamina expansion (2026-11-09)
+
+- Added [Third-Party Documentation Review](THIRD_PARTY_DOCUMENTATION_REVIEW.md), covering upstream player-facing features, admin/configuration workflows, APIs, integration boundaries and licence cautions across the reference plugin set.
+- Survival stamina now has configurable jump and arm-swing costs in addition to existing sprint drain and recovery.
+- Added cooldowns to prevent repeated movement/animation events from charging stamina every tick.
+- Added a pure stamina-cost calculation helper and unit tests for normal costs, zero-floor behaviour, clamping and invalid numeric inputs.
+- Default test settings: jump costs 3.0 stamina with a 450 ms action cooldown; swings cost 1.5 with a 400 ms cooldown. Both are configurable.
+- These are source changes and automated tests added to the repository. They have **not** been compiled or executed because GitHub Actions has not allocated a runner. Paper event behaviour, false-positive jump detection and balance still need a dedicated test session.
