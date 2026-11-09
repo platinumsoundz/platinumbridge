@@ -17,6 +17,7 @@ import java.util.Map;
 public final class ForgeModule implements PlatinumModule {
 
     private ForgeUpgradeRegistry registry;
+    private ForgeTransactionService transactions;
     private boolean enabled;
 
     @Override
@@ -32,6 +33,7 @@ public final class ForgeModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         registry = new ForgeUpgradeRegistry();
+        transactions = new ForgeTransactionService((com.platinum.Platinum) context.plugin());
         enabled = context.plugin().getConfig().getBoolean("core.forge.enabled", false);
         ConfigurationSection upgrades = context.plugin().getConfig()
                 .getConfigurationSection("core.forge.upgrades");
@@ -84,6 +86,13 @@ public final class ForgeModule implements PlatinumModule {
             throw new IllegalStateException("Forge module is not enabled.");
         }
         return registry;
+    }
+
+    public ForgeTransactionService transactions() {
+        if (transactions == null) {
+            throw new IllegalStateException("Forge transaction service is not enabled.");
+        }
+        return transactions;
     }
 
     public boolean enabled() {
