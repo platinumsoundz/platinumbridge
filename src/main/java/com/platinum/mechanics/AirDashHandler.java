@@ -43,7 +43,7 @@ public class AirDashHandler implements Listener {
     }
 
     private double getAgility(Player player) {
-        try { return Double.parseDouble(plugin.getBridgeManager().getPlaceholderValue(player, "%auraskills_agility%")); }
+        try { return Double.parseDouble(plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%")); }
         catch (Exception e) { return 1.0; }
     }
 }
