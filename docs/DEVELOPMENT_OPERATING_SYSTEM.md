@@ -219,6 +219,21 @@ Before moving or deleting any of them:
 
 Do not assume that adding a path to `.gitignore` removes files already tracked by Git.
 
+
+### Current repository audit snapshot (2026-11-09)
+
+- Repository visibility: private.
+- Default branch: `master`.
+- Active development branch: `feature/standalone-core`.
+- GitHub reported the listed branches as unprotected at the time of review.
+- Repository size reported by GitHub: approximately 276 MB.
+- The tracked tree includes `.idea/`, generated `build/` output, a `server/` directory and many binary JARs under `libs/`.
+- `.gitignore` now excludes future IDE/editor state, but adding ignore rules does not untrack files already committed.
+- The contents of `server/` and `libs/` need a provenance, data-sensitivity, dependency and licence audit before any removal or archival.
+- The active branch must remain the working branch. Do not change the default branch or apply branch rules that block the current workflow until the required CI checks have produced reliable successful runs.
+
+**Recommended GitHub settings after CI is reliable:** protect `master) from direct pushes; require pull requests for changes to `master); protect the active development branch from force-push/deletion; require the successful Gradle and index checks on pull requests; retain Owner review for merges. These are recommendations only; repository protection settings have not been changed by this audit.
+
 ## 8. Batch handover format
 
 Every batch report must include:
