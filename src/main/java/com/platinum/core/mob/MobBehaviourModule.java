@@ -71,8 +71,10 @@ public final class MobBehaviourModule implements PlatinumModule {
                 "core.mobs.limits.max-ground-hunter-updates-per-pulse", 16), 1, 40);
         int scanBudget = clamp(config.getInt(
                 "core.mobs.limits.max-ground-hunter-scans-per-pulse", 128), globalBudget, 512);
-        double radius = clamp(config.getDouble(
-                "core.mobs.movement.ground-hunter-radius", 24.0D), 8.0D, 48.0D);
+        double radius = clamp(Math.max(config.getDouble(
+                "core.mobs.movement.ground-hunter-radius", 24.0D),
+                config.getDouble("core.mobs.movement.aerial-hunter-max-range", 28.0D),
+                config.getDouble("core.mobs.movement.aquatic-hunter-max-range", 20.0D)), 8.0D, 40.0D);
         long now = System.currentTimeMillis();
         int updates = 0;
         int scans = 0;
