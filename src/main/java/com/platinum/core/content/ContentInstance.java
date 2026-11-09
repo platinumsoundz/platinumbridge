@@ -26,8 +26,10 @@ public record ContentInstance(
         if (level < 1) throw new IllegalArgumentException("Content instance level must be at least one.");
         if (experience < 0L) throw new IllegalArgumentException("Content instance XP cannot be negative.");
         customName = Objects.requireNonNull(customName, "customName").trim();
+        if (customName.length() > 64) throw new IllegalArgumentException("Content instance name exceeds 64 characters.");
 
         attributes = Map.copyOf(new TreeMap<>(Objects.requireNonNull(attributes, "attributes")));
+        if (attributes.size() > 64) throw new IllegalArgumentException("Too many content instance attributes.");
         attributes.forEach((key, value) -> {
             if (key == null || !key.matches("[a-z0-9][a-z0-9._-]*")
                     || value == null || !Double.isFinite(value)) {
@@ -36,8 +38,10 @@ public record ContentInstance(
         });
 
         metadata = Map.copyOf(new TreeMap<>(Objects.requireNonNull(metadata, "metadata")));
+        if (metadata.size() > 64) throw new IllegalArgumentException("Too many content instance metadata fields.");
         metadata.forEach((key, value) -> {
-            if (key == null || !key.matches("[a-z0-9][a-z0-9._-]*") || value == null) {
+            if (key == null || !key.matches("[a-z0-9][a-z0-9._-]*")
+                    || value == null || value.length() > 512) {
                 throw new IllegalArgumentException("Invalid content instance metadata: " + key);
             }
         });
