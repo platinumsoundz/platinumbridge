@@ -54,7 +54,7 @@ public final class ItemIdentityService {
         return item;
     }
 
-    public Optional<ContentId> contentIdentity(ItemStack item) {
+    private Optional<ContentId> storedContentIdentity(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return Optional.empty();
         String value = item.getItemMeta().getPersistentDataContainer()
                 .get(contentIdentityKey, PersistentDataType.STRING);
@@ -68,14 +68,14 @@ public final class ItemIdentityService {
 
     /** Resolves canonical metadata, then the built-in legacy map when one is connected. */
     public Optional<ContentId> contentIdentity(ItemStack item) {
-        if (legacyIdentities == null) return contentIdentity(item);
+        if (legacyIdentities == null) return storedContentIdentity(item);
         return contentIdentity(item, legacyIdentities);
     }
 
     /** Resolves modern metadata first, then maps a preserved legacy item ID when available. */
     public Optional<ContentId> contentIdentity(ItemStack item, LegacyContentIdentityRegistry legacyIdentities) {
         Objects.requireNonNull(legacyIdentities, "legacyIdentities");
-        return contentIdentity(item).or(() -> identity(item).flatMap(legacyIdentities::resolve));
+        return storedContentIdentity(item).or(() -> identity(item).flatMap(legacyIdentities::resolve));
     }
 
     public Optional<String> identity(ItemStack item) {
