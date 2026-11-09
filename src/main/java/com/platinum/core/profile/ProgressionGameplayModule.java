@@ -394,6 +394,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, claimedMilestone);
     }
 
+    private static void rollbackAgility(PlayerProfile profile, long experience, double level) {
+        profile.setStatistic("skills.agility.experience", experience);
+        profile.setStatistic("skills.agility.level", level);
+    }
+
     private static void rollback(PlayerProfile profile, long experience, int level,
                                  double kills, double lastAwardAt) {
         profile.setExperience(experience);
