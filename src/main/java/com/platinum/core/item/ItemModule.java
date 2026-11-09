@@ -1,5 +1,6 @@
 package com.platinum.core.item;
 
+import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 
@@ -17,13 +18,19 @@ public final class ItemModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("content");
+    }
+
+    @Override
     public String displayName() {
         return "Item Identity";
     }
 
     @Override
     public void enable(ModuleContext context) {
-        identities = new ItemIdentityService(context.plugin());
+        Platinum plugin = (Platinum) context.plugin();
+        identities = new ItemIdentityService(plugin, plugin.getContentModule().legacyIdentities());
         factory = new PlatinumItemFactory(identities);
     }
 
