@@ -4,11 +4,12 @@ import com.platinum.Platinum;
 import com.platinum.core.audit.AuditModule;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
-import net.milkbowl.vault.economy.Economy;
-import org.bukkit.plugin.RegisteredServiceProvider;
+
+import java.io.IOException;
 
 /**
- * Transaction gateway. No provider is selected automatically in this phase.
+ * Owns the native Platinum economy. No Vault or third-party economy provider
+ * is required; balances live in this plugin's data directory.
  */
 public final class EconomyModule implements PlatinumModule {
 
@@ -21,7 +22,7 @@ public final class EconomyModule implements PlatinumModule {
 
     @Override
     public String displayName() {
-        return "Economy Transactions";
+        return "Platinum Economy";
     }
 
     @Override
@@ -31,18 +32,13 @@ public final class EconomyModule implements PlatinumModule {
         if (auditModule == null) {
             throw new IllegalStateException("Audit module must be registered before economy.");
         }
-        service = new EconomyService(auditModule.audit());
-
-        if (plugin.getServer().getPluginManager().getPlugin("Vault") != null) {
-            RegisteredServiceProvider<Economy> registration =
-                    plugin.getServer().getServicesManager().getRegistration(Economy.class);
-            if (registration != null && registration.getProvider() != null) {
-                service.registerProvider(new VaultEconomyProvider(registration.getProvider()));
-                service.selectProvider("vault");
-                plugin.getLogger().info("[Economy] Vault provider registered for core transactions.");
-            } else {
-                plugin.getLogger().warning("[Economy] Vault is installed but no economy provider is registered.");
-            }
+        try {
+            service = new EconomyService(auditModule.audit());
+            service.registerProvider(new NativeEconomyProvider(plugin));
+            service.selectProvider("platinum");
+            plugin.getLogger().info("[Economy] Native Platinum balance store is ready.");
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not initialise the native Platinum economy.", failure);
         }
     }
 
