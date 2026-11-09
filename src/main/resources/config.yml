@@ -88,6 +88,10 @@ bossbar:
 
 # Existing mechanics...
 mechanics:
+  # Opt-in migration: when true, the AbilityService owns double-jump,
+  # air-dash and combat-roll input. Defaults off to preserve legacy behaviour.
+  ability-engine-movement:
+    enabled: false
   double-jump:
     enabled: true
     base-height: 0.6
