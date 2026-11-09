@@ -1,5 +1,7 @@
 package com.platinum.core.module;
 
+import java.util.List;
+
 /**
  * A self-contained feature area owned by PlatinumBridge.
  *
@@ -13,6 +15,11 @@ public interface PlatinumModule {
      * Stable lowercase identifier, for example "profiles" or "movement".
      */
     String id();
+
+    /** Required modules that must be enabled before this module can start. */
+    default List<String> dependencies() {
+        return List.of();
+    }
 
     /**
      * Human-readable module name for diagnostics.
