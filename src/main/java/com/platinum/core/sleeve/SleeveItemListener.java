@@ -1,0 +1,72 @@
+package com.platinum.core.sleeve;
+
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.PlayerProfileService;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.Objects;
+
+/**
+ * Turns a canon-configured Sleeve prototype item into its persistent equipped
+ * Sleeve when right-clicked. Unconfigured prototypes are safely left untouched.
+ */
+public final class SleeveItemListener implements Listener {
+
+    private final PlayerProfileService profiles;
+    private final SleeveRegistry registry;
+    private final SleeveLoadoutService loadouts;
+    private final SleeveItemFactory items;
+
+    public SleeveItemListener(PlayerProfileService profiles, SleeveRegistry registry,
+                               SleeveLoadoutService loadouts, SleeveItemFactory items) {
+        this.profiles = Objects.requireNonNull(profiles, "profiles");
+        this.registry = Objects.requireNonNull(registry, "registry");
+        this.loadouts = Objects.requireNonNull(loadouts, "loadouts");
+        this.items = Objects.requireNonNull(items, "items");
+    }
+
+    @EventHandler
+    public void onUse(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND
+                || (event.getAction() != Action.RIGHT_CLICK_AIR
+                && event.getAction() != Action.RIGHT_CLICK_BLOCK)) {
+            return;
+        }
+
+        ItemStack held = event.getItem();
+        var sleeveId = items.identity(held);
+        if (sleeveId.isEmpty()) {
+            return;
+        }
+
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        if (!registry.isRegistered(sleeveId.get())) {
+            player.sendMessage("§eThis Sleeve is a development prototype and has no canon-approved definition yet.");
+            return;
+        }
+
+        try {
+            PlayerProfile profile = profiles.getOrLoad(player.getUniqueId());
+            loadouts.grant(profile, sleeveId.get());
+            loadouts.equip(profile, sleeveId.get());
+
+            if (held != null) {
+                if (held.getAmount() <= 1) {
+                    player.getInventory().setItemInMainHand(null);
+                } else {
+                    held.setAmount(held.getAmount() - 1);
+                }
+            }
+            player.sendMessage("§dSleeve equipped: §f" + registry.find(sleeveId.get()).orElseThrow().displayName());
+        } catch (RuntimeException failure) {
+            player.sendMessage("§cYour Sleeve could not be equipped. Please contact staff.");
+        }
+    }
+}
