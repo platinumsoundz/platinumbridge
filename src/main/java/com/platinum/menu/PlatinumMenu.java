@@ -186,6 +186,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
             case RPG_SYSTEMS_WORLD -> handleRpgWorldSettingsClick(player, slot);
+            case RPG_SYSTEMS_HUD -> handleRpgHudSettingsClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
@@ -490,6 +491,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Config gate: " + path, "Click to toggle and save.",
                     "Only implemented mechanics respond to these switches."));
         }
+        inventory.setItem(9, button(Material.HEART_OF_THE_SEA, ChatColor.AQUA + "Health & Combat Feedback",
+                "Configure player/mob HP displays and ability notices."));
         inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
                 "Configure mob ranks, levels and special behaviours."));
         inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
@@ -500,6 +503,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
+        if (slot == 9) { openRpgHudSettings(player); return; }
         for (int i = 0; i < RPG_SETTING_SLOTS.length; i++) {
             if (RPG_SETTING_SLOTS[i] != slot) continue;
             String path = RPG_SETTING_PATHS[i];
@@ -507,6 +511,40 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             plugin.saveConfig();
             refreshMobNameplates();
             openRpgSystems(player);
+            return;
+        }
+    }
+
+    private void openRpgHudSettings(Player player) {
+        if (!player.hasPermission("platinum.admin")) return;
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_HUD, ChatColor.DARK_RED + "Health & Combat Feedback");
+        String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
+                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities"};
+        String[] labels = {"Player Health Below Name", "Player HP in Sidebar",
+                "Mob HP in Nameplates", "Mob Ability Notifications"};
+        int[] slots = {11, 13, 15, 17};
+        for (int i = 0; i < paths.length; i++) {
+            boolean active = plugin.getConfig().getBoolean(paths[i], true);
+            inventory.setItem(slots[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + labels[i] + ": " + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config: " + paths[i], "Click to toggle and save."));
+        }
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleRpgHudSettingsClick(Player player, int slot) {
+        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (slot == 26) { openRpgSystems(player); return; }
+        String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
+                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities"};
+        int[] slots = {11, 13, 15, 17};
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] != slot) continue;
+            plugin.getConfig().set(paths[i], !plugin.getConfig().getBoolean(paths[i], true));
+            plugin.saveConfig();
+            refreshMobNameplates();
+            openRpgHudSettings(player);
             return;
         }
     }
@@ -682,6 +720,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.YELLOW + "Sidebar: " + (hud.sidebarEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
                 "Cash, level, XP, Agility, thirst and stamina.",
                 "Click to toggle for your player."));
+        inventory.setItem(13, button(hud.healthEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
+                ChatColor.YELLOW + "Player Health Display: " + (hud.healthEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                "Show other players' health beneath their names.", "Also adds your current/max HP to your sidebar."));
         inventory.setItem(15, button(hud.nameplatesEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
                 ChatColor.YELLOW + "Player Nameplates: " + (hud.nameplatesEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
                 "Show your Platinum overall level above your name.",
@@ -695,6 +736,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 11) {
             boolean state = plugin.getHudModule().toggleSidebar(player);
             player.sendMessage(ChatColor.GREEN + "Platinum sidebar " + (state ? "enabled." : "disabled."));
+        } else if (slot == 13) {
+            boolean state = plugin.getHudModule().toggleHealth(player);
+            player.sendMessage(ChatColor.GREEN + "Player health display " + (state ? "enabled." : "disabled."));
         } else if (slot == 15) {
             boolean state = plugin.getHudModule().toggleNameplates(player);
             player.sendMessage(ChatColor.GREEN + "Player nameplates " + (state ? "enabled." : "disabled."));
@@ -1421,7 +1465,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
