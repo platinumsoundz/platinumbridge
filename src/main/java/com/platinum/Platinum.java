@@ -18,6 +18,7 @@ import com.platinum.core.economy.EconomyModule;
 import com.platinum.core.admin.AdminModule;
 import com.platinum.core.sleeve.SleeveModule;
 import com.platinum.core.text.PlaceholderModule;
+import com.platinum.core.shop.ShopModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -55,6 +56,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private AdminModule adminModule;
     private SleeveModule sleeveModule;
     private PlaceholderModule placeholderModule;
+    private ShopModule shopModule;
 
     @Override
     public void onEnable() {
@@ -94,6 +96,7 @@ public class Platinum extends JavaPlugin implements Listener {
             adminModule = new AdminModule();
             sleeveModule = new SleeveModule(playerProfileModule);
             placeholderModule = new PlaceholderModule();
+            shopModule = new ShopModule();
             ProgressionGameplayModule progressionGameplayModule =
                     new ProgressionGameplayModule(this, progressionService);
             moduleRegistry.register(playerProfileModule);
@@ -106,6 +109,7 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(uiModule);
             moduleRegistry.register(auditModule);
             moduleRegistry.register(economyModule);
+            moduleRegistry.register(shopModule);
             moduleRegistry.register(adminModule);
             moduleRegistry.register(sleeveModule);
             moduleRegistry.register(placeholderModule);
@@ -230,5 +234,9 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public PlaceholderModule getPlaceholderModule() {
         return placeholderModule;
+    }
+
+    public ShopModule getShopModule() {
+        return shopModule;
     }
 }
