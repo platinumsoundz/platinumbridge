@@ -1,0 +1,125 @@
+# PlatinumBridge — Unified HUD, Nameplates and Event Displays
+
+**Status:** Design specification; the complete display suite is not implemented or verified.
+**Date:** 2026-11-09
+**Scope:** One coordinated native Paper display system.
+
+## 1. Display goals
+
+Provide a consistent, readable survival-RPG interface without allowing independent systems to overwrite one another. Every display must have one owner, defined priority, lifecycle cleanup and configurable visibility.
+
+The system covers player nameplates with overall level and optional rank/title; mob nameplates with mob level and rank; event and boss bars; a compact sidebar information board with cash, level and rotating information; action-bar notifications and contextual survival alerts; optional tab-list formatting.
+
+## 2. Player nameplates
+
+Illustrative format: Ashley [Lv. 24]. Optional rank/title prefix and party/team colour must not hide the level.
+
+Use the canonical player profile/progression service as the sole source of overall level. Refresh only when relevant data changes or on a modest scheduled interval. Respect vanish, staff visibility and permission rules. Keep names readable, avoid exposing private balance or health, and handle profile loading, reconnect, world changes and respawn.
+
+## 3. Mob nameplates
+
+Illustrative formats: Zombie [Lv. 8], Veteran Skeleton [Lv. 17], Elite Cave Stalker [Lv. 32].
+
+Use the mob profile/rank/level service as source of truth. Preserve configured custom names. Show names only when useful: nearby, targeted, elite/boss, or operator-configured categories. Common mobs may be hidden by default. Clear metadata on death, despawn, chunk unload and disable. Nameplates must never affect XP or loot.
+
+## 4. Boss-bar coordinator
+
+The existing UI service has a basic native BossBar channel with priority and expiry. It is not yet a complete multi-source event/boss-bar queue.
+
+One coordinator accepts typed requests for boss health, Blood Moon/Acid Rain/Horde state, supply-drop objectives and temporary warnings.
+
+Priority proposal: (1) active boss encounter, (2) critical survival/world warning, (3) major world event, (4) timed objective/supply drop, (5) low-priority information.
+
+Only one Platinum boss bar is visible per player at a time. Higher priority pre-empts lower priority; lower requests queue or expire. When a high-priority bar ends, resume the next valid request. Requests need owner IDs, lifetime, priority, progress provider, audience and cleanup callback. A source may update/cancel only its own request. Finished events must not leave stale bars. Do not remove vanilla or other-plugin bars.
+
+## 5. Compact sidebar information board
+
+Use one Platinum-owned sidebar objective per player. Keep it compact and update only when displayed values change.
+
+Suggested layout:
+
+    PLATINUM SURVIVAL
+    Level: 24
+    XP: 1,240 / 1,500
+    Cash: $2,450.00
+    ----------------
+    Agility: 12
+    Thirst: 78%
+    Stamina: 91%
+    ----------------
+    Event: Blood Moon
+
+Configurable rotating panels may alternate between Player (level, XP, balance, rank), Survival (thirst, stamina, temperature, conditions), Progress (skills, specialisation, next unlock) and World (biome, region, event, objective). Rotation should be slow and configurable. Keep essential values such as cash and level fixed if desired. Avoid rapid animation and excessive updates.
+
+## 6. Shared ownership and coexistence
+
+A single HudCoordinator owns Platinum's scoreboard, nameplate/team formatting, boss-bar arbitration and update cadence.
+
+A single per-player scoreboard instance is shared by Platinum sidebar objectives and Platinum player-name teams. Sidebar, below-name health objective and nameplate teams have distinct explicitly configured slots/objectives.
+
+Never replace the server main scoreboard blindly. Detect conflicts with other plugins. If another plugin owns the scoreboard/team formatting, Platinum can independently disable its sidebar or nameplate channel while retaining action bars and boss bars. Optional adapters may cooperate with external scoreboard plugins later; none is mandatory.
+
+On quit, world changes, disable and reload, remove only Platinum-owned objectives, teams and boss bars. Never clear another plugin's display state. Each channel is independently configurable.
+
+## 7. Native placeholders
+
+Extend the native PlaceholderService as shared data source. Planned tokens include %platinum_name%, %platinum_level%, %platinum_xp%, %platinum_balance%, %platinum_rank%, %platinum_skill_agility%, %platinum_thirst%, %platinum_stamina%, %platinum_temperature%, %platinum_event_name%, %platinum_event_time_remaining%, plus entity-context %platinum_mob_level% and %platinum_mob_rank%.
+
+Unknown placeholders should remain intact or use a configured fallback. Avoid repeated profile/economy lookups for every line; use snapshots/caches with invalidation.
+
+## 8. Configuration proposal
+
+Illustrative only; reconcile exact keys with current configuration before coding:
+
+    core:
+      hud:
+        enabled: true
+        update-interval-ticks: 20
+        nameplates:
+          players: true
+          mobs: true
+          common-mobs-only-when-targeted: true
+          show-overall-level: true
+          show-rank: true
+        sidebar:
+          enabled: true
+          rotate-seconds: 8
+          show-balance: true
+          show-level: true
+          show-survival: true
+          show-event: true
+        boss-bars:
+          enabled: true
+          arbitration: true
+          show-events: true
+          show-boss-health: true
+        action-bar:
+          enabled: true
+        compatibility:
+          respect-external-scoreboards: true
+
+Every channel is independently switchable. Disabling the HUD must not affect gameplay.
+
+## 9. Testing and acceptance
+
+- Verify player level changes update nameplate and sidebar.
+- Verify mob levels/ranks display correctly and vanish on death/despawn.
+- Verify common mobs do not clutter the screen.
+- Run Blood Moon, Acid Rain, Horde, supply drop and boss encounter simultaneously; verify priority, pre-emption and resumption.
+- Verify one event ending does not clear another source's active bar.
+- Verify sidebar rotation and static cash/level fields.
+- Verify values update without flicker or excessive packets.
+- Verify independent player HUD settings.
+- Verify reconnect, respawn, world change, reload and shutdown cleanup.
+- Test with another scoreboard/team plugin present and absent.
+- Confirm Platinum cleanup never removes another plugin's objectives, teams or boss bars.
+- Record Java and Bedrock behaviour separately.
+
+## 10. Current source status
+
+- Existing UIService manages action bar, title and a basic per-player boss bar with priority/expiry.
+- Existing PlaceholderService resolves player profile, level, XP, balance, skills and survival tokens.
+- Player profiles and overall progression exist.
+- Current UI channel enum does not include sidebar, player/mob nameplates or event-specific HUD ownership.
+- No complete scoreboard renderer, nameplate coordinator, mob entity-context placeholder resolver or multi-source boss-bar arbitration is confirmed in source.
+- This specification is not a claim that the complete HUD is implemented, build-verified or runtime-tested.
