@@ -220,8 +220,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
             case SURVIVAL_SLOT -> { if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player); else unavailable(player, "Survival is currently unavailable."); }
             case SLEEVE_COLLECTION_SLOT -> { if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player); else unavailable(player, "The Sleeve development profile is disabled."); }
-            case 23 -> openMovement(player);
-            case 24 -> openHudSettings(player);
+            case 23 -> {
+                if (moduleEnabled("movement-abilities")) openMovement(player);
+                else unavailable(player, "Movement abilities are currently unavailable.");
+            }
+            case 24 -> {
+                if (moduleEnabled("hud")) openHudSettings(player);
+                else unavailable(player, "HUD settings are currently unavailable.");
+            }
             case 25 -> { if (player.hasPermission("platinum.admin")) openRpgSystems(player); }
             case 26 -> { if (player.hasPermission("platinum.developer")) sendDiagnosticSummary(player); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
