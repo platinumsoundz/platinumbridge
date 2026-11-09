@@ -56,6 +56,10 @@ core:
       water-bottle-hydration: 30.0
     stamina:
       sprint-drain-per-second: 1.0
+      jump-cost: 3.0
+      jump-cooldown-ms: 450
+      swing-cost: 1.5
+      swing-cooldown-ms: 400
       recovery-per-second: 2.0
     recovery:
       sprain-per-minute: 0.05
