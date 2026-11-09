@@ -20,7 +20,7 @@ class ConfigSchemaTest {
         assertEquals(3, issues.size());
         assertEquals(1_000_000, config.getInt("core.progression.maximum-level"));
         assertTrue(config.getBoolean("core.modules.profiles.enabled"));
-        assertEquals(12.0D, config.getDouble("core.movement.costs.air-dash"));
+        assertEquals(12.0D, config.getDouble("core.movement.costs.air-dash"), 0.0001D);
     }
 
     @Test
@@ -33,6 +33,6 @@ class ConfigSchemaTest {
         assertTrue(ConfigSchema.validate(config).isEmpty());
         assertEquals(250_000, config.getInt("core.progression.maximum-level"));
         assertFalse(config.getBoolean("core.modules.sleeves.enabled"));
-        assertEquals(1.25D, config.getDouble("mechanics.double-jump.base-height"));
+        assertEquals(1.25D, config.getDouble("mechanics.double-jump.base-height"), 0.0001D);
     }
 }
