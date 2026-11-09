@@ -163,3 +163,4 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 - Each player is capped at 1,000 owned content instances. Each instance is capped at 64 attributes, 64 metadata fields, 64 custom-name characters and 512 characters per metadata value. Instance definition IDs are immutable after creation.
 - Profile persistence tests now simulate a failed backup rotation and verify that the existing primary profile remains readable and unchanged.
 - Reward-ledger recovery tests verify that a valid backup survives replacement of a damaged primary and that uncertain `STARTED` transactions are not replayed.
+- Content definitions now include a dedicated `SLEEVE` kind, and extension references are validated as canonical namespaced content IDs rather than arbitrary non-empty strings.
