@@ -7,10 +7,11 @@ Player trading is implemented as a first-party PlatinumBridge module. It does no
 ### Request flow
 - `/platinum trade <player>` sends an invitation to an online player.
 - Invitations expire after 60 seconds.
-- `/platinum trade accept` opens the shared trade window.
-- `/platinum trade deny` declines an incoming invitation.
-- `/platinum trade cancel` cancels a pending invitation or active trade.
 - The Platinum Nether Star menu includes a Player Trading entry with an online-player browser.
+- Incoming invitations appear in the Nether Star's Trade Requests inbox; players can inspect, accept or decline each request through GUI screens.
+- The player browser includes My Sent Requests, where outgoing invitations can be reviewed and cancelled.
+- The trade window itself contains its own cancel and confirmation controls.
+- Chat commands remain optional shortcuts: `/platinum trade <player>`, `accept`, `deny` and `cancel`; ordinary players do not need them to respond to invitations.
 
 ### Escrow and confirmation
 - Both players see the same server-owned trade inventory.
