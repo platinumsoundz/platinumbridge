@@ -1,6 +1,7 @@
 package com.platinum.core.combat;
 
 import com.platinum.core.module.ModuleContext;
+import com.platinum.Platinum;
 import com.platinum.core.module.PlatinumModule;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
@@ -30,6 +31,9 @@ public final class CombatModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         service = new CombatService(context.plugin());
+        if (context.plugin() instanceof Platinum platinum) {
+            service.register(new PlatinumSwordDamageModifier(platinum));
+        }
         context.registerListener(new DamageListener());
     }
 
