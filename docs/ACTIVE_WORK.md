@@ -47,7 +47,7 @@ Repository navigation, agent operating guidance, generated indexes and repositor
 - Nether Star diagnostics dashboard has clickable details, pagination and search via `/platinum diagnostics search <words> [page]`.
 - Configuration commands provide permission-gated validation, read-only preview and controlled reload.
 
-### Tests added (not executed in a verified build)
+### Tests added (14 focused test cases; not executed in a verified build)
 
 - Diagnostic grouping/redaction/recovery/bounds/search.
 - Module dependency readiness and cycle detection.
