@@ -182,6 +182,11 @@ public final class UIService implements AutoCloseable {
 
     private void expire() {
         if (closed) return;
+        if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)) {
+            bossRequests.clear();
+            for (UUID id : bossBars.keySet().toArray(UUID[]::new)) removeBossBar(id);
+        }
         long now = System.nanoTime();
         for (UUID playerId : bossRequests.keySet().toArray(UUID[]::new)) {
             Map<String, BossRequest> requests = bossRequests.get(playerId);
