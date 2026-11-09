@@ -38,6 +38,17 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon --stacktrace clean test build 2>&1 | tee weekly-build.log
 
+      - name: Verify packaged JAR and checksum
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'PlatinumBridge-*.jar' -print -quit)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -Fxq 'plugin.yml'
+          jar tf "$JAR" | grep -Fxq 'com/platinum/Platinum.class'
+          sha256sum "$JAR" | tee "${JAR}.sha256"
+
       - name: Set up Python
         if: always()
         uses: actions/setup-python@v5
@@ -52,17 +63,6 @@ jobs:
         if: always()
         run: python tools/project_index.py --write
 
-      - name: Verify packaged JAR and checksum
-        if: success()
-        shell: bash
-        run: |
-          set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name 'PlatinumBridge-*.jar' -print -quit)"
-          test -n "$JAR"
-          jar tf "$JAR" | grep -Fxq 'plugin.yml'
-          jar tf "$JAR" | grep -Fxq 'com/platinum/Platinum.class'
-          sha256sum "$JAR" | tee "${JAR}.sha256"
-
       - name: Upload weekly verification evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -75,5 +75,6 @@ jobs:
             build/reports/tests/
             build/test-results/
             docs/generated/PROJECT_INDEX.md
+            docs/generated/PROJECT_INDEX.json
           if-no-files-found: warn
           retention-days: 21
