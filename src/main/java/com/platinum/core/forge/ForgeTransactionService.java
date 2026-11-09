@@ -137,21 +137,39 @@ public final class ForgeTransactionService {
                 }
             }
             player.updateInventory();
-            EconomyResult refund = paid
-                    ? plugin.getEconomyModule().service().deposit(
+            boolean refundSuccessful = !paid;
+            String refundStatus = "NOT_REQUIRED";
+            if (paid) {
+                try {
+                    EconomyResult refund = plugin.getEconomyModule().service().deposit(
                             player.getUniqueId(), definition.currencyCost(), transactionId + ":refund",
-                            "Rollback of failed Forge upgrade " + definition.id())
-                    : null;
-            plugin.getAuditModule().audit().record(
-                    "SYSTEM", null, "forge.upgrade", definition.id(), "ROLLED_BACK",
-                    "transaction=" + transactionId + ", refund=" + (refund == null ? "NOT_REQUIRED" : refund.status())
-                            + ", error=" + failure.getClass().getSimpleName());
+                            "Rollback of failed Forge upgrade " + definition.id());
+                    refundSuccessful = refund.successful();
+                    refundStatus = refund.status().name();
+                } catch (RuntimeException refundFailure) {
+                    refundStatus = "ERROR:" + refundFailure.getClass().getSimpleName();
+                    plugin.getLogger().severe("[Forge] Refund attempt failed for transaction "
+                            + transactionId + ": " + refundFailure.getMessage());
+                }
+            }
+            try {
+                boolean rollbackAudited = plugin.getAuditModule().audit().record(
+                        "SYSTEM", null, "forge.upgrade", definition.id(), "ROLLED_BACK",
+                        "transaction=" + transactionId + ", refund=" + refundStatus
+                                + ", error=" + failure.getClass().getSimpleName());
+                if (!rollbackAudited) {
+                    plugin.getLogger().severe("[Forge] Audit queue rejected rollback record for " + transactionId);
+                }
+            } catch (RuntimeException auditFailure) {
+                plugin.getLogger().severe("[Forge] Could not record rollback audit for "
+                        + transactionId + ": " + auditFailure.getMessage());
+            }
             plugin.getLogger().severe("[Forge] Upgrade " + definition.id() + " rolled back: "
                     + failure.getMessage());
             return Result.failure(Status.ROLLED_BACK,
-                    (refund == null || refund.successful())
+                    refundSuccessful
                             ? "The upgrade failed safely; your materials and currency were restored."
-                            : "The upgrade failed. Staff have been alerted to verify the refund.");
+                            : "The upgrade failed. Staff must verify the currency refund.");
         }
     }
 
