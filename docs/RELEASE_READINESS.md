@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-09  
 **Branch:** `feature/standalone-core`  
-**Commit reviewed:** `72304e15d6412a9e94af9e28d8d2b283b4e68a67`  
+**Latest documented source tranche:** Batch 2 player-data precision and backup recovery; see `docs/ACTIVE_WORK.md` for current branch HEAD.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0 and the Batch 1 diagnostics safety tranche are complete in source. Development continues with the first complete player journey; build/package and runtime evidence remain separate release gates, not reasons to pause source implementation.
+Batch 0 and the Batch 1 diagnostics safety tranche are complete in source. Batch 2 has begun with exact integer skill counters and safer profile backup recovery. Development continues with the first complete player journey; build/package and runtime evidence remain separate release gates, not reasons to pause source implementation.
 
 ## 2. Evidence labels
 
