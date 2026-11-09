@@ -297,7 +297,7 @@ The feature branch has received a first source implementation tranche for moveme
 
 - Movement abilities: double jump, air dash, combat roll, floor slide and wall jump are registered with stamina costs, cooldowns, Agility checks and existing Platinum-level unlock gates. A player-facing Nether Star page exposes their requirements.
 - Aerial: optional Elytra stamina upkeep is wired through a separate module. Vanilla glide physics remain unchanged.
-- Mobs: persistent level/rank metadata, optional distance/depth level scaling, configurable rank chances, one-time bounded health/damage multipliers and rank-aware mob nameplates are implemented in source.
+- Mobs: persistent level/rank metadata, optional distance/depth level scaling, configurable rank chances, one-time bounded health/damage multipliers, rank-aware nameplates and a budgeted ground-hunter pursuit burst are implemented in source.
 - Admin menu: paginated controls expose movement, flight, mob difficulty/rank, AI archetype, weather and scaling-source gates.
 - HUD: `UIService` supports owner-scoped boss-bar requests, priority selection, expiry and restoration of the next valid request; event/boss producers still need to adopt owner IDs.
 
