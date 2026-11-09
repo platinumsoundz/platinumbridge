@@ -97,3 +97,7 @@ No durable player profile repository or migration layer is present in these insp
 3. Build the HUD/UI ownership matrix against actual server plugins and configuration.
 4. Define the first safe vertical slice and the tests needed to preserve current player-facing mechanics.
 5. Obtain a readable baseline Gradle run before changing application code.
+
+## Current-branch status note (2026-11-09)
+
+This file contains historical configuration and feature mapping. The active implementation branch is now feature/standalone-core; use [Release Readiness](RELEASE_READINESS.md) for the current source inventory, verification status and disabled/Coming soon policy. Configuration presence does not prove a feature is enabled, safe or complete. Before exposing a feature, verify its module state, GUI handler, permissions, persistence and restart behaviour.
