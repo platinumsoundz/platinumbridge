@@ -54,6 +54,11 @@ public final class ModuleRegistry {
         for (Map.Entry<String, Entry> item : entries.entrySet()) {
             String id = item.getKey();
             Entry entry = item.getValue();
+            if (!plugin.getConfig().getBoolean("core.modules." + id + ".enabled", true)) {
+                entry.state = ModuleState.DISABLED;
+                plugin.getLogger().info("[Modules] Skipped disabled module " + id + ".");
+                continue;
+            }
             entry.context = new ModuleContext(plugin, id);
             entry.state = ModuleState.ENABLING;
 
@@ -104,7 +109,7 @@ public final class ModuleRegistry {
     }
 
     public synchronized ModuleState stateOf(String moduleId) {
-        Entry entry = entries.get(moduleId.toLowerCase());
+        Entry entry = entries.get(moduleId.toLowerCase(java.util.Locale.ROOT));
         return entry == null ? null : entry.state;
     }
 
