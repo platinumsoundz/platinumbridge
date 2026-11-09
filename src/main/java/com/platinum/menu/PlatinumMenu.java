@@ -571,7 +571,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SLEEVES, SHOP }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SLEEVES, SHOP }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
