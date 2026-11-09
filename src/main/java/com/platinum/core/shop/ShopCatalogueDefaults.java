@@ -17,7 +17,8 @@ public final class ShopCatalogueDefaults {
             "BARRIER", "BEDROCK", "COMMAND_BLOCK", "CHAIN_COMMAND_BLOCK",
             "REPEATING_COMMAND_BLOCK", "COMMAND_BLOCK_MINECART",
             "STRUCTURE_BLOCK", "STRUCTURE_VOID", "JIGSAW", "DEBUG_STICK",
-            "LIGHT", "KNOWLEDGE_BOOK", "SPAWNER"
+            "LIGHT", "KNOWLEDGE_BOOK", "SPAWNER", "END_PORTAL_FRAME",
+            "REINFORCED_DEEPSLATE", "BUDDING_AMETHYST"
     );
 
     private ShopCatalogueDefaults() { }
