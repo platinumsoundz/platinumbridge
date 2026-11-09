@@ -7,6 +7,7 @@ import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
 import com.platinum.core.diagnostics.RuntimeHealthMonitor;
 import com.platinum.core.diagnostics.GuardedEventRegistrar;
+import com.platinum.core.diagnostics.BootstrapStageRunner;
 import com.platinum.core.security.CapabilityService;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
@@ -147,33 +148,21 @@ public class Platinum extends JavaPlugin implements Listener {
             runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry);
             runtimeHealthMonitor.start();
 
-            try {
-                new com.platinum.events.EventsRegister(this).registerAll();
-            } catch (Exception | LinkageError failure) {
-                diagnosticService.record(DiagnosticSeverity.ERROR, "events", DiagnosticPhase.BOOTSTRAP,
-                        "One or more legacy event registrations failed; command and menu setup will continue.",
-                        failure);
-            }
-
-            try {
-                PlatinumCommand platinumCommand = new PlatinumCommand(this);
-                bindCommand("platinum", platinumCommand);
-                GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
-                        this, diagnosticService, "commands");
-            } catch (Exception | LinkageError failure) {
-                diagnosticService.record(DiagnosticSeverity.ERROR, "commands", DiagnosticPhase.BOOTSTRAP,
-                        "Platinum command setup failed; independent menu setup will continue.", failure);
-            }
-
-            try {
-                PlatinumMenu platinumMenu = new PlatinumMenu(this);
-                bindCommand("menu", platinumMenu);
-                GuardedEventRegistrar.register(getServer().getPluginManager(), platinumMenu,
-                        this, diagnosticService, "menus");
-            } catch (Exception | LinkageError failure) {
-                diagnosticService.record(DiagnosticSeverity.ERROR, "menus", DiagnosticPhase.BOOTSTRAP,
-                        "Menu setup failed; other successfully initialised systems remain available.", failure);
-            }
+            BootstrapStageRunner.runAll(diagnosticService,
+                    new BootstrapStageRunner.Stage("events",
+                            () -> new com.platinum.events.EventsRegister(this).registerAll()),
+                    new BootstrapStageRunner.Stage("commands", () -> {
+                        PlatinumCommand platinumCommand = new PlatinumCommand(this);
+                        bindCommand("platinum", platinumCommand);
+                        GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
+                                this, diagnosticService, "commands");
+                    }),
+                    new BootstrapStageRunner.Stage("menus", () -> {
+                        PlatinumMenu platinumMenu = new PlatinumMenu(this);
+                        bindCommand("menu", platinumMenu);
+                        GuardedEventRegistrar.register(getServer().getPluginManager(), platinumMenu,
+                                this, diagnosticService, "menus");
+                    }));
 
             diagnosticService.record(DiagnosticSeverity.INFO, "core", DiagnosticPhase.BOOTSTRAP,
                     "Standalone Platinum core startup sequence completed; inspect the report for isolated failures.",
