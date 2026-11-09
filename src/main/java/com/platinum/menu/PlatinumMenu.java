@@ -519,10 +519,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!player.hasPermission("platinum.admin")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_HUD, ChatColor.DARK_RED + "Health & Combat Feedback");
         String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
-                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities"};
+                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
+                "core.hud.combat-feedback.movement-abilities", "core.hud.combat-feedback.traversal-state"};
         String[] labels = {"Player Health Below Name", "Player HP in Sidebar",
-                "Mob HP in Nameplates", "Mob Ability Notifications"};
-        int[] slots = {11, 13, 15, 17};
+                "Mob HP in Nameplates", "Mob Ability Notifications",
+                "Player Ability Notifications", "Climbing / Glide / Swim Status"};
+        int[] slots = {10, 12, 14, 16, 20, 22};
         for (int i = 0; i < paths.length; i++) {
             boolean active = plugin.getConfig().getBoolean(paths[i], true);
             inventory.setItem(slots[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
@@ -537,8 +539,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
         String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
-                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities"};
-        int[] slots = {11, 13, 15, 17};
+                "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
+                "core.hud.combat-feedback.movement-abilities", "core.hud.combat-feedback.traversal-state"};
+        int[] slots = {10, 12, 14, 16, 20, 22};
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] != slot) continue;
             plugin.getConfig().set(paths[i], !plugin.getConfig().getBoolean(paths[i], true));
