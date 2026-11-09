@@ -86,16 +86,17 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     public boolean toggleNameplates(Player player) {
         boolean next = !nameplatesEnabled(player);
         player.getPersistentDataContainer().set(nameplatePreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
-        if (!next) {
-            Scoreboard board = ownedBoards.get(player.getUniqueId());
-            if (board != null) {
+        Scoreboard board = ownedBoards.get(player.getUniqueId());
+        if (board != null) {
+            if (!next) {
                 for (Team team : board.getTeams()) {
-                    if (team.getName().startsWith("pl_") && team.hasEntry(player.getName())) team.removeEntry(player.getName());
+                    if (team.getName().startsWith("pl_")) {
+                        for (String entry : team.getEntries()) team.removeEntry(entry);
+                    }
                 }
+            } else {
+                for (Player target : Bukkit.getOnlinePlayers()) updateNameplate(target, board);
             }
-        } else {
-            Scoreboard board = ownedBoards.get(player.getUniqueId());
-            if (board != null) updateNameplate(player, board);
         }
         return next;
     }
@@ -129,7 +130,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         Scoreboard board = ownedBoards.get(player.getUniqueId());
         if (board == null || player.getScoreboard() != board) return;
         if (nameplatesEnabled(player)) {
-            updateNameplate(player, board);
+            for (Player target : Bukkit.getOnlinePlayers()) updateNameplate(target, board);
         }
         if (!sidebarEnabled(player)) {
             Objective existing = board.getObjective("platinum_hud");
