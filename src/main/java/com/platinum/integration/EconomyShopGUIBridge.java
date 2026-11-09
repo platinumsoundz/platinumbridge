@@ -1,6 +1,7 @@
 package com.platinum.integration;
 
 import com.platinum.Platinum;
+import com.platinum.api.RewardProvider;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -9,7 +10,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
-public class EconomyShopGUIBridge implements ServerBridge, Listener {
+import java.util.Map;
+
+public class EconomyShopGUIBridge implements ServerBridge, Listener, RewardProvider {
     private final Platinum plugin;
     private Economy economy;
 
@@ -28,7 +31,35 @@ public class EconomyShopGUIBridge implements ServerBridge, Listener {
         }
 
         this.economy = registration.getProvider();
+        plugin.getRewardsManager().registerProvider(this);
         Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+    @Override
+    public boolean shouldReward(Player player, String triggerType) {
+        return economy != null && "MOB_KILL".equalsIgnoreCase(triggerType);
+    }
+
+    @Override
+    public void grantRewards(Player player, Map<String, Object> context) {
+        if (economy == null) {
+            throw new IllegalStateException("Vault economy service is unavailable.");
+        }
+
+        Object rawValue = context.get("calculated_value");
+        if (!(rawValue instanceof Number number)) {
+            throw new IllegalArgumentException("Reward transaction has no numeric calculated_value.");
+        }
+
+        double reward = number.doubleValue();
+        if (!Double.isFinite(reward) || reward <= 0.0D) {
+            throw new IllegalArgumentException("Mob-kill reward must be a positive finite amount.");
+        }
+
+        var response = economy.depositPlayer(player, reward);
+        if (response == null || !response.transactionSuccess()) {
+            throw new IllegalStateException("Vault rejected the mob-kill reward transaction.");
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -38,12 +69,9 @@ public class EconomyShopGUIBridge implements ServerBridge, Listener {
             return;
         }
 
-        double reward = plugin.getRewardsManager().calculateReward(killer);
-        if (!Double.isFinite(reward) || reward <= 0.0D) {
-            return;
-        }
-
-        economy.depositPlayer(killer, reward);
+        String transactionId = "mob-kill:" + event.getEntity().getUniqueId();
+        Map<String, Object> context = Map.of("entity_type", event.getEntityType().name());
+        plugin.getRewardsManager().distributeRewards(killer, "MOB_KILL", transactionId, context);
     }
 
     @Override
