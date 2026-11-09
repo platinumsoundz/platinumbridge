@@ -48,11 +48,12 @@ The project index should be generated from the repository rather than maintained
 ### Index maintenance
 
 - Regenerate after source, test, configuration, workflow or architecture changes.
-- Prefer a deterministic script and machine-readable intermediate output (JSON) plus a concise Markdown view.
+- Generate both a deterministic machine-readable JSON index and a concise Markdown view.
+- Redact secret-like configuration values; index key names and heuristic source references only.
 - Include repository-relative paths and symbol names; do not copy whole source files into the index.
 - Mark inferred relationships as inferred. Do not claim call-graph certainty from filename matching.
 - Exclude generated output, IDE state, runtime server files and binary libraries from the source index.
-- CI should detect stale generated indexes. Agents should refresh the index in the same batch as relevant changes.
+- CI must check the committed index before generating review artifacts; writing the index before checking it would make the stale-index check meaningless. Agents should refresh and commit both generated outputs in the same batch as relevant changes.
 - Do not add a vector database or external indexing service until repository-native search and generated maps prove insufficient.
 
 ## 4. Recommended batch strategy
