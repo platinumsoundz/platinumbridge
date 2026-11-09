@@ -1,0 +1,196 @@
+# PlatinumBridge Implementation Backlog
+
+This backlog translates the product specification into small, dependency-aware work packages. It is not permission to begin all work. Phase 0 is the first task; implementation batches begin only after the Owner reviews its report.
+
+## Priority legend
+
+- **P0 — Foundation blocker:** required before dependent feature work.
+- **P1 — First product slice:** required for a reliable initial playable platform.
+- **P2 — Expansion:** builds on stable shared services.
+- **P3 — Future/optional:** advanced systems or separate content.
+
+## EPIC 0 — Existing project audit (P0)
+
+### PB-0001 — Repository and source inventory
+**Depends on:** none.  
+**Tasks:** map source packages/classes, commands, permissions, listeners, tasks, mechanics, integrations, resources and tests.  
+**Acceptance:** inventory links every current source area to a responsibility and identifies unknowns.
+
+### PB-0002 — Build and runtime baseline
+**Depends on:** PB-0001.  
+**Tasks:** compare Gradle/Maven, wrapper, dependencies, Java, Paper API, plugin descriptor and CI workflow.  
+**Acceptance:** one reproducible baseline command and captured output; target matrix proposal; no unapproved build-file deletion.
+
+### PB-0003 — Dependency, JAR and licence register
+**Depends on:** PB-0001.  
+**Tasks:** inventory `libs/`, identify origins, licences, versions, compile/runtime use and redistribution conditions; inspect third-party reference repositories.  
+**Acceptance:** every artefact marked verified, restricted, unknown or unused; no unclear artefact bundled/copied.
+
+### PB-0004 — Configuration, player-data and server-folder audit
+**Depends on:** PB-0001.  
+**Tasks:** map config keys, reload semantics, file/database writes, tracked `server/` content, backups and migration risks.  
+**Acceptance:** data/config ownership and retention map; no data modified.
+
+### PB-0005 — Integration and feature-parity matrix
+**Depends on:** PB-0001, PB-0003.  
+**Tasks:** inspect actual adapters and live plugin inventory; map capabilities to native modules; mark optional/required and migration order.  
+**Acceptance:** no assumption that a repository JAR equals an installed plugin; every migration has parity and rollback criteria.
+
+### PB-0006 — HUD/UI channel ownership audit
+**Depends on:** PB-0001, PB-0005.  
+**Tasks:** inspect SimpleScore, AuraSkills, EliteMobs, CelestCombat, menus, chat formatters, holograms, tab/nametag and Java/Bedrock output.  
+**Acceptance:** channel matrix names current owner, contributors, collision, desired coordinator and migration gate for every channel.
+
+### PB-0007 — Phase 0 architecture report
+**Depends on:** PB-0002 through PB-0006.  
+**Tasks:** consolidate service dependency graph, source reuse plan, risk list, target runtime and first vertical slice.  
+**Acceptance:** Owner-reviewed report and explicit Batch 1 approval before code changes.
+
+## EPIC 1 — Platform foundation (P0)
+
+### PB-0101 — Deterministic bootstrap and lifecycle
+- Ordered service construction and readiness.
+- Dependency validation and cycle detection.
+- Safe partial failure and reverse-order shutdown.
+- Listener/task/command/provider cleanup.
+- Startup summary with optional adapter status.
+**Acceptance:** repeated enable/disable and missing-dependency tests pass; no duplicate registration.
+
+### PB-0102 — Configuration schemas and settings registry
+- Typed keys, defaults, descriptions, bounds, category, reload policy and permission.
+- Versioned migrations and validation.
+- File/UI edits share one source of truth.
+- Preview/apply/cancel/reset and conflict detection.
+**Acceptance:** invalid settings cannot apply; migration/rollback tests pass.
+
+### PB-0103 — Module and service registry
+- Module manifests, required/optional dependencies, capabilities and versioned service contracts.
+- Explicit lifecycle scopes.
+- No circular dependency or private cross-module storage access.
+**Acceptance:** module dependency graph is validated and diagnostics explain unavailable capabilities.
+
+### PB-0104 — Scheduler, threading and internal events
+- Main-thread versus async boundaries.
+- Bounded queues, cancellation, timeout and lifecycle ownership.
+- Typed events with controlled dispatch.
+**Acceptance:** no blocking storage/network I/O on tick thread; shutdown cancels module work.
+
+### PB-0105 — Player profile and persistence
+- UUID identity and profile lifecycle.
+- Repository interfaces and schema migrations.
+- Cache consistency and safe writes.
+- Backup/export/restore.
+**Acceptance:** restart, migration, backup and restore tests pass without profile loss.
+
+### PB-0106 — Permissions and security policy
+- Role/capability permissions and contexts.
+- Owner/admin/developer/moderator/player scopes.
+- Sensitive action confirmation and reason capture.
+**Acceptance:** negative permission tests prove developers/moderators cannot exceed grants.
+
+### PB-0107 — Audit and diagnostics
+- Actor/target/reason/before-after/action ID/outcome.
+- Structured logs, redaction, health and diagnostics.
+**Acceptance:** sensitive actions are traceable; secrets are not logged.
+
+## EPIC 2 — First playable vertical slice (P1)
+
+### PB-0201 — Progression and reward contracts
+- XP/level curves, reward calculation, eligibility, cooldown and idempotency.
+- Integration providers use shared contracts.
+**Acceptance:** one action grants progression/reward exactly once, including retry/restart test.
+
+### PB-0202 — Item registry
+- Namespaced stable IDs, definitions, metadata, validation and serialization.
+**Acceptance:** registered item survives restart and resolves correctly after content schema validation.
+
+### PB-0203 — First player UI integration
+- Player status/profile view, contextual notification and one HUD contribution.
+- UI requests route through coordinator contract.
+**Acceptance:** no module sends directly to a managed HUD channel.
+
+### PB-0204 — Vertical slice integration
+- Profile → action → progression → reward → item → UI → persistence → audit.
+**Acceptance:** full staging test and recovery evidence.
+
+## EPIC 3 — Economy and commerce (P1)
+
+### PB-0301 — Wallet/currency/ledger.
+### PB-0302 — Atomic transaction service and idempotency.
+### PB-0303 — Shop catalogue and buy/sell flows.
+### PB-0304 — Player trade/escrow and auction lifecycle.
+### PB-0305 — Admin economy inspection and audited adjustment.
+
+**Epic acceptance:** no duplicate money/items under retry, disconnect, concurrent purchase or restart; ledger reconciles.
+
+## EPIC 4 — Unified UI/HUD (P0 foundation, P1 delivery)
+
+### PB-0401 — Channel ownership and contribution manifest
+Every module declares channel, priority, context, expiry, audience and fallback. Coordinator owns renderer lifecycle.
+
+### PB-0402 — HUD arbitration and composition
+Single sidebar renderer, action-bar composer, boss-bar coordinator, title queue, tab/nametag policy, chat pipeline and world-display registry. No last-writer-wins.
+
+### PB-0403 — Menu/session framework
+Shared navigation, session state, input validation, pagination, search, permissions and close/back behaviour.
+
+### PB-0404 — Preferences, themes and accessibility
+Presets, per-element visibility, safe layout limits, localisation, reduced effects and Java/Bedrock fallback.
+
+**Epic acceptance:** each managed channel has one effective owner; collision diagnostics, priority and expiry tests pass; migration is reversible.
+
+## EPIC 5 — Gameplay modules (P2)
+
+- PB-0501 Gathering and resource regions.
+- PB-0502 Skills, jobs, attributes and specialisations.
+- PB-0503 Combat, abilities and player protection.
+- PB-0504 Equipment, enchantments, crafting and upgrades.
+- PB-0505 Entities, elites, bosses and loot.
+- PB-0506 Quests, dialogue, achievements and collections.
+- PB-0507 Pets, companions and mounts.
+- PB-0508 Parties, guilds, friends and reputation.
+- PB-0509 Dungeons, arenas, bounties and dynamic events.
+- PB-0510 Housing, towns, claims and world rules.
+- PB-0511 Moderation, reports, appeals and staff tooling.
+- PB-0512 Optional survival systems and seasons.
+
+Every module must declare dependencies, content IDs, permissions, settings, persistence, events, HUD/menu contributions, performance budget, tests and rollback.
+
+## EPIC 6 — Content packs and multi-server (P2/P3)
+
+- PB-0601 Server profile schema and validation.
+- PB-0602 Namespaced content registry and content schemas.
+- PB-0603 Content pack manifest, dependency resolution and preview.
+- PB-0604 Harmless test pack and disabled-by-default isolation tests.
+- PB-0605 Separate profile/data namespace and backup/restore.
+- PB-0606 Safe disable/re-enable and pack version migration.
+- PB-0607 The 5 Sleeves canon source register and approved content plan.
+- PB-0608 Dedicated 5 Sleeves staging profile and content pack.
+
+**Acceptance:** normal Platinum profile loads no Sleeves player-facing content; separate server loads approved content without forking core code; disable/re-enable preserves pack-owned data.
+
+## EPIC 7 — Release and migration (P0 controls, P3 execution)
+
+- PB-0701 Feature-parity matrix and data migration plan per replaced plugin.
+- PB-0702 Performance, security, exploit and compatibility testing.
+- PB-0703 Restore and rollback rehearsal.
+- PB-0704 Release artifact, checksums, release notes and operator guide.
+- PB-0705 Owner-approved staged plugin retirement and deployment.
+
+**Acceptance:** explicit release sign-off, tested rollback and no unapproved production change.
+
+## Work package template
+
+For each task record:
+- Goal and non-goals.
+- Dependencies and service contracts.
+- Exact files/classes/config/data touched.
+- Permissions and security impact.
+- UI/HUD channel contribution.
+- Migration/compatibility impact.
+- Tests and acceptance evidence.
+- Performance considerations.
+- Rollback/recovery.
+- Branch and commit.
+
+Do not start dependent gameplay modules until their shared contracts and test harness exist.
