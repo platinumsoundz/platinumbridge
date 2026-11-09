@@ -232,7 +232,7 @@ Do not assume that adding a path to `.gitignore` removes files already tracked b
 - The contents of `server/` and `libs/` need a provenance, data-sensitivity, dependency and licence audit before any removal or archival.
 - The active branch must remain the working branch. Do not change the default branch or apply branch rules that block the current workflow until the required CI checks have produced reliable successful runs.
 
-**Recommended GitHub settings after CI is reliable:** protect `master) from direct pushes; require pull requests for changes to `master); protect the active development branch from force-push/deletion; require the successful Gradle and index checks on pull requests; retain Owner review for merges. These are recommendations only; repository protection settings have not been changed by this audit.
+**Recommended GitHub settings after CI is reliable:** protect `master` from direct pushes; require pull requests for changes to `master); protect the active development branch from force-push/deletion; require the successful Gradle and index checks on pull requests; retain Owner review for merges. These are recommendations only; repository protection settings have not been changed by this audit.
 
 ## 8. Batch handover format
 
