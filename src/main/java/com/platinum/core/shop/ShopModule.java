@@ -17,6 +17,11 @@ public final class ShopModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("economy", "items");
+    }
+
+    @Override
     public String displayName() {
         return "Platinum Shop";
     }
