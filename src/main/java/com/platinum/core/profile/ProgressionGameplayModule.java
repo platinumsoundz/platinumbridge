@@ -4,6 +4,7 @@ import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.manager.RewardTransactionLedger;
+import org.bukkit.block.BlockFace;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Monster;
@@ -80,7 +81,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
     private final class GameplayListener implements Listener {
 
-        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
         public void onCreatureSpawn(CreatureSpawnEvent event) {
             if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
                 event.getEntity().getPersistentDataContainer()
@@ -93,7 +94,9 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             if (movementXp <= 0L || movementDistancePerMilestone <= 0.0D
                     || event.getTo() == null || event instanceof PlayerTeleportEvent
                     || event.getFrom().getWorld() == null
-                    || !event.getFrom().getWorld().equals(event.getTo().getWorld())) {
+                    || !event.getFrom().getWorld().equals(event.getTo().getWorld())
+                    || event.getFrom().distanceSquared(event.getTo()) <= 0.0D
+                    || event.getTo().getBlock().getRelative(BlockFace.DOWN).getType().isAir()) {
                 return;
             }
             if (plugin.getMechanicsManager() == null
