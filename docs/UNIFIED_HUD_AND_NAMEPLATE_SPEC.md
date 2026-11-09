@@ -136,5 +136,6 @@ Every channel is independently switchable. Disabling the HUD must not affect gam
 - Per-player sidebar and player-nameplate preferences are persisted in player persistent data and exposed through the Nether Star HUD settings page.
 - Mob rank/nameplate output now receives its data from `MobProfileModule` when mob profiles are enabled.
 - Aerial stamina feedback uses the existing action-bar channel.
-- **Still outstanding:** coordinated multi-owner boss-bar priority queue and restoration, event-specific boss bars, rotating sidebar panels, robust cross-plugin scoreboard ownership/teams, party/rank/title nameplate formatting, and player-side mob-nameplate preferences.
+- **Boss-bar arbitration now has a source foundation:** owner-scoped requests, priority selection, expiry, explicit owner clearing and restoration of the next valid request are implemented in `UIService`. Existing `bossBar(...)` calls remain compatible through a legacy owner ID.
+- **Still outstanding:** wiring all boss/event systems to distinct owner IDs, event-specific boss-bar lifecycle, rotating sidebar panels, robust cross-plugin scoreboard ownership/teams, party/rank/title player-nameplate formatting, and player-side mob-nameplate preferences.
 - HUD work is source-only and not build/runtime verified. External scoreboard conflicts are intentionally handled conservatively by skipping attachment.
