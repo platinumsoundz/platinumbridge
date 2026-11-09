@@ -25,14 +25,16 @@ public final class ShopModule implements PlatinumModule {
         Platinum plugin = (Platinum) context.plugin();
         service = new ShopService(plugin);
         if (!plugin.getConfig().getBoolean("core.modules.shop.enabled", true)) return;
-        autoSellChests = new AutoSellChestService(plugin, service, plugin.getItemModule().identities());
-        context.registerListener(autoSellChests);
-        long intervalSeconds = Math.max(10L,
-                plugin.getConfig().getLong("core.shop.auto-sell-chest.interval-seconds", 60L));
-        long intervalTicks = intervalSeconds * 20L;
-        context.runTaskTimer(autoSellChests::tick, intervalTicks, intervalTicks);
-        context.track(() -> org.bukkit.Bukkit.removeRecipe(
-                new org.bukkit.NamespacedKey(plugin, "auto_sell_chest")));
+        if (plugin.getConfig().getBoolean("core.shop.auto-sell-chest.enabled", true)) {
+            autoSellChests = new AutoSellChestService(plugin, service, plugin.getItemModule().identities());
+            context.registerListener(autoSellChests);
+            long intervalSeconds = Math.max(10L,
+                    plugin.getConfig().getLong("core.shop.auto-sell-chest.interval-seconds", 60L));
+            long intervalTicks = intervalSeconds * 20L;
+            context.runTaskTimer(autoSellChests::tick, intervalTicks, intervalTicks);
+            context.track(() -> org.bukkit.Bukkit.removeRecipe(
+                    new org.bukkit.NamespacedKey(plugin, "auto_sell_chest")));
+        }
     }
 
     public AutoSellChestService autoSellChests() {
