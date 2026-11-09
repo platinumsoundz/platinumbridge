@@ -66,7 +66,8 @@ Package: `com.platinum.core.item`
 - `PlatinumItemFactory` now creates canonical Grappling Hook and Platinum Sword stacks with stable IDs: `utility.grappling_hook` and `weapon.platinum_sword`.
 - The factory preserves the existing visible names so the new items remain recognisable to players and legacy integrations.
 - `ItemModule.factory()` exposes the factory after module startup.
-- Existing GrappleHandler and AttackHandler recognition have **not** yet been switched to these IDs. Existing items are therefore not invalidated, and the migration still needs a compatibility-aware listener change plus a safe item distribution path.
+- GrappleHandler and AttackHandler now prefer persistent item IDs and retain exact legacy display-name fallbacks (`§bGrappling Hook` and `§6Platinum Sword`) so previously distributed items continue to work.
+- The factory preserves those original visible names and the sword's original gold colour.
 - No new command grants these items yet; this avoids exposing an unreviewed item-grant route before permissions and audit behaviour are connected.
 
 ### UI coordinator
