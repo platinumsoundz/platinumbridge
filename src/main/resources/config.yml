@@ -22,6 +22,12 @@ core:
       bleeding-damage: 1.0
       fracture-fall-damage: 12.0
       fracture-chance: 0.25
+      sprain-fall-damage: 6.0
+      sprain-chance: 0.20
+      arm-fracture-damage: 9.0
+      arm-fracture-chance: 0.08
+      concussion-damage: 14.0
+      concussion-chance: 0.08
       infection-chance-on-wound: 0.02
     events:
       acid-rain-enabled: true
