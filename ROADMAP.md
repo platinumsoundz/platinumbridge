@@ -195,3 +195,16 @@ Do not combine these labels into a misleading single completion percentage.
 - Added explicit config families for freerunning, mountaineering, advanced traversal, aquatic movement, flight/Elytra, gliders, weather, mob ranks, AI and scaling.
 - The menu labels these as config gates: enabling a gate does not activate mechanics that are not yet implemented.
 - All changes remain source-only and untested. Latest Gradle workflow failed before producing an artifact; no JAR is available.
+
+## 2026-11-09 — movement, aerial and mob implementation tranche
+
+- [x] Register first-phase freerunning ability handlers with stamina, cooldown and Agility gates (source only; unverified).
+- [x] Add player-facing Nether Star Movement & Freerunning progression page (source only; unverified).
+- [x] Add optional Elytra stamina upkeep without replacing vanilla glide physics (source only; unverified).
+- [x] Add persistent mob level/rank metadata, optional distance/depth level scaling and one-time rank stat scaling (source only; unverified).
+- [x] Add admin menu pages for movement/flight and mob difficulty gates (source only; unverified).
+- [ ] Build and test all new modules on a clean Paper test server.
+- [ ] Complete boss-bar arbitration, event HUD, rotating sidebar and full player/mob nameplate coordination.
+- [ ] Implement remaining mountaineering, traversal, aquatic, flight equipment/weather and mob special-AI mechanics.
+
+These checkboxes mean source implementation only. They do not mean compile, runtime or gameplay verification.
