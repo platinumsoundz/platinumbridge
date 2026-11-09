@@ -260,3 +260,17 @@ Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbri
 - Added a pure stamina-cost calculation helper and unit tests for normal costs, zero-floor behaviour, clamping and invalid numeric inputs.
 - Default test settings: jump costs 3.0 stamina with a 450 ms action cooldown; swings cost 1.5 with a 400 ms cooldown. Both are configurable.
 - These are source changes and automated tests added to the repository. They have **not** been compiled or executed because GitHub Actions has not allocated a runner. Paper event behaviour, false-positive jump detection and balance still need a dedicated test session.
+
+
+## 2026-11-09 — Movement, flight, mob and HUD foundation
+
+- [x] Initial native HUD source added: sidebar values and player overall-level nameplate teams.
+- [x] Personal HUD toggles exposed in the Nether Star menu and persisted per player.
+- [x] Persistent mob rank/level metadata foundation added behind a disabled-by-default master toggle.
+- [x] Independent configuration switches added for movement families, flight families, mob ranks/AI/scaling and HUD channels.
+- [ ] Mob nameplate rendering, mob attribute scaling, difficulty presets and special AI.
+- [ ] Boss-bar ownership/arbitration and event HUD integration.
+- [ ] Freerunning, mountaineering, rope traversal, aquatic movement, enhanced Elytra, gliders, thermals and aerial manoeuvres.
+- [ ] Compile, unit tests, Paper runtime tests, external-scoreboard compatibility and Java/Bedrock review.
+
+**Verification:** Source-only implementation. No successful Gradle build, JAR, or runtime validation is available. Unimplemented toggles are configuration scaffolding only; they do not activate placeholder mechanics.
