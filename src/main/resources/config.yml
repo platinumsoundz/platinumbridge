@@ -13,6 +13,8 @@ core:
       enabled: true
     audit:
       enabled: true
+    economy:
+      enabled: true
 
 # Platinum Configuration
 scoreboard:
