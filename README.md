@@ -47,3 +47,7 @@ A first test release should be a clearly labelled **private test candidate**, no
 Active work: `feature/standalone-core`
 
 Do not merge into the default branch or alter the live MineKeep server without explicit approval.
+
+### Private test handover
+
+The separate-server installation and acceptance checklist is [docs/PRIVATE_TEST_SERVER_CHECKLIST.md](docs/PRIVATE_TEST_SERVER_CHECKLIST.md). The intended archive name is `PlatinumBridge-0.1.0-test.jar`; the plugin descriptor name remains `Platinum` deliberately so the existing `plugins/Platinum` data folder is not silently renamed.
