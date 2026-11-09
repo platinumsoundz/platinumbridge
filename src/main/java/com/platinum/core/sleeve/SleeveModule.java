@@ -1,14 +1,20 @@
 package com.platinum.core.sleeve;
 
+import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 
 /** Owns the five-Sleeve registry and dedicated equipment-slot service. */
 public final class SleeveModule implements PlatinumModule {
 
+    private final PlayerProfileModule profileModule;
     private SleeveRegistry registry;
     private SleeveLoadoutService loadouts;
     private SleeveItemFactory items;
+
+    public SleeveModule(PlayerProfileModule profileModule) {
+        this.profileModule = java.util.Objects.requireNonNull(profileModule, "profileModule");
+    }
 
     @Override
     public String id() {
@@ -25,6 +31,8 @@ public final class SleeveModule implements PlatinumModule {
         registry = new SleeveRegistry();
         loadouts = new SleeveLoadoutService(registry);
         items = new SleeveItemFactory(context.plugin());
+        context.registerListener(new SleeveItemListener(
+                profileModule.profiles(), registry, loadouts, items));
     }
 
     public SleeveRegistry registry() {
