@@ -179,8 +179,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SURVIVAL_SLOT -> openSurvival(player);
             case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
             case FORGE_SLOT -> openForge(player);
-            case TRADE_SLOT -> openTradePlayers(player, 0);
-            case 4 -> openTradeRequests(player, 0);
+            case TRADE_SLOT -> {
+                if (tradingEnabled()) openTradePlayers(player, 0);
+            }
+            case 4 -> {
+                if (tradingEnabled()) openTradeRequests(player, 0);
+            }
             case SWORD_SLOT -> givePlatinumSword(player);
             case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
             default -> { }
@@ -259,13 +263,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openMain(Player player) {
         Inventory inventory = createInventory(MenuPage.MAIN, ChatColor.DARK_PURPLE + "PlatinumBridge");
-        int incomingTrades = plugin.getModuleRegistry().stateOf("trade") == ModuleState.ENABLED
+        boolean tradingEnabled = tradingEnabled();
+        int incomingTrades = tradingEnabled
                 ? plugin.getTradeModule().service().incomingRequests(player.getUniqueId()).size() : 0;
-        inventory.setItem(4, button(incomingTrades > 0 ? Material.WRITABLE_BOOK : Material.BOOK,
-                incomingTrades > 0 ? ChatColor.GOLD + "Trade Requests • " + incomingTrades
-                        : ChatColor.YELLOW + "Trade Requests",
-                "Review incoming player trade invitations.",
-                "Accept or decline without using chat commands."));
+        inventory.setItem(4, button(tradingEnabled
+                        ? (incomingTrades > 0 ? Material.WRITABLE_BOOK : Material.BOOK)
+                        : Material.GRAY_STAINED_GLASS_PANE,
+                tradingEnabled
+                        ? (incomingTrades > 0 ? ChatColor.GOLD + "Trade Requests • " + incomingTrades
+                        : ChatColor.YELLOW + "Trade Requests")
+                        : ChatColor.GRAY + "Trade Requests • Coming Soon",
+                tradingEnabled ? "Review incoming player trade invitations."
+                        : "Durable escrow and restart recovery are being completed.",
+                tradingEnabled ? "Accept or decline without using chat commands."
+                        : "Player trading is not available in this test build."));
         inventory.setItem(SHOP_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Server Shop",
                 "Open Platinum's native shop."));
         inventory.setItem(SKILLS_SLOT, button(Material.IRON_PICKAXE, ChatColor.YELLOW + "Skills",
@@ -280,10 +291,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "View owned and equipped Sleeve prototypes."));
         inventory.setItem(FORGE_SLOT, button(Material.SMITHING_TABLE, ChatColor.GOLD + "Platinum Forge",
                 "View equipment upgrade paths and requirements."));
-        boolean tradingEnabled = plugin.getModuleRegistry().stateOf("trade") == ModuleState.ENABLED;
         inventory.setItem(TRADE_SLOT, button(tradingEnabled ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading Disabled",
-                tradingEnabled ? "Browse online players and send secure trade requests." : "This module is disabled."));
+                tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading • Coming Soon",
+                tradingEnabled ? "Browse online players and send secure trade requests."
+                        : "Durable escrow and restart recovery are being completed."));
         if (player.hasPermission("platinum.developer")) {
             inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD,
                     ChatColor.GOLD + "Platinum Sword Test", "Developer test item."));
@@ -592,6 +603,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private boolean sleevesEnabled() {
         return plugin.getModuleRegistry() != null
                 && plugin.getModuleRegistry().stateOf("sleeves") == ModuleState.ENABLED;
+    }
+
+    private boolean tradingEnabled() {
+        return plugin.getModuleRegistry() != null
+                && plugin.getModuleRegistry().stateOf("trade") == ModuleState.ENABLED;
     }
 
     private Inventory createInventory(MenuPage page, String title) {
