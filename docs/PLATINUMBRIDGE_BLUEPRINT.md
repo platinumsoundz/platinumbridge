@@ -325,3 +325,72 @@ Keep the HUD compact: a 7–10 line sidebar with identity/rank, level/class, wal
 6. Retire legacy output only after feature parity, staging evidence, rollback plan and explicit owner approval.
 
 **Planning status:** documentation updated only. No source implementation, live configuration change, plugin removal, merge to master or deployment has been performed or authorised.
+
+
+---
+
+## Owner-approved planning expansion — platform foundations and The 5 Sleeves server profile
+
+PlatinumBridge is being designed as a reusable Paper platform, not a server-specific plugin. The same compatible JAR is intended to run on the normal Platinum survival/RPG server and on a separate future The 5 Sleeves server.
+
+### Core architecture decision
+
+- Shared core owns reusable engines and APIs: lifecycle, modules, configuration, profiles, persistence, permissions, audit, economy, rewards, progression, items, combat, entities, quests, world/region rules, UI/HUD, events and diagnostics.
+- Server profiles select the server identity, enabled modules, content packs, UI theme, world rules and balance settings.
+- Content packs provide setting-specific content and definitions, not duplicate gameplay engines.
+- Each server has separate data, configuration, secrets, backups, player progression and economy by default. Cross-server sharing is opt-in future work, never implicit.
+
+### The 5 Sleeves optional content pack
+
+Create a namespaced `the_5_sleeves` content pack, disabled by default. On the normal server, it must contribute no player-facing menus, HUD, commands, mobs, items, quests, recipes, lore, announcements or world content. The dedicated 5 Sleeves server can enable it through its own server profile.
+
+The pack can define canon-approved factions/tribes, lore, classes/disciplines, weapons, relics, ancient technology, creatures, bosses, exploration, archaeology, story campaigns, NPC dialogue, crafting, loot, collections, sounds and UI theme. These definitions must use shared core services and stable namespaced IDs. Existing canon must be sourced from approved material; do not invent or silently change it.
+
+Activation is Owner-only, previewed, confirmed and normally restart-gated. Developer Mode can expose pack status and validation, but Developer permission alone does not authorise production activation. Disabling stops pack-owned tasks/listeners/commands and hides its content without deleting saved player data. Pack removal is a separate backed-up migration decision. No content or data crosses servers by default.
+
+### Foundation dependency order
+
+1. Bootstrap, Paper compatibility and deterministic lifecycle.
+2. Configuration schemas, validation and settings registry.
+3. Module/service registry, dependency resolution and capability reporting.
+4. Scheduler/threading rules and internal event bus.
+5. UUID player profile and persistence/migration contracts.
+6. Permissions, security policy and audit.
+7. Economy ledger and atomic transaction service.
+8. Item/content registry and namespaced IDs.
+9. Reward, progression, attributes, cooldown and idempotency services.
+10. Unified UI/HUD coordinator, menu/session router and localisation.
+11. World/region/location/protection contracts.
+12. Content-pack loader, server profiles and validation.
+13. Gameplay vertical slices and expansion modules.
+
+These are small foundations delivered in tested increments, not giant all-at-once milestones. Feature modules consume service contracts and must not directly access another module's private storage.
+
+### Missing design requirements added
+
+- Player lifecycle: first join, returning, reconnect, death, respawn, world transfer and profile recovery.
+- Transaction state machines, escrow, idempotency and restart-safe payouts for shops, rewards, trading and auctions.
+- Server-authoritative anti-exploit checks, bounded queues, rate limits and suspicious-action review.
+- Per-world and per-region rules, safe zones, difficulty and content eligibility.
+- Content schema versions, namespaced IDs, dependency validation, templates, preview, import/export and rollback.
+- Localisation, accessibility, Java/Bedrock UI fallbacks and optional resource-pack strategy.
+- Structured diagnostics, performance budgets, module health, restore-tested backups and a published Paper/Minecraft/Java test matrix.
+- Stable public extension APIs and optional adapter isolation.
+
+### Delivery gates
+
+**Foundation:** clean source/build audit, lifecycle, configuration, module registry, diagnostics, profile/persistence, permissions and audit.
+
+**Vertical slice 1:** profile → progression action → reward → item → UI feedback → persistence/restart → audit.
+
+**Vertical slice 2:** earn → balance → purchase → ledger → item delivery → duplicate/retry protection → restart recovery.
+
+**Vertical slice 3:** encounter → combat → loot → XP → quest progress → UI feedback → audit.
+
+**Expansion:** gathering, skills, equipment, crafting, quests, bosses, pets, guilds and marketplace added individually against shared contracts.
+
+**5 Sleeves:** prove the optional pack loader using a harmless test pack; test disabled-by-default isolation on the normal server; then build and validate the separate 5 Sleeves staging profile and add only canon-approved content.
+
+Every batch requires defined dependencies, acceptance tests, data/migration impact, permissions, UI/HUD contribution, performance review and rollback notes.
+
+**Planning only:** this addition authorises no code changes, content activation, live server changes, plugin retirement, merge or deployment.
