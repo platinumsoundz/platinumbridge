@@ -5,7 +5,7 @@ core:
       enabled: true
     abilities:
       enabled: true
-    movement:
+    movement-abilities:
       enabled: true
     combat:
       enabled: true
