@@ -80,6 +80,12 @@ public final class ForgeTransactionService {
             }
         }
 
+        if (profile.experience() < definition.experienceCost()) {
+            return Result.failure(Status.INSUFFICIENT_EXPERIENCE,
+                    "You need " + definition.experienceCost() + " Platinum XP for this upgrade.");
+        }
+
+        long profileExperienceBefore = profile.experience();
         ItemStack[] before = cloneContents(inventory.getStorageContents());
         if (!hasIngredients(before, inventory.getHeldItemSlot(), definition.ingredients())) {
             return Result.failure(Status.MISSING_INGREDIENTS, "You do not have all required materials.");
@@ -98,7 +104,14 @@ public final class ForgeTransactionService {
 
         try {
             removeIngredients(inventory, inventory.getHeldItemSlot(), definition.ingredients());
+            if (definition.experienceCost() > 0L) {
+                plugin.getProgressionService().setExperience(profile,
+                        profileExperienceBefore - definition.experienceCost());
+            }
             applyUpgrade(held, definition);
+            if (definition.experienceCost() > 0L) {
+                plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+            }
             inventory.setItemInMainHand(held);
             player.updateInventory();
 
@@ -112,8 +125,17 @@ public final class ForgeTransactionService {
                 throw new IllegalStateException("Audit queue rejected the Forge transaction record.");
             }
             return Result.success(definition);
-        } catch (RuntimeException failure) {
+        } catch (java.io.IOException | RuntimeException failure) {
             inventory.setStorageContents(cloneContents(before));
+            if (definition.experienceCost() > 0L) {
+                plugin.getProgressionService().setExperience(profile, profileExperienceBefore);
+                try {
+                    plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+                } catch (java.io.IOException restoreFailure) {
+                    plugin.getLogger().severe("[Forge] Could not persist XP rollback for "
+                            + player.getUniqueId() + ": " + restoreFailure.getMessage());
+                }
+            }
             player.updateInventory();
             EconomyResult refund = paid
                     ? plugin.getEconomyModule().service().deposit(
@@ -232,7 +254,7 @@ public final class ForgeTransactionService {
 
     public enum Status {
         SUCCESS, DISABLED, INVALID_ITEM, WRONG_TIER, PROFILE_UNAVAILABLE,
-        SKILL_REQUIREMENT, MISSING_INGREDIENTS, PAYMENT_FAILED, ROLLED_BACK
+        SKILL_REQUIREMENT, INSUFFICIENT_EXPERIENCE, MISSING_INGREDIENTS, PAYMENT_FAILED, ROLLED_BACK
     }
 
     public record Result(Status status, String message, String upgradeId) {
