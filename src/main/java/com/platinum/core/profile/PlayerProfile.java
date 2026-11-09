@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 3;
+    public static final int CURRENT_SCHEMA_VERSION = 4;
 
     private final UUID playerId;
     private long experience;
@@ -29,6 +29,7 @@ public final class PlayerProfile {
     private final Set<String> unlockedAbilities;
     private final Set<String> lockedAbilities;
     private final Map<String, Double> statistics;
+    private final Map<String, Long> longStatistics = new LinkedHashMap<>();
     private final Set<ContentId> ownedSleeves;
     private ContentId equippedSleeve;
 
@@ -140,6 +141,22 @@ public final class PlayerProfile {
         setStatistic(key, statistic(key) + amount);
     }
 
+
+    /** Exact integer counters for XP, timestamps and values that must not pass through floating point. */
+    public long longStatistic(String key) {
+        return longStatistics.getOrDefault(normalizeId(key), 0L);
+    }
+    public void setLongStatistic(String key, long value) {
+        if (value < 0L) throw new IllegalArgumentException("Long statistic values cannot be negative.");
+        longStatistics.put(normalizeId(key), value);
+    }
+    public void addLongStatistic(String key, long amount) {
+        if (amount < 0L) throw new IllegalArgumentException("Long statistic increments cannot be negative.");
+        setLongStatistic(key, Math.addExact(longStatistic(key), amount));
+    }
+    public Map<String, Long> longStatistics() {
+        return Collections.unmodifiableMap(longStatistics);
+    }
     public Map<String, Double> statistics() {
         return Collections.unmodifiableMap(statistics);
     }
