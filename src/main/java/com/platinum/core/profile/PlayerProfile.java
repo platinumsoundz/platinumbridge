@@ -1,6 +1,7 @@
 package com.platinum.core.profile;
 
 import com.platinum.core.content.ContentId;
+import com.platinum.core.content.ContentInstance;
 import com.platinum.core.sleeve.SleeveIds;
 
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 5;
+    public static final int CURRENT_SCHEMA_VERSION = 6;
 
     private final UUID playerId;
     private long experience;
@@ -32,6 +33,7 @@ public final class PlayerProfile {
     private final Map<String, Long> longStatistics = new LinkedHashMap<>();
     private final Set<ContentId> ownedSleeves;
     private final Set<ContentId> ownedContent;
+    private final Map<UUID, ContentInstance> contentInstances = new LinkedHashMap<>();
     private ContentId equippedSleeve;
 
     public PlayerProfile(UUID playerId) {
@@ -177,6 +179,9 @@ public final class PlayerProfile {
 
     public void releaseContent(ContentId contentId) {
         ContentId id = Objects.requireNonNull(contentId, "contentId");
+        if (contentInstances.values().stream().anyMatch(instance -> instance.contentId().equals(id))) {
+            throw new IllegalStateException("Cannot release content while owned instances still exist: " + id);
+        }
         ownedContent.remove(id);
         if (SleeveIds.isCanonicalSleeve(id)) {
             ownedSleeves.remove(id);
@@ -186,6 +191,38 @@ public final class PlayerProfile {
 
     public Set<ContentId> ownedContent() {
         return Collections.unmodifiableSet(ownedContent);
+    }
+
+    public void addContentInstance(ContentInstance instance) {
+        ContentInstance value = Objects.requireNonNull(instance, "instance");
+        if (contentInstances.containsKey(value.instanceId())) {
+            throw new IllegalArgumentException("Content instance ID already exists: " + value.instanceId());
+        }
+        ownContent(value.contentId());
+        contentInstances.put(value.instanceId(), value);
+    }
+
+    public void updateContentInstance(ContentInstance instance) {
+        ContentInstance value = Objects.requireNonNull(instance, "instance");
+        if (!contentInstances.containsKey(value.instanceId())) {
+            throw new IllegalArgumentException("Unknown content instance ID: " + value.instanceId());
+        }
+        if (!ownsContent(value.contentId())) {
+            throw new IllegalStateException("Player does not own the content definition: " + value.contentId());
+        }
+        contentInstances.put(value.instanceId(), value);
+    }
+
+    public Optional<ContentInstance> contentInstance(UUID instanceId) {
+        return Optional.ofNullable(contentInstances.get(Objects.requireNonNull(instanceId, "instanceId")));
+    }
+
+    public Optional<ContentInstance> removeContentInstance(UUID instanceId) {
+        return Optional.ofNullable(contentInstances.remove(Objects.requireNonNull(instanceId, "instanceId")));
+    }
+
+    public Map<UUID, ContentInstance> contentInstances() {
+        return Collections.unmodifiableMap(contentInstances);
     }
 
     public boolean hasSleeve(ContentId sleeveId) {
