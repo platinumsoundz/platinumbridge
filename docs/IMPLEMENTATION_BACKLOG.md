@@ -252,3 +252,15 @@ The older epics remain useful for expansion, but they are not the immediate work
 - Developer test grants must require the relevant modules and permissions.
 - Unavailable modules must not leave active-looking click paths.
 - **Acceptance:** disable one module at a time in a disposable test profile; the main menu clearly marks only dependent pages unavailable and unrelated pages remain usable.
+
+
+### PB-RC10 — Auto-Sell Chest integrity (P0)
+- Register owner-only break/reclaim protection as a real Bukkit event handler.
+- Prevent explosions, fire and pistons from destroying or moving registered chests.
+- Preserve exact contents and ownership during reclaim; verify registry cleanup.
+- **Acceptance:** Paper runtime tests for owner/non-owner, explosion, fire, piston, hopper, restart, and inventory restoration.
+
+### PB-RC11 — Build runner and first artifact (P0)
+- Restore GitHub Actions runner allocation (current jobs have `runner_id=0`, zero steps).
+- Run clean Gradle tests/build and verify archive contents and SHA-256.
+- **Acceptance:** successful CI run with a real runner, test reports, and a retrievable `PlatinumBridge-0.1.0-test.jar`.
