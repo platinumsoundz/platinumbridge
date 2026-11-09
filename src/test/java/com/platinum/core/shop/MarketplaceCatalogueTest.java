@@ -72,7 +72,7 @@ class MarketplaceCatalogueTest {
                 assertEquals(Material.SPAWNER, material, id + " must use SPAWNER material");
                 assertTrue(Set.of("ZOMBIE", "SKELETON", "SPIDER", "CREEPER")
                         .contains(spawnerType.toUpperCase(Locale.ROOT)), id + " has unsupported spawner type");
-                assertEquals(BigDecimal.ZERO, sell, id + " spawners must not be resellable");
+                assertEquals(0, sell.compareTo(BigDecimal.ZERO), id + " spawners must not be resellable");
             }
         }
     }
