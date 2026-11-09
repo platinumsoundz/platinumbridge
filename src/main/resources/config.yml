@@ -11,6 +11,8 @@ core:
       enabled: true
     ui:
       enabled: true
+    audit:
+      enabled: true
 
 # Platinum Configuration
 scoreboard:
