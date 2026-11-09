@@ -74,7 +74,7 @@ public final class PlaceholderService {
                 String id = skillId.substring(0, skillId.length() - "_progress".length());
                 return Double.toString(profile.statistic("skills." + id + ".progress"));
             }
-            return Double.toString(profile.statistic("skills." + skillId + ".level"));
+            return Double.toString(Math.max(1.0D, profile.statistic("skills." + skillId + ".level")));
         }
         return null;
     }
