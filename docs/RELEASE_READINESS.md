@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0 and the Batch 1 diagnostics safety tranche are complete in source. Batch 2 has added exact integer skill counters, profile and reward-ledger backup recovery, generic content ownership, versioned content metadata and improved Nether Star skill navigation. These are source implementations with focused tests added; runtime verification remains outstanding. Development continues with the first complete player journey; build/package and runtime evidence remain separate release gates, not reasons to pause source implementation.
+Batch 0 and the Batch 1 diagnostics safety tranche are complete in source. Batch 2 has added exact integer skill counters, profile and reward-ledger backup recovery, generic content ownership and unique per-player content instances, versioned content metadata, legacy item identity integration, native skill action awards and improved Nether Star skill navigation. These are source implementations with focused tests added; runtime verification remains outstanding. Development continues with the first complete player journey; build/package and runtime evidence remain separate release gates, not reasons to pause source implementation.
 
 ## 2. Evidence labels
 
