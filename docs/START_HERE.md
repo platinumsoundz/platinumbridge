@@ -28,8 +28,9 @@ It is **not** a standalone game, separate server application or collection of in
 4. [Decision Register](DECISION_REGISTER.md).
 5. [Independent Platform Specification](PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md).
 6. [Development Blueprint](PLATINUMBRIDGE_BLUEPRINT.md).
+7. [Phase 0 Audit Report](PHASE_0_AUDIT_REPORT.md) — current verified findings, blockers and outstanding evidence.
 
-Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices.
+Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices. The Phase 0 report records audit evidence and does not itself authorise implementation.
 
 ## 4. Current repository baseline (verified from planning branch)
 
@@ -72,7 +73,7 @@ These findings are not a complete source audit and are not a statement that ever
 ### Work package 0C: architecture mapping
 - Map current code to intended core services and modules.
 - Identify reusable code, bugs, unsafe coupling, duplicate integrations and dead code.
-- Map every existing HUD/UI writer and menu owner, including external plugin output.
+- Map every HUD/UI writer and menu owner, including external plugin output.
 - Build a feature parity matrix for the installed plugin set.
 - Map existing player data and define migration/rollback needs.
 - Create a service dependency diagram and select the first vertical slice.
