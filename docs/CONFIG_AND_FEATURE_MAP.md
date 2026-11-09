@@ -31,9 +31,8 @@ The current `config.yml` contains UI display settings and gameplay mechanics set
 | `mechanics.combat-roll.multiplier` | 1.2 | CombatRollHandler | Base movement multiplier. | Implemented |
 | `mechanics.attack.enabled` | true | MechanicsManager → AttackHandler | A named “Platinum Sword” modifies damage and applies knockback/sound on a cooldown. | Implemented |
 | `mechanics.attack.sword-multiplier` | 1.5 | AttackHandler | Base damage multiplier, with AuraSkills strength contribution. | Implemented |
-| `mechanics.crossbow-gun.enabled` | true | MechanicsManager → CrossbowGunHandler | On a crossbow shoot event, removes one arrow from the player's inventory if any remain. | Partial; no gun/reload implementation despite unused reload state |
-| `mechanics.step-counter.enabled` | default true in code | MechanicsManager → StepCounterHandler | Tracks horizontal/total movement distance while block below player is not air; data is in memory. | Partial; distance is labelled “steps”, no persistence |
-| `mechanics.wall-run.enabled` | true | None found | No WallRunHandler or wall-run registration found. | Config-only / unimplemented |
+| `mechanics.crossbow-gun.enabled` | Not present in config; code fallback is true | MechanicsManager → CrossbowGunHandler | On a crossbow shoot event, removes one arrow from the player's inventory if any remain. | Partial; implicit default, no gun/reload implementation despite unused reload state |
+| `mechanics.step-counter.enabled` | Not present in config; code fallback is true | MechanicsManager → StepCounterHandler | Tracks horizontal/total movement distance while block below player is not air; data is in memory. | Partial; implicit default; distance is labelled “steps”, no persistence |
 
 ## 2. Commands and permission behaviour
 
