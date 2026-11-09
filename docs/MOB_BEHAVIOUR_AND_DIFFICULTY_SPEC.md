@@ -199,3 +199,12 @@ These are research references, not dependencies or proof of parity.
 - Ground hunter, agile skirmisher and spider climbing now have bounded source implementations, all disabled by default. Aerial, aquatic, crawler and ceiling-traversal AI toggles remain reserved configuration gates and do not activate those behaviours.
 - Difficulty presets, per-world overrides, spawn caps, active ability budgets, telegraphs, counterplay, rewards and anti-farm tuning remain outstanding.
 - Rank probabilities and stat multipliers are initial defaults, not balanced values. Keep all rank and scaling switches off until the first test build and controlled balance session.
+
+
+## Aerial and aquatic hunter behaviours — 2026-11-09
+
+- Aerial Hunter supports Phantoms and Vexes. It applies a short, fully three-dimensional pursuit impulse toward a visible player, with configurable range, force and persistent per-mob cooldown.
+- Aquatic Hunter supports Drowned, Guardians and Elder Guardians. It only activates when both the mob and target player are in water, then applies a bounded three-dimensional surge with independent range, force and cooldown.
+- Both behaviours use the existing central 10-tick mob scheduler, global scan/update budgets, per-player cap and nearby action-bar notification system. They do not replace vanilla targeting or create per-entity tasks.
+- Their independent switches already appear on the Nether Star admin advanced mob behaviour page and remain disabled by default.
+- Source implementation only; compile/runtime and gameplay tuning are outstanding.
