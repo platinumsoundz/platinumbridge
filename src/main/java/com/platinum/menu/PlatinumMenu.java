@@ -451,16 +451,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             "core.flight.enabled", "core.flight.elytra.enhanced-control",
             "core.flight.elytra.dive-and-pull-up", "core.flight.elytra.braking",
             "core.flight.elytra.emergency-landing", "core.flight.gliders.parachutes",
-            "core.flight.gliders.hang-gliders"
+            "core.flight.gliders.hang-gliders",
+            "core.movement.freerunning.wall-running"
     };
     private static final String[] RPG_ADVANCED_LABELS = {
             "Ground Hunter AI", "Agile Skirmisher AI", "Climbing AI", "Aerial Hunter AI",
             "Aquatic Hunter AI", "Crawler AI", "Ceiling Traversal AI",
             "Aerial System", "Enhanced Elytra", "Dive & Pull-up", "Elytra Braking",
-            "Emergency Landing", "Parachutes", "Hang Gliders"
+            "Emergency Landing", "Parachutes", "Hang Gliders", "Wall Running"
     };
     private static final int[] RPG_ADVANCED_SLOTS = {
-            10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+            9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
     };
     private static final String[] RPG_WORLD_PATHS = {
             "core.flight.gliders.launch-boosts", "core.flight.gliders.air-dash",
