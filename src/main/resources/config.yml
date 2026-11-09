@@ -100,6 +100,56 @@ core:
       - agility
       - alchemy
       - enchanting
+  forge:
+    # The catalogue is loaded and validated now; player-facing forge actions stay
+    # disabled until the transactional item mutation and menu flow are complete.
+    enabled: false
+    upgrades:
+      platinum_sword_temper:
+        path: weapon.platinum_sword
+        from-tier: 0
+        to-tier: 1
+        display-name: Tempered Platinum Sword
+        category: WEAPON
+        rarity: RARE
+        required-skill: fighting
+        required-skill-level: 5
+        currency-cost: '500.00'
+        experience-cost: 0
+        enabled: false
+        ingredients:
+          DIAMOND: 2
+          NETHERITE_INGOT: 1
+      leather_survival_treatment:
+        path: armour.leather
+        from-tier: 0
+        to-tier: 1
+        display-name: Treated Leather Armour
+        category: ARMOUR
+        rarity: UNCOMMON
+        required-skill: defense
+        required-skill-level: 3
+        currency-cost: '175.00'
+        experience-cost: 0
+        enabled: false
+        ingredients:
+          LEATHER: 8
+          IRON_NUGGET: 4
+      wooden_pickaxe_reinforcement:
+        path: tool.wooden_pickaxe
+        from-tier: 0
+        to-tier: 1
+        display-name: Reinforced Wooden Pickaxe
+        category: TOOL
+        rarity: UNCOMMON
+        required-skill: mining
+        required-skill-level: 3
+        currency-cost: '100.00'
+        experience-cost: 0
+        enabled: false
+        ingredients:
+          IRON_NUGGET: 8
+          STICK: 2
   shop:
     # Native Platinum Marketplace. Prices are starter balancing values and can be
     # adjusted without code changes. Sell price is paid per configured bundle.
