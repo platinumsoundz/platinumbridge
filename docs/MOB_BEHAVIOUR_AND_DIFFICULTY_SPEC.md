@@ -1,0 +1,178 @@
+# PlatinumBridge — Mob Behaviour, Movement and Difficulty Specification
+
+**Status:** Design approved for development planning; not implemented unless explicitly listed in the source inventory.  
+**Date:** 2026-11-09  
+**Scope:** Native Paper implementation. No third-party gameplay plugin dependency.
+
+## 1. Design goals
+
+Mobs should feel distinct, react to terrain and present readable challenges. Difficulty should come from a combination of behaviour, movement, encounter composition and carefully bounded attributes—not simply enormous health and damage multipliers.
+
+The system must be:
+- Configurable globally, per world, per mob type and per behaviour.
+- Safe to disable feature-by-feature, with vanilla behaviour as the fallback.
+- Compatible with the existing Platinum combat, survival, progression and event services.
+- Conservative about server tick cost and pathfinding.
+- Predictable and fair: telegraphed abilities, cooldowns, counterplay and sensible limits.
+- Native to PlatinumBridge; no EliteMobs, MythicMobs or LevelledMobs runtime dependency.
+
+## 2. Movement behaviour profiles
+
+A mob receives a movement profile from its type/archetype. Profiles are capability sets, not a blanket AI replacement.
+
+| Profile | Candidate behaviours | Suitable examples |
+|---|---|---|
+| Ground hunter | Sprint bursts, short leap, obstacle-aware pursuit | Zombies, wolves, hostile humanoids |
+| Agile skirmisher | Side-step, dodge, vault, retreat at low health | Skeleton variants, specialist raiders |
+| Climber | Climb eligible surfaces, pull up ledges, traverse short ledges | Spiders, cave specialists, selected elite mobs |
+| Aerial hunter | Circle, dive, disengage, regain altitude | Phantoms and selected flying creatures |
+| Aquatic hunter | Pursue underwater, ambush from water, return to water | Drowned and aquatic variants |
+| Crawler | Navigate low spaces and ambush from cover | Selected cave creatures |
+| Heavy/brute | Charge, knockback resistance, slow deliberate attacks | Brutes, armoured elites |
+| Support/controller | Maintain distance, call allies, protect a leader | Rare specialist mobs |
+
+No ordinary mob should automatically receive every capability. Keep vanilla identity where it is already distinctive (for example, spider climbing and phantom flight).
+
+### Player traversal interaction
+
+- Some enemies can climb, jump or vault after a player, but use shorter ranges and clear cooldowns.
+- Only designated archetypes can traverse ceilings; this should be rare and clearly signalled.
+- Flying enemies may pursue gliding players, but should not permanently prevent escape.
+- Grappling, ziplines and player-built traversal routes should remain useful. Mobs need not use every player traversal mechanic.
+- Terrain navigation must respect world borders, protected regions where supported, liquids, hazards and unloaded chunks.
+
+## 3. Mob ranks and difficulty
+
+Keep **mob rank**, **mob level** and **server difficulty preset** separate.
+
+### Rank
+- Common: ordinary baseline.
+- Hardened: one modest behaviour or attribute improvement.
+- Veteran: a defined movement/combat profile and a readable visual/name cue.
+- Elite: multiple coordinated abilities, better loot and a clear encounter identity.
+- Champion: rare, more complex encounter with stronger counterplay and rewards.
+- Boss: authored encounter with phases, telegraphs and dedicated rewards.
+
+### Level
+A mob level is a bounded progression value. It may influence health, damage, resistance, ability selection and rewards, but use configurable curves and hard caps. Prefer gradual additive or gentle multiplicative curves; never allow unbounded exponential scaling.
+
+Potential level sources:
+- World/region profile.
+- Distance from a configured origin or safe settlement.
+- Vertical depth or altitude.
+- Biome or dimension.
+- Event state (Blood Moon, Horde, etc.).
+- Explicit spawn-table level or staff override.
+
+Player level or gear may be an optional **small** influence, not the sole source of difficulty. Avoid rubber-banding that makes every area scale indefinitely with the strongest player.
+
+### Server difficulty presets
+- Relaxed: vanilla-like attributes, rare special behaviours.
+- Standard: modest scaling and occasional specialists.
+- Challenging: more coordinated groups, more veteran/elite spawns and stronger environment interaction.
+- Brutal: demanding but bounded attributes, more advanced archetypes and reduced recovery windows.
+- Adaptive: uses configured world/region/biome/depth/event rules within explicit minimum and maximum levels.
+
+Presets must not silently change the vanilla World difficulty setting. They are Platinum encounter rules and can be configured independently.
+
+## 4. Configuration and operator control
+
+Proposed config shape (illustrative; not yet a committed runtime schema):
+
+    core:
+      mobs:
+        enabled: false
+        difficulty-preset: standard
+        default-level: 1
+        max-level: 30
+        ranks:
+          hardened: true
+          veteran: true
+          elite: true
+          champion: false
+          boss: false
+        movement:
+          enabled: false
+          ground-hunter: true
+          agile-skirmisher: true
+          climbing: false
+          aerial-hunter: true
+          aquatic-hunter: true
+          crawler: false
+          ceiling-traversal: false
+        scaling:
+          by-world: true
+          by-biome: false
+          by-depth: true
+          by-distance: false
+          by-events: true
+          by-player-progression: false
+        limits:
+          max-special-mobs-near-player: 4
+          max-active-abilities-per-mob: 1
+          path-recheck-ticks: 20
+          ability-cooldown-min-ticks: 60
+
+Actual key names and defaults must be reconciled with existing config conventions before implementation. The whole mob system should default off until its first test pass. Operators need independent toggles for each movement family, rank, scaling source, world and mob type. A future staff GUI may expose safe settings, but config remains the authoritative first implementation.
+
+## 5. Ability design rules
+
+Every special mob ability needs:
+- Eligibility and world/region checks.
+- Cooldown and per-mob activation limit.
+- Range, target and line-of-sight rules.
+- Clear warning/telegraph where the player can reasonably react.
+- A counterplay route (block, dodge, break line of sight, terrain, equipment or retreat).
+- Safe fallback when pathfinding or movement fails.
+- Cleanup on death, despawn, chunk unload and plugin disable.
+- Attribution and anti-farm rules for XP and loot.
+
+Do not teleport mobs through walls or let them bypass protected terrain. Avoid arbitrary velocity changes that cause fall-through, suffocation or repeated knockback loops. Use supported Paper APIs and avoid NMS unless a later compatibility review explicitly justifies it.
+
+## 6. Performance and safety
+
+- No per-entity unbounded repeating tasks.
+- Prefer a central, budgeted scheduler with nearby-player and loaded-chunk checks.
+- Cache configuration/profile resolution and invalidate on reload.
+- Use cooldowns and distance checks before expensive pathfinding.
+- Cap the number of enhanced mobs and active abilities per player/area.
+- Never force-load chunks for pursuit.
+- Stop special behaviour when the target is invalid, offline, in another world or outside configured limits.
+- Keep metrics/debug logging optional and rate-limited.
+
+## 7. Progression and rewards
+
+Mob ranks and levels may provide:
+- XP scaled by actual challenge, with diminishing returns for repeated kills.
+- Loot table tiers and rare materials.
+- Skill XP with anti-farm controls.
+- Event contribution/rewards.
+- Bestiary entries and discovery records.
+
+Movement abilities should not directly multiply every reward. Rewards should use a single shared reward calculation and unique spawn/encounter identifiers to prevent duplicate payout.
+
+## 8. Reference-plugin lessons
+
+- **MythicMobs:** custom mob attributes, scripted skills, threat tables, factions, spawn conditions and mob levels are useful architectural references. Platinum should build a smaller typed ability catalogue rather than copy its scripting surface. See https://hangar.papermc.io/Lumine/MythicMobs and https://wiki.mythiccraft.io/mythicmobs/Mobs/Levels.
+- **EliteMobs:** combines custom bosses, powers, events, progression and encounter content. Its current project is GPL-3.0-only; use behavioural ideas only and do not copy source into Platinum. See https://github.com/MagmaGuy/EliteMobs and https://modrinth.com/plugin/elitemobs/version/j9rot3f0.
+- **LevelledMobs:** configurable level strategies such as distance, Y-coordinate, random/weighted and player variables are useful references for operator control. See https://hangar.papermc.io/ArcanePlugins/LevelledMobs/ and https://www.spigotmc.org/resources/levelledmobs.74304/.
+
+These are research references, not dependencies or proof of parity.
+
+## 9. Suggested implementation order
+
+1. Mob profile/rank/level data model, config validation and safe disabled defaults.
+2. Spawn classification, persistent identity and despawn/chunk lifecycle handling.
+3. Bounded attribute scaling and configurable difficulty presets.
+4. Basic ground hunter and agile-skirmisher abilities.
+5. Climbing and aerial pursuit profiles.
+6. Aquatic/crawler profiles and specialist encounter roles.
+7. Elite/champion/boss templates, telegraphs, loot and rewards.
+8. Nether Star bestiary/player information and staff configuration controls.
+9. Performance profiling, anti-farm and Paper runtime acceptance.
+
+## 10. Current implementation status
+
+- Existing source has combat and movement-ability foundations, and the survival module has Blood Moon hostile-mob buffs.
+- The current roadmap already identifies mob levels, elites and bosses as incomplete.
+- This document is a specification only. Do not describe mob climbing, advanced AI, difficulty presets, mob ranks or level scaling as implemented until code exists and the appropriate build/runtime/feature checks pass.
