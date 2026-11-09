@@ -5,6 +5,7 @@ import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.manager.RewardTransactionLedger;
 import org.bukkit.block.BlockFace;
+import org.bukkit.Material;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Monster;
