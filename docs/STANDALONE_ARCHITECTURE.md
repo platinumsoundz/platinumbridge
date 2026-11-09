@@ -37,8 +37,21 @@ This table is a migration target, not a claim that every replacement is complete
 
 1. Plugin metadata no longer declares third-party hard or soft dependencies.
 2. Bootstrap no longer starts third-party bridge adapters or registers external placeholder/sell-GUI commands.
-3. The economy module now selects a Platinum-owned YAML balance provider. Balances are written atomically to `plugins/Platinum/economy/balances.yml`.
-4. The native economy is not yet production-complete: durable transaction idempotency, account migration/import tools, admin/player commands, shop UI, and comprehensive tests remain to be implemented.
+3. Third-party bridge implementations, the AuraSkills event listener, PlaceholderAPI expansions, Vault provider and external bridge commands have been removed from the active source tree.
+4. Legacy `LevelAPI` and `SkillsAPI` facades now read Platinum-owned profile data rather than calling AuraSkills.
+5. The economy module selects a Platinum-owned YAML balance provider. Balances are written atomically to `plugins/Platinum/economy/balances.yml`, with in-memory rollback if persistence fails.
+6. `/platinum balance` and admin-only `/platinum money <player> <add|take> <amount>` expose the first native economy controls.
+7. The main menu's shop button opens a native Platinum shop screen; the catalogue and buy/sell transaction UI are still under development.
+8. The old external JARs in `libs/` are reference-only assets. They are not included on either build classpath or in the plugin JAR.
+
+## Remaining standalone work
+
+- Replace the legacy server feature set with native modules: skills/tree progression, shop catalogue and buy/sell, mob systems, utility commands, combat mechanics, scoreboards/holograms and internal placeholders.
+- Recreate the supplied DeluxeMenus hub and shop layouts in the native menu framework without requiring DeluxeMenus.
+- Add durable economy transaction idempotency and player-facing balance/history commands.
+- Remove or migrate legacy files that still reference old plugin concepts after their native replacements are complete.
+- Add automated tests for the native economy, shop, menu routing and profile migrations.
+- Achieve a successful Java 25 / Paper 26.1.2 CI build before packaging a clean-server test JAR.
 
 ## Migration and testing policy
 
