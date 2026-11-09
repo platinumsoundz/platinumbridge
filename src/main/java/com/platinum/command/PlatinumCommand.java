@@ -38,6 +38,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "balance".equalsIgnoreCase(args[0])) {
+            handleBalance(sender, args);
+            return true;
+        }
+        if (args.length > 0 && "money".equalsIgnoreCase(args[0])) {
+            handleMoney(sender, args);
+            return true;
+        }
         if (args.length > 0 && "health".equalsIgnoreCase(args[0])) {
             handleHealthDiagnostics(sender);
             return true;
@@ -117,6 +125,87 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    private void handleBalance(CommandSender sender, String[] args) {
+        if (args.length > 2) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance [online-player]");
+            return;
+        }
+        Player target;
+        if (args.length == 2) {
+            if (!sender.hasPermission("platinum.admin")) {
+                sender.sendMessage(ChatColor.RED + "Only admins can inspect another player's balance.");
+                return;
+            }
+            target = Bukkit.getPlayerExact(args[1]);
+        } else if (sender instanceof Player player) {
+            target = player;
+        } else {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance <online-player>");
+            return;
+        }
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        try {
+            var balance = plugin.getEconomyModule().service().balance(target.getUniqueId());
+            if (balance == null) {
+                sender.sendMessage(ChatColor.RED + "The native Platinum economy is unavailable.");
+                return;
+            }
+            sender.sendMessage(ChatColor.GOLD + "Platinum Balance • " + target.getName()
+                    + ChatColor.WHITE + " " + balance.toPlainString());
+        } catch (RuntimeException failure) {
+            sender.sendMessage(ChatColor.RED + "Could not read that balance.");
+            plugin.getLogger().warning("[Economy] Balance lookup failed: " + failure.getMessage());
+        }
+    }
+
+    private void handleMoney(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to manage balances.");
+            return;
+        }
+        if (args.length != 4 || !("add".equalsIgnoreCase(args[2])
+                || "take".equalsIgnoreCase(args[2]))) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum money <online-player> <add|take> <amount>");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        java.math.BigDecimal amount;
+        try {
+            amount = new java.math.BigDecimal(args[3]);
+            if (amount.signum() <= 0 || amount.compareTo(new java.math.BigDecimal("1000000000000.00")) > 0) {
+                throw new NumberFormatException();
+            }
+            amount = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);
+        } catch (NumberFormatException | ArithmeticException invalid) {
+            sender.sendMessage(ChatColor.RED + "Enter a positive amount with no more than two decimal places.");
+            return;
+        }
+        try {
+            var economy = plugin.getEconomyModule().service();
+            String transactionId = "admin:" + java.util.UUID.randomUUID();
+            var result = "add".equalsIgnoreCase(args[2])
+                    ? economy.deposit(target.getUniqueId(), amount, transactionId, "Admin balance adjustment")
+                    : economy.withdraw(target.getUniqueId(), amount, transactionId, "Admin balance adjustment");
+            if (!result.successful()) {
+                sender.sendMessage(ChatColor.RED + "Balance adjustment failed: " + result.message());
+                return;
+            }
+            sender.sendMessage(ChatColor.GREEN + "Updated " + target.getName() + "'s balance to "
+                    + result.balanceAfter().toPlainString() + ".");
+            target.sendMessage(ChatColor.GOLD + "Your Platinum balance was updated by an administrator.");
+        } catch (RuntimeException failure) {
+            sender.sendMessage(ChatColor.RED + "Could not update that balance. Check the server log.");
+            plugin.getLogger().severe("[Economy] Admin balance adjustment failed: " + failure.getMessage());
+        }
+    }
 
     /**
      * Compact environment and lifecycle report for diagnosing startup problems.
