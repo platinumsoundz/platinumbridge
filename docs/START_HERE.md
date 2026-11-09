@@ -75,3 +75,12 @@ No production or public release action is implied by a development task.
 - The test archive is intended to be `PlatinumBridge-0.1.0-test.jar`; the internal plugin name remains `Platinum` to preserve its data folder.
 - Follow [Private Test Server Checklist](PRIVATE_TEST_SERVER_CHECKLIST.md) only after a successful CI artifact is available.
 - Latest build runner failure: job assigned no GitHub-hosted runner, executed zero steps and produced no log. This is not a confirmed source compilation result.
+
+
+## Additional hardening completed
+
+- Module dependencies are now checked before startup; missing/disabled prerequisites mark a module as BLOCKED and explain why in diagnostics.
+- Added unit tests for dependency readiness and ID normalization.
+- Auto-Sell Chest break protection is now registered, and the custom chest is protected against explosions, fire and piston movement.
+- The normal config explicitly enables the implemented foundation modules and keeps Sleeves and Trading disabled.
+- Latest workflow still fails before a runner is allocated; there is no successful JAR artifact yet.
