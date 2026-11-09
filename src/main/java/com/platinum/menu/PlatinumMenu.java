@@ -50,6 +50,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SKILLS_SLOT = 11;
     private static final int PROFILE_SLOT = 12;
     private static final int PROGRESS_SLOT = 14;
+    private static final int SURVIVAL_SLOT = 15;
     private static final int SLEEVE_COLLECTION_SLOT = 16;
     private static final int SWORD_SLOT = 20;
     private static final int SLEEVE_TEST_SLOT = 22;
@@ -148,6 +149,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROGRESSION -> {
                 if (slot == BACK_SLOT) openMain(player);
             }
+            case SURVIVAL -> {
+                if (slot == BACK_SLOT) openMain(player);
+            }
             case SKILLS -> {
                 if (slot == BACK_SLOT) openMain(player);
             }
@@ -162,6 +166,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SKILLS_SLOT -> openSkills(player);
             case PROFILE_SLOT -> openProfile(player);
             case PROGRESS_SLOT -> openProgress(player);
+            case SURVIVAL_SLOT -> openSurvival(player);
             case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
             case SWORD_SLOT -> givePlatinumSword(player);
             case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
@@ -249,6 +254,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Your Platinum profile and Sleeve loadout."));
         inventory.setItem(PROGRESS_SLOT, button(Material.EXPERIENCE_BOTTLE, ChatColor.GOLD + "Progression",
                 "Your Platinum level and XP progress."));
+        inventory.setItem(SURVIVAL_SLOT, button(Material.POTION, ChatColor.AQUA + "Survival & Health",
+                "Hydration, stamina, injuries and conditions."));
         inventory.setItem(SLEEVE_COLLECTION_SLOT, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Collection",
                 "View owned and equipped Sleeve prototypes."));
         if (player.hasPermission("platinum.developer")) {
@@ -308,6 +315,38 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
+    }
+
+    private void openSurvival(Player player) {
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) {
+            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.SURVIVAL, ChatColor.DARK_GREEN + "Platinum Survival");
+        inventory.setItem(10, button(Material.POTION, ChatColor.AQUA + "Hydration",
+                ChatColor.GRAY + "Thirst: " + Math.round(profile.statistic("survival.thirst")) + "%",
+                ChatColor.GRAY + "Drink clean water to recover."));
+        inventory.setItem(12, button(Material.SUGAR, ChatColor.YELLOW + "Stamina",
+                ChatColor.GRAY + "Stamina: " + Math.round(profile.statistic("survival.stamina")) + "%",
+                ChatColor.GRAY + "Sprinting consumes stamina."));
+        inventory.setItem(14, button(Material.CLOCK, ChatColor.GOLD + "Body Temperature",
+                ChatColor.GRAY + "Temperature: " + String.format(java.util.Locale.ROOT, "%.1f", profile.statistic("survival.temperature")),
+                ChatColor.GRAY + "Seek shelter from extreme conditions."));
+        inventory.setItem(16, button(Material.RED_DYE, ChatColor.RED + "Injuries & Conditions",
+                ChatColor.GRAY + "Bleeding: " + condition(profile, "survival.bleeding"),
+                ChatColor.GRAY + "Broken leg: " + condition(profile, "survival.fracture"),
+                ChatColor.GRAY + "Broken arm: " + condition(profile, "survival.broken_arm"),
+                ChatColor.GRAY + "Sprain: " + condition(profile, "survival.sprain"),
+                ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection"),
+                ChatColor.GRAY + "Food poisoning: " + condition(profile, "survival.food_poisoning"),
+                ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion")));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
+    }
+
+    private String condition(PlayerProfile profile, String key) {
+        return profile.statistic(key) > 0.0D ? ChatColor.RED + "Active" : ChatColor.GREEN + "Clear";
     }
 
     private void openProgress(Player player) {
@@ -584,7 +623,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SLEEVES, SHOP }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, SHOP }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
