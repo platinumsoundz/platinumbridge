@@ -18,6 +18,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
@@ -150,6 +151,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (isMenuItem(event.getCurrentItem()) || isMenuItem(event.getCursor())) {
             event.setCancelled(true);
             return;
+        }
+        if (event.getWhoClicked() instanceof Player clickingPlayer) {
+            int hotbarButton = event.getHotbarButton();
+            if (hotbarButton >= 0
+                    && isMenuItem(clickingPlayer.getInventory().getItem(hotbarButton))) {
+                event.setCancelled(true);
+                return;
+            }
+            if (event.getClick() == ClickType.SWAP_OFFHAND
+                    && isMenuItem(clickingPlayer.getInventory().getItemInOffHand())) {
+                event.setCancelled(true);
+                return;
+            }
         }
         if (!(event.getView().getTopInventory().getHolder() instanceof MenuHolder holder)) {
             return;
