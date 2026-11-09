@@ -46,6 +46,39 @@ class MarketplaceCatalogueTest {
     }
 
     @Test
+    void missingVanillaItemsReceiveCategorisedIndividualPrices() {
+        Set<String> allowedCategories = Set.of("blocks", "food", "ores", "weapons",
+                "redstone", "misc", "nether", "spawners");
+        int eligibleItems = 0;
+        Set<BigDecimal> distinctPrices = new HashSet<>();
+        for (Material material : Material.values()) {
+            if (!ShopCatalogueDefaults.isEligible(material)) continue;
+            eligibleItems++;
+            assertTrue(allowedCategories.contains(ShopCatalogueDefaults.category(material)),
+                    material + " must map to one of the existing shop categories");
+            BigDecimal buy = ShopCatalogueDefaults.buyPrice(material);
+            BigDecimal sell = ShopCatalogueDefaults.sellPrice(material, new BigDecimal("0.20"));
+            assertTrue(buy.signum() > 0, material + " must have a positive buy price");
+            assertTrue(sell.signum() >= 0 && sell.compareTo(buy) < 0,
+                    material + " must have a lower sell-back value");
+            distinctPrices.add(buy);
+        }
+        assertTrue(eligibleItems > 500, "the automatic catalogue should cover the broad vanilla item range");
+        assertTrue(distinctPrices.size() > 5, "prices must vary by item value and rarity");
+        assertFalse(ShopCatalogueDefaults.isEligible(Material.COMMAND_BLOCK));
+        assertFalse(ShopCatalogueDefaults.isEligible(Material.BARRIER));
+        assertFalse(ShopCatalogueDefaults.isEligible(Material.SPAWNER));
+    }
+
+    @Test
+    void catalogueAutoIncludesVanillaItemsByDefault() throws Exception {
+        var config = loadConfig();
+        assertTrue(config.getBoolean("core.shop.catalogue.auto-include-vanilla-items"));
+        assertEquals(0, config.getBigDecimal("core.shop.catalogue.default-sell-ratio")
+                .compareTo(new BigDecimal("0.20")));
+    }
+
+    @Test
     void everyProductHasValidMaterialQuantityAndPrices() throws Exception {
         ConfigurationSection products = loadConfig().getConfigurationSection("core.shop.products");
         assertNotNull(products);
