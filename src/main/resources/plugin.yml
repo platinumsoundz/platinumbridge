@@ -2,23 +2,7 @@ name: Platinum
 version: "1.0.0"
 main: com.platinum.Platinum
 api-version: "26.1"
-description: "Core engine for the Platinum mod system."
-
-depend:
-  - AuraSkills
-  - PlaceholderAPI
-
-softdepend:
-  - Vault
-  - Skript
-  - CelestCombat-Pro
-  - LevelledMobs
-  - LuckPerms
-  - EliteMobs
-  - SmartSurvivalPlugin
-  - RPGTools
-  - EconomyShopGUI
-  - DeluxeMenus
+description: "Standalone Platinum survival and gameplay platform."
 
 permissions:
   platinum.admin:
@@ -30,15 +14,8 @@ permissions:
 
 commands:
   platinum:
-    description: Master command routing executor for Platinum.
+    description: Platinum control panel and command root.
     usage: /platinum
   menu:
-    description: Opens the server bedrock main menu.
+    description: Opens the Platinum main menu.
     usage: /menu
-  bridgereload:
-    description: Reload the Platinum bridge system.
-    permission: platinum.admin
-    usage: /bridgereload
-  open_sellgui:
-    description: Bridge command to safely open EconomyShopGUI.
-    usage: /open_sellgui
