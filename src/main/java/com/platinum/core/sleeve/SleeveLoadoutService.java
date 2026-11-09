@@ -1,6 +1,9 @@
 package com.platinum.core.sleeve;
 
 import com.platinum.core.content.ContentId;
+import com.platinum.core.ability.AbilityResult;
+import com.platinum.core.ability.AbilityService;
+import org.bukkit.entity.Player;
 
 import java.util.Map;
 import java.util.Optional;
@@ -56,6 +59,20 @@ public final class SleeveLoadoutService {
         return equippedDefinition(playerId)
                 .map(definition -> definition.activeAbilityIds().contains(abilityId))
                 .orElse(false);
+    }
+
+    /** Activates only an ability explicitly granted by the currently equipped Sleeve. */
+    public AbilityResult activate(Player player, String abilityId, AbilityService abilities) {
+        if (player == null || !player.isOnline() || player.isDead()) {
+            return AbilityResult.PLAYER_UNAVAILABLE;
+        }
+        if (abilities == null) {
+            throw new IllegalArgumentException("abilities cannot be null");
+        }
+        if (!mayActivate(player.getUniqueId(), abilityId)) {
+            return AbilityResult.REQUIREMENTS_NOT_MET;
+        }
+        return abilities.activate(player, abilityId);
     }
 
     public void clear(UUID playerId) {
