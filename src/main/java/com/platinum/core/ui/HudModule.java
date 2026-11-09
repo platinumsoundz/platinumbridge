@@ -11,6 +11,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
@@ -33,6 +35,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private Platinum plugin;
     private BukkitTask refreshTask;
     private boolean enabled;
+    private NamespacedKey sidebarPreferenceKey;
+    private NamespacedKey nameplatePreferenceKey;
 
     @Override public String id() { return "hud"; }
     @Override public String displayName() { return "Unified HUD and Player Nameplates"; }
@@ -41,6 +45,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     public void enable(com.platinum.core.module.ModuleContext context) {
         plugin = (Platinum) context.plugin();
         enabled = plugin.getConfig().getBoolean("core.hud.enabled", true);
+        sidebarPreferenceKey = new NamespacedKey(plugin, "hud_sidebar_enabled");
+        nameplatePreferenceKey = new NamespacedKey(plugin, "hud_nameplates_enabled");
         context.registerListener(this);
         if (!enabled) return;
         for (Player player : Bukkit.getOnlinePlayers()) attach(player);
@@ -59,6 +65,40 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     }
 
     public boolean isEnabled() { return enabled; }
+
+    public boolean sidebarEnabled(Player player) {
+        Byte value = player.getPersistentDataContainer().get(sidebarPreferenceKey, PersistentDataType.BYTE);
+        return value == null ? plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true) : value == (byte) 1;
+    }
+
+    public boolean nameplatesEnabled(Player player) {
+        Byte value = player.getPersistentDataContainer().get(nameplatePreferenceKey, PersistentDataType.BYTE);
+        return value == null ? plugin.getConfig().getBoolean("core.hud.nameplates.players", true) : value == (byte) 1;
+    }
+
+    public boolean toggleSidebar(Player player) {
+        boolean next = !sidebarEnabled(player);
+        player.getPersistentDataContainer().set(sidebarPreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
+        refresh(player);
+        return next;
+    }
+
+    public boolean toggleNameplates(Player player) {
+        boolean next = !nameplatesEnabled(player);
+        player.getPersistentDataContainer().set(nameplatePreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
+        if (!next) {
+            Scoreboard board = ownedBoards.get(player.getUniqueId());
+            if (board != null) {
+                for (Team team : board.getTeams()) {
+                    if (team.getName().startsWith("pl_") && team.hasEntry(player.getName())) team.removeEntry(player.getName());
+                }
+            }
+        } else {
+            Scoreboard board = ownedBoards.get(player.getUniqueId());
+            if (board != null) updateNameplate(player, board);
+        }
+        return next;
+    }
 
     private void attach(Player player) {
         if (!enabled || !player.isOnline()
@@ -88,12 +128,19 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private void refresh(Player player) {
         Scoreboard board = ownedBoards.get(player.getUniqueId());
         if (board == null || player.getScoreboard() != board) return;
-        if (plugin.getConfig().getBoolean("core.hud.nameplates.players", true)) {
+        if (nameplatesEnabled(player)) {
             updateNameplate(player, board);
         }
-        if (!plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)) return;
+        if (!sidebarEnabled(player)) {
+            Objective existing = board.getObjective("platinum_hud");
+            if (existing != null) existing.unregister();
+            return;
+        }
         Objective objective = board.getObjective("platinum_hud");
-        if (objective == null) return;
+        if (objective == null) {
+            objective = board.registerNewObjective("platinum_hud", "dummy", ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "PLATINUM");
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        }
 
         PlayerProfile profile = null;
         try {
