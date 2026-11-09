@@ -1,6 +1,9 @@
 name: Gradle Paper plugin build
 
 on:
+  push:
+    branches:
+      - feature/cross-platform-bedrock-foundation
   pull_request:
     branches:
       - docs/platinumbridge-blueprint-2026-11-08
