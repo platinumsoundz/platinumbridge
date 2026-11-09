@@ -41,6 +41,8 @@ public final class MovementAbilityModule implements PlatinumModule {
     private SurvivalModule survival;
     private final Set<UUID> grantedDoubleJumpFlight = new HashSet<>();
     private final Map<UUID, String> traversalStates = new HashMap<>();
+    private final Map<UUID, Long> wallRunUpkeep = new HashMap<>();
+    private final Set<UUID> wallRunningPlayers = new HashSet<>();
 
     @Override
     public String id() { return "movement-abilities"; }
@@ -213,10 +215,70 @@ public final class MovementAbilityModule implements PlatinumModule {
                         + org.bukkit.ChatColor.GRAY + detail, 25, 24L);
     }
 
+    private void updateWallRun(Player player) {
+        UUID id = player.getUniqueId();
+        boolean enabled = plugin.getConfig().getBoolean("core.movement.enabled", true)
+                && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
+                && plugin.getConfig().getBoolean("core.movement.freerunning.wall-running", false)
+                && isSurvivalPlayer(player) && player.isSprinting()
+                && !player.isOnGround() && !player.isGliding()
+                && !player.isSwimming() && !player.isClimbing()
+                && !player.isInsideVehicle();
+        Vector normal = enabled ? findWallNormal(player) : null;
+        if (normal == null) {
+            wallRunningPlayers.remove(id);
+            wallRunUpkeep.remove(id);
+            return;
+        }
+
+        Vector facing = player.getLocation().getDirection().setY(0.0D);
+        if (facing.lengthSquared() < 0.04D) {
+            wallRunningPlayers.remove(id);
+            return;
+        }
+        facing.normalize();
+        double intoWall = facing.dot(normal.clone().normalize());
+        if (Math.abs(intoWall) > 0.82D) {
+            wallRunningPlayers.remove(id);
+            return;
+        }
+        Vector alongWall = facing.clone().subtract(normal.clone().normalize().multiply(intoWall));
+        if (alongWall.lengthSquared() < 0.04D) {
+            wallRunningPlayers.remove(id);
+            return;
+        }
+        alongWall.normalize();
+
+        long now = System.currentTimeMillis();
+        long interval = Math.max(300L, plugin.getConfig().getLong(
+                "core.movement.wall-run.stamina-interval-ms", 800L));
+        long previous = wallRunUpkeep.getOrDefault(id, 0L);
+        if (now - previous >= interval) {
+            double cost = Math.max(0.0D, plugin.getConfig().getDouble(
+                    "core.movement.wall-run.stamina-cost", 1.5D));
+            if (!survival.consumeStamina(player, "wall running", cost)) {
+                wallRunningPlayers.remove(id);
+                wallRunUpkeep.remove(id);
+                player.sendActionBar(net.kyori.adventure.text.Component.text("You're too exhausted to keep wall running."));
+                return;
+            }
+            wallRunUpkeep.put(id, now);
+        }
+
+        double speed = Math.max(0.28D, Math.min(0.58D,
+                plugin.getConfig().getDouble("core.movement.wall-run.speed", 0.42D)));
+        Vector velocity = alongWall.multiply(speed);
+        velocity.add(normal.clone().normalize().multiply(0.06D));
+        velocity.setY(Math.max(-0.04D, Math.min(0.12D, player.getVelocity().getY())));
+        player.setVelocity(velocity);
+        wallRunningPlayers.add(id);
+    }
+
     private void updateTraversalIndicator(Player player) {
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.combat-feedback.traversal-state", true)) return;
-        String state = player.isClimbing() ? "climbing"
+        String state = wallRunningPlayers.contains(player.getUniqueId()) ? "wall_running"
+                : player.isClimbing() ? "climbing"
                 : player.isGliding() ? "gliding"
                 : player.isSwimming() ? "swimming" : "";
         UUID id = player.getUniqueId();
@@ -229,6 +291,7 @@ public final class MovementAbilityModule implements PlatinumModule {
                 case "climbing" -> "↑ CLIMBING";
                 case "gliding" -> "✈ GLIDING";
                 case "swimming" -> "≈ SWIMMING";
+                case "wall_running" -> "↗ WALL RUNNING";
                 default -> "";
             };
             plugin.getUiModule().service().actionBar(player,
@@ -246,6 +309,8 @@ public final class MovementAbilityModule implements PlatinumModule {
         }
         grantedDoubleJumpFlight.clear();
         traversalStates.clear();
+        wallRunUpkeep.clear();
+        wallRunningPlayers.clear();
     }
 
     private final class MovementInputListener implements Listener {
@@ -258,6 +323,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         @EventHandler(ignoreCancelled = true)
         public void onGroundReset(PlayerMoveEvent event) {
             Player player = event.getPlayer();
+            updateWallRun(player);
             updateTraversalIndicator(player);
             if (!isSurvivalPlayer(player) || player.isGliding() || player.isInsideVehicle()) return;
             if (player.isOnGround()) syncDoubleJumpFlight(player);
@@ -279,6 +345,8 @@ public final class MovementAbilityModule implements PlatinumModule {
         public void onQuit(PlayerQuitEvent event) {
             Player player = event.getPlayer();
             traversalStates.remove(player.getUniqueId());
+            wallRunUpkeep.remove(player.getUniqueId());
+            wallRunningPlayers.remove(player.getUniqueId());
             if (grantedDoubleJumpFlight.remove(player.getUniqueId()) && !player.isFlying()) {
                 player.setAllowFlight(false);
             }
