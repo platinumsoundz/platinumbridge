@@ -57,6 +57,26 @@ class ModuleRegistryDependencyTest {
         )));
     }
 
+    @Test
+    void detectsEveryMemberOfDependencyCycle() {
+        assertEquals(java.util.Set.of("alpha", "beta", "gamma"),
+                ModuleRegistry.dependencyCycles(Map.of(
+                        "alpha", List.of("beta"),
+                        "beta", List.of("gamma"),
+                        "gamma", List.of("alpha"),
+                        "independent", List.of()
+                )));
+    }
+
+    @Test
+    void ignoresAcyclicAndMissingDependencyEdgesWhenDetectingCycles() {
+        assertEquals(java.util.Set.of(), ModuleRegistry.dependencyCycles(Map.of(
+                "profiles", List.of(),
+                "items", List.of("profiles"),
+                "shop", List.of("missing")
+        )));
+    }
+
     private static PlatinumModule moduleWithDependencies(String... dependencies) {
         List<String> required = List.of(dependencies);
         return new PlatinumModule() {
