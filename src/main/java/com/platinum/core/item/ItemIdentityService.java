@@ -1,5 +1,6 @@
 package com.platinum.core.item;
 
+import com.platinum.core.content.ContentId;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -17,9 +18,11 @@ import java.util.Optional;
 public final class ItemIdentityService {
 
     private final NamespacedKey identityKey;
+    private final NamespacedKey contentIdentityKey;
 
     public ItemIdentityService(JavaPlugin plugin) {
         this.identityKey = new NamespacedKey(plugin, "item_id");
+        this.contentIdentityKey = new NamespacedKey(plugin, "content_id");
     }
 
     public ItemStack tag(ItemStack item, String itemId) {
@@ -32,6 +35,28 @@ public final class ItemIdentityService {
         meta.getPersistentDataContainer().set(identityKey, PersistentDataType.STRING, normalized);
         item.setItemMeta(meta);
         return item;
+    }
+
+    public ItemStack tagContent(ItemStack item, ContentId contentId) {
+        Objects.requireNonNull(item, "item");
+        Objects.requireNonNull(contentId, "contentId");
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) throw new IllegalArgumentException("Item type does not support metadata: " + item.getType());
+        meta.getPersistentDataContainer().set(contentIdentityKey, PersistentDataType.STRING, contentId.toString());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public Optional<ContentId> contentIdentity(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return Optional.empty();
+        String value = item.getItemMeta().getPersistentDataContainer()
+                .get(contentIdentityKey, PersistentDataType.STRING);
+        if (value == null) return Optional.empty();
+        try {
+            return Optional.of(ContentId.parse(value));
+        } catch (IllegalArgumentException invalid) {
+            return Optional.empty();
+        }
     }
 
     public Optional<String> identity(ItemStack item) {
