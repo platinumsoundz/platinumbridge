@@ -87,7 +87,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
                 || invitation.expiresAt() <= System.currentTimeMillis()) return false;
         Player requester = Bukkit.getPlayer(invitation.requester());
         if (requester == null || !requester.isOnline()
-                || isBusy(requester.getUniqueId()) || isBusy(target.getUniqueId())) return false;
+                || isBusyExceptInvitation(requester.getUniqueId(), target.getUniqueId())
+                || isBusyExceptInvitation(target.getUniqueId(), target.getUniqueId())) return false;
         invitations.remove(target.getUniqueId(), invitation);
 
         TradeSession session = new TradeSession(requester.getUniqueId(), target.getUniqueId(),
@@ -409,6 +410,13 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     private boolean isBusy(UUID id) {
         return activeTrades.containsKey(id) || invitations.containsKey(id)
                 || invitations.values().stream().anyMatch(invitation -> invitation.requester().equals(id));
+    }
+
+    private boolean isBusyExceptInvitation(UUID id, UUID invitationTargetId) {
+        if (activeTrades.containsKey(id)) return true;
+        return invitations.entrySet().stream().anyMatch(entry ->
+                !entry.getKey().equals(invitationTargetId)
+                        && (entry.getKey().equals(id) || entry.getValue().requester().equals(id)));
     }
 
     private void requireOpen() {
