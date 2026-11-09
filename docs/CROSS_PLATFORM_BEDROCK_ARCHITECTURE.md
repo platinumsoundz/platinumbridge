@@ -212,3 +212,18 @@ The development brief establishes a full five-Sleeve system with both passive eq
 The one-equipped-Sleeve rule is the initial equipment-slot model. Players can own multiple/all five and switch the equipped one. This can later be expanded if the original game design calls for multiple simultaneous slots.
 
 **Not yet implemented:** final Sleeve textures/models, a staff command or reward/drop path to issue prototype items, a dedicated loadout GUI, actual Bukkit attribute application, canon-approved active ability definitions and their input trigger, animation/visual effects, pack assets and Geyser mappings. The five startup placeholders are inert and deliberately grant no gameplay effects. The framework provides data and service boundaries for these features, but it does not grant invented powers. Canonical names and mechanics must be supplied from the user's established *The 5 Sleeves* material before content definitions are activated.
+
+
+## 13. Production survival and Five Sleeves development separation
+
+PlatinumBridge's primary release target is the user's survival servers. The Five Sleeves adaptation is a separate developer-testing direction inside the same plugin codebase; it is not part of the normal survival player experience.
+
+- The sleeves module is disabled by default through core.modules.sleeves.enabled: false.
+- Enabling the module is an explicit development-server configuration choice.
+- Sleeve prototype interaction additionally requires the platinum.developer permission.
+- Prototype items are not issued to ordinary players and no survival progression, rewards, economy or drop tables are changed by the Sleeve sandbox.
+- The shared content registry, profile foundation, ability engine and platform adapters may be reused where useful, but production features must not depend on the Sleeve module being enabled.
+- Release checks must verify the default configuration keeps the Sleeve module disabled.
+- Future developer commands, GUI controls and test rewards must enforce the same developer-only boundary.
+
+The delivery priority is: (1) complete and stabilise the survival plugin, (2) finish its Java/Bedrock compatibility and packaging, and (3) continue the Five Sleeves sandbox in parallel only where it does not delay or destabilise the survival release.
