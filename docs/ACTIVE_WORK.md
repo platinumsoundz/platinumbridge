@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Last recorded branch HEAD before this handover file:** `faa42d004cafd4543f7846039aa6dcc1d126a9f2`  
+**Last verified branch HEAD before this handover update:** `a943a95d853cdd7fa0bde6513197a99ca0bb7937`  
 **Current batch:** Batch 0 — Repository and build reliability  
 **Release status:** Not release-ready
 
@@ -22,10 +22,13 @@ Make the repository easy for agents to understand and navigate, make GitHub auto
 - Replaced the old hourly roadmap workflow with a weekly/manual Gradle verification workflow.
 - Added a pull request template and structured bug/feature issue forms.
 - Updated `.gitignore` to ignore future IDE/editor state.
+- Added `.github/workflows/runner-diagnostics.yml`, a minimal `ubuntu-24.04` smoke test intended to isolate hosted-runner allocation from Gradle/project failures.
+- Corrected a malformed branch-protection sentence in the development operating guide.
 
 ## Verification status and blockers
 
-- The new Project Navigation Index workflow has been triggered repeatedly by branch commits, but the observed jobs report failure with zero steps and no downloadable logs. This does **not** prove the index script failed; the runner/orchestration issue remains unresolved.
+- The Project Navigation Index and Gradle build workflows have previously failed before executing steps (`runner_id=0`, zero steps, no usable logs/artifacts). This does **not** prove the index script or Java source failed; runner allocation remains the first blocker.
+- The new runner diagnostic workflow has been committed, but its first run has not yet been inspected. Do not infer success or failure until GitHub reports its job and steps.
 - The Gradle build workflow has not yet produced a successful, evidenced clean build and JAR.
 - No clean Paper runtime boot or player acceptance test is verified.
 - The generated project index is currently a placeholder in the branch until a runner executes `python tools/project_index.py --write`; do not treat it as a completed source map yet.
@@ -44,8 +47,8 @@ Make the repository easy for agents to understand and navigate, make GitHub auto
 
 ## Next actions — in order
 
-1. Diagnose why GitHub Actions jobs are failing before their first step (runner allocation/orchestration); obtain a run with actual step logs.
-2. Execute the project index generator in CI; inspect its output and fix any parser/link issues.
+1. Inspect the new runner diagnostic workflow run. If it also fails before its first step, treat this as a hosted-runner/service issue and retry later or use GitHub Actions support/status rather than changing project code blindly.
+2. Once a runner starts, execute the project index generator in CI; inspect its output and fix any parser/link issues.
 3. Obtain a clean Gradle `clean test build` and verified JAR with checksum.
 4. Audit tracked `.idea/`, `build/`, `server/` and `libs/` for purpose, size, secrets/player data, provenance and licence; propose safe cleanup without deleting anything.
 5. Configure branch protection for `master` and the active development branch after CI checks are stable.
