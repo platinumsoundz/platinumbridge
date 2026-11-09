@@ -7,5 +7,6 @@ public enum ContentKind {
     ENTITY,
     VEHICLE,
     EFFECT,
+    SLEEVE,
     OTHER
 }
