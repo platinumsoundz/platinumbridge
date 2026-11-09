@@ -26,6 +26,20 @@ class AuditRecordTest {
     }
 
     @Test
+    void redactsSecretAssignmentsFromAuditDetails() {
+        AuditRecord record = new AuditRecord(Instant.EPOCH, "operator", null,
+                "config.change", "integration", "SUCCESS",
+                "password=hunter2 token:abc123 api_key=private-value");
+
+        assertTrue(record.details().contains("password=[REDACTED]"));
+        assertTrue(record.details().contains("token: [REDACTED]"));
+        assertTrue(record.details().contains("api_key=[REDACTED]"));
+        assertFalse(record.details().contains("hunter2"));
+        assertFalse(record.details().contains("abc123"));
+        assertFalse(record.details().contains("private-value"));
+    }
+
+    @Test
     void stripsLineBreaksFromMetadata() {
         AuditRecord record = new AuditRecord(Instant.EPOCH, "operator\nspoof",
                 null, "player.kick", "target", "SUCCESS", "reason\nfor action");
