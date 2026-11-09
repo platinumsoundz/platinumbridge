@@ -31,7 +31,6 @@ permissions:
 commands:
   platinum:
     description: Master command routing executor for Platinum.
-    permission: platinum.admin
     usage: /platinum
   menu:
     description: Opens the server bedrock main menu.
