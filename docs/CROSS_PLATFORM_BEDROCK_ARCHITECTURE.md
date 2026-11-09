@@ -1,0 +1,161 @@
+# PlatinumBridge Cross-Platform Content Architecture
+
+**Status:** Architecture baseline approved for development; implementation and live compatibility are not yet verified.
+**Primary test client:** Minecraft Bedrock Edition on Samsung Galaxy S23+, joining the user's MineKeep server.
+**Server topology:** MineKeep-managed Java server with Geyser/Floodgate cross-play at the network proxy, according to MineKeep's public documentation.
+**Current PlatinumBridge build target:** Paper API 1.20.1 / Java 21 (from the current foundation branch; this is not confirmation of the live MineKeep version).
+
+## 1. Compatibility decision
+
+PlatinumBridge will use one server-authoritative gameplay model and separate presentation/delivery adapters for Java and Bedrock.
+
+This is a supported architecture for ordinary plugin gameplay and Geyser cross-play. It is not a promise of perfect feature parity. Every advanced feature must declare its Java and Bedrock support level and be tested on the actual MineKeep route.
+
+The project must not add a hard dependency on Floodgate or Geyser classes to the core plugin until the actual MineKeep integration boundary is confirmed. MineKeep currently documents Geyser and Floodgate as services running at its top-level proxy. A backend Paper plugin may not be able to access proxy folders, install Geyser extensions, or alter proxy mappings.
+
+## 2. MineKeep-specific constraints
+
+MineKeep's public website states:
+- Java and Bedrock cross-play is enabled at the proxy using Geyser and Floodgate.
+- Paper and Spigot plugin servers are supported.
+- Java and Bedrock have distinct server address formats.
+- Server files and plugins are managed through the MineKeep dashboard.
+
+MineKeep documentation also states:
+- Server resource-pack URLs are subject to a host whitelist. The published list includes `*.minekeep.dev`, `github.com`, `raw.githubusercontent.com`, and several pack hosts. A pack URL must be a direct download URL.
+- MineKeep supports exposing selected HTTP ports for self-hosted services.
+- Its public plugin-install guide documents uploading plugins to the backend server's `plugins` folder.
+
+**Important unresolved host question:** MineKeep documents Geyser/Floodgate as top-level proxy services, but its public documentation does not establish that ordinary server owners can write to the proxy's Geyser `packs` or `custom_mappings` folders, install proxy extensions, or configure proxy-level pack delivery. Do not assume backend SFTP access grants proxy access.
+
+Until that is confirmed, PlatinumBridge will:
+1. Generate and validate Bedrock pack and mapping artifacts independently of deployment.
+2. Keep Java pack delivery independent.
+3. Expose a provider-neutral pack publication interface.
+4. Support a MineKeep-managed-proxy deployment adapter only when the host exposes a supported configuration path.
+5. Never attempt to edit proxy files or live server settings automatically.
+
+## 3. Canonical content model
+
+Every custom asset has a stable PlatinumBridge identifier, for example:
+- `platinum:platinum_sword`
+- `platinum:grappling_hook`
+- `platinum:forest_stag`
+- `platinum:platinum_motorcycle`
+
+The canonical definition owns gameplay data:
+- stable ID and schema version
+- display/localisation keys
+- item/entity/vehicle category
+- stats, rarity, abilities and requirements
+- interaction and lifecycle rules
+- permissions and ownership rules
+- asset references and platform capability declarations
+
+Gameplay state, damage, cooldowns, inventory identity, progression, vehicle state and rewards remain authoritative on the Java server. Client packs are presentation assets, not trusted gameplay logic.
+
+## 4. Platform output pipeline
+
+A single source definition can produce separate outputs:
+
+### Java output
+- Paper item identity using PersistentDataContainer
+- Java resource-pack assets and model definitions
+- Java-side entity/vehicle representation
+- Java resource-pack delivery configuration where the host supports it
+
+### Bedrock output
+- Bedrock resource-pack manifest, textures, models, attachables and supported UI/sound assets
+- Geyser custom item/block mappings where supported
+- A versioned `.mcpack` or supported archive
+- Proxy-side publication instructions or an approved host integration
+
+Geyser does not automatically convert Java resource packs or generate all custom mappings. Bedrock assets and mappings must be generated/maintained as a distinct output. Custom item mappings require Geyser custom content to be enabled and a matching Bedrock pack.
+
+## 5. Runtime adapter boundaries
+
+Keep platform-specific dependencies isolated behind interfaces:
+- `ClientPlatformResolver`: JAVA, BEDROCK, UNKNOWN
+- `CrossPlatformPlayerAdapter`: safe platform-specific player capabilities
+- `ContentDefinitionRegistry`: canonical content IDs and definitions
+- `JavaAssetPublisher`: Java pack build/publication
+- `BedrockAssetPublisher`: Bedrock pack build/publication
+- `GeyserMappingExporter`: version-aware mapping generation
+- `PackDeliveryProvider`: host-specific pack distribution
+- `EntityPresentationAdapter`: Java/Bedrock entity representation
+- `VehiclePresentationAdapter`: platform presentation and interaction adaptation
+
+Core modules must not import Geyser implementation classes. A future optional Geyser integration module/extension can use the Geyser API if the proxy integration is available. Unknown platform must degrade safely to vanilla-compatible behaviour.
+
+## 6. Compatibility and version policy
+
+Before enabling custom content on MineKeep, record:
+- live Paper/Purpur version and Minecraft Java protocol version
+- live Bedrock client version on the S23+
+- Geyser build/version and deployment location
+- Floodgate availability and username/authentication behaviour
+- whether MineKeep exposes proxy-level custom mappings, packs or extension installation
+- whether Bedrock custom content is enabled
+- Java resource-pack URL and Bedrock pack-delivery route
+
+The current foundation config targets Paper 1.20.1 / Java 21. Geyser's newer item-model mapping path is for Java 1.21.4+; legacy CustomModelData mappings remain relevant for earlier Java versions. Do not use the 1.21.4+ item-model path unless the actual backend and Geyser versions support it.
+
+All version-specific pack and mapping output must declare its target version. A server or client update must not silently reuse incompatible generated artifacts.
+
+## 7. Feature support expectations
+
+| Feature | Java | Bedrock via Geyser | Policy |
+|---|---|---|---|
+| Server-side stats, XP, cooldowns, rewards | Yes | Yes | Same authoritative logic |
+| Custom item gameplay | Yes | Yes, with mapping constraints | Prototype and test |
+| Custom item textures/models | Java pack | Bedrock pack + Geyser mapping | Separate assets |
+| Custom blocks | Yes, depending on implementation | Possible, more version-sensitive | Isolate and test |
+| NPCs/creatures | Server entity or display strategy | Custom entity support varies | No unconditional parity promise |
+| Vehicles | Server-controlled mechanics possible | Presentation/input differences | Prototype before committing to full support |
+| Item/creature animation | Pack/entity dependent | Pack/entity dependent | Declare capability per asset |
+| Player-specific combat animation | Client-limited | Client-limited and translated | Do not promise arbitrary animations |
+
+Geyser's custom entity API is experimental and must remain behind a dedicated adapter. Prefer stable server-side mechanics and conservative entity representations until a Bedrock prototype proves a chosen approach.
+
+## 8. S23+ Bedrock acceptance tests
+
+The first cross-platform test should be deliberately small and repeatable:
+
+1. Join MineKeep from the S23+ Bedrock client using the normal Bedrock address and port.
+2. Confirm the player is recognised as Bedrock without relying on guessed username prefixes.
+3. Verify baseline movement, inventory, chat, commands, permissions and reconnect behaviour.
+4. Deliver a minimal test Bedrock pack through the confirmed MineKeep/Geyser route.
+5. Confirm the client receives, downloads and loads the pack; record any prompt/acceptance behaviour.
+6. Give the test player one mapped custom item and verify inventory icon, held model, dropped item, pickup, death/drop, restart and reconnect.
+7. Verify the same item's server-side identity and gameplay on Java and Bedrock.
+8. Record screenshots, server logs, client version, pack hash and mapping version.
+
+No live test should be attempted until the pack route is known and the user explicitly approves the server-side change. A decline/download failure must never corrupt gameplay; use a safe vanilla fallback where practical.
+
+## 9. Development sequence
+
+1. **Foundation:** canonical IDs, content schema, platform-neutral capability model and pack manifest/version model.
+2. **Build pipeline:** generate Java and Bedrock pack skeletons from the same source asset registry; validate manifests and mapping JSON.
+3. **Runtime detection:** optional platform detection adapter with no hard Geyser dependency in core.
+4. **First vertical slice:** Platinum Sword or Grappling Hook with server-authoritative behaviour and separate Java/Bedrock visuals.
+5. **S23+ test:** verify pack delivery, mapping and gameplay parity through MineKeep.
+6. **Expand content:** custom items, then blocks, entities, animations and vehicles, each with a working cross-platform test.
+
+## 10. Safety and approval boundaries
+
+- Preserve the existing PlatinumBridge plugin and legacy mechanics while new systems are introduced.
+- Do not modify MineKeep live files, proxy configuration, installed plugins, resource-pack settings or worlds during development.
+- Do not assume the user's backend SFTP connection grants proxy-level Geyser access.
+- Do not merge or deploy a branch without explicit user approval.
+- Build and CI failures must be reported honestly; a committed source file is not proof of compilation or runtime compatibility.
+
+## References
+
+- MineKeep: https://minekeep.net/
+- MineKeep plugin installation: https://docs.minekeep.net/server-administration/adding-plugins
+- MineKeep resource-pack host whitelist: https://docs.minekeep.net/player-protection/resource-pack-whitelist
+- MineKeep HTTP ports: https://docs.minekeep.net/opening-http-ports
+- Geyser FAQ: https://geysermc.org/wiki/geyser/faq/
+- Geyser custom items: https://geysermc.org/wiki/geyser/custom-items/
+- Geyser custom content: https://geysermc.org/crp/wiki/geyser/custom-content/
+- Geyser resource packs: https://geysermc.org/wiki/geyser/packs/
