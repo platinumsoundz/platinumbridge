@@ -52,7 +52,7 @@ public final class MovementAbilityModule implements PlatinumModule {
 
     @Override
     public java.util.List<String> dependencies() {
-        return java.util.List.of("abilities", "survival", "profiles");
+        return java.util.List.of("abilities", "survival", "profiles", "ui");
     }
 
     @Override
