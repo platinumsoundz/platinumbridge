@@ -60,27 +60,25 @@ The project index should be generated from the repository rather than maintained
 
 A batch is a coherent, reviewable delivery unit. A batch may include several features when they share contracts, data models or acceptance tests.
 
-### Batch 0 — Repository and build reliability
+### Batch 0 — Repository hygiene and agent navigation (complete)
 
-- Establish authoritative build and runtime baseline.
 - Audit tracked files, large binaries, server snapshots and licences.
-- Repair CI diagnostics and artifact verification.
-- Add agent instructions, generated project index, PR/issue templates and task labels.
-- Establish status/evidence reporting.
+- Remove re-creatable IDE/cache/build output while preserving world and reference data.
+- Add agent instructions, generated project index, PR/issue templates and handover documentation.
+- Establish status/evidence reporting and canonical Gradle build metadata.
 
-**Exit:** clean CI build produces test reports and a verified JAR; repo hygiene risks are documented; agents can navigate the project quickly.
+**Exit:** repository navigation and hygiene decisions are documented; generated indexes are committed; retained data has an explicit preservation decision. Build/package evidence remains a separate release-verification record.
 
-### Batch 1 — Shared platform contracts
+### Batch 1 — Shared platform safety and diagnostics (complete source tranche)
 
-- Module lifecycle and readiness.
-- Typed configuration/settings registry.
-- Permissions/capabilities and audit.
-- Scheduler/task ownership and internal events.
-- Content and item identity contracts.
-- Player profile repository and schema migration.
-- Unified UI/menu routing and action registration.
+- Module lifecycle, readiness and dependency-cycle isolation.
+- Typed safety-critical configuration validation and safe reload.
+- Named permissions/capabilities and audit integration.
+- Scheduler/task ownership and guarded event-handler boundaries.
+- Bootstrap-stage continuation, runtime health checks and failure isolation.
+- Searchable/paginated diagnostics dashboard in the Nether Star menu.
 
-**Exit:** contract tests, module dependency tests, config validation and profile migration/restart tests pass.
+**Exit:** implementation and focused tests are committed; test execution and Paper runtime acceptance are recorded separately. Content identity and player-profile migration remain follow-on contracts, not falsely marked complete by this tranche.
 
 ### Batch 2 — First complete player journey
 
