@@ -5,6 +5,8 @@ import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.manager.RewardTransactionLedger;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.Block;
+import org.bukkit.block.Location;
 import org.bukkit.Material;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
@@ -23,6 +25,9 @@ import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerFishEvent;
@@ -69,6 +74,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long agilityMovementXp;
     private long defenseCooldownMillis;
     private final Map<UUID, Long> lastDefenseAward = new HashMap<>();
+    private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -130,6 +136,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         @EventHandler
         public void onPlayerQuit(PlayerQuitEvent event) {
             lastDefenseAward.remove(event.getPlayer().getUniqueId());
+            brewingOwners.values().removeIf(id -> id.equals(event.getPlayer().getUniqueId()));
         }
 
         @EventHandler
@@ -260,7 +267,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             } catch (Exception failure) {
                 rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
                 rollbackAgility(profile, previousAgilityXp, previousAgilityLevel);
-                newlyUnlocked.forEach(profile::lockAbility);
+                newlyUnlocked.forEach(profile::removeAbilityUnlock);
                 try {
                     plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                 } catch (IOException rollbackFailure) {
@@ -271,6 +278,95 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 plugin.getLogger().severe("[Progression] Movement progression failed for "
                         + player.getUniqueId() + ": " + failure.getMessage());
             }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onBlockBreak(BlockBreakEvent event) {
+            String skill = skillForBrokenBlock(event.getBlock());
+            if (skill == null) return;
+            long amount = switch (skill) {
+                case "mining" -> miningSkillXp;
+                case "farming" -> farmingSkillXp;
+                case "foraging" -> foragingSkillXp;
+                case "excavation" -> excavationSkillXp;
+                default -> 0L;
+            };
+            awardSkill(event.getPlayer(), skill, amount);
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onFishCatch(PlayerFishEvent event) {
+            if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH && event.getCaught() != null) {
+                awardSkill(event.getPlayer(), "fishing", fishingSkillXp);
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onArcheryHit(EntityDamageByEntityEvent event) {
+            if (!(event.getDamager() instanceof Arrow arrow)
+                    || !(arrow.getShooter() instanceof Player archer)
+                    || event.getFinalDamage() <= 0.0D) return;
+            awardSkill(archer, "archery", archerySkillXp);
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onPlayerDefended(EntityDamageEvent event) {
+            if (!(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D
+                    || defenseSkillXp <= 0L) return;
+            long now = System.currentTimeMillis();
+            long previous = lastDefenseAward.getOrDefault(player.getUniqueId(), 0L);
+            if (defenseCooldownMillis > 0L && now - previous < defenseCooldownMillis) return;
+            lastDefenseAward.put(player.getUniqueId(), now);
+            awardSkill(player, "defense", defenseSkillXp);
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onBrewingStandUsed(PlayerInteractEvent event) {
+            if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
+                    || event.getClickedBlock().getType() != Material.BREWING_STAND) return;
+            String key = blockKey(event.getClickedBlock());
+            brewingOwners.remove(key);
+            brewingOwners.put(key, event.getPlayer().getUniqueId());
+            while (brewingOwners.size() > 1024) {
+                brewingOwners.remove(brewingOwners.keySet().iterator().next());
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onPotionBrew(BrewEvent event) {
+            UUID brewerId = brewingOwners.remove(blockKey(event.getBlock()));
+            if (brewerId == null) return;
+            Player brewer = plugin.getServer().getPlayer(brewerId);
+            if (brewer != null && brewer.isOnline()) awardSkill(brewer, "alchemy", alchemySkillXp);
+        }
+
+        private String blockKey(Block block) {
+            return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
+        }
+
+        private String skillForBrokenBlock(Block block) {
+            Material material = block.getType();
+            String name = material.name();
+            if (block.getBlockData() instanceof Ageable crop && crop.getAge() >= crop.getMaximumAge()
+                    && (name.contains("WHEAT") || name.contains("CARROT") || name.contains("POTATO")
+                    || name.contains("BEETROOT") || name.contains("NETHER_WART")
+                    || name.contains("COCOA") || name.contains("SWEET_BERRY"))) return "farming";
+            if (name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM")
+                    || name.endsWith("_HYPHAE") || name.endsWith("_LEAVES")
+                    || name.equals("BAMBOO") || name.equals("BAMBOO_BLOCK")) return "foraging";
+            if (name.equals("DIRT") || name.equals("GRASS_BLOCK") || name.equals("COARSE_DIRT")
+                    || name.equals("ROOTED_DIRT") || name.equals("PODZOL") || name.equals("MYCELIUM")
+                    || name.contains("SAND") || name.equals("GRAVEL") || name.equals("CLAY")
+                    || name.equals("MUD") || name.equals("SOUL_SOIL") || name.equals("SOUL_SAND")
+                    || name.equals("SNOW_BLOCK") || name.equals("TERRACOTTA")) return "excavation";
+            if (name.contains("ORE") || name.equals("STONE") || name.equals("DEEPSLATE")
+                    || name.equals("COBBLED_DEEPSLATE") || name.equals("NETHERRACK")
+                    || name.equals("ANCIENT_DEBRIS") || name.equals("BLACKSTONE")
+                    || name.equals("BASALT") || name.equals("END_STONE") || name.equals("TUFF")
+                    || name.equals("CALCITE") || name.equals("GRANITE") || name.equals("DIORITE")
+                    || name.equals("ANDESITE") || name.equals("OBSIDIAN") || name.contains("PRISMARINE")
+                    || name.contains("AMETHYST") || name.contains("DRIPSTONE")) return "mining";
+            return null;
         }
 
         @EventHandler(priority = EventPriority.MONITOR)
@@ -392,6 +488,48 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 plugin.getLogger().severe("[Progression] Mob-kill progression failed for "
                         + killer.getUniqueId() + ": " + failure.getMessage());
             }
+        }
+    }
+
+    private void awardSkill(Player player, String skillId, long amount) {
+        if (amount <= 0L || plugin.getModuleRegistry() == null
+                || plugin.getModuleRegistry().stateOf("skills") != com.platinum.core.module.ModuleState.ENABLED
+                || plugin.getPlayerProfileModule() == null) return;
+        PlayerProfileService profiles;
+        PlayerProfile profile;
+        try {
+            profiles = plugin.getPlayerProfileModule().profiles();
+            profile = profiles.get(player.getUniqueId()).orElse(null);
+        } catch (RuntimeException unavailable) {
+            return;
+        }
+        if (profile == null) return;
+
+        String xpKey = "skills." + skillId + ".experience";
+        String levelKey = "skills." + skillId + ".level";
+        long previousXp = profile.longStatistic(xpKey);
+        long previousLevel = profile.longStatistic(levelKey);
+        try {
+            SkillProgressionService.SkillChange change = plugin.getSkillProgressionModule()
+                    .service().addExperience(profile, skillId, amount);
+            profiles.save(player.getUniqueId());
+            if (change.levelChanged()) {
+                player.sendMessage(ChatColor.GOLD + skillId.substring(0, 1).toUpperCase()
+                        + skillId.substring(1) + " Level Up! " + ChatColor.YELLOW
+                        + change.before().level() + ChatColor.GRAY + " → " + ChatColor.GREEN
+                        + change.after().level());
+            }
+        } catch (Exception failure) {
+            profile.setLongStatistic(xpKey, previousXp);
+            profile.setLongStatistic(levelKey, previousLevel);
+            try {
+                profiles.save(player.getUniqueId());
+            } catch (IOException rollbackFailure) {
+                failure.addSuppressed(rollbackFailure);
+            }
+            plugin.getLogger().severe("[Skills] Could not persist " + skillId + " XP for "
+                    + player.getUniqueId() + "; the in-memory award was rolled back: "
+                    + failure.getMessage());
         }
     }
 
