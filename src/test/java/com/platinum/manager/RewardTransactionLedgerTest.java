@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -15,6 +16,36 @@ class RewardTransactionLedgerTest {
 
     @TempDir
     Path temporaryDirectory;
+
+    private RewardTransactionLedger ledger() {
+        return new RewardTransactionLedger(temporaryDirectory, Logger.getLogger("reward-ledger-test"));
+    }
+
+    @Test
+    void persistsTransactionStatesAndPreventsDuplicateBeginAfterReload() {
+        String id = "platinum:quest:player:intro";
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, ledger().begin(id));
+        assertTrue(ledger().complete(id));
+
+        RewardTransactionLedger restored = ledger();
+        assertEquals(RewardTransactionLedger.State.COMPLETED, restored.state(id));
+        assertEquals(RewardTransactionLedger.BeginResult.ALREADY_EXISTS, restored.begin(id));
+    }
+
+    @Test
+    void recoversFromBackupWithoutAutomaticallyReplayingAnUncertainTransaction() throws IOException {
+        String id = "platinum:mob-kill:player:entity";
+        RewardTransactionLedger first = ledger();
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, first.begin(id));
+        assertTrue(first.complete(id));
+
+        Path primary = temporaryDirectory.resolve("reward-transactions.yml");
+        Files.writeString(primary, "broken: [yaml");
+        RewardTransactionLedger recovered = ledger();
+
+        assertEquals(RewardTransactionLedger.State.STARTED, recovered.state(id));
+        assertEquals(RewardTransactionLedger.BeginResult.ALREADY_EXISTS, recovered.begin(id));
+    }
 
     @Test
     void validatesCanonicalTransactionKeysAndKnownStates() throws IOException {
