@@ -254,7 +254,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleConfigCommand(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.health")) return;
+        if (!requireCapability(sender, "admin.config")) return;
         if (args.length != 2 || !("validate".equalsIgnoreCase(args[1])
                 || "reload".equalsIgnoreCase(args[1]))) {
             sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum config <validate|reload>");
