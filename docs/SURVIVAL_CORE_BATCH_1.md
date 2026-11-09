@@ -1,7 +1,7 @@
 # Survival Core Batch 1 — Persistence, Rewards and Safe Entry Points
 
 **Branch:** `feature/cross-platform-bedrock-foundation`  
-**Status:** Implemented in source; CI/runtime verification is still pending.  
+**Status:** Implemented in source; CI/runtime verification is still pending. The observed GitHub Actions job failed before runner assignment (runner ID 0, no runner name, no steps or logs), so compilation has not yet been demonstrated.  
 **Purpose:** Move the existing survival plugin toward a reliable first playable vertical slice. This batch does not expand the Five Sleeves sandbox or introduce new player-facing lore/content.
 
 ## Delivered
@@ -39,13 +39,20 @@
 - The menu command delegates to the existing `shop_menu` provider when that command is installed and gives a clear unavailable message otherwise.
 - The obsolete menu item listener has been removed; the command does not modify player inventory.
 
-### 5. Regression coverage
+### 5. Placeholder and legacy cache safety
+
+- Offline PlaceholderAPI requests no longer dereference a null Bukkit Player for online-only power/rank/step values.
+- UUID-backed legacy cache reads remain available for offline requests.
+- The legacy DataCache maps now use concurrent maps for safe asynchronous placeholder reads.
+- BridgeManager owns the PlatinumBridge PlaceholderAPI expansion lifecycle and unregisters it on bridge reload/shutdown.
+
+### 6. Regression coverage
 
 - Added a profile model test confirming movement distance is accumulated under the normalised `movement.distance` statistic key.
 
 ## Acceptance checks still required
 
-1. Gradle clean test build completes and produces a plugin JAR.
+1. GitHub Actions obtains a runner, then Gradle clean test build completes and produces a plugin JAR.
 2. Server starts with optional Vault economy absent without a startup exception.
 3. Player movement distance increases only while grounded and survives quit/rejoin and restart.
 4. Teleports and cross-world movement do not inflate the distance statistic.
