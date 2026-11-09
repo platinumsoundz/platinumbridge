@@ -116,7 +116,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return true;
         }
         if (args.length > 0 && ("confirm".equalsIgnoreCase(args[0]) || "cancel".equalsIgnoreCase(args[0]))) {
-            if (!sender.hasPermission("platinum.developer")) {
+            if (!requireCapability(sender, "developer.tools")) {
                 sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
                 return true;
             }
@@ -178,7 +178,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if ("give".equalsIgnoreCase(args[1])) {
-            if (!sender.hasPermission("platinum.admin")) {
+            if (!requireCapability(sender, "admin.panel")) {
                 sender.sendMessage(ChatColor.RED + "Only admins can issue medical supplies.");
                 return;
             }
@@ -294,7 +294,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleShopCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.admin")) {
+        if (!requireCapability(sender, "admin.panel")) {
             sender.sendMessage(ChatColor.RED + "You do not have permission to manage the Platinum shop.");
             return;
         }
@@ -318,7 +318,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleSkills(CommandSender sender, String[] args) {
         if (args.length >= 2 && "give".equalsIgnoreCase(args[1])) {
-            if (!sender.hasPermission("platinum.admin")) {
+            if (!requireCapability(sender, "admin.panel")) {
                 sender.sendMessage(ChatColor.RED + "Only admins can award skill XP.");
                 return;
             }
@@ -361,7 +361,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         Player target;
         if (args.length == 2) {
-            if (!sender.hasPermission("platinum.admin")) {
+            if (!requireCapability(sender, "admin.panel")) {
                 sender.sendMessage(ChatColor.RED + "Only admins can inspect another player's skills.");
                 return;
             }
@@ -402,7 +402,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         Player target;
         if (args.length == 2) {
-            if (!sender.hasPermission("platinum.admin")) {
+            if (!requireCapability(sender, "admin.panel")) {
                 sender.sendMessage(ChatColor.RED + "Only admins can inspect another player's balance.");
                 return;
             }
@@ -432,7 +432,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleMoney(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.admin")) {
+        if (!requireCapability(sender, "admin.panel")) {
             sender.sendMessage(ChatColor.RED + "You do not have permission to manage balances.");
             return;
         }
@@ -731,7 +731,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleDeveloperSetting(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.developer")) {
+        if (!requireCapability(sender, "developer.tools")) {
             sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
             return;
         }
@@ -772,7 +772,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         Player target;
         if (args.length == 2) {
-            if (!sender.hasPermission("platinum.admin")) {
+            if (!requireCapability(sender, "admin.panel")) {
                 sender.sendMessage(ChatColor.RED + "Only staff can inspect another player's progression.");
                 return;
             }
@@ -822,7 +822,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleExperienceCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.admin")) {
+        if (!requireCapability(sender, "admin.panel")) {
             sender.sendMessage(ChatColor.RED + "You do not have permission to adjust Platinum XP.");
             return;
         }
@@ -887,7 +887,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleLevelCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.admin")) {
+        if (!requireCapability(sender, "admin.panel")) {
             sender.sendMessage(ChatColor.RED + "You do not have permission to adjust Platinum levels.");
             return;
         }
@@ -936,7 +936,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleSleeveCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.developer")) {
+        if (!requireCapability(sender, "developer.tools")) {
             sender.sendMessage(ChatColor.RED + "Sleeve testing requires platinum.developer.");
             return;
         }
@@ -1005,7 +1005,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         Player target;
         if (args.length == 2) {
-            if (!sender.hasPermission("platinum.admin")) {
+            if (!requireCapability(sender, "admin.panel")) {
                 sender.sendMessage(ChatColor.RED + "Only staff can inspect another player's abilities.");
                 return;
             }
@@ -1052,7 +1052,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleAbilityCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.admin")) {
+        if (!requireCapability(sender, "admin.panel")) {
             sender.sendMessage(ChatColor.RED + "You do not have permission to manage Platinum abilities.");
             return;
         }
