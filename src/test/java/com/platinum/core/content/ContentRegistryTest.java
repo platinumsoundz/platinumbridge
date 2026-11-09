@@ -36,6 +36,32 @@ class ContentRegistryTest {
     }
 
     @Test
+    void storesVersionedPlatformNeutralContentMetadata() {
+        ContentDefinition definition = new ContentDefinition(
+                ContentId.parse("platinum:storm_wolf"),
+                ContentKind.ENTITY,
+                2,
+                Map.of("java", "entities/storm_wolf", "bedrock", "textures/entity/storm_wolf"),
+                "Storm Wolf",
+                java.util.Set.of("creature", "rare", "electric"),
+                Map.of("health", 42.0D, "movement.speed", 0.32D),
+                Map.of("behaviour", "platinum:predator", "progression", "platinum:creature_growth",
+                        "reward", "platinum:storm_wolf_drops"));
+
+        assertEquals("Storm Wolf", definition.displayName());
+        assertTrue(definition.tags().contains("rare"));
+        assertEquals(42.0D, definition.attributes().get("health"));
+        assertEquals("platinum:predator", definition.extensionReferences().get("behaviour"));
+    }
+
+    @Test
+    void rejectsNonFiniteContentAttributesAndInvalidTags() {
+        assertThrows(IllegalArgumentException.class, () -> new ContentDefinition(
+                ContentId.parse("platinum:bad_creature"), ContentKind.ENTITY, 1, Map.of(),
+                "Bad Creature", java.util.Set.of("Not A Tag"), Map.of("health", Double.NaN), Map.of()));
+    }
+
+    @Test
     void rejectsInvalidSchemaVersion() {
         assertThrows(IllegalArgumentException.class, () -> new ContentDefinition(
                 ContentId.parse("platinum:invalid"), ContentKind.ITEM, 0, Map.of()));
