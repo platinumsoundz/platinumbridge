@@ -21,6 +21,11 @@ core:
     base-xp-per-level: 50
     increment-per-level: 25
     maximum-level: 10000
+    rewards:
+      mining-block-xp: 1
+      farming-harvest-xp: 2
+      fishing-catch-xp: 5
+      fighting-kill-xp: 3
     catalogue:
       - archery
       - fighting
