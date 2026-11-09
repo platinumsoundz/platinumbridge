@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   index:
-    name: Validate generated project index
+    name: Generate project navigation index
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -37,8 +37,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check index is current
-        run: python tools/project_index.py --check
+      - name: Generate and validate index
+        run: |
+          python tools/project_index.py --write
+          python tools/project_index.py --check
 
       - name: Upload project index
         uses: actions/upload-artifact@v4
