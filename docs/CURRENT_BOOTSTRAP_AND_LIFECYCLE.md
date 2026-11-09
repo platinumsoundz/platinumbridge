@@ -30,6 +30,7 @@
 
 - Initial load uses `saveDefaultConfig()`, then typed validation.
 - Validation checks an explicit allowlist of critical settings and replaces invalid values in memory with safe fallbacks.
+- `previewReload()` parses and validates the candidate YAML without changing active settings.
 - `reloadValidated()` parses the candidate YAML before reloading the active configuration.
 - Malformed YAML is rejected and leaves the active configuration unchanged.
 - Invalid known values are reported and corrected in memory. Validation itself does not write the file; a later explicit save may persist the corrected in-memory values.
