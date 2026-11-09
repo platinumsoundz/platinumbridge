@@ -3,6 +3,7 @@ package com.platinum.command;
 import com.platinum.Platinum;
 import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -259,31 +260,32 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
             long before = profile.experience();
-            long after;
+            ProgressionService progression = plugin.getProgressionService();
             if ("add".equalsIgnoreCase(args[2])) {
-                after = Math.addExact(before, amount);
+                progression.addExperience(profile, amount);
             } else if ("set".equalsIgnoreCase(args[2])) {
-                after = amount;
+                progression.setExperience(profile, amount);
             } else {
                 sender.sendMessage(ChatColor.YELLOW + "Mode must be add or set.");
                 return;
             }
-            profile.setExperience(after);
+            long after = profile.experience();
+            int resultingLevel = profile.level();
             try {
                 profiles.save(target.getUniqueId());
             } catch (Exception saveFailure) {
-                profile.setExperience(before);
+                progression.setExperience(profile, before);
                 throw saveFailure;
             }
             boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
                     sender instanceof Player actor ? actor.getUniqueId() : null,
                     "admin.profile.xp", target.getUniqueId().toString(), "SUCCESS",
                     "mode=" + args[2].toLowerCase(java.util.Locale.ROOT)
-                            + ", before=" + before + ", after=" + after);
+                            + ", before=" + before + ", after=" + after + ", level=" + resultingLevel);
             if (!audited) plugin.getLogger().severe("Audit record rejected for XP change to " + target.getUniqueId());
             sender.sendMessage(ChatColor.GREEN + "Updated " + target.getName()
-                    + "'s Platinum XP: " + before + " → " + after + ".");
-            target.sendMessage(ChatColor.YELLOW + "Your Platinum XP was updated by staff.");
+                    + "'s Platinum XP: " + before + " -> " + after + " (Level " + resultingLevel + ").");
+            target.sendMessage(ChatColor.YELLOW + "Your Platinum XP and level were updated by staff.");
         } catch (ArithmeticException overflow) {
             sender.sendMessage(ChatColor.RED + "That XP adjustment would exceed the supported limit.");
         } catch (Exception failure) {
@@ -298,8 +300,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(ChatColor.RED + "You do not have permission to adjust Platinum levels.");
             return;
         }
+        int maximumLevel = plugin.getProgressionService().maximumLevel();
         if (args.length != 4 || !"set".equalsIgnoreCase(args[2])) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum level <online-player> set <1-1000000>");
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum level <online-player> set <1-" + maximumLevel + ">");
             return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
@@ -309,29 +312,32 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         try {
             int level = Integer.parseInt(args[3]);
-            if (level < 1 || level > 1_000_000) throw new NumberFormatException();
+            if (level < 1 || level > maximumLevel) throw new NumberFormatException();
             var profiles = plugin.getPlayerProfileModule().profiles();
             PlayerProfile profile = profiles.get(target.getUniqueId()).orElse(null);
             if (profile == null) {
                 sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
                 return;
             }
-            int before = profile.level();
-            profile.setLevel(level);
+            int beforeLevel = profile.level();
+            long beforeExperience = profile.experience();
+            plugin.getProgressionService().setLevel(profile, level);
             try {
                 profiles.save(target.getUniqueId());
             } catch (Exception saveFailure) {
-                profile.setLevel(before);
+                plugin.getProgressionService().setExperience(profile, beforeExperience);
                 throw saveFailure;
             }
             boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
                     sender instanceof Player actor ? actor.getUniqueId() : null,
                     "admin.profile.level", target.getUniqueId().toString(), "SUCCESS",
-                    "before=" + before + ", after=" + level);
+                    "before_level=" + beforeLevel + ", after_level=" + level
+                            + ", resulting_xp=" + profile.experience());
             if (!audited) plugin.getLogger().severe("Audit record rejected for level change to " + target.getUniqueId());
-            sender.sendMessage(ChatColor.GREEN + "Set " + target.getName() + "'s Platinum level to " + level + ".");
+            sender.sendMessage(ChatColor.GREEN + "Set " + target.getName() + "'s Platinum level to "
+                    + level + " (XP: " + profile.experience() + ").");
         } catch (NumberFormatException invalid) {
-            sender.sendMessage(ChatColor.RED + "Level must be a whole number from 1 to 1,000,000.");
+            sender.sendMessage(ChatColor.RED + "Level must be a whole number from 1 to " + maximumLevel + ".");
         } catch (Exception failure) {
             sender.sendMessage(ChatColor.RED + "Could not save the level change. Check the server log.");
             plugin.getLogger().severe("Level adjustment failed: " + failure.getMessage());
