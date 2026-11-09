@@ -177,3 +177,33 @@ No public release, tag, merge to default branch, production deployment, MineKeep
 - Developer-only Platinum Sword and Sleeve prototype test grants remain permission-gated in the menu.
 
 Source commits: menu gate `818738c0`; trade default `3b52646e`. These are implementation changes, not build/runtime verification. Re-enable trading only after PB-RC06 passes.
+
+
+## 11. Follow-up readiness work (2026-11-09)
+
+### Nether Star module availability
+
+- Main menu destinations now use module readiness to distinguish active pages from unavailable/Coming Soon pages.
+- Shop requires both shop and economy modules; Skills requires skills and profiles; Survival requires survival and profiles; profile/progression require profiles.
+- Sleeve collection and prototype grant are unavailable while the Sleeve module is disabled on the normal server profile.
+- Platinum Sword developer grant requires both item identity and combat modules.
+- Trading remains disabled by explicit `core.modules.trade.enabled: false`; the menu does not route into the in-memory escrow workflow.
+- Forge module can load its catalogue for the informational page, but the Forge interaction flag and every blueprint remain disabled.
+
+### Build packaging improvements
+
+- Gradle project/archive identity: `PlatinumBridge`.
+- Test version: `0.1.0-test`.
+- Intended archive: `PlatinumBridge-0.1.0-test.jar`.
+- Plugin descriptor name remains `Platinum` intentionally, preserving the existing `plugins/Platinum` data directory identity; only the archive/project display name changes.
+- Removed stale Forge mod properties from `gradle.properties`.
+- CI now retains a build log, test reports, JAR and SHA-256 checksum and checks that `plugin.yml` and `com/platinum/Platinum.class` are in the JAR.
+- CI concurrency no longer cancels an in-progress build when a newer commit is pushed.
+
+### Current CI evidence
+
+Latest Gradle workflow run: [run 42675380274](https://github.com/platinumsoundz/platinumbridge/actions/runs/42675380274). The job record reports `runner_id=0`, empty runner name, zero steps and no log blob. A manual rerun (attempt 2) produced the same result. This is a GitHub Actions runner allocation failure before checkout/build steps; it is not a compiler diagnostic. No JAR artifact exists yet. Do not claim the source compiles until a runner actually executes the Gradle task.
+
+### Test handover
+
+The private, separate-server test procedure is documented in [PRIVATE_TEST_SERVER_CHECKLIST.md](PRIVATE_TEST_SERVER_CHECKLIST.md). It requires a successful CI artifact, checksum and exact commit before installation. It explicitly excludes the live MineKeep server.
