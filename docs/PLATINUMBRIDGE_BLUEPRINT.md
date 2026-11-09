@@ -273,3 +273,55 @@ These ideas are exploratory. They are not commitments, and should not delay fixi
 ---
 
 **Planning note:** Earlier repository review identified possible concerns around service initialisation order, optional dependency declarations, duplicate build configuration, profile persistence and lifecycle cleanup. Treat these as audit hypotheses until re-verified against the current source. This blueprint intentionally records them as investigation targets rather than asserting that every issue is still present.
+
+
+## Owner-approved planning expansion — unified HUD and UI coexistence
+
+The independent-platform specification now contains a full **Unified HUD, UI and Screen-Space Coexistence Plan** in Section 15. This is a foundational architecture requirement, not a cosmetic feature to add after gameplay modules.
+
+### Problem being solved
+
+The existing MineKeep plugin set contains multiple potential writers to the same limited client display channels. The supplied startup log confirms SimpleScore 4.2.0, AuraSkills, EliteMobs, CelestCombat-Pro, DeluxeMenus, EconomyShopGUI, DecentHolograms, PlaceholderAPI, EssentialsChat and deluxechat are installed. It confirms seven DeluxeMenus menus loaded and zero DecentHolograms displays at startup. The log does not reveal the active scoreboard layout, AuraSkills action-bar switches, live boss bars, chat formatter ownership, tab list, resource pack or actual client screenshots. Those must be inspected before any handoff.
+
+### Required design decision
+
+PlatinumBridge will have one UI/HUD Coordinator that owns managed screen channels:
+- Sidebar scoreboard.
+- Action bar.
+- Boss bars.
+- Titles/subtitles.
+- Tab-list header/footer.
+- Below-name and nametag/team display.
+- Chat formatting and notifications.
+- Holograms/world-space labels.
+- Inventory menu sessions.
+- Item/cooldown overlays.
+- Sounds and visual feedback.
+
+Modules publish data and display requests with priority, context, expiry and a contribution manifest. They do not send directly to managed channels. One renderer composes each channel; no last-writer-wins behaviour.
+
+### Initial layout
+
+Keep the HUD compact: a 7–10 line sidebar with identity/rank, level/class, wallet and one useful objective/group field; a context-sensitive single action-bar line; one primary boss bar; titles reserved for major events; a restrained tab list; deliberate holograms only at points of interest; one chat formatter; and a shared menu design/navigation system.
+
+### Migration rules
+
+- SimpleScore remains the sidebar owner until its actual configuration is inspected and a native replacement is tested.
+- AuraSkills action-bar output is preserved until a tested Action Bar Composer handoff.
+- EliteMobs boss/overhead output is not duplicated.
+- CelestCombat-Pro output is not assumed; inspect exact installed version/config.
+- DeluxeMenus and EconomyShopGUI remain operational until every used menu, price, permission and flow is mapped and migrated.
+- EssentialsChat/deluxechat are audited to establish one effective chat formatter.
+- PlaceholderAPI remains a compatibility surface while expansions and consumers are migrated.
+- No current plugin is disabled or removed as part of this documentation work.
+
+### Development gates
+
+1. Audit actual configs, menu files, permissions, plugin versions and representative Java/Bedrock screenshots.
+2. Build channel ownership matrix and collision report.
+3. Implement coordinator, priority queue, menu router and diagnostics without changing current visible behaviour.
+4. Prototype and test sidebar, action bar, boss bars, titles, chat and menu handoffs one channel at a time.
+5. Add player presets/accessibility controls and Java/Bedrock fallbacks.
+6. Retire legacy output only after feature parity, staging evidence, rollback plan and explicit owner approval.
+
+**Planning status:** documentation updated only. No source implementation, live configuration change, plugin removal, merge to master or deployment has been performed or authorised.
