@@ -11,6 +11,7 @@ import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
 
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
