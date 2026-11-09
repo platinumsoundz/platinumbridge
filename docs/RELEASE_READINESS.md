@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-09  
 **Branch:** `feature/standalone-core`  
-**Commit reviewed:** `4a71fafd3c8f20ddfa70f4390a33a25da6c312d2`  
+**Commit reviewed:** `d4473a0882b91474bd0f2aa6df51f07a9b6b89aa`  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -219,7 +219,7 @@ The private, separate-server test procedure is documented in [PRIVATE_TEST_SERVE
 
 ### Latest build evidence
 
-Latest source commit before this status note: `a413ae9ee387a518d4275632c2b424a804cb7f67`. Latest workflow run: [42676953375](https://github.com/platinumsoundz/platinumbridge/actions/runs/42676953375). GitHub created the job but assigned `runner_id=0`, no runner name and zero steps; it failed before checkout or Gradle. This is still a runner-allocation failure, not a compiler result. No build artifact exists.
+Latest reviewed source commit: `d4473a0882b91474bd0f2aa6df51f07a9b6b89aa`. Latest workflow run: [42677459320](https://github.com/platinumsoundz/platinumbridge/actions/runs/42677459320). GitHub created the job but assigned `runner_id=0`, no runner name and zero steps; it failed before checkout or Gradle. This is still a runner-allocation failure, not a compiler result. No build artifact exists.
 
 
 ### Access-item inventory integrity
