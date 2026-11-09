@@ -32,12 +32,6 @@ public final class MovementAbilityModule implements PlatinumModule {
     private Platinum plugin;
     private AbilityService abilities;
     private SurvivalModule survival;
-    private boolean freerunningEnabled;
-    private boolean doubleJumpEnabled;
-    private boolean airDashEnabled;
-    private boolean combatRollEnabled;
-    private boolean floorSlideEnabled;
-    private boolean wallJumpEnabled;
 
     @Override
     public String id() { return "movement-abilities"; }
@@ -53,20 +47,8 @@ public final class MovementAbilityModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         plugin = (Platinum) context.plugin();
-        var config = plugin.getConfig();
-        if (!config.getBoolean("core.movement.enabled", true)
-                || !config.getBoolean("core.movement.freerunning.enabled", false)) {
-            plugin.getLogger().info("[Movement] Freerunning is disabled by configuration.");
-            return;
-        }
-
         abilities = plugin.getAbilityModule().service();
         survival = plugin.getSurvivalModule();
-        doubleJumpEnabled = config.getBoolean("core.movement.freerunning.double-jump", true);
-        airDashEnabled = config.getBoolean("core.movement.freerunning.air-dash", true);
-        combatRollEnabled = config.getBoolean("core.movement.freerunning.combat-roll", true);
-        floorSlideEnabled = config.getBoolean("core.movement.freerunning.sliding", true);
-        wallJumpEnabled = config.getBoolean("core.movement.freerunning.wall-jumping", true);
 
         registerAbility("double_jump", "core.movement.costs.double-jump", 5.0D,
                 "core.movement.cooldowns.double-jump-ms", 1100L,
@@ -90,35 +72,39 @@ public final class MovementAbilityModule implements PlatinumModule {
                 this::wallJump);
 
         context.registerListener(new MovementInputListener());
-        plugin.getLogger().info("[Movement] Freerunning enabled: double-jump=" + doubleJumpEnabled
-                + ", air-dash=" + airDashEnabled + ", roll=" + combatRollEnabled
-                + ", slide=" + floorSlideEnabled + ", wall-jump=" + wallJumpEnabled + ".");
+        plugin.getLogger().info("[Movement] Freerunning ability registry ready; live feature gates are controlled by config.");
+
     }
 
     private void registerAbility(String id, String costPath, double defaultCost,
                                  String cooldownPath, long defaultCooldown,
                                  java.util.function.Predicate<Player> stateCheck,
                                  java.util.function.Consumer<Player> action) {
-        boolean enabled = switch (id) {
-            case "double_jump" -> doubleJumpEnabled;
-            case "air_dash" -> airDashEnabled;
-            case "combat_roll" -> combatRollEnabled;
-            case "floor_slide" -> floorSlideEnabled;
-            case "wall_jump" -> wallJumpEnabled;
-            default -> false;
-        };
-        if (!enabled) return;
         double cost = Math.max(0.0D, plugin.getConfig().getDouble(costPath, defaultCost));
         long cooldown = Math.max(250L, plugin.getConfig().getLong(cooldownPath, defaultCooldown));
         int requiredAgility = Math.max(1, plugin.getConfig()
                 .getInt("core.movement.unlocks." + id.replace('_', '-'), 1));
         abilities.register(new AbilityDefinition(id, cooldown, null,
-                player -> stateCheck.test(player)
+                player -> isAbilityEnabled(id) && stateCheck.test(player)
                         && agility(player, 1.0D) >= requiredAgility
                         && survival.hasStamina(player, cost),
                 player -> {
                     if (survival.consumeStamina(player, id.replace('_', ' '), cost)) action.accept(player);
                 }));
+    }
+
+    private boolean isAbilityEnabled(String id) {
+        if (!plugin.getConfig().getBoolean("core.movement.enabled", true)
+                || !plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)) return false;
+        String key = switch (id) {
+            case "double_jump" -> "double-jump";
+            case "air_dash" -> "air-dash";
+            case "combat_roll" -> "combat-roll";
+            case "floor_slide" -> "sliding";
+            case "wall_jump" -> "wall-jumping";
+            default -> "";
+        };
+        return !key.isEmpty() && plugin.getConfig().getBoolean("core.movement.freerunning." + key, false);
     }
 
     private boolean isSurvivalPlayer(Player player) {
@@ -206,7 +192,7 @@ public final class MovementAbilityModule implements PlatinumModule {
     private final class MovementInputListener implements Listener {
         @EventHandler(ignoreCancelled = true)
         public void onGroundReset(PlayerMoveEvent event) {
-            if (!doubleJumpEnabled) return;
+            if (!isAbilityEnabled("double_jump")) return;
             Player player = event.getPlayer();
             if (!isSurvivalPlayer(player) || player.isGliding() || player.isInsideVehicle()) return;
             if (player.isOnGround() && !player.getAllowFlight()) {
@@ -217,7 +203,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         @EventHandler
         public void onDoubleJump(PlayerToggleFlightEvent event) {
             Player player = event.getPlayer();
-            if (!doubleJumpEnabled || !isSurvivalPlayer(player)) return;
+            if (!isAbilityEnabled("double_jump") || !isSurvivalPlayer(player)) return;
             event.setCancelled(true);
             AbilityResult result = abilities.activate(player, "double_jump");
             if (result == AbilityResult.LOCKED) {
@@ -234,14 +220,14 @@ public final class MovementAbilityModule implements PlatinumModule {
             if (!isSurvivalPlayer(player)) return;
 
             if (isAirborne(player)) {
-                if (wallJumpEnabled && findWallNormal(player) != null) {
+                if (isAbilityEnabled("wall_jump") && findWallNormal(player) != null) {
                     activate(player, "wall_jump");
-                } else if (player.isSprinting() && combatRollEnabled) {
+                } else if (player.isSprinting() && isAbilityEnabled("combat_roll")) {
                     activate(player, "combat_roll");
-                } else if (airDashEnabled) {
+                } else if (isAbilityEnabled("air_dash")) {
                     activate(player, "air_dash");
                 }
-            } else if (player.isSprinting() && floorSlideEnabled) {
+            } else if (player.isSprinting() && isAbilityEnabled("floor_slide")) {
                 activate(player, "floor_slide");
             }
         }
