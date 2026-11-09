@@ -397,7 +397,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings" : ChatColor.GRAY + "HUD Settings • Disabled",
                 "Toggle your personal sidebar and player nameplate."));
         if (player.hasPermission("platinum.admin")) {
-            inventory.setItem(25, button(Material.REDSTONE_COMPARATOR, ChatColor.GOLD + "RPG Systems Controls",
+            inventory.setItem(25, button(Material.COMPARATOR, ChatColor.GOLD + "RPG Systems Controls",
                     "Configure movement, flight and mob feature gates.",
                     "Some advanced mechanics are still being implemented."));
         }
