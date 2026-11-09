@@ -172,13 +172,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
-            case SHOP_SLOT -> openShop(player);
-            case SKILLS_SLOT -> openSkills(player);
-            case PROFILE_SLOT -> openProfile(player);
-            case PROGRESS_SLOT -> openProgress(player);
-            case SURVIVAL_SLOT -> openSurvival(player);
-            case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
-            case FORGE_SLOT -> openForge(player);
+            case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
+            case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
+            case PROFILE_SLOT -> { if (moduleEnabled("profiles")) openProfile(player); else unavailable(player, "Your profile service is unavailable."); }
+            case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
+            case SURVIVAL_SLOT -> { if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player); else unavailable(player, "Survival is currently unavailable."); }
+            case SLEEVE_COLLECTION_SLOT -> { if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player); else unavailable(player, "The Sleeve development profile is disabled."); }
+            case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
                 if (tradingEnabled()) openTradePlayers(player, 0);
             }
@@ -186,7 +186,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (tradingEnabled()) openTradeRequests(player, 0);
             }
             case SWORD_SLOT -> givePlatinumSword(player);
-            case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
+            case SLEEVE_TEST_SLOT -> {
+                if (player.hasPermission("platinum.developer") && sleevesEnabled()) giveSleevePrototype(player);
+                else player.sendMessage(ChatColor.YELLOW + "Sleeve prototype grants are disabled on this server profile.");
+            }
             default -> { }
         }
     }
@@ -264,6 +267,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openMain(Player player) {
         Inventory inventory = createInventory(MenuPage.MAIN, ChatColor.DARK_PURPLE + "PlatinumBridge");
         boolean tradingEnabled = tradingEnabled();
+        boolean shopReady = moduleEnabled("shop") && moduleEnabled("economy");
+        boolean skillsReady = moduleEnabled("skills") && moduleEnabled("profiles");
+        boolean profileReady = moduleEnabled("profiles");
+        boolean survivalReady = moduleEnabled("survival") && profileReady;
+        boolean sleevesReady = sleevesEnabled() && profileReady;
+        boolean forgeReady = moduleEnabled("forge");
         int incomingTrades = tradingEnabled
                 ? plugin.getTradeModule().service().incomingRequests(player.getUniqueId()).size() : 0;
         inventory.setItem(4, button(tradingEnabled
@@ -277,20 +286,27 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : "Durable escrow and restart recovery are being completed.",
                 tradingEnabled ? "Accept or decline without using chat commands."
                         : "Player trading is not available in this test build."));
-        inventory.setItem(SHOP_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Server Shop",
-                "Open Platinum's native shop."));
-        inventory.setItem(SKILLS_SLOT, button(Material.IRON_PICKAXE, ChatColor.YELLOW + "Skills",
-                "View your independent Platinum skills."));
-        inventory.setItem(PROFILE_SLOT, button(Material.PLAYER_HEAD, ChatColor.AQUA + "My Profile",
-                "Your Platinum profile and Sleeve loadout."));
-        inventory.setItem(PROGRESS_SLOT, button(Material.EXPERIENCE_BOTTLE, ChatColor.GOLD + "Progression",
-                "Your Platinum level and XP progress."));
-        inventory.setItem(SURVIVAL_SLOT, button(Material.POTION, ChatColor.AQUA + "Survival & Health",
-                "Hydration, stamina, injuries and conditions."));
-        inventory.setItem(SLEEVE_COLLECTION_SLOT, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Collection",
-                "View owned and equipped Sleeve prototypes."));
-        inventory.setItem(FORGE_SLOT, button(Material.SMITHING_TABLE, ChatColor.GOLD + "Platinum Forge",
-                "View equipment upgrade paths and requirements."));
+        inventory.setItem(SHOP_SLOT, button(shopReady ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                shopReady ? ChatColor.GREEN + "Server Shop" : ChatColor.GRAY + "Server Shop • Coming Soon",
+                shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
+        inventory.setItem(SKILLS_SLOT, button(skillsReady ? Material.IRON_PICKAXE : Material.GRAY_STAINED_GLASS_PANE,
+                skillsReady ? ChatColor.YELLOW + "Skills" : ChatColor.GRAY + "Skills • Unavailable",
+                skillsReady ? "View your independent Platinum skills." : "Skills require the profile and progression modules."));
+        inventory.setItem(PROFILE_SLOT, button(profileReady ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                profileReady ? ChatColor.AQUA + "My Profile" : ChatColor.GRAY + "My Profile • Unavailable",
+                profileReady ? "Your Platinum profile and Sleeve loadout." : "The player profile service is unavailable."));
+        inventory.setItem(PROGRESS_SLOT, button(profileReady ? Material.EXPERIENCE_BOTTLE : Material.GRAY_STAINED_GLASS_PANE,
+                profileReady ? ChatColor.GOLD + "Progression" : ChatColor.GRAY + "Progression • Unavailable",
+                profileReady ? "Your Platinum level and XP progress." : "The player profile service is unavailable."));
+        inventory.setItem(SURVIVAL_SLOT, button(survivalReady ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
+                survivalReady ? ChatColor.AQUA + "Survival & Health" : ChatColor.GRAY + "Survival • Unavailable",
+                survivalReady ? "Hydration, stamina, injuries and conditions." : "Survival services are unavailable."));
+        inventory.setItem(SLEEVE_COLLECTION_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
+                sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Collection" : ChatColor.GRAY + "Sleeve Collection • Coming Soon",
+                sleevesReady ? "View owned and equipped Sleeve prototypes." : "The Sleeve development module is disabled on this server profile."));
+        inventory.setItem(FORGE_SLOT, button(forgeReady ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
+                forgeReady ? ChatColor.GOLD + "Platinum Forge" : ChatColor.GRAY + "Platinum Forge • Unavailable",
+                forgeReady ? "View equipment upgrade paths and requirements." : "The Forge module is unavailable."));
         inventory.setItem(TRADE_SLOT, button(tradingEnabled ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
                 tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading • Coming Soon",
                 tradingEnabled ? "Browse online players and send secure trade requests."
@@ -298,8 +314,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (player.hasPermission("platinum.developer")) {
             inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD,
                     ChatColor.GOLD + "Platinum Sword Test", "Developer test item."));
-            inventory.setItem(SLEEVE_TEST_SLOT, button(Material.PAPER,
-                    ChatColor.LIGHT_PURPLE + "Sleeve Prototype Test", "Developer test item; neutral prototype only."));
+            inventory.setItem(SLEEVE_TEST_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
+                    sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Prototype Test" : ChatColor.GRAY + "Sleeve Prototype • Disabled",
+                    sleevesReady ? "Developer test item; neutral prototype only." : "Enable the Sleeve module on a dedicated development profile first."));
         } else {
             inventory.setItem(SWORD_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
@@ -605,9 +622,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 && plugin.getModuleRegistry().stateOf("sleeves") == ModuleState.ENABLED;
     }
 
-    private boolean tradingEnabled() {
+    private boolean moduleEnabled(String id) {
         return plugin.getModuleRegistry() != null
-                && plugin.getModuleRegistry().stateOf("trade") == ModuleState.ENABLED;
+                && plugin.getModuleRegistry().stateOf(id) == ModuleState.ENABLED;
+    }
+
+    private void unavailable(Player player, String reason) {
+        player.sendMessage(ChatColor.YELLOW + reason);
+        openMain(player);
+    }
+
+    private boolean tradingEnabled() {
+        return moduleEnabled("trade");
     }
 
     private Inventory createInventory(MenuPage page, String title) {
