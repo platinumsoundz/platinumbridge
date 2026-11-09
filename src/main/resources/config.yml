@@ -2,6 +2,29 @@
 core:
   profiles:
     autosave-seconds: 300
+  survival:
+    tick-seconds: 60
+    thirst:
+      drain-per-minute: 0.8
+      sprint-multiplier: 1.8
+      heat-multiplier: 1.5
+      dehydration-damage: 1.0
+    temperature:
+      hypothermia-threshold: 35.0
+      heatstroke-threshold: 39.0
+    injuries:
+      bleeding-threshold: 7.0
+      bleeding-chance: 0.15
+      bleeding-damage: 1.0
+      fracture-fall-damage: 12.0
+      fracture-chance: 0.25
+      infection-chance-on-wound: 0.02
+    events:
+      acid-rain-enabled: true
+      acid-rain-chance-per-check: 0.02
+      acid-rain-damage: 1.0
+      blood-moon-chance-per-check: 0.002
+      blood-moon-duration-minutes: 5
   progression:
     base-xp-per-level: 100
     increment-per-level: 50
@@ -76,6 +99,8 @@ core:
     shop:
       enabled: true
     skills:
+      enabled: true
+    survival:
       enabled: true
     admin:
       enabled: true
