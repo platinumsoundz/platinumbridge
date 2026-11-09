@@ -180,6 +180,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int slot = event.getRawSlot();
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
+            case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
@@ -213,6 +214,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
             case SURVIVAL_SLOT -> { if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player); else unavailable(player, "Survival is currently unavailable."); }
             case SLEEVE_COLLECTION_SLOT -> { if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player); else unavailable(player, "The Sleeve development profile is disabled."); }
+            case 24 -> openHudSettings(player);
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
                 if (tradingEnabled()) openTradePlayers(player, 0);
@@ -389,7 +391,37 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
+        inventory.setItem(24, button(Material.COMPARATOR, ChatColor.AQUA + "HUD & Display Settings",
+                "Toggle your personal sidebar and player nameplate.",
+                "Movement, flight and mob settings are being built."));
         player.openInventory(inventory);
+    }
+
+    private void openHudSettings(Player player) {
+        Inventory inventory = createInventory(MenuPage.HUD_SETTINGS, ChatColor.DARK_AQUA + "HUD & Display Settings");
+        var hud = plugin.getHudModule();
+        inventory.setItem(11, button(hud.sidebarEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
+                ChatColor.YELLOW + "Sidebar: " + (hud.sidebarEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                "Cash, level, XP, Agility, thirst and stamina.",
+                "Click to toggle for your player."));
+        inventory.setItem(15, button(hud.nameplatesEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
+                ChatColor.YELLOW + "Player Nameplates: " + (hud.nameplatesEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                "Show your Platinum overall level above your name.",
+                "Click to toggle for your player."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
+    }
+
+    private void handleHudSettingsClick(Player player, int slot) {
+        if (slot == BACK_SLOT) { openMain(player); return; }
+        if (slot == 11) {
+            boolean state = plugin.getHudModule().toggleSidebar(player);
+            player.sendMessage(ChatColor.GREEN + "Platinum sidebar " + (state ? "enabled." : "disabled."));
+        } else if (slot == 15) {
+            boolean state = plugin.getHudModule().toggleNameplates(player);
+            player.sendMessage(ChatColor.GREEN + "Player nameplates " + (state ? "enabled." : "disabled."));
+        }
+        openHudSettings(player);
     }
 
     private void openProfile(Player player) {
@@ -1111,7 +1143,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, HUD_SETTINGS, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
