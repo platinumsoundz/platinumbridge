@@ -29,7 +29,7 @@ public final class SkillProgressionService {
     }
 
     public Set<String> skills() {
-        return Set.copyOf(skills);
+        return java.util.Collections.unmodifiableSet(new LinkedHashSet<>(skills));
     }
 
     public boolean contains(String skillId) {
