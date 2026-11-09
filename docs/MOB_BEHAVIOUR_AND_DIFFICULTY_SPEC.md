@@ -177,3 +177,18 @@ These are research references, not dependencies or proof of parity.
 - The current roadmap already identifies mob levels, elites and bosses as incomplete.
 - Initial `MobProfileModule` assigns persistent baseline `common` rank and configured default level to hostile monsters when `core.mobs.enabled` is true. The master toggle defaults false. It can add a spawn-time level nameplate when HUD mob nameplates and common-mob visibility are enabled, preserving pre-existing custom names. It does not change attributes, AI, XP or loot.
 - Mob rank tiers, difficulty presets, bounded scaling, movement archetypes, AI abilities and reward balancing remain unimplemented.
+
+## Implementation update — 2026-11-09
+
+### Source implemented (not yet build/runtime verified)
+- `MobProfileModule` now persists mob level and rank on hostile entities using entity persistent data.
+- Optional level scaling derives a bounded level from distance from world spawn and depth below sea level. It is disabled by default and has configurable level cap and distance/depth steps.
+- Optional rank rolls support Common, Hardened, Veteran, Elite and Champion. Individual rank switches and configurable weighted chances are present; all non-common ranks default off.
+- Optional rank stat scaling applies bounded maximum-health and attack-damage multipliers once per entity, guarded by a persistent marker to prevent repeated multiplication.
+- Mob nameplates can display rank, mob type and level, while Common mobs remain hidden by default.
+- Nether Star admin controls now separate mob profile/rank/scaling settings from reserved special-AI switches.
+
+### Not implemented yet
+- Ground hunter, agile skirmisher, climbing, aerial, aquatic, crawler and ceiling-traversal AI toggles are currently reserved configuration gates only. They do not give mobs those behaviours.
+- Difficulty presets, per-world overrides, spawn caps, active ability budgets, telegraphs, counterplay, rewards and anti-farm tuning remain outstanding.
+- Rank probabilities and stat multipliers are initial defaults, not balanced values. Keep all rank and scaling switches off until the first test build and controlled balance session.
