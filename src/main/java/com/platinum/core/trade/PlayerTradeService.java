@@ -100,8 +100,16 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             if (requester != null) requester.sendMessage(ChatColor.RED + "Your trade request was cancelled.");
             return true;
         }
-        boolean cancelled = invitations.entrySet().removeIf(entry -> entry.getValue().requester().equals(player.getUniqueId()));
-        return cancelled;
+        UUID requesterId = player.getUniqueId();
+        List<UUID> targets = invitations.entrySet().stream()
+                .filter(entry -> entry.getValue().requester().equals(requesterId))
+                .map(Map.Entry::getKey).toList();
+        targets.forEach(invitations::remove);
+        for (UUID targetId : targets) {
+            Player target = Bukkit.getPlayer(targetId);
+            if (target != null) target.sendMessage(ChatColor.GRAY + player.getName() + " cancelled the trade request.");
+        }
+        return !targets.isEmpty();
     }
 
     public void expireInvitations() {
