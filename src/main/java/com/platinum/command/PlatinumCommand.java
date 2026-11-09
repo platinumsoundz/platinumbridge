@@ -38,7 +38,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && "rewards".equalsIgnoreCase(args[0])) {
-            handleRewardDiagnostics(sender);
+            handleRewardDiagnostics(sender, args);
             return true;
         }
         if (args.length > 0 && "xp".equalsIgnoreCase(args[0])) {
@@ -93,7 +93,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
 
-    private void handleRewardDiagnostics(CommandSender sender) {
+    private void handleRewardDiagnostics(CommandSender sender, String[] args) {
         if (!sender.hasPermission("platinum.admin")) {
             sender.sendMessage(ChatColor.RED + "You do not have permission to inspect reward systems.");
             return;
@@ -117,9 +117,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         for (var provider : providers) {
             sender.sendMessage(ChatColor.YELLOW + "• " + provider.id()
                     + ChatColor.DARK_GRAY + " (" + provider.implementation() + ")");
+            sender.sendMessage(ChatColor.GRAY + "  Calls " + provider.invocations()
+                    + " | Eligible " + provider.eligible() + " | Success " + provider.successes()
+                    + " | Failures " + provider.failures() + " | Last: " + provider.lastOutcome());
+            if (!provider.lastError().isBlank()) {
+                sender.sendMessage(ChatColor.RED + "  Last error: " + provider.lastError());
+            }
         }
         if (providers.isEmpty()) sender.sendMessage(ChatColor.RED + "No reward providers registered.");
         sender.sendMessage(ChatColor.GRAY + "STARTED/FAILED entries are not replayed automatically.");
+        if (args.length >= 3 && "inspect".equalsIgnoreCase(args[1])) {
+            try {
+                RewardTransactionLedger.State state = ledger.state(args[2]);
+                sender.sendMessage(ChatColor.GOLD + "Transaction " + args[2] + ": "
+                        + (state == null ? ChatColor.GRAY + "NOT FOUND" : ChatColor.YELLOW + state.name()));
+            } catch (IllegalArgumentException invalid) {
+                sender.sendMessage(ChatColor.RED + "Invalid transaction ID.");
+            }
+        } else if (args.length > 1) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum rewards [inspect <transaction-id>]");
+        }
     }
 
     private void handleDeveloperSetting(CommandSender sender, String[] args) {
