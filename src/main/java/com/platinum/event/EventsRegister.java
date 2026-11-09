@@ -1,8 +1,7 @@
 package com.platinum.events;
 
 import com.platinum.Platinum;
-import com.platinum.event.RewardListener; // Added missing import
-import com.platinum.menu.PlatinumMenu;
+import com.platinum.event.RewardListener;
 import org.bukkit.Bukkit;
 
 public class EventsRegister {
@@ -14,13 +13,7 @@ public class EventsRegister {
     }
 
     public void registerAll() {
-        // Register UI components
-        Bukkit.getPluginManager().registerEvents(new PlatinumMenu(), plugin);
-
-        // Register the new RewardListener
         Bukkit.getPluginManager().registerEvents(new RewardListener(plugin), plugin);
-
-
-        plugin.getLogger().info("[Platinum 3.0] Legacy event listeners registered.");
+        plugin.getLogger().info("[PlatinumBridge] Legacy gameplay event listeners registered.");
     }
 }
