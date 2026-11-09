@@ -278,7 +278,18 @@ public final class SurvivalModule implements PlatinumModule {
             if (end == null || now >= end || !isExposedToAcidRain(player)) continue;
             UUID id = player.getUniqueId();
             if (now - lastAcidExposure.getOrDefault(id, 0L) < intervalMillis) continue;
-            player.damage(damage);
+            double protectionPerPiece = Math.max(0.0D, Math.min(0.25D,
+                    config.getDouble("core.survival.events.acid-rain-leather-protection-per-piece", 0.15D)));
+            int leatherPieces = 0;
+            for (ItemStack armour : player.getInventory().getArmorContents()) {
+                if (armour != null && switch (armour.getType()) {
+                    case LEATHER_HELMET, LEATHER_CHESTPLATE, LEATHER_LEGGINGS, LEATHER_BOOTS -> true;
+                    default -> false;
+                }) leatherPieces++;
+            }
+            double protectedDamage = damage * Math.max(0.0D, 1.0D - protectionPerPiece * leatherPieces);
+            if (protectedDamage <= 0.0D) continue;
+            player.damage(protectedDamage);
             lastAcidExposure.put(id, now);
             player.sendActionBar(net.kyori.adventure.text.Component.text(
                     "Acid rain is burning your skin! Find shelter."));
