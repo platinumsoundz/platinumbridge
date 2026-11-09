@@ -1,6 +1,6 @@
 # PlatinumBridge — Unified HUD, Nameplates and Event Displays
 
-**Status:** Design specification; the complete display suite is not implemented or verified.
+**Status:** Initial native HUD and player-nameplate foundation added to source; not compiled or runtime-tested. Mob nameplates and boss-bar arbitration remain unimplemented.
 **Date:** 2026-11-09
 **Scope:** One coordinated native Paper display system.
 
@@ -121,5 +121,8 @@ Every channel is independently switchable. Disabling the HUD must not affect gam
 - Existing PlaceholderService resolves player profile, level, XP, balance, skills and survival tokens.
 - Player profiles and overall progression exist.
 - Current UI channel enum does not include sidebar, player/mob nameplates or event-specific HUD ownership.
-- No complete scoreboard renderer, nameplate coordinator, mob entity-context placeholder resolver or multi-source boss-bar arbitration is confirmed in source.
+- Initial `HudModule` creates a Platinum-owned sidebar and player-level nameplate teams when a player is still using the server main scoreboard. It skips players already assigned an external scoreboard and restores the main scoreboard on shutdown only when its own board remains active.
+- Players can toggle their own sidebar and player nameplates through the Nether Star menu; preferences are stored in player persistent data.
+- Sidebar currently displays level, XP, balance, Agility, thirst and stamina, refreshing on a configurable interval and skipping unchanged frames.
+- Mob nameplates, entity-context placeholders and multi-source boss-bar arbitration remain unimplemented. The existing basic boss-bar service remains separate.
 - This specification is not a claim that the complete HUD is implemented, build-verified or runtime-tested.
