@@ -18,6 +18,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -62,6 +64,8 @@ public final class SurvivalModule implements PlatinumModule {
     private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> lastDamage = new HashMap<>();
     private final Map<UUID, Long> lastAcidExposure = new HashMap<>();
+    private final Map<UUID, Long> lastJumpStaminaCost = new HashMap<>();
+    private final Map<UUID, Long> lastSwingStaminaCost = new HashMap<>();
 
     public SurvivalModule(PlayerProfileModule profiles, ItemModule itemModule) {
         this.profiles = profiles;
@@ -131,6 +135,26 @@ public final class SurvivalModule implements PlatinumModule {
             }
         } catch (IOException | RuntimeException ex) {
             player.sendMessage("§cYour survival profile could not be loaded.");
+        }
+    }
+
+    private void drainActionStamina(Player player, String action, double configuredCost) {
+        if (configuredCost <= 0.0D || !Double.isFinite(configuredCost)) return;
+        try {
+            PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+            double before = profile.statistic(STAMINA);
+            double after = StaminaActionCosts.afterCost(before, configuredCost);
+            profile.setStatistic(STAMINA, after);
+            if (after <= 0.0D && before > 0.0D) {
+                player.setSprinting(false);
+                player.sendActionBar(net.kyori.adventure.text.Component.text("Exhausted! Rest to recover stamina."));
+            } else if (after <= 20.0D) {
+                player.sendActionBar(net.kyori.adventure.text.Component.text(
+                        action + " stamina: " + Math.round(after) + "%"));
+            }
+        } catch (IOException | RuntimeException ex) {
+            com.platinum.Platinum.getInstance().getLogger().warning(
+                    "[Survival] " + action + " stamina cost failed: " + ex.getMessage());
         }
     }
 
@@ -389,8 +413,44 @@ public final class SurvivalModule implements PlatinumModule {
         private final ModuleContext context;
         private SurvivalListener(ModuleContext context) { this.context = context; }
         @EventHandler public void onJoin(PlayerJoinEvent e) { initialise(e.getPlayer()); }
-        @EventHandler public void onQuit(PlayerQuitEvent e) { lastDamage.remove(e.getPlayer().getUniqueId());
-            lastAcidExposure.remove(e.getPlayer().getUniqueId()); }
+        @EventHandler public void onQuit(PlayerQuitEvent e) {
+            UUID id = e.getPlayer().getUniqueId();
+            lastDamage.remove(id);
+            lastAcidExposure.remove(id);
+            lastJumpStaminaCost.remove(id);
+            lastSwingStaminaCost.remove(id);
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onJumpMove(PlayerMoveEvent event) {
+            Player player = event.getPlayer();
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR
+                    || event.getTo() == null || !event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
+            double verticalChange = event.getTo().getY() - event.getFrom().getY();
+            if (verticalChange < 0.35D || player.getVelocity().getY() < 0.18D) return;
+            long now = System.currentTimeMillis();
+            UUID id = player.getUniqueId();
+            long cooldown = Math.max(150L, context.plugin().getConfig()
+                    .getLong("core.survival.stamina.jump-cooldown-ms", 450L));
+            if (now - lastJumpStaminaCost.getOrDefault(id, 0L) < cooldown) return;
+            lastJumpStaminaCost.put(id, now);
+            drainActionStamina(player, "Jump", context.plugin().getConfig()
+                    .getDouble("core.survival.stamina.jump-cost", 3.0D));
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onSwing(PlayerAnimationEvent event) {
+            Player player = event.getPlayer();
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;
+            long now = System.currentTimeMillis();
+            UUID id = player.getUniqueId();
+            long cooldown = Math.max(150L, context.plugin().getConfig()
+                    .getLong("core.survival.stamina.swing-cooldown-ms", 400L));
+            if (now - lastSwingStaminaCost.getOrDefault(id, 0L) < cooldown) return;
+            lastSwingStaminaCost.put(id, now);
+            drainActionStamina(player, "Swing", context.plugin().getConfig()
+                    .getDouble("core.survival.stamina.swing-cost", 1.5D));
+        }
 
         @EventHandler public void onFood(PlayerItemConsumeEvent e) {
             Material food = e.getItem().getType();
