@@ -1,0 +1,50 @@
+# Standalone Platinum architecture
+
+## Product decision
+
+Platinum is being redesigned as one self-contained Paper plugin JAR. A clean test server must not need AuraSkills, Vault, PlaceholderAPI, DeluxeMenus, EconomyShopGUI, EliteMobs, Skript, or any other third-party gameplay plugin.
+
+Paper itself remains the server platform/API. MineKeep's managed Java/Bedrock proxy remains an infrastructure service, not a gameplay-plugin dependency.
+
+## Core rules
+
+- First-party code owns progression, player profiles, economy, items, combat, abilities, menus, permissions-facing administration, audit records, and persistence.
+- No hard or soft plugin dependencies are declared in `plugin.yml`.
+- No gameplay feature may silently depend on another plugin being installed.
+- Data is stored under Platinum's own plugin data folder with schema versions and safe writes.
+- Java and Bedrock clients share authoritative server-side gameplay. Client-specific UI/resource-pack presentation is handled by Platinum's platform layer.
+- Existing DeluxeMenus designs are references to preserve and reimplement natively; DeluxeMenus itself is not required at runtime.
+- The legacy Grappling Hook identity remains recognised for compatibility, but it is not a new test item.
+- The only approved development test items remain the Platinum Sword and Sleeve prototype.
+- The Sleeve sandbox remains developer-only and disabled by default. No new Five Sleeves lore or player-facing progression is invented.
+
+## Native replacement roadmap
+
+| Existing external role | Platinum-owned replacement |
+|---|---|
+| AuraSkills | Native skill/progression trees, XP, unlocks, stats and profile persistence |
+| Vault / economy provider | Native economy accounts, balances, transaction ledger, shop pricing and audit |
+| PlaceholderAPI | Internal placeholder/token resolver used by Platinum menus and text |
+| DeluxeMenus | Native menu framework, preserving the supplied Platinum hub/shop layouts and navigation |
+| EconomyShopGUI | Native shop catalogue, categories, buy/sell flows, confirmations and transaction receipts |
+| EliteMobs / AuraMobs / LevelledMobs | Native configurable mob modifiers, rewards and encounter rules |
+| Essentials utilities | Native server utility commands only where already in project scope |
+| External combat/skill plugins | Native combat, abilities and skill systems; no duplicate external listeners |
+
+This table is a migration target, not a claim that every replacement is complete.
+
+## Current standalone changes
+
+1. Plugin metadata no longer declares third-party hard or soft dependencies.
+2. Bootstrap no longer starts third-party bridge adapters or registers external placeholder/sell-GUI commands.
+3. The economy module now selects a Platinum-owned YAML balance provider. Balances are written atomically to `plugins/Platinum/economy/balances.yml`.
+4. The native economy is not yet production-complete: durable transaction idempotency, account migration/import tools, admin/player commands, shop UI, and comprehensive tests remain to be implemented.
+
+## Migration and testing policy
+
+- Work on the dedicated `feature/standalone-core` branch.
+- Do not merge into the previous cross-platform foundation PR until the standalone transition is reviewed.
+- Do not install this development JAR on the existing PlatinumSurvival server.
+- First complete native systems, remove external API compile dependencies and obsolete adapters, then run CI.
+- The user will test on a separate clean server only when the standalone build is ready.
+- No deployment, live-server modification, or data migration without explicit approval.
