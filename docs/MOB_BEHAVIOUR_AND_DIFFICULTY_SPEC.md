@@ -175,5 +175,5 @@ These are research references, not dependencies or proof of parity.
 
 - Existing source has combat and movement-ability foundations, and the survival module has Blood Moon hostile-mob buffs.
 - The current roadmap already identifies mob levels, elites and bosses as incomplete.
-- Initial `MobProfileModule` assigns persistent baseline `common` rank and configured default level to hostile monsters when `core.mobs.enabled` is true. The master toggle defaults false. This metadata does not change attributes, nameplates, AI, XP or loot.
+- Initial `MobProfileModule` assigns persistent baseline `common` rank and configured default level to hostile monsters when `core.mobs.enabled` is true. The master toggle defaults false. It can add a spawn-time level nameplate when HUD mob nameplates and common-mob visibility are enabled, preserving pre-existing custom names. It does not change attributes, AI, XP or loot.
 - Mob rank tiers, difficulty presets, bounded scaling, movement archetypes, AI abilities and reward balancing remain unimplemented.
