@@ -122,7 +122,7 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 - Profile schema is now version 5.
 - Decimal statistics remain available for measurements such as distance and fractional values.
 - Exact integer counters use the separate `counters.*` YAML namespace and `PlayerProfile.longStatistic` APIs. Skill XP and skill level values use this path. Generic canonical ownership is stored under `ownership.content`; Sleeve-specific accessors remain compatible.
-- Schema 0–3 skill XP/level values are migrated only when they can be represented as a non-negative whole `long` without rounding. Inexact legacy values are not guessed.
+- Schema 0–3 skill XP/level values are migrated only when they are non-negative whole numbers no larger than 2^53, where every integer is exactly representable by the legacy `double` storage. Larger or fractional values are not guessed.
 - Profile persistence writes a temporary file, preserves the previous primary as `.yml.bak`, then replaces the primary. A backup failure aborts replacement.
 - When the primary profile is missing or invalid YAML, the loader can read the backup; it does not overwrite the damaged primary during recovery.
 - Before rotating a backup, the save path checks that the existing primary parses and belongs to the same player. An invalid primary cannot replace an existing good backup.
