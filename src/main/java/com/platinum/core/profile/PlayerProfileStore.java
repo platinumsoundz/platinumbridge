@@ -134,7 +134,7 @@ public final class PlayerProfileStore {
             if (!key.startsWith("skills.") || !(key.endsWith(".experience") || key.endsWith(".level"))
                     || profile.longStatistics().containsKey(key)) continue;
             double legacy = entry.getValue();
-            if (legacy >= 0.0D && legacy <= 9_007_199_254_740_992D && legacy == Math.rint(legacy)) {
+            if (isSafelyMigratableLegacyCounter(legacy)) {
                 profile.setLongStatistic(key, (long) legacy);
             } else {
                 plugin.getLogger().warning("Ignoring inexact legacy skill counter " + key + " for profile " + playerId);
@@ -167,6 +167,12 @@ public final class PlayerProfileStore {
             }
         }
         return flattened;
+    }
+
+    static boolean isSafelyMigratableLegacyCounter(double value) {
+        // Above 2^53, not every integer is exactly representable by a double.
+        return Double.isFinite(value) && value >= 0.0D
+                && value <= 9_007_199_254_740_992D && value == Math.rint(value);
     }
 
     static Map<String, Long> flattenLongCounters(ConfigurationSection counters) {
