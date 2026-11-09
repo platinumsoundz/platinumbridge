@@ -1,6 +1,7 @@
 package com.platinum.core.item;
 
 import com.platinum.core.content.ContentId;
+import com.platinum.core.content.LegacyContentIdentityRegistry;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -57,6 +58,12 @@ public final class ItemIdentityService {
         } catch (IllegalArgumentException invalid) {
             return Optional.empty();
         }
+    }
+
+    /** Resolves modern metadata first, then maps a preserved legacy item ID when available. */
+    public Optional<ContentId> contentIdentity(ItemStack item, LegacyContentIdentityRegistry legacyIdentities) {
+        Objects.requireNonNull(legacyIdentities, "legacyIdentities");
+        return contentIdentity(item).or(() -> identity(item).flatMap(legacyIdentities::resolve));
     }
 
     public Optional<String> identity(ItemStack item) {
