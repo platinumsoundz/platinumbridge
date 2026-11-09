@@ -98,12 +98,21 @@ public final class AutoSellChestService implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
-        if (!(block.getState() instanceof TileState state)
-                || !state.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE)) return;
+        if (!(block.getState() instanceof Chest chest)
+                || !chest.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE)) return;
+
+        UUID owner = ownerId(chest);
+        if (owner == null || (!owner.equals(event.getPlayer().getUniqueId())
+                && !event.getPlayer().hasPermission("platinum.admin"))) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cOnly the owner or a Platinum administrator can reclaim this Auto-Sell Chest.");
+            return;
+        }
+
         event.setDropItems(false);
         locations.remove(key(block));
         saveRegistry();
-        if (block.getState() instanceof Chest chest) {
+        {
             for (ItemStack content : chest.getBlockInventory().getContents()) {
                 if (content != null && content.getType() != Material.AIR) {
                     block.getWorld().dropItemNaturally(block.getLocation(), content.clone());
