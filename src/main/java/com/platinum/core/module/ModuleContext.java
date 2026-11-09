@@ -11,7 +11,6 @@ import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
 
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -73,11 +72,14 @@ public final class ModuleContext implements AutoCloseable {
         }
         Objects.requireNonNull(task, "task");
         AtomicReference<BukkitTask> scheduledReference = new AtomicReference<>();
+        TaskFailureGate failureGate = new TaskFailureGate();
         Runnable guardedTask = () -> {
+            if (!failureGate.mayRun()) return;
             try {
                 task.run();
             } catch (Exception | LinkageError failure) {
-                recordTaskFailure("Repeating task failed and was cancelled: " + safeFailureMessage(failure), failure);
+                if (!failureGate.failOnce()) return;
+                recordTaskFailure("Repeating task failed and was isolated: " + safeFailureMessage(failure), failure);
                 BukkitTask scheduled = scheduledReference.get();
                 if (scheduled != null) {
                     try { scheduled.cancel(); }
@@ -145,18 +147,16 @@ public final class ModuleContext implements AutoCloseable {
             return;
         }
         closed = true;
-        while (!resources.isEmpty()) {
-            try {
-                resources.pop().close();
-            } catch (Exception | LinkageError exception) {
-                if (diagnostics != null) {
-                    diagnostics.record(DiagnosticSeverity.WARNING, moduleId, DiagnosticPhase.MODULE_SHUTDOWN,
-                            "Module resource cleanup failed: " + safeFailureMessage(exception), exception);
-                } else {
-                    plugin.getLogger().warning("[Module:" + moduleId + "] Resource cleanup failed: "
-                            + exception.getMessage());
-                }
-            }
+        ResourceCleanup.closeAll(resources, this::recordCleanupFailure);
+    }
+
+    private void recordCleanupFailure(Throwable failure) {
+        if (diagnostics != null) {
+            diagnostics.record(DiagnosticSeverity.WARNING, moduleId, DiagnosticPhase.MODULE_SHUTDOWN,
+                    "Module resource cleanup failed: " + safeFailureMessage(failure), failure);
+        } else {
+            plugin.getLogger().log(java.util.logging.Level.WARNING,
+                    "[Module:" + moduleId + "] Resource cleanup failed.", failure);
         }
     }
 }
