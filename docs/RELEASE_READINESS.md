@@ -1,0 +1,170 @@
+# PlatinumBridge — Current Status and Private Release Readiness
+
+**Reviewed:** 2026-11-09  
+**Branch:** `feature/standalone-core`  
+**Commit reviewed:** `4a71fafd3c8f20ddfa70f4390a33a25da6c312d2`  
+**Release status:** <strong>Not release-ready yet</strong>  
+**Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
+
+## 1. Executive summary
+
+The direction is correct: one standalone Paper plugin, native Platinum-owned gameplay services, one player profile/economy/identity foundation, and a Nether Star menu as the main player control centre.
+
+The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
+
+The next milestone is not to finish every planned system. It is to make the existing slice reliable, ensure every visible menu item works or is clearly unavailable, and package a private test candidate. Major feature expansion continues after that foundation gate.
+
+## 2. Evidence labels
+
+| Label | Meaning |
+|---|---|
+| Implemented | Source code exists and is wired into the current branch. |
+| Partially implemented | Useful source exists, but the complete player workflow or safety path is missing. |
+| Build verified | CI has completed a clean compile/test/package successfully. |
+| Runtime verified | Plugin has enabled and disabled cleanly on the target Paper runtime. |
+| Feature verified | Acceptance checks prove the actual player workflow and failure paths. |
+| Disabled / Coming soon | Intentionally not exposed as a usable player feature yet. |
+| Planned | Not implemented or not yet confirmed in source. |
+
+A feature may be implemented without being build-, runtime- or feature-verified.
+
+## 3. Current source inventory
+
+### Implemented or substantially implemented in source
+
+- **Bootstrap and modules:** first-party module construction and registration; module registry; startup/shutdown lifecycle. The known null `TradeModule` registration was corrected in commit `c44f9bf`.
+- **Profiles:** UUID-based player profile service and periodic/save-on-exit persistence.
+- **Progression and skills:** native progression service, unlock foundation, 11-skill catalogue and gameplay XP hooks.
+- **Placeholders:** internal Platinum placeholder resolver for native profile, skill, economy and survival values.
+- **Movement and combat:** ability service foundation, legacy movement mechanics, central combat modifier pipeline and Platinum Sword damage modifier.
+- **Items:** canonical persistent item identity; Platinum Sword and Sleeve prototype scope.
+- **Economy and shop:** native economy provider, shop catalogue (101 explicit products plus generated vanilla catalogue), Auto-Sell Chest and whitelisted native spawner items.
+- **Survival:** thirst, stamina, body temperature, injuries/conditions, medical items/recipes, Blood Moon hostile-mob buffs, Acid Rain exposure and armour protection.
+- **Forge:** upgrade definitions/registry, validation and transaction service, item identity tags and a Nether Star entry. Initial blueprints are disabled.
+- **Trading:** player requests, request inbox, shared escrow inventory and confirmation workflow through the Nether Star menu. Escrow is currently in-memory and has no crash recovery.
+
+These are source-level observations. They are not a claim that each system has passed gameplay tests.
+
+### Partially implemented / not yet suitable to advertise as complete
+
+- Full shop sell/quantity/confirmation/admin editing and transaction history.
+- Durable economy and trade transaction journals with restart recovery.
+- Complete trade currency transfer and escrow recovery.
+- Full skill trees, attributes, perks, unlock/respec journey.
+- Complete survival HUD, event phases/rewards/history, zombie hordes, supply drops and stamina costs for jump/swing.
+- Full combat tags, safe zones, mob levels, elite mobs, bosses and encounter rewards.
+- Full UI/HUD coordinator coverage across scoreboard, tab, nametag, chat and holograms.
+- Complete Admin/Developer GUI and permissions/capability matrix.
+- Full homes, warps, kits, quests, parties, pets, dungeons, claims and player businesses.
+
+### Explicitly keep disabled or marked Coming soon until verified
+
+- Forge upgrade blueprints.
+- Public player trading until durable escrow/restart recovery and transaction tests pass.
+- Any menu destination whose handler is absent, incomplete or fails a permission/availability check.
+- The 5 Sleeves content pack on normal Platinum; it remains disabled by default.
+- Any unimplemented feature represented by a future roadmap icon or placeholder page.
+
+Do not show incomplete systems as purchasable or usable. A Coming soon item should be non-interactive, or open a clear information page with a working Back button.
+
+## 4. Current build and runtime status
+
+- Build target configured in the current workflow: Java 25 and Paper API 26.1.2 build 74.
+- Latest Gradle run: [GitHub Actions run 42672966034](https://github.com/platinumsoundz/platinumbridge/actions/runs/42672966034).
+- Latest run attempt completed with failure. The job did not return usable step details, and the job-log download returned a missing-blob response.
+- This does not establish whether Java compilation failed or succeeded.
+- No successful clean Gradle build has been observed.
+- No confirmed packaged JAR from a successful CI run.
+- No clean Paper server enable/disable or player workflow test has been recorded.
+
+**Release blocker:** first obtain actionable build diagnostics, then a successful build and clean startup.
+
+## 5. Nether Star menu — required release behaviour
+
+The current central menu source includes destinations for Shop, Skills, Profile, Progression, Survival, Sleeve Collection, Forge, Trading, Trade Requests and the Platinum Sword/Sleeve test items. It also handles a Nether Star access item, join/respawn recovery, drop prevention, menu inventory click routing and page navigation.
+
+Before a private test candidate:
+
+1. Test every main-menu slot and every nested page, including Back, Close, pagination, accept, decline and cancel.
+2. Confirm that every visible action has a real handler and that disabled systems are not clickable.
+3. Ensure disabled modules do not leave orphan menu entries, recipes, listeners, scheduled tasks or command routes.
+4. Check all pages for null service access, stale inventory state, permission bypass and item duplication.
+5. Check full-inventory recovery for the Nether Star access item.
+6. Confirm the menu key cannot be dropped, moved into unsafe storage or duplicated through death/respawn/relog paths.
+7. Verify player inventory interactions are not accidentally cancelled outside Platinum menus.
+8. Confirm no routine player task requires chat commands; commands remain shortcuts.
+9. Check the existing menu appearance and layout are preserved as the new feature screens are integrated.
+10. Test Java and Bedrock/Geyser paths separately where the server supports them.
+
+If a destination is incomplete, show it as Coming soon/Disabled with a clear reason and a working Back action. Never leave a dead click or an empty page.
+
+## 6. Private test candidate gates
+
+### Gate A — Build and package
+- [ ] Clean Gradle build succeeds on CI.
+- [ ] Unit tests pass and reports are retained.
+- [ ] JAR exists and contains the expected plugin descriptor/resources.
+- [ ] Dependency inspection confirms no bundled gameplay-plugin JARs.
+- [ ] Version, API target and Java runtime are explicit and compatible.
+
+### Gate B — Startup and lifecycle
+- [ ] Fresh Paper server starts with PlatinumBridge as the only gameplay plugin.
+- [ ] Plugin enables without exceptions, null registrations or linkage errors.
+- [ ] All modules report enabled/disabled/failed with a reason.
+- [ ] A deliberately disabled optional module does not break unrelated systems.
+- [ ] Shutdown saves data and unregisters listeners/tasks.
+- [ ] Restart reloads profiles and economy without loss or duplicate state.
+
+### Gate C — Nether Star and menus
+- [ ] Every enabled menu destination passes its click-path checklist.
+- [ ] Unfinished destinations are visibly disabled/Coming soon.
+- [ ] No menu item or player inventory exploit is found.
+- [ ] Permissions are checked both when opening and when clicking.
+- [ ] Menu access item recovery is reliable.
+
+### Gate D — Current gameplay slice
+- [ ] Profile creation, save, logout and restart.
+- [ ] XP/skill gain, level caps and anti-farm/cooldown checks.
+- [ ] Platinum Sword identity and damage calculation.
+- [ ] Economy balance, shop buy/sell, item delivery and rollback.
+- [ ] Auto-Sell Chest ownership, hopper/explosion/break/overflow behaviour.
+- [ ] Spawner whitelist, ownership and mob reward anti-farm.
+- [ ] Survival thirst, stamina, temperature, injury, treatment and event cleanup.
+- [ ] Forge remains disabled until its transaction recovery is verified.
+- [ ] Trade remains disabled for public use until escrow is durable and two-player tests pass.
+
+### Gate E — Handover
+- [ ] Known limitations list.
+- [ ] Separate-server install and rollback instructions.
+- [ ] Backup instructions and test data reset procedure.
+- [ ] Artifact checksum and release notes.
+- [ ] Owner explicitly approves the private test handover.
+
+A private test candidate is not public release and does not authorise MineKeep installation.
+
+## 7. Dependency and packaging rules
+
+- Keep gameplay implementations native to PlatinumBridge.
+- Do not shade, embed or redistribute legacy plugin JARs from `libs/`.
+- Paper API is provided by the server at runtime; Java is the runtime.
+- Keep infrastructure integrations (for example Geyser/Floodgate, protocol translation, hosting, diagnostics, external payment provider) separate where required.
+- Keep specialist protection, rollback and permission tools external until native equivalents are complete and verified.
+- Any future compatibility adapter must be optional, isolated, documented and covered by tests.
+- Check upstream licences before reusing source, assets or binary code.
+
+## 8. Next work order
+
+1. Restore useful Gradle CI diagnostics and obtain a green clean build.
+2. Audit bootstrap/module ordering, config loading and shutdown paths.
+3. Add explicit module readiness/feature availability states.
+4. Audit all Nether Star menu click paths and hide unfinished destinations.
+5. Add a focused Paper startup smoke test and menu/service tests.
+6. Harden profile persistence and progression event anti-exploit.
+7. Complete shop transaction safety and GUI.
+8. Implement durable trade escrow/recovery before exposing public trading.
+9. Harden survival and combat behaviours; keep incomplete event types disabled.
+10. Produce the private test candidate only after Gates A–E pass.
+
+## 9. Release policy
+
+No public release, tag, merge to default branch, production deployment, MineKeep change, existing-plugin removal or player-data migration is authorised by this document. Each requires explicit Owner approval after evidence review.
