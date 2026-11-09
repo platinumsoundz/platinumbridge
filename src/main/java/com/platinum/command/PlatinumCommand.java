@@ -5,6 +5,7 @@ import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
+import com.platinum.menu.PlatinumMenu;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -681,6 +682,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if (entries.isEmpty()) sender.sendMessage(ChatColor.GREEN + "No matching diagnostics.");
         sender.sendMessage(ChatColor.GRAY + "Use the Nether Star menu for the clickable dashboard.");
+        if (sender instanceof Player player) new PlatinumMenu(plugin).showDiagnostics(player, page, query);
     }
 
     private void handleRewardDiagnostics(CommandSender sender, String[] args) {
