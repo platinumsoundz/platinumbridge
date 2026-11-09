@@ -29,7 +29,7 @@ class AuditRecordTest {
     void redactsSecretAssignmentsFromAuditDetails() {
         AuditRecord record = new AuditRecord(Instant.EPOCH, "operator", null,
                 "config.change", "integration", "SUCCESS",
-                "password=hunter2 token:abc123 api_key=private-value");
+                "password=hunter2 token: abc123 api_key=private-value");
 
         assertTrue(record.details().contains("password=[REDACTED]"));
         assertTrue(record.details().contains("token: [REDACTED]"));
