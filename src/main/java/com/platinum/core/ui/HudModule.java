@@ -41,6 +41,12 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private NamespacedKey healthPreferenceKey;
 
     @Override public String id() { return "hud"; }
+
+    @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("profiles", "economy", "skills");
+    }
+
     @Override public String displayName() { return "Unified HUD and Player Nameplates"; }
 
     @Override
