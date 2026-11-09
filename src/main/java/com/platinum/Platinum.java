@@ -85,7 +85,7 @@ public class Platinum extends JavaPlugin implements Listener {
             auditModule = new AuditModule();
             economyModule = new EconomyModule();
             adminModule = new AdminModule();
-            sleeveModule = new SleeveModule();
+            sleeveModule = new SleeveModule(playerProfileModule);
             moduleRegistry.register(playerProfileModule);
             moduleRegistry.register(abilityModule);
             moduleRegistry.register(movementAbilityModule);
