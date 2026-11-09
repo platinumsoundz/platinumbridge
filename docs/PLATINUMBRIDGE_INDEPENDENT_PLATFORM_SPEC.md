@@ -649,3 +649,283 @@ The immediate priority remains **Phase 0 + Foundation Batch 1**, not building al
 7. Implement subsequent feature batches in the phase order above, with branch-based review and staging evidence.
 
 This expanded reference roadmap changes planning scope only. It does not claim that any module, feature, migration or compatibility adapter has been implemented. No third-party plugin is to be removed, no live server setting changed, and no deployment or production migration is authorised by this research plan.
+
+
+## 15. Unified HUD, UI and screen-space coexistence plan
+
+**Purpose:** prevent the original server problem where multiple plugins independently write to the same HUD channels, overwrite one another, duplicate information or make the screen unreadable. This is a required architecture and audit gate before new player-facing features are implemented.
+
+This is a design plan, not a claim that the HUD engine exists or that every live setting has been inspected.
+
+### 15.1 What the supplied server evidence confirms
+
+The 2026-11-08 MineKeep startup log reported 44 loaded plugins on Paper 26.1.2 / Java 25. It confirmed:
+
+| Installed plugin | Confirmed runtime evidence | UI/HUD relevance | Unknown / requires inspection |
+|---|---|---|---|
+| SimpleScore 4.2.0 | Enabled; PlaceholderAPI expansion registered | Scoreboard sidebar renderer | Active board, lines, update rate, conditions, tablist/below-name use |
+| DeluxeMenus 1.14.1 | Menu commands registered; 5 commands reported, later 7 menus loaded | Inventory GUI/menu system | Exact menu files, commands, permissions, refresh and overlaps |
+| DecentHolograms 2.10.1 | Loaded 0 displays | World-space holograms/displays | Runtime-created displays or intentional non-use |
+| PlaceholderAPI 2.12.3 | Enabled | Shared placeholder expansion service, not itself a visible HUD | Full expansion list and consumers |
+| AuraSkills | Hooks DecentHolograms, PlaceholderAPI, ProtocolLib, Vault and WorldGuard; registers its own expansions | Skill data and configurable action-bar feedback | Actual action-bar settings, displays and active output |
+| EconomyShopGUI | Loaded 28 sections/shops and 27 shop sections; hooked Vault through TitanEconomy | Shop, category and transaction inventory GUIs | Exact layouts, refresh behaviour and custom-menu entry points |
+| EssentialsChat | Installed | Chat formatting/channel behaviour | Effective format and current listener behaviour |
+| deluxechat | Installed | Potential second chat/announcement formatter | Exact plugin identity/version/config and whether it formats player chat |
+| EliteMobs | Installed | Elite overhead health/damage displays and boss bars are supported by the project | Active settings, display limits and current output |
+| CelestCombat-Pro | Installed; registered PlaceholderAPI expansion | Combat state is available to other displays; exact installed build behaviour is not yet confirmed | Whether this build sends action bars, boss bars, titles or commands |
+| PlatinumCoreBridge | Registered TitanEconomy scoreboard placeholder hooks; Platinum registered a PlaceholderAPI expansion | Placeholder bridge for other displays | Exact keys and current visible consumers |
+| SmartSurvivalPlugin | Registered placeholders and Vault economy hook | Possible status/progression data for displays | Actual output and direct HUD writes |
+| RPGTools, SkillTree, LevelledMobs, MiningBoost, TreeChopper, RandomEnchantedRewards, AuraMobs, TitanEconomy | Loaded | May provide menus, item lore, messages or visual feedback depending on configuration | Exact versions, source/configuration and runtime channels |
+
+The startup log did **not** include active scoreboard configuration, action-bar settings, boss-bar settings, tab-list formatting, chat formats, hologram files, resource-pack state or screenshots. We must not claim every live collision has already been identified.
+
+### 15.2 First-pass collision assessment
+
+1. **Sidebar:** SimpleScore is the confirmed current sidebar candidate. PlatinumBridge must not create a second sidebar.
+2. **Action bar:** AuraSkills documents configurable idle, ability and XP action-bar messages. Combat/cooldown/gathering systems may also write to the same line above the hotbar. This is a high-risk collision.
+3. **Boss bars:** EliteMobs supports top-of-screen boss bars. CelestCombat's exact installed display behaviour remains unverified. One coordinator must arbitrate bars.
+4. **Inventory menus:** DeluxeMenus has seven loaded menus; EconomyShopGUI has its own category/shop/transaction GUIs. Opening one replaces the currently open inventory view. Menu ownership, navigation and close/reopen behaviour need a shared policy.
+5. **Chat:** EssentialsChat and deluxechat are both installed. Treat duplicate formatting as a potential collision until configs and event listeners are inspected.
+6. **Holograms/overhead displays:** DecentHolograms reported zero startup displays, while AuraSkills hooks it and EliteMobs can show overhead combat information. Audit runtime-created displays and visual density.
+7. **Tab list, nametags and below-name:** no active owner/config was confirmed. Inspect scoreboard teams, player-list headers/footers, rank prefixes and below-name objectives.
+8. **Titles/subtitles:** no active owner was confirmed. Use a queue, not direct competing sends.
+9. **Resource-pack overlays/custom fonts:** no resource-pack state was confirmed. Core HUD must work without a pack; advanced visuals are optional.
+
+### 15.3 Single-owner screen-channel architecture
+
+Create one central **UI/HUD Coordinator**. Every native module and supported compatibility adapter requests display through it. Native modules must not call managed Paper/Adventure display APIs directly.
+
+| Channel | Single authoritative owner | Coexistence rule |
+|---|---|---|
+| Sidebar scoreboard | Sidebar Renderer | One active layout per player; modules contribute named data fields, never separate scoreboards |
+| Action bar | Action Bar Composer | One composed line per update window; priorities, expiry and deduplication; no last-writer-wins |
+| Boss bars | Boss Bar Coordinator | One primary encounter bar by default; optional secondary bars only within a strict cap |
+| Titles/subtitles | Title Queue | Queue, coalesce and expire; critical boss/death notices can pre-empt routine notices |
+| Tab-list header/footer | Player List Renderer | One composed header/footer with named contribution slots |
+| Below-name display | Nameplate Coordinator | One objective/format, or disabled |
+| Nametag/team prefix/suffix | Nameplate Coordinator | Coordinate with permission prefixes; no independent module-created teams |
+| Chat formatting | Chat Pipeline | One final formatter; no duplicate prefixes or competing formatters |
+| Chat notifications | Notification Router | Classify, throttle, batch and route to suitable channels |
+| Holograms/world labels | World Display Registry | Track IDs, location, visibility, distance, priority and density |
+| Inventory GUI | Menu Router | One active GUI session per player; navigation stack and ownership token |
+| Hotbar/item overlays | Item/Equipment Coordinator | Preserve unrelated item metadata; coordinate cooldown/charge indicators |
+| Elite overhead health/damage | World Display Registry | Per-entity visibility and overlap limits |
+| Sounds/screen effects | Feedback Router | Throttled, distance-aware, configurable and suppressible |
+
+The coordinator is the only native system allowed to publish managed display components. Adapters either register contributions or are explicitly marked as unmanaged legacy output during migration.
+
+### 15.4 Shared priority and arbitration
+
+| Priority | Class | Examples | Behaviour |
+|---|---|---|---|
+| P0 | Critical safety | Death, imminent safety/system warning, moderation restriction | May pre-empt normal feedback; brief |
+| P1 | Immediate combat | Boss phase warning, combat expiry, critical cooldown | Immediate; deduplicate |
+| P2 | Active objective | Quest objective, dungeon mechanic, party downed state | Visible while relevant |
+| P3 | Reward/progression | Level-up, skill XP, rare drop, achievement | Queue or briefly display after P0–P2 |
+| P4 | Ambient/status | Wallet, location, online count, idle resources | Persistent only in assigned HUD fields |
+| P5 | Decorative | Tips, flavour text, nonessential announcements | Lowest priority; suppressible and rate-limited |
+
+Rules:
+- Lower priority never overwrites a higher-priority active message.
+- Repeated updates to the same key replace rather than stack.
+- Every transient message has expiry and source/module ID.
+- Action bar is one composed line, for example: Combat 12s | Stamina 74% | Ability ready.
+- If content does not fit, preserve the highest-priority values and move detail to a menu/history.
+- Boss bars consider encounter relevance, distance and target state; do not show every nearby elite.
+- Players can suppress noncritical categories without hiding safety feedback.
+
+### 15.5 Proposed default screen layout
+
+The initial layout is deliberately restrained and must be tested at common Java and Bedrock screen sizes.
+
+**Right sidebar — compact server/RPG summary**
+- Server/brand title.
+- Player name and rank, sourced once from the permission service.
+- Primary level/class.
+- Wallet balance.
+- One active objective or party status.
+- Small footer/online count.
+
+Target approximately 7–10 useful lines, not a wall of statistics. Do not repeat rank in every HUD area. Support per-world/per-mode layouts and hide nonessential lines when constrained.
+
+**Above hotbar — action bar**
+- Idle: compact health/mana/stamina only when relevant and enabled.
+- Combat: combat timer plus the most relevant cooldown/ability state.
+- Gathering: temporary mining/woodcutting XP or boost feedback.
+- Quest/dungeon: urgent objective or mechanic warning.
+- Never show all categories simultaneously.
+
+**Top of screen — boss bars**
+- One primary boss/encounter bar.
+- Optional second bar only for a real multi-boss encounter and only if readable.
+- Skill progress and routine combat timers do not belong here.
+
+**Centre screen — titles**
+- Major events only: level milestone, boss start/phase, dungeon completion, death/revive and rare discovery.
+- Routine rewards use action bar or notification history.
+
+**Player list**
+- Header/footer may show server identity and a few server-wide values.
+- Player rows retain readable names and rank prefix.
+- Do not use tab list as a second scoreboard.
+
+**World space**
+- Holograms only at deliberate points of interest: hub guidance, NPCs, shops and selected event markers.
+- Elite health/damage appears only when relevant and must not overlap signage.
+- No permanent floating wallet, XP, skill and quest text attached to every player.
+
+**Chat**
+- One consistent rank/channel formatter.
+- Personal gameplay feedback stays personal; do not broadcast routine events.
+
+**Inventory UI**
+- Consistent titles, icons, navigation positions, back/close behaviour, pagination and confirmations.
+- Main PlatinumBridge menu is the entry point to native features.
+- Shops, skills, quests, pets, guild and admin screens are subsections of one menu architecture.
+- A menu must never reopen after the player intentionally closes it.
+
+### 15.6 Module UI contribution contract
+
+Every module requesting screen space must declare a UI contribution manifest:
+- Module and feature IDs.
+- Requested channel(s).
+- Data/placeholder keys and update frequency.
+- Priority and context/visibility conditions.
+- Maximum text length/visual footprint.
+- Expiry, cooldown and deduplication key.
+- Player preference switches.
+- Java/Bedrock rendering fallback.
+- Persistent, transient or world-space classification.
+- Accessibility/colour-only information check.
+- Performance budget and cleanup lifecycle.
+
+Modules publish data events (e.g. combat tag remaining, current mana, quest progress); only the coordinator renders them. Placeholder data is not permission to create another display.
+
+### 15.7 Shared menu and interaction architecture
+
+Menu Router requirements:
+- One active session per player and controlled navigation stack.
+- Stable menu and action IDs; do not rely only on slot position.
+- Shared components: header, tabs, category tile, back, close, next/previous, confirm/cancel.
+- Permission/state checks both when rendering and when clicked.
+- Safe pagination and refresh preserving page and selection.
+- Explicit handling for drag, shift-click, number-key swap, offhand swap, double-click, drop and close events.
+- Validated chat/anvil-style text and numeric prompts with timeout/cancel.
+- Return-to-parent behaviour for nested screens.
+- Confirmation layer for destructive/economy-impacting actions.
+- Central command/permission registry to prevent aliases colliding.
+- Compatibility adapter for existing shop/menu commands.
+
+DeluxeMenus and EconomyShopGUI remain separate legacy interfaces until their files and player usage are audited. Do not abruptly remove either. Define ownership for each legacy menu and prevent duplicate entry points where practical.
+
+### 15.8 Existing plugin coexistence and migration map
+
+| Existing system | Initial coexistence policy | Long-term PlatinumBridge plan |
+|---|---|---|
+| SimpleScore | Treat as current sidebar owner until config is inspected. No second PlatinumBridge sidebar. | Reproduce its desired layout in staging, test native renderer, then switch ownership. Retire only after parity and approval. |
+| AuraSkills | Inspect action-bar settings. If active, preserve its current output until tested handoff. | Native Skills publishes data to Action Bar Composer; disable duplicate AuraSkills output only after parity. |
+| EliteMobs | Preserve boss bars/overhead displays initially; audit limits. Do not duplicate the same encounter bar. | Native Entities/Bosses registers through Boss Bar Coordinator and World Display Registry. |
+| CelestCombat-Pro | Verify installed build/config before assuming its HUD output. | Native Combat publishes combat state to coordinator; migrate timers/cooldowns only after equivalence tests. |
+| DeluxeMenus | Keep seven loaded menus working; inventory commands, files and permissions. | Rebuild approved menus in Menu Router; preserve aliases during transition. |
+| EconomyShopGUI | Keep reported shop sections/transactions working; map categories, prices and permissions. | Native Marketplace uses Menu Router and Economy Engine; reconcile/import data before retirement. |
+| DecentHolograms | No startup displays reported; inspect files and runtime creation before declaring unused. | Simple labels may move to World Display Registry; complex displays may remain external until parity. |
+| EssentialsChat + deluxechat | Inspect identity, versions, config and listeners; determine one effective formatter. | Native Chat Pipeline takes over only after rank/channel/format parity. |
+| PlaceholderAPI | Keep as transitional compatibility surface; inventory expansions and consumers. | Native placeholder registry becomes source of truth, with optional PAPI bridge. |
+| PlatinumCoreBridge / SmartSurvivalPlugin expansions | Record exact keys and consumers; do not remove while displays rely on them. | Native modules expose namespaced data keys; temporary PAPI adapters map old keys. |
+| TitanEconomy / Vault | Continue supplying existing shop/economy integrations while used. | Native Economy Engine becomes one balance source; bridge prevents split balances. |
+| LuckPerms | Keep current permission source during transition; rank metadata may feed chat/tab. | Permission migration is separate and requires parity and explicit approval. |
+
+### 15.9 Configuration and player controls
+
+Create dedicated interface configuration rather than burying visual settings in gameplay configs:
+
+- interfaces/hud.yml — global channel ownership, defaults and priorities.
+- interfaces/layouts/default.yml, minimal.yml, rpg.yml, combat.yml, adventure.yml.
+- interfaces/sidebar.yml, actionbar.yml, bossbars.yml, titles.yml, tablist.yml, chat.yml, holograms.yml, menus.yml, notifications.yml.
+- interfaces/themes/platinum.yml.
+- player/preferences.yml — per-player toggles, selected layout and accessibility preferences.
+
+Player controls:
+- HUD preset: Default / Minimal / RPG / Combat / Adventure.
+- Toggle individual noncritical components.
+- Compact or expanded sidebar.
+- Notification categories and sounds.
+- Reduced animations and repeated popups.
+- Chat/announcement preferences where permitted.
+- Reset to server default.
+
+Admin/Developer controls:
+- Enable/disable a channel or module contribution.
+- Change layout fields, order, text, placeholders and conditions.
+- Adjust priorities, expiry, refresh intervals and visibility.
+- Inspect active contributors and collision diagnostics.
+- Preview layouts for Java/Bedrock profiles.
+- Validate missing placeholders, invalid colours, duplicate IDs and overlong lines.
+- Apply to self/test players first; global changes require preview and confirmation.
+
+### 15.10 Diagnostics and test plan
+
+Add /platinum ui status, /platinum ui inspect <player>, /platinum ui preview <layout> and an Admin Mode UI diagnostics page.
+
+Diagnostics report:
+- Current owner and contributors for every channel.
+- Active sidebar layout and line count.
+- Action-bar composition and queued messages by priority.
+- Active boss bars and visibility reason.
+- Title queue and suppressed/expired messages.
+- Tab-list and nameplate contributors.
+- Open menu ID, owner module and navigation stack.
+- Hologram/display count by world/category.
+- Unmanaged external plugins known to write to managed channels.
+- Last collision, pre-emption, duplicate suppression and rendering error.
+- Per-channel update rate and approximate work cost.
+
+Required staging tests:
+1. SimpleScore plus all other plugins: one sidebar, no flicker.
+2. AuraSkills XP/ability messages while combat, cooldown, gathering and quest events occur: deterministic composition, priority and expiry.
+3. EliteMobs boss fight with combat feedback and skill abilities: readable, bounded bars.
+4. Navigate between DeluxeMenus, EconomyShopGUI and PlatinumBridge menus: no stale menus, accidental reopen or lost transaction.
+5. EssentialsChat/deluxechat combinations: prove exactly one effective chat format.
+6. Tab list, prefixes, nametags and below-name with LuckPerms: no duplicated prefixes/team conflicts.
+7. Hub/NPC/shop/boss holograms: no overlap or excessive visual density.
+8. Java and Bedrock clients at common GUI scales/window sizes.
+9. Reconnect, world change, death, respawn, reload, module disable and shutdown: clean display/session cleanup.
+10. Multiple players and simultaneous encounters: bounded refreshes, no placeholder storms, no blocking I/O.
+
+### 15.11 UI acceptance gates and implementation order
+
+No new gameplay module is complete until its UI contribution manifest, screen-space review and coexistence tests are complete.
+
+1. **Audit first:** collect actual configs, menu files, versions, permissions, screenshots and representative Java/Bedrock sessions. Build a channel ownership matrix from evidence.
+2. **Foundation:** implement coordinator interfaces, channel registry, priorities, lifecycle cleanup and diagnostics without changing current visible behaviour.
+3. **Sidebar prototype:** reproduce the current SimpleScore layout in staging and prove single-owner switching.
+4. **Action-bar composer:** test AuraSkills and combat/gathering/quest event composition.
+5. **Boss/title/display coordination:** add bounded encounter bars, title queue and world display registry.
+6. **Menu Router:** map DeluxeMenus and EconomyShopGUI, then prototype one native menu and shop flow.
+7. **Chat/tab/nameplate consolidation:** only after current ownership and formatting are proven.
+8. **Player preferences/accessibility:** presets, toggles, compact layouts and reduced effects.
+9. **Feature-by-feature migration:** move one channel/system at a time; compare behaviour and retain rollback.
+10. **Retirement:** only after parity, migration, staging acceptance and explicit owner approval.
+
+### 15.12 Non-negotiable coexistence rules
+
+- No native module sends directly to a managed HUD channel.
+- No second sidebar, independent action-bar loop, unmanaged boss bar or competing title sender is accepted in native code.
+- No module may assume it owns the whole screen.
+- Coordinator arbitrates by priority, context, player preferences and expiry.
+- Menu framework provides one navigation and interaction model.
+- Existing plugin output is not disabled until replacement is tested and owner approves the handoff.
+- Initial HUD remains compact; more information belongs in menus, not more overlays.
+- UI works without a resource pack; advanced visuals are optional.
+- Java and Bedrock compatibility is a release acceptance requirement.
+- This plan authorises documentation and research only, not live config changes, plugin removal, merge or deployment.
+
+### 15.13 Research references
+
+- SimpleScore 4.2.0 release and scoreboard configuration: https://github.com/RuiPereiraDev/SimpleScore/releases and https://github.com/RuiPereiraDev/SimpleScore/blob/main/bukkit/src/main/resources/configs/scoreboards.yml
+- AuraSkills action-bar configuration: https://wiki.aurelium.dev/auraskills/main-config/
+- EliteMobs combat display settings: https://github.com/MagmaGuy/EliteMobs/blob/master/src/main/java/com/magmaguy/elitemobs/config/MobCombatSettingsConfig.java
+- DeluxeMenus GUI configuration: https://wiki.helpch.at/helpchat-plugins/deluxemenus/options-and-configurations/gui
+- EconomyShopGUI GUI configuration: https://wiki.gpplugins.com/economyshopgui/file-configuration/config.yml
+- EssentialsX chat configuration: https://github.com/EssentialsX/Essentials/blob/2.x/Essentials/src/main/resources/config.yml
+- Paper Adventure display APIs: https://docs.papermc.io/adventure/
