@@ -18,6 +18,8 @@ import org.bukkit.scoreboard.Team;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -112,6 +114,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                 && !plugin.getConfig().getBoolean("core.hud.nameplates.players", true)) return;
         var manager = Bukkit.getScoreboardManager();
         if (manager == null || player.getScoreboard() != manager.getMainScoreboard()) return;
+        Scoreboard mainBoard = manager.getMainScoreboard();
+        if (!mainBoard.getObjectives().isEmpty() || !mainBoard.getTeams().isEmpty()) return;
         Scoreboard board = manager.getNewScoreboard();
         ownedBoards.put(player.getUniqueId(), board);
         player.setScoreboard(board);
@@ -166,21 +170,25 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         catch (RuntimeException ignored) { balance = BigDecimal.ZERO; }
         if (balance == null) balance = BigDecimal.ZERO;
 
-        String[] lines = {
-                ChatColor.GRAY + "Level: " + ChatColor.WHITE + level,
-                ChatColor.GRAY + "XP: " + ChatColor.WHITE + xp,
-                ChatColor.GRAY + "Cash: " + ChatColor.GREEN + balance.toPlainString(),
-                ChatColor.DARK_GRAY + "----------------",
-                ChatColor.GRAY + "Agility: " + ChatColor.WHITE + skillLevel(profile, "agility"),
-                ChatColor.GRAY + "Thirst: " + ChatColor.WHITE + stat(profile, "survival.thirst", 100),
-                ChatColor.GRAY + "Stamina: " + ChatColor.WHITE + stat(profile, "survival.stamina", 100),
-                ChatColor.DARK_PURPLE + "Platinum Survival"
-        };
+        List<String> lines = new ArrayList<>();
+        if (plugin.getConfig().getBoolean("core.hud.sidebar.show-level", true)) {
+            lines.add(ChatColor.GRAY + "Level: " + ChatColor.WHITE + level);
+            lines.add(ChatColor.GRAY + "XP: " + ChatColor.WHITE + xp);
+        }
+        if (plugin.getConfig().getBoolean("core.hud.sidebar.show-balance", true)) {
+            lines.add(ChatColor.GRAY + "Cash: " + ChatColor.GREEN + balance.toPlainString());
+        }
+        if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
+            lines.add(ChatColor.GRAY + "Agility: " + ChatColor.WHITE + skillLevel(profile, "agility"));
+            lines.add(ChatColor.GRAY + "Thirst: " + ChatColor.WHITE + stat(profile, "survival.thirst", 100));
+            lines.add(ChatColor.GRAY + "Stamina: " + ChatColor.WHITE + stat(profile, "survival.stamina", 100));
+        }
+        lines.add(ChatColor.DARK_PURPLE + "Platinum Survival");
         String frame = String.join("|", lines);
         if (frame.equals(lastFrames.get(player.getUniqueId()))) return;
         lastFrames.put(player.getUniqueId(), frame);
         for (String entry : objective.getScoreboard().getEntries()) objective.getScoreboard().resetScores(entry);
-        int score = lines.length;
+        int score = lines.size();
         for (String line : lines) objective.getScore(line).setScore(score--);
     }
 
