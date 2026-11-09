@@ -69,27 +69,36 @@ public final class PlaceholderService {
             return Double.toString(profile.statistic(token.substring("stat.".length())));
         }
         if (token.startsWith("skill.")) {
-            String skillId = token.substring("skill.".length());
-            if (skillId.endsWith("_progress")) {
-                String id = skillId.substring(0, skillId.length() - "_progress".length());
-                return Double.toString(profile.statistic("skills." + id + ".progress"));
+            String skillToken = token.substring("skill.".length());
+            boolean progress = skillToken.endsWith("_progress");
+            String skillId = progress
+                    ? skillToken.substring(0, skillToken.length() - "_progress".length())
+                    : skillToken;
+            try {
+                var skills = plugin.getSkillProgressionModule().service();
+                if (!skills.contains(skillId)) return null;
+                var snapshot = skills.snapshot(profile, skillId);
+                return progress ? String.format(Locale.ROOT, "%.1f", snapshot.percentComplete())
+                        : Integer.toString(snapshot.level());
+            } catch (RuntimeException unavailable) {
+                return progress ? "0.0"
+                        : Double.toString(Math.max(1.0D, profile.statistic("skills." + skillId + ".level")));
             }
-            return Double.toString(Math.max(1.0D, profile.statistic("skills." + skillId + ".level")));
         }
         return null;
     }
 
     private int totalSkillPoints(PlayerProfile profile) {
-        long total = 0;
-        for (var entry : profile.statistics().entrySet()) {
-            if (entry.getKey().startsWith("skills.") && entry.getKey().endsWith(".level")) {
-                double value = entry.getValue();
-                if (Double.isFinite(value) && value > 0) {
-                    total += (long) Math.floor(value);
-                    if (total >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
-                }
+        try {
+            long total = 0L;
+            var skills = plugin.getSkillProgressionModule().service();
+            for (String skill : skills.skills()) {
+                total += skills.snapshot(profile, skill).level();
+                if (total >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
             }
+            return (int) total;
+        } catch (RuntimeException unavailable) {
+            return 0;
         }
-        return (int) total;
     }
 }
