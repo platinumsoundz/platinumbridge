@@ -223,6 +223,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 23 -> openMovement(player);
             case 24 -> openHudSettings(player);
             case 25 -> { if (player.hasPermission("platinum.admin")) openRpgSystems(player); }
+            case 26 -> { if (player.hasPermission("platinum.developer")) sendDiagnosticSummary(player); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
                 if (tradingEnabled()) openTradePlayers(player, 0);
@@ -243,6 +244,40 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             default -> { }
         }
+    }
+
+    private void sendDiagnosticSummary(Player player) {
+        if (!player.hasPermission("platinum.developer")) {
+            player.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+            return;
+        }
+        var diagnostics = plugin.getDiagnosticService();
+        if (diagnostics == null) {
+            player.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            return;
+        }
+        var entries = diagnostics.entries();
+        player.sendMessage(ChatColor.GOLD + "PlatinumBridge • System Diagnostics");
+        player.sendMessage(ChatColor.GRAY + "Unique conditions: " + entries.size()
+                + " | Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING)
+                + " | Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR)
+                + " | Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL));
+        int start = Math.max(0, entries.size() - 8);
+        for (int index = start; index < entries.size(); index++) {
+            var entry = entries.get(index);
+            ChatColor colour = switch (entry.severity()) {
+                case INFO -> ChatColor.GRAY;
+                case WARNING -> ChatColor.YELLOW;
+                case ERROR, CRITICAL -> ChatColor.RED;
+            };
+            player.sendMessage(colour + entry.id() + ChatColor.GRAY + " • "
+                    + entry.system() + " • x" + entry.occurrences());
+            player.sendMessage(ChatColor.WHITE + "  " + entry.message());
+        }
+        if (entries.isEmpty()) {
+            player.sendMessage(ChatColor.GREEN + "No diagnostics have been recorded.");
+        }
+        player.sendMessage(ChatColor.GRAY + "Use /platinum diagnostics report to refresh the full saved report.");
     }
 
     private void handleSleeveClick(Player player, int slot) {
@@ -412,6 +447,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(25, button(Material.COMPARATOR, ChatColor.GOLD + "RPG Systems Controls",
                     "Configure movement, flight and mob feature gates.",
                     "Some advanced mechanics are still being implemented."));
+        }
+        if (player.hasPermission("platinum.developer")) {
+            inventory.setItem(26, button(Material.REDSTONE_COMPARATOR,
+                    ChatColor.LIGHT_PURPLE + "System Diagnostics",
+                    "Review collected errors, warnings and recovery status.",
+                    "Latest conditions are grouped by system."));
         }
         player.openInventory(inventory);
     }
