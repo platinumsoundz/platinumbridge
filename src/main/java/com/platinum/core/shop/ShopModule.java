@@ -8,6 +8,7 @@ import com.platinum.core.module.PlatinumModule;
 public final class ShopModule implements PlatinumModule {
 
     private ShopService service;
+    private AutoSellChestService autoSellChests;
 
     @Override
     public String id() {
@@ -21,7 +22,19 @@ public final class ShopModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
-        service = new ShopService((Platinum) context.plugin());
+        Platinum plugin = (Platinum) context.plugin();
+        service = new ShopService(plugin);
+        if (!plugin.getConfig().getBoolean("core.modules.shop.enabled", true)) return;
+        autoSellChests = new AutoSellChestService(plugin, service, plugin.getItemModule().identities());
+        context.registerListener(autoSellChests);
+        context.runTaskTimer(autoSellChests::tick, 1200L, 1200L);
+        context.track(() -> org.bukkit.Bukkit.removeRecipe(
+                new org.bukkit.NamespacedKey(plugin, "auto_sell_chest")));
+    }
+
+    public AutoSellChestService autoSellChests() {
+        if (autoSellChests == null) throw new IllegalStateException("Auto-Sell Chest service is not enabled.");
+        return autoSellChests;
     }
 
     public ShopService service() {
