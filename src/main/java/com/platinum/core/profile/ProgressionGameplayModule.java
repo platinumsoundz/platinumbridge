@@ -326,18 +326,18 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             int previousLevel = profile.level();
             double previousKills = profile.statistic(KILLS_STATISTIC);
             double previousAwardAt = profile.statistic(LAST_KILL_XP_AT_STATISTIC);
+            long previousFightingXp = (long) profile.statistic("skills.fighting.experience");
+            double previousFightingLevel = profile.statistic("skills.fighting.level");
             java.util.List<String> newlyUnlocked = java.util.List.of();
+            SkillProgressionService.SkillChange fightingChange = null;
 
             try {
                 profile.addStatistic(KILLS_STATISTIC, 1.0D);
-                if (fightingSkillXp > 0L) {
-                    var skillChange = plugin.getSkillProgressionModule().service()
+                if (fightingSkillXp > 0L && plugin.getModuleRegistry() != null
+                        && plugin.getModuleRegistry().stateOf("skills")
+                        == com.platinum.core.module.ModuleState.ENABLED) {
+                    fightingChange = plugin.getSkillProgressionModule().service()
                             .addExperience(profile, "fighting", fightingSkillXp);
-                    if (skillChange.levelChanged()) {
-                        killer.sendMessage(ChatColor.GOLD + "Fighting Level Up! "
-                                + ChatColor.YELLOW + skillChange.before().level()
-                                + ChatColor.GRAY + " → " + ChatColor.GREEN + skillChange.after().level());
-                    }
                 }
                 ProgressionService.ProgressionChange change =
                         progression.addExperience(profile, mobKillXp);
@@ -347,6 +347,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 profiles.save(killer.getUniqueId());
                 if (!ledger.complete(transactionId)) {
                     rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
+                    rollbackSkill(profile, "fighting", previousFightingXp, previousFightingLevel);
                     newlyUnlocked.forEach(profile::lockAbility);
                     try {
                         profiles.save(killer.getUniqueId());
@@ -362,6 +363,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 killer.sendMessage(ChatColor.GREEN + "+" + mobKillXp + " Platinum XP"
                         + ChatColor.GRAY + " • Hostile mob defeated");
                 notifyUnlocks(killer, newlyUnlocked);
+                if (fightingChange != null && fightingChange.levelChanged()) {
+                    killer.sendMessage(ChatColor.GOLD + "Fighting Level Up! "
+                            + ChatColor.YELLOW + fightingChange.before().level()
+                            + ChatColor.GRAY + " → " + ChatColor.GREEN + fightingChange.after().level());
+                }
                 if (change.levelChanged()) {
                     killer.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
                             + ChatColor.YELLOW + change.previousLevel()
@@ -369,6 +375,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 }
             } catch (Exception failure) {
                 rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
+                rollbackSkill(profile, "fighting", previousFightingXp, previousFightingLevel);
                 newlyUnlocked.forEach(profile::lockAbility);
                 try {
                     profiles.save(killer.getUniqueId());
@@ -395,6 +402,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         profile.setExperience(experience);
         profile.setLevel(level);
         profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, claimedMilestone);
+    }
+
+    private static void rollbackSkill(PlayerProfile profile, String skill, long experience, double level) {
+        profile.setStatistic("skills." + skill + ".experience", experience);
+        profile.setStatistic("skills." + skill + ".level", level);
     }
 
     private static void rollbackAgility(PlayerProfile profile, long experience, double level) {
