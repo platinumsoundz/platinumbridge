@@ -38,6 +38,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private boolean enabled;
     private NamespacedKey sidebarPreferenceKey;
     private NamespacedKey nameplatePreferenceKey;
+    private NamespacedKey healthPreferenceKey;
 
     @Override public String id() { return "hud"; }
     @Override public String displayName() { return "Unified HUD and Player Nameplates"; }
@@ -48,6 +49,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         enabled = plugin.getConfig().getBoolean("core.hud.enabled", true);
         sidebarPreferenceKey = new NamespacedKey(plugin, "hud_sidebar_enabled");
         nameplatePreferenceKey = new NamespacedKey(plugin, "hud_nameplates_enabled");
+        healthPreferenceKey = new NamespacedKey(plugin, "hud_health_enabled");
         context.registerListener(this);
         if (!enabled) return;
         for (Player player : Bukkit.getOnlinePlayers()) attach(player);
@@ -80,6 +82,18 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     public boolean nameplatesEnabled(Player player) {
         Byte value = player.getPersistentDataContainer().get(nameplatePreferenceKey, PersistentDataType.BYTE);
         return value == null ? plugin.getConfig().getBoolean("core.hud.nameplates.players", true) : value == (byte) 1;
+    }
+
+    public boolean healthEnabled(Player player) {
+        Byte value = player.getPersistentDataContainer().get(healthPreferenceKey, PersistentDataType.BYTE);
+        return value == null ? plugin.getConfig().getBoolean("core.hud.health.players-below-name", true) : value == (byte) 1;
+    }
+
+    public boolean toggleHealth(Player player) {
+        boolean next = !healthEnabled(player);
+        player.getPersistentDataContainer().set(healthPreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
+        refresh(player);
+        return next;
     }
 
     public boolean toggleSidebar(Player player) {
@@ -124,6 +138,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                     ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "PLATINUM");
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         }
+        refreshHealthObjective(board, player);
         refresh(player);
     }
 
@@ -143,6 +158,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private void refresh(Player player) {
         Scoreboard board = ownedBoards.get(player.getUniqueId());
         if (board == null || player.getScoreboard() != board) return;
+        refreshHealthObjective(board, player);
         if (nameplatesEnabled(player)) {
             for (Player target : Bukkit.getOnlinePlayers()) updateNameplate(target, board);
         }
@@ -171,6 +187,10 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (balance == null) balance = BigDecimal.ZERO;
 
         List<String> lines = new ArrayList<>();
+        if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true)) {
+            lines.add(ChatColor.GRAY + "Health: " + healthColour(player.getHealth(), player.getMaxHealth())
+                    + formatHealth(player.getHealth()) + ChatColor.DARK_GRAY + "/" + ChatColor.WHITE + formatHealth(player.getMaxHealth()));
+        }
         if (plugin.getConfig().getBoolean("core.hud.sidebar.show-level", true)) {
             lines.add(ChatColor.GRAY + "Level: " + ChatColor.WHITE + level);
             lines.add(ChatColor.GRAY + "XP: " + ChatColor.WHITE + xp);
@@ -190,6 +210,32 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         for (String entry : objective.getScoreboard().getEntries()) objective.getScoreboard().resetScores(entry);
         int score = lines.size();
         for (String line : lines) objective.getScore(line).setScore(score--);
+    }
+
+    private void refreshHealthObjective(Scoreboard board, Player viewer) {
+        Objective objective = board.getObjective("pl_hp");
+        boolean show = enabled && plugin.getConfig().getBoolean("core.hud.health.players-below-name", true)
+                && healthEnabled(viewer);
+        if (!show) {
+            if (objective != null) objective.unregister();
+            return;
+        }
+        if (objective == null) {
+            objective = board.registerNewObjective("pl_hp", "health", ChatColor.RED + "❤",
+                    org.bukkit.scoreboard.RenderType.HEARTS);
+            objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
+        } else if (objective.getDisplaySlot() != DisplaySlot.BELOW_NAME) {
+            objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
+        }
+    }
+
+    private String formatHealth(double health) {
+        return String.format(java.util.Locale.ROOT, "%.1f", Math.max(0.0D, health));
+    }
+
+    private ChatColor healthColour(double health, double maximum) {
+        double ratio = maximum <= 0.0D ? 0.0D : health / maximum;
+        return ratio > 0.6D ? ChatColor.GREEN : ratio > 0.3D ? ChatColor.YELLOW : ChatColor.RED;
     }
 
     private void updateNameplate(Player player, Scoreboard board) {
