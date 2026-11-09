@@ -41,6 +41,8 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String INFECTION = "survival.infection";
     private static final String TEMPERATURE = "survival.temperature";
     private static final String INITIALISED = "survival.initialised";
+    private static final String STAMINA = "survival.stamina";
+    private static final String FOOD_POISONING = "survival.food_poisoning";
     private final PlayerProfileModule profiles;
     private final ItemModule itemModule;
     private ItemIdentityService identities;
@@ -76,6 +78,7 @@ public final class SurvivalModule implements PlatinumModule {
             if (p.statistic(INITIALISED) < 1) {
                 p.setStatistic(THIRST, 100);
                 p.setStatistic(TEMPERATURE, 37);
+                p.setStatistic(STAMINA, 100);
                 p.setStatistic(INITIALISED, 1);
             }
         } catch (IOException | RuntimeException ex) {
@@ -100,9 +103,30 @@ public final class SurvivalModule implements PlatinumModule {
                 } else if (thirst <= 20) {
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"));
                 }
+                double stamina = Math.max(0, Math.min(100, p.statistic(STAMINA)));
+                if (player.isSprinting()) stamina = Math.max(0, stamina - config.getDouble("core.survival.stamina.sprint-drain", 4.0));
+                else stamina = Math.min(100, stamina + config.getDouble("core.survival.stamina.recovery", 6.0));
+                p.setStatistic(STAMINA, stamina);
+                if (stamina <= 0 && player.isSprinting()) {
+                    player.setSprinting(false);
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Exhausted! Recover your stamina."));
+                }
+                if (stamina <= 20) player.sendActionBar(net.kyori.adventure.text.Component.text("Stamina: " + Math.round(stamina) + "%"));
                 double temperature = p.statistic(TEMPERATURE);
                 double target = isHot(player) ? 39 : isCold(player) ? 34 : 37;
-                p.setStatistic(TEMPERATURE, temperature + Math.signum(target - temperature) * Math.min(0.25, Math.abs(target - temperature)));
+                double nextTemperature = temperature + Math.signum(target - temperature) * Math.min(0.25, Math.abs(target - temperature));
+                p.setStatistic(TEMPERATURE, nextTemperature);
+                if (nextTemperature <= config.getDouble("core.survival.temperature.hypothermia-threshold", 35.0)) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 0, true, false, true));
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Hypothermia: find warmth!"));
+                } else if (nextTemperature >= config.getDouble("core.survival.temperature.heatstroke-threshold", 39.0)) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Heatstroke: cool down and hydrate!"));
+                }
+                if (p.statistic(FOOD_POISONING) > 0) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
+                    p.setStatistic(FOOD_POISONING, Math.max(0, p.statistic(FOOD_POISONING) - 0.1));
+                }
                 long now = System.currentTimeMillis();
                 if (p.statistic(BLEEDING) > 0 && now - lastDamage.getOrDefault(player.getUniqueId(), 0L) > 10_000) {
                     player.damage(config.getDouble("core.survival.injuries.bleeding-damage", 1));
@@ -173,6 +197,25 @@ public final class SurvivalModule implements PlatinumModule {
         @EventHandler public void onJoin(PlayerJoinEvent e) { initialise(e.getPlayer()); }
         @EventHandler public void onQuit(PlayerQuitEvent e) { lastDamage.remove(e.getPlayer().getUniqueId());
             lastAcidExposure.remove(e.getPlayer().getUniqueId()); }
+
+        @EventHandler public void onFood(PlayerItemConsumeEvent e) {
+            Material food = e.getItem().getType();
+            double chance = switch (food) {
+                case ROTTEN_FLESH -> 0.40D;
+                case POISONOUS_POTATO -> 0.25D;
+                case PUFFERFISH -> 0.60D;
+                case SPIDER_EYE -> 0.20D;
+                default -> 0.0D;
+            };
+            if (chance <= 0 || random.nextDouble() >= chance) return;
+            try {
+                PlayerProfile p = profiles.profiles().getOrLoad(e.getPlayer().getUniqueId());
+                p.setStatistic(FOOD_POISONING, Math.min(1.0D, p.statistic(FOOD_POISONING) + 0.5D));
+                e.getPlayer().sendMessage("§cYou feel sick after eating that. Find treatment and rest.");
+            } catch (IOException | RuntimeException ex) {
+                context.plugin().getLogger().warning("[Survival] Food illness update failed: " + ex.getMessage());
+            }
+        }
 
         @EventHandler public void onDrink(PlayerItemConsumeEvent e) {
             if (e.getItem().getType() != Material.POTION
