@@ -26,6 +26,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey levelKey;
     private NamespacedKey rankKey;
     private NamespacedKey scaledKey;
+    private NamespacedKey nameplateKey;
 
     @Override public String id() { return "mob-profiles"; }
     @Override public String displayName() { return "Mob Profiles and Rank Foundation"; }
@@ -36,6 +37,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         levelKey = new NamespacedKey(plugin, "mob_level");
         rankKey = new NamespacedKey(plugin, "mob_rank");
         scaledKey = new NamespacedKey(plugin, "mob_profile_scaled");
+        nameplateKey = new NamespacedKey(plugin, "mob_profile_nameplate");
         context.registerListener(this);
     }
 
@@ -104,14 +106,35 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         }
     }
 
+    public void refreshLoadedEntities() {
+        if (plugin == null || levelKey == null || rankKey == null || nameplateKey == null) return;
+        boolean visible = plugin.getConfig().getBoolean("core.mobs.enabled", false)
+                && plugin.getConfig().getBoolean("core.hud.enabled", true)
+                && plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true);
+        for (var world : plugin.getServer().getWorlds()) {
+            for (var entity : world.getEntities()) {
+                if (!(entity instanceof Monster monster)) continue;
+                if (visible) updateNameplate(monster);
+                else clearOwnedNameplate(monster);
+            }
+        }
+    }
+
     private void updateNameplate(Monster monster) {
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
-                || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
-                || monster.getCustomName() != null) return;
+                || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)) {
+            clearOwnedNameplate(monster);
+            return;
+        }
         String rank = rank(monster);
         boolean commonVisible = plugin.getConfig().getBoolean(
                 "core.hud.nameplates.common-mobs-visible", false);
-        if ("common".equalsIgnoreCase(rank) && !commonVisible) return;
+        if ("common".equalsIgnoreCase(rank) && !commonVisible) {
+            clearOwnedNameplate(monster);
+            return;
+        }
+        String existingOwned = monster.getPersistentDataContainer().get(nameplateKey, PersistentDataType.STRING);
+        if (monster.getCustomName() != null && !monster.getCustomName().equals(existingOwned)) return;
         ChatColor rankColor = switch (rank.toLowerCase()) {
             case "hardened" -> ChatColor.GREEN;
             case "veteran" -> ChatColor.BLUE;
@@ -122,7 +145,21 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         monster.setCustomName(rankColor + (rank.equals("common") ? "" : title(rank) + " ")
                 + monster.getType().name().replace('_', ' ')
                 + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]");
+        String generated = rankColor + (rank.equals("common") ? "" : title(rank) + " ")
+                + monster.getType().name().replace('_', ' ')
+                + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]";
+        monster.setCustomName(generated);
         monster.setCustomNameVisible(true);
+        monster.getPersistentDataContainer().set(nameplateKey, PersistentDataType.STRING, generated);
+    }
+
+    private void clearOwnedNameplate(Monster monster) {
+        String owned = monster.getPersistentDataContainer().get(nameplateKey, PersistentDataType.STRING);
+        if (owned != null && owned.equals(monster.getCustomName())) {
+            monster.setCustomName(null);
+            monster.setCustomNameVisible(false);
+        }
+        monster.getPersistentDataContainer().remove(nameplateKey);
     }
 
     private String title(String rank) {
