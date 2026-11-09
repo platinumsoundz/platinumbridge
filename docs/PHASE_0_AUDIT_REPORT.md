@@ -106,7 +106,7 @@ For each local/external dependency, the remaining register fields are: upstream 
 
 The inspected `plugin.yml` identifies the plugin as `Platinum`, main class `com.platinum.Platinum`, API version `1.20`, and declares commands including `platinum`, `menu`, `bridgereload` and `open_sellgui`. It declares AuraSkills and PlaceholderAPI as hard dependencies and several other plugins as soft dependencies.
 
-The existing config includes scoreboard, nametag, bossbar and mechanics settings. Some of the UI sections are configuration-only in the inspected code; no corresponding central HUD coordinator or renderer is present in the inspected Java source. Several mechanics config values are not read by the visible handler code (for example wall-run is configured but no WallRunHandler appears in the source inventory).
+The existing config includes scoreboard, nametag, bossbar and mechanics settings. Some of the UI sections are configuration-only in the inspected code; no corresponding central HUD coordinator or renderer is present in the inspected Java source. Some mechanics settings are read with code defaults even though they are absent from config.yml (crossbow-gun and step-counter); the config/handler default relationship needs to be documented and normalised.
 
 Required checks:
 
