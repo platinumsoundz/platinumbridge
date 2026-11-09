@@ -20,10 +20,16 @@ public final class ItemIdentityService {
 
     private final NamespacedKey identityKey;
     private final NamespacedKey contentIdentityKey;
+    private final LegacyContentIdentityRegistry legacyIdentities;
 
     public ItemIdentityService(JavaPlugin plugin) {
+        this(plugin, null);
+    }
+
+    public ItemIdentityService(JavaPlugin plugin, LegacyContentIdentityRegistry legacyIdentities) {
         this.identityKey = new NamespacedKey(plugin, "item_id");
         this.contentIdentityKey = new NamespacedKey(plugin, "content_id");
+        this.legacyIdentities = legacyIdentities;
     }
 
     public ItemStack tag(ItemStack item, String itemId) {
@@ -58,6 +64,12 @@ public final class ItemIdentityService {
         } catch (IllegalArgumentException invalid) {
             return Optional.empty();
         }
+    }
+
+    /** Resolves canonical metadata, then the built-in legacy map when one is connected. */
+    public Optional<ContentId> contentIdentity(ItemStack item) {
+        if (legacyIdentities == null) return contentIdentity(item);
+        return contentIdentity(item, legacyIdentities);
     }
 
     /** Resolves modern metadata first, then maps a preserved legacy item ID when available. */
