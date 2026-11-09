@@ -1,6 +1,7 @@
 package com.platinum.core.diagnostics;
 
 import com.platinum.core.module.ModuleRegistry;
+import com.platinum.config.ConfigurationEngine;
 import com.platinum.core.module.ModuleState;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -18,21 +19,29 @@ public final class RuntimeHealthMonitor implements AutoCloseable {
     private final JavaPlugin plugin;
     private final DiagnosticService diagnostics;
     private final ModuleRegistry modules;
+    private final ConfigurationEngine configuration;
     private final Map<String, ModuleState> previousStates = new HashMap<>();
     private BukkitTask task;
     private boolean closed;
     private boolean storageWarningActive;
 
     public RuntimeHealthMonitor(JavaPlugin plugin, DiagnosticService diagnostics, ModuleRegistry modules) {
+        this(plugin, diagnostics, modules, null);
+    }
+
+    public RuntimeHealthMonitor(JavaPlugin plugin, DiagnosticService diagnostics, ModuleRegistry modules,
+                                ConfigurationEngine configuration) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.diagnostics = Objects.requireNonNull(diagnostics, "diagnostics");
         this.modules = Objects.requireNonNull(modules, "modules");
+        this.configuration = configuration;
         modules.states().forEach(previousStates::put);
     }
 
     public synchronized void start() {
         if (closed) throw new IllegalStateException("Health monitor is closed.");
         if (task != null) return;
+        checkSafely();
         task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::checkSafely,
                 CHECK_INTERVAL_TICKS, CHECK_INTERVAL_TICKS);
     }
@@ -47,6 +56,7 @@ public final class RuntimeHealthMonitor implements AutoCloseable {
     }
 
     void check() {
+        if (configuration != null) configuration.validateCurrent();
         for (var snapshot : modules.snapshots()) {
             ModuleState previous = previousStates.put(snapshot.id(), snapshot.state());
             if (previous == ModuleState.ENABLED && snapshot.state() != ModuleState.ENABLED) {
