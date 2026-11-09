@@ -55,6 +55,18 @@ Package: `com.platinum.core.item`
 - Display names and lore are presentation only, not identity.
 - New service is ready for the existing Platinum Sword, Grappling Hook and menu item migration.
 
+### UI coordinator
+Package: `com.platinum.core.ui`
+
+- Central action-bar, title and boss-bar service.
+- Per-player channel ownership with priority arbitration and expiry.
+- Player quit and module shutdown cleanup.
+- Scoreboard, tab, nametag, hologram, chat and inventory menus remain outside this first pass until their existing owners are fully mapped.
+
+## Module dependency map
+
+See [Module Dependency and Startup Map](MODULE_DEPENDENCY_AND_STARTUP_MAP.md) for startup order, dependency direction, cycle-avoidance rules and acceptance checks.
+
 ## Bootstrap changes
 
 - `Platinum` now creates MechanicsManager before RewardsManager and BridgeManager, so reward providers have their dependencies available during bridge initialization.
