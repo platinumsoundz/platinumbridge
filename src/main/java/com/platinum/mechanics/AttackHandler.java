@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -41,17 +42,15 @@ public class AttackHandler implements Listener {
         }
 
         if (isPlatinumSword) {
-            double strengthLevel = plugin.getSkillLevel(player, "strength", 1.0);
-
-            double multiplier = plugin.getConfig().getDouble("mechanics.attack.sword-multiplier", 1.5)
-                    + (strengthLevel * 0.01);
-            event.setDamage(event.getDamage() * multiplier);
-
             if (System.currentTimeMillis() - attackCooldowns.getOrDefault(player.getUniqueId(), 0L) > 2000) {
                 event.getEntity().setVelocity(player.getLocation().getDirection().multiply(1.2));
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.0f, 1.0f);
                 attackCooldowns.put(player.getUniqueId(), System.currentTimeMillis());
             }
         }
+    }
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        attackCooldowns.remove(event.getPlayer().getUniqueId());
     }
 }
