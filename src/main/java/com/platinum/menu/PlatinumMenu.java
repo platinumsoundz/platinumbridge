@@ -231,7 +231,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
             case 25 -> { if (player.hasPermission("platinum.admin")) openRpgSystems(player); }
-            case 26 -> { if (player.hasPermission("platinum.developer")) openDiagnostics(player, 0, ""); }
+            case 26 -> { if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, ""); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
                 if (tradingEnabled()) openTradePlayers(player, 0);
