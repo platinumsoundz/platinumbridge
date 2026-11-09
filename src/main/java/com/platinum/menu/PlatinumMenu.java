@@ -385,6 +385,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         details.add(ChatColor.GRAY + "Path: " + upgrade.pathId());
         details.add(ChatColor.GRAY + "Tier: " + upgrade.fromTier() + " → " + upgrade.toTier());
         details.add(ChatColor.GRAY + "Currency: " + upgrade.currencyCost().toPlainString());
+        details.add(ChatColor.GRAY + "Platinum XP: " + upgrade.experienceCost());
         upgrade.ingredients().forEach((material, amount) ->
                 details.add(ChatColor.GRAY + amount + "x " + material));
         if (!upgrade.requiredSkill().isBlank()) {
