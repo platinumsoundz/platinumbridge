@@ -145,18 +145,21 @@ For each channel, identify current owner(s), contributing plugins, current confi
 
 - [x] Initial repository/build inventory captured.
 - [x] Existing build descriptors compared at a high level.
-- [x] Java source tree and principal responsibilities mapped.
-- [x] Initial integration implementation matrix recorded.
+- [x] Java source file inventory and principal responsibilities mapped.
+- [x] Initial integration implementation matrix recorded, including partial/placeholder adapters.
+- [x] Config key to current handler map recorded.
+- [x] Command declaration, executor and permission map recorded.
 - [x] Confirmed bootstrap, reward, command, data and mechanics risks recorded.
-- [x] Local JAR filenames, sizes and Git blob SHAs inventoried.
-- [x] Tracked server folder and local JAR inventory risk recorded.
-- [x] Gradle CI workflow added and diagnostic capture improved on development branch.
-- [ ] Obtain readable CI failure details and reproduce baseline.
-- [ ] Verify local JAR upstream provenance, checksums, licences and redistribution conditions.
-- [ ] Complete config and player-data ownership/migration map.
-- [ ] Verify actual installed-plugin inventory and complete feature-parity matrix.
+- [x] Local JAR filenames, byte sizes and Git blob SHAs inventoried.
+- [x] Tracked server tree size, world/runtime composition and checked-in log version recorded.
+- [x] Bootstrap/lifecycle target diagram recorded.
+- [x] Gradle CI workflow added and duplicate push/PR runs reduced on development branch.
+- [ ] Obtain usable CI failure details and reproduce baseline.
+- [ ] Verify local JAR upstream provenance, binary checksums, licences and redistribution conditions.
+- [ ] Complete player-data ownership, persistence and migration/rollback map.
+- [ ] Verify actual installed-plugin inventory and complete feature-parity matrix from current MineKeep evidence.
 - [ ] Complete HUD/UI channel ownership matrix.
-- [ ] Confirm intended Paper/Java target with evidence.
+- [ ] Confirm intended Paper/Java target with current MineKeep evidence.
 - [ ] Publish final Phase 0 architecture report and proposed first implementation batch.
 
 ## 9. Recommended next sequence
