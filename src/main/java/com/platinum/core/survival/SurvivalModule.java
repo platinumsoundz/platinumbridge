@@ -21,6 +21,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.Action;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.Material;
 import org.bukkit.potion.PotionMeta;
 import org.bukkit.potion.PotionType;
@@ -270,8 +271,10 @@ public final class SurvivalModule implements PlatinumModule {
                     player.sendMessage("§7This medical supply cannot treat any current condition.");
                     return;
                 }
-                if (held.getAmount() <= 1) player.getInventory().setItemInMainHand(null);
-                else held.setAmount(held.getAmount() - 1);
+                if (held.getAmount() <= 1) {
+                    if (e.getHand() == EquipmentSlot.OFF_HAND) player.getInventory().setItemInOffHand(null);
+                    else player.getInventory().setItemInMainHand(null);
+                } else held.setAmount(held.getAmount() - 1);
                 player.sendMessage("§aTreatment successful. Your condition has improved.");
                 player.playSound(player.getLocation(), org.bukkit.Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.7f, 1.2f);
             } catch (IOException | RuntimeException ex) {
