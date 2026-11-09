@@ -42,8 +42,14 @@ public final class PlatinumSwordDamageModifier implements CombatModifier {
         if (!platinumSword) return currentDamage;
 
         double fightingLevel = plugin.getSkillLevel(player, "fighting", 1.0D);
-        double multiplier = plugin.getConfig().getDouble("mechanics.attack.sword-multiplier", 1.5D)
-                + Math.max(1.0D, fightingLevel) * 0.01D;
+        double baseMultiplier = plugin.getConfig().getDouble("mechanics.attack.sword-multiplier", 1.5D);
+        double maximumMultiplier = plugin.getConfig().getDouble("mechanics.attack.max-sword-multiplier", 2.5D);
+        if (!Double.isFinite(baseMultiplier) || baseMultiplier <= 0.0D
+                || !Double.isFinite(maximumMultiplier) || maximumMultiplier < baseMultiplier) {
+            return currentDamage;
+        }
+        double multiplier = Math.min(maximumMultiplier,
+                baseMultiplier + Math.max(1.0D, fightingLevel) * 0.01D);
         if (!Double.isFinite(multiplier) || multiplier <= 0.0D) return currentDamage;
         return currentDamage * multiplier;
     }
