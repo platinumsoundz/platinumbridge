@@ -267,7 +267,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (ItemStack item : player.getInventory().getContents()) {
             if (isMenuItem(item)) return true;
         }
-        return false;
+        return isMenuItem(player.getInventory().getItemInOffHand());
     }
 
     private ItemStack createMenuItem() {
