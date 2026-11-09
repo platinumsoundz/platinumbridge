@@ -37,7 +37,7 @@ public final class PlatinumItemFactory {
         return create(
                 Material.DIAMOND_SWORD,
                 PLATINUM_SWORD_ID,
-                "§bPlatinum Sword",
+                "§6Platinum Sword",
                 List.of("§7A weapon forged for Platinum adventurers.", "§8Identity: " + PLATINUM_SWORD_ID)
         );
     }
