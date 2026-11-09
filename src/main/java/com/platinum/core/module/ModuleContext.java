@@ -79,7 +79,10 @@ public final class ModuleContext implements AutoCloseable {
                 recordTaskFailure("Repeating task failed and was cancelled: " + safeFailureMessage(failure), failure);
                 BukkitTask scheduled = scheduledReference.get();
                 if (scheduled != null) {
-                    scheduled.cancel();
+                    try { scheduled.cancel(); }
+                    catch (RuntimeException | LinkageError cancellationFailure) {
+                        recordTaskFailure("Failed to cancel a repeating task after its error.", cancellationFailure);
+                    }
                 }
             }
         };
