@@ -66,3 +66,8 @@ Paper is the selected baseline for the first private test candidate. The immedia
 The S23+ test plan is [docs/S23_BEDROCK_TEST_PLAN.md](docs/S23_BEDROCK_TEST_PLAN.md). Purpur remains a later Paper-derived compatibility option; it is not the first target. The configured build baseline is Java 25 / Paper API 26.1.2 build 74, but MineKeep's actual server/runtime must be confirmed before installation.
 
 The first test should use vanilla-compatible item representations and validate joining, the Nether Star menu, progression, survival, events and shared world behaviour. Custom Bedrock pack delivery/mappings are a separate gate. No live MineKeep changes or JAR installation are authorised by this plan.
+
+
+### First-test diagnostic command
+
+Administrators can use `/platinum platform` on the test server to record the backend version, Java runtime, registered client-platform providers and backend-visible Geyser/Floodgate plugins. Proxy-managed services may not appear in the backend plugin list. The command is read-only and does not change configuration or pack delivery.
