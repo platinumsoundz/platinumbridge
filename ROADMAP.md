@@ -95,6 +95,8 @@ After the first private test candidate is stable:
 - Complete skills: branching trees, attributes, perks, unlocks, respec and GUI.
 - Complete survival: zombie hordes, supply drops, event rewards/history, full HUD and richer medical/environmental systems.
 - Complete combat and entities: mob levels, elites, bosses, loot, combat tags, safe zones and anti-farm rules.
+- Add the configurable Mob Behaviour & Difficulty system: distinct movement archetypes, mob ranks/levels, bounded difficulty presets, world/biome/depth/event scaling, telegraphed abilities and performance limits. See [Mob Behaviour & Difficulty Specification](docs/MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md).
+- Expand Movement & Traversal into freerunning, mountaineering, aquatic traversal and Flight & Aerial Traversal (gliding, parachutes, hang gliders, controlled boosts, wind/thermal lift and aerial manoeuvres). Keep advanced movement optional and progression/equipment/stamina-linked.
 - Add homes, warps, teleport requests, kits and selected utility features.
 - Add gathering upgrades: vein mining, tree felling and boost engine.
 - Add quests, achievements, jobs, parties, pets, dungeons and world systems in dependency order.
