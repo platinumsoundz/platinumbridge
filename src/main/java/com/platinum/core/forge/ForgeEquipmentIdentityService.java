@@ -29,6 +29,7 @@ public final class ForgeEquipmentIdentityService {
         if (item == null || item.getType().isAir()) return false;
         String expected = identityFor(item.getType(), pathId);
         if (expected == null) return false;
+        if ("weapon.platinum_sword".equals(pathId)) return identities.is(item, expected);
         return identities.identity(item).map(expected::equals).orElse(true);
     }
 
@@ -38,6 +39,9 @@ public final class ForgeEquipmentIdentityService {
             throw new IllegalArgumentException("Item does not belong to Forge path " + pathId);
         }
         String current = identities.identity(item).orElse(null);
+        if ("weapon.platinum_sword".equals(pathId) && !expected.equals(current)) {
+            throw new IllegalArgumentException("A Platinum Sword must carry its canonical item identity.");
+        }
         if (current != null && !current.equals(expected)) {
             throw new IllegalArgumentException("Item already has a different Platinum identity.");
         }
