@@ -5,6 +5,7 @@ import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.item.ItemIdentityService;
+import com.platinum.core.item.ItemModule;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -41,23 +42,25 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String TEMPERATURE = "survival.temperature";
     private static final String INITIALISED = "survival.initialised";
     private final PlayerProfileModule profiles;
-    private final ItemIdentityService identities;
-    private final MedicalItemFactory medicalItems;
+    private final ItemModule itemModule;
+    private ItemIdentityService identities;
+    private MedicalItemFactory medicalItems;
     private final Random random = new Random();
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
     private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> lastDamage = new HashMap<>();
     private final Map<UUID, Long> lastAcidExposure = new HashMap<>();
 
-    public SurvivalModule(PlayerProfileModule profiles, ItemIdentityService identities) {
+    public SurvivalModule(PlayerProfileModule profiles, ItemModule itemModule) {
         this.profiles = profiles;
-        this.identities = identities;
-        this.medicalItems = new MedicalItemFactory(identities);
+        this.itemModule = itemModule;
     }
     @Override public String id() { return "survival"; }
     @Override public String displayName() { return "Platinum Survival, Health & Events"; }
 
     @Override public void enable(ModuleContext context) {
+        this.identities = itemModule.identities();
+        this.medicalItems = new MedicalItemFactory(identities);
         if (!context.plugin().getConfig().getBoolean("core.modules.survival.enabled", true)) return;
         context.registerListener(new SurvivalListener(context));
         long seconds = Math.max(30L, context.plugin().getConfig().getLong("core.survival.tick-seconds", 60L));
@@ -144,6 +147,11 @@ public final class SurvivalModule implements PlatinumModule {
                 world.getPlayers().forEach(p -> p.sendTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20));
             }
         }
+    }
+
+    public org.bukkit.inventory.ItemStack createMedicalItem(String id) {
+        if (medicalItems == null) throw new IllegalStateException("Survival module is not enabled.");
+        return medicalItems.create(id);
     }
 
     private boolean isBloodMoon(World world) {
