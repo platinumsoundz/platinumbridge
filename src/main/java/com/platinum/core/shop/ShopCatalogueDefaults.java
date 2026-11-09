@@ -103,7 +103,7 @@ public final class ShopCatalogueDefaults {
     }
 
     private static boolean isEquipment(String name) {
-        return name.contains("SWORD") || name.contains("PICKAXE") || name.contains("AXE")
+        return name.endsWith("_SWORD") || name.endsWith("_PICKAXE") || name.endsWith("_AXE")
                 || name.contains("SHOVEL") || name.contains("HOE") || name.contains("HELMET")
                 || name.contains("CHESTPLATE") || name.contains("LEGGINGS") || name.contains("BOOTS")
                 || name.contains("HORSE_ARMOR") || name.contains("WOLF_ARMOR")
