@@ -126,3 +126,8 @@ Purchases are server-thread-only. The service simulates inventory capacity befor
 ### Agility progression
 
 Grounded exploration milestones now also award configurable Agility skill XP. The Agility award is part of the same reward transaction as the existing Platinum movement milestone: both are saved together, and both are rolled back if the reward ledger cannot complete or profile persistence fails. The default is one Agility XP per movement milestone, configurable at `core.skills.rewards.agility-movement-xp`. The existing movement distance threshold and anti-duplicate milestone ledger remain authoritative.
+
+
+### Transactional skill rewards
+
+Fighting XP is now applied inside the existing hostile-mob reward transaction. It is saved with the kill count and Platinum XP, and its prior XP/level are restored if the reward ledger or profile persistence fails. Skill level-up messages are sent only after the reward transaction completes. Agility XP follows the same transactional pattern for movement milestones.
