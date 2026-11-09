@@ -3,6 +3,7 @@ package com.platinum;
 import com.platinum.config.ConfigurationEngine;
 import com.platinum.core.module.ModuleRegistry;
 import com.platinum.core.profile.PlayerProfileModule;
+import com.platinum.core.profile.ProgressionService;
 import com.platinum.core.ability.AbilityModule;
 import com.platinum.core.ability.MovementAbilityModule;
 import com.platinum.core.combat.CombatModule;
@@ -42,6 +43,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
     private PlayerProfileModule playerProfileModule;
+    private ProgressionService progressionService;
     private AbilityModule abilityModule;
     private MovementAbilityModule movementAbilityModule;
     private CombatModule combatModule;
@@ -100,6 +102,11 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(adminModule);
             moduleRegistry.register(sleeveModule);
             moduleRegistry.enableAll();
+
+            progressionService = new ProgressionService(
+                    getConfig().getLong("core.progression.base-xp-per-level", 100L),
+                    getConfig().getLong("core.progression.increment-per-level", 50L),
+                    getConfig().getInt("core.progression.maximum-level", 1_000_000));
 
             new com.platinum.events.EventsRegister(this).registerAll();
 
@@ -166,6 +173,13 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ModuleRegistry getModuleRegistry() {
         return moduleRegistry;
+    }
+
+    public ProgressionService getProgressionService() {
+        if (progressionService == null) {
+            throw new IllegalStateException("Progression service is not initialized.");
+        }
+        return progressionService;
     }
 
     public PlayerProfileModule getPlayerProfileModule() {
