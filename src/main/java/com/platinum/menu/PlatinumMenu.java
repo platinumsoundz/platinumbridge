@@ -17,6 +17,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -91,6 +92,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
+    public void onMenuDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof MenuHolder) {
+            int topSize = event.getView().getTopInventory().getSize();
+            if (event.getRawSlots().stream().anyMatch(slot -> slot < topSize)) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler
     public void onDrop(PlayerDropItemEvent event) {
         if (isMenuItem(event.getItemDrop().getItemStack())) {
             event.setCancelled(true);
@@ -111,7 +122,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player)) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || (!event.getClick().isLeftClick() && !event.getClick().isRightClick())) {
             return;
         }
         switch (event.getRawSlot()) {
@@ -174,8 +186,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void open(Player player) {
-        Inventory inventory = Bukkit.createInventory(new MenuHolder(), MENU_SIZE,
+        MenuHolder holder = new MenuHolder();
+        Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE,
                 ChatColor.DARK_PURPLE + "PlatinumBridge");
+        holder.inventory = inventory;
         inventory.setItem(SHOP_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Server Shop",
                 "Open the existing shop menu."));
         inventory.setItem(PROFILE_SLOT, button(Material.PLAYER_HEAD, ChatColor.AQUA + "My Profile",
@@ -279,9 +293,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private static final class MenuHolder implements InventoryHolder {
+        private Inventory inventory;
+
         @Override
         public Inventory getInventory() {
-            return null;
+            return inventory;
         }
     }
 }
