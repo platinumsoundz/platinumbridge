@@ -27,6 +27,7 @@ public final class MovementAbilityModule implements PlatinumModule {
     private boolean doubleJumpEnabled;
     private boolean airDashEnabled;
     private boolean combatRollEnabled;
+    private boolean floorSlideEnabled;
 
     @Override
     public String id() {
@@ -50,6 +51,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         doubleJumpEnabled = plugin.getConfig().getBoolean("mechanics.double-jump.enabled", true);
         airDashEnabled = plugin.getConfig().getBoolean("mechanics.air-dash.enabled", true);
         combatRollEnabled = plugin.getConfig().getBoolean("mechanics.combat-roll.enabled", true);
+        floorSlideEnabled = plugin.getConfig().getBoolean("mechanics.floor-slide.enabled", true);
 
         if (doubleJumpEnabled) {
             abilities.register(new AbilityDefinition("double_jump", 500L, null,
@@ -65,11 +67,15 @@ public final class MovementAbilityModule implements PlatinumModule {
             abilities.register(new AbilityDefinition("combat_roll", 500L, null,
                     this::isAirborne, this::combatRoll));
         }
+        if (floorSlideEnabled) {
+            abilities.register(new AbilityDefinition("floor_slide", 500L, null,
+                    player -> player.isSprinting() && !isAirborne(player), this::floorSlide));
+        }
 
-        if (doubleJumpEnabled || airDashEnabled || combatRollEnabled) {
+        if (doubleJumpEnabled || airDashEnabled || combatRollEnabled || floorSlideEnabled) {
             context.registerListener(new MovementInputListener());
         }
-        plugin.getLogger().info("[Platinum] Ability-engine movement migration enabled (double jump, air dash, combat roll).");
+        plugin.getLogger().info("[Platinum] Ability-engine movement migration enabled (double jump, air dash, combat roll, floor slide).");
     }
 
     private boolean isAirborne(Player player) {
@@ -115,6 +121,15 @@ public final class MovementAbilityModule implements PlatinumModule {
         player.setVelocity(direction.multiply(multiplier));
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
         player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20, 1));
+    }
+
+    private void floorSlide(Player player) {
+        double multiplier = plugin.getConfig().getDouble("mechanics.floor-slide.multiplier", 1.5)
+                + agility(player, 1.0) * 0.02;
+        double upward = plugin.getConfig().getDouble("mechanics.floor-slide.upward-force", 0.1);
+        Vector slide = player.getLocation().getDirection().normalize().multiply(multiplier);
+        slide.setY(upward);
+        player.setVelocity(slide);
     }
 
     private final class MovementInputListener implements Listener {
