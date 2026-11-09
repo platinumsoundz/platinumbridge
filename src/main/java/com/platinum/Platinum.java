@@ -107,6 +107,7 @@ public class Platinum extends JavaPlugin implements Listener {
             placeholderModule = new PlaceholderModule();
             shopModule = new ShopModule();
             forgeModule = new ForgeModule();
+            tradeModule = new TradeModule();
             skillProgressionModule = new SkillProgressionModule(this);
             ProgressionGameplayModule progressionGameplayModule =
                     new ProgressionGameplayModule(this, progressionService);
