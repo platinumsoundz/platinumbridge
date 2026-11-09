@@ -20,6 +20,7 @@ import com.platinum.manager.RewardsManager;
 import com.platinum.commands.BridgeReloadCommand;
 import com.platinum.command.BridgeCommand;
 import com.platinum.command.PlatinumCommand;
+import com.platinum.menu.PlatinumMenu;
 import com.platinum.placeholder.StepPlaceholderExpansion;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.event.Listener;
@@ -104,6 +105,7 @@ public class Platinum extends JavaPlugin implements Listener {
 
             PlatinumCommand platinumCommand = new PlatinumCommand(this);
             bindCommand("platinum", platinumCommand);
+            bindCommand("menu", new PlatinumMenu());
             getServer().getPluginManager().registerEvents(platinumCommand, this);
             bindCommand("bridgereload", new BridgeReloadCommand(this));
             bindCommand("open_sellgui", new BridgeCommand());
