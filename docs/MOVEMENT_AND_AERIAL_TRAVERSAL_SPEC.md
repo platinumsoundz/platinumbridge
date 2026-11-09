@@ -68,3 +68,13 @@ Mob movement profiles are separate from player abilities. Only designated archet
 - The UI coordinator's action-bar priority system is used so lower-priority traversal status does not replace more important notifications.
 - Wall-running itself is not yet implemented; its indicator should be added with the actual wall-run mechanic rather than implying that it is already available.
 - Source-only; not compiled or runtime-tested.
+
+
+## Wall-running — 2026-11-09
+
+- Added a first server-authoritative wall-run mechanic for survival players.
+- Hold sprint while airborne beside a horizontal wall and face generally along the wall to engage. The mechanic projects the player's facing direction onto the wall plane, applies a capped horizontal run velocity, and limits vertical fall speed while active.
+- Wall-running consumes configurable stamina at a bounded interval. Exhaustion ends the run; leaving the wall, landing, swimming, gliding, climbing, entering a vehicle, or disabling the feature clears its active state.
+- The traversal action bar now includes a transition-only WALL RUNNING status.
+- The mechanic has an independent config switch and an admin toggle in Flight & Mob Behaviours. It remains disabled by default.
+- This is not a full parkour system: wall vaulting, corner transitions, wall cling and ledge grabs remain unimplemented. Source-only; physics and collision behaviour need Paper gameplay tuning.
