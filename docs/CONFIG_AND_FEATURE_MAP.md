@@ -119,7 +119,7 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 
 ## Batch 2 player-data update (source implementation)
 
-- Profile schema is now version 5.
+- Profile schema is now version 6.
 - Decimal statistics remain available for measurements such as distance and fractional values.
 - Exact integer counters use the separate `counters.*` YAML namespace and `PlayerProfile.longStatistic` APIs. Skill XP and skill level values use this path. Generic canonical ownership is stored under `ownership.content`; Sleeve-specific accessors remain compatible.
 - Schema 0–3 skill XP/level values are migrated only when they are non-negative whole numbers no larger than 2^53, where every integer is exactly representable by the legacy `double` storage. Larger or fractional values are not guessed.
@@ -158,3 +158,6 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 - Brewing-stand attribution is in-memory and tracks the most recent player to interact with each stand; it is removed when that player quits.
 - Progression rollback now removes only grants introduced by the failed transaction and does not create explicit ability locks.
 - Profile `exists` checks primary and backup files. Profile `delete` removes primary, backup and temporary files to prevent deleted profiles being resurrected from recovery data. Negative schema versions are rejected.
+
+- Schema 6 persists unique player-owned content instances under `ownership.instances.<instance-uuid>`, with canonical definition ID, level, exact XP, optional custom name, numeric attributes and string metadata. Multiple individuals of one creature species or model can be stored independently.
+- Each player is capped at 1,000 owned content instances. Each instance is capped at 64 attributes, 64 metadata fields, 64 custom-name characters and 512 characters per metadata value. Instance definition IDs are immutable after creation.
