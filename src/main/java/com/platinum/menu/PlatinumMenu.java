@@ -183,6 +183,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case MOVEMENT -> { if (slot == BACK_SLOT) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
+            case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
@@ -429,10 +430,28 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int[] RPG_SETTING_SLOTS = {
             10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
     };
+    private static final String[] RPG_MOB_PATHS = {
+            "core.mobs.enabled", "core.mobs.ranks.hardened", "core.mobs.ranks.veteran",
+            "core.mobs.ranks.elite", "core.mobs.ranks.champion", "core.mobs.rank-scaling.enabled",
+            "core.mobs.level-scaling.enabled", "core.mobs.movement.enabled",
+            "core.mobs.movement.ground-hunter", "core.mobs.movement.agile-skirmisher",
+            "core.mobs.movement.climbing", "core.mobs.movement.aerial-hunter",
+            "core.mobs.movement.aquatic-hunter", "core.mobs.movement.crawler",
+            "core.mobs.movement.ceiling-traversal"
+    };
+    private static final String[] RPG_MOB_LABELS = {
+            "Mob Profiles", "Hardened Rank", "Veteran Rank", "Elite Rank", "Champion Rank",
+            "Rank Stat Scaling", "Level Scaling", "Special Mob Movement", "Ground Hunter AI",
+            "Agile Skirmisher AI", "Climbing AI", "Aerial Hunter AI", "Aquatic Hunter AI",
+            "Crawler AI", "Ceiling Traversal AI"
+    };
+    private static final int[] RPG_MOB_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
+    };
 
     private void openRpgSystems(Player player) {
         if (!player.hasPermission("platinum.admin")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "RPG Systems Controls");
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "Movement & Flight Controls");
         for (int i = 0; i < RPG_SETTING_PATHS.length; i++) {
             String path = RPG_SETTING_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
@@ -440,21 +459,55 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ChatColor.YELLOW + RPG_SETTING_LABELS[i] + ": "
                             + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
                     "Config gate: " + path, "Click to toggle and save.",
-                    "Unimplemented mechanics remain unavailable even when enabled."));
+                    "Only implemented mechanics respond to these switches."));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
+                "Configure mob ranks, levels and special behaviours."));
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
         player.openInventory(inventory);
     }
 
     private void handleRpgSystemsClick(Player player, int slot) {
         if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
-        if (slot == BACK_SLOT) { openMain(player); return; }
+        if (slot == 26) { openMain(player); return; }
+        if (slot == 25) { openRpgMobSettings(player); return; }
         for (int i = 0; i < RPG_SETTING_SLOTS.length; i++) {
             if (RPG_SETTING_SLOTS[i] != slot) continue;
             String path = RPG_SETTING_PATHS[i];
             plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
             plugin.saveConfig();
             openRpgSystems(player);
+            return;
+        }
+    }
+
+    private void openRpgMobSettings(Player player) {
+        if (!player.hasPermission("platinum.admin")) return;
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_MOBS, ChatColor.DARK_RED + "Mob Difficulty & AI");
+        for (int i = 0; i < RPG_MOB_PATHS.length; i++) {
+            String path = RPG_MOB_PATHS[i];
+            boolean active = plugin.getConfig().getBoolean(path, false);
+            inventory.setItem(RPG_MOB_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + RPG_MOB_LABELS[i] + ": "
+                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config gate: " + path, "Click to toggle and save.",
+                    "AI switches are reserved until their behaviour is implemented."));
+        }
+        inventory.setItem(25, button(Material.ARROW, ChatColor.YELLOW + "Previous: Movement & Flight"));
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleRpgMobSettingsClick(Player player, int slot) {
+        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (slot == 26) { openMain(player); return; }
+        if (slot == 25) { openRpgSystems(player); return; }
+        for (int i = 0; i < RPG_MOB_SLOTS.length; i++) {
+            if (RPG_MOB_SLOTS[i] != slot) continue;
+            String path = RPG_MOB_PATHS[i];
+            plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
+            plugin.saveConfig();
+            openRpgMobSettings(player);
             return;
         }
     }
@@ -1247,7 +1300,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
