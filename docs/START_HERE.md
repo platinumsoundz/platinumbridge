@@ -87,3 +87,10 @@ No production or public release action is implied by a development task.
 
 
 - Nether Star interaction now accepts the marked access item in either hand; the main-hand-only restriction has been removed while the event still requires the actual tagged menu item.
+
+
+### Documentation-led development update — 2026-11-09
+
+- Upstream documentation review is recorded in [Third-Party Documentation Review](THIRD_PARTY_DOCUMENTATION_REVIEW.md).
+- Jump and weapon-swing stamina costs have been added to the survival source alongside sprint drain. Config defaults are documented in `src/main/resources/config.yml`; helper tests are added but have not been run.
+- Owner preference: continue meaningful source implementation while build infrastructure is unavailable; batch compile/test/fix work into a dedicated verification session. Never label untested code as verified or provide an unbuilt JAR.
