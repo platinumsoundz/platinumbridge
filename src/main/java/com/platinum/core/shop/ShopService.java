@@ -238,13 +238,11 @@ public final class ShopService {
     public record ShopProduct(String id, String category, Material material, int amount,
                               BigDecimal price, BigDecimal sellPrice, String name) {
         public ItemStack createItem() {
-            ItemStack item = new ItemStack(material, amount);
-            org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
-            if (meta != null && name != null && !name.isBlank()) {
-                meta.setDisplayName(org.bukkit.ChatColor.GREEN + name);
-                item.setItemMeta(meta);
-            }
-            return item;
+            // Keep ordinary catalogue stock as unmodified vanilla items. The
+            // display name belongs in the menu, not on the purchased stack:
+            // this lets players resell marketplace goods while the sell path
+            // still rejects named, enchanted, damaged, or PDC-tagged custom items.
+            return new ItemStack(material, amount);
         }
     }
 
