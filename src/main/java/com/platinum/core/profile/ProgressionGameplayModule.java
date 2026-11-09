@@ -66,6 +66,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long defenseSkillXp;
     private long alchemySkillXp;
     private long enchantingSkillXp;
+    private long agilityMovementXp;
     private long defenseCooldownMillis;
     private final Map<UUID, Long> lastDefenseAward = new HashMap<>();
 
@@ -106,6 +107,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         defenseSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.defense-damage-xp", 1L));
         alchemySkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.alchemy-brew-xp", 5L));
         enchantingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.enchanting-item-xp", 5L));
+        agilityMovementXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.agility-movement-xp", 1L));
         defenseCooldownMillis = Math.max(0L, Math.min(300L,
                 plugin.getConfig().getLong("core.skills.rewards.defense-cooldown-seconds", 5L))) * 1_000L;
         if (!Double.isFinite(movementDistancePerMilestone) || movementDistancePerMilestone <= 0.0D) {
@@ -211,11 +213,18 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             try {
                 ProgressionService.ProgressionChange change =
                         progression.addExperience(profile, movementXp);
+                if (agilityMovementXp > 0L && plugin.getModuleRegistry() != null
+                        && plugin.getModuleRegistry().stateOf("skills")
+                        == com.platinum.core.module.ModuleState.ENABLED) {
+                    agilityChange = plugin.getSkillProgressionModule().service()
+                            .addExperience(profile, "agility", agilityMovementXp);
+                }
                 profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, milestone);
                 newlyUnlocked = plugin.getProgressionUnlockService().reconcile(profile);
                 plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                 if (!ledger.complete(transactionId)) {
                     rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
+                    rollbackAgility(profile, previousAgilityXp, previousAgilityLevel);
                     newlyUnlocked.forEach(profile::removeAbilityUnlock);
                     try {
                         plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
@@ -230,6 +239,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 player.sendMessage(ChatColor.GREEN + "+" + movementXp + " Platinum XP"
                         + ChatColor.GRAY + " • Exploration milestone");
                 notifyUnlocks(player, newlyUnlocked);
+                if (agilityChange != null && agilityChange.levelChanged()) {
+                    player.sendMessage(ChatColor.GREEN + "Agility Level Up! "
+                            + ChatColor.YELLOW + agilityChange.before().level()
+                            + ChatColor.GRAY + " → " + ChatColor.GREEN + agilityChange.after().level());
+                }
                 if (change.levelChanged()) {
                     player.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
                             + ChatColor.YELLOW + change.previousLevel()
@@ -237,6 +251,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 }
             } catch (Exception failure) {
                 rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
+                rollbackAgility(profile, previousAgilityXp, previousAgilityLevel);
                 newlyUnlocked.forEach(profile::lockAbility);
                 try {
                     plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
