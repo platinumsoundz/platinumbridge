@@ -262,3 +262,32 @@ Source-only implementation; compile and runtime verification remain outstanding.
 - [ ] Implement ceiling traversal, wall vaulting, ledge grabs, corner transitions and full event reward/phase systems.
 
 All items above are source-only. No successful compile or runtime verification is claimed.
+
+
+## Master feature-gap expansion — 2026-11-09
+
+The long-term scope has been expanded following a Paper/Bedrock plugin benchmark. The detailed feature-by-feature register, current status classifications, acceptance expectations, dependencies and safety rules live in [Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md).
+
+The roadmap now explicitly includes the following eventual system families:
+
+- Core foundations: module health, profile migrations/recovery, complete Nether Star/admin centres, unified UI, Bedrock Forms adapter, platform capability registry, content-pack pipeline, localization and diagnostics.
+- Character RPG: complete 11-skill progression, branching skill trees, attributes, passive perks, active abilities, specialisations, prestige/mastery, achievements, titles, collections, leaderboards and daily/weekly challenges.
+- Economy: durable transaction ledger, full shop workflows, receipts, transfers, auction house, player shops, buy/sell orders, mailbox, safe trading, discounts, optional supply/demand rules, currency sinks, bounties and analytics.
+- Survival/world: Zombie Hordes, Supply Drops, Blood Moon/Acid Rain phases and rewards, blizzards, heatwaves, toxic fog/plague, drought, floods, meteor showers, mob migration, shelter quality, medical stations, contamination/disease, survival history and a staff Event Director.
+- Combat/encounters: elite templates, mini/world bosses, phases and telegraphs, mob families, loot tables, combat tagging, safe zones, kill records, deterministic difficulty scaling, anti-farm rules and a shared Encounter Director.
+- Activities/exploration: shared objective engine, NPC dialogue, story/side quests, contracts, discoveries, treasure maps, dungeons, arenas, fishing/mining competitions, archaeology and a unified Activity Board.
+- Multiplayer: friends, parties, shared XP/objectives, party chat, guilds, guild storage/achievements, reputation, duels, towns, alliances and optional wars.
+- Equipment/gathering: Forge completion, armour specialisation, repair/durability, enchantment progression, gathering tools, bounded vein mining/tree felling, fishing/farming progression, refinement, crafting stations and rare materials. Existing custom melee scope remains unchanged.
+- Companions: tameable pets, loyalty/levels, passive and active abilities, mounts, stables, cosmetics and Nether Star controls.
+- World ownership: claims, trusted roles, container/door protection, land sale/rental, towns and anti-grief audit. Specialist rollback/region tooling remains external unless separately justified.
+- Utilities/admin: homes, warps, teleport requests, kits, messaging/ignore, notifications, staff reports, item recovery, economy investigation, moderation workflows, performance dashboard, validated config editor and action audit.
+
+### Environmental water events — explicit design requirement
+
+Drought and Flood are now named roadmap features. Minecraft water is block-based, so these must be staged, region-scoped simulations rather than a global water-height change. The design must protect player-placed and protected blocks, record original states, use strict per-tick edit budgets, avoid loading chunks, warn players, and support pause/cancel/restart recovery. Restoration may only revert blocks that still match the event's last-applied state. If safe reversible edits cannot be guaranteed, use non-destructive visual/gameplay simulation instead. Both events remain planned and disabled until tested.
+
+### Dependency-led build order
+
+Stabilise shared persistence, item identity, transaction recovery, module readiness, UI and platform services first; then complete current economy/menu foundations; build the shared objective and progression engines; build the encounter/event framework; add survival/environmental events; then quests, jobs, exploration, dungeons, social systems, claims, commerce expansion, pets/mounts and advanced gathering. Detailed dependencies and acceptance rules are in the feature-gap register.
+
+This expansion records intended future scope, not completed implementation. Existing source-only work remains unverified; no build, runtime test, JAR, merge, release or deployment is implied.
