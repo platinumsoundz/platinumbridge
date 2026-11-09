@@ -69,6 +69,12 @@ public record ContentDefinition(
                     || value == null || value.isBlank()) {
                 throw new IllegalArgumentException("Invalid content extension reference: " + key);
             }
+            try {
+                ContentId.parse(value);
+            } catch (IllegalArgumentException invalidId) {
+                throw new IllegalArgumentException("Extension reference must be a namespaced content ID: " + key,
+                        invalidId);
+            }
         });
     }
 }
