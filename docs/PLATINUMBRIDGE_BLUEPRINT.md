@@ -394,3 +394,29 @@ These are small foundations delivered in tested increments, not giant all-at-onc
 Every batch requires defined dependencies, acceptance tests, data/migration impact, permissions, UI/HUD contribution, performance review and rollback notes.
 
 **Planning only:** this addition authorises no code changes, content activation, live server changes, plugin retirement, merge or deployment.
+
+
+---
+
+## Project handover and start-pack index
+
+The project has a dedicated handover set on the planning branch:
+
+- Root `README.md`: overview and document navigation.
+- Root `ROADMAP.md`: master phase roadmap and evidence-based status.
+- `docs/START_HERE.md`: exact resumption instructions and Phase 0 work package.
+- `docs/IMPLEMENTATION_BACKLOG.md`: dependency-ordered work packages and acceptance tests.
+- `docs/DECISION_REGISTER.md`: confirmed direction, open technical decisions and change control.
+- `docs/PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md`: full product/architecture specification, including Section 17 repository readiness observations.
+
+### Current readiness assessment
+
+The product direction and intended architecture are documented. The repository is **ready to resume with a read-only Phase 0 audit**, not ready for a production release or an unreviewed code rewrite.
+
+A targeted inspection confirmed important unresolved baseline issues: Gradle and Maven coexist; Gradle currently targets Paper 1.20.1 / Java 21; MineKeep's supplied log reported Paper 26.1.2 / Java 25; Forge-era properties remain; plugin.yml hard-depends on AuraSkills and PlaceholderAPI; the hourly roadmap workflow is Node-oriented rather than a Gradle/Paper verification pipeline; and tracked `server/` plus `libs/` contents need provenance/licence/source-control review. The entry point initialises bridge providers before constructing RewardsManager, matching the previously observed startup null-service failure. These are Phase 0 audit/fix candidates, not permission for immediate edits.
+
+### First action when resuming
+
+Open `docs/START_HERE.md`, execute only the read-only Phase 0 inventory and produce the report defined there. Do not begin Batch 1 implementation until the Owner reviews and explicitly approves its scope.
+
+No live-server changes, plugin retirement, player-data migration, default-branch merge or deployment are authorised by this documentation update.
