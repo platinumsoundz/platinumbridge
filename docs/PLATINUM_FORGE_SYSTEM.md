@@ -8,7 +8,7 @@ The standalone Forge foundation is being built as a first-party Platinum module.
 - A main-hand upgrade transaction coordinator with preflight checks for item path/tier, loaded player profile, skill level, Platinum XP, ingredients and native economy balance.
 - Inventory snapshot/rollback, Platinum XP persistence/rollback and a separate idempotent refund transaction if the item mutation fails after currency debit.
 - An explicit confirmation screen showing the tier transition, Platinum XP, currency, ingredients and skill requirement before a transaction can begin.
-- PDC-backed Forge path and tier metadata; the existing custom Platinum Sword identity remains intact.
+- PDC-backed Forge path and tier metadata, plus a dedicated equipment-identity service. The Platinum Sword must carry its canonical item ID; vanilla leather armour and wooden pickaxes receive stable path-specific IDs only when an upgrade is committed. Display names are never used to identify equipment.\n- Upgrade metadata changes preserve existing enchantments, durability, attributes and unrelated PDC values; Forge-managed tier/rarity lore is refreshed instead of duplicated.
 - Audit records for successful upgrades and rolled-back attempts.
 - Immutable upgrade definitions with stable IDs, path IDs, tier transitions, category, rarity, skill gates, currency/experience costs and material requirements.
 - A registry that rejects duplicate upgrade IDs and ambiguous next steps within a path.
