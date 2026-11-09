@@ -302,3 +302,20 @@ The feature branch has received a first source implementation tranche for moveme
 - HUD: `UIService` supports owner-scoped boss-bar requests, priority selection, expiry and restoration of the next valid request; event/boss producers still need to adopt owner IDs.
 
 **Verification status remains unchanged:** these additions have not passed a successful clean build, Paper startup or gameplay acceptance test. Keep mob rank/scaling and enhanced Elytra disabled in production until those gates pass. Reserved AI/flight switches are not evidence that the underlying mechanic exists.
+
+
+## First Bedrock test preparation — 2026-11-09
+
+- [x] Confirm Paper as the first test baseline; defer Purpur compatibility until after Paper is stable.
+- [x] Add a dedicated Samsung Galaxy S23+ Bedrock test plan.
+- [x] Clarify that gameplay logic remains server-authoritative and Bedrock-specific pack/mapping work is a separate presentation layer.
+- [x] Reconcile the cross-platform architecture document with the active Gradle declaration: Paper API `26.1.2.build.74` / Java 25.
+- [ ] Confirm MineKeep's exact backend software/build and Java runtime before installation.
+- [ ] Confirm the S23+ Bedrock client version and MineKeep Bedrock address/port.
+- [ ] Confirm MineKeep-managed Geyser/Floodgate versions and available pack/mapping delivery route.
+- [ ] Obtain a successful CI build and a verified JAR plus SHA-256 for the exact commit.
+- [ ] Boot the candidate on a disposable Paper test server and complete Java smoke tests.
+- [ ] Complete S23+ baseline join, touch controls, menu, profile, progression and shared-world tests.
+- [ ] Prototype and verify a Bedrock pack/mapping only after MineKeep's supported delivery path is known.
+
+**Release gate:** documentation and source coverage do not make this installable. The current branch still has no verified build/JAR or recorded S23+ test. Do not install it on the live MineKeep server. See [S23 Bedrock Test Plan](S23_BEDROCK_TEST_PLAN.md).
