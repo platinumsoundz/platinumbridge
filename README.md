@@ -70,6 +70,17 @@ Read these in order when joining the project or starting a new development task:
 
 For a specific task, read the relevant feature specification and tests as well. Prefer current source and Release Readiness over older historical audit notes.
 
+## Agent navigation index
+
+The project includes a deterministic source index generator for coding agents:
+
+```bash
+python tools/project_index.py --write
+python tools/project_index.py --check
+```
+
+The Project Navigation Index workflow generates and uploads the current Markdown index as a GitHub Actions artifact. It lists source packages/types, test files, documentation, resources and workflows while deliberately excluding generated build output, IDE state, server runtime files and binary libraries. It is a navigation aid, not proof that a class is registered or a feature works.
+
 ## Development workflow
 
 PlatinumBridge is developed in coordinated, dependency-aware batches:
