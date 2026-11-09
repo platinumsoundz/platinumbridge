@@ -188,7 +188,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (balance == null) balance = BigDecimal.ZERO;
 
         List<String> lines = new ArrayList<>();
-        if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true)) {
+        if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
             lines.add(ChatColor.GRAY + "Health: " + healthColour(player.getHealth(), player.getMaxHealth())
                     + formatHealth(player.getHealth()) + ChatColor.DARK_GRAY + "/" + ChatColor.WHITE + formatHealth(player.getMaxHealth()));
         }
