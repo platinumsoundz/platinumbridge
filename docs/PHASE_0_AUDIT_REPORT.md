@@ -42,7 +42,7 @@ The complete initial Java source/dependency list and per-file local-JAR inventor
 
 ### CI observation
 
-The new Gradle Paper build workflow has failed repeatedly on PR-triggered runs. The latest inspected run was `42607489531` for commit `c60c296c31e4b84a9896f4b88820bb1213250a8f`. The job-log download returned 404/BlobNotFound, its step list was empty, and no artifact was reported. The failure point is **not established**.
+The new Gradle Paper build workflow has failed repeatedly on PR-triggered runs. The latest inspected Gradle run was `42609111677` for commit `b035ad6949ca17de1d53d9c14d85b9efeedaa5cd`. GitHub reports the job as failed, but the job has no readable step list and the job-log download again returned 404/BlobNotFound. The failure point is **not established**. The preceding Gradle run `42609101072` for commit `a921e4c8ea51a33bde4b21fe2791c1628a3104e2` failed in the same way.
 
 The diagnostic workflow now records Java and Gradle versions and runs:
 
