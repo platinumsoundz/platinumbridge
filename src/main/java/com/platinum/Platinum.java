@@ -4,6 +4,7 @@ import com.platinum.config.ConfigurationEngine;
 import com.platinum.core.module.ModuleRegistry;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.ability.AbilityModule;
+import com.platinum.core.ability.MovementAbilityModule;
 import com.platinum.core.combat.CombatModule;
 import com.platinum.core.item.ItemModule;
 import com.platinum.core.ui.UIModule;
@@ -38,6 +39,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ModuleRegistry moduleRegistry;
     private PlayerProfileModule playerProfileModule;
     private AbilityModule abilityModule;
+    private MovementAbilityModule movementAbilityModule;
     private CombatModule combatModule;
     private ItemModule itemModule;
     private UIModule uiModule;
@@ -68,6 +70,7 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry = new ModuleRegistry(this);
             playerProfileModule = new PlayerProfileModule();
             abilityModule = new AbilityModule();
+            movementAbilityModule = new MovementAbilityModule();
             combatModule = new CombatModule();
             itemModule = new ItemModule();
             uiModule = new UIModule();
@@ -76,6 +79,7 @@ public class Platinum extends JavaPlugin implements Listener {
             adminModule = new AdminModule();
             moduleRegistry.register(playerProfileModule);
             moduleRegistry.register(abilityModule);
+            moduleRegistry.register(movementAbilityModule);
             moduleRegistry.register(combatModule);
             moduleRegistry.register(itemModule);
             moduleRegistry.register(uiModule);
@@ -156,6 +160,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public AbilityModule getAbilityModule() {
         return abilityModule;
+    }
+
+    public MovementAbilityModule getMovementAbilityModule() {
+        return movementAbilityModule;
     }
 
     public CombatModule getCombatModule() {
