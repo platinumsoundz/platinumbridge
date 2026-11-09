@@ -395,6 +395,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
+        inventory.setItem(23, button(moduleEnabled("movement-abilities")
+                        && plugin.getConfig().getBoolean("core.movement.enabled", true)
+                        && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
+                        ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.GREEN + "Movement & Freerunning",
+                "View your Agility-gated movement abilities and unlock levels."));
         inventory.setItem(24, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings" : ChatColor.GRAY + "HUD Settings • Disabled",
                 "Toggle your personal sidebar and player nameplate."));
