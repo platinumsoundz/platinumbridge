@@ -185,6 +185,21 @@ public final class SurvivalModule implements PlatinumModule {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
                     p.setStatistic(FOOD_POISONING, Math.max(0, p.statistic(FOOD_POISONING) - 0.1));
                 }
+                // Serious injuries recover slowly only while the player is genuinely at rest.
+                if (!player.isSprinting() && player.getVelocity().lengthSquared() < 0.0025D) {
+                    double sprainRecovery = Math.max(0.0D,
+                            config.getDouble("core.survival.recovery.sprain-per-minute", 0.05D));
+                    double fractureRecovery = Math.max(0.0D,
+                            config.getDouble("core.survival.recovery.fracture-per-minute", 0.002D));
+                    double armRecovery = Math.max(0.0D,
+                            config.getDouble("core.survival.recovery.broken-arm-per-minute", 0.002D));
+                    double concussionRecovery = Math.max(0.0D,
+                            config.getDouble("core.survival.recovery.concussion-per-minute", 0.03D));
+                    p.setStatistic(SPRAIN, Math.max(0.0D, p.statistic(SPRAIN) - sprainRecovery));
+                    p.setStatistic(FRACTURE, Math.max(0.0D, p.statistic(FRACTURE) - fractureRecovery));
+                    p.setStatistic(BROKEN_ARM, Math.max(0.0D, p.statistic(BROKEN_ARM) - armRecovery));
+                    p.setStatistic(CONCUSSION, Math.max(0.0D, p.statistic(CONCUSSION) - concussionRecovery));
+                }
                 long now = System.currentTimeMillis();
                 if (p.statistic(BLEEDING) > 0 && now - lastDamage.getOrDefault(player.getUniqueId(), 0L) > 10_000) {
                     player.damage(config.getDouble("core.survival.injuries.bleeding-damage", 1));
