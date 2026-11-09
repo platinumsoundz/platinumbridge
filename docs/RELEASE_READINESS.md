@@ -235,3 +235,6 @@ Latest reviewed source commit: `071b316abad800540bd6e7813e1b348ed3cbf540`. Lates
 
 
 - Nether Star interaction now accepts the marked access item in either hand; the main-hand-only restriction has been removed while the event still requires the actual tagged menu item.
+
+
+- Auto-Sell Chest placement now rejects chest adjacency that would create a double chest, including an ordinary chest being placed beside an existing Auto-Sell Chest.
