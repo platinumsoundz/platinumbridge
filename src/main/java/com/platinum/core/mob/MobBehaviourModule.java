@@ -39,7 +39,7 @@ public final class MobBehaviourModule implements PlatinumModule {
             EntityType.DROWNED, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN
     );
     private static final Set<EntityType> CRAWLERS = Set.of(
-            EntityType.SILVERFISH, EntityType.ENDERMITE, EntityType.CAVE_SPIDER
+            EntityType.SILVERFISH, EntityType.ENDERMITE
     );
 
     private JavaPlugin plugin;
