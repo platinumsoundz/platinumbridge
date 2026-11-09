@@ -81,6 +81,15 @@ Package: `com.platinum.core.economy`
 - The gateway does not migrate or replace existing balance ownership. Vault is selected only when it is present and has a registered economy provider.
 - Important limitation: idempotency keys are currently held in memory. Durable transaction journals and crash recovery must be implemented before using this gateway for high-value or production-critical transactions.
 
+### Admin and Developer settings foundation
+Package: `com.platinum.core.admin`
+
+- Typed, code-registered setting definitions; arbitrary config paths cannot be written through this service.
+- Type and value validation before applying a setting.
+- `platinum.developer` permission gate and short-lived, one-use confirmation for settings marked sensitive.
+- Successful and failed changes are sent to the audit log.
+- This is the service foundation only; the in-game admin/developer panel, player cash/XP tools, and command routing still need implementation.
+
 ## Module dependency map
 
 See [Module Dependency and Startup Map](MODULE_DEPENDENCY_AND_STARTUP_MAP.md) for startup order, dependency direction, cycle-avoidance rules and acceptance checks.
