@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * Owns the lifecycle of first-party PlatinumBridge modules.
@@ -52,6 +53,38 @@ public final class ModuleRegistry {
             throw new IllegalArgumentException("Duplicate module id: " + id);
         }
         entries.put(id, new Entry(module));
+    }
+
+    /**
+     * Constructs and registers one module without allowing a constructor or
+     * registration failure to prevent independent modules from being checked.
+     *
+     * Returns null when this module could not be constructed or registered.
+     * Modules depending on the missing ID will subsequently be marked BLOCKED.
+     */
+    public synchronized <T extends PlatinumModule> T registerSafely(
+            String expectedId, Supplier<T> factory) {
+        if (started || closed) {
+            throw new IllegalStateException("Modules cannot be registered after startup has begun.");
+        }
+        String id = expectedId == null ? "core"
+                : expectedId.trim().toLowerCase(Locale.ROOT);
+        try {
+            T module = Objects.requireNonNull(factory, "factory").get();
+            Objects.requireNonNull(module, "module factory result");
+            String actualId = Objects.requireNonNull(module.id(), "module id")
+                    .trim().toLowerCase(Locale.ROOT);
+            if (!id.equals(actualId)) {
+                throw new IllegalArgumentException("Expected module ID '" + id
+                        + "' but factory created '" + actualId + "'.");
+            }
+            register(module);
+            return module;
+        } catch (Exception | LinkageError failure) {
+            diagnose(DiagnosticSeverity.ERROR, id, DiagnosticPhase.MODULE_STARTUP,
+                    "Module construction or registration failed: " + safeMessage(failure), failure);
+            return null;
+        }
     }
 
     public synchronized void enableAll() {
