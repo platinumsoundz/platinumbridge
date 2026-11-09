@@ -35,6 +35,9 @@ public class StepPlaceholderExpansion extends PlaceholderExpansion {
         if (player == null) return null;
 
         if (params.equals("steps")) {
+            if (!player.isOnline() || player.getPlayer() == null) {
+                return "0";
+            }
             return String.valueOf((int) stepHandler.getSteps(player.getPlayer()));
         }
 
