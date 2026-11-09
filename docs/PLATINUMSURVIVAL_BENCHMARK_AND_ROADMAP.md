@@ -52,6 +52,51 @@ Already present in the development branch:
 - Existing Platinum Nether Star menu and a disabled Forge blueprint foundation.
 - Standalone-plugin direction: no third-party gameplay plugin dependency.
 
+## Nether Star menu-first player experience
+
+The Platinum Nether Star is the primary in-game hub for ordinary player features. Players should be able to reach and use normal gameplay systems through graphical inventories without having to stop and type chat commands.
+
+### Current menu destinations
+
+The existing Platinum menu already provides graphical entry points for:
+- Marketplace browsing, category pages, buying and selling.
+- Skills and skill progress.
+- Player profile and Sleeve collection/loadout.
+- Platinum progression.
+- Survival and health status.
+- Platinum Forge blueprints and upgrade confirmation.
+- Online-player browsing and secure item-trade requests.
+
+The Nether Star remains the primary entry point. `/menu` is a convenience fallback if the access item is unavailable, not a requirement for normal play.
+
+### Mandatory rule for every future player-facing feature
+
+Every new player-facing module must include its menu screens and navigation as part of the same implementation slice. A feature is not considered player-ready merely because its service, command or backend exists.
+
+Examples:
+- Player shops and auction house: browse/search, listing creation, purchase, collection and transaction history screens.
+- Jobs and professions: job selection, active job, progress, rewards and change/cooldown screens.
+- Quests: quest board, details, accept/abandon, objectives, progress and reward collection.
+- Claims and towns: map/overview, claim controls, member roles, trust and settings.
+- Homes and warps: saved destinations, travel confirmation, cooldown and permission feedback.
+- Dungeons, bosses and events: activity board, party/lobby, requirements, status and rewards.
+- Pets, parties and guilds: collection/management, invitations, member lists and settings.
+- Equipment and Sleeves: collection, equipped state, upgrade paths, item details and confirmation screens.
+- Medical and survival items: condition overview, treatment guidance and available actions where safe.
+
+### Interaction standards
+
+- Keep ordinary player actions inside menus wherever practical; commands may remain as optional shortcuts and staff/developer tools.
+- Never make a player type a command to accept a normal trade, collect a reward, buy/sell an item, manage a job, use a home or access a routine feature.
+- Use confirmation screens for irreversible or costly actions, and show the exact cost and items before committing.
+- Show useful live status, requirements, locked reasons, pagination and clear back navigation.
+- Menus must not silently consume items or currency. Revalidate permissions, stock, prices, ownership and requirements on the server when the player confirms.
+- Support mouse, keyboard, controller and touch-friendly interaction through standard inventory click handling; avoid relying on chat-only input.
+- Keep staff administration and technical diagnostics separate from the normal player menu.
+- If a feature is not ready for safe GUI use, keep it disabled rather than exposing a misleading or incomplete menu option.
+
+A future feature's acceptance checklist must include: menu entry, complete player workflow, confirmation/cancellation, permission handling, persistence, and GUI interaction tests.
+
 ## Feature gaps worth adding
 
 ### Economy and trading
