@@ -268,8 +268,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "View owned and equipped Sleeve prototypes."));
         inventory.setItem(FORGE_SLOT, button(Material.SMITHING_TABLE, ChatColor.GOLD + "Platinum Forge",
                 "View equipment upgrade paths and requirements."));
-        inventory.setItem(TRADE_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Player Trading",
-                "Browse online players and send secure trade requests."));
+        boolean tradingEnabled = plugin.getModuleRegistry().stateOf("trade") == ModuleState.ENABLED;
+        inventory.setItem(TRADE_SLOT, button(tradingEnabled ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading Disabled",
+                tradingEnabled ? "Browse online players and send secure trade requests." : "This module is disabled."));
         if (player.hasPermission("platinum.developer")) {
             inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD,
                     ChatColor.GOLD + "Platinum Sword Test", "Developer test item."));
@@ -641,6 +643,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int MARKET_NEXT_SLOT = 53;
 
     private void openTradePlayers(Player viewer, int page) {
+        if (plugin.getModuleRegistry().stateOf("trade") != ModuleState.ENABLED) {
+            viewer.sendMessage(ChatColor.RED + "Player trading is currently disabled.");
+            return;
+        }
         List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
         online.removeIf(candidate -> candidate.getUniqueId().equals(viewer.getUniqueId()));
         online.sort(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER));
