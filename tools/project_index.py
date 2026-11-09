@@ -72,7 +72,7 @@ def collect() -> dict:
     docs = files_under(ROOT / "docs", ".md")
     resources = files_under(ROOT / "src/main/resources")
     workflows = files_under(ROOT / ".github/workflows")
-    jars = sorted(p.name for p in files_under(ROOT / "libs", ".jar"))
+    jars = sorted((p.name for p in files_under(ROOT / "libs", ".jar")), key=str.lower)
     source = [java_info(p) for p in main]
     test = [java_info(p) for p in tests]
     modules = [{"name": x["file"], "path": x["path"]} for x in source if x["file"].endswith("Module")]
@@ -138,11 +138,11 @@ def render(data: dict) -> str:
     lines += ["", "## Interpretation limits", ""]
     lines.extend(f"- {x}" for x in data["interpretation_limits"])
     lines += ["", "Machine-readable companion: [PROJECT_INDEX.json](PROJECT_INDEX.json).", ""]
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 def outputs() -> tuple[str, str]:
     data = collect()
-    return render(data), json.dumps(data, indent=2, sort_keys=True) + "\\n"
+    return render(data), json.dumps(data, indent=2, sort_keys=True) + "\n"
 
 def main() -> None:
     parser = argparse.ArgumentParser()
