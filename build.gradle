@@ -11,6 +11,9 @@ dependencies {
 
     // Include all JARs in the 'libs' folder as compile-time dependencies
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
 }
 
 java {
@@ -22,4 +25,8 @@ tasks.withType(JavaCompile).configureEach {
     options.release.set(21)
     // Enable detailed deprecation warnings
     options.compilerArgs << "-Xlint:deprecation"
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
 }
