@@ -211,6 +211,38 @@ public final class SurvivalModule implements PlatinumModule {
                 world.getPlayers().forEach(p -> p.sendTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20));
             }
         }
+        tickAcidRainPlayers(context, now);
+    }
+
+    /** Applies exposure on the event heartbeat, including to stationary players. */
+    private void tickAcidRainPlayers(ModuleContext context, long now) {
+        var config = context.plugin().getConfig();
+        if (!config.getBoolean("core.survival.events.acid-rain-enabled", true)) return;
+        long intervalMillis = Math.max(1L, config.getLong(
+                "core.survival.events.acid-rain-damage-interval-seconds", 10L)) * 1_000L;
+        double damage = Math.max(0.0D, config.getDouble("core.survival.events.acid-rain-damage", 1.0D));
+        if (damage <= 0.0D) return;
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
+            Long end = acidStorms.get(player.getWorld().getUID());
+            if (end == null || now >= end || !isExposedToAcidRain(player)) continue;
+            UUID id = player.getUniqueId();
+            if (now - lastAcidExposure.getOrDefault(id, 0L) < intervalMillis) continue;
+            player.damage(damage);
+            lastAcidExposure.put(id, now);
+            player.sendActionBar(net.kyori.adventure.text.Component.text(
+                    "Acid rain is burning your skin! Find shelter."));
+        }
+    }
+
+    private boolean isExposedToAcidRain(Player player) {
+        World world = player.getWorld();
+        if (!world.hasStorm() || world.isThundering()) return false;
+        var feet = player.getLocation().getBlock();
+        var head = feet.getRelative(org.bukkit.block.BlockFace.UP);
+        if (!feet.isPassable() || !head.isPassable()) return false;
+        return world.getHighestBlockYAt(feet.getX(), feet.getZ()) <= feet.getY();
     }
 
     public org.bukkit.inventory.ItemStack createMedicalItem(String id) {
@@ -376,21 +408,7 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
-        @EventHandler public void onMove(org.bukkit.event.player.PlayerMoveEvent e) {
-            if (!context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
-                    || !acidStorms.containsKey(e.getPlayer().getWorld().getUID())
-                    || System.currentTimeMillis() >= acidStorms.get(e.getPlayer().getWorld().getUID())
-                    || !e.getPlayer().getWorld().hasStorm() || e.getPlayer().getWorld().isThundering()
-                    || e.getTo() == null || !e.getTo().getBlock().getType().isAir()
-                    || e.getTo().getBlock().getLightFromSky() == 0
-                    || e.getTo().getWorld().getHighestBlockYAt(e.getTo().getBlockX(), e.getTo().getBlockZ()) > e.getTo().getBlockY()) return;
-            Player player = e.getPlayer();
-            long now = System.currentTimeMillis();
-            if (now - lastAcidExposure.getOrDefault(player.getUniqueId(), 0L) >= 5_000L && random.nextDouble() < 0.03) {
-                player.damage(context.plugin().getConfig().getDouble("core.survival.events.acid-rain-damage", 1));
-                lastAcidExposure.put(player.getUniqueId(), now);
-            }
-        }
+
 
         @EventHandler public void onSpawn(CreatureSpawnEvent e) {
             if (!(e.getEntity() instanceof Monster mob) || !isBloodMoon(mob.getWorld())) return;
