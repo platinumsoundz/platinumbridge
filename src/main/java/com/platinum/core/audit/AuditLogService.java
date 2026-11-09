@@ -34,6 +34,10 @@ public final class AuditLogService implements AutoCloseable {
     private final Queue<AuditRecord> pending = new ArrayDeque<>();
     private final BukkitTask flushTask;
     private boolean closed;
+    private boolean queueFailureActive;
+    private boolean flushFailureActive;
+    private String queueFailureDiagnosticId;
+    private String flushFailureDiagnosticId;
 
     public AuditLogService(JavaPlugin plugin) {
         this(plugin, null);
@@ -50,12 +54,23 @@ public final class AuditLogService implements AutoCloseable {
         Objects.requireNonNull(record, "record");
         if (closed || pending.size() >= MAX_QUEUE_SIZE) {
             String message = "Audit queue unavailable/full; action record rejected: " + record.action();
-            plugin.getLogger().severe(message);
-            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
-                    DiagnosticPhase.RUNTIME, message, null);
+            if (diagnostics != null) {
+                queueFailureDiagnosticId = diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
+                        DiagnosticPhase.RUNTIME, message, null).id();
+            } else if (!queueFailureActive) {
+                plugin.getLogger().severe(message);
+            }
+            queueFailureActive = true;
             return false;
         }
         pending.add(record);
+        if (queueFailureActive && pending.size() < MAX_QUEUE_SIZE / 2) {
+            if (diagnostics != null && queueFailureDiagnosticId != null) {
+                diagnostics.markRecovered(queueFailureDiagnosticId, "Audit queue returned below its recovery threshold.");
+            }
+            queueFailureDiagnosticId = null;
+            queueFailureActive = false;
+        }
         return true;
     }
 
@@ -72,10 +87,15 @@ public final class AuditLogService implements AutoCloseable {
         try {
             flush();
         } catch (IOException | RuntimeException | LinkageError exception) {
-            plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Could not flush Platinum audit log; queued records are retained where not already persisted.", exception);
-            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "audit",
-                    DiagnosticPhase.RUNTIME, "Audit flush failed; records not yet persisted remain queued for retry.", exception);
+            if (diagnostics != null) {
+                flushFailureDiagnosticId = diagnostics.record(DiagnosticSeverity.ERROR, "audit",
+                        DiagnosticPhase.RUNTIME,
+                        "Audit flush failed; records not yet persisted remain queued for retry.", exception).id();
+            } else if (!flushFailureActive) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not flush Platinum audit log; queued records are retained where not already persisted.", exception);
+            }
+            flushFailureActive = true;
         }
     }
 
@@ -92,6 +112,15 @@ public final class AuditLogService implements AutoCloseable {
             Files.writeString(file, toJson(record) + System.lineSeparator(),
                     StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             pending.remove();
+        }
+        if (flushFailureActive) {
+            if (diagnostics != null && flushFailureDiagnosticId != null) {
+                diagnostics.markRecovered(flushFailureDiagnosticId, "Audit log writes resumed and the pending queue flushed.");
+            } else {
+                plugin.getLogger().info("Platinum audit log persistence has recovered.");
+            }
+            flushFailureDiagnosticId = null;
+            flushFailureActive = false;
         }
     }
 
@@ -141,15 +170,23 @@ public final class AuditLogService implements AutoCloseable {
             return;
         }
         closed = true;
-        flushTask.cancel();
+        try {
+            flushTask.cancel();
+        } catch (RuntimeException | LinkageError cancellationFailure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "audit",
+                    DiagnosticPhase.MODULE_SHUTDOWN, "Audit flush task cancellation failed.", cancellationFailure);
+            else plugin.getLogger().log(java.util.logging.Level.WARNING,
+                    "Audit flush task cancellation failed.", cancellationFailure);
+        }
         try {
             flush();
         } catch (IOException | RuntimeException | LinkageError exception) {
-            plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Final audit flush failed; " + pending.size() + " record(s) remain queued where not already persisted.", exception);
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
                     DiagnosticPhase.MODULE_SHUTDOWN,
-                    "Final audit flush failed; queued records could not be persisted.", exception);
+                    "Final audit flush failed; " + pending.size() + " record(s) remain queued.", exception);
+            else if (!flushFailureActive) plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Final audit flush failed; " + pending.size() + " record(s) remain queued.", exception);
+            flushFailureActive = true;
         }
     }
 }
