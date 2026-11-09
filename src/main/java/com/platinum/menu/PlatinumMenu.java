@@ -195,19 +195,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case DIAGNOSTIC_DETAIL -> handleDiagnosticDetailClick(player, holder.pageIndex, holder.payload, slot);
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
-                else if (slot == 14) openProgress(player);
-                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
+                else if (slot == 14) openProgress(player, true);
+                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
                 else if (slot == BACK_SLOT) openMain(player);
             }
             case PROGRESSION -> {
-                if (slot == BACK_SLOT) openMain(player);
+                if (slot == BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openMain(player); }
             }
             case SURVIVAL -> {
                 if (slot == BACK_SLOT) openMain(player);
             }
-            case SKILLS -> handleSkillsClick(player, slot);
+            case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
             case SKILL_DETAIL -> {
-                if (slot == BACK_SLOT) openSkills(player);
+                if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1);
             }
             case FORGE -> handleForgeClick(player, slot);
             case FORGE_CONFIRM -> handleForgeConfirmationClick(player, holder.pageIndex, slot);
@@ -892,6 +892,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openSkills(Player player) {
+        openSkills(player, false);
+    }
+
+    private void openSkills(Player player, boolean returnToProfile) {
         if (!moduleEnabled("skills") || !moduleEnabled("profiles")) {
             unavailable(player, "Skills are currently unavailable.");
             return;
@@ -901,7 +905,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.SKILLS, ChatColor.DARK_AQUA + "Platinum Skills");
+        Inventory inventory = createInventory(MenuPage.SKILLS, returnToProfile ? 1 : 0, ChatColor.DARK_AQUA + "Platinum Skills");
         var service = plugin.getSkillProgressionModule().service();
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = 0;
@@ -918,22 +922,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
                     ChatColor.AQUA + "Click for skill details"));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to your profile."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
-    private void handleSkillsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openProfile(player); return; }
+    private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
+        if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openMain(player); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("skills") || !moduleEnabled("profiles")) return;
         var skills = plugin.getSkillProgressionModule().service().skills().stream().toList();
         if (index >= skills.size()) return;
-        openSkillDetail(player, skills.get(index));
+        openSkillDetail(player, skills.get(index), returnToProfile);
     }
 
-    private void openSkillDetail(Player player, String skillId) {
+    private void openSkillDetail(Player player, String skillId, boolean returnToProfile) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !moduleEnabled("skills")) {
             unavailable(player, "Your skill profile is not ready.");
@@ -945,7 +949,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         var snapshot = service.snapshot(profile, skillId);
-        Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, 0,
+        Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, returnToProfile ? 1 : 0,
                 ChatColor.DARK_PURPLE + skillId.substring(0, 1).toUpperCase() + skillId.substring(1),
                 MENU_SIZE, skillId);
         List<String> details = new ArrayList<>();
@@ -1100,13 +1104,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openProgress(Player player) {
+        openProgress(player, false);
+    }
+
+    private void openProgress(Player player, boolean returnToProfile) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
             player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
             return;
         }
         var snapshot = plugin.getProgressionService().snapshot(profile);
-        Inventory inventory = createInventory(MenuPage.PROGRESSION, ChatColor.GOLD + "Platinum Progression");
+        Inventory inventory = createInventory(MenuPage.PROGRESSION, returnToProfile ? 1 : 0, ChatColor.GOLD + "Platinum Progression");
         String bar = progressBar(snapshot.percentComplete());
         List<String> lore = new ArrayList<>();
         lore.add(ChatColor.GRAY + "Level " + snapshot.level());
@@ -1121,7 +1129,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
                 ChatColor.GOLD + "Your Progress", lore.toArray(String[]::new)));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
