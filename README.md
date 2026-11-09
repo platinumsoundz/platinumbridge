@@ -40,7 +40,7 @@ The intended delivery is **one plugin JAR with internally separated modules**. T
 
 The current source and roadmap cover these major areas:
 
-- **Core platform:** module lifecycle, shared services, configuration, permissions, audit and diagnostics.
+- **Core platform:** module lifecycle, shared services, configuration, permissions, audit and diagnostics. See [Diagnostics and Recovery](docs/DIAGNOSTICS_AND_RECOVERY.md) for failure isolation and consolidated reports.
 - **Player identity and progression:** UUID-based profiles, levels, skills, unlocks and player records.
 - **Economy and commerce:** native currency, catalogues, shops, selling, transactions and future trading.
 - **Survival:** thirst, stamina, temperature, injuries, medical items and world events.
