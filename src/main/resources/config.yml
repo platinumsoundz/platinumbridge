@@ -300,6 +300,202 @@ core:
         price: '44.00'
         sell-price: '11.00'
         name: Magma Blocks x4
+      cobblestone_bundle:
+        category: blocks
+        material: COBBLESTONE
+        amount: 32
+        price: '16.00'
+        sell-price: '4.00'
+        name: Cobblestone x32
+      oak_planks:
+        category: blocks
+        material: OAK_PLANKS
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Oak Planks x16
+      glass_bundle:
+        category: blocks
+        material: GLASS
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Glass x8
+      obsidian:
+        category: blocks
+        material: OBSIDIAN
+        amount: 4
+        price: '80.00'
+        sell-price: '20.00'
+        name: Obsidian x4
+      cooked_chicken:
+        category: food
+        material: COOKED_CHICKEN
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Cooked Chicken x8
+      carrot_bundle:
+        category: food
+        material: CARROT
+        amount: 16
+        price: '16.00'
+        sell-price: '4.00'
+        name: Carrots x16
+      baked_potato:
+        category: food
+        material: BAKED_POTATO
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Baked Potatoes x8
+      salmon:
+        category: food
+        material: COOKED_SALMON
+        amount: 4
+        price: '32.00'
+        sell-price: '8.00'
+        name: Cooked Salmon x4
+      emerald:
+        category: ores
+        material: EMERALD
+        amount: 1
+        price: '160.00'
+        sell-price: '40.00'
+        name: Emerald
+      quartz_block:
+        category: ores
+        material: QUARTZ_BLOCK
+        amount: 4
+        price: '56.00'
+        sell-price: '14.00'
+        name: Quartz Blocks x4
+      iron_helmet:
+        category: weapons
+        material: IRON_HELMET
+        amount: 1
+        price: '70.00'
+        sell-price: '17.50'
+        name: Iron Helmet
+      iron_chestplate:
+        category: weapons
+        material: IRON_CHESTPLATE
+        amount: 1
+        price: '110.00'
+        sell-price: '27.50'
+        name: Iron Chestplate
+      iron_leggings:
+        category: weapons
+        material: IRON_LEGGINGS
+        amount: 1
+        price: '95.00'
+        sell-price: '23.75'
+        name: Iron Leggings
+      iron_boots:
+        category: weapons
+        material: IRON_BOOTS
+        amount: 1
+        price: '60.00'
+        sell-price: '15.00'
+        name: Iron Boots
+      iron_axe:
+        category: weapons
+        material: IRON_AXE
+        amount: 1
+        price: '75.00'
+        sell-price: '18.75'
+        name: Iron Axe
+      shield:
+        category: weapons
+        material: SHIELD
+        amount: 1
+        price: '55.00'
+        sell-price: '13.75'
+        name: Shield
+      redstone_torch:
+        category: redstone
+        material: REDSTONE_TORCH
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Redstone Torches x8
+      comparator:
+        category: redstone
+        material: COMPARATOR
+        amount: 4
+        price: '44.00'
+        sell-price: '11.00'
+        name: Comparators x4
+      sticky_piston:
+        category: redstone
+        material: STICKY_PISTON
+        amount: 2
+        price: '40.00'
+        sell-price: '10.00'
+        name: Sticky Pistons x2
+      observer:
+        category: redstone
+        material: OBSERVER
+        amount: 2
+        price: '36.00'
+        sell-price: '9.00'
+        name: Observers x2
+      hopper_bundle:
+        category: redstone
+        material: HOPPER
+        amount: 4
+        price: '180.00'
+        sell-price: '45.00'
+        name: Hoppers x4
+      experience_bottle:
+        category: misc
+        material: EXPERIENCE_BOTTLE
+        amount: 4
+        price: '100.00'
+        sell-price: '25.00'
+        name: Experience Bottles x4
+      ender_chest:
+        category: misc
+        material: ENDER_CHEST
+        amount: 1
+        price: '150.00'
+        sell-price: '37.50'
+        name: Ender Chest
+      chest_bundle:
+        category: misc
+        material: CHEST
+        amount: 4
+        price: '20.00'
+        sell-price: '5.00'
+        name: Chests x4
+      beacon:
+        category: misc
+        material: BEACON
+        amount: 1
+        price: '800.00'
+        sell-price: '200.00'
+        name: Beacon
+      netherrack_bundle:
+        category: nether
+        material: NETHERRACK
+        amount: 32
+        price: '24.00'
+        sell-price: '6.00'
+        name: Netherrack x32
+      end_stone:
+        category: nether
+        material: END_STONE
+        amount: 16
+        price: '48.00'
+        sell-price: '12.00'
+        name: End Stone x16
+      magma_block_bundle:
+        category: nether
+        material: MAGMA_BLOCK
+        amount: 16
+        price: '120.00'
+        sell-price: '30.00'
+        name: Magma Blocks x16
   modules:
     profiles:
       enabled: true
