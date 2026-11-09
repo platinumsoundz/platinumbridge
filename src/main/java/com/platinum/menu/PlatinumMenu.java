@@ -157,6 +157,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == BACK_SLOT) openMain(player);
             }
             case FORGE -> handleForgeClick(player, slot);
+            case FORGE_CONFIRM -> handleForgeConfirmationClick(player, holder.pageIndex, slot);
             case SLEEVES -> handleSleeveClick(player, slot);
             case SHOP -> handleShopCategoryClick(player, slot);
             case SHOP_CATEGORY -> handleShopProductClick(player, holder.pageIndex, slot, event.getClick().isRightClick());
@@ -339,7 +340,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             upgrade.ingredients().forEach((material, amount) ->
                     lore.add(ChatColor.GRAY + amount + "x " + material));
             lore.add(upgrade.enabled() && forge.enabled()
-                    ? ChatColor.GREEN + "Click while holding the base item to upgrade"
+                    ? ChatColor.GREEN + "Click to review this upgrade"
                     : ChatColor.YELLOW + "Blueprint • Not yet enabled");
             inventory.setItem(FORGE_UPGRADE_SLOTS[index++], button(
                     upgrade.enabled() && forge.enabled() ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
@@ -365,12 +366,58 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int index = 0; index < slots.length && index < upgrades.size(); index++) {
             if (slots[index] != slot) continue;
             var upgrade = upgrades.get(index);
-            var result = plugin.getForgeModule().transactions().upgrade(player, upgrade);
-            player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
-                    : ChatColor.RED + result.message());
+            if (!plugin.getForgeModule().enabled() || !upgrade.enabled()) {
+                player.sendMessage(ChatColor.YELLOW + "That Forge blueprint is not enabled yet.");
+                openForge(player);
+                return;
+            }
+            openForgeConfirmation(player, index, upgrade);
+            return;
+        }
+    }
+
+    private void openForgeConfirmation(Player player, int upgradeIndex,
+                                        com.platinum.core.forge.ForgeUpgradeDefinition upgrade) {
+        Inventory inventory = createInventory(MenuPage.FORGE_CONFIRM, upgradeIndex,
+                ChatColor.DARK_PURPLE + "Confirm Forge Upgrade");
+        List<String> details = new ArrayList<>();
+        details.add(ChatColor.GRAY + upgrade.displayName());
+        details.add(ChatColor.GRAY + "Path: " + upgrade.pathId());
+        details.add(ChatColor.GRAY + "Tier: " + upgrade.fromTier() + " → " + upgrade.toTier());
+        details.add(ChatColor.GRAY + "Currency: " + upgrade.currencyCost().toPlainString());
+        upgrade.ingredients().forEach((material, amount) ->
+                details.add(ChatColor.GRAY + amount + "x " + material));
+        if (!upgrade.requiredSkill().isBlank()) {
+            details.add(ChatColor.GRAY + "Required skill: " + upgrade.requiredSkill()
+                    + " level " + upgrade.requiredSkillLevel());
+        }
+        inventory.setItem(13, button(Material.SMITHING_TABLE, ChatColor.GOLD + upgrade.displayName(),
+                details.toArray(String[]::new)));
+        inventory.setItem(11, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Confirm Upgrade",
+                "Consume the listed materials and currency."));
+        inventory.setItem(15, button(Material.RED_CONCRETE, ChatColor.RED + "Cancel",
+                "Return to the Forge without spending anything."));
+        player.openInventory(inventory);
+    }
+
+    private void handleForgeConfirmationClick(Player player, int upgradeIndex, int slot) {
+        if (slot == 15) {
             openForge(player);
             return;
         }
+        if (slot != 11) return;
+        List<com.platinum.core.forge.ForgeUpgradeDefinition> upgrades =
+                plugin.getForgeModule().registry().all().stream().toList();
+        if (upgradeIndex < 0 || upgradeIndex >= upgrades.size()) {
+            player.sendMessage(ChatColor.RED + "That Forge selection is no longer available.");
+            openForge(player);
+            return;
+        }
+        var upgrade = upgrades.get(upgradeIndex);
+        var result = plugin.getForgeModule().transactions().upgrade(player, upgrade);
+        player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
+                : ChatColor.RED + result.message());
+        openForge(player);
     }
 
     private void openSurvival(Player player) {
@@ -759,7 +806,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
