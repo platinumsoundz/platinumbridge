@@ -41,6 +41,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleExperienceCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "level".equalsIgnoreCase(args[0])) {
+            handleLevelCommand(sender, args);
+            return true;
+        }
+        if (args.length > 0 && "ability".equalsIgnoreCase(args[0])) {
+            handleAbilityCommand(sender, args);
+            return true;
+        }
         if (args.length > 0 && ("confirm".equalsIgnoreCase(args[0]) || "cancel".equalsIgnoreCase(args[0]))) {
             if (!sender.hasPermission("platinum.developer")) {
                 sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
@@ -117,12 +125,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
             profile.setExperience(after);
-            profiles.save(target.getUniqueId());
-            plugin.getAuditModule().audit().record(sender.getName(),
+            try {
+                profiles.save(target.getUniqueId());
+            } catch (Exception saveFailure) {
+                profile.setExperience(before);
+                throw saveFailure;
+            }
+            boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
                     sender instanceof Player actor ? actor.getUniqueId() : null,
                     "admin.profile.xp", target.getUniqueId().toString(), "SUCCESS",
                     "mode=" + args[2].toLowerCase(java.util.Locale.ROOT)
                             + ", before=" + before + ", after=" + after);
+            if (!audited) plugin.getLogger().severe("Audit record rejected for XP change to " + target.getUniqueId());
             sender.sendMessage(ChatColor.GREEN + "Updated " + target.getName()
                     + "'s Platinum XP: " + before + " → " + after + ".");
             target.sendMessage(ChatColor.YELLOW + "Your Platinum XP was updated by staff.");
@@ -132,6 +146,103 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(ChatColor.RED + "Could not save the XP change. Check the server log.");
             plugin.getLogger().severe("XP adjustment failed for " + target.getUniqueId()
                     + ": " + failure.getMessage());
+        }
+    }
+
+    private void handleLevelCommand(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to adjust Platinum levels.");
+            return;
+        }
+        if (args.length != 4 || !"set".equalsIgnoreCase(args[2])) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum level <online-player> set <1-1000000>");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        try {
+            int level = Integer.parseInt(args[3]);
+            if (level < 1 || level > 1_000_000) throw new NumberFormatException();
+            var profiles = plugin.getPlayerProfileModule().profiles();
+            PlayerProfile profile = profiles.get(target.getUniqueId()).orElse(null);
+            if (profile == null) {
+                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                return;
+            }
+            int before = profile.level();
+            profile.setLevel(level);
+            try {
+                profiles.save(target.getUniqueId());
+            } catch (Exception saveFailure) {
+                profile.setLevel(before);
+                throw saveFailure;
+            }
+            boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
+                    sender instanceof Player actor ? actor.getUniqueId() : null,
+                    "admin.profile.level", target.getUniqueId().toString(), "SUCCESS",
+                    "before=" + before + ", after=" + level);
+            if (!audited) plugin.getLogger().severe("Audit record rejected for level change to " + target.getUniqueId());
+            sender.sendMessage(ChatColor.GREEN + "Set " + target.getName() + "'s Platinum level to " + level + ".");
+        } catch (NumberFormatException invalid) {
+            sender.sendMessage(ChatColor.RED + "Level must be a whole number from 1 to 1,000,000.");
+        } catch (Exception failure) {
+            sender.sendMessage(ChatColor.RED + "Could not save the level change. Check the server log.");
+            plugin.getLogger().severe("Level adjustment failed: " + failure.getMessage());
+        }
+    }
+
+    private void handleAbilityCommand(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to manage Platinum abilities.");
+            return;
+        }
+        if (args.length != 4 || !("unlock".equalsIgnoreCase(args[2]) || "revoke".equalsIgnoreCase(args[2]))) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum ability <online-player> <unlock|revoke> <ability-id>");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        try {
+            String abilityId = args[3].trim().toLowerCase(java.util.Locale.ROOT);
+            if (!abilityId.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
+                sender.sendMessage(ChatColor.RED + "Use a valid ability ID (letters, numbers, dot, underscore or hyphen).");
+                return;
+            }
+            var profiles = plugin.getPlayerProfileModule().profiles();
+            PlayerProfile profile = profiles.get(target.getUniqueId()).orElse(null);
+            if (profile == null) {
+                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                return;
+            }
+            boolean unlock = "unlock".equalsIgnoreCase(args[2]);
+            boolean already = profile.hasAbility(abilityId);
+            if (already == unlock) {
+                sender.sendMessage(ChatColor.YELLOW + "That ability is already " + (unlock ? "unlocked." : "locked."));
+                return;
+            }
+            if (unlock) profile.unlockAbility(abilityId); else profile.lockAbility(abilityId);
+            try {
+                profiles.save(target.getUniqueId());
+            } catch (Exception saveFailure) {
+                if (unlock) profile.lockAbility(abilityId); else profile.unlockAbility(abilityId);
+                throw saveFailure;
+            }
+            boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
+                    sender instanceof Player actor ? actor.getUniqueId() : null,
+                    unlock ? "admin.profile.ability_unlock" : "admin.profile.ability_revoke",
+                    target.getUniqueId().toString(), "SUCCESS", "ability=" + abilityId);
+            if (!audited) plugin.getLogger().severe("Audit record rejected for ability change to " + target.getUniqueId());
+            sender.sendMessage(ChatColor.GREEN + (unlock ? "Unlocked " : "Revoked ") + abilityId
+                    + (unlock ? " for " : " from ") + target.getName() + ".");
+        } catch (Exception failure) {
+            sender.sendMessage(ChatColor.RED + "Could not save the ability change. Check the server log.");
+            plugin.getLogger().severe("Ability adjustment failed: " + failure.getMessage());
         }
     }
 
@@ -215,6 +326,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             case "players" -> {
                 if (slot == 49) openAdmin(player);
+                else if (slot == 45 && holder.pageIndex > 0) openPlayers(player, holder.pageIndex - 1);
+                else if (slot == 53) openPlayers(player, holder.pageIndex + 1);
                 else if (slot >= 0 && slot < 36) {
                     ItemStack clicked = event.getCurrentItem();
                     if (clicked != null && clicked.getType() == Material.PLAYER_HEAD
@@ -234,7 +347,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
 
     private void openPlayers(Player viewer, int page) {
-        Inventory inventory = inventory(54, "PlatinumBridge • Online Players", "players");
+        Inventory inventory = Bukkit.createInventory(new PanelHolder("players", Math.max(0, page)),
+                54, "PlatinumBridge • Online Players");
         List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
         online.sort(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER));
         int start = Math.max(0, page) * 36;
@@ -244,6 +358,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     "Click to inspect Platinum profile.", "UUID: " + target.getUniqueId()));
         }
         if (online.isEmpty()) inventory.setItem(22, item(Material.GRAY_DYE, ChatColor.GRAY + "No players online"));
+        if (page > 0) inventory.setItem(45, item(Material.ARROW, ChatColor.YELLOW + "Previous page"));
+        if (start + 36 < online.size()) inventory.setItem(53, item(Material.ARROW, ChatColor.YELLOW + "Next page"));
         inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to Admin Mode."));
         viewer.openInventory(inventory);
     }
@@ -293,7 +409,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private static final class PanelHolder implements InventoryHolder {
         private final String page;
-        private PanelHolder(String page) { this.page = page; }
+        private final int pageIndex;
+        private PanelHolder(String page, int pageIndex) {
+            this.page = page;
+            this.pageIndex = pageIndex;
+        }
         @Override public Inventory getInventory() { return null; }
     }
 }
