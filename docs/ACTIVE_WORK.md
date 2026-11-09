@@ -67,11 +67,11 @@ Batch 1 source implementation and test additions are committed. The tests have n
 - Added schema 5 exact `long` profile counters and generic owned-content IDs alongside existing decimal statistics.
 - Skill XP and skill levels now use exact integer counters, avoiding `double` precision loss above 2^53.
 - Existing schema 0–3 skill XP/level statistics are migrated only when non-negative whole numbers are within the exact integer range of a `double` (up to 2^53); larger legacy values are treated as ambiguous and are not guessed.
-- Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file.
+- Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file. Isolated tests now cover schema 5 round-trip, corrupt/missing primary recovery, backup preservation and future-schema rejection.
 - Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
 - Backup rotation validates the existing primary identity/schema first, so a damaged primary cannot overwrite the known-good backup.
-- Added 13 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata and generic ownership.
-- Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup.
+- Added 19 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata and generic ownership.
+- Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup. Isolated tests cover state reload, duplicate protection and recovery of uncertain STARTED transactions without automatic replay.
 - The Nether Star profile now links to progression and skills; skill entries open a detail page, and the route safely reports when the skills module is disabled.
 - Canonical content definitions now support namespaced IDs, kind, schema version, display name, tags, finite numeric attributes, platform asset references and optional behaviour/interaction/progression/reward extension references.
 - Player profiles now persist generic owned content IDs for future creature, vehicle and equipment ownership while preserving the existing Sleeve ownership API.
@@ -80,8 +80,8 @@ Batch 1 source implementation and test additions are committed. The tests have n
 
 ### Remaining in Batch 2
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
-2. Add persistence tests for backup recovery, schema migration and failed writes using an isolated temporary plugin data folder.
-3. Add restart/recovery tests for the reward ledger and trace every XP/reward mutation through save, rollback and audit.
+2. Add simulated write-failure tests and real schema 0–4 migration fixtures; current tests cover schema 5 round-trip and conservative legacy numeric boundaries.
+3. Trace every XP/reward mutation through save, rollback and audit, including all failure paths.
 4. Add restart/recovery coverage and typed per-content progression/behaviour/reward engines before expanding creatures and vehicles.
 5. Check every player-facing Nether Star destination for working navigation and clear disabled states.
 
