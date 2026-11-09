@@ -47,6 +47,7 @@ Package: `com.platinum.core.ability`
 - The migration uses the existing movement configuration values and AuraSkills agility placeholder, with safe fallback values if the placeholder is unavailable.
 - Sneak input is arbitrated centrally while airborne: sprinting selects combat-roll; otherwise it selects air-dash. This removes the old two-listener overlap when the migration is enabled.
 - `mechanics.ability-engine-movement.enabled` defaults to `false`. With the default, all three legacy handlers remain active. When explicitly enabled, the new module owns those three inputs and the old listeners are skipped; floor-slide, grapple and other mechanics are unchanged.
+- Individual legacy switches for double-jump, air-dash and combat-roll are still respected inside the migrated module. Sneak input is deterministic: sprinting selects combat-roll when enabled; otherwise air-dash is used when enabled.
 - This is a controlled migration slice, not a claim that every movement mechanic has been ported. Wall-run and grapple migration remain future work.
 
 ### Combat engine
@@ -97,8 +98,10 @@ Package: `com.platinum.command`
 - `/platinum` now opens a Bukkit inventory control panel instead of being an unassigned command.
 - Admin Mode and Developer Mode are separate entry points with separate permission checks.
 - The Admin page currently reports the implemented service foundations and clearly states that legacy balances have not been migrated.
-- The Developer page lists registered typed settings and displays an honest empty state until settings are registered.
-- `/platinum confirm` and `/platinum cancel` are developer-permission-gated subcommands for the existing short-lived confirmation workflow.
+- The Developer page lists registered typed settings.
+- `/platinum setting <setting-id> <value>` exposes only registered numeric controls; arbitrary config paths cannot be written.
+- Registered movement tuning controls are `movement.double-jump.base-height` (0.1–3.0), `movement.air-dash.multiplier` (0.1–5.0) and `movement.combat-roll.multiplier` (0.1–5.0). Each requires confirmation and persists to config; failed config writes roll back the in-memory value.
+- `/platinum confirm` and `/platinum cancel` are developer-permission-gated subcommands for the existing 30-second, one-use confirmation workflow.
 - Admin Mode can list online players and inspect loaded Platinum-owned XP, level, unlocked abilities and statistic counts. It does not expose Vault balances or third-party skill values as if Platinum owned them.
 - `/platinum xp <online-player> <add|set> <amount>` supports staff XP adjustments with input bounds, save-to-profile and audit records.
 - `/platinum level <online-player> set <1-1000000>` changes the separately stored Platinum level; it does not silently recalculate XP.
@@ -107,7 +110,7 @@ Package: `com.platinum.command`
 - The online-player inventory now has previous/next pagination controls (36 players per page).
 - The inventory click handler rechecks admin permission while the panel is open.
 - Inventory clicks are cancelled and routed only when the top inventory belongs to this panel; player inventory clicks are not intercepted.
-- This is an initial control surface, not the finished admin GUI. Cash edits, live gameplay controls, paginated diagnostics and broader settings registration still need implementation.
+- This is an initial control surface, not the finished admin GUI. Cash edits, broader live gameplay controls, paginated diagnostics and a fully interactive inventory-based settings editor still need implementation.
 
 ### Admin and Developer settings foundation
 Package: `com.platinum.core.admin`
