@@ -25,7 +25,7 @@ The reviewed default-branch source baseline contains:
 
 The committed `build/classes/java/main/` tree contains compiled class files for the plugin packages. This proves that compiled outputs were committed at some point; it does **not** prove that the current source revision builds cleanly or that those class files match the current source. Build outputs should be treated as generated artefacts during the repository-hygiene review, not as proof of a reproducible build.
 
-The complete initial Java source/dependency list and per-file local-JAR inventory are recorded in [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md). The source-level adapter capability, API usage and lifecycle assessment is now recorded in [Integration Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md).
+The complete initial Java source/dependency list and per-file local-JAR inventory are recorded in [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md). The source-level adapter capability, API usage and lifecycle assessment is now recorded in [Integration Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). Existing mechanics and their proposed native module destinations are mapped in [Gameplay Feature and Module Map](GAMEPLAY_FEATURE_AND_MODULE_MAP.md).
 
 ## 2. Build and runtime baseline
 
