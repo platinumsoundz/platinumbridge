@@ -6,6 +6,7 @@ import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.core.profile.ProgressionGameplayModule;
 import com.platinum.core.profile.ProgressionUnlockService;
+import com.platinum.core.profile.SkillProgressionModule;
 import com.platinum.core.ability.AbilityModule;
 import com.platinum.core.ability.MovementAbilityModule;
 import com.platinum.core.combat.CombatModule;
@@ -58,6 +59,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private SleeveModule sleeveModule;
     private PlaceholderModule placeholderModule;
     private ShopModule shopModule;
+    private SkillProgressionModule skillProgressionModule;
 
     @Override
     public void onEnable() {
@@ -98,6 +100,7 @@ public class Platinum extends JavaPlugin implements Listener {
             sleeveModule = new SleeveModule(playerProfileModule);
             placeholderModule = new PlaceholderModule();
             shopModule = new ShopModule();
+            skillProgressionModule = new SkillProgressionModule(this);
             ProgressionGameplayModule progressionGameplayModule =
                     new ProgressionGameplayModule(this, progressionService);
             moduleRegistry.register(playerProfileModule);
@@ -111,6 +114,7 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(auditModule);
             moduleRegistry.register(economyModule);
             moduleRegistry.register(shopModule);
+            moduleRegistry.register(skillProgressionModule);
             moduleRegistry.register(adminModule);
             moduleRegistry.register(sleeveModule);
             moduleRegistry.register(placeholderModule);
@@ -254,5 +258,9 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ShopModule getShopModule() {
         return shopModule;
+    }
+
+    public SkillProgressionModule getSkillProgressionModule() {
+        return skillProgressionModule;
     }
 }
