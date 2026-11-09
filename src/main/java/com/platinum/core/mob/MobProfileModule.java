@@ -142,9 +142,6 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             case "champion" -> ChatColor.GOLD;
             default -> ChatColor.GRAY;
         };
-        monster.setCustomName(rankColor + (rank.equals("common") ? "" : title(rank) + " ")
-                + monster.getType().name().replace('_', ' ')
-                + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]");
         String generated = rankColor + (rank.equals("common") ? "" : title(rank) + " ")
                 + monster.getType().name().replace('_', ' ')
                 + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]";
