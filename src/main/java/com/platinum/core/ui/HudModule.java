@@ -1,0 +1,168 @@
+package com.platinum.core.ui;
+
+import com.platinum.Platinum;
+import com.platinum.core.profile.PlayerProfile;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * First-party HUD foundation. Platinum only attaches a scoreboard when the
+ * player is still using the server main scoreboard; external scoreboards are
+ * respected and the Platinum HUD is skipped for that player.
+ */
+public final class HudModule implements com.platinum.core.module.PlatinumModule, Listener {
+    private final Map<UUID, Scoreboard> ownedBoards = new HashMap<>();
+    private final Map<UUID, String> lastFrames = new HashMap<>();
+    private Platinum plugin;
+    private BukkitTask refreshTask;
+    private boolean enabled;
+
+    @Override public String id() { return "hud"; }
+    @Override public String displayName() { return "Unified HUD and Player Nameplates"; }
+
+    @Override
+    public void enable(com.platinum.core.module.ModuleContext context) {
+        plugin = (Platinum) context.plugin();
+        enabled = plugin.getConfig().getBoolean("core.hud.enabled", true);
+        context.registerListener(this);
+        if (!enabled) return;
+        for (Player player : Bukkit.getOnlinePlayers()) attach(player);
+        long interval = Math.max(10L, plugin.getConfig().getLong("core.hud.update-interval-ticks", 20L));
+        refreshTask = context.runTaskTimer(this::refreshAll, interval, interval);
+    }
+
+    @EventHandler public void onJoin(PlayerJoinEvent event) {
+        if (enabled) Bukkit.getScheduler().runTask(plugin, () -> attach(event.getPlayer()));
+    }
+
+    @EventHandler public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        ownedBoards.remove(id);
+        lastFrames.remove(id);
+    }
+
+    public boolean isEnabled() { return enabled; }
+
+    private void attach(Player player) {
+        if (!enabled || !player.isOnline()
+                || !plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)
+                && !plugin.getConfig().getBoolean("core.hud.nameplates.players", true)) return;
+        var manager = Bukkit.getScoreboardManager();
+        if (manager == null || player.getScoreboard() != manager.getMainScoreboard()) return;
+        Scoreboard board = manager.getNewScoreboard();
+        ownedBoards.put(player.getUniqueId(), board);
+        player.setScoreboard(board);
+        if (plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)) {
+            Objective objective = board.registerNewObjective("platinum_hud", "dummy",
+                    ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "PLATINUM");
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        }
+        refresh(player);
+    }
+
+    private void refreshAll() {
+        if (!enabled) return;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!ownedBoards.containsKey(player.getUniqueId())) attach(player);
+            refresh(player);
+        }
+    }
+
+    private void refresh(Player player) {
+        Scoreboard board = ownedBoards.get(player.getUniqueId());
+        if (board == null || player.getScoreboard() != board) return;
+        if (plugin.getConfig().getBoolean("core.hud.nameplates.players", true)) {
+            updateNameplate(player, board);
+        }
+        if (!plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)) return;
+        Objective objective = board.getObjective("platinum_hud");
+        if (objective == null) return;
+
+        PlayerProfile profile = null;
+        try {
+            profile = plugin.getPlayerProfileModule().profiles().get(player.getUniqueId()).orElse(null);
+        } catch (RuntimeException ignored) { }
+        int level = profile == null ? 1 : profile.level();
+        long xp = profile == null ? 0L : profile.experience();
+        BigDecimal balance;
+        try { balance = plugin.getEconomyModule().service().balance(player.getUniqueId()); }
+        catch (RuntimeException ignored) { balance = BigDecimal.ZERO; }
+        if (balance == null) balance = BigDecimal.ZERO;
+
+        String[] lines = {
+                ChatColor.GRAY + "Level: " + ChatColor.WHITE + level,
+                ChatColor.GRAY + "XP: " + ChatColor.WHITE + xp,
+                ChatColor.GRAY + "Cash: " + ChatColor.GREEN + balance.toPlainString(),
+                ChatColor.DARK_GRAY + "----------------",
+                ChatColor.GRAY + "Agility: " + ChatColor.WHITE + skillLevel(profile, "agility"),
+                ChatColor.GRAY + "Thirst: " + ChatColor.WHITE + stat(profile, "survival.thirst", 100),
+                ChatColor.GRAY + "Stamina: " + ChatColor.WHITE + stat(profile, "survival.stamina", 100),
+                ChatColor.DARK_PURPLE + "Platinum Survival"
+        };
+        String frame = String.join("|", lines);
+        if (frame.equals(lastFrames.get(player.getUniqueId()))) return;
+        lastFrames.put(player.getUniqueId(), frame);
+        for (String entry : objective.getScoreboard().getEntries()) objective.getScoreboard().resetScores(entry);
+        int score = lines.length;
+        for (String line : lines) objective.getScore(line).setScore(score--);
+    }
+
+    private void updateNameplate(Player player, Scoreboard board) {
+        String teamName = "pl_" + player.getUniqueId().toString().replace("-", "").substring(0, 12);
+        Team team = board.getTeam(teamName);
+        if (team == null) team = board.registerNewTeam(teamName);
+        String prefix = ChatColor.DARK_GRAY + "[" + ChatColor.GOLD + "Lv."
+                + profileLevel(player) + ChatColor.DARK_GRAY + "] " + ChatColor.RESET;
+        if (!prefix.equals(team.getPrefix())) team.setPrefix(prefix);
+        if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
+    }
+
+    private int profileLevel(Player player) {
+        try {
+            return plugin.getPlayerProfileModule().profiles().get(player.getUniqueId())
+                    .map(PlayerProfile::level).orElse(1);
+        } catch (RuntimeException ignored) { return 1; }
+    }
+
+    private int skillLevel(PlayerProfile profile, String skill) {
+        if (profile == null) return 1;
+        try { return plugin.getSkillProgressionModule().service().snapshot(profile, skill).level(); }
+        catch (RuntimeException ignored) { return 1; }
+    }
+
+    private String stat(PlayerProfile profile, String key, int fallback) {
+        if (profile == null) return Integer.toString(fallback);
+        return Integer.toString((int) Math.round(profile.statistic(key)));
+    }
+
+    @Override
+    public void disable() {
+        if (plugin == null) return;
+        var manager = Bukkit.getScoreboardManager();
+        for (Map.Entry<UUID, Scoreboard> entry : ownedBoards.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player != null && player.getScoreboard() == entry.getValue() && manager != null) {
+                player.setScoreboard(manager.getMainScoreboard());
+            }
+        }
+        ownedBoards.clear();
+        lastFrames.clear();
+    }
+}
