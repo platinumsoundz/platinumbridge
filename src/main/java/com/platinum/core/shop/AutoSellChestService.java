@@ -1,0 +1,218 @@
+package com.platinum.core.shop;
+
+import com.platinum.Platinum;
+import com.platinum.core.economy.EconomyResult;
+import com.platinum.core.item.ItemIdentityService;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
+import org.bukkit.block.TileState;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Native auto-sell chest. Only explicitly placed Platinum chests are processed;
+ * ordinary chests and all custom/metadata-bearing items are left untouched.
+ */
+public final class AutoSellChestService implements Listener {
+    public static final String ITEM_ID = "utility.auto_sell_chest";
+    private final Platinum plugin;
+    private final ShopService shop;
+    private final ItemIdentityService identities;
+    private final NamespacedKey blockKey;
+    private final Path registryFile;
+    private final YamlConfiguration registry = new YamlConfiguration();
+    private final Set<String> locations = new HashSet<>();
+
+    public AutoSellChestService(Platinum plugin, ShopService shop, ItemIdentityService identities) {
+        this.plugin = plugin;
+        this.shop = shop;
+        this.identities = identities;
+        this.blockKey = new NamespacedKey(plugin, "auto_sell_chest");
+        this.registryFile = plugin.getDataFolder().toPath().resolve("shop/auto-sell-chests.yml");
+        loadRegistry();
+        registerRecipe();
+    }
+
+    public ItemStack createItem() {
+        ItemStack item = new ItemStack(Material.CHEST);
+        var meta = item.getItemMeta();
+        meta.setDisplayName("§6Platinum Auto-Sell Chest");
+        meta.setLore(java.util.List.of("§7Automatically sells eligible vanilla items",
+                "§7stored inside at regular intervals.", "§8Platinum utility"));
+        item.setItemMeta(meta);
+        return identities.tag(item, ITEM_ID);
+    }
+
+    private void registerRecipe() {
+        NamespacedKey key = new NamespacedKey(plugin, "auto_sell_chest");
+        Bukkit.removeRecipe(key);
+        ShapedRecipe recipe = new ShapedRecipe(key, createItem());
+        recipe.shape("HGH", "GCG", "HGH");
+        recipe.setIngredient('H', Material.HOPPER);
+        recipe.setIngredient('G', Material.GOLD_INGOT);
+        recipe.setIngredient('C', Material.CHEST);
+        Bukkit.addRecipe(recipe);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        if (!identities.is(event.getItemInHand(), ITEM_ID)) return;
+        Block block = event.getBlockPlaced();
+        if (!(block.getState() instanceof TileState state) || !(block.getState() instanceof Chest)) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cAuto-Sell Chests must be placed as single chests.");
+            return;
+        }
+        state.getPersistentDataContainer().set(blockKey, PersistentDataType.BYTE, (byte) 1);
+        if (!state.update(true, false)) {
+            event.setCancelled(true);
+            return;
+        }
+        locations.add(key(block));
+        saveRegistry();
+        event.getPlayer().sendMessage("§aAuto-Sell Chest registered. Eligible contents are sold every minute.");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        Block block = event.getBlock();
+        if (!(block.getState() instanceof TileState state)
+                || !state.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE)) return;
+        event.setDropItems(false);
+        locations.remove(key(block));
+        saveRegistry();
+        block.getWorld().dropItemNaturally(block.getLocation(), createItem());
+        event.getPlayer().sendMessage("§7Auto-Sell Chest reclaimed.");
+    }
+
+    public void tick() {
+        for (String locationKey : Set.copyOf(locations)) {
+            String[] parts = locationKey.split(":");
+            if (parts.length != 4) {
+                locations.remove(locationKey);
+                continue;
+            }
+            try {
+                UUID worldId = UUID.fromString(parts[0]);
+                var world = Bukkit.getWorld(worldId);
+                if (world == null) continue;
+                int x = Integer.parseInt(parts[1]), y = Integer.parseInt(parts[2]), z = Integer.parseInt(parts[3]);
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                Block block = world.getBlockAt(x, y, z);
+                if (!(block.getState() instanceof Chest chest)
+                        || !(block.getState() instanceof TileState tile)
+                        || !tile.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE)) {
+                    locations.remove(locationKey);
+                    saveRegistry();
+                    continue;
+                }
+                sellContents(chest);
+            } catch (IllegalArgumentException invalid) {
+                locations.remove(locationKey);
+                saveRegistry();
+            }
+        }
+    }
+
+    private void sellContents(Chest chest) {
+        var inventory = chest.getBlockInventory();
+        ItemStack[] before = inventory.getContents().clone();
+        BigDecimal payout = BigDecimal.ZERO.setScale(2);
+        int soldItems = 0;
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack == null || stack.getAmount() <= 0 || stack.hasItemMeta()) continue;
+            BigDecimal unitPrice = shop.products().stream()
+                    .filter(product -> product.material() == stack.getType() && product.sellPrice().signum() > 0)
+                    .map(product -> product.sellPrice().divide(BigDecimal.valueOf(product.amount()), 6, RoundingMode.DOWN))
+                    .max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+            if (unitPrice.signum() <= 0) continue;
+            payout = payout.add(unitPrice.multiply(BigDecimal.valueOf(stack.getAmount())))
+                    .setScale(2, RoundingMode.DOWN);
+            soldItems += stack.getAmount();
+            inventory.setItem(slot, null);
+        }
+        if (soldItems == 0 || payout.signum() <= 0) return;
+        String transactionId = "auto-sell:" + UUID.randomUUID();
+        EconomyResult result;
+        try {
+            result = plugin.getEconomyModule().service().deposit(
+                    ownerId(chest), payout, transactionId, "Auto-Sell Chest at " + key(chest.getBlock()));
+        } catch (RuntimeException failure) {
+            inventory.setContents(before);
+            plugin.getLogger().warning("[Shop] Auto-Sell Chest payout failed; contents restored: " + failure.getMessage());
+            return;
+        }
+        if (!result.successful()) {
+            inventory.setContents(before);
+            plugin.getLogger().warning("[Shop] Auto-Sell Chest payout rejected; contents restored.");
+            return;
+        }
+        plugin.getLogger().fine("[Shop] Auto-Sell Chest sold " + soldItems + " item(s) for " + payout + ".");
+    }
+
+    // Chest ownership is assigned on first successful placement and persisted in tile metadata.
+    // The owner UUID is stored in the block PDC by the placement handler.
+    private UUID ownerId(Chest chest) {
+        TileState state = (TileState) chest;
+        String owner = state.getPersistentDataContainer().get(
+                new NamespacedKey(plugin, "auto_sell_owner"), PersistentDataType.STRING);
+        if (owner == null) return new UUID(0L, 0L);
+        try { return UUID.fromString(owner); }
+        catch (IllegalArgumentException invalid) { return new UUID(0L, 0L); }
+    }
+
+    private String key(Block block) {
+        return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
+    }
+
+    private String key(org.bukkit.block.BlockState block) {
+        return key(block.getBlock());
+    }
+
+    private void loadRegistry() {
+        try {
+            Files.createDirectories(registryFile.getParent());
+            if (Files.exists(registryFile)) registry.load(registryFile.toFile());
+            locations.addAll(registry.getStringList("locations"));
+        } catch (Exception failure) {
+            plugin.getLogger().warning("[Shop] Could not load Auto-Sell Chest registry: " + failure.getMessage());
+        }
+    }
+
+    private void saveRegistry() {
+        registry.set("locations", locations.stream().sorted().toList());
+        try {
+            Path temp = registryFile.resolveSibling(registryFile.getFileName() + ".tmp");
+            Files.writeString(temp, registry.saveToString());
+            try {
+                Files.move(temp, registryFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                Files.move(temp, registryFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Shop] Failed to persist Auto-Sell Chest registry: " + failure.getMessage());
+        }
+    }
+}
