@@ -63,13 +63,8 @@ public final class ModuleRegistry {
                 continue;
             }
 
-            List<String> unavailableDependencies = entry.module.dependencies().stream()
-                    .map(dependency -> dependency.toLowerCase(Locale.ROOT))
-                    .filter(dependency -> {
-                        Entry required = entries.get(dependency);
-                        return required == null || required.state != ModuleState.ENABLED;
-                    })
-                    .toList();
+            List<String> unavailableDependencies = unavailableDependencies(
+                    entry.module, states());
             if (!unavailableDependencies.isEmpty()) {
                 entry.state = ModuleState.BLOCKED;
                 entry.lastError = "Required module(s) unavailable: " + String.join(", ", unavailableDependencies);
@@ -143,6 +138,17 @@ public final class ModuleRegistry {
         Map<String, ModuleState> snapshot = new LinkedHashMap<>();
         entries.forEach((id, entry) -> snapshot.put(id, entry.state));
         return Collections.unmodifiableMap(snapshot);
+    }
+
+    static List<String> unavailableDependencies(PlatinumModule module,
+                                                Map<String, ModuleState> currentStates) {
+        Objects.requireNonNull(module, "module");
+        Objects.requireNonNull(currentStates, "currentStates");
+        return module.dependencies().stream()
+                .map(dependency -> Objects.requireNonNull(dependency, "dependency")
+                        .trim().toLowerCase(Locale.ROOT))
+                .filter(dependency -> currentStates.get(dependency) != ModuleState.ENABLED)
+                .toList();
     }
 
     private void rollback(Entry entry) {
