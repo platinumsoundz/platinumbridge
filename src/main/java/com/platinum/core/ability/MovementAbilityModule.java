@@ -24,6 +24,9 @@ public final class MovementAbilityModule implements PlatinumModule {
 
     private AbilityService abilities;
     private Platinum plugin;
+    private boolean doubleJumpEnabled;
+    private boolean airDashEnabled;
+    private boolean combatRollEnabled;
 
     @Override
     public String id() {
@@ -44,16 +47,28 @@ public final class MovementAbilityModule implements PlatinumModule {
         }
 
         abilities = plugin.getAbilityModule().service();
-        abilities.register(new AbilityDefinition("double_jump", 500L, null,
-                player -> player.getGameMode() != GameMode.CREATIVE
-                        && player.getGameMode() != GameMode.SPECTATOR,
-                this::doubleJump));
-        abilities.register(new AbilityDefinition("air_dash", 500L, null,
-                this::isAirborne, this::airDash));
-        abilities.register(new AbilityDefinition("combat_roll", 500L, null,
-                this::isAirborne, this::combatRoll));
+        doubleJumpEnabled = plugin.getConfig().getBoolean("mechanics.double-jump.enabled", true);
+        airDashEnabled = plugin.getConfig().getBoolean("mechanics.air-dash.enabled", true);
+        combatRollEnabled = plugin.getConfig().getBoolean("mechanics.combat-roll.enabled", true);
 
-        context.registerListener(new MovementInputListener());
+        if (doubleJumpEnabled) {
+            abilities.register(new AbilityDefinition("double_jump", 500L, null,
+                    player -> player.getGameMode() != GameMode.CREATIVE
+                            && player.getGameMode() != GameMode.SPECTATOR,
+                    this::doubleJump));
+        }
+        if (airDashEnabled) {
+            abilities.register(new AbilityDefinition("air_dash", 500L, null,
+                    this::isAirborne, this::airDash));
+        }
+        if (combatRollEnabled) {
+            abilities.register(new AbilityDefinition("combat_roll", 500L, null,
+                    this::isAirborne, this::combatRoll));
+        }
+
+        if (doubleJumpEnabled || airDashEnabled || combatRollEnabled) {
+            context.registerListener(new MovementInputListener());
+        }
         plugin.getLogger().info("[Platinum] Ability-engine movement migration enabled (double jump, air dash, combat roll).");
     }
 
@@ -106,7 +121,8 @@ public final class MovementAbilityModule implements PlatinumModule {
         @EventHandler
         public void onDoubleJump(PlayerToggleFlightEvent event) {
             Player player = event.getPlayer();
-            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) {
+            if (!doubleJumpEnabled || player.getGameMode() == GameMode.CREATIVE
+                    || player.getGameMode() == GameMode.SPECTATOR) {
                 return;
             }
             AbilityResult result = abilities.activate(player, "double_jump");
@@ -121,10 +137,14 @@ public final class MovementAbilityModule implements PlatinumModule {
             Player player = event.getPlayer();
             if (!isAirborne(player)) return;
 
-            // A sprinting player receives the roll; otherwise the air-dash.
-            // This makes the two legacy sneak listeners deterministic.
-            String selected = player.isSprinting() ? "combat_roll" : "air_dash";
-            abilities.activate(player, selected);
+            // A sprinting player receives the roll when enabled; otherwise
+            // air-dash is the fallback. The two legacy sneak listeners no
+            // longer race to apply different velocities.
+            if (player.isSprinting() && combatRollEnabled) {
+                abilities.activate(player, "combat_roll");
+            } else if (airDashEnabled) {
+                abilities.activate(player, "air_dash");
+            }
         }
     }
 }
