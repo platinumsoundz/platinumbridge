@@ -6,6 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
 
@@ -15,6 +16,7 @@ import java.io.IOException;
 public final class PlayerProfileModule implements PlatinumModule {
 
     private PlayerProfileService profiles;
+    private JavaPlugin plugin;
 
     @Override
     public String id() {
@@ -28,7 +30,8 @@ public final class PlayerProfileModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
-        profiles = new PlayerProfileService(context.plugin());
+        plugin = context.plugin();
+        profiles = new PlayerProfileService(plugin);
         context.registerListener(new SessionListener());
         context.plugin().getServer().getOnlinePlayers().forEach(player -> load(player.getUniqueId()));
     }
@@ -78,11 +81,8 @@ public final class PlayerProfileModule implements PlatinumModule {
         }
 
         private void contextLog(String message, Exception exception) {
-            profilesPlugin().getLogger().severe(message + ": " + exception.getMessage());
+            plugin.getLogger().severe(message + ": " + exception.getMessage());
         }
 
-        private org.bukkit.plugin.java.JavaPlugin profilesPlugin() {
-            return org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(PlayerProfileModule.class);
-        }
     }
 }
