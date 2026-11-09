@@ -16,6 +16,11 @@ PlatinumBridge is intended to become a reusable game platform for multiple Minec
 6. [Development Blueprint](docs/PLATINUMBRIDGE_BLUEPRINT.md) — repository audit and delivery batches.
 7. [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md) — intended Gradle pipeline, dependency policy and clean Paper test-server setup.
 8. [IntelliJ Setup](docs/INTELLIJ_SETUP.md) — how to clone the GitHub repository and open/build it in IntelliJ IDEA.
+9. [Phase 0 Audit Report](docs/PHASE_0_AUDIT_REPORT.md) — current source/build findings and blockers.
+10. [Dependency and Source Register](docs/DEPENDENCY_AND_SOURCE_REGISTER.md) — local JAR inventory and direct API usage.
+11. [Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md) — existing config and gameplay coverage.
+12. [Tracked Server Tree Audit](docs/SERVER_TREE_AUDIT.md) — checked-in server/world data footprint.
+13. [Current Bootstrap and Lifecycle](docs/CURRENT_BOOTSTRAP_AND_LIFECYCLE.md) — startup order and lifecycle risks.
 
 ## Product decisions at a glance
 
