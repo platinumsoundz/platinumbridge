@@ -341,6 +341,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection"),
                 ChatColor.GRAY + "Food poisoning: " + condition(profile, "survival.food_poisoning"),
                 ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion")));
+        var survival = plugin.getSurvivalModule();
+        boolean bloodMoon = survival.isBloodMoonActive(player.getWorld());
+        boolean acidRain = survival.isAcidRainActive(player.getWorld());
+        inventory.setItem(19, button(Material.REDSTONE_TORCH, ChatColor.DARK_RED + "Blood Moon",
+                bloodMoon ? ChatColor.RED + "ACTIVE • Hostile mobs are empowered"
+                        : ChatColor.GRAY + "Inactive • Watch the night sky."));
+        inventory.setItem(21, button(Material.WATER_BUCKET, ChatColor.GREEN + "Acid Rain",
+                acidRain ? ChatColor.RED + "ACTIVE • Take shelter immediately"
+                        : ChatColor.GRAY + "Inactive • Shelter protects you during storms."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
