@@ -118,9 +118,11 @@ public class Platinum extends JavaPlugin implements Listener {
             new com.platinum.events.EventsRegister(this).registerAll();
 
             PlatinumCommand platinumCommand = new PlatinumCommand(this);
+            PlatinumMenu platinumMenu = new PlatinumMenu(this);
             bindCommand("platinum", platinumCommand);
-            bindCommand("menu", new PlatinumMenu());
+            bindCommand("menu", platinumMenu);
             getServer().getPluginManager().registerEvents(platinumCommand, this);
+            getServer().getPluginManager().registerEvents(platinumMenu, this);
             bindCommand("bridgereload", new BridgeReloadCommand(this));
             bindCommand("open_sellgui", new BridgeCommand());
 
