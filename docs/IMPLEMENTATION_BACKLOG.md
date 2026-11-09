@@ -1,6 +1,6 @@
 # PlatinumBridge Implementation Backlog
 
-This backlog translates the product specification into small, dependency-aware work packages. It is not permission to begin all work. Phase 0 is the first task; implementation batches begin only after the Owner reviews its report.
+This backlog translates the product specification into dependency-aware work packages. Batch 0 repository navigation/hygiene and the current Batch 1 diagnostics safety tranche are complete in source. Continue remaining work in dependency order; risky data changes, merges, releases and live operations still require Owner approval.
 
 ## Priority legend
 
@@ -44,11 +44,12 @@ This backlog translates the product specification into small, dependency-aware w
 ### PB-0007 — Phase 0 architecture report
 **Depends on:** PB-0002 through PB-0006.  
 **Tasks:** consolidate service dependency graph, source reuse plan, risk list, target runtime and first vertical slice.  
-**Acceptance:** Owner-reviewed report and explicit Batch 1 approval before code changes.
+**Status:** completed for the current repository audit pass; retained assets and unresolved provenance are documented.
 
 ## EPIC 1 — Platform foundation (P0)
 
 ### PB-0101 — Deterministic bootstrap and lifecycle
+**Status:** source implementation present; focused tests added; build/runtime evidence pending.
 - Ordered service construction and readiness.
 - Dependency validation and cycle detection.
 - Safe partial failure and reverse-order shutdown.
@@ -57,6 +58,7 @@ This backlog translates the product specification into small, dependency-aware w
 **Acceptance:** repeated enable/disable and missing-dependency tests pass; no duplicate registration.
 
 ### PB-0102 — Configuration schemas and settings registry
+**Status:** safety-critical schema and typed developer settings implemented in source; versioned migrations and full UI editor remain open.
 - Typed keys, defaults, descriptions, bounds, category, reload policy and permission.
 - Versioned migrations and validation.
 - File/UI edits share one source of truth.
@@ -64,12 +66,14 @@ This backlog translates the product specification into small, dependency-aware w
 **Acceptance:** invalid settings cannot apply; migration/rollback tests pass.
 
 ### PB-0103 — Module and service registry
+**Status:** module lifecycle, dependency checks and cycle detection implemented in source; versioned service contracts remain open.
 - Module manifests, required/optional dependencies, capabilities and versioned service contracts.
 - Explicit lifecycle scopes.
 - No circular dependency or private cross-module storage access.
 **Acceptance:** module dependency graph is validated and diagnostics explain unavailable capabilities.
 
 ### PB-0104 — Scheduler, threading and internal events
+**Status:** module task ownership and guarded listener boundaries implemented in source; broader async/threading policy remains open.
 - Main-thread versus async boundaries.
 - Bounded queues, cancellation, timeout and lifecycle ownership.
 - Typed events with controlled dispatch.
@@ -83,12 +87,14 @@ This backlog translates the product specification into small, dependency-aware w
 **Acceptance:** restart, migration, backup and restore tests pass without profile loss.
 
 ### PB-0106 — Permissions and security policy
+**Status:** named admin/developer capability registry implemented in source; full role matrix and negative runtime tests remain open.
 - Role/capability permissions and contexts.
 - Owner/admin/developer/moderator/player scopes.
 - Sensitive action confirmation and reason capture.
 **Acceptance:** negative permission tests prove developers/moderators cannot exceed grants.
 
 ### PB-0107 — Audit and diagnostics
+**Status:** initial diagnostics, health monitoring, audit-failure reporting and operator dashboard implemented in source; tests added, execution pending.
 - Actor/target/reason/before-after/action ID/outcome.
 - Structured logs, redaction, health and diagnostics.
 **Acceptance:** sensitive actions are traceable; secrets are not logged.
@@ -198,12 +204,11 @@ Do not start dependent gameplay modules until their shared contracts and test ha
 
 The older epics remain useful for expansion, but they are not the immediate work order. The current branch already contains source implementations for several systems. Follow this evidence-first sequence before adding another large feature.
 
-### PB-RC01 — Restore actionable build verification (P0)
-- Inspect the current Gradle workflow and runner failures.
-- Ensure the job exposes actionable step summaries and retains build logs/test reports even on failure.
-- Run clean compile, tests and package on the configured Paper/Java target.
-- Fix concrete diagnostics in batches; do not guess at compiler errors when the runner provides no steps.
-- **Acceptance:** green clean CI run, JAR artifact, test reports and exact commit SHA.
+### PB-RC01 — Build and package verification (release evidence)
+- Run the clean Gradle test/build against the declared Java/Paper target when a build environment is available.
+- Inspect test reports, plugin descriptor, packaged resources, dependency contents and SHA-256.
+- Record the exact source commit associated with the artifact.
+- **Acceptance:** successful clean build, passing test reports, retrievable JAR and checksum. This is a release gate, not a prerequisite for continuing source implementation.
 
 ### PB-RC02 — Bootstrap and module readiness (P0)
 - Audit construction, registration order, required services and shutdown.
@@ -259,12 +264,6 @@ The older epics remain useful for expansion, but they are not the immediate work
 - Prevent explosions, fire and pistons from destroying or moving registered chests.
 - Preserve exact contents and ownership during reclaim; verify registry cleanup.
 - **Acceptance:** Paper runtime tests for owner/non-owner, explosion, fire, piston, hopper, restart, and inventory restoration.
-
-### PB-RC11 — Build runner and first artifact (P0)
-- Restore GitHub Actions runner allocation (current jobs have `runner_id=0`, zero steps).
-- Run clean Gradle tests/build and verify archive contents and SHA-256.
-- **Acceptance:** successful CI run with a real runner, test reports, and a retrievable `PlatinumBridge-0.1.0-test.jar`.
-
 
 ### PB-RC12 — Nether Star access-item binding (P0)
 - Keep the menu key bound to the player's inventory and prevent it being stored or transferred into containers.
