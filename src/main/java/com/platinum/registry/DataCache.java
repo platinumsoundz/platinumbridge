@@ -9,10 +9,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DataCache {
 
     private static final Map<UUID, Double> eldenMultipliers = new ConcurrentHashMap<>();
-    private static final Map<UUID, Integer> totalSkillCaches = new HashMap<>();
-    private static final Map<UUID, Boolean> combatStates = new HashMap<>();
-    private static final Map<UUID, Double> miningBoosts = new HashMap<>();
-    private static final Map<UUID, String> playerPrefixes = new HashMap<>();
+    private static final Map<UUID, Integer> totalSkillCaches = new ConcurrentHashMap<>();
+    private static final Map<UUID, Boolean> combatStates = new ConcurrentHashMap<>();
+    private static final Map<UUID, Double> miningBoosts = new ConcurrentHashMap<>();
+    private static final Map<UUID, String> playerPrefixes = new ConcurrentHashMap<>();
 
     public static void setEldenMultiplier(UUID uuid, double val) { eldenMultipliers.put(uuid, val); }
     public static double getEldenMultiplier(UUID uuid) { return eldenMultipliers.getOrDefault(uuid, 1.0); }
