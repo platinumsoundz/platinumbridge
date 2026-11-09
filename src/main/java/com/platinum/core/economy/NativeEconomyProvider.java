@@ -67,8 +67,13 @@ public final class NativeEconomyProvider implements EconomyProvider {
         BigDecimal normalized = normalize(amount);
         BigDecimal before = balance(accountId);
         data.set("balances." + accountId, before.add(normalized).toPlainString());
-        persist();
-        return true;
+        try {
+            persist();
+            return true;
+        } catch (RuntimeException failure) {
+            data.set("balances." + accountId, before.toPlainString());
+            throw failure;
+        }
     }
 
     @Override
@@ -78,8 +83,13 @@ public final class NativeEconomyProvider implements EconomyProvider {
         BigDecimal before = balance(accountId);
         if (before.compareTo(normalized) < 0) return false;
         data.set("balances." + accountId, before.subtract(normalized).toPlainString());
-        persist();
-        return true;
+        try {
+            persist();
+            return true;
+        } catch (RuntimeException failure) {
+            data.set("balances." + accountId, before.toPlainString());
+            throw failure;
+        }
     }
 
     private BigDecimal normalize(BigDecimal amount) {
