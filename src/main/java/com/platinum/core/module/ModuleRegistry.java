@@ -100,11 +100,13 @@ public final class ModuleRegistry {
             return;
         }
         started = true;
-        java.util.Set<String> cyclicModules = dependencyCycles(dependencyGraph());
+        Map<String, List<String>> dependencyGraph = dependencyGraph();
+        java.util.Set<String> cyclicModules = dependencyCycles(dependencyGraph);
 
         for (Map.Entry<String, Entry> item : entries.entrySet()) {
             String id = item.getKey();
             Entry entry = item.getValue();
+            if (entry.state == ModuleState.FAILED) continue;
             if (cyclicModules.contains(id)) {
                 entry.state = ModuleState.BLOCKED;
                 entry.lastError = "Dependency cycle detected in the module graph.";
@@ -122,7 +124,7 @@ public final class ModuleRegistry {
             }
 
             List<String> unavailableDependencies = unavailableDependencies(
-                    entry.module, states());
+                    dependencyGraph.getOrDefault(id, List.of()), states());
             if (!unavailableDependencies.isEmpty()) {
                 entry.state = ModuleState.BLOCKED;
                 entry.lastError = "Required module(s) unavailable: " + String.join(", ", unavailableDependencies);
@@ -216,7 +218,19 @@ public final class ModuleRegistry {
 
     private Map<String, List<String>> dependencyGraph() {
         Map<String, List<String>> graph = new LinkedHashMap<>();
-        entries.forEach((id, entry) -> graph.put(id, List.copyOf(entry.module.dependencies())));
+        entries.forEach((id, entry) -> {
+            try {
+                List<String> dependencies = Objects.requireNonNull(entry.module.dependencies(),
+                        "module dependencies");
+                graph.put(id, List.copyOf(dependencies));
+            } catch (RuntimeException | LinkageError failure) {
+                entry.state = ModuleState.FAILED;
+                entry.lastError = "Could not read module dependencies: " + safeMessage(failure);
+                graph.put(id, List.of());
+                diagnose(DiagnosticSeverity.ERROR, id, DiagnosticPhase.VALIDATION,
+                        entry.lastError, failure);
+            }
+        });
         return graph;
     }
 
@@ -255,8 +269,14 @@ public final class ModuleRegistry {
     static List<String> unavailableDependencies(PlatinumModule module,
                                                 Map<String, ModuleState> currentStates) {
         Objects.requireNonNull(module, "module");
+        return unavailableDependencies(module.dependencies(), currentStates);
+    }
+
+    static List<String> unavailableDependencies(List<String> dependencies,
+                                                Map<String, ModuleState> currentStates) {
+        Objects.requireNonNull(dependencies, "dependencies");
         Objects.requireNonNull(currentStates, "currentStates");
-        return module.dependencies().stream()
+        return dependencies.stream()
                 .map(dependency -> Objects.requireNonNull(dependency, "dependency")
                         .trim().toLowerCase(Locale.ROOT))
                 .filter(dependency -> currentStates.get(dependency) != ModuleState.ENABLED)
