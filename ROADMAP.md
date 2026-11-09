@@ -218,3 +218,14 @@ These checkboxes mean source implementation only. They do not mean compile, runt
 - [x] Add a spider/cave-spider climbing assist that only operates while vanilla climbing is already active and the target is above.
 - [x] Give each archetype independent config values and persistent cooldowns; retain shared per-player and global scan/update caps.
 - [ ] Compile, test and tune all three behaviours on a disposable Paper server. These are source implementations only; all mob movement switches remain disabled by default.
+
+
+## 2026-11-09 — health display and behaviour recognition
+
+- [x] Add player current/max HP to the Platinum sidebar and vanilla heart indicators below player names on Platinum-owned scoreboards.
+- [x] Add current/max mob HP to Platinum-owned mob nameplates with a bounded 10-tick refresh.
+- [x] Add nearby action-bar cues when ground-hunter, agile-skirmisher or climbing movement bursts actually trigger.
+- [x] Add player HUD preference and separate admin toggles for player health, mob health and mob ability notifications.
+- [ ] Compile and verify display slots, nameplate ownership, health refresh, action-bar priority and config/menu toggles on a clean Paper test server.
+
+Source implementation only; no compile or runtime verification is claimed.
