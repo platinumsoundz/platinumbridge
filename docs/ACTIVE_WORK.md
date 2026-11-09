@@ -2,8 +2,9 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 2 — complete player journey and shared data contracts  
+**Current work:** Batch 2 — complete player journey and shared data contracts
 **Release status:** Not release-ready
+**Last verified source HEAD before this handover update:** `72304e15d6412a9e94af9e28d8d2b283b4e68a67`
 
 ## Owner rules
 
