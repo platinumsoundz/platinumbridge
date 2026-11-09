@@ -133,3 +133,5 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 
 - Reward transaction ledger validates canonical transaction keys and known states, preserves a backup before replacing a valid primary, and can recover from a missing or invalid primary using its backup. It remains an at-most-once gate; STARTED/FAILED transactions are not replayed automatically.
 - Nether Star profile navigation now links to overall progression and the native skills list. Skill list entries open a read-only detail view; disabled skill modules are handled without calling an unavailable service.
+
+- `ContentDefinitionLoader` scans top-level `plugins/Platinum/content/*.yml` files and validates each independently. Invalid YAML, invalid IDs/kinds, invalid metadata and duplicate IDs are logged and skipped without preventing later definitions from loading. See [Content Definition Schema](CONTENT_DEFINITION_SCHEMA.md) for the YAML contract and limitations.
