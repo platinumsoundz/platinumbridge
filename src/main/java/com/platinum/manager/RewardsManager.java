@@ -19,6 +19,8 @@ import java.util.UUID;
  */
 public class RewardsManager {
 
+    public record ProviderSnapshot(String id, String implementation, boolean registered) { }
+
     public enum DistributionResult {
         COMPLETED,
         ALREADY_PROCESSED,
@@ -49,6 +51,14 @@ public class RewardsManager {
         }
 
         return baseReward * multiplier;
+    }
+
+    public List<ProviderSnapshot> providerSnapshots() {
+        List<ProviderSnapshot> snapshot = new ArrayList<>();
+        for (RewardProvider provider : List.copyOf(providers)) {
+            snapshot.add(new ProviderSnapshot(provider.providerId(), provider.getClass().getName(), true));
+        }
+        return List.copyOf(snapshot);
     }
 
     public void registerProvider(RewardProvider provider) {
