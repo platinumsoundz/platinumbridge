@@ -35,6 +35,16 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void migratesOnlyLegacyCountersThatAreExactlyRepresentableAsDoubles() {
+        assertTrue(PlayerProfileStore.isSafelyMigratableLegacyCounter(9_007_199_254_740_992D));
+        assertTrue(PlayerProfileStore.isSafelyMigratableLegacyCounter(125.0D));
+        assertFalse(PlayerProfileStore.isSafelyMigratableLegacyCounter(9_007_199_254_740_994D));
+        assertFalse(PlayerProfileStore.isSafelyMigratableLegacyCounter(12.5D));
+        assertFalse(PlayerProfileStore.isSafelyMigratableLegacyCounter(-1.0D));
+        assertFalse(PlayerProfileStore.isSafelyMigratableLegacyCounter(Double.NaN));
+    }
+
+    @Test
     void restoresNestedLongCounterPathsWithoutFloatingPointConversion() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("counters.skills.mining.experience", 9_007_199_254_740_993L);
