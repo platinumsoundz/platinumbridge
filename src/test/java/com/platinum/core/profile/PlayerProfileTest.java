@@ -73,6 +73,17 @@ class PlayerProfileTest {
     }
 
     @Test
+    void storesExactLongCountersAndRejectsOverflow() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("skills.mining.experience", 9_007_199_254_740_993L);
+        assertEquals(9_007_199_254_740_993L, profile.longStatistic("skills.mining.experience"));
+        assertThrows(ArithmeticException.class,
+                () -> profile.addLongStatistic("skills.mining.experience", Long.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class,
+                () -> profile.setLongStatistic("skills.mining.experience", -1L));
+    }
+
+    @Test
     void exposesReadOnlyViews() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.unlockAbility("movement.jump");
