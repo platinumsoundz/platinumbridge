@@ -40,6 +40,21 @@ Package: `com.platinum.core.ability`
 
 The existing movement listeners have not yet been migrated to this service. This is intentional: the new engine is introduced alongside the legacy implementation so behaviour can be ported one mechanic at a time.
 
+### Combat engine
+Package: `com.platinum.core.combat`
+
+- Structured combat context and ordered modifier interface.
+- Central damage pipeline validates modifier outputs and isolates individual modifier failures.
+- Event adapter resolves direct attackers and projectile shooters, then applies registered modifiers at one controlled event priority.
+- No legacy damage rule has been migrated into this pipeline yet, avoiding accidental double application.
+
+### Item identity
+Package: `com.platinum.core.item`
+
+- Stable item IDs stored in Bukkit PersistentDataContainer metadata.
+- Display names and lore are presentation only, not identity.
+- New service is ready for the existing Platinum Sword, Grappling Hook and menu item migration.
+
 ## Bootstrap changes
 
 - `Platinum` now creates MechanicsManager before RewardsManager and BridgeManager, so reward providers have their dependencies available during bridge initialization.
@@ -61,7 +76,7 @@ The existing movement listeners have not yet been migrated to this service. This
 1. Add module diagnostics and typed configuration access.
 2. Build a persistence abstraction and migration/backup support.
 3. Port the existing movement abilities through the new AbilityService, preserving legacy behaviour behind feature switches until verified.
-4. Build combat and item identity services.
+4. Migrate the Platinum Sword, Grappling Hook and crossbow through the new item/combat services.
 5. Build the central UI/HUD coordinator and replace unsafe fixed-slot menu behaviour.
 6. Add economy/reward transaction ownership and idempotency.
 7. Implement Admin and Developer Mode with permissions, validation and audit logs.
