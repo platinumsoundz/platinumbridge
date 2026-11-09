@@ -53,17 +53,42 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
                 new Invitation(requester.getUniqueId(), System.currentTimeMillis() + INVITATION_LIFETIME_MILLIS));
         requester.sendMessage(ChatColor.GREEN + "Trade request sent to " + target.getName() + ".");
         target.sendMessage(ChatColor.GOLD + requester.getName() + " wants to trade with you.");
-        target.sendMessage(ChatColor.YELLOW + "Use /platinum trade accept or /platinum trade deny within 60 seconds.");
+        target.sendMessage(ChatColor.YELLOW + "Open your Nether Star menu → Trade Requests to respond.");
         return true;
     }
 
+    /** Snapshot of live incoming invitations for the Nether Star request inbox. */
+    public List<IncomingRequest> incomingRequests(UUID targetId) {
+        long now = System.currentTimeMillis();
+        List<IncomingRequest> result = new ArrayList<>();
+        invitations.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= now);
+        for (Map.Entry<UUID, Invitation> entry : invitations.entrySet()) {
+            if (!entry.getKey().equals(targetId)) continue;
+            Player requester = Bukkit.getPlayer(entry.getValue().requester());
+            if (requester != null && requester.isOnline()) {
+                result.add(new IncomingRequest(requester.getUniqueId(), requester.getName(),
+                        entry.getValue().expiresAt()));
+            }
+        }
+        result.sort(java.util.Comparator.comparing(IncomingRequest::requesterName,
+                String.CASE_INSENSITIVE_ORDER));
+        return List.copyOf(result);
+    }
+
     public boolean accept(Player target) {
+        List<IncomingRequest> requests = incomingRequests(target.getUniqueId());
+        return !requests.isEmpty() && accept(target, requests.get(0).requesterId());
+    }
+
+    public boolean accept(Player target, UUID requesterId) {
         requireOpen();
-        Invitation invitation = invitations.remove(target.getUniqueId());
-        if (invitation == null || invitation.expiresAt() < System.currentTimeMillis()) return false;
+        Invitation invitation = invitations.get(target.getUniqueId());
+        if (invitation == null || !invitation.requester().equals(requesterId)
+                || invitation.expiresAt() <= System.currentTimeMillis()) return false;
         Player requester = Bukkit.getPlayer(invitation.requester());
         if (requester == null || !requester.isOnline()
                 || isBusy(requester.getUniqueId()) || isBusy(target.getUniqueId())) return false;
+        invitations.remove(target.getUniqueId(), invitation);
 
         TradeSession session = new TradeSession(requester.getUniqueId(), target.getUniqueId(),
                 requester.getName(), target.getName());
@@ -80,13 +105,21 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     }
 
     public boolean deny(Player target) {
-        Invitation invitation = invitations.remove(target.getUniqueId());
-        if (invitation == null) return false;
+        List<IncomingRequest> requests = incomingRequests(target.getUniqueId());
+        return !requests.isEmpty() && deny(target, requests.get(0).requesterId());
+    }
+
+    public boolean deny(Player target, UUID requesterId) {
+        Invitation invitation = invitations.get(target.getUniqueId());
+        if (invitation == null || !invitation.requester().equals(requesterId)) return false;
+        invitations.remove(target.getUniqueId(), invitation);
         Player requester = Bukkit.getPlayer(invitation.requester());
         if (requester != null) requester.sendMessage(ChatColor.RED + target.getName() + " declined your trade request.");
         target.sendMessage(ChatColor.GRAY + "Trade request declined.");
         return true;
     }
+
+    public record IncomingRequest(UUID requesterId, String requesterName, long expiresAt) { }
 
     public boolean cancel(Player player) {
         TradeSession session = activeTrades.get(player.getUniqueId());
