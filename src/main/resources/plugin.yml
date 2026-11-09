@@ -19,3 +19,6 @@ commands:
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
+  trade:
+    description: Secure player-to-player item trading.
+    usage: /platinum trade <player|accept|deny|cancel>
