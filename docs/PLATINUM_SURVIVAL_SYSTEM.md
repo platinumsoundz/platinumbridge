@@ -16,6 +16,7 @@ Platinum Survival is a first-party module inside the standalone PlatinumBridge p
 - Food poisoning chance from selected unsafe foods, with nausea and gradual recovery.
 - Blood Moon event windows with warnings and temporary Strength/Speed effects on newly spawned hostile mobs.
 - Acid Rain event windows during normal rain, with announcements, duration, shelter checks and periodic exposure damage. Damage is applied on the event heartbeat, so stationary exposed players are affected too.
+- Leather armour now provides configurable Acid Rain protection per equipped piece (15% by default, capped at 25% per piece). Full leather armour reduces exposure damage by 60% at the default setting; shelter remains the strongest protection.
 - Native medical items with stable IDs: bandage, splint, antiseptic, antibiotics and medical kit.
 - Configurable native crafting recipes for all five medical supplies (`core.survival.medical-recipes.enabled`).
 - Slow natural recovery of sprains, fractures, broken arms and concussions while resting, with configurable per-minute rates.
