@@ -150,6 +150,7 @@ A first working Auto-Sell Chest foundation has now been added to the standalone 
 - Only plain, unmodified vanilla stacks matching marketplace products with a positive sell price are eligible.
 - The service removes eligible contents, credits the recorded owner through the native economy, and restores the exact contents if payment fails.
 - Only the recorded owner or a Platinum administrator can break/reclaim the chest. Unauthorized break attempts are cancelled.
+- Only the recorded owner or a Platinum administrator can open its inventory. Hopper-based item movement into or out of registered Auto-Sell Chests is blocked, preventing unattended extraction or insertion around the sale cycle.
 - Breaking the chest reclaims the custom chest and drops its stored contents; the registry entry is removed.
 - The feature can be disabled with `core.shop.auto-sell-chest.enabled`; the interval is configurable with `core.shop.auto-sell-chest.interval-seconds`.
 
