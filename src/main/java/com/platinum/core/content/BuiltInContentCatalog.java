@@ -1,0 +1,33 @@
+package com.platinum.core.content;
+
+import java.util.Map;
+
+/**
+ * Registers real first-party content already present in PlatinumBridge.
+ *
+ * The namespaced IDs are the new cross-platform identities; legacy IDs remain
+ * the values stored on existing server items.
+ */
+public final class BuiltInContentCatalog {
+
+    public static final ContentId PLATINUM_SWORD = new ContentId("platinum:platinum_sword");
+    public static final ContentId GRAPPLING_HOOK = new ContentId("platinum:grappling_hook");
+
+    private BuiltInContentCatalog() {
+    }
+
+    public static void register(
+            ContentRegistry content,
+            LegacyContentIdentityRegistry legacyIdentities
+    ) {
+        content.register(new ContentDefinition(
+                PLATINUM_SWORD, ContentKind.ITEM, 1, Map.of()
+        ));
+        legacyIdentities.register(PLATINUM_SWORD, "weapon.platinum_sword");
+
+        content.register(new ContentDefinition(
+                GRAPPLING_HOOK, ContentKind.ITEM, 1, Map.of()
+        ));
+        legacyIdentities.register(GRAPPLING_HOOK, "utility.grappling_hook");
+    }
+}
