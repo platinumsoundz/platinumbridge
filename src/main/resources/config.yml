@@ -11,6 +11,8 @@ core:
       enabled: true
     mob-profiles:
       enabled: true
+    mob-behaviours:
+      enabled: true
     combat:
       enabled: true
     items:
@@ -171,6 +173,9 @@ core:
       aquatic-hunter: false
       crawler: false
       ceiling-traversal: false
+      ground-hunter-radius: 24.0
+      ground-hunter-cooldown-ms: 8000
+      ground-hunter-boost: 0.32
     scaling:
       by-world: false
       by-biome: false
@@ -181,6 +186,7 @@ core:
     limits:
       max-special-mobs-near-player: 4
       max-active-abilities-per-mob: 1
+      max-ground-hunter-updates-per-pulse: 16
       path-recheck-ticks: 20
       ability-cooldown-min-ticks: 60
   profiles:
