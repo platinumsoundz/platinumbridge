@@ -191,6 +191,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_REQUEST_DECISION -> handleTradeRequestDecision(player, holder.payload, slot);
+            case DIAGNOSTICS -> handleDiagnosticsClick(player, holder.pageIndex, holder.payload, slot);
+            case DIAGNOSTIC_DETAIL -> handleDiagnosticDetailClick(player, holder.pageIndex, holder.payload, slot);
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
                 else if (slot == BACK_SLOT) openMain(player);
@@ -229,7 +231,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
             case 25 -> { if (player.hasPermission("platinum.admin")) openRpgSystems(player); }
-            case 26 -> { if (player.hasPermission("platinum.developer")) sendDiagnosticSummary(player); }
+            case 26 -> { if (player.hasPermission("platinum.developer")) openDiagnostics(player, 0, ""); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
                 if (tradingEnabled()) openTradePlayers(player, 0);
@@ -252,8 +254,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
-    private void sendDiagnosticSummary(Player player) {
-        if (!player.hasPermission("platinum.developer")) {
+    private void openDiagnostics(Player player, int page, String query) {
+        if (!plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
             player.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
             return;
         }
@@ -262,28 +264,88 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
             return;
         }
-        var entries = diagnostics.entries();
-        player.sendMessage(ChatColor.GOLD + "PlatinumBridge • System Diagnostics");
-        player.sendMessage(ChatColor.GRAY + "Unique conditions: " + entries.size()
-                + " | Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING)
-                + " | Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR)
-                + " | Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL));
-        int start = Math.max(0, entries.size() - 8);
-        for (int index = start; index < entries.size(); index++) {
+        String safeQuery = query == null ? "" : query.trim();
+        int total = diagnostics.searchCount(safeQuery, null);
+        int pageCount = Math.max(1, (total + 35) / 36);
+        int safePage = Math.max(0, Math.min(page, pageCount - 1));
+        Inventory inventory = createInventory(MenuPage.DIAGNOSTICS, safePage,
+                ChatColor.DARK_RED + "System Diagnostics • " + (safePage + 1) + "/" + pageCount,
+                54, safeQuery);
+        inventory.setItem(4, button(Material.REDSTONE, ChatColor.GOLD + "Diagnostic overview",
+                "Conditions: " + total,
+                "Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING),
+                "Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR),
+                "Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL),
+                "Search: " + (safeQuery.isBlank() ? "all conditions" : safeQuery),
+                "Use /platinum diagnostics search <words> to filter."));
+        List<com.platinum.core.diagnostics.DiagnosticEntry> entries =
+                diagnostics.search(safeQuery, null, safePage * 36, 36);
+        for (int index = 0; index < entries.size(); index++) {
             var entry = entries.get(index);
-            ChatColor colour = switch (entry.severity()) {
-                case INFO -> ChatColor.GRAY;
-                case WARNING -> ChatColor.YELLOW;
-                case ERROR, CRITICAL -> ChatColor.RED;
+            Material material = switch (entry.severity()) {
+                case INFO -> Material.PAPER;
+                case WARNING -> Material.YELLOW_STAINED_GLASS_PANE;
+                case ERROR -> Material.REDSTONE;
+                case CRITICAL -> Material.REDSTONE_BLOCK;
             };
-            player.sendMessage(colour + entry.id() + ChatColor.GRAY + " • "
-                    + entry.system() + " • x" + entry.occurrences());
-            player.sendMessage(ChatColor.WHITE + "  " + entry.message());
+            String message = entry.message().length() > 90
+                    ? entry.message().substring(0, 87) + "..." : entry.message();
+            inventory.setItem(index, button(material, ChatColor.WHITE + entry.id(),
+                    ChatColor.GRAY + entry.severity() + " • " + entry.system(),
+                    "Phase: " + entry.phase(), "Occurrences: " + entry.occurrences(),
+                    message, entry.recovered() ? ChatColor.GREEN + "Recovery recorded"
+                            : ChatColor.YELLOW + "Click for details"));
         }
-        if (entries.isEmpty()) {
-            player.sendMessage(ChatColor.GREEN + "No diagnostics have been recorded.");
+        if (entries.isEmpty()) inventory.setItem(22, button(Material.LIME_DYE,
+                ChatColor.GREEN + "No matching diagnostics", "No conditions match this search."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
+        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back to Platinum menu"));
+        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
+        player.openInventory(inventory);
+    }
+
+    private void handleDiagnosticsClick(Player player, int page, String query, int slot) {
+        if (!plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
+            player.closeInventory();
+            return;
         }
-        player.sendMessage(ChatColor.GRAY + "Use /platinum diagnostics report to refresh the full saved report.");
+        if (slot == 49) { openMain(player); return; }
+        int total = plugin.getDiagnosticService().searchCount(query, null);
+        int pages = Math.max(1, (total + 35) / 36);
+        if (slot == 45 && page > 0) { openDiagnostics(player, page - 1, query); return; }
+        if (slot == 53 && page + 1 < pages) { openDiagnostics(player, page + 1, query); return; }
+        if (slot < 0 || slot >= 36) return;
+        List<com.platinum.core.diagnostics.DiagnosticEntry> entries =
+                plugin.getDiagnosticService().search(query, null, page * 36, 36);
+        if (slot < entries.size()) openDiagnosticDetail(player, page, query, entries.get(slot).id());
+    }
+
+    private void openDiagnosticDetail(Player player, int page, String query, String id) {
+        var entry = plugin.getDiagnosticService().find(id);
+        if (entry == null) { openDiagnostics(player, page, query); return; }
+        Inventory inventory = createInventory(MenuPage.DIAGNOSTIC_DETAIL, page,
+                ChatColor.DARK_RED + "Diagnostic • " + entry.id(), 54, id + "\n" + (query == null ? "" : query));
+        inventory.setItem(4, button(entry.severity() == com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL
+                        ? Material.REDSTONE_BLOCK : Material.REDSTONE,
+                ChatColor.RED + entry.severity() + " • " + entry.id(),
+                "System: " + entry.system(), "Phase: " + entry.phase(),
+                "Occurrences: " + entry.occurrences()));
+        inventory.setItem(20, button(Material.BOOK, ChatColor.WHITE + "Failure details",
+                entry.message(), "Exception: " + (entry.exceptionType().isBlank() ? "none" : entry.exceptionType())));
+        inventory.setItem(22, button(Material.CLOCK, ChatColor.YELLOW + "Timeline",
+                "First seen: " + entry.firstSeen(), "Last seen: " + entry.lastSeen()));
+        inventory.setItem(24, button(entry.recovered() ? Material.LIME_DYE : Material.GRAY_DYE,
+                entry.recovered() ? ChatColor.GREEN + "Recovery recorded" : ChatColor.YELLOW + "Not marked recovered",
+                entry.recovered() ? entry.recoveryMessage() : "Resolve the cause, then record recovery."));
+        inventory.setItem(49, button(Material.ARROW, ChatColor.YELLOW + "Back to diagnostics"));
+        player.openInventory(inventory);
+    }
+
+    private void handleDiagnosticDetailClick(Player player, int page, String payload, int slot) {
+        if (slot != 49) return;
+        String[] parts = payload == null ? new String[0] : payload.split("\\n", 2);
+        String query = parts.length > 1 ? parts[1] : "";
+        openDiagnostics(player, page, query);
     }
 
     private void handleSleeveClick(Player player, int slot) {
@@ -1516,7 +1578,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
