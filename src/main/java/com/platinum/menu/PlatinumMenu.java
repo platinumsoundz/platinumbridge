@@ -20,6 +20,8 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -111,6 +113,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     @EventHandler
     public void onMenuDrag(InventoryDragEvent event) {
+        if (isMenuItem(event.getOldCursor())) {
+            event.setCancelled(true);
+            return;
+        }
         if (event.getView().getTopInventory().getHolder() instanceof MenuHolder) {
             int topSize = event.getView().getTopInventory().getSize();
             if (event.getRawSlots().stream().anyMatch(slot -> slot < topSize)) {
@@ -127,8 +133,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryMove(InventoryMoveItemEvent event) {
+        if (isMenuItem(event.getItem())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryPickup(InventoryPickupItemEvent event) {
+        if (isMenuItem(event.getItem().getItemStack())) event.setCancelled(true);
+    }
+
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
+        // The access star is bound to the player, not a container. Prevent
+        // shift-click, cursor swaps and creative clicks from storing it away.
+        if (isMenuItem(event.getCurrentItem()) || isMenuItem(event.getCursor())) {
+            event.setCancelled(true);
+            return;
+        }
         if (!(event.getView().getTopInventory().getHolder() instanceof MenuHolder holder)) {
             return;
         }
