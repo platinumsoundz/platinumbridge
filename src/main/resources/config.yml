@@ -1,6 +1,44 @@
 # PlatinumBridge Core Modules
 core:
   modules:
+    profiles:
+      enabled: true
+    abilities:
+      enabled: true
+    movement:
+      enabled: true
+    combat:
+      enabled: true
+    items:
+      enabled: true
+    content:
+      enabled: true
+    platform:
+      enabled: true
+    ui:
+      enabled: true
+    audit:
+      enabled: true
+    economy:
+      enabled: true
+    shop:
+      enabled: true
+    skills:
+      enabled: true
+    admin:
+      enabled: true
+    sleeves:
+      # The 5 Sleeves is a separate development profile and is disabled on normal Platinum.
+      enabled: false
+    placeholders:
+      enabled: true
+    progression-gameplay:
+      enabled: true
+    survival:
+      enabled: true
+    forge:
+      # Keep the Forge catalogue available for its Coming Soon page; upgrades are separately disabled.
+      enabled: true
     trade:
       # Keep player trading unavailable until durable escrow/restart recovery is verified.
       enabled: false
