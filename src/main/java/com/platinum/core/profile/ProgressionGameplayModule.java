@@ -16,6 +16,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.enchantment.EnchantItemEvent;
+import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.entity.Projectile;
 import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -28,6 +31,8 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
 import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Connects validated survival events to Platinum's own progression.
@@ -56,6 +61,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long foragingSkillXp;
     private long excavationSkillXp;
     private long archerySkillXp;
+    private long defenseSkillXp;
+    private long alchemySkillXp;
+    private long enchantingSkillXp;
+    private long defenseCooldownMillis;
+    private final Map<UUID, Long> lastDefenseAward = new HashMap<>();
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -91,6 +101,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         foragingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.foraging-block-xp", 1L));
         excavationSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.excavation-block-xp", 1L));
         archerySkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.archery-hit-xp", 2L));
+        defenseSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.defense-damage-xp", 1L));
+        alchemySkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.alchemy-brew-xp", 5L));
+        enchantingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.enchanting-item-xp", 5L));
+        defenseCooldownMillis = Math.max(0L, Math.min(300L,
+                plugin.getConfig().getLong("core.skills.rewards.defense-cooldown-seconds", 5L))) * 1_000L;
         if (!Double.isFinite(movementDistancePerMilestone) || movementDistancePerMilestone <= 0.0D) {
             movementDistancePerMilestone = 0.0D;
             plugin.getLogger().warning("[Progression] Movement XP disabled: milestone distance must be positive.");
