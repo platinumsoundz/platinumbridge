@@ -20,7 +20,9 @@ public class RewardListener implements Listener {
     public void onAuraSkillsLevelUp(SkillLevelUpEvent event) {
         Map<String, Object> context = new HashMap<>();
         String skillName = event.getSkill().getDisplayName(Locale.ENGLISH);
-        String skillKey = skillName.toLowerCase(Locale.ROOT)
+        // Skill.toString() is already used by the existing integration as its
+        // stable identifier; keep display text out of the durable transaction key.
+        String skillKey = event.getSkill().toString().toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9._-]+", "-")
                 .replaceAll("^-|-$", "");
 
