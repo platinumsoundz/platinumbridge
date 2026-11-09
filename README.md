@@ -4,7 +4,7 @@
 
 PlatinumBridge is intended to become a reusable game platform for multiple Minecraft servers. The same core codebase can power the normal Platinum survival/RPG server and a separate future **The 5 Sleeves** server. Each server uses its own profile, configuration, worlds, player data, economy and backups.
 
-> **Current status:** planning and documentation baseline prepared. Existing code has not yet been restructured against the final architecture. No live-server changes, plugin removals, merges to the default branch or deployments are authorised by this planning work.
+> **Current status:** planning and build-foundation preparation. Existing code has not yet been restructured against the final architecture. No live-server changes, plugin removals, merges to the default branch or deployments are authorised by this work.
 
 ## Start here
 
@@ -14,6 +14,7 @@ PlatinumBridge is intended to become a reusable game platform for multiple Minec
 4. [Decision Register](docs/DECISION_REGISTER.md) — confirmed direction, constraints and unresolved technical decisions.
 5. [Independent Platform Specification](docs/PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md) — complete product and architecture requirements.
 6. [Development Blueprint](docs/PLATINUMBRIDGE_BLUEPRINT.md) — repository audit and delivery batches.
+7. [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md) — intended Gradle pipeline, dependency policy and clean Paper test-server setup.
 
 ## Product decisions at a glance
 
@@ -29,16 +30,21 @@ PlatinumBridge is intended to become a reusable game platform for multiple Minec
 
 ## Repository notes
 
-The current repository contains an existing Java plugin and mechanics/integration code. It also has both Gradle and Maven build descriptors, a Java 21 / Paper 1.20.1 Gradle target, a plugin descriptor with hard dependencies on AuraSkills and PlaceholderAPI, a Node-oriented hourly workflow, and a tracked `server/` directory plus numerous JARs under `libs/`.
+The current repository contains an existing Java plugin and mechanics/integration code. It has both Gradle and Maven descriptors, a Gradle wrapper configured for 9.6.1, a Java 21 / Paper 1.20.1 Gradle target, a plugin descriptor with hard dependencies on AuraSkills and PlaceholderAPI, a Node-oriented hourly workflow, and a tracked `server/` directory plus numerous JARs under `libs/`.
 
-These are **audit findings and readiness tasks**, not permission to delete or rewrite anything. See the [Start Guide](docs/START_HERE.md) and [Decision Register](docs/DECISION_REGISTER.md).
+Gradle is the **intended authoritative build path**, pending a reproducible build and dependency audit. The Maven descriptor is retained for now because it declares a different dependency set and has not been proven redundant. The current Paper/Java versions are repository settings, not a verified compatibility promise.
+
+These are **audit findings and readiness tasks**, not permission to delete or rewrite anything. See the [Start Guide](docs/START_HERE.md), [Decision Register](docs/DECISION_REGISTER.md) and [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md).
 
 ## Build and release
 
-Do not treat the current build files as a confirmed release process. Phase 0 must select and verify the authoritative build, supported Paper/Java matrix, dependency policy, test server and CI checks. Do not install the artifact on MineKeep until the Owner explicitly approves a tested release.
+A dedicated Gradle Paper build workflow has been added on the build-foundation branch. It deliberately runs the current Gradle baseline (compile, tests and package) so existing failures are visible. A green workflow is not yet a production release: the Paper/Java target, dependencies, tests and fresh-server integration still need verification.
 
-## Planning branch
+Do not install the artifact on MineKeep until the Owner explicitly approves a tested release.
 
-Current planning branch: `docs/platinumbridge-blueprint-2026-11-08`
+## Planning and development branches
+
+- Planning baseline: `docs/platinumbridge-blueprint-2026-11-08`
+- Build-foundation work: `docs/fresh-server-gradle-foundation`
 
 The roadmap is a plan, not a claim that any listed feature is implemented.
