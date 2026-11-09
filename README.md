@@ -68,6 +68,7 @@ Read these in order when joining the project or starting a new development task:
 10. **[Standalone Architecture](docs/STANDALONE_ARCHITECTURE.md)** — module and service architecture.
 11. **[Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md)** — current configuration and code ownership.
 12. **[Cross-platform Bedrock Architecture](docs/CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md)** — Java/Bedrock capability and resource-pack strategy.
+13. **[Content Definition Schema](docs/CONTENT_DEFINITION_SCHEMA.md)** — canonical IDs, YAML definitions, platform assets and extension references.
 13. **[Repository Hygiene Audit](docs/REPOSITORY_HYGIENE_AUDIT.md)** — tracked generated files removed, server/library preservation and remaining cleanup decisions.
 
 For a specific task, read the relevant feature specification and tests as well. Prefer current source and Release Readiness over older historical audit notes.
