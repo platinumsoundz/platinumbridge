@@ -1,5 +1,9 @@
 # PlatinumBridge Core Modules
 core:
+  progression:
+    base-xp-per-level: 100
+    increment-per-level: 50
+    maximum-level: 1000000
   modules:
     profiles:
       enabled: true
