@@ -172,8 +172,13 @@ public final class SurvivalModule implements PlatinumModule {
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"));
                 }
                 double temperature = p.statistic(TEMPERATURE);
-                double target = isHot(player) ? 39 : isCold(player) ? 34 : 37;
-                double nextTemperature = temperature + Math.signum(target - temperature) * Math.min(0.25, Math.abs(target - temperature));
+                boolean hotEnvironment = isHot(player);
+                boolean coldEnvironment = isCold(player);
+                double target = hotEnvironment ? 39 : coldEnvironment ? 34 : 37;
+                double insulation = temperatureProtection(player, hotEnvironment, coldEnvironment, config);
+                double temperatureChange = Math.min(0.25D, Math.abs(target - temperature)) * (1.0D - insulation);
+                double nextTemperature = temperature
+                        + Math.signum(target - temperature) * temperatureChange;
                 p.setStatistic(TEMPERATURE, nextTemperature);
                 if (nextTemperature <= config.getDouble("core.survival.temperature.hypothermia-threshold", 35.0)) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 0, true, false, true));
@@ -324,6 +329,52 @@ public final class SurvivalModule implements PlatinumModule {
     private boolean isBloodMoon(World world) {
         return isBloodMoonActive(world);
     }
+    /**
+     * Armour slows dangerous environmental temperature changes. Leather is
+     * deliberately useful in cold regions; metal and Netherite favour heat
+     * protection, giving otherwise overlooked armour sets a situational role.
+     */
+    private double temperatureProtection(Player player, boolean hot, boolean cold,
+                                         org.bukkit.configuration.file.FileConfiguration config) {
+        if (!hot && !cold) return 0.0D;
+        double leatherCold = clampProtection(config.getDouble(
+                "core.survival.temperature.leather-cold-protection-per-piece", 0.15D));
+        double leatherHeat = clampProtection(config.getDouble(
+                "core.survival.temperature.leather-heat-protection-per-piece", 0.05D));
+        double metalHeat = clampProtection(config.getDouble(
+                "core.survival.temperature.metal-heat-protection-per-piece", 0.10D));
+        double netheriteHeat = clampProtection(config.getDouble(
+                "core.survival.temperature.netherite-heat-protection-per-piece", 0.18D));
+        double protection = 0.0D;
+        for (ItemStack piece : player.getInventory().getArmorContents()) {
+            if (piece == null || piece.getType().isAir()) continue;
+            Material material = piece.getType();
+            if (cold && switch (material) {
+                case LEATHER_HELMET, LEATHER_CHESTPLATE, LEATHER_LEGGINGS, LEATHER_BOOTS -> true;
+                default -> false;
+            }) {
+                protection += leatherCold;
+            } else if (hot) {
+                protection += switch (material) {
+                    case NETHERITE_HELMET, NETHERITE_CHESTPLATE, NETHERITE_LEGGINGS, NETHERITE_BOOTS ->
+                            netheriteHeat;
+                    case IRON_HELMET, IRON_CHESTPLATE, IRON_LEGGINGS, IRON_BOOTS,
+                         GOLDEN_HELMET, GOLDEN_CHESTPLATE, GOLDEN_LEGGINGS, GOLDEN_BOOTS,
+                         CHAINMAIL_HELMET, CHAINMAIL_CHESTPLATE, CHAINMAIL_LEGGINGS, CHAINMAIL_BOOTS ->
+                            metalHeat;
+                    case LEATHER_HELMET, LEATHER_CHESTPLATE, LEATHER_LEGGINGS, LEATHER_BOOTS ->
+                            leatherHeat;
+                    default -> 0.0D;
+                };
+            }
+        }
+        return Math.min(0.75D, protection);
+    }
+
+    private static double clampProtection(double value) {
+        return Double.isFinite(value) ? Math.max(0.0D, Math.min(0.25D, value)) : 0.0D;
+    }
+
     private boolean isHot(Player p) {
         Biome b = p.getLocation().getBlock().getBiome();
         return b == Biome.DESERT || b == Biome.BADLANDS || b == Biome.SAVANNA;
