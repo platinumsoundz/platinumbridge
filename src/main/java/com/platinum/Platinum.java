@@ -22,6 +22,7 @@ import com.platinum.core.text.PlaceholderModule;
 import com.platinum.core.shop.ShopModule;
 import com.platinum.core.survival.SurvivalModule;
 import com.platinum.core.forge.ForgeModule;
+import com.platinum.core.trade.TradeModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -64,6 +65,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private SkillProgressionModule skillProgressionModule;
     private SurvivalModule survivalModule;
     private ForgeModule forgeModule;
+    private TradeModule tradeModule;
 
     @Override
     public void onEnable() {
@@ -127,6 +129,7 @@ public class Platinum extends JavaPlugin implements Listener {
             survivalModule = new SurvivalModule(playerProfileModule, itemModule);
             moduleRegistry.register(survivalModule);
             moduleRegistry.register(forgeModule);
+            moduleRegistry.register(tradeModule);
             moduleRegistry.enableAll();
 
             new com.platinum.events.EventsRegister(this).registerAll();
@@ -276,6 +279,11 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ShopModule getShopModule() {
         return shopModule;
+    }
+
+    public TradeModule getTradeModule() {
+        if (tradeModule == null) throw new IllegalStateException("Player trading is not initialized.");
+        return tradeModule;
     }
 
     public SkillProgressionModule getSkillProgressionModule() {
