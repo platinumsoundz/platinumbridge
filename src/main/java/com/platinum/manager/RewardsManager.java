@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,7 +20,18 @@ import java.util.UUID;
  */
 public class RewardsManager {
 
-    public record ProviderSnapshot(String id, String implementation, boolean registered) { }
+    public record ProviderSnapshot(String id, String implementation, boolean registered,
+                                   long invocations, long eligible, long successes, long failures,
+                                   String lastOutcome, String lastError) { }
+
+    private static final class ProviderDiagnostics {
+        private long invocations;
+        private long eligible;
+        private long successes;
+        private long failures;
+        private String lastOutcome = "NOT_CALLED";
+        private String lastError = "";
+    }
 
     public enum DistributionResult {
         COMPLETED,
@@ -31,6 +43,7 @@ public class RewardsManager {
 
     private final Platinum plugin;
     private final List<RewardProvider> providers = new ArrayList<>();
+    private final Map<RewardProvider, ProviderDiagnostics> providerDiagnostics = new IdentityHashMap<>();
     private final RewardTransactionLedger ledger;
 
     public RewardsManager(Platinum plugin) {
@@ -56,7 +69,11 @@ public class RewardsManager {
     public List<ProviderSnapshot> providerSnapshots() {
         List<ProviderSnapshot> snapshot = new ArrayList<>();
         for (RewardProvider provider : List.copyOf(providers)) {
-            snapshot.add(new ProviderSnapshot(provider.providerId(), provider.getClass().getName(), true));
+            ProviderDiagnostics stats = providerDiagnostics.computeIfAbsent(provider,
+                    ignored -> new ProviderDiagnostics());
+            snapshot.add(new ProviderSnapshot(provider.providerId(), provider.getClass().getName(), true,
+                    stats.invocations, stats.eligible, stats.successes, stats.failures,
+                    stats.lastOutcome, stats.lastError));
         }
         return List.copyOf(snapshot);
     }
@@ -65,6 +82,7 @@ public class RewardsManager {
         Objects.requireNonNull(provider, "provider");
         if (!providers.contains(provider)) {
             providers.add(provider);
+            providerDiagnostics.put(provider, new ProviderDiagnostics());
         }
     }
 
@@ -120,12 +138,28 @@ public class RewardsManager {
             rewardContext.put("reward_transaction_id", transactionId);
 
             for (RewardProvider provider : List.copyOf(providers)) {
-                if (!provider.shouldReward(player, triggerType)) {
-                    continue;
+                ProviderDiagnostics stats = providerDiagnostics.computeIfAbsent(provider,
+                        ignored -> new ProviderDiagnostics());
+                stats.invocations++;
+                try {
+                    if (!provider.shouldReward(player, triggerType)) {
+                        stats.lastOutcome = "SKIPPED";
+                        stats.lastError = "";
+                        continue;
+                    }
+                    eligible++;
+                    stats.eligible++;
+                    provider.grantRewards(player, rewardContext);
+                    succeeded++;
+                    stats.successes++;
+                    stats.lastOutcome = "SUCCESS";
+                    stats.lastError = "";
+                } catch (Exception providerFailure) {
+                    stats.failures++;
+                    stats.lastOutcome = "FAILED";
+                    stats.lastError = safeMessage(providerFailure);
+                    throw new ProviderExecutionException(provider.providerId(), providerFailure);
                 }
-                eligible++;
-                provider.grantRewards(player, rewardContext);
-                succeeded++;
             }
 
             if (!ledger.complete(transactionId)) {
@@ -140,16 +174,35 @@ public class RewardsManager {
                     : DistributionResult.COMPLETED;
         } catch (Exception failure) {
             ledger.fail(transactionId);
+            String failureMessage = failure instanceof ProviderExecutionException providerFailure
+                    ? "Provider " + providerFailure.providerId + " failed: " + safeMessage(providerFailure.getCause())
+                    : safeMessage(failure);
             plugin.getLogger().severe("Reward transaction " + transactionId + " failed after "
-                    + succeeded + " provider(s): " + failure.getMessage());
+                    + succeeded + " provider(s): " + failureMessage);
             audit(player, triggerType, transactionId, "FAILED",
-                    "Completed providers before failure: " + succeeded + "; " + failure.getMessage());
+                    "Completed providers before failure: " + succeeded + "; " + failureMessage);
             return DistributionResult.FAILED;
         }
     }
 
     public RewardTransactionLedger ledger() {
         return ledger;
+    }
+
+    private static String safeMessage(Throwable failure) {
+        String message = failure == null ? "Unknown error" : failure.getMessage();
+        if (message == null || message.isBlank()) message = failure == null
+                ? "Unknown error" : failure.getClass().getSimpleName();
+        return message.length() > 240 ? message.substring(0, 240) : message;
+    }
+
+    private static final class ProviderExecutionException extends Exception {
+        private final String providerId;
+
+        private ProviderExecutionException(String providerId, Throwable cause) {
+            super(cause);
+            this.providerId = providerId;
+        }
     }
 
     private void audit(Player player, String triggerType, String transactionId,
