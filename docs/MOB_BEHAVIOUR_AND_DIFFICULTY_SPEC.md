@@ -196,7 +196,7 @@ These are research references, not dependencies or proof of parity.
 - All three behaviours share one 10-tick scheduler, independent config switches, persistent cooldowns, a per-player cap and global scan/update budgets. No per-mob repeating tasks or pathfinding are created.
 
 ### Not implemented yet
-- Ground hunter, agile skirmisher and spider climbing now have bounded source implementations, all disabled by default. Aerial, aquatic, crawler and ceiling-traversal AI toggles remain reserved configuration gates and do not activate those behaviours.
+- Ground hunter, agile skirmisher and spider climbing now have bounded source implementations, all disabled by default. Aerial and aquatic hunter behaviours and crawler scamper now have source implementations behind independent disabled-by-default switches. Ceiling traversal remains a reserved configuration gate and is not implemented.
 - Difficulty presets, per-world overrides, spawn caps, active ability budgets, telegraphs, counterplay, rewards and anti-farm tuning remain outstanding.
 - Rank probabilities and stat multipliers are initial defaults, not balanced values. Keep all rank and scaling switches off until the first test build and controlled balance session.
 
@@ -212,7 +212,7 @@ These are research references, not dependencies or proof of parity.
 
 ## Crawler archetype — 2026-11-09
 
-- Crawler movement now supports Silverfish, Endermites and Cave Spiders.
+- Crawler movement supports Silverfish and Endermites.
 - While grounded, dry and actively targeting a visible player, a crawler can perform a short horizontal scamper burst. Range, force and cooldown are independently configurable.
 - The burst is bounded and uses the shared mob scheduler, global update/scan budgets and action-bar cue. It does not implement ceiling walking or replace vanilla pathfinding.
 - The Crawler switch is exposed on the existing Nether Star advanced mob behaviour page and remains disabled by default.
