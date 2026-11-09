@@ -92,6 +92,16 @@ class PlayerProfileTest {
     }
 
     @Test
+    void cannotReleaseSleeveDefinitionWhileAnOwnedInstanceUsesIt() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.unlockSleeve(SleeveIds.SLEEVE_1);
+        profile.addContentInstance(ContentInstance.create(SleeveIds.SLEEVE_1));
+
+        assertThrows(IllegalStateException.class, () -> profile.lockSleeve(SleeveIds.SLEEVE_1));
+        assertTrue(profile.hasSleeve(SleeveIds.SLEEVE_1));
+    }
+
+    @Test
     void rejectsDuplicateContentInstanceIds() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         ContentInstance instance = ContentInstance.create(ContentId.parse("platinum:hover_buggy"));
