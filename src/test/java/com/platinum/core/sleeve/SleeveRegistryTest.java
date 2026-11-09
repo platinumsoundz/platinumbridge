@@ -29,7 +29,7 @@ class SleeveRegistryTest {
         assertEquals(definition, registry.find(SleeveIds.SLEEVE_1).orElseThrow());
         assertThrows(IllegalArgumentException.class, () -> registry.register(definition));
         assertThrows(IllegalArgumentException.class, () -> new SleeveDefinition(
-                new com.platinum.core.content.ContentId("the5sleeves:extra_sleeve"),
+                new com.platinum.core.content.ContentId("the5sleeves", "extra_sleeve"),
                 "Not one of five", "", Map.of(), Set.of()));
     }
 
