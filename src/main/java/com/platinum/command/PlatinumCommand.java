@@ -3,6 +3,7 @@ package com.platinum.command;
 import com.platinum.Platinum;
 import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.profile.PlayerProfile;
+import com.platinum.manager.RewardTransactionLedger;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -36,6 +37,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "rewards".equalsIgnoreCase(args[0])) {
+            handleRewardDiagnostics(sender);
+            return true;
+        }
         if (args.length > 0 && "xp".equalsIgnoreCase(args[0])) {
             handleExperienceCommand(sender, args);
             return true;
@@ -87,6 +92,35 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    private void handleRewardDiagnostics(CommandSender sender) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect reward systems.");
+            return;
+        }
+        var rewards = plugin.getRewardsManager();
+        if (rewards == null) {
+            sender.sendMessage(ChatColor.RED + "Reward manager is unavailable.");
+            return;
+        }
+        var ledger = rewards.ledger();
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Reward diagnostics");
+        sender.sendMessage(ChatColor.GRAY + "Ledger: "
+                + (ledger.isAvailable() ? ChatColor.GREEN + "available" : ChatColor.RED + "UNAVAILABLE")
+                + ChatColor.GRAY + " | Transactions: " + ledger.size());
+        var counts = ledger.stateCounts();
+        sender.sendMessage(ChatColor.GRAY + "Started: " + counts.get(RewardTransactionLedger.State.STARTED)
+                + " | Completed: " + counts.get(RewardTransactionLedger.State.COMPLETED)
+                + " | Failed: " + counts.get(RewardTransactionLedger.State.FAILED));
+        var providers = rewards.providerSnapshots();
+        sender.sendMessage(ChatColor.GRAY + "Registered providers: " + providers.size());
+        for (var provider : providers) {
+            sender.sendMessage(ChatColor.YELLOW + "• " + provider.id()
+                    + ChatColor.DARK_GRAY + " (" + provider.implementation() + ")");
+        }
+        if (providers.isEmpty()) sender.sendMessage(ChatColor.RED + "No reward providers registered.");
+        sender.sendMessage(ChatColor.GRAY + "STARTED/FAILED entries are not replayed automatically.");
+    }
 
     private void handleDeveloperSetting(CommandSender sender, String[] args) {
         if (!sender.hasPermission("platinum.developer")) {
