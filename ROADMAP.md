@@ -239,3 +239,14 @@ Source implementation only; no compile or runtime verification is claimed.
 - [ ] Compile and tune flight/water movement, targeting and action-bar readability on a clean Paper test server.
 
 Source-only implementation; no successful compile or gameplay verification is claimed.
+
+
+## 2026-11-09 — crawler AI and wall-running
+
+- [x] Add bounded Crawler scamper behaviour for Silverfish, Endermites and Cave Spiders with independent settings and cooldown.
+- [x] Implement first wall-running mechanic: sprint + airborne + adjacent wall + along-wall facing; capped movement and periodic stamina upkeep.
+- [x] Add wall-running transition indicator and Nether Star admin toggle; default remains off.
+- [ ] Test wall-run edge cases (corners, wall ends, ceilings, low stamina, lag and collision) and crawler movement on a disposable Paper server.
+- [ ] Ceiling traversal remains a reserved switch only; no ceiling-walking mechanic is claimed.
+
+Source-only implementation; compile and runtime verification remain outstanding.
