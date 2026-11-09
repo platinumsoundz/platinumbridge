@@ -31,6 +31,15 @@ class ModuleRegistryDependencyTest {
     }
 
     @Test
+    void registeredButNotYetEnabledDependenciesAreUnavailable() {
+        PlatinumModule module = moduleWithDependencies("profiles");
+
+        assertEquals(List.of("profiles"), ModuleRegistry.unavailableDependencies(module, Map.of(
+                "profiles", ModuleState.REGISTERED
+        )));
+    }
+
+    @Test
     void dependencyNamesAreMatchedWithoutLocaleSensitiveCase() {
         PlatinumModule module = moduleWithDependencies("PROFILES");
 
