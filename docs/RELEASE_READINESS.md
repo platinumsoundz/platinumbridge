@@ -284,7 +284,8 @@ Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbri
 - [x] Persistent hostile-mob common rank/default-level metadata, gated off by default.
 - [x] Optional spawn-time mob level nameplates; common mobs remain hidden by default and existing custom names are preserved.
 - [ ] Runtime refresh/removal for mob nameplates after configuration changes.
-- [ ] Full boss-bar arbitration and event ownership.
+- [x] Boss-bar priority arbitration foundation, owner clearing, expiry and restoration.
+- [ ] Wire event and boss producers to distinct owner IDs and complete event-specific HUD lifecycle.
 - [ ] Advanced movement, mountaineering, rope, aquatic, aerial, weather and mob AI implementations.
 - [ ] Compile and runtime verification.
 
@@ -297,6 +298,7 @@ The feature branch has received a first source implementation tranche for moveme
 - Movement abilities: double jump, air dash, combat roll, floor slide and wall jump are registered with stamina costs, cooldowns, Agility checks and existing Platinum-level unlock gates. A player-facing Nether Star page exposes their requirements.
 - Aerial: optional Elytra stamina upkeep is wired through a separate module. Vanilla glide physics remain unchanged.
 - Mobs: persistent level/rank metadata, optional distance/depth level scaling, configurable rank chances, one-time bounded health/damage multipliers and rank-aware mob nameplates are implemented in source.
-- Admin menu: separate pages expose movement/flight gates and mob rank/scaling/AI gates.
+- Admin menu: paginated controls expose movement, flight, mob difficulty/rank, AI archetype, weather and scaling-source gates.
+- HUD: `UIService` supports owner-scoped boss-bar requests, priority selection, expiry and restoration of the next valid request; event/boss producers still need to adopt owner IDs.
 
 **Verification status remains unchanged:** these additions have not passed a successful clean build, Paper startup or gameplay acceptance test. Keep mob rank/scaling and enhanced Elytra disabled in production until those gates pass. Reserved AI/flight switches are not evidence that the underlying mechanic exists.
