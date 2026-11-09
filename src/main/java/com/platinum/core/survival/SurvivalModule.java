@@ -138,6 +138,40 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
 
+    public boolean hasStamina(Player player, double required) {
+        if (player == null || !player.isOnline() || !Double.isFinite(required) || required < 0.0D) return false;
+        if (required == 0.0D) return true;
+        try {
+            PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+            return profile.statistic(STAMINA) + 0.0001D >= required;
+        } catch (IOException | RuntimeException ex) {
+            return false;
+        }
+    }
+
+    public boolean consumeStamina(Player player, String action, double cost) {
+        if (player == null || !player.isOnline() || !Double.isFinite(cost) || cost < 0.0D) return false;
+        if (cost == 0.0D) return true;
+        try {
+            PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+            double before = Math.max(0.0D, Math.min(100.0D, profile.statistic(STAMINA)));
+            if (before + 0.0001D < cost) {
+                player.sendActionBar(net.kyori.adventure.text.Component.text("Too exhausted to " + action.toLowerCase() + "."));
+                return false;
+            }
+            double after = Math.max(0.0D, before - cost);
+            profile.setStatistic(STAMINA, after);
+            if (after <= 0.0D) player.setSprinting(false);
+            player.sendActionBar(net.kyori.adventure.text.Component.text(
+                    action + " • Stamina " + Math.round(after) + "%"));
+            return true;
+        } catch (IOException | RuntimeException ex) {
+            com.platinum.Platinum.getInstance().getLogger().warning(
+                    "[Survival] Could not charge movement stamina: " + ex.getMessage());
+            return false;
+        }
+    }
+
     private void drainActionStamina(Player player, String action, double configuredCost) {
         if (configuredCost <= 0.0D || !Double.isFinite(configuredCost)) return;
         try {
