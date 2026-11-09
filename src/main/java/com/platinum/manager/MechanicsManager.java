@@ -16,12 +16,16 @@ public class MechanicsManager {
     public void init() {
         FileConfiguration config = plugin.getConfig();
 
+        // The opt-in ability-engine migration replaces these three legacy
+        // listeners as a group. All other legacy mechanics remain untouched.
+        boolean useAbilityMovement = config.getBoolean("mechanics.ability-engine-movement.enabled", false);
+
         // Movement Mechanics - All messages removed to ensure silence
-        if (config.getBoolean("mechanics.double-jump.enabled", true)) {
+        if (!useAbilityMovement && config.getBoolean("mechanics.double-jump.enabled", true)) {
             Bukkit.getPluginManager().registerEvents(new BackDashHandler(plugin), plugin);
         }
 
-        if (config.getBoolean("mechanics.air-dash.enabled", true)) {
+        if (!useAbilityMovement && config.getBoolean("mechanics.air-dash.enabled", true)) {
             Bukkit.getPluginManager().registerEvents(new AirDashHandler(plugin), plugin);
         }
 
@@ -33,7 +37,7 @@ public class MechanicsManager {
             Bukkit.getPluginManager().registerEvents(new GrappleHandler(plugin), plugin);
         }
 
-        if (config.getBoolean("mechanics.combat-roll.enabled", true)) {
+        if (!useAbilityMovement && config.getBoolean("mechanics.combat-roll.enabled", true)) {
             Bukkit.getPluginManager().registerEvents(new CombatRollHandler(plugin), plugin);
         }
 
