@@ -32,8 +32,10 @@ public class PlatinumBridgeExpansion extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, @NotNull String params) {
         if (player == null) return "";
 
-        // 1. LEGACY CORE TOKENS
+        // These legacy API values require an online Bukkit Player. UUID-backed
+        // cache values below remain available for offline PlaceholderAPI requests.
         if (params.equalsIgnoreCase("power")) {
+            if (!player.isOnline() || player.getPlayer() == null) return "0";
             try {
                 int baseLevel = LevelAPI.getPlayerLevel(player.getPlayer());
                 int totalSkills = SkillsAPI.getTotalSkillPoints(player.getPlayer());
@@ -42,6 +44,7 @@ public class PlatinumBridgeExpansion extends PlaceholderExpansion {
         }
 
         if (params.equalsIgnoreCase("rank")) {
+            if (!player.isOnline() || player.getPlayer() == null) return "§7[None]";
             try {
                 int baseLevel = LevelAPI.getPlayerLevel(player.getPlayer());
                 if (baseLevel >= 50) return "§d[Mythic]";
@@ -52,7 +55,9 @@ public class PlatinumBridgeExpansion extends PlaceholderExpansion {
 
         // 2. CROSS-PLUGIN COMBINED MATRIX TOKENS
         if (params.equalsIgnoreCase("combined_power")) {
-            return String.valueOf(DataCache.getCombinedBlendedPower(player.getPlayer()));
+            return player.isOnline()
+                    ? String.valueOf(DataCache.getCombinedBlendedPower(player.getPlayer()))
+                    : "0";
         }
 
         if (params.equalsIgnoreCase("elden_mod")) {
