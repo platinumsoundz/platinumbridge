@@ -148,6 +148,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == BACK_SLOT) openMain(player);
             }
             case SLEEVES -> handleSleeveClick(player, slot);
+            case SHOP -> {
+                if (slot == BACK_SLOT) openMain(player);
+            }
         }
     }
 
@@ -417,12 +420,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openShop(Player player) {
-        if (Bukkit.getPluginCommand("shop_menu") == null) {
-            player.sendMessage(ChatColor.RED + "The existing shop menu provider is not installed.");
-            return;
-        }
-        player.closeInventory();
-        player.performCommand("shop_menu");
+        Inventory inventory = createInventory(MenuPage.SHOP, ChatColor.DARK_GREEN + "Platinum Shop");
+        inventory.setItem(13, button(Material.BARREL, ChatColor.GREEN + "Native Shop Catalogue",
+                "Platinum's own shop and transaction system is being built.",
+                "No external shop plugin is required."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
+                "Return to PlatinumBridge."));
+        player.openInventory(inventory);
     }
 
     private PlayerProfile loadedProfile(Player player) {
@@ -469,7 +473,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SLEEVES }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SLEEVES, SHOP }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
