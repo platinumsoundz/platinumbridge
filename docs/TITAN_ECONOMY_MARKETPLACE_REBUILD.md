@@ -137,3 +137,19 @@ The implementation is committed to `feature/standalone-core`; it has not been me
 The configurable starter catalogue has now been expanded beyond the initial 28 entries to cover more of the original reference list: additional building blocks, cooked foods and crops, emeralds and quartz, iron armour and tools, shields, redstone components, vanilla experience bottles, ordinary ender chests and beacons, and more Nether/End blocks.
 
 Special product distinction: the experience bottle is currently the vanilla Minecraft item and grants vanilla XP only. Ender chests and beacons are ordinary vanilla blocks with their normal vanilla behaviour; no custom remote-storage or Platinum stat-buff claims are attached to them. Auto-sell chests and functional mob spawner purchases remain unimplemented and are not in the catalogue.
+
+
+### Native Auto-Sell Chest implementation
+
+A first working Auto-Sell Chest foundation has now been added to the standalone plugin:
+
+- Crafted with a native recipe using a chest, hoppers, and gold ingots.
+- Receives a stable Platinum item identity; ordinary chests are never treated as auto-sell containers.
+- Placement records the placing player's UUID on the chest tile and persists its world/block location.
+- A configurable scheduled task checks registered chests every 60 seconds by default. Unloaded chunks are skipped rather than force-loaded.
+- Only plain, unmodified vanilla stacks matching marketplace products with a positive sell price are eligible.
+- The service removes eligible contents, credits the recorded owner through the native economy, and restores the exact contents if payment fails.
+- Breaking the chest reclaims the custom chest and drops its stored contents; the registry entry is removed.
+- The feature can be disabled with `core.shop.auto-sell-chest.enabled`; the interval is configurable with `core.shop.auto-sell-chest.interval-seconds`.
+
+This is committed to the development branch only. It still requires a successful Paper build and in-game testing, especially around tile-state persistence, chest placement/break behaviour, and restart recovery. The current GitHub Actions runner issue has prevented compilation verification.
