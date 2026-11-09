@@ -4,6 +4,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticService;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
+
+import java.util.concurrent.atomic.AtomicReference;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -19,12 +24,18 @@ public final class ModuleContext implements AutoCloseable {
 
     private final JavaPlugin plugin;
     private final String moduleId;
+    private final DiagnosticService diagnostics;
     private final Deque<AutoCloseable> resources = new ArrayDeque<>();
     private boolean closed;
 
     ModuleContext(JavaPlugin plugin, String moduleId) {
+        this(plugin, moduleId, null);
+    }
+
+    ModuleContext(JavaPlugin plugin, String moduleId, DiagnosticService diagnostics) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.moduleId = Objects.requireNonNull(moduleId, "moduleId");
+        this.diagnostics = diagnostics;
     }
 
     public JavaPlugin plugin() {
@@ -48,7 +59,22 @@ public final class ModuleContext implements AutoCloseable {
         if (delayTicks < 0 || periodTicks < 1) {
             throw new IllegalArgumentException("Task delay must be >= 0 and period must be >= 1 tick.");
         }
-        BukkitTask scheduled = Bukkit.getScheduler().runTaskTimer(plugin, task, delayTicks, periodTicks);
+        Objects.requireNonNull(task, "task");
+        AtomicReference<BukkitTask> scheduledReference = new AtomicReference<>();
+        Runnable guardedTask = () -> {
+            try {
+                task.run();
+            } catch (Exception | LinkageError failure) {
+                recordTaskFailure("Repeating task failed and was cancelled.", failure);
+                BukkitTask scheduled = scheduledReference.get();
+                if (scheduled != null) {
+                    scheduled.cancel();
+                }
+            }
+        };
+        BukkitTask scheduled = Bukkit.getScheduler().runTaskTimer(
+                plugin, guardedTask, delayTicks, periodTicks);
+        scheduledReference.set(scheduled);
         track(scheduled::cancel);
         return scheduled;
     }
@@ -58,7 +84,15 @@ public final class ModuleContext implements AutoCloseable {
         if (delayTicks < 0) {
             throw new IllegalArgumentException("Task delay must be >= 0.");
         }
-        BukkitTask scheduled = Bukkit.getScheduler().runTaskLater(plugin, task, delayTicks);
+        Objects.requireNonNull(task, "task");
+        Runnable guardedTask = () -> {
+            try {
+                task.run();
+            } catch (Exception | LinkageError failure) {
+                recordTaskFailure("One-shot task failed.", failure);
+            }
+        };
+        BukkitTask scheduled = Bukkit.getScheduler().runTaskLater(plugin, guardedTask, delayTicks);
         track(scheduled::cancel);
         return scheduled;
     }
@@ -67,6 +101,15 @@ public final class ModuleContext implements AutoCloseable {
         ensureOpen();
         resources.push(Objects.requireNonNull(resource, "resource"));
         return resource;
+    }
+
+    private void recordTaskFailure(String message, Throwable failure) {
+        if (diagnostics != null) {
+            diagnostics.record(DiagnosticSeverity.ERROR, moduleId, DiagnosticPhase.RUNTIME, message, failure);
+        } else {
+            plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "[Module:" + moduleId + "] " + message, failure);
+        }
     }
 
     private void ensureOpen() {
@@ -85,8 +128,13 @@ public final class ModuleContext implements AutoCloseable {
             try {
                 resources.pop().close();
             } catch (Exception exception) {
-                plugin.getLogger().warning("[Module:" + moduleId + "] Resource cleanup failed: "
-                        + exception.getMessage());
+                if (diagnostics != null) {
+                    diagnostics.record(DiagnosticSeverity.WARNING, moduleId, DiagnosticPhase.MODULE_SHUTDOWN,
+                            "Module resource cleanup failed: " + exception.getClass().getSimpleName(), exception);
+                } else {
+                    plugin.getLogger().warning("[Module:" + moduleId + "] Resource cleanup failed: "
+                            + exception.getMessage());
+                }
             }
         }
     }
