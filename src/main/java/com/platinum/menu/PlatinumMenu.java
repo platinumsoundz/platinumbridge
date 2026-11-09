@@ -181,6 +181,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
+            case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
@@ -215,6 +216,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SURVIVAL_SLOT -> { if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player); else unavailable(player, "Survival is currently unavailable."); }
             case SLEEVE_COLLECTION_SLOT -> { if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player); else unavailable(player, "The Sleeve development profile is disabled."); }
             case 24 -> openHudSettings(player);
+            case 25 -> { if (player.hasPermission("platinum.admin")) openRpgSystems(player); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
                 if (tradingEnabled()) openTradePlayers(player, 0);
@@ -395,6 +397,44 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Toggle your personal sidebar and player nameplate.",
                 "Movement, flight and mob settings are being built."));
         player.openInventory(inventory);
+    }
+
+    private void openRpgSystems(Player player) {
+        if (!player.hasPermission("platinum.admin")) return;
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "RPG Systems Controls");
+        String[] paths = {"core.movement.freerunning.enabled", "core.movement.mountaineering.enabled",
+                "core.movement.traversal.enabled", "core.movement.aquatic.enabled",
+                "core.flight.enabled", "core.mobs.enabled", "core.mobs.movement.enabled"};
+        String[] labels = {"Freerunning", "Mountaineering", "Advanced Traversal", "Aquatic Movement",
+                "Aerial & Flight", "Mob Profiles", "Mob Special AI"};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16};
+        for (int i = 0; i < paths.length; i++) {
+            boolean active = plugin.getConfig().getBoolean(paths[i], false);
+            inventory.setItem(slots[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + labels[i] + ": " + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config gate: " + paths[i], "Click to toggle and save.",
+                    "Unimplemented mechanics remain unavailable even when enabled."));
+        }
+        inventory.setItem(22, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleRpgSystemsClick(Player player, int slot) {
+        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (slot == 22) { openMain(player); return; }
+        String[] paths = {"core.movement.freerunning.enabled", "core.movement.mountaineering.enabled",
+                "core.movement.traversal.enabled", "core.movement.aquatic.enabled",
+                "core.flight.enabled", "core.mobs.enabled", "core.mobs.movement.enabled"};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16};
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == slot) {
+                String path = paths[i];
+                plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
+                plugin.saveConfig();
+                openRpgSystems(player);
+                return;
+            }
+        }
     }
 
     private void openHudSettings(Player player) {
@@ -1143,7 +1183,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, HUD_SETTINGS, RPG_SYSTEMS, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
