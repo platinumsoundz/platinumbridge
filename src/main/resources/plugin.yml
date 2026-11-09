@@ -1,5 +1,5 @@
 name: Platinum
-version: "1.0.0"
+version: "0.1.0-test"
 main: com.platinum.Platinum
 api-version: "26.1"
 description: "Standalone Platinum survival and gameplay platform."
