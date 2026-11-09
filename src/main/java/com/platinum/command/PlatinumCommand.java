@@ -23,9 +23,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * First usable in-game entry point for Platinum's control surfaces.
- * This initial panel is intentionally read-only: it exposes only services
- * that are actually wired, rather than presenting unfinished controls.
+ * First usable in-game entry point for Platinum's Admin and Developer control
+ * surfaces. Actions are permission-gated and only expose registered services.
  */
 public final class PlatinumCommand implements CommandExecutor, Listener {
 
