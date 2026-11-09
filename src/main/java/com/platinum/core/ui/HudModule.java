@@ -4,7 +4,6 @@ import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -60,6 +59,11 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
+        String teamName = "pl_" + id.toString().replace("-", "").substring(0, 12);
+        for (Scoreboard board : ownedBoards.values()) {
+            Team team = board.getTeam(teamName);
+            if (team != null) team.unregister();
+        }
         ownedBoards.remove(id);
         lastFrames.remove(id);
     }
@@ -121,6 +125,11 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private void refreshAll() {
         if (!enabled) return;
         for (Player player : Bukkit.getOnlinePlayers()) {
+            Scoreboard current = ownedBoards.get(player.getUniqueId());
+            if (current != null && player.getScoreboard() != current) {
+                ownedBoards.remove(player.getUniqueId());
+                lastFrames.remove(player.getUniqueId());
+            }
             if (!ownedBoards.containsKey(player.getUniqueId())) attach(player);
             refresh(player);
         }
