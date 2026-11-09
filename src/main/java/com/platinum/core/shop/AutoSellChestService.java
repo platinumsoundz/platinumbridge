@@ -103,6 +103,13 @@ public final class AutoSellChestService implements Listener {
         event.setDropItems(false);
         locations.remove(key(block));
         saveRegistry();
+        if (block.getState() instanceof Chest chest) {
+            for (ItemStack content : chest.getBlockInventory().getContents()) {
+                if (content != null && content.getType() != Material.AIR) {
+                    block.getWorld().dropItemNaturally(block.getLocation(), content.clone());
+                }
+            }
+        }
         block.getWorld().dropItemNaturally(block.getLocation(), createItem());
         event.getPlayer().sendMessage("§7Auto-Sell Chest reclaimed.");
     }
