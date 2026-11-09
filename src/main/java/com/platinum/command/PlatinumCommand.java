@@ -70,6 +70,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleModuleDiagnostics(sender);
             return true;
         }
+        if (args.length > 0 && "diagnostics".equalsIgnoreCase(args[0])) {
+            handleDiagnostics(sender, args);
+            return true;
+        }
         if (args.length > 0 && "rewards".equalsIgnoreCase(args[0])) {
             handleRewardDiagnostics(sender, args);
             return true;
@@ -548,6 +552,58 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(colour + module.id() + ChatColor.GRAY + " — " + module.state());
             if (!module.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + module.lastError());
         }
+    }
+
+    private void handleDiagnostics(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.developer")) {
+            sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+            return;
+        }
+        var diagnostics = plugin.getDiagnosticService();
+        if (diagnostics == null) {
+            sender.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            return;
+        }
+        if (args.length > 1 && "report".equalsIgnoreCase(args[1])) {
+            try {
+                var report = diagnostics.writeReport();
+                sender.sendMessage(ChatColor.GREEN + "Diagnostic report refreshed: "
+                        + plugin.getDataFolder().toPath().relativize(report));
+            } catch (java.io.IOException failure) {
+                sender.sendMessage(ChatColor.RED + "Could not write the diagnostic report. Check the server log.");
+            }
+        } else if (args.length > 1) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics [report]");
+            return;
+        }
+
+        var entries = diagnostics.entries();
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Diagnostic health");
+        sender.sendMessage(ChatColor.GRAY + "Unique conditions: " + entries.size()
+                + " | INFO: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.INFO)
+                + " | Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING)
+                + " | Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR)
+                + " | Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL));
+        sender.sendMessage(ChatColor.GRAY + "Omitted due to collector limit: " + diagnostics.droppedEntries());
+        int start = Math.max(0, entries.size() - 15);
+        for (int index = start; index < entries.size(); index++) {
+            var entry = entries.get(index);
+            ChatColor colour = switch (entry.severity()) {
+                case INFO -> ChatColor.GRAY;
+                case WARNING -> ChatColor.YELLOW;
+                case ERROR, CRITICAL -> ChatColor.RED;
+            };
+            sender.sendMessage(colour + entry.id() + ChatColor.GRAY + " • "
+                    + entry.system() + " / " + entry.phase() + " • x" + entry.occurrences());
+            sender.sendMessage(ChatColor.WHITE + "  " + entry.message());
+            if (entry.recovered()) {
+                sender.sendMessage(ChatColor.GREEN + "  Recovered: " + entry.recoveryMessage());
+            }
+        }
+        if (entries.isEmpty()) {
+            sender.sendMessage(ChatColor.GREEN + "No diagnostics have been recorded.");
+        }
+        sender.sendMessage(ChatColor.GRAY + "Use /platinum diagnostics report to refresh the saved report.");
     }
 
     private void handleRewardDiagnostics(CommandSender sender, String[] args) {
