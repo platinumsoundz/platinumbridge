@@ -8,8 +8,8 @@ import java.util.Objects;
 
 /**
  * Small typed allowlist for safety-critical configuration values. Invalid
- * values are replaced in memory with documented safe defaults and reported;
- * the user's config file is never silently overwritten.
+ * values are replaced in memory with documented safe defaults and reported.
+ * Validation itself never writes the user's config file.
  */
 public final class ConfigSchema {
     public record ValidationIssue(String path, String expected, Object fallback) { }
