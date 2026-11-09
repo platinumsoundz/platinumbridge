@@ -66,19 +66,8 @@ public final class PlayerProfileStore {
         Set<String> abilities = new LinkedHashSet<>(
                 yaml.getStringList("progression.unlocked-abilities"));
 
-        Map<String, Double> statistics = new LinkedHashMap<>();
         ConfigurationSection stats = yaml.getConfigurationSection("statistics");
-        if (stats != null) {
-            for (String key : stats.getKeys(false)) {
-                double value = stats.getDouble(key);
-                if (Double.isFinite(value)) {
-                    statistics.put(key, value);
-                } else {
-                    plugin.getLogger().warning("Ignoring non-finite statistic '" + key
-                            + "' in profile " + playerId + ".");
-                }
-            }
-        }
+        Map<String, Double> statistics = flattenStatistics(stats);
 
         Set<ContentId> ownedSleeves = new LinkedHashSet<>();
         for (String storedSleeveId : yaml.getStringList("progression.owned-sleeves")) {
@@ -111,6 +100,32 @@ public final class PlayerProfileStore {
 
         return new PlayerProfile(playerId, experience, level, abilities, statistics,
                 ownedSleeves, equippedSleeve);
+    }
+
+
+    /**
+     * Reads dotted statistic IDs from nested YAML sections without dropping
+     * their parent path. For example statistics.movement.distance is restored
+     * as the profile key movement.distance.
+     */
+    static Map<String, Double> flattenStatistics(ConfigurationSection stats) {
+        Map<String, Double> flattened = new LinkedHashMap<>();
+        if (stats == null) {
+            return flattened;
+        }
+        for (String key : stats.getKeys(true)) {
+            if (stats.isConfigurationSection(key)) {
+                continue;
+            }
+            Object raw = stats.get(key);
+            if (raw instanceof Number number) {
+                double value = number.doubleValue();
+                if (Double.isFinite(value)) {
+                    flattened.put(key, value);
+                }
+            }
+        }
+        return flattened;
     }
 
     public void save(PlayerProfile profile) throws IOException {
