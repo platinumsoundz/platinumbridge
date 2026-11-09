@@ -2,6 +2,8 @@ package com.platinum.core.module;
 
 import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.PluginManager;
+import com.platinum.core.diagnostics.GuardedEventRegistrar;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import com.platinum.core.diagnostics.DiagnosticPhase;
@@ -46,10 +48,19 @@ public final class ModuleContext implements AutoCloseable {
         return moduleId;
     }
 
+    public DiagnosticService diagnostics() {
+        return diagnostics;
+    }
+
     public synchronized <T extends Listener> T registerListener(T listener) {
         ensureOpen();
         Objects.requireNonNull(listener, "listener");
-        Bukkit.getPluginManager().registerEvents(listener, plugin);
+        DiagnosticService collector = diagnostics;
+        if (collector == null) {
+            collector = new DiagnosticService(plugin.getLogger(), plugin.getDataFolder().toPath());
+        }
+        PluginManager manager = Bukkit.getPluginManager();
+        GuardedEventRegistrar.register(manager, listener, plugin, collector, moduleId + ".events");
         track(() -> org.bukkit.event.HandlerList.unregisterAll(listener));
         return listener;
     }
