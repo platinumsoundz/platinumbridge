@@ -13,6 +13,7 @@ import org.bukkit.block.Biome;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -328,7 +329,8 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
-        @EventHandler public void onDamage(EntityDamageEvent e) {
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onDamage(EntityDamageEvent e) {
             if (!(e.getEntity() instanceof Player player) || player.getGameMode() == GameMode.CREATIVE
                     || player.getGameMode() == GameMode.SPECTATOR) return;
             try {
