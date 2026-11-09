@@ -21,6 +21,7 @@ public class BridgeManager {
 
     private final Platinum plugin;
     private final List<ServerBridge> activeBridges = new ArrayList<>();
+    private PlatinumBridgeExpansion placeholderExpansion;
 
     public BridgeManager(Platinum plugin) {
         this.plugin = plugin;
@@ -82,8 +83,15 @@ public class BridgeManager {
         }
 
         if (plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new PlatinumBridgeExpansion(plugin).register();
-            plugin.getLogger().info("[Platinum] PlaceholderAPI expansion registered.");
+            if (placeholderExpansion != null) {
+                placeholderExpansion.unregister();
+            }
+            placeholderExpansion = new PlatinumBridgeExpansion(plugin);
+            if (placeholderExpansion.register()) {
+                plugin.getLogger().info("[Platinum] PlaceholderAPI expansion registered.");
+            } else {
+                plugin.getLogger().warning("[Platinum] PlaceholderAPI expansion could not be registered.");
+            }
         }
     }
 
@@ -92,6 +100,10 @@ public class BridgeManager {
     }
 
     public void shutdown() {
+        if (placeholderExpansion != null) {
+            placeholderExpansion.unregister();
+            placeholderExpansion = null;
+        }
         for (ServerBridge bridge : activeBridges) {
             String id = bridge.getClass().getSimpleName();
             try {
