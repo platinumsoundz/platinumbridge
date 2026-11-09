@@ -127,3 +127,6 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 - When the primary profile is missing or invalid YAML, the loader can read the backup; it does not overwrite the damaged primary during recovery.
 - Before rotating a backup, the save path checks that the existing primary parses and belongs to the same player. An invalid primary cannot replace an existing good backup.
 - This is a local file safety improvement, not a transactional database or an asynchronous storage engine. Player profile access remains main-thread-only.
+
+- Reward transaction ledger validates canonical transaction keys and known states, preserves a backup before replacing a valid primary, and can recover from a missing or invalid primary using its backup. It remains an at-most-once gate; STARTED/FAILED transactions are not replayed automatically.
+- Nether Star profile navigation now links to overall progression and the native skills list. Skill list entries open a read-only detail view; disabled skill modules are handled without calling an unavailable service.
