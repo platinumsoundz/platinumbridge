@@ -36,6 +36,7 @@ Package: `com.platinum.core.ability`
 - Per-player/per-ability monotonic cooldown tracking.
 - Cooldowns are cleared on player quit.
 - Ability definitions can be registered incrementally while legacy handlers remain in place.
+- JUnit 5 tests now cover profile invariants and ability-definition validation; execution is still pending a working CI run.
 
 The existing movement listeners have not yet been migrated to this service. This is intentional: the new engine is introduced alongside the legacy implementation so behaviour can be ported one mechanic at a time.
 
@@ -51,7 +52,7 @@ The existing movement listeners have not yet been migrated to this service. This
 
 - No live MineKeep configuration, world data or installed plugins were changed.
 - No legacy mechanics have been deleted or silently replaced.
-- No Gradle build has yet been confirmed successful. The GitHub workflow has repeatedly failed before exposing readable job-step logs; do not treat source commits as proof of compilation.
+- No Gradle build has yet been confirmed successful. The GitHub workflow has repeatedly reported a failed job with no readable step list or logs; do not treat source commits or test files as proof of compilation.
 - The profile store is synchronous and is not yet production-hardened for large populations.
 - The new modules are the foundation, not completion of every planned feature. Movement, combat, weapons, economy, quests, pets, parties, guilds, HUD channels and Admin/Developer GUI still require implementation and parity testing.
 
