@@ -163,7 +163,7 @@ public final class SurvivalModule implements PlatinumModule {
                     || meta.getBasePotionType() != PotionType.WATER) return;
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(e.getPlayer().getUniqueId());
-                p.setStatistic(THIRST, Math.min(100, Math.max(0, p.statistic(THIRST)) + 30));
+                p.setStatistic(THIRST, Math.min(100, Math.max(0, p.statistic(THIRST)) + context.plugin().getConfig().getDouble("core.survival.thirst.water-bottle-hydration", 30)));
                 e.getPlayer().sendMessage("§bYou drink clean water. Hydration restored.");
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Hydration update failed: " + ex.getMessage());
