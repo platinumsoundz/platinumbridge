@@ -63,15 +63,32 @@ core:
   movement:
     enabled: true
     freerunning:
-      enabled: false
+      enabled: true
       wall-running: false
-      wall-jumping: false
+      wall-jumping: true
       vaulting: false
-      sliding: false
-      rolling: false
-      double-jump: false
-      air-dash: false
+      sliding: true
+      rolling: true
+      double-jump: true
+      air-dash: true
       ledge-grab: false
+      # First playable movement set. Each ability remains independently switchable.
+      combat-roll: true
+    costs:
+      double-jump: 5.0
+      air-dash: 12.0
+      combat-roll: 8.0
+      slide: 6.0
+      wall-jump: 10.0
+    cooldowns:
+      double-jump-ms: 1100
+      air-dash-ms: 1800
+      combat-roll-ms: 1400
+      slide-ms: 1600
+      wall-jump-ms: 1600
+    wall-jump:
+      horizontal-force: 0.72
+      vertical-force: 0.62
     mountaineering:
       enabled: false
       climbing: false
@@ -203,7 +220,12 @@ core:
     # ability-unlocks:
     #   air_dash: 5
     #   combat_roll: 10
-    ability-unlocks: {}
+    ability-unlocks:
+      double_jump: 5
+      combat_roll: 10
+      floor_slide: 10
+      air_dash: 20
+      wall_jump: 20
     rewards:
       # Hostile mob kills earn XP only when not spawned by a mob spawner.
       mob-kill-xp: 5
@@ -1129,7 +1151,7 @@ mechanics:
   # Opt-in migration: when true, the AbilityService owns double-jump,
   # air-dash and combat-roll input. Defaults off to preserve legacy behaviour.
   ability-engine-movement:
-    enabled: false
+    enabled: true
   double-jump:
     enabled: true
     base-height: 0.6
