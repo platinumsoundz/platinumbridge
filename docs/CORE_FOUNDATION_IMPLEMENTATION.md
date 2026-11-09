@@ -14,6 +14,8 @@ Package: `com.platinum.core.module`
 - Individual module failures are isolated; a failed module's startup is rolled back without preventing independent modules from starting.
 - `ModuleContext` tracks Bukkit listeners, scheduled tasks and closeable resources, cleaning them up in reverse registration order.
 - Each module can be disabled through `core.modules.<id>.enabled` in config.
+- Module snapshots expose ID, display name, lifecycle state and last startup/cleanup error. Admins can inspect them with `/platinum modules`.
+- Module IDs are normalised with `Locale.ROOT` for predictable case handling.
 
 ### Player profiles
 Package: `com.platinum.core.profile`
@@ -85,6 +87,14 @@ Package: `com.platinum.core.audit`
 - Queued JSON Lines output, UTC daily files and periodic flush.
 - Bounded queue, validated action IDs, JSON control-character escaping and orderly shutdown flush.
 - Intended as the audit foundation for privileged Admin/Developer actions and economy transactions; those tools are not yet wired to it.
+
+### Bridge and integration diagnostics
+
+- BridgeManager now records each adapter's startup state, implementation class and last failure.
+- A bridge that fails during initialisation receives a best-effort `disable()` cleanup attempt to release partially registered resources.
+- Shutdown records STOPPED or STOP_FAILED outcomes instead of silently losing adapter status.
+- Admins can inspect bridge health with `/platinum bridges`.
+- PlaceholderAPI expansion lifecycle remains separately managed and still needs explicit reload/unregister handling.
 
 ### Reward transaction ledger
 Package: `com.platinum.manager`
