@@ -58,6 +58,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleSurvival(sender, args);
             return true;
         }
+        if (args.length > 0 && "config".equalsIgnoreCase(args[0])) {
+            handleConfigCommand(sender, args);
+            return true;
+        }
         if (args.length > 0 && "health".equalsIgnoreCase(args[0])) {
             handleHealthDiagnostics(sender);
             return true;
@@ -137,8 +141,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage("Use /platinum in-game to open the control panel.");
             return true;
         }
-        if (!player.hasPermission("platinum.admin")) {
-            player.sendMessage(ChatColor.RED + "You do not have permission to use Platinum administration.");
+        if (!requireCapability(player, "admin.panel")) {
             return true;
         }
         openMain(player);
@@ -248,6 +251,45 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (!trades.request(player, target)) player.sendMessage(ChatColor.RED + "A trade could not be started. Check that neither player is already trading.");
             }
         }
+    }
+
+    private void handleConfigCommand(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.health")) return;
+        if (args.length != 2 || !("validate".equalsIgnoreCase(args[1])
+                || "reload".equalsIgnoreCase(args[1]))) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum config <validate|reload>");
+            return;
+        }
+        if ("validate".equalsIgnoreCase(args[1])) {
+            var issues = plugin.getConfigEngine().validateCurrent();
+            sender.sendMessage(issues.isEmpty() ? ChatColor.GREEN + "Configuration validation passed."
+                    : ChatColor.YELLOW + "Configuration validation found " + issues.size()
+                    + " invalid value(s); safe in-memory fallbacks were applied. The file was not rewritten.");
+            return;
+        }
+        if (plugin.getConfigEngine().reloadValidated()) {
+            sender.sendMessage(ChatColor.GREEN + "Configuration parsed and validated. Invalid known values use safe in-memory defaults.");
+        } else {
+            sender.sendMessage(ChatColor.RED + "Configuration reload rejected. The active configuration was left unchanged.");
+        }
+    }
+
+    private boolean requireCapability(CommandSender sender, String capabilityId) {
+        if (plugin.getCapabilityService().allows(sender, capabilityId)) return true;
+        sender.sendMessage(ChatColor.RED + "You do not have permission for " + capabilityId + ".");
+        try {
+            if (plugin.getAuditModule() != null) {
+                plugin.getAuditModule().audit().record(sender.getName(),
+                        sender instanceof Player player ? player.getUniqueId() : null,
+                        "permission.denied", capabilityId, "DENIED", "Capability check failed.");
+            }
+        } catch (RuntimeException auditFailure) {
+            if (plugin.getDiagnosticService() != null) plugin.getDiagnosticService().record(
+                    com.platinum.core.diagnostics.DiagnosticSeverity.WARNING, "permissions",
+                    com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                    "Could not audit a denied capability request: " + capabilityId, auditFailure);
+        }
+        return false;
     }
 
     private void handleShopCommand(CommandSender sender, String[] args) {
@@ -435,8 +477,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      * This is read-only and does not reload or mutate any server integration.
      */
     private void handleHealthDiagnostics(CommandSender sender) {
-        if (!sender.hasPermission("platinum.admin")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect Platinum health.");
+        if (!requireCapability(sender, "admin.health")) {
             return;
         }
 
@@ -486,8 +527,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handlePlatformDiagnostics(CommandSender sender) {
-        if (!sender.hasPermission("platinum.admin")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect platform compatibility.");
+        if (!requireCapability(sender, "admin.platform")) {
             return;
         }
 
@@ -532,8 +572,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleModuleDiagnostics(CommandSender sender) {
-        if (!sender.hasPermission("platinum.admin")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect modules.");
+        if (!requireCapability(sender, "admin.modules")) {
             return;
         }
         var registry = plugin.getModuleRegistry();
@@ -555,10 +594,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleDiagnostics(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.developer")) {
-            sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
-            return;
-        }
+        if (!requireCapability(sender, "developer.diagnostics")) return;
         var diagnostics = plugin.getDiagnosticService();
         if (diagnostics == null) {
             sender.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
@@ -607,8 +643,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleRewardDiagnostics(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("platinum.admin")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect reward systems.");
+        if (!requireCapability(sender, "admin.rewards")) {
             return;
         }
         var rewards = plugin.getRewardsManager();
@@ -1059,8 +1094,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void openDeveloper(Player player) {
-        if (!player.hasPermission("platinum.developer")) {
-            player.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+        if (!requireCapability(player, "developer.tools")) {
             return;
         }
         Inventory inventory = inventory(54, "PlatinumBridge • Developer", "developer");
