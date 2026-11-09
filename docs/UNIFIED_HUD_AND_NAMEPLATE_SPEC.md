@@ -124,5 +124,6 @@ Every channel is independently switchable. Disabling the HUD must not affect gam
 - Initial `HudModule` creates a Platinum-owned sidebar and player-level nameplate teams when a player is still using the server main scoreboard. It skips players already assigned an external scoreboard and restores the main scoreboard on shutdown only when its own board remains active.
 - Players can toggle their own sidebar and player nameplates through the Nether Star menu; preferences are stored in player persistent data.
 - Sidebar currently displays level, XP, balance, Agility, thirst and stamina, refreshing on a configurable interval and skipping unchanged frames.
-- Mob nameplates, entity-context placeholders and multi-source boss-bar arbitration remain unimplemented. The existing basic boss-bar service remains separate.
+- MobProfileModule can show spawn-time hostile-mob level nameplates when the mob profile master switch and mob-nameplate switch are enabled and common-mob visibility is enabled. It preserves pre-existing custom names. Runtime updates/removal after config changes, elite rank formatting and chunk lifecycle cleanup remain incomplete.
+- Entity-context placeholders and multi-source boss-bar arbitration remain unimplemented. The existing basic boss-bar service remains separate.
 - This specification is not a claim that the complete HUD is implemented, build-verified or runtime-tested.
