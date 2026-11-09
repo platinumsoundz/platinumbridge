@@ -125,6 +125,8 @@ This creates repository size, privacy, backup, licensing and accidental-producti
 
 ## 7. UI/HUD and integration audit still outstanding
 
+The initial source-level player-data and UI/HUD ownership maps are now recorded in [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md). The remaining work in this section is live-server/plugin parity and validation of the proposed channel owners; the source-level map does not prove what is installed on MineKeep.
+
 The planned coordinator must be the single owner of managed display channels, rather than allowing modules and third-party plugins to overwrite one another. The full matrix still needs evidence for:
 
 - Sidebar/scoreboard.
@@ -156,9 +158,9 @@ For each channel, identify current owner(s), contributing plugins, current confi
 - [x] Gradle CI workflow added and duplicate push/PR runs reduced on development branch.
 - [ ] Obtain usable CI failure details and reproduce baseline.
 - [ ] Verify local JAR upstream provenance, binary checksums, licences and redistribution conditions.
-- [ ] Complete player-data ownership, persistence and migration/rollback map.
+- [x] Complete initial source-level player-data ownership and migration/rollback map (persistence authority and live parity remain open; see [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md)).
 - [ ] Verify actual installed-plugin inventory and complete feature-parity matrix from current MineKeep evidence.
-- [ ] Complete HUD/UI channel ownership matrix.
+- [x] Complete initial source-level HUD/UI channel ownership matrix (live plugin ownership and feature parity remain open; see [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md)).
 - [ ] Confirm intended Paper/Java target with current MineKeep evidence.
 - [ ] Publish final Phase 0 architecture report and proposed first implementation batch.
 
