@@ -127,7 +127,7 @@ public final class ModuleContext implements AutoCloseable {
         while (!resources.isEmpty()) {
             try {
                 resources.pop().close();
-            } catch (Exception exception) {
+            } catch (Exception | LinkageError exception) {
                 if (diagnostics != null) {
                     diagnostics.record(DiagnosticSeverity.WARNING, moduleId, DiagnosticPhase.MODULE_SHUTDOWN,
                             "Module resource cleanup failed: " + exception.getClass().getSimpleName(), exception);
