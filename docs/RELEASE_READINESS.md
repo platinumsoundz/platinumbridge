@@ -220,3 +220,9 @@ The private, separate-server test procedure is documented in [PRIVATE_TEST_SERVE
 ### Latest build evidence
 
 Latest source commit before this status note: `a413ae9ee387a518d4275632c2b424a804cb7f67`. Latest workflow run: [42676953375](https://github.com/platinumsoundz/platinumbridge/actions/runs/42676953375). GitHub created the job but assigned `runner_id=0`, no runner name and zero steps; it failed before checkout or Gradle. This is still a runner-allocation failure, not a compiler result. No build artifact exists.
+
+
+### Access-item inventory integrity
+
+- The Nether Star access item is now protected against ordinary inventory clicks, cursor swaps, drag operations, hopper transfers and inventory pickups, in addition to its existing drop and death-drop protection.
+- Runtime testing must confirm it cannot be stored in containers or duplicated by relog, death/respawn or a full inventory.
