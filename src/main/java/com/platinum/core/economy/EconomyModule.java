@@ -21,6 +21,11 @@ public final class EconomyModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("audit");
+    }
+
+    @Override
     public String displayName() {
         return "Platinum Economy";
     }
