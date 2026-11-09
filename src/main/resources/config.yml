@@ -89,6 +89,12 @@ core:
     wall-jump:
       horizontal-force: 0.72
       vertical-force: 0.62
+    unlocks:
+      double-jump: 5
+      combat-roll: 10
+      floor-slide: 10
+      air-dash: 20
+      wall-jump: 20
     mountaineering:
       enabled: false
       climbing: false
