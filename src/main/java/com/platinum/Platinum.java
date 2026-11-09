@@ -17,14 +17,10 @@ import com.platinum.core.audit.AuditModule;
 import com.platinum.core.economy.EconomyModule;
 import com.platinum.core.admin.AdminModule;
 import com.platinum.core.sleeve.SleeveModule;
-import com.platinum.manager.BridgeManager;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
-import com.platinum.commands.BridgeReloadCommand;
-import com.platinum.command.BridgeCommand;
 import com.platinum.command.PlatinumCommand;
 import com.platinum.menu.PlatinumMenu;
-import com.platinum.placeholder.StepPlaceholderExpansion;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -74,8 +70,8 @@ public class Platinum extends JavaPlugin implements Listener {
 
             rewardsManager = new RewardsManager(this);
 
-            bridgeManager = new BridgeManager(this);
-            bridgeManager.init();
+            // Standalone mode: no third-party plugin bridges are loaded or required.
+            // Native replacements are registered through first-party modules.
 
             progressionService = new ProgressionService(
                     getConfig().getLong("core.progression.base-xp-per-level", 100L),
@@ -123,15 +119,7 @@ public class Platinum extends JavaPlugin implements Listener {
             bindCommand("menu", platinumMenu);
             getServer().getPluginManager().registerEvents(platinumCommand, this);
             getServer().getPluginManager().registerEvents(platinumMenu, this);
-            bindCommand("bridgereload", new BridgeReloadCommand(this));
-            bindCommand("open_sellgui", new BridgeCommand());
-
-            if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null
-                    && mechanicsManager.getStepCounterHandler() != null) {
-                new StepPlaceholderExpansion(this, mechanicsManager.getStepCounterHandler()).register();
-            }
-
-            getLogger().info("PlatinumBridge core and legacy feature set enabled.");
+            getLogger().info("Standalone Platinum core enabled; no external plugins are required.");
         } catch (Exception | LinkageError failure) {
             getLogger().severe("PlatinumBridge failed during startup: " + failure.getMessage());
             failure.printStackTrace();
