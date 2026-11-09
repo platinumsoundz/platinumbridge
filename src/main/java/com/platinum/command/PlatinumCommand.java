@@ -37,6 +37,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "modules".equalsIgnoreCase(args[0])) {
+            handleModuleDiagnostics(sender);
+            return true;
+        }
+        if (args.length > 0 && "bridges".equalsIgnoreCase(args[0])) {
+            handleBridgeDiagnostics(sender);
+            return true;
+        }
         if (args.length > 0 && "rewards".equalsIgnoreCase(args[0])) {
             handleRewardDiagnostics(sender, args);
             return true;
@@ -92,6 +100,49 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    private void handleModuleDiagnostics(CommandSender sender) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect modules.");
+            return;
+        }
+        var registry = plugin.getModuleRegistry();
+        if (registry == null) {
+            sender.sendMessage(ChatColor.RED + "Module registry is unavailable.");
+            return;
+        }
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Module health");
+        for (var module : registry.snapshots()) {
+            ChatColor colour = switch (module.state()) {
+                case ENABLED -> ChatColor.GREEN;
+                case DEGRADED, ENABLING, DISABLING -> ChatColor.YELLOW;
+                case FAILED -> ChatColor.RED;
+                default -> ChatColor.GRAY;
+            };
+            sender.sendMessage(colour + module.id() + ChatColor.GRAY + " — " + module.state());
+            if (!module.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + module.lastError());
+        }
+    }
+
+    private void handleBridgeDiagnostics(CommandSender sender) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect bridges.");
+            return;
+        }
+        var manager = plugin.getBridgeManager();
+        if (manager == null) {
+            sender.sendMessage(ChatColor.RED + "Bridge manager is unavailable.");
+            return;
+        }
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Integration health");
+        for (var bridge : manager.snapshots()) {
+            ChatColor colour = bridge.state().equals("ACTIVE") ? ChatColor.GREEN
+                    : bridge.state().equals("FAILED") || bridge.state().equals("STOP_FAILED") ? ChatColor.RED
+                    : ChatColor.GRAY;
+            sender.sendMessage(colour + bridge.id() + ChatColor.GRAY + " — " + bridge.state());
+            if (!bridge.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + bridge.lastError());
+        }
+    }
 
     private void handleRewardDiagnostics(CommandSender sender, String[] args) {
         if (!sender.hasPermission("platinum.admin")) {
