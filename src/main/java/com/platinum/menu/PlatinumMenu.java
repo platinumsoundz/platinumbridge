@@ -196,7 +196,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
                 else if (slot == 14) openProgress(player);
-                else if (slot == 16) openSkills(player);
+                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
                 else if (slot == BACK_SLOT) openMain(player);
             }
             case PROGRESSION -> {
@@ -884,13 +884,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Select to view your Sleeve collection."));
         inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, ChatColor.GOLD + "Progression",
                 "View your Platinum level and overall XP."));
-        inventory.setItem(16, button(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + "Skills",
+        inventory.setItem(16, button(moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_DYE,
+                ChatColor.LIGHT_PURPLE + "Skills" + (moduleEnabled("skills") ? "" : " • Unavailable"),
                 "View each skill and its individual progression."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private void openSkills(Player player) {
+        if (!moduleEnabled("skills") || !moduleEnabled("profiles")) {
+            unavailable(player, "Skills are currently unavailable.");
+            return;
+        }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
             player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
@@ -918,7 +923,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleSkillsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openMain(player); return; }
+        if (slot == BACK_SLOT) { openProfile(player); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
