@@ -1,10 +1,13 @@
 package com.platinum.manager;
 
 import com.platinum.Platinum;
+import com.platinum.api.RewardProvider;
 import com.platinum.bridge.placeholders.PlatinumBridgeExpansion;
 import com.platinum.integration.*;
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.entity.Player;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -72,6 +75,8 @@ public class BridgeManager {
                 } catch (Exception | LinkageError cleanupFailure) {
                     plugin.getLogger().warning("[Platinum] Partial bridge cleanup failed for " + id + ": "
                             + safeMessage(cleanupFailure));
+                } finally {
+                    cleanupBridgeRegistrations(bridge);
                 }
             }
         }
@@ -96,9 +101,20 @@ public class BridgeManager {
                 String message = safeMessage(failure);
                 bridgeStates.put(id, new BridgeSnapshot(id, bridge.getClass().getName(), "STOP_FAILED", message));
                 plugin.getLogger().warning("[Platinum] Error disabling bridge " + id + ": " + message);
+            } finally {
+                cleanupBridgeRegistrations(bridge);
             }
         }
         activeBridges.clear();
+    }
+
+    private void cleanupBridgeRegistrations(ServerBridge bridge) {
+        if (bridge instanceof Listener listener) {
+            HandlerList.unregisterAll(listener);
+        }
+        if (bridge instanceof RewardProvider provider && plugin.getRewardsManager() != null) {
+            plugin.getRewardsManager().unregisterProvider(provider);
+        }
     }
 
     private static String safeMessage(Throwable failure) {
