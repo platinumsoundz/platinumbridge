@@ -33,6 +33,7 @@ public final class MovementAbilityModule implements PlatinumModule {
     private Platinum plugin;
     private AbilityService abilities;
     private SurvivalModule survival;
+    private final Set<UUID> grantedDoubleJumpFlight = new HashSet<>();
 
     @Override
     public String id() { return "movement-abilities"; }
@@ -128,7 +129,9 @@ public final class MovementAbilityModule implements PlatinumModule {
     private void doubleJump(Player player) {
         double base = plugin.getConfig().getDouble("mechanics.double-jump.base-height", 0.6D);
         double height = Math.min(1.05D, base + agility(player, 1.0D) * 0.006D);
-        player.setAllowFlight(false);
+        if (grantedDoubleJumpFlight.contains(player.getUniqueId())) {
+            player.setAllowFlight(false);
+        }
         player.setFlying(false);
         Vector velocity = player.getVelocity();
         velocity.setY(Math.max(velocity.getY(), height));
@@ -194,19 +197,31 @@ public final class MovementAbilityModule implements PlatinumModule {
         @EventHandler
         public void onJoin(PlayerJoinEvent event) {
             Player player = event.getPlayer();
-            if (isAbilityEnabled("double_jump") && isSurvivalPlayer(player) && player.isOnGround()) {
-                player.setAllowFlight(true);
-            }
+            syncDoubleJumpFlight(player);
         }
 
         @EventHandler(ignoreCancelled = true)
         public void onGroundReset(PlayerMoveEvent event) {
-            if (!isAbilityEnabled("double_jump")) return;
             Player player = event.getPlayer();
             if (!isSurvivalPlayer(player) || player.isGliding() || player.isInsideVehicle()) return;
-            if (player.isOnGround() && !player.getAllowFlight()) {
+            if (player.isOnGround()) syncDoubleJumpFlight(player);
+        }
+
+        private void syncDoubleJumpFlight(Player player) {
+            UUID id = player.getUniqueId();
+            boolean eligible = isAbilityEnabled("double_jump") && isSurvivalPlayer(player)
+                    && !player.isInsideVehicle() && !player.isGliding();
+            if (eligible && player.isOnGround() && !player.getAllowFlight()) {
                 player.setAllowFlight(true);
+                grantedDoubleJumpFlight.add(id);
+            } else if (!eligible && grantedDoubleJumpFlight.remove(id) && !player.isFlying()) {
+                player.setAllowFlight(false);
             }
+        }
+
+        @EventHandler
+        public void onQuit(PlayerQuitEvent event) {
+            grantedDoubleJumpFlight.remove(event.getPlayer().getUniqueId());
         }
 
         @EventHandler
