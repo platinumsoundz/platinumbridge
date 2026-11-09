@@ -2,12 +2,37 @@ package com.platinum.core.profile;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PlayerProfileStoreTest {
+
+    @TempDir
+    Path temporaryDirectory;
+
+    @Test
+    void refusesToTreatDamagedOrMismatchedProfilesAsBackupSources() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path valid = temporaryDirectory.resolve("valid.yml");
+        Files.writeString(valid, "schema-version: 4\nplayer-uuid: " + playerId + "\n");
+        assertTrue(PlayerProfileStore.isValidProfileFile(valid, playerId));
+
+        Path mismatched = temporaryDirectory.resolve("mismatched.yml");
+        Files.writeString(mismatched, "schema-version: 4\nplayer-uuid: " + UUID.randomUUID() + "\n");
+        assertFalse(PlayerProfileStore.isValidProfileFile(mismatched, playerId));
+
+        Path damaged = temporaryDirectory.resolve("damaged.yml");
+        Files.writeString(damaged, "schema-version: [unterminated");
+        assertFalse(PlayerProfileStore.isValidProfileFile(damaged, playerId));
+    }
 
     @Test
     void restoresNestedLongCounterPathsWithoutFloatingPointConversion() {
