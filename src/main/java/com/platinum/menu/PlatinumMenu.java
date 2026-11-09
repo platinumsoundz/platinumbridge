@@ -535,7 +535,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
         List<String> categories = shop.categories();
-        Inventory inventory = createInventory(MenuPage.SHOP, ChatColor.DARK_GREEN + "Platinum Marketplace", 54);
+        Inventory inventory = createInventory(MenuPage.SHOP, 0, ChatColor.DARK_GREEN + "Platinum Marketplace", 54);
         Material[] icons = {Material.GRASS_BLOCK, Material.COOKED_BEEF, Material.DIAMOND,
                 Material.IRON_SWORD, Material.REDSTONE, Material.ENDER_PEARL, Material.NETHERRACK};
         for (int index = 0; index < categories.size() && index < MARKET_CATEGORY_SLOTS.length; index++) {
@@ -594,7 +594,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(category);
         int pageCount = Math.max(1, (products.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
-        Inventory inventory = createInventory(MenuPage.SHOP_CATEGORY, categoryIndex,
+        Inventory inventory = createInventory(MenuPage.SHOP_CATEGORY, categoryIndex * 1000 + safePage,
                 ChatColor.DARK_GREEN + marketCategoryName(category) + " • " + (safePage + 1) + "/" + pageCount, 54);
         int start = safePage * MARKET_PRODUCT_SLOTS.length;
         for (int index = 0; index < MARKET_PRODUCT_SLOTS.length && start + index < products.size(); index++) {
@@ -617,7 +617,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
-    private void handleShopProductClick(Player player, int categoryIndex, int slot, boolean sell) {
+    private void handleShopProductClick(Player player, int pageState, int slot, boolean sell) {
+        int categoryIndex = pageState / 1000;
+        int currentPage = pageState % 1000;
         if (slot == MARKET_BACK_SLOT) {
             openShop(player);
             return;
@@ -628,15 +630,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openShop(player);
             return;
         }
-        if (slot == MARKET_PREVIOUS_SLOT || slot == MARKET_NEXT_SLOT) {
-            // The active page is kept in the holder title-independent page index below.
-            // Product pages are currently a single screen for the seeded catalogue.
+        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(categories.get(categoryIndex));
+        int pageCount = Math.max(1, (products.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
+        if (slot == MARKET_PREVIOUS_SLOT) {
+            openShopCategory(player, categoryIndex, Math.max(0, currentPage - 1));
             return;
         }
-        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(categories.get(categoryIndex));
+        if (slot == MARKET_NEXT_SLOT) {
+            openShopCategory(player, categoryIndex, Math.min(pageCount - 1, currentPage + 1));
+            return;
+        }
         for (int index = 0; index < MARKET_PRODUCT_SLOTS.length; index++) {
-            if (MARKET_PRODUCT_SLOTS[index] != slot || index >= products.size()) continue;
-            var product = products.get(index);
+            int productIndex = currentPage * MARKET_PRODUCT_SLOTS.length + index;
+            if (MARKET_PRODUCT_SLOTS[index] != slot || productIndex >= products.size()) continue;
+            var product = products.get(productIndex);
             if (sell) {
                 var result = shop.sell(player, product.id());
                 player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
@@ -646,7 +653,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
                         : ChatColor.RED + result.message());
             }
-            openShopCategory(player, categoryIndex, 0);
+            openShopCategory(player, categoryIndex, currentPage);
             return;
         }
     }
