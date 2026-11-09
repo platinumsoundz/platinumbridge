@@ -7,8 +7,14 @@ import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class BridgeManager {
+
+    public record BridgeSnapshot(String id, String implementation, String state, String lastError) { }
+
+    private final Map<String, BridgeSnapshot> bridgeStates = new LinkedHashMap<>();
 
     private final Platinum plugin;
     private final List<ServerBridge> activeBridges = new ArrayList<>();
@@ -51,11 +57,22 @@ public class BridgeManager {
         };
 
         for (ServerBridge bridge : bridges) {
+            String id = bridge.getClass().getSimpleName();
+            bridgeStates.put(id, new BridgeSnapshot(id, bridge.getClass().getName(), "STARTING", ""));
             try {
                 bridge.init();
                 activeBridges.add(bridge);
-            } catch (Exception e) {
-                plugin.getLogger().severe("[Platinum] Failed to initialize bridge: " + e.getMessage());
+                bridgeStates.put(id, new BridgeSnapshot(id, bridge.getClass().getName(), "ACTIVE", ""));
+            } catch (Exception | LinkageError failure) {
+                String message = safeMessage(failure);
+                bridgeStates.put(id, new BridgeSnapshot(id, bridge.getClass().getName(), "FAILED", message));
+                plugin.getLogger().severe("[Platinum] Failed to initialize bridge " + id + ": " + message);
+                try {
+                    bridge.disable();
+                } catch (Exception | LinkageError cleanupFailure) {
+                    plugin.getLogger().warning("[Platinum] Partial bridge cleanup failed for " + id + ": "
+                            + safeMessage(cleanupFailure));
+                }
             }
         }
 
@@ -65,14 +82,28 @@ public class BridgeManager {
         }
     }
 
+    public List<BridgeSnapshot> snapshots() {
+        return List.copyOf(bridgeStates.values());
+    }
+
     public void shutdown() {
         for (ServerBridge bridge : activeBridges) {
+            String id = bridge.getClass().getSimpleName();
             try {
                 bridge.disable();
-            } catch (Exception e) {
-                plugin.getLogger().warning("[Platinum] Error disabling bridge: " + e.getMessage());
+                bridgeStates.put(id, new BridgeSnapshot(id, bridge.getClass().getName(), "STOPPED", ""));
+            } catch (Exception | LinkageError failure) {
+                String message = safeMessage(failure);
+                bridgeStates.put(id, new BridgeSnapshot(id, bridge.getClass().getName(), "STOP_FAILED", message));
+                plugin.getLogger().warning("[Platinum] Error disabling bridge " + id + ": " + message);
             }
         }
         activeBridges.clear();
+    }
+
+    private static String safeMessage(Throwable failure) {
+        String message = failure.getMessage();
+        if (message == null || message.isBlank()) message = failure.getClass().getSimpleName();
+        return message.length() > 240 ? message.substring(0, 240) : message;
     }
 }
