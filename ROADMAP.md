@@ -229,3 +229,13 @@ These checkboxes mean source implementation only. They do not mean compile, runt
 - [ ] Compile and verify display slots, nameplate ownership, health refresh, action-bar priority and config/menu toggles on a clean Paper test server.
 
 Source implementation only; no compile or runtime verification is claimed.
+
+
+## 2026-11-09 — aerial and aquatic mob AI
+
+- [x] Add Phantom/Vex aerial pursuit bursts with bounded 3D velocity and independent cooldown/range/force.
+- [x] Add Drowned/Guardian/Elder Guardian underwater surges requiring both hunter and target to be submerged.
+- [x] Reuse shared scheduler budgets and nearby action-bar feedback; keep both archetypes disabled by default.
+- [ ] Compile and tune flight/water movement, targeting and action-bar readability on a clean Paper test server.
+
+Source-only implementation; no successful compile or gameplay verification is claimed.
