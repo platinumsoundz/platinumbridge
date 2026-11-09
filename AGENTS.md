@@ -7,11 +7,12 @@ These instructions apply to every AI agent, coding assistant and human contribut
 Before changing anything, read:
 
 1. `README.md`
-2. `docs/START_HERE.md`
-3. `docs/DEVELOPMENT_OPERATING_SYSTEM.md`
-4. `docs/RELEASE_READINESS.md`
-5. `ROADMAP.md`
-6. `docs/DECISION_REGISTER.md)
+2. `docs/ACTIVE_WORK.md`
+3. `docs/START_HERE.md`
+4. `docs/DEVELOPMENT_OPERATING_SYSTEM.md`
+5. `docs/RELEASE_READINESS.md`
+6. `ROADMAP.md`
+7. `docs/DECISION_REGISTER.md`
 
 Then read the relevant feature specification, source files, tests and configuration. Do not read every document indiscriminately; use the index and task scope to navigate.
 
