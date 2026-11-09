@@ -39,7 +39,7 @@ public class CombatRollHandler implements Listener {
     }
 
     private void performRoll(Player player) {
-        String agilityRaw = plugin.getBridgeManager().getPlaceholderValue(player, "%auraskills_agility%");
+        String agilityRaw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%");
         double agilityLevel = 1.0;
         try { agilityLevel = Double.parseDouble(agilityRaw); } catch (Exception e) { agilityLevel = 1.0; }
 
