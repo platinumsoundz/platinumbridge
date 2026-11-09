@@ -109,3 +109,12 @@ Do not send player passwords, tokens or unrelated private data.
 4. Keep the failed test logs for diagnosis.
 
 Do not copy test data into production. A private test candidate does not authorise a public release or MineKeep deployment.
+
+
+### Auto-Sell Chest protection
+- [ ] Confirm ordinary chests are unaffected.
+- [ ] Confirm an Auto-Sell Chest cannot be destroyed by entity or block explosions.
+- [ ] Confirm fire cannot burn an Auto-Sell Chest.
+- [ ] Confirm pistons cannot move an Auto-Sell Chest.
+- [ ] Confirm only the owner or an administrator can open/reclaim it.
+- [ ] Confirm contents and the custom chest item are returned exactly once when the owner breaks it.
