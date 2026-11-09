@@ -82,3 +82,18 @@ core:
 ```
 
 Product IDs must be unique lowercase identifiers. Materials must be valid Bukkit item materials, amounts must fit one stack, and prices must be positive with at most two decimal places. After editing the file, an admin can run `/platinum shop reload`. The example is illustrative only; the shipped catalogue is empty until the server owner chooses prices.
+
+
+## Native skills progression
+
+Platinum now owns an independent skill progression service. The default catalogue is archery, fighting, defense, farming, foraging, mining, fishing, excavation, agility, alchemy and enchanting. Each skill stores its own cumulative XP and level in the player's profile under `statistics.skills.<id>`; it does not read AuraSkills data.
+
+Initial gameplay rewards are deliberately simple and configurable:
+- Mining: XP for breaking supported mining blocks and ores.
+- Farming: XP for harvesting mature ageable crops.
+- Fishing: XP when a fish is caught.
+- Fighting: XP for defeating hostile monsters.
+
+Use `/platinum skills` to view your skills. Admins can use `/platinum skills <online-player>` to inspect another online player and `/platinum skills give <online-player> <skill> <xp>` to award test XP. XP rewards are configured beneath `core.skills.rewards`; the skill catalogue and level curve are configured beneath `core.skills`.
+
+Player profiles autosave every five minutes by default (`core.profiles.autosave-seconds`) and are also saved on logout and plugin shutdown. This reduces the risk of losing native progression earned during a session.
