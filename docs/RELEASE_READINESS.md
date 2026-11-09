@@ -52,7 +52,7 @@ These are source-level observations. They are not a claim that each system has p
 - Typed safety-critical configuration validation, read-only preview, safe YAML reload and in-memory fallbacks.
 - Named admin/developer capabilities, audited developer setting changes and permission denials.
 - Runtime health monitoring, audit queue/flush diagnostics and a searchable paginated Nether Star diagnostics dashboard.
-- Focused unit tests added for diagnostics, search, config validation, capabilities, dependency cycles, handler circuit breakers and bootstrap-stage continuation. These tests have not been executed in a verified build.
+- 16 focused unit tests added for diagnostics, search, config validation, capabilities, dependency cycles, handler/task failure gates, cleanup continuation and bootstrap-stage continuation. These tests have not been executed in a verified build.
 
 ### Partially implemented / not yet suitable to advertise as complete
 
