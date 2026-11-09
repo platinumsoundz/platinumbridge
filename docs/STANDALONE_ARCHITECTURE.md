@@ -97,3 +97,20 @@ Initial gameplay rewards are deliberately simple and configurable:
 Use `/platinum skills` to view your skills. Admins can use `/platinum skills <online-player>` to inspect another online player and `/platinum skills give <online-player> <skill> <xp>` to award test XP. XP rewards are configured beneath `core.skills.rewards`; the skill catalogue and level curve are configured beneath `core.skills`.
 
 Player profiles autosave every five minutes by default (`core.profiles.autosave-seconds`) and are also saved on logout and plugin shutdown. This reduces the risk of losing native progression earned during a session.
+
+
+### Additional native skill activities
+
+The skill event layer now also awards:
+- Foraging XP for harvesting logs, wood, stems, hyphae, leaves and mangrove roots.
+- Excavation XP for digging sand, red sand, gravel, clay, soul sand/soil, dirt variants and mud.
+- Archery XP when a player-fired arrow successfully damages a target.
+- Defense XP when a player takes qualifying combat damage, limited by a configurable per-player cooldown.
+- Alchemy XP when a player consumes a potion or lands a player-fired splash potion.
+- Enchanting XP when a player enchants an item.
+
+These rewards are configurable beneath `core.skills.rewards`. Defense cooldown defaults to five seconds to reduce damage-farming. Brewing-stand completion itself is not rewarded because the Bukkit event does not reliably identify the player responsible for taking the finished potion.
+
+### Native combat pipeline
+
+The combat module now registers a Platinum Sword modifier in the ordered first-party damage pipeline. It uses the stable Platinum item ID, retains legacy display-name recognition for migration, and applies the configured sword multiplier plus a small fighting-skill scaling factor. The old attack listener retains its legacy knockback and sound feedback only; damage is no longer multiplied twice.
