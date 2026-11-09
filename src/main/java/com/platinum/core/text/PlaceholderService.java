@@ -53,6 +53,10 @@ public final class PlaceholderService {
                     BigDecimal balance = plugin.getEconomyModule().service().balance(player.getUniqueId());
                     yield balance == null ? "0.00" : balance.toPlainString();
                 }
+                case "rank" -> "Player";
+                case "jobs" -> "None";
+                case "combat_status" -> "Not tracked";
+                case "skill_points" -> Integer.toString(totalSkillPoints(profile));
                 default -> resolveProfileValue(profile, token);
             };
         } catch (RuntimeException unavailable) {
@@ -66,8 +70,26 @@ public final class PlaceholderService {
         }
         if (token.startsWith("skill.")) {
             String skillId = token.substring("skill.".length());
+            if (skillId.endsWith("_progress")) {
+                String id = skillId.substring(0, skillId.length() - "_progress".length());
+                return Double.toString(profile.statistic("skills." + id + ".progress"));
+            }
             return Double.toString(profile.statistic("skills." + skillId + ".level"));
         }
         return null;
+    }
+
+    private int totalSkillPoints(PlayerProfile profile) {
+        long total = 0;
+        for (var entry : profile.statistics().entrySet()) {
+            if (entry.getKey().startsWith("skills.") && entry.getKey().endsWith(".level")) {
+                double value = entry.getValue();
+                if (Double.isFinite(value) && value > 0) {
+                    total += (long) Math.floor(value);
+                    if (total >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
+                }
+            }
+        }
+        return (int) total;
     }
 }
