@@ -1,6 +1,9 @@
 package com.platinum.core.module;
 
 import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticService;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,6 +22,7 @@ import java.util.Locale;
 public final class ModuleRegistry {
 
     private final JavaPlugin plugin;
+    private final DiagnosticService diagnostics;
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private boolean started;
     private boolean closed;
@@ -26,7 +30,12 @@ public final class ModuleRegistry {
     public record ModuleSnapshot(String id, String displayName, ModuleState state, String lastError) { }
 
     public ModuleRegistry(JavaPlugin plugin) {
+        this(plugin, null);
+    }
+
+    public ModuleRegistry(JavaPlugin plugin, DiagnosticService diagnostics) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.diagnostics = diagnostics;
     }
 
     public synchronized void register(PlatinumModule module) {
@@ -60,6 +69,8 @@ public final class ModuleRegistry {
             if (!plugin.getConfig().getBoolean("core.modules." + id + ".enabled", true)) {
                 entry.state = ModuleState.DISABLED;
                 plugin.getLogger().info("[Modules] Skipped disabled module " + id + ".");
+                diagnose(DiagnosticSeverity.INFO, id, DiagnosticPhase.MODULE_STARTUP,
+                        "Module disabled by configuration.", null);
                 continue;
             }
 
@@ -69,6 +80,8 @@ public final class ModuleRegistry {
                 entry.state = ModuleState.BLOCKED;
                 entry.lastError = "Required module(s) unavailable: " + String.join(", ", unavailableDependencies);
                 plugin.getLogger().warning("[Modules] Blocked " + id + ": " + entry.lastError);
+                diagnose(DiagnosticSeverity.WARNING, id, DiagnosticPhase.MODULE_STARTUP,
+                        entry.lastError, null);
                 continue;
             }
 
@@ -83,6 +96,8 @@ public final class ModuleRegistry {
                 entry.state = ModuleState.FAILED;
                 entry.lastError = safeMessage(failure);
                 plugin.getLogger().severe("[Modules] Failed to enable " + id + ": " + entry.lastError);
+                diagnose(DiagnosticSeverity.ERROR, id, DiagnosticPhase.MODULE_STARTUP,
+                        "Module failed to enable: " + entry.lastError, failure);
                 rollback(entry);
             }
         }
@@ -104,6 +119,8 @@ public final class ModuleRegistry {
                     entry.lastError = safeMessage(failure);
                     plugin.getLogger().warning("[Modules] Error disabling " + entry.module.id()
                             + ": " + entry.lastError);
+                    diagnose(DiagnosticSeverity.WARNING, entry.module.id(), DiagnosticPhase.MODULE_SHUTDOWN,
+                            "Module shutdown failed: " + entry.lastError, failure);
                 } finally {
                     if (entry.context != null) {
                         entry.context.close();
@@ -158,10 +175,19 @@ public final class ModuleRegistry {
             entry.lastError = safeMessage(cleanupFailure);
             plugin.getLogger().warning("[Modules] Rollback failed for " + entry.module.id()
                     + ": " + entry.lastError);
+            diagnose(DiagnosticSeverity.ERROR, entry.module.id(), DiagnosticPhase.RECOVERY,
+                    "Module startup rollback failed: " + entry.lastError, cleanupFailure);
         } finally {
             if (entry.context != null) {
                 entry.context.close();
             }
+        }
+    }
+
+    private void diagnose(DiagnosticSeverity severity, String system, DiagnosticPhase phase,
+                          String message, Throwable failure) {
+        if (diagnostics != null) {
+            diagnostics.record(severity, system, phase, message, failure);
         }
     }
 
