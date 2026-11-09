@@ -44,3 +44,17 @@ Mob movement profiles are separate from player abilities. Only designated archet
 5. Weather/aerial interactions and advanced manoeuvres.
 6. Mob profile/rank/level data, difficulty presets and bounded AI.
 7. Visual/HUD integration, balance and Java/Bedrock compatibility review.
+
+## Implementation update — 2026-11-09
+
+### Source implemented (not yet build/runtime verified)
+- Registered the first `MovementAbilityModule` after the survival stamina service.
+- Added server-side activation for double jump, air dash, combat roll, floor slide and wall jump. Each has an independent configuration gate, stamina cost, cooldown and Agility requirement. Existing Platinum-level unlock rules remain in force.
+- Added a Nether Star Movement & Freerunning page showing Platinum level, Agility level, per-ability unlock thresholds and current availability.
+- Added a first `AerialTraversalModule`: when both `core.flight.enabled` and `core.flight.elytra.enhanced-control` are enabled, vanilla Elytra gliding consumes configurable stamina at a bounded interval. Vanilla glide physics are otherwise left unchanged; exhaustion ends the enhanced glide.
+- Added admin menu gates for the main movement families, individual first-phase movement abilities, aerial system, enhanced Elytra, dive/pull-up, braking, emergency landing, parachutes and hang gliders. Not-yet-implemented toggles are configuration controls only and do not activate missing mechanics.
+
+### Safety and known gaps
+- Double-jump flight permission is tracked separately so the module can restore vanilla flight permission when its own feature is disabled; staff/creative flight is not intentionally claimed by the feature.
+- Advanced wall-running, vaulting, ledge grabs, climbing, ropes, grappling, zip-lines, aquatic currents, parachutes, hang-gliders, thermal lift and aerial manoeuvres remain planned.
+- Aerial stamina upkeep and movement input handling have not been compiled or tested on Paper. Do not enable enhanced Elytra on a live server before a test build.
