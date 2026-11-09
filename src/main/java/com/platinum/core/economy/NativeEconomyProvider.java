@@ -24,7 +24,7 @@ import java.util.UUID;
  */
 public final class NativeEconomyProvider implements TransactionalEconomyProvider {
 
-    private static final BigDecimal ZERO = new BigDecimal("0.00");
+    private static final BigDecimal MAX_BALANCE = new BigDecimal("1000000000000.00");
     private final JavaPlugin plugin;
     private final Path file;
     private final YamlConfiguration data = new YamlConfiguration();
@@ -54,7 +54,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         String raw = data.getString("balances." + accountId, "0.00");
         try {
             BigDecimal value = new BigDecimal(raw).setScale(2, RoundingMode.UNNECESSARY);
-            if (value.signum() < 0) throw new NumberFormatException("negative balance");
+            if (value.signum() < 0 || value.compareTo(MAX_BALANCE) > 0) {
+                throw new NumberFormatException("balance outside permitted range");
+            }
             return value;
         } catch (NumberFormatException | ArithmeticException invalid) {
             throw new IllegalStateException("Invalid stored economy balance for " + accountId, invalid);
@@ -66,7 +68,11 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         Objects.requireNonNull(accountId, "accountId");
         BigDecimal normalized = normalize(amount);
         BigDecimal before = balance(accountId);
-        data.set("balances." + accountId, before.add(normalized).toPlainString());
+        BigDecimal after = before.add(normalized);
+        if (after.compareTo(MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException("Account balance would exceed the Platinum economy limit.");
+        }
+        data.set("balances." + accountId, after.toPlainString());
         try {
             persist();
             return true;
@@ -130,6 +136,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.INSUFFICIENT_FUNDS, before);
         }
         BigDecimal after = deposit ? before.add(normalized) : before.subtract(normalized);
+        if (after.compareTo(MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException("Account balance would exceed the Platinum economy limit.");
+        }
         data.set("balances." + accountId, after.toPlainString());
         data.set(transactionPath + ".id", transactionId);
         data.set(transactionPath + ".account", accountId.toString());
