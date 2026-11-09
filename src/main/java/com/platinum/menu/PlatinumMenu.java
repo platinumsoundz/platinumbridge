@@ -181,7 +181,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
-            case MOVEMENT -> { if (slot == BACK_SLOT) openMain(player); }
+            case MOVEMENT -> { if (slot == 26) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
@@ -669,7 +669,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Platinum level: " + overall, "Agility level: " + agilityRequired,
                     "Use your normal jump/sneak controls in-game."));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
