@@ -111,6 +111,16 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 .encodeToString(transactionId.getBytes(StandardCharsets.UTF_8));
         String transactionPath = "transactions." + key;
         if (data.contains(transactionPath + ".id")) {
+            String previousId = data.getString(transactionPath + ".id");
+            String previousAccount = data.getString(transactionPath + ".account");
+            String previousAmount = data.getString(transactionPath + ".amount");
+            String previousType = data.getString(transactionPath + ".type");
+            String requestedType = deposit ? "deposit" : "withdraw";
+            if (!transactionId.equals(previousId) || !accountId.toString().equals(previousAccount)
+                    || !normalized.toPlainString().equals(previousAmount)
+                    || !requestedType.equals(previousType)) {
+                throw new IllegalArgumentException("Transaction ID was already used with different transaction details.");
+            }
             return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.DUPLICATE,
                     balance(accountId));
         }
