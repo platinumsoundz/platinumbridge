@@ -22,6 +22,11 @@ public final class SleeveModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("profiles");
+    }
+
+    @Override
     public String displayName() {
         return "The Five Sleeves";
     }
