@@ -89,7 +89,6 @@ public final class ConfigSchema {
             new Rule("mechanics.grapple.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("mechanics.combat-roll.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("mechanics.attack.enabled", Kind.BOOLEAN, 0, 1, true),
-            new Rule("mechanics.double-jump.base-height", Kind.DECIMAL, 0.1, 3.0, 0.6D),
             new Rule("mechanics.air-dash.downward-force", Kind.DECIMAL, -3, 3, -0.2D),
             new Rule("mechanics.floor-slide.multiplier", Kind.DECIMAL, 0.1, 5, 1.5D),
             new Rule("mechanics.grapple.multiplier", Kind.DECIMAL, 0.1, 5, 1.5D),
