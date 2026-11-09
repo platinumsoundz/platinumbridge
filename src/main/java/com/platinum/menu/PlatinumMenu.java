@@ -102,8 +102,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     @EventHandler
     public void onRightClick(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND
-                || (event.getAction() != Action.RIGHT_CLICK_AIR
+        if ((event.getAction() != Action.RIGHT_CLICK_AIR
                 && event.getAction() != Action.RIGHT_CLICK_BLOCK)
                 || !isMenuItem(event.getItem())) {
             return;
