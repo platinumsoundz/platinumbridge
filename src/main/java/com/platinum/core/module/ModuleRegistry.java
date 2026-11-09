@@ -87,7 +87,7 @@ public final class ModuleRegistry {
                 continue;
             }
 
-            entry.context = new ModuleContext(plugin, id);
+            entry.context = new ModuleContext(plugin, id, diagnostics);
             entry.state = ModuleState.ENABLING;
 
             try {
