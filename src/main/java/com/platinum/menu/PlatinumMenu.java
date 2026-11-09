@@ -590,7 +590,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_WORLD, ChatColor.DARK_RED + "Weather & Scaling Sources");
         String preset = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
         inventory.setItem(10, button(Material.DIAMOND, ChatColor.GOLD + "Mob Difficulty: " + preset.toUpperCase(),
-                "Click to cycle: relaxed → standard → challenging → brutal → adaptive."));
+                "Click to cycle: relaxed → standard → challenging → brutal → adaptive.",
+                "Preset selection is saved; preset modifiers are not implemented yet."));
         for (int i = 0; i < RPG_WORLD_PATHS.length; i++) {
             String path = RPG_WORLD_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
