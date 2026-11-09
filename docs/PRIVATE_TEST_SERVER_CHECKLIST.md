@@ -124,3 +124,7 @@ Do not copy test data into production. A private test candidate does not authori
 - [ ] Confirm the access star cannot be moved into a chest, shulker, crafting grid, or other container.
 - [ ] Confirm shift-click, cursor drag, creative inventory clicks and hopper movement cannot store or move it.
 - [ ] Confirm it remains usable if the player moves it to the offhand, or can always use `/menu` as a fallback.
+
+
+- [ ] Confirm number-key hotbar swaps and offhand swaps cannot move the key into a container.
+- [ ] Confirm a key already in the offhand is detected on join and does not cause a duplicate.
