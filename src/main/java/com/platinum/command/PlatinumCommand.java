@@ -45,14 +45,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sender.sendMessage(ChatColor.RED + "Only a player can confirm a pending setting change.");
                 return true;
             }
-            DeveloperSettingsService.ChangeResult result;
             try {
-                result = plugin.getAdminModule().developerSettings().confirm(player);
+                if ("cancel".equalsIgnoreCase(args[0])) {
+                    plugin.getAdminModule().developerSettings().cancel(player);
+                    player.sendMessage(ChatColor.GREEN + "Pending developer change cancelled.");
+                } else {
+                    DeveloperSettingsService.ChangeResult result =
+                            plugin.getAdminModule().developerSettings().confirm(player);
+                    player.sendMessage(ChatColor.YELLOW + "Developer change: " + result.name());
+                }
             } catch (IllegalStateException unavailable) {
                 player.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
-                return true;
             }
-            player.sendMessage(ChatColor.YELLOW + "Developer change: " + result.name());
             return true;
         }
         if (!(sender instanceof Player player)) {
