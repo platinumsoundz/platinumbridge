@@ -1,0 +1,282 @@
+# PlatinumBridge Master Feature-Gap Register
+
+**Review date:** 2026-11-09  
+**Branch:** `feature/standalone-core`  
+**Purpose:** Maintain the complete long-term feature scope identified by the Paper/Bedrock plugin benchmark. This is a design and planning register, not a claim that listed systems are implemented or release-ready.
+
+## Status vocabulary
+
+- **Implemented (unverified):** relevant source implementation exists, but build/runtime/gameplay verification is outstanding.
+- **Partially implemented:** a foundation exists, but the complete player/staff journey is missing.
+- **Planned:** accepted into the long-term roadmap; implementation has not been established.
+- **External infrastructure:** deliberately remains the responsibility of a specialist platform/plugin/service, with optional integration where appropriate.
+- **Deferred / decision required:** potentially useful, but needs a separate design or owner decision before implementation.
+
+Do not promote a feature to verified based on a config key, menu icon, class name or documentation alone. Every feature needs persistence, permissions, failure recovery, UI, performance limits and Java/Bedrock support assessment.
+
+## Product-wide design requirements
+
+1. One authoritative server-side gameplay model; Java and Bedrock clients receive platform-appropriate presentation and input.
+2. One profile/progression model, one economy/transaction engine, one item identity registry, one objective/quest engine, one encounter director and one UI/HUD coordinator.
+3. Player actions belong in the Nether Star control centre; staff controls belong in a separate permission-gated admin centre. Commands may be shortcuts or staff tools.
+4. No external gameplay-plugin dependency and no copied/bundled third-party code or binaries without verified licensing and provenance.
+5. Every module and sub-feature has independent configuration, permissions, readiness reporting, safe defaults and explicit performance budgets.
+6. Incomplete features stay disabled or clearly marked Coming Soon. Transactions and rewards must be idempotent and recoverable.
+7. No merge, release, deployment, live server changes, migrations or player-data edits without explicit Owner approval.
+8. The current custom-equipment scope remains Platinum Sword and Sleeve prototype only; this register does not approve a new melee catalogue.
+
+## 1. Core foundations and cross-platform experience
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Module lifecycle and readiness | Partially implemented | Report enabled, disabled, unavailable, failed and reason; isolate module failures; safe startup/shutdown. |
+| Shared player profiles | Partially implemented | Versioned schema, migration, bounded saves, corruption recovery, backup/restore and restart tests. |
+| Nether Star player centre | Partially implemented | Audit every page/click path, pagination, back/close, disabled reasons, no dead ends or item duplication. |
+| Separate staff/admin centre | Partially implemented | Distinct admin, moderator, developer and owner capabilities; sensitive actions require confirmation and audit. |
+| Unified UI coordinator | Partially implemented | Priority/ownership for boss bars, action bars, titles, sidebar, nameplates and temporary overlays. |
+| Java/Bedrock platform resolver | Partially implemented | Provider-neutral platform identity; unknown platform safely falls back. |
+| Bedrock Forms renderer | Planned | Optional Geyser/Floodgate adapter; simple, modal and custom forms; same permissions/actions as Java menus. |
+| Platform capability registry | Planned | Declare support for each item, entity, animation, UI element, input and pack feature by client/version. |
+| Resource-pack pipeline | Partially implemented | Canonical content IDs, separate Java/Bedrock outputs, versioned manifests/mappings, hashes and safe fallback. |
+| Localization and accessibility | Planned | Configurable language strings, concise feedback, readable menus, non-colour-only status cues and adjustable display options. |
+| Native API / extension contracts | Planned | Stable public service contracts and optional adapters without core dependency on external plugins. |
+| Module diagnostics / performance | Planned | Per-module health, task/scan budgets, timings, warnings, bounded queues and admin diagnostics. |
+
+**External infrastructure:** Geyser/Floodgate proxy operation and protocol translation; specialist permissions (e.g. LuckPerms), block-history/rollback (e.g. CoreProtect), region editing/protection where appropriate, hosting, backups and external payments. PlatinumBridge may integrate; it should not pretend to replace mature infrastructure prematurely.
+
+## 2. Character progression and RPG development
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Eleven native skills and XP paths | Partially implemented | Existing skill catalogue/event XP; add exploit controls, source cooldowns, balance and complete player UI. |
+| Skill trees | Planned | Branching unlock nodes, prerequisites, costs, respec and visible next steps. |
+| Attributes / character stats | Planned | Strength, vitality, agility, intelligence, endurance and other balanced stats; one authoritative derived-stat model. |
+| Passive perks | Planned | Permanent, explainable bonuses earned through skill or character progression. |
+| Active abilities | Partially implemented | Movement abilities exist in source; expand combat, gathering and survival abilities with costs/cooldowns. |
+| Specialisations | Planned | Meaningful playstyles (e.g. miner, ranger, medic, explorer) without locking players out of all other content. |
+| Prestige / mastery | Planned | Optional long-term progression after caps, with transparent rewards and no destructive reset. |
+| Achievements / milestones | Planned | One-time and progressive records with safe, idempotent rewards. |
+| Titles / ranks / cosmetics | Planned | Earned display identity, unlocks, permissions and profile presentation. |
+| Collections / bestiary | Planned | Discovered mobs, items, biomes, locations, fish, materials and bosses. |
+| Leaderboards | Planned | Overall level, skills, wealth, bosses, events and other opt-in/statistically sound rankings. |
+| Daily / weekly challenges | Planned | Rotating objectives using the shared objective engine; configurable reset windows and anti-repeat rules. |
+| Character profile page | Partially implemented | Expand into a clear summary of level, skills, attributes, titles, achievements, play records and preferences. |
+
+## 3. Economy, marketplace and trading
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Native currency and balances | Partially implemented | BigDecimal-based provider exists; durable ledger and recovery verification still required. |
+| Native shop/catalogue | Partially implemented | Catalogue exists; complete purchase/sell, quantity, confirmation, stock/conditions and staff editing. |
+| Transaction receipts/history | Planned | Searchable player history and staff audit trail; immutable transaction identifiers. |
+| Atomic item/money transactions | Partially implemented | Shared transaction engine with idempotency, inventory snapshots, rollback and crash recovery. |
+| Player-to-player transfers | Planned | Confirmation, limits, fees if configured, audit and anti-scam protections. |
+| Auction House | Planned | Listings, search, filters, expiry, fees, bid/buy-now policy, settlement and relisting recovery. |
+| Player-owned shops/stalls | Planned | Owner stock, pricing, permissions, signage/UI and chunk/claim lifecycle. |
+| Buy/sell orders | Planned | Escrowed funds/items, matching, expiry and atomic settlement. |
+| Mailbox / item delivery | Planned | Durable item/currency parcels, capacity, expiry, sender records and recovery. |
+| Trading | Partially implemented | Invitation and in-memory escrow UI/service; remains disabled until durable escrow and atomic currency transfer. |
+| Discounts / seasonal pricing | Planned | Rule-based, bounded pricing modifiers with clear player display and staff controls. |
+| Supply/demand pricing | Deferred / decision required | Optional controlled economy simulation; avoid volatile prices and manipulation. |
+| Banks / savings / interest | Deferred / decision required | Only if a clear gameplay purpose exists; avoid inflation and exploit loops. |
+| Currency sinks | Planned | Repair, services, claims upkeep, crafting and other balanced optional sinks. |
+| Bounties / contracts | Planned | Reward escrow, target eligibility, anti-boosting, expiry and dispute/audit handling. |
+| Economic analytics | Planned | Money creation/destruction, transaction volume, market prices and exploit alerts. |
+
+## 4. Survival, environment and world events
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Thirst, stamina, temperature | Partially implemented | Persistent survival needs, configurable drains and recovery; balance and persistence tests. |
+| Injuries / medical items | Partially implemented | Bleeding, fractures, sprains, concussion, infection, food poisoning and treatment; expand recovery and station workflows. |
+| Blood Moon | Partially implemented | Event windows, mob buffs, boss-bar progress; add phases, rewards, spawn director and full cleanup. |
+| Acid Rain | Partially implemented | Exposure/shelter checks, armour mitigation and boss-bar progress; add richer phases, effects and rewards. |
+| Zombie Horde | Planned | Warning, approach, escalating waves, spawn budgets, safe cleanup, participation and reward calculation. |
+| Supply Drops | Planned | Announced drop location, landing/claim phases, contested loot, expiry, anti-camp and durable reward claims. |
+| Blizzard / cold snap | Planned | Temperature, visibility and movement effects; shelter and equipment counterplay. |
+| Heatwave | Planned | Temperature, hydration and crop effects; warnings and safe recovery. |
+| Toxic fog / plague | Planned | Regional exposure, masks/filters, treatment and fair warning; no unavoidable spawn damage. |
+| Drought | Planned | Region-scoped staged water-source recession, water scarcity, crop/farm effects and recovery. |
+| Flood | Planned | Region-scoped staged water rise, overflow, lowland inundation, warnings, safe routes and recovery. |
+| Meteor shower | Planned | Forecast and impact zones, bounded terrain changes, rare resources and protected-player-build rules. |
+| Mob migration | Planned | Region/biome movement or spawn-pressure shifts with strict entity budgets. |
+| Survival statistics/history | Planned | Exposure, events survived, medical treatment, hydration/temperature records and personal bests. |
+| Shelter quality | Planned | Configurable shelter scoring using enclosure/material/heat/water criteria; transparent feedback. |
+| Medical stations | Planned | Treatment time, recipes, station ownership, progression and safe cancellation/refund. |
+| Contamination / disease | Planned | Food/water contamination, outbreaks, fever, immunity/recovery; balanced and clearly communicated. |
+| Event Director | Planned | Staff preview/start/stop/schedule, world/region selection, intensity, phase, participation and audit. |
+| Event rewards/history | Planned | Contribution-aware, anti-AFK, idempotent rewards and event records. |
+
+### Drought and flood safety contract
+
+Water is represented by individual world blocks; there is no universal adjustable Minecraft water-height variable. These events must therefore use a controlled simulation, not indiscriminate world edits.
+
+- Operate only inside explicitly selected, bounded regions and eligible natural-water blocks.
+- Never alter player-placed blocks, containers, protected regions, claimed land or blocks changed by another plugin/player during the event.
+- Record original block state and event ownership before every mutation; use bounded queues and per-tick edit budgets.
+- Drought should recede in visible stages; flood should rise/overflow in visible stages. Avoid instant mass conversion.
+- Define eligible water types, flow handling, source/flowing-water rules, block update behaviour and chunk-loaded policy.
+- Warn players and provide an event map/status cue before hazardous changes reach inhabited areas.
+- Provide pause, cancel, emergency restore and restart recovery; restore only blocks still matching the event's last-applied state.
+- Never load chunks solely to run an event. Stop or defer safely when chunks unload.
+- Test redstone, farms, containers, crops, boats, ice, waterlogged blocks, portals, player structures and third-party protection.
+- Allow region-specific intensity, duration, water-depth cap and cooldown; default both events off until runtime-tested.
+- If safe restoration cannot be guaranteed for a target block/region, simulate the effect with particles, overlays, crop modifiers or non-destructive mechanics instead.
+
+## 5. Mobs, combat and encounters
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Mob profiles / levels / ranks | Partially implemented | Persistent metadata and nameplates exist; verify scaling, migrations and rank balance. |
+| Ground / agile / spider / aerial / aquatic / crawler AI | Partially implemented | Source behaviours exist; disabled-by-default until compile and runtime tuning. |
+| Elite mob templates | Planned | Configurable modifiers, names, abilities, resistance, loot and spawn rules. |
+| Mini-bosses / world bosses | Planned | Unique identity, spawn conditions, announcement, arena/region, phases and cleanup. |
+| Boss phases and telegraphs | Planned | Readable wind-up cues, attack zones, cooldowns, phase transitions and counterplay. |
+| Boss bars / encounter HUD | Partially implemented | Owner-scoped bar arbitration exists; connect encounter director and test priority/cleanup. |
+| Mob families / pack behaviour | Planned | Coordinated hunting, retreat, support and reinforcements with strict limits. |
+| Custom loot tables | Planned | Weighted, condition-aware, level/event/boss rewards and duplicate-safe claims. |
+| Combat tagging | Planned | Central combat state, timers, logout policy, opponent/time information and safe-zone integration. |
+| Safe zones | Planned | Configurable combat/ability restrictions and clear visual state. |
+| Bounties / kill contracts | Planned | Shared contract engine, anti-boosting and escrowed payouts. |
+| Kill/death/damage records | Planned | Player statistics, encounter contribution and privacy controls. |
+| Difficulty scaling | Partially implemented | Distance/depth foundations; add deterministic composable world/biome/event/player rules and hard caps. |
+| Anti-farm / anti-boost | Planned | Diminishing rewards, repeated-target detection, spawn ownership and party abuse controls. |
+| Encounter Director | Planned | Shared engine for elites, bosses, hordes, dungeons, arenas, waves, loot and cleanup. |
+
+## 6. Quests, activities and exploration
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Shared objective engine | Planned | Track kill, gather, craft, deliver, visit, survive, fish, mine, interact and event objectives. |
+| NPC dialogue / branching quests | Planned | Dialogue state, choices, prerequisites, quest flags and safe persistence. |
+| Main story / side quests | Planned | Repeatable narrative content, chapter progression and optional rewards. |
+| Repeatable contracts | Planned | Rotating tasks from NPCs/boards using shared objective engine. |
+| Exploration discoveries | Planned | Biome, structure, landmark and region discoveries with map/profile records. |
+| Treasure maps / caches | Planned | Clues, bounded spawn locations, expiry, anti-xray/exploit and reward claims. |
+| Dungeons | Planned | Entry rules, parties, stages, boss encounters, timers, loot and cleanup/recovery. |
+| Arenas / wave challenges | Planned | Solo/group instances or bounded regions, waves, leaderboards and reward rules. |
+| Fishing competitions | Planned | Scheduled contests, catch scoring, anti-AFK and reward distribution. |
+| Mining/gathering competitions | Planned | Time-bounded objectives, fair eligibility and anti-macro controls. |
+| Archaeology / excavation | Planned | Discoverable finds, tools, rarity and collection integration. |
+| Biome/structure exploration rewards | Planned | First discovery and repeatable exploration milestones. |
+| Activity Board | Planned | Unified entry point for daily/weekly tasks, jobs, bounties, events and community goals. |
+
+## 7. Social, parties, guilds and multiplayer
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Player profiles / public stats | Partially implemented | Expand identity, privacy, achievements, skills, titles and history. |
+| Friends / online status | Planned | Requests, remove/block, privacy and cross-platform identity handling. |
+| Parties | Planned | Invite, leader, roles, shared XP/objectives, loot policy, leave/disband and offline recovery. |
+| Party chat | Planned | Permission-aware channel, mute/block and platform-safe delivery. |
+| Guilds | Planned | Creation, ranks, membership, shared progression, logs and disband recovery. |
+| Guild storage | Planned | Permissioned durable storage with item audit and capacity limits. |
+| Guild achievements / challenges | Planned | Shared milestones and contribution-aware rewards. |
+| Reputation | Planned | Transparent sources, decay/appeal policy and anti-manipulation. |
+| Duels / competitive arenas | Planned | Opt-in challenges, kit/rule presets, spectator and reward limits. |
+| Towns / alliances / wars | Planned | Depends on claims, diplomacy, roles, upkeep and conflict safeguards. |
+| Community challenges | Planned | Server-wide contribution goals and duplicate-safe milestone rewards. |
+
+## 8. Equipment, crafting and gathering
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Platinum Sword | Partially implemented | Preserve canonical item identity; verify combat modifier and grants. |
+| Sleeve prototype | Partially implemented | Keep disabled and isolated until separately approved. |
+| Forge / upgrade transactions | Partially implemented | Registry/service/menu foundation; crash-safe ledger and blueprint tests required. |
+| Armour specialisation | Planned | Utility-based upgrades and protection roles; no unapproved melee catalogue. |
+| Durability / repair | Planned | Clear costs, repair caps, anti-dupe and item identity preservation. |
+| Enchantment progression | Planned | Balanced unlocks/effects and compatibility with vanilla enchantments. |
+| Gathering tool upgrades | Planned | Progression and utility upgrades, bounded effects and durability costs. |
+| Mining specialisations / vein mining | Planned | Protection checks, per-block caps, event firing, XP idempotency and cancellation safety. |
+| Tree felling | Planned | Natural-tree validation, block limits, tool durability and protection checks. |
+| Fishing progression | Planned | Equipment, catches, rarity, locations, contests and collection records. |
+| Farming progression | Planned | Crop quality, specialisation, seasons/events and harvest anti-exploit. |
+| Resource refinement | Planned | Processing stations, recipes, costs and economy integration. |
+| Crafting stations / specialist recipes | Planned | Permission, ownership, recipe discovery and transaction safety. |
+| Rare materials | Planned | Sources tied to bosses, events, exploration and professions; clear drop odds. |
+
+## 9. Pets, mounts and companions
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Tameable companions | Planned | Ownership, naming, recall, persistence, limits and death/recovery policy. |
+| Pet levels / loyalty | Planned | Earned progression, bounded bonuses and clear feedback. |
+| Pet passive bonuses | Planned | Balanced, opt-in effects that do not stack without limits. |
+| Companion active abilities | Planned | Cooldowns, stamina/resource cost, target validation and Bedrock-safe controls. |
+| Mounts | Planned | Server-authoritative movement, ownership, dismount safety and platform input tests. |
+| Stables / pet storage | Planned | Durable storage, capacity, retrieval and duplicate prevention. |
+| Pet cosmetics / names | Planned | Safe customisation, moderation and resource-pack fallback. |
+| Mount equipment / stamina | Planned | Optional equipment and progression with fair movement caps. |
+| Nether Star pet controls | Planned | Accessible summon, dismiss, follow, stay and ability actions. |
+
+## 10. Land, protection and world ownership
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Native claims | Planned | Chunk/region ownership, claim limits, trust, permissions and expiry policy. |
+| Container/door protection | Planned | Explicit interaction matrix and bypass tests. |
+| Chunk access roles | Planned | Owner, trusted, member, visitor and staff policy. |
+| Public/private regions | Planned | Access flags and safe default behaviour. |
+| Land sale/rental | Planned | Escrow, ownership transfer, expiry and claim data recovery. |
+| Towns / town roles | Planned | Shared ownership, taxes/upkeep and member permissions. |
+| Anti-grief audit | Planned | Record actor/action/location with bounded storage and staff search. |
+| Rollback | External infrastructure / integration | Do not claim parity with CoreProtect until a complete audited design and recovery test exists. |
+| Region editing | External infrastructure / integration | Keep specialist tools external unless a narrowly scoped native feature is justified. |
+
+## 11. Player utilities and server services
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Homes / warps | Planned | Limits, permissions, cooldowns, safe destinations and GUI. |
+| Teleport requests | Planned | Accept/deny, expiry, movement cancellation and anti-abuse. |
+| Kits | Planned | Cooldowns, permission, item identity and delivery recovery. |
+| Messaging / ignore | Planned | Private messages, block/mute, privacy and Bedrock-safe input. |
+| Mail / notifications | Planned | Durable inbox, clear/read state and delivery status. |
+| Holograms / displays | Deferred / decision required | Native displays only if scope is justified; avoid conflicts with specialist display plugins. |
+| Placeholder bridge | Planned | Native Platinum placeholders first; optional external PlaceholderAPI adapter. |
+
+## 12. Administration, moderation and operations
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Event Director admin UI | Planned | Preview, schedule, start, stop, pause, intensity, region and audit. |
+| Boss/elite management | Planned | Spawn templates, inspect, despawn, loot preview and permissions. |
+| Player inspection | Planned | Profile, progression, inventory identity and history with privacy/audit controls. |
+| Economy investigation | Planned | Ledger search, reversals/refunds and immutable audit; no silent balance edits. |
+| Shop/auction moderation | Planned | Remove listing, freeze settlement, refund and audit. |
+| Item recovery | Planned | Admin recovery workflow with source, owner, reason and duplicate prevention. |
+| Reports / staff inbox | Planned | Player reports, assignment, notes, status and audit. |
+| Punishments / appeals | Deferred / integration | Define moderation scope; mature external moderation/permissions may remain specialist infrastructure. |
+| World/event configuration | Planned | Validated presets, previews, bounded regions and safe rollback. |
+| Performance dashboard | Planned | Tick/task/entity budgets, queue sizes, module health and warnings. |
+| Config editor | Planned | Read/validate/preview/reset with permission and audit; no unsafe live reload. |
+| Staff action audit | Planned | Actor, action, target, reason, timestamp and before/after where safe. |
+| Backup/restore tooling | External infrastructure / integration | Use host/server backup capability; document and rehearse restore. |
+
+## 13. Release and verification backlog
+
+- Restore a functioning CI runner and obtain a clean Gradle build/test/package.
+- Compile and test all source-only movement, mob, HUD, survival and transaction changes.
+- Maintain automated unit tests for pure logic and integration/acceptance tests for player journeys.
+- Test fresh install, upgrade, restart, corrupt data, disk/write failure, shutdown and rollback.
+- Test one Java and one Bedrock client on the actual supported proxy path.
+- Verify menus, permissions, accessibility, platform fallbacks and all transaction failure cases.
+- Measure server tick impact under bounded high-entity/event load.
+- Keep a verified compatibility matrix for Paper, Java, Minecraft, Geyser, Floodgate and Bedrock versions.
+- Produce a JAR only from a successful CI build; never use placeholder artifacts.
+- Owner approval remains required for private handover, public release and any live deployment.
+
+## Suggested implementation dependency order
+
+1. Stabilise profiles, module readiness, item identity, transaction journal, UI coordinator and platform capability services.
+2. Finish current player-facing systems and menu audit; complete economy/shop and trading safety.
+3. Build shared objective engine, Activity Board and complete character progression.
+4. Build Encounter Director and event framework; then elites, bosses, hordes, supply drops and event rewards.
+5. Expand survival environment systems, including carefully reversible drought/flood simulations.
+6. Add professions, quests, exploration, dungeons and arenas.
+7. Add parties, guilds, claims, player shops, auction house and mailbox on top of safe shared services.
+8. Add pets, mounts, advanced crafting/gathering and wider utilities.
+9. Complete admin operations, cross-platform polish, performance and release acceptance.
+
+This ordering is a dependency guide, not permission to skip verification or enable unfinished systems. Every vertical slice must be reviewed before it becomes player-accessible.
