@@ -1,0 +1,58 @@
+package com.platinum.core.item;
+
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Assigns stable namespaced IDs to Platinum items using persistent metadata.
+ * Display names and lore remain presentation only and are never identity keys.
+ */
+public final class ItemIdentityService {
+
+    private final NamespacedKey identityKey;
+
+    public ItemIdentityService(JavaPlugin plugin) {
+        this.identityKey = new NamespacedKey(plugin, "item_id");
+    }
+
+    public ItemStack tag(ItemStack item, String itemId) {
+        Objects.requireNonNull(item, "item");
+        String normalized = normalize(itemId);
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            throw new IllegalArgumentException("Item type does not support metadata: " + item.getType());
+        }
+        meta.getPersistentDataContainer().set(identityKey, PersistentDataType.STRING, normalized);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public Optional<String> identity(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return Optional.empty();
+        }
+        String value = item.getItemMeta().getPersistentDataContainer()
+                .get(identityKey, PersistentDataType.STRING);
+        return Optional.ofNullable(value);
+    }
+
+    public boolean is(ItemStack item, String itemId) {
+        String normalized = normalize(itemId);
+        return identity(item).filter(normalized::equals).isPresent();
+    }
+
+    private static String normalize(String itemId) {
+        String normalized = Objects.requireNonNull(itemId, "itemId").trim().toLowerCase(Locale.ROOT);
+        if (!normalized.matches("[a-z0-9][a-z0-9._-]*")) {
+            throw new IllegalArgumentException("Invalid Platinum item ID: " + itemId);
+        }
+        return normalized;
+    }
+}
