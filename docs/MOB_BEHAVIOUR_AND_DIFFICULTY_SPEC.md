@@ -188,6 +188,11 @@ These are research references, not dependencies or proof of parity.
 - Mob nameplates can display rank, mob type and level, while Common mobs remain hidden by default.
 - Nether Star admin controls now separate mob profile/rank/scaling settings from reserved special-AI switches.
 
+### First AI behaviour slice (source only; unverified)
+- Added a budgeted central scheduler for a small designated ground-hunter set (zombies, husks, drowned, piglins, zombified piglins, vindicators and pillagers).
+- When mob profiles, special movement and the Ground Hunter switch are all enabled, targeted mobs with line of sight can perform a short pursuit velocity burst at 5–24 blocks. Each entity has a persistent cooldown marker; per-player and global per-pulse update caps bound the work.
+- This is not general pathfinding, wall climbing or a full archetype AI. No per-mob repeating tasks are created.
+
 ### Not implemented yet
 - Ground hunter, agile skirmisher, climbing, aerial, aquatic, crawler and ceiling-traversal AI toggles are currently reserved configuration gates only. They do not give mobs those behaviours.
 - Difficulty presets, per-world overrides, spawn caps, active ability budgets, telegraphs, counterplay, rewards and anti-farm tuning remain outstanding.
