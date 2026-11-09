@@ -58,12 +58,16 @@ Package: `com.platinum.core.combat`
 - Event adapter resolves direct attackers and projectile shooters, then applies registered modifiers at one controlled event priority.
 - No legacy damage rule has been migrated into this pipeline yet, avoiding accidental double application.
 
-### Item identity
+### Item identity and canonical item factory
 Package: `com.platinum.core.item`
 
 - Stable item IDs stored in Bukkit PersistentDataContainer metadata.
 - Display names and lore are presentation only, not identity.
-- New service is ready for the existing Platinum Sword, Grappling Hook and menu item migration.
+- `PlatinumItemFactory` now creates canonical Grappling Hook and Platinum Sword stacks with stable IDs: `utility.grappling_hook` and `weapon.platinum_sword`.
+- The factory preserves the existing visible names so the new items remain recognisable to players and legacy integrations.
+- `ItemModule.factory()` exposes the factory after module startup.
+- Existing GrappleHandler and AttackHandler recognition have **not** yet been switched to these IDs. Existing items are therefore not invalidated, and the migration still needs a compatibility-aware listener change plus a safe item distribution path.
+- No new command grants these items yet; this avoids exposing an unreviewed item-grant route before permissions and audit behaviour are connected.
 
 ### UI coordinator
 Package: `com.platinum.core.ui`
