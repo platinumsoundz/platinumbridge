@@ -68,7 +68,9 @@ public final class ModuleRegistry {
             Entry entry = item.getValue();
             if (!plugin.getConfig().getBoolean("core.modules." + id + ".enabled", true)) {
                 entry.state = ModuleState.DISABLED;
-                plugin.getLogger().info("[Modules] Skipped disabled module " + id + ".");
+                if (diagnostics == null) {
+                    plugin.getLogger().info("[Modules] Skipped disabled module " + id + ".");
+                }
                 diagnose(DiagnosticSeverity.INFO, id, DiagnosticPhase.MODULE_STARTUP,
                         "Module disabled by configuration.", null);
                 continue;
@@ -93,7 +95,11 @@ public final class ModuleRegistry {
             try {
                 entry.module.enable(entry.context);
                 entry.state = ModuleState.ENABLED;
-                plugin.getLogger().info("[Modules] Enabled " + entry.module.displayName() + " (" + id + ").");
+                if (diagnostics == null) {
+                    plugin.getLogger().info("[Modules] Enabled " + entry.module.displayName() + " (" + id + ").");
+                }
+                diagnose(DiagnosticSeverity.INFO, id, DiagnosticPhase.MODULE_STARTUP,
+                        "Module enabled successfully.", null);
             } catch (Exception | LinkageError failure) {
                 entry.state = ModuleState.FAILED;
                 entry.lastError = safeMessage(failure);
