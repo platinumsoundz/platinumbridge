@@ -13,11 +13,11 @@ import java.util.List;
 public final class SleeveIds {
 
     public static final String NAMESPACE = "the5sleeves";
-    public static final ContentId SLEEVE_1 = new ContentId(NAMESPACE + ":sleeve_01");
-    public static final ContentId SLEEVE_2 = new ContentId(NAMESPACE + ":sleeve_02");
-    public static final ContentId SLEEVE_3 = new ContentId(NAMESPACE + ":sleeve_03");
-    public static final ContentId SLEEVE_4 = new ContentId(NAMESPACE + ":sleeve_04");
-    public static final ContentId SLEEVE_5 = new ContentId(NAMESPACE + ":sleeve_05");
+    public static final ContentId SLEEVE_1 = new ContentId(NAMESPACE, "sleeve_01");
+    public static final ContentId SLEEVE_2 = new ContentId(NAMESPACE, "sleeve_02");
+    public static final ContentId SLEEVE_3 = new ContentId(NAMESPACE, "sleeve_03");
+    public static final ContentId SLEEVE_4 = new ContentId(NAMESPACE, "sleeve_04");
+    public static final ContentId SLEEVE_5 = new ContentId(NAMESPACE, "sleeve_05");
 
     private static final List<ContentId> ALL = List.of(
             SLEEVE_1, SLEEVE_2, SLEEVE_3, SLEEVE_4, SLEEVE_5
