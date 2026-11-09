@@ -135,3 +135,26 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 - Nether Star profile navigation now links to overall progression and the native skills list. Skill list entries open a read-only detail view; disabled skill modules are handled without calling an unavailable service.
 
 - `ContentDefinitionLoader` scans top-level `plugins/Platinum/content/*.yml` files and validates each independently. Invalid YAML, invalid IDs/kinds, invalid metadata and duplicate IDs are logged and skipped without preventing later definitions from loading. See [Content Definition Schema](CONTENT_DEFINITION_SCHEMA.md) for the YAML contract and limitations.
+
+
+## Batch 2 gameplay and persistence integration
+
+- The canonical content module starts before the item module. The item module requires `content` and its item identity service resolves canonical IDs from new metadata or maps retained legacy item IDs through the compatibility registry.
+- Skill awards are connected to gameplay events:
+  - Mining: recognised ore and stone-family blocks
+  - Farming: mature ageable crops
+  - Foraging: logs, wood, stems, hyphae, leaves and bamboo
+  - Excavation: soil, sand, gravel, clay, mud, snow block and terracotta families
+  - Fishing: successful fish catches
+  - Fighting: eligible hostile mob kills
+  - Archery: successful arrow damage
+  - Defence: received damage with a cooldown
+  - Alchemy: completed brewing cycles attributed to the most recent brewing-stand user
+  - Enchanting: successful enchantment-table actions
+  - Agility: grounded movement milestones
+- Each skill award is configurable through its existing `core.skills.rewards.*` XP amount. Setting an amount to zero disables that award source; the overall `skills` module can also be disabled.
+- Ordinary action XP mutates the loaded profile and is persisted by profile autosave/session save. This avoids synchronous disk writes for every block/hit, but a crash can lose changes since the last save.
+- Player-placed and world-formed skill-relevant blocks are excluded from XP during the current session. The provenance cache is bounded and in-memory; it resets on restart, so durable block provenance and restart-proof anti-farm checks remain future work.
+- Brewing-stand attribution is in-memory and tracks the most recent player to interact with each stand; it is removed when that player quits.
+- Progression rollback now removes only grants introduced by the failed transaction and does not create explicit ability locks.
+- Profile `exists` checks primary and backup files. Profile `delete` removes primary, backup and temporary files to prevent deleted profiles being resurrected from recovery data. Negative schema versions are rejected.
