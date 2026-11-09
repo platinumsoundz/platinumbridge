@@ -1,5 +1,8 @@
 package com.platinum.core.profile;
 
+import com.platinum.core.content.ContentId;
+import com.platinum.core.sleeve.SleeveIds;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -8,6 +11,7 @@ import java.util.Objects;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Optional;
 
 /**
  * Platinum-owned player progression data.
@@ -17,25 +21,38 @@ import java.util.UUID;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 1;
+    public static final int CURRENT_SCHEMA_VERSION = 2;
 
     private final UUID playerId;
     private long experience;
     private int level;
     private final Set<String> unlockedAbilities;
     private final Map<String, Double> statistics;
+    private final Set<ContentId> ownedSleeves;
+    private ContentId equippedSleeve;
 
     public PlayerProfile(UUID playerId) {
-        this(playerId, 0L, 1, new LinkedHashSet<>(), new LinkedHashMap<>());
+        this(playerId, 0L, 1, new LinkedHashSet<>(), new LinkedHashMap<>(), new LinkedHashSet<>(), null);
     }
 
     public PlayerProfile(UUID playerId, long experience, int level,
                          Set<String> unlockedAbilities, Map<String, Double> statistics) {
+        this(playerId, experience, level, unlockedAbilities, statistics, new LinkedHashSet<>(), null);
+    }
+
+    public PlayerProfile(UUID playerId, long experience, int level,
+                         Set<String> unlockedAbilities, Map<String, Double> statistics,
+                         Set<ContentId> ownedSleeves, ContentId equippedSleeve) {
         this.playerId = Objects.requireNonNull(playerId, "playerId");
         this.experience = Math.max(0L, experience);
         this.level = Math.max(1, level);
         this.unlockedAbilities = new LinkedHashSet<>(unlockedAbilities);
         this.statistics = new LinkedHashMap<>(statistics);
+        this.ownedSleeves = new LinkedHashSet<>();
+        Objects.requireNonNull(ownedSleeves, "ownedSleeves").forEach(this::unlockSleeve);
+        if (equippedSleeve != null) {
+            equipSleeve(equippedSleeve);
+        }
     }
 
     public UUID playerId() {
@@ -94,6 +111,52 @@ public final class PlayerProfile {
 
     public Map<String, Double> statistics() {
         return Collections.unmodifiableMap(statistics);
+    }
+
+    public boolean hasSleeve(ContentId sleeveId) {
+        return ownedSleeves.contains(requireSleeveId(sleeveId));
+    }
+
+    public void unlockSleeve(ContentId sleeveId) {
+        ownedSleeves.add(requireSleeveId(sleeveId));
+    }
+
+    public void lockSleeve(ContentId sleeveId) {
+        ContentId id = requireSleeveId(sleeveId);
+        ownedSleeves.remove(id);
+        if (id.equals(equippedSleeve)) {
+            equippedSleeve = null;
+        }
+    }
+
+    public Set<ContentId> ownedSleeves() {
+        return Collections.unmodifiableSet(ownedSleeves);
+    }
+
+    public Optional<ContentId> equippedSleeve() {
+        return Optional.ofNullable(equippedSleeve);
+    }
+
+    public void equipSleeve(ContentId sleeveId) {
+        ContentId id = requireSleeveId(sleeveId);
+        if (!ownedSleeves.contains(id)) {
+            throw new IllegalStateException("Player does not own Sleeve " + id);
+        }
+        equippedSleeve = id;
+    }
+
+    public Optional<ContentId> unequipSleeve() {
+        ContentId previous = equippedSleeve;
+        equippedSleeve = null;
+        return Optional.ofNullable(previous);
+    }
+
+    private static ContentId requireSleeveId(ContentId sleeveId) {
+        Objects.requireNonNull(sleeveId, "sleeveId");
+        if (!SleeveIds.isCanonicalSleeve(sleeveId)) {
+            throw new IllegalArgumentException("Not a canonical Sleeve ID: " + sleeveId);
+        }
+        return sleeveId;
     }
 
     private static String normalizeId(String value) {
