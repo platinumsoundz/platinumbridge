@@ -27,6 +27,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey rankKey;
     private NamespacedKey scaledKey;
     private NamespacedKey nameplateKey;
+    private org.bukkit.scheduler.BukkitTask healthNameplateTask;
 
     @Override public String id() { return "mob-profiles"; }
     @Override public String displayName() { return "Mob Profiles and Rank Foundation"; }
@@ -39,6 +40,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         scaledKey = new NamespacedKey(plugin, "mob_profile_scaled");
         nameplateKey = new NamespacedKey(plugin, "mob_profile_nameplate");
         context.registerListener(this);
+        healthNameplateTask = context.runTaskTimer(this::refreshHealthNameplates, 10L, 10L);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -125,6 +127,19 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         }
     }
 
+    private void refreshHealthNameplates() {
+        if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
+                || !plugin.getConfig().getBoolean("core.hud.health.mobs", true)) return;
+        for (var world : plugin.getServer().getWorlds()) {
+            for (var entity : world.getEntities()) {
+                if (entity instanceof Monster monster && monster.isValid() && !monster.isDead()) {
+                    updateNameplate(monster);
+                }
+            }
+        }
+    }
+
     private void updateNameplate(Monster monster) {
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)) {
@@ -149,10 +164,22 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         };
         String generated = rankColor + (rank.equals("common") ? "" : title(rank) + " ")
                 + monster.getType().name().replace('_', ' ')
-                + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]";
+                + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]"
+                + (plugin.getConfig().getBoolean("core.hud.health.mobs", true)
+                ? ChatColor.RED + " ❤ " + formatHealth(monster.getHealth()) + ChatColor.DARK_GRAY
+                + "/" + formatHealth(maxHealth(monster)) : "");
         monster.setCustomName(generated);
         monster.setCustomNameVisible(true);
         monster.getPersistentDataContainer().set(nameplateKey, PersistentDataType.STRING, generated);
+    }
+
+    private double maxHealth(Monster monster) {
+        var attribute = monster.getAttribute(Attribute.MAX_HEALTH);
+        return attribute == null ? 20.0D : Math.max(1.0D, attribute.getValue());
+    }
+
+    private String formatHealth(double health) {
+        return String.format(java.util.Locale.ROOT, "%.1f", Math.max(0.0D, health));
     }
 
     private void clearOwnedNameplate(Monster monster) {
