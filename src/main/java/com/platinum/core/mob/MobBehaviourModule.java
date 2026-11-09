@@ -1,5 +1,8 @@
 package com.platinum.core.mob;
 
+import com.platinum.Platinum;
+import org.bukkit.ChatColor;
+
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import org.bukkit.NamespacedKey;
@@ -110,6 +113,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(impulse);
         setNext(mob, groundCooldownKey, now,
                 config.getLong("core.mobs.movement.ground-hunter-cooldown-ms", 8_000L));
+        announceNearby(mob, ChatColor.RED + "⚔ " + mob.getType().name().replace('_', ' ') + " lunges!");
         return true;
     }
 
@@ -135,6 +139,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(dodge);
         setNext(mob, skirmisherCooldownKey, now,
                 config.getLong("core.mobs.movement.skirmisher-cooldown-ms", 6_000L));
+        announceNearby(mob, ChatColor.YELLOW + "↔ " + mob.getType().name().replace('_', ' ') + " dodges!");
         return true;
     }
 
@@ -152,7 +157,23 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(velocity);
         setNext(mob, climbingCooldownKey, now,
                 config.getLong("core.mobs.movement.climbing-cooldown-ms", 5_000L));
+        announceNearby(mob, ChatColor.GREEN + "↑ Spider climbing boost!");
         return true;
+    }
+
+    private void announceNearby(Monster mob, String message) {
+        if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.hud.combat-feedback.mob-abilities", true)) return;
+        try {
+            var ui = ((Platinum) plugin).getUiModule().service();
+            for (Player viewer : mob.getWorld().getPlayers()) {
+                if (viewer.getLocation().distanceSquared(mob.getLocation()) <= 18.0D * 18.0D) {
+                    ui.actionBar(viewer, message, 35, 24L);
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Feedback is optional; movement must never fail because a HUD is unavailable.
+        }
     }
 
     private boolean ready(Monster mob, NamespacedKey key, long now, long configuredCooldown) {
