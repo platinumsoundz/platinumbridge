@@ -120,6 +120,8 @@ scoreboard:
       - "&fPower: &b%platinum_skill_points%"
       - "&fStatus: %platinum_combat_status%"
       - "&fBalance: &a$%platinum_balance%"
+      - "&fThirst: &b%platinum_thirst%%"
+      - "&fCondition: &e%platinum_survival_status%"
     skills:
       - "&b--- Skill Levels ---"
       - "&fMining Boost: &e%platinum_stat.mining_boost%x"
@@ -168,6 +170,7 @@ bossbar:
     - "&a &bPlayer Info"
     - "&a &fLeaderboard rank: %platinum_rank% &b| &fActive Jobs: &e%platinum_skill.jobs_list%"
     - "&a &b------"
+    - "&a &fThirst: &b%platinum_thirst%% &f| Status: &e%platinum_survival_status%"
     - "&a &fMore Stats Coming soon!"
     - "&a &b------"
     - "&a &bplatinum.survival.bedrock.minekeep.gg"
