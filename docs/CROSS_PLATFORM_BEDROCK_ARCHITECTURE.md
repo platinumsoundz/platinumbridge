@@ -205,9 +205,10 @@ The development brief establishes a full five-Sleeve system with both passive eq
 - `SleeveDefinition` accepts a canon-approved display name/description, passive modifier data, and a list of active ability IDs.
 - `SleeveRegistry` only registers one of the five reserved IDs and rejects duplicates.
 - `SleeveLoadoutService` enforces ownership, one equipped Sleeve at a time, passive modifier lookup, and activation gating through the existing shared `AbilityService`.
+- `SleeveItemFactory` creates identifiable prototype inventory items using a neutral paper placeholder and persistent canonical IDs; it does not pretend a final Sleeve model or texture exists.
 - Player profile schema version 2 stores Sleeve ownership and the equipped Sleeve. Existing schema 0/1 profiles remain readable; invalid or non-canonical Sleeve IDs are ignored with a warning.
 - The Sleeve module is registered in the plugin bootstrap alongside the existing modules.
 
 The one-equipped-Sleeve rule is the initial equipment-slot model. Players can own multiple/all five and switch the equipped one. This can later be expanded if the original game design calls for multiple simultaneous slots.
 
-**Not yet implemented:** a physical Sleeve item factory/texture/model, equip GUI/commands, reward/drop acquisition, actual Bukkit attribute application, active ability definitions, animation/visual effects, pack assets and Geyser mappings. The framework provides data and service boundaries for these features, but it does not yet make an in-game Sleeve appear or grant invented powers. Canonical names and mechanics must be supplied from the user's established *The 5 Sleeves* material before content definitions are activated.
+**Not yet implemented:** final Sleeve textures/models, item-use/equip GUI and commands, reward/drop acquisition, actual Bukkit attribute application, active ability definitions, animation/visual effects, pack assets and Geyser mappings. Prototype inventory items can now be created by code, but they are not yet issued to players or automatically equipped by interaction. The framework provides data and service boundaries for these features, but it does not grant invented powers. Canonical names and mechanics must be supplied from the user's established *The 5 Sleeves* material before content definitions are activated.
