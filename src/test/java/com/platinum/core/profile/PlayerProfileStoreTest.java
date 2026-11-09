@@ -85,6 +85,32 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void existenceIncludesRecoveryBackupAndDeleteRemovesAllProfileCopies() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile first = new PlayerProfile(playerId);
+        store().save(first);
+        PlayerProfile second = new PlayerProfile(playerId);
+        second.setExperience(10L);
+        store().save(second);
+
+        Path directory = temporaryDirectory.resolve("profiles");
+        Path primary = directory.resolve(playerId + ".yml");
+        Path backup = directory.resolve(playerId + ".yml.bak");
+        Path temporary = directory.resolve(playerId + ".yml.tmp");
+        assertTrue(store().exists(playerId));
+        Files.delete(primary);
+        assertTrue(store().exists(playerId));
+
+        Files.writeString(temporary, "interrupted write");
+        assertTrue(store().delete(playerId));
+        assertFalse(store().exists(playerId));
+        assertFalse(Files.exists(primary));
+        assertFalse(Files.exists(backup));
+        assertFalse(Files.exists(temporary));
+        assertEquals(0L, store().load(playerId).experience());
+    }
+
+    @Test
     void refusesProfilesWrittenByAFutureSchema() throws IOException {
         UUID playerId = UUID.randomUUID();
         Path directory = temporaryDirectory.resolve("profiles");
