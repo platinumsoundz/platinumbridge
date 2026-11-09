@@ -54,6 +54,18 @@ public final class GuardedEventRegistrar {
                 continue;
             }
 
+            try {
+                if (!method.trySetAccessible()) {
+                    diagnostics.record(DiagnosticSeverity.ERROR, system, DiagnosticPhase.BOOTSTRAP,
+                            "Event handler is not accessible and was skipped: " + method.getName(), null);
+                    continue;
+                }
+            } catch (RuntimeException accessFailure) {
+                diagnostics.record(DiagnosticSeverity.ERROR, system, DiagnosticPhase.BOOTSTRAP,
+                        "Could not make event handler accessible: " + method.getName(), accessFailure);
+                continue;
+            }
+
             @SuppressWarnings("unchecked")
             Class<? extends Event> eventType =
                     (Class<? extends Event>) method.getParameterTypes()[0];
@@ -98,7 +110,7 @@ public final class GuardedEventRegistrar {
                         "Event handler " + method.getName()
                                 + " was isolated after repeated consecutive failures.", failure);
             }
-        } catch (IllegalAccessException | LinkageError failure) {
+        } catch (IllegalAccessException | RuntimeException | LinkageError failure) {
             boolean disabled = tracker.recordFailure();
             diagnostics.record(DiagnosticSeverity.ERROR, system, DiagnosticPhase.RUNTIME,
                     "Could not invoke event handler " + method.getName() + ".", failure);
