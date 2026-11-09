@@ -15,7 +15,7 @@ permissions:
 commands:
   platinum:
     description: Platinum control panel and command root.
-    usage: /platinum [trade|balance|shop|survival|skills|health|modules|diagnostics|platform|config]
+    usage: /platinum [trade|balance|shop|survival|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
