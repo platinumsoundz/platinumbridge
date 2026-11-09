@@ -14,9 +14,8 @@ import java.util.UUID;
 /**
  * Single transaction gateway for Platinum economy operations.
  *
- * Provider ownership remains external until a specific migration is approved.
- * Idempotency is session-scoped in this first iteration; durable transaction
- * recovery is a prerequisite for production balance migration.
+ * Balance ownership is native to Platinum. Transaction idempotency is currently
+ * session-scoped; a durable transaction journal is required before production use.
  */
 public final class EconomyService {
 
