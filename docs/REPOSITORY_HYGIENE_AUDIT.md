@@ -2,103 +2,76 @@
 
 **Audit date:** 2026-11-09  
 **Branch:** `feature/standalone-core`  
-**Scope:** tracked Git tree, generated/local files, server snapshot, binary library folder and build metadata  
-**Disposition:** safe generated/local files removed; server/world data and third-party binaries retained pending owner review
+**Disposition:** safe generated/local files removed; retained data and binaries catalogued without destructive changes
 
 ## Executive summary
 
-The repository contains the actual PlatinumBridge source and documentation, but also includes a historical server snapshot and a large collection of third-party plugin JARs. The current Gradle build does not declare dependencies on the JARs in `libs/`; the current core build declares Paper API and JUnit only.
+The active branch contains PlatinumBridge source/documentation, a historical server snapshot and reference plugin JARs. Current Gradle metadata declares Paper API and JUnit only; it does not declare the `libs/` JARs as dependencies.
 
-A limited cleanup has been completed on the active feature branch. It removes generated/local state that can be recreated and adds ignore rules to prevent new local server snapshots or downloaded reference JARs from being added accidentally.
+No world data, server configuration, third-party binary or source file was deleted or moved.
 
-No world data, player data, server configuration, third-party binary or source file was deleted or moved.
+## Current tracked inventory
 
-## Repository inventory at audit time
+The recursive Git tree inspected on the active branch contained 834 entries at the time of inspection.
 
-GitHub reported the repository at approximately 276 MB. The recursive tracked tree contained 976 entries before cleanup.
+| Area | Current tracked files | Assessment |
+|---|---:|---|
+| `server/` | 182 | Historical Paper server snapshot; three world folders and runtime files |
+| `libs/` | 54 | 52 JARs plus two non-JAR files; provenance/licences/runtime use unverified |
+| `src/` Java | 146 | 115 main Java files and 31 test Java files |
+| `docs/` Markdown | 48 | Project documentation, including generated index |
+| `.github/workflows/` | 4 | Gradle build, project index, weekly verification and diagnostic workflows |
 
-| Area | Tracked files | Approx. bytes | Assessment |
-|---|---:|---:|---|
-| `server/` | 182 | 208,819,316 | Historical Paper server snapshot; includes three world folders and server runtime files |
-| `libs/` | 54 | 118,856,643 | 52 third-party JARs plus other files; provenance/licences not yet verified |
-| `build/` | 76 | 490,234 | Generated classes, stale JAR, reports and Gradle intermediates; removed from branch |
-| `.gradle/` | 15 | 592,418 | Local Gradle cache/build metadata; removed from branch |
-| `.idea/` | 15 | 22,688 | IDE project/run configuration; removed from branch |
-| `src/` | 145 | 679,461 | Authoritative source and tests; retained |
-| `docs/` | 46 | 536,373 | Project documentation; retained |
-
-The byte totals are Git tree blob sizes, not a guarantee of the repository's compressed storage size. Removing files in a normal commit cleans the current working tree but does not rewrite historical Git objects, so it does not immediately reclaim all historical repository storage.
+These are path counts, not compressed-storage measurements. GitHub reported the repository at approximately 276 MB. The earlier pre-cleanup inventory contained 976 entries; subsequent commits added documentation/workflow files, so current count is not a simple subtraction.
 
 ## Completed safe cleanup
 
-Commit: `c04c9ede8e1f72bc2490138203c4928d502aae03`
-
-Removed 106 tracked files from the active branch:
-
+Commit `c04c9ede8e1f72bc2490138203c4928d502aae03` removed 106 tracked generated/local files:
 - 15 files under `.idea/`
 - 15 files under `.gradle/`
 - 76 files under `build/`
 
-The removed build output included an old `build/libs/platinum-1.0-SNAPSHOT.jar`, compiled classes and generated reports. It is not a verified current PlatinumBridge artifact and must not be installed or treated as evidence of a successful current build.
+The removed build output included an old `platinum-1.0-SNAPSHOT.jar`, compiled classes and reports. It is not a verified current artifact and must not be installed.
 
-The existing `.gitignore` already excluded Gradle caches, build output and IDE files; these rules do not remove already tracked files. The files have now been removed from the branch tree.
+Commit `08327827bad8070d09abcdcf07f093dc068bc6ba` added ignore rules for `/server/` and `/libs/`. Existing tracked files remain tracked.
 
-Commit: `08327827bad8070d09abcdcf07f093dc068bc6ba`
+## Preserved server snapshot
 
-Added root ignore rules for `/server/` and `/libs/`. These rules prevent new local server snapshots and downloaded reference JARs from being added. Existing tracked files remain tracked and visible; the ignore rules do not delete or untrack them.
+The tracked `server/` folder contains Paper runtime files, cached artifacts, server configuration and `world/`, `world_nether/` and `world_the_end/` with region/entity data. No `playerdata/`, `advancements/` or `stats/` paths appeared in the earlier tree inspection; this does not prove the worlds contain no valuable player-created content.
 
-## Retained server snapshot — do not delete without a separate decision
+**Disposition:** preserve it. Before removing it from source control, create and verify a separate backup/archive and agree a migration plan. Do not rewrite Git history as routine cleanup.
 
-The tracked `server/` folder contains:
+## Reference binaries under libs/
 
-- Paper server/runtime JARs and cached Mojang/Paper artifacts.
-- Server libraries.
-- `world/`, `world_nether/` and `world_the_end/` with region/entity data.
-- Server and Paper configuration files, logs and a bStats configuration.
+The current directory contains 54 files: 52 JARs, `README.md` and `platinum_main.yml`. It includes historical plugin versions and older Platinum builds.
 
-The three world folders contain region and entity data and may hold player-created structures or other world state. No `playerdata/`, `advancements/` or `stats/` paths were present in the tracked tree at audit time, but this does not prove that the worlds contain no user-created or otherwise valuable data.
+The active `build.gradle` declares Paper API `26.1.2.build.74` as `compileOnly`, Paper API for tests, JUnit Jupiter 5.11.4 for tests, and Java 25. It does not include a `fileTree(libs)` dependency and does not package these JARs.
 
-A targeted review of `server/server.properties` and Paper proxy configuration found the RCON password and Velocity proxy secret fields empty at audit time. This was a narrow check, not a complete secret scan of every file or historical commit.
+Their presence in Git does not establish that they are required by PlatinumBridge, installed on MineKeep, or legally redistributable. The filename inventory is in `docs/DEPENDENCY_AND_SOURCE_REGISTER.md`. Upstream URLs, embedded versions, licences, checksums and live-server use remain unverified. No local `LICENSE`, `LICENCE`, `NOTICE`, `COPYING` or third-party attribution file was found in the tracked-tree review; absence of local notices is not proof that upstream projects lack licences.
 
-**Recommendation:** preserve the entire snapshot for now. If the Owner wants it out of this source repository, first create and verify a separate backup/archive, then agree a migration plan. Do not rewrite Git history as a routine cleanup.
-
-## Retained binary libraries — provenance and licence review required
-
-The tracked `libs/` folder contains 52 JAR files, approximately 119 MB. It includes multiple versions of some plugins (for example ViaVersion) and historical gameplay/integration plugins such as AuraSkills, EliteMobs, EssentialsX, WorldEdit, WorldGuard, Vault, PlaceholderAPI, ProtocolLib and others.
-
-The current `build.gradle` declares Paper API as compile-only and JUnit for tests; it does not declare these `libs/` JARs as dependencies. They are therefore not established as dependencies of the current standalone JAR build.
-
-The filenames suggest a mixture of historical references, old plugin snapshots and possible integration test materials. Filename inspection is not sufficient to establish origin, licence, redistribution rights or whether any file is still needed for research.
-
-**Recommendation:** keep the binaries in place until each has an owner/purpose, exact version, source URL, licence and decision (retain as reference, replace with documentation, or archive elsewhere). Do not shade or bundle them into PlatinumBridge.
+**Disposition:** retain as reference material. Do not shade, bundle, redistribute, install or delete until each item has a verified source, licence, purpose and Owner-approved disposition.
 
 ## Build metadata
 
-- Gradle is the authoritative build path used by the current CI workflow and Gradle wrapper.
-- `pom.xml` duplicates the current Paper API / JUnit dependency intent and Java 25 compiler target. It appears to be a parallel Maven build descriptor, but it has not yet been proven unused by every contributor or automation path.
-- Keep `pom.xml` until a repository-wide reference check and Owner decision confirm whether it can be retired.
-- The Gradle wrapper distribution is configured as Gradle 9.6.1.
+- Gradle wrapper/build is the authoritative path used by the checked workflows.
+- `pom.xml` duplicates Paper API/JUnit and Java 25 settings. The checked workflows invoke Gradle, not Maven. The POM is retained as legacy compatibility metadata; Maven packaging is unverified.
+- Do not delete the POM until the Owner confirms no external contributor or automation depends on it.
 
-## CI and release evidence
+## Automation and verification
 
-The runner diagnostic workflow failed before its first step:
+The repository contains:
+- `.github/workflows/gradle-paper-build.yml` — Gradle clean/test/build, JAR content checks and checksum generation.
+- `.github/workflows/project-index.yml` — committed index check and generated review artifact.
+- `.github/workflows/automated-roadmap-build.yml` — weekly/manual full verification.
+- `.github/workflows/runner-diagnostics.yml` — minimal environment diagnostic.
 
-- Run: [Runner allocation diagnostic](https://github.com/platinumsoundz/platinumbridge/actions/runs/42698398428)
-- Job returned zero steps and no downloadable log blob.
-- The Project Navigation Index workflow also failed before steps on the latest observed run: [Project navigation index](https://github.com/platinumsoundz/platinumbridge/actions/runs/42698753899).
+Workflow files were inspected as source. No successful workflow execution is claimed. A current build artifact, checksum, clean Paper boot and player acceptance test remain unverified; these are separate evidence items, not development blockers.
 
-This supports a hosted-runner allocation/orchestration problem. It does not establish a Gradle compile failure or a Python index-script failure.
+## Final disposition
 
-No current JAR is build-verified. Do not use the removed historical JAR as a substitute.
-
-## Remaining cleanup decisions
-
-1. Decide whether the `server/` snapshot should remain in this repository or be archived separately after a verified backup.
-2. Complete a per-JAR provenance/licence/usage audit for `libs/`.
-3. Confirm whether `pom.xml` is intentionally retained or legacy-only.
-4. Decide whether reclaiming Git history storage justifies a fresh repository or history rewrite. This is a separate, high-risk migration and is not recommended until all assets are backed up and the project is stable.
-5. Once CI is reliable, add branch protection and required checks; branch protection remains disabled on the active branch at this audit.
-
-## Safety boundary
-
-This audit and cleanup were performed only on `feature/standalone-core`. No merge, release, live MineKeep server change, world edit, data migration, third-party plugin removal or production configuration change was performed.
+Batch 0 repository hygiene decisions are complete for this development pass:
+1. Re-creatable IDE/cache/build output removed.
+2. World/server snapshot preserved.
+3. Third-party binaries preserved and explicitly excluded from the current Gradle dependency set.
+4. Gradle selected as canonical build path; POM retained as legacy compatibility metadata.
+5. No Git history rewrite, destructive data migration, live-server change, merge or release performed.
