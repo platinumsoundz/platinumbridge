@@ -91,6 +91,29 @@ def generate() -> str:
     for p in tests:
         package, types = java_info(p)
         lines.append(f"| [`{p.name}`](../../{rel(p)}) | `{package}` |")
+    lines += ["", "## Module candidates", "",
+        "> Names are inferred from Java type names ending in `Module`; verify registration and runtime readiness in source.",
+        "",
+        "| Candidate | File |",
+        "|---|---|",
+    ]
+    for name, path in module_types:
+        lines.append(f"| `{name}` | [`{path}`](../../{path}) |")
+    lines += ["", "## Shared service / provider candidates", "",
+        "> Naming-based navigation only; this is not a dependency graph.",
+        "",
+        "| Candidate | File |",
+        "|---|---|",
+    ]
+    for name, path in service_types:
+        lines.append(f"| `{name}` | [`{path}`](../../{path}) |")
+    lines += ["", "## Configuration keys", "",
+        "| Key | Default / configured value | Source files mentioning key |",
+        "|---|---|---|",
+    ]
+    for key, value, matches in config_entries:
+        source_links = ", ".join(f"[`{Path(p).name}`](../../{p})" for p in matches) if matches else "No direct source text match"
+        lines.append(f"| `{key}` | `{value}` | {source_links} |")
     lines += ["", "## Documentation", ""]
     for p in docs:
         lines.append(f"- [`{p.name}`](../{p.relative_to(DOC_ROOT).as_posix()})")
