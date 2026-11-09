@@ -62,6 +62,14 @@ class ContentRegistryTest {
     }
 
     @Test
+    void rejectsExtensionReferencesThatAreNotCanonicalContentIds() {
+        assertThrows(IllegalArgumentException.class, () -> new ContentDefinition(
+                ContentId.parse("platinum:storm_wolf"), ContentKind.ENTITY, 1, Map.of(),
+                "Storm Wolf", java.util.Set.of(), Map.of(),
+                Map.of("behaviour", "not-a-namespaced-id")));
+    }
+
+    @Test
     void rejectsInvalidSchemaVersion() {
         assertThrows(IllegalArgumentException.class, () -> new ContentDefinition(
                 ContentId.parse("platinum:invalid"), ContentKind.ITEM, 0, Map.of()));
