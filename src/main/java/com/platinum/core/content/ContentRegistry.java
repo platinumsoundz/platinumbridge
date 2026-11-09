@@ -1,6 +1,7 @@
 package com.platinum.core.content;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,13 +26,6 @@ public final class ContentRegistry {
     }
 
     public Collection<ContentDefinition> definitions() {
-        return ListCopy.copyOf(definitions.values());
-    }
-
-    private static final class ListCopy {
-        private ListCopy() { }
-        static <T> Collection<T> copyOf(Collection<T> source) {
-            return java.util.List.copyOf(source);
-        }
+        return List.copyOf(definitions.values());
     }
 }
