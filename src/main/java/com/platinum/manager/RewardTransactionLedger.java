@@ -9,6 +9,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -47,7 +48,7 @@ public final class RewardTransactionLedger {
     }
 
     public synchronized BeginResult begin(String transactionId) {
-        String id = normalize(transactionId);
+        String id = storageKey(transactionId);
         if (!available) {
             return BeginResult.UNAVAILABLE;
         }
@@ -71,7 +72,7 @@ public final class RewardTransactionLedger {
     }
 
     public synchronized State state(String transactionId) {
-        return transactions.get(normalize(transactionId));
+        return transactions.get(storageKey(transactionId));
     }
 
     public synchronized boolean isAvailable() {
@@ -105,7 +106,7 @@ public final class RewardTransactionLedger {
             for (String id : yaml.getKeys(false)) {
                 String rawState = yaml.getString(id);
                 try {
-                    transactions.put(normalize(id), State.valueOf(rawState));
+                    transactions.put(id, State.valueOf(rawState));
                 } catch (RuntimeException invalid) {
                     throw new IOException("Invalid reward transaction entry: " + id, invalid);
                 }
@@ -147,7 +148,7 @@ public final class RewardTransactionLedger {
         }
     }
 
-    private static String normalize(String transactionId) {
+    private static String storageKey(String transactionId) {\n        String normalized = normalize(transactionId);\n        return Base64.getUrlEncoder().withoutPadding()\n                .encodeToString(normalized.getBytes(StandardCharsets.UTF_8));\n    }\n\n    private static String normalize(String transactionId) {
         String id = Objects.requireNonNull(transactionId, "transactionId").trim();
         if (!id.matches("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")) {
             throw new IllegalArgumentException("Invalid reward transaction ID.");
