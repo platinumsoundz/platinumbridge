@@ -238,3 +238,13 @@ Latest reviewed source commit: `071b316abad800540bd6e7813e1b348ed3cbf540`. Lates
 
 
 - Auto-Sell Chest placement now rejects chest adjacency that would create a double chest, including an ordinary chest being placed beside an existing Auto-Sell Chest.
+
+
+## 13. Access and utility integrity follow-up — 2026-11-09
+
+- Nether Star interaction now works from either hand while still requiring the marked Platinum access item.
+- Auto-Sell Chest placement now prevents both an Auto-Sell Chest being joined to an ordinary chest and an ordinary chest being joined to an existing Auto-Sell Chest.
+- Module diagnostics now colour dependency-blocked modules as warnings and display their prerequisite failure reason.
+- These changes are source-level only and still need a successful compile and Paper runtime test.
+
+Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbridge/actions/runs/42678622046). The GitHub job again reports `runner_id=0`, an empty runner name, zero steps and no artifacts. No JAR is available.
