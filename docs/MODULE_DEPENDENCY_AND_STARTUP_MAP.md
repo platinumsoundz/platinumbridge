@@ -59,8 +59,9 @@ Shutdown is reverse dependency order: stop accepting new work, save/unload playe
 | items | persistent Platinum item IDs | Bukkit item metadata |
 | ui | action bar, title and boss bar channels | Bukkit display APIs |
 | audit | queued structured audit records | plugin data folder and scheduler |
+| economy | validated transactions and provider routing | audit service; optional Vault provider |
 
-The current bootstrap registers these modules after the legacy managers. This is a transitional arrangement; final ordering will be enforced through explicit module dependencies before large-scale migration.
+The current bootstrap registers these modules after the legacy managers. Audit starts before economy so transaction outcomes can be recorded. This is a transitional arrangement; final ordering will be enforced through explicit module dependencies before large-scale migration.
 
 ## Known transition risks
 
