@@ -168,3 +168,12 @@ A private test candidate is not public release and does not authorise MineKeep i
 ## 9. Release policy
 
 No public release, tag, merge to default branch, production deployment, MineKeep change, existing-plugin removal or player-data migration is authorised by this document. Each requires explicit Owner approval after evidence review.
+
+## 10. Changes made during this readiness pass
+
+- Player trading now defaults to disabled in `config.yml` until durable escrow and restart recovery are complete.
+- The Nether Star main menu now labels both Player Trading and Trade Requests as **Coming Soon** when the trade module is disabled, and does not route clicks into the unfinished trade flow.
+- The Forge blueprints remain disabled and are displayed as unavailable until individually enabled and verified.
+- Developer-only Platinum Sword and Sleeve prototype test grants remain permission-gated in the menu.
+
+Source commits: menu gate `818738c0`; trade default `3b52646e`. These are implementation changes, not build/runtime verification. Re-enable trading only after PB-RC06 passes.
