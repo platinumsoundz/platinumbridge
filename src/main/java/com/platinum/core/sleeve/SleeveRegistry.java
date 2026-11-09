@@ -28,6 +28,16 @@ public final class SleeveRegistry {
         }
     }
 
+    /** Replaces a prototype or older definition with an explicitly supplied approved definition. */
+    public void replace(SleeveDefinition definition) {
+        if (definition == null) {
+            throw new IllegalArgumentException("definition cannot be null");
+        }
+        if (!definitions.replace(definition.id(), definition)) {
+            throw new IllegalArgumentException("Sleeve is not registered: " + definition.id());
+        }
+    }
+
     public Optional<SleeveDefinition> find(ContentId id) {
         return Optional.ofNullable(definitions.get(id));
     }
