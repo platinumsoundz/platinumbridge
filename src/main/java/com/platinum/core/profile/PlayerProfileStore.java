@@ -1,6 +1,7 @@
 package com.platinum.core.profile;
 
 import com.platinum.core.content.ContentId;
+import com.platinum.core.content.ContentInstance;
 import com.platinum.core.sleeve.SleeveIds;
 
 import org.bukkit.configuration.ConfigurationSection;
@@ -83,7 +84,7 @@ public final class PlayerProfileStore {
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
         }
 
-        // Schema 0 is the initial unversioned format. Schemas 0-4 remain readable;
+        // Schema 0 is the initial unversioned format. Schemas 0-5 remain readable;
         // Sleeve and explicit ability-lock fields are optional in older profiles.
         long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
         int level = Math.max(1, yaml.getInt("progression.level", 1));
@@ -137,6 +138,29 @@ public final class PlayerProfileStore {
                 logger.warning("Ignoring invalid owned content ID in profile " + playerId);
             }
         }
+
+        ConfigurationSection instances = yaml.getConfigurationSection("ownership.instances");
+        if (instances != null) {
+            for (String rawInstanceId : instances.getKeys(false)) {
+                try {
+                    UUID instanceId = UUID.fromString(rawInstanceId);
+                    ConfigurationSection instance = instances.getConfigurationSection(rawInstanceId);
+                    if (instance == null) throw new IllegalArgumentException("Instance data is not a section.");
+                    ContentId contentId = ContentId.parse(instance.getString("content-id"));
+                    Map<String, Double> attributes =
+                            flattenStatistics(instance.getConfigurationSection("attributes"));
+                    Map<String, String> metadata =
+                            flattenStringValues(instance.getConfigurationSection("metadata"));
+                    profile.addContentInstance(new ContentInstance(
+                            instanceId, contentId, instance.getInt("level", 1),
+                            instance.getLong("experience", 0L),
+                            instance.getString("custom-name", ""), attributes, metadata));
+                } catch (Exception invalidInstance) {
+                    logger.warning("Ignoring invalid owned content instance " + rawInstanceId
+                            + " in profile " + playerId + ": " + invalidInstance.getMessage());
+                }
+            }
+        }
         // Schema 0-3 stored skill XP/levels as doubles. Migrate only exact whole-number values.
         for (Map.Entry<String, Double> entry : statistics.entrySet()) {
             String key = entry.getKey();
@@ -174,6 +198,17 @@ public final class PlayerProfileStore {
                     flattened.put(key, value);
                 }
             }
+        }
+        return flattened;
+    }
+
+    static Map<String, String> flattenStringValues(ConfigurationSection section) {
+        Map<String, String> flattened = new LinkedHashMap<>();
+        if (section == null) return flattened;
+        for (String key : section.getKeys(true)) {
+            if (section.isConfigurationSection(key)) continue;
+            Object raw = section.get(key);
+            if (raw instanceof String value) flattened.put(key, value);
         }
         return flattened;
     }
@@ -222,6 +257,19 @@ public final class PlayerProfileStore {
 
         yaml.set("ownership.content", profile.ownedContent().stream()
                 .map(ContentId::toString).sorted().toList());
+        for (ContentInstance instance : profile.contentInstances().values()) {
+            String prefix = "ownership.instances." + instance.instanceId();
+            yaml.set(prefix + ".content-id", instance.contentId().toString());
+            yaml.set(prefix + ".level", instance.level());
+            yaml.set(prefix + ".experience", instance.experience());
+            yaml.set(prefix + ".custom-name", instance.customName());
+            for (Map.Entry<String, Double> attribute : instance.attributes().entrySet()) {
+                yaml.set(prefix + ".attributes." + attribute.getKey(), attribute.getValue());
+            }
+            for (Map.Entry<String, String> metadata : instance.metadata().entrySet()) {
+                yaml.set(prefix + ".metadata." + metadata.getKey(), metadata.getValue());
+            }
+        }
         for (Map.Entry<String, Long> statistic : profile.longStatistics().entrySet()) {
             yaml.set("counters." + statistic.getKey(), statistic.getValue());
         }
