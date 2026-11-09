@@ -1,6 +1,6 @@
 # PlatinumBridge — Mob Behaviour, Movement and Difficulty Specification
 
-**Status:** Initial persistent mob rank/level metadata foundation added; difficulty scaling and AI remain specification-only.  
+**Status:** Persistent mob rank/level metadata and three bounded movement behaviour slices have source implementations; build/runtime verification remains outstanding.  
 **Date:** 2026-11-09  
 **Scope:** Native Paper implementation. No third-party gameplay plugin dependency.
 
@@ -188,12 +188,14 @@ These are research references, not dependencies or proof of parity.
 - Mob nameplates can display rank, mob type and level, while Common mobs remain hidden by default. Admin changes refresh already-loaded mobs and clear only names owned by Platinum, preserving unrelated custom names.
 - Nether Star admin controls now separate mob profile/rank/scaling settings from reserved special-AI switches.
 
-### First AI behaviour slice (source only; unverified)
+### AI movement behaviour slices (source only; unverified)
 - Added a budgeted central scheduler for a small designated ground-hunter set (zombies, husks, drowned, piglins, zombified piglins, vindicators and pillagers).
 - When mob profiles, special movement and the Ground Hunter switch are all enabled, targeted mobs with line of sight can perform a short pursuit velocity burst at 5–24 blocks. Each entity has a persistent cooldown marker; per-player and global per-pulse update caps bound the work.
-- This is not general pathfinding, wall climbing or a full archetype AI. No per-mob repeating tasks are created.
+- Agile skirmisher: skeletons and strays can make a short lateral dodge at configurable medium range, only while grounded and not in water. A per-entity cooldown and shared scan/update budgets apply.
+- Climbing: spiders and cave spiders can receive a brief upward velocity assist while already climbing and when their target is above them. This supplements vanilla spider climbing; it does not create a new wall-climbing capability for other mobs.
+- All three behaviours share one 10-tick scheduler, independent config switches, persistent cooldowns, a per-player cap and global scan/update budgets. No per-mob repeating tasks or pathfinding are created.
 
 ### Not implemented yet
-- Ground hunter, agile skirmisher, climbing, aerial, aquatic, crawler and ceiling-traversal AI toggles are currently reserved configuration gates only. They do not give mobs those behaviours.
+- Ground hunter, agile skirmisher and spider climbing now have bounded source implementations, all disabled by default. Aerial, aquatic, crawler and ceiling-traversal AI toggles remain reserved configuration gates and do not activate those behaviours.
 - Difficulty presets, per-world overrides, spawn caps, active ability budgets, telegraphs, counterplay, rewards and anti-farm tuning remain outstanding.
 - Rank probabilities and stat multipliers are initial defaults, not balanced values. Keep all rank and scaling switches off until the first test build and controlled balance session.
