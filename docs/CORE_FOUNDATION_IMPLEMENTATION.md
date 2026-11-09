@@ -86,6 +86,19 @@ Package: `com.platinum.core.audit`
 - Bounded queue, validated action IDs, JSON control-character escaping and orderly shutdown flush.
 - Intended as the audit foundation for privileged Admin/Developer actions and economy transactions; those tools are not yet wired to it.
 
+### Reward transaction ledger
+Package: `com.platinum.manager`
+
+- Added a durable YAML ledger at `reward-transactions.yml`, written using temporary-file replacement and URL-safe encoded transaction keys.
+- Reward distribution now has an overload accepting a caller-supplied stable transaction ID. Repeated IDs are rejected across restarts.
+- A transaction is persisted as `STARTED` before any reward provider runs, then changed to `COMPLETED` or `FAILED`.
+- Provider failures are isolated at the transaction boundary and logged with the number of providers that completed before the failure.
+- Reward attempts are written to the existing audit service when available.
+- If the ledger cannot load or save, reward distribution is disabled rather than proceeding without duplicate protection.
+- The legacy three-argument distribution method remains source-compatible, but generates a fresh ID and therefore does not deduplicate caller retries. Retry-capable event handlers must migrate to the stable-ID overload.
+- `STARTED` and `FAILED` transactions are not automatically replayed. An external provider may have applied a reward before the plugin crashed or threw an exception; operators must reconcile those cases manually.
+- This is an at-most-once safety gate, not a fully atomic cross-plugin transaction. Existing bridge providers still need individual idempotency support for true end-to-end exactly-once delivery.
+
 ### Economy transaction gateway
 Package: `com.platinum.core.economy`
 
