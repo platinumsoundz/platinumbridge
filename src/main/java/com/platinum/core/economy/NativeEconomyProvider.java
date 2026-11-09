@@ -22,7 +22,7 @@ import java.util.UUID;
  * successful balance mutation is persisted atomically before it is reported
  * as successful. All calls are made on the server thread through EconomyService.
  */
-public final class NativeEconomyProvider implements EconomyProvider {
+public final class NativeEconomyProvider implements TransactionalEconomyProvider {
 
     private static final BigDecimal ZERO = new BigDecimal("0.00");
     private final JavaPlugin plugin;
@@ -97,6 +97,43 @@ public final class NativeEconomyProvider implements EconomyProvider {
             throw new IllegalArgumentException("Amount must be positive.");
         }
         return amount.setScale(2, RoundingMode.UNNECESSARY);
+    }
+
+    @Override
+    public EconomyTransactionOutcome transact(UUID accountId, BigDecimal amount,
+                                              String transactionId, boolean deposit) {
+        Objects.requireNonNull(accountId, "accountId");
+        if (transactionId == null || transactionId.isBlank() || transactionId.length() > 128) {
+            throw new IllegalArgumentException("A valid transaction ID is required.");
+        }
+        BigDecimal normalized = normalize(amount);
+        String key = java.util.Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(transactionId.getBytes(StandardCharsets.UTF_8));
+        String transactionPath = "transactions." + key;
+        if (data.contains(transactionPath + ".id")) {
+            return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.DUPLICATE,
+                    balance(accountId));
+        }
+
+        BigDecimal before = balance(accountId);
+        if (!deposit && before.compareTo(normalized) < 0) {
+            return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.INSUFFICIENT_FUNDS, before);
+        }
+        BigDecimal after = deposit ? before.add(normalized) : before.subtract(normalized);
+        data.set("balances." + accountId, after.toPlainString());
+        data.set(transactionPath + ".id", transactionId);
+        data.set(transactionPath + ".account", accountId.toString());
+        data.set(transactionPath + ".amount", normalized.toPlainString());
+        data.set(transactionPath + ".type", deposit ? "deposit" : "withdraw");
+        data.set(transactionPath + ".balance_after", after.toPlainString());
+        try {
+            persist();
+            return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.APPLIED, after);
+        } catch (RuntimeException failure) {
+            data.set("balances." + accountId, before.toPlainString());
+            data.set(transactionPath, null);
+            throw failure;
+        }
     }
 
     private void persist() {
