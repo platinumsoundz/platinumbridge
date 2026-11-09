@@ -49,8 +49,8 @@ The project index should be generated from the repository rather than maintained
 
 - Regenerate after source, test, configuration, workflow or architecture changes.
 - Generate both a deterministic machine-readable JSON index and a concise Markdown view.
-- Redact secret-like configuration values; index key names and heuristic source references only.
-- Include repository-relative paths and symbol names; do not copy whole source files into the index.
+- Redact secret-like configuration values; index configuration keys and source/test file paths only.
+- Include repository-relative paths and filename-based candidates; do not copy whole source files into the index.
 - Mark inferred relationships as inferred. Do not claim call-graph certainty from filename matching.
 - Exclude generated output, IDE state, runtime server files and binary libraries from the source index.
 - CI must check the committed index before generating review artifacts; writing the index before checking it would make the stale-index check meaningless. Agents should refresh and commit both generated outputs in the same batch as relevant changes.
@@ -207,7 +207,7 @@ The existing Gradle workflow is the main build gate. The old hourly roadmap work
 
 ## 7. Repository hygiene audit
 
-The current repository tree contains IDE state, generated build output, a server directory and many binary JARs under `libs/`. Some of these are historical reference material and may have provenance value.
+The current repository tree contains a preserved server snapshot and reference JARs under `libs/`; their retention and handling decisions are recorded in the repository hygiene audit.
 
 Before moving or deleting any of them:
 
@@ -228,22 +228,21 @@ Do not assume that adding a path to `.gitignore` removes files already tracked b
 - Active development branch: `feature/standalone-core`.
 - GitHub reported the listed branches as unprotected at the time of review.
 - Repository size reported by GitHub: approximately 276 MB.
-- The tracked tree includes `.idea/`, generated `build/` output, a `server/` directory and many binary JARs under `libs/`.
+- The tracked tree includes a preserved `server/` snapshot and reference JARs under `libs/`.
 - `.gitignore` now excludes future IDE/editor state, but adding ignore rules does not untrack files already committed.
-- The contents of `server/` and `libs/` need a provenance, data-sensitivity, dependency and licence audit before any removal or archival.
+- The `server/` snapshot is preserved pending a verified backup; the `libs/` JARs are excluded from the Gradle dependency set and remain unverified reference material.
 - The active branch must remain the working branch. Do not change the default branch or apply branch rules that block the current workflow until the required CI checks have produced reliable successful runs.
-- New Project Navigation Index workflow attempts have also failed with zero reported steps and no downloadable job logs. This is consistent with a runner/orchestration failure, not evidence that the index script itself failed; the script remains unverified until a runner executes it.
 - GitHub scheduled workflows run from the default branch. The new weekly workflow is available for manual dispatch from the feature branch, but its weekly schedule will not take effect until that workflow is present on the default branch. Do not merge merely to activate the schedule.
 
-**Recommended GitHub settings after CI is reliable:** protect `master` from direct pushes; require pull requests for changes to `master`; protect the active development branch from force-push/deletion; require the successful Gradle and index checks on pull requests; retain Owner review for merges. These are recommendations only; repository protection settings have not been changed by this audit.
+**Recommended GitHub settings:** protect `master` from direct pushes; require pull requests for changes to `master`; protect the active development branch from force-push/deletion; require the successful Gradle and index checks on pull requests; retain Owner review for merges. These are recommendations only; repository protection settings have not been changed by this audit.
 
 ### Cleanup completed and preservation decisions
 
 - Removed tracked .idea/, .gradle/ and build/ generated/local files from the active feature branch (106 files, approximately 1.1 MB of blob content). The old build folder contained stale classes and an old JAR; it is not a valid current build artifact.
 - Added root ignore rules for /server/ and /libs/ to prevent new local server snapshots and downloaded JARs. Existing tracked content remains in Git.
 - Kept server/ because it contains Paper runtime files and three world folders with region/entity data.
-- Kept libs/ because its 52 JARs have not yet had a complete provenance, usage and licence review. Current Gradle build metadata does not declare them as dependencies.
-- Kept pom.xml pending confirmation that no contributor or automation still relies on the Maven descriptor.
+- Kept libs/ as reference material: 52 JARs are inventoried, not declared as Gradle dependencies, and must not be bundled or redistributed until provenance and licence checks are complete.
+- Kept pom.xml as a legacy compatibility descriptor; checked workflows use Gradle.
 - See [Repository Hygiene Audit](REPOSITORY_HYGIENE_AUDIT.md) for the full inventory and remaining decisions.
 
 ## 8. Batch handover format
