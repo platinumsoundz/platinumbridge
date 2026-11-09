@@ -15,6 +15,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.persistence.PersistentDataType;
@@ -96,6 +98,38 @@ public final class AutoSellChestService implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true)
+    public void onOpen(InventoryOpenEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        Block block = inventoryBlock(event.getInventory());
+        if (block == null || !(block.getState() instanceof Chest chest)
+                || !chest.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE)) return;
+        UUID owner = ownerId(chest);
+        if (owner == null || (!owner.equals(player.getUniqueId())
+                && !player.hasPermission("platinum.admin"))) {
+            event.setCancelled(true);
+            player.sendMessage("§cOnly the owner or a Platinum administrator can access this Auto-Sell Chest.");
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryMove(InventoryMoveItemEvent event) {
+        if (isAutoSellChest(event.getSource()) || isAutoSellChest(event.getDestination())) {
+            event.setCancelled(true);
+        }
+    }
+
+    private Block inventoryBlock(org.bukkit.inventory.Inventory inventory) {
+        if (inventory.getLocation() == null) return null;
+        return inventory.getLocation().getBlock();
+    }
+
+    private boolean isAutoSellChest(org.bukkit.inventory.Inventory inventory) {
+        Block block = inventoryBlock(inventory);
+        return block != null && block.getState() instanceof Chest chest
+                && chest.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE);
+    }
+
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         if (!(block.getState() instanceof Chest chest)
