@@ -173,6 +173,8 @@ The supported mob list is deliberately limited to zombie, skeleton, spider, and 
 
 ### Current catalogue coverage
 
-The standalone config now contains **101 marketplace product entries** across the eight categories. The latest expansion adds the remaining straightforward vanilla entries from the supplied reference, including spruce and birch logs, wool, bricks, gravel, clay, ice, snow, sea lanterns, bookshelf, granite, copper, tuff, basalt, additional foods, cake and golden apples, iron/gold/diamond blocks, netherite ingots, totems, iron shovels, netherite swords, TNT, slimeballs, dispensers, spawn eggs, dyes, end rods, purpur blocks, and elytra.
+The standalone config retains **101 manually configured marketplace products** across the eight categories. In addition, the native catalogue now automatically adds missing player-obtainable vanilla items from the Paper Material registry, so the shop is no longer limited to those 101 hand-written entries.
 
-These are ordinary vanilla products with configured bundle quantities and starter buy/sell values. The prices are placeholders for later economy balancing, not approved final prices. The catalogue is configuration-driven, so these additions do not require adding a third-party plugin or changing the item identity system.
+Explicit products retain their configured bundles and prices. Automatically included items receive deterministic category-specific and rarity-sensitive buy prices, with a configurable 20% default sell-back ratio. Technical/admin-only items and generic untyped spawners are excluded; the four supported typed spawners remain explicit products. The runtime catalogue cap is 3,000 products and all generated items use the existing paginated category GUI.
+
+Generated values are starter prices for balancing and testing, not approved final prices. See `docs/PLATINUMSURVIVAL_BENCHMARK_AND_ROADMAP.md` for the comparable-server feature-gap review and the broader native feature roadmap.
