@@ -12,6 +12,9 @@ dependencies {
     // Include all JARs in the 'libs' folder as compile-time dependencies
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 
+    // Profile persistence tests exercise Bukkit's YAML configuration implementation.
+    testImplementation "io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT"
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
 }
