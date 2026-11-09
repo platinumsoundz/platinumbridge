@@ -46,6 +46,7 @@ public final class ConfigSchema {
             new Rule("core.modules.content.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.platform.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.ui.enabled", Kind.BOOLEAN, 0, 1, true),
+            new Rule("core.modules.hud.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.shop.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.skills.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.placeholders.enabled", Kind.BOOLEAN, 0, 1, true),
