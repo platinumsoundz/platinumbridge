@@ -1,24 +1,24 @@
 package com.platinum.core.sleeve;
 
+import com.platinum.core.content.ContentId;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.Material;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.Optional;
 
-import java.util.Objects;
-
 /**
- * Turns a canon-configured Sleeve prototype item into its persistent equipped
- * Sleeve when right-clicked. Unconfigured prototypes are safely left untouched.
+ * Equips developer-only Sleeve prototypes. Ownership and loadout are saved
+ * before the prototype item is consumed.
  */
 public final class SleeveItemListener implements Listener {
 
@@ -44,51 +44,48 @@ public final class SleeveItemListener implements Listener {
         }
 
         ItemStack held = event.getItem();
-        var sleeveId = items.identity(held);
-        if (sleeveId.isEmpty()) {
-            return;
-        }
+        Optional<ContentId> sleeveId = items.identity(held);
+        if (sleeveId.isEmpty()) return;
 
         Player player = event.getPlayer();
-        // Sleeve prototypes belong to the separate developer sandbox, not ordinary survival play.
-        if (!player.hasPermission("platinum.developer")) {
-            return;
-        }
+        if (!player.hasPermission("platinum.developer")) return;
         event.setCancelled(true);
+
         if (!registry.isRegistered(sleeveId.get())) {
-            player.sendMessage("§eThis Sleeve is a development prototype and has no canon-approved definition yet.");
+            player.sendMessage("§eThis Sleeve prototype has no registered definition.");
             return;
         }
 
+        final PlayerProfile profile;
         try {
-            PlayerProfile profile;
-            try {
-                profile = profiles.getOrLoad(player.getUniqueId());
-            } catch (RuntimeException unavailable) {
-                player.sendMessage("§cYour Platinum profile is unavailable. The prototype was not consumed.");
-                return;
-            }
-            boolean alreadyOwned = profile.hasSleeve(sleeveId.get());
-            Optional<com.platinum.core.content.ContentId> previousEquipped = profile.equippedSleeve();
-            try {
-                loadouts.grant(profile, sleeveId.get());
-                loadouts.equip(profile, sleeveId.get());
-                profiles.save(player.getUniqueId());
-            } catch (IOException | RuntimeException failure) {
-                if (!alreadyOwned) profile.lockSleeve(sleeveId.get());
-                profile.unequipSleeve();
-                previousEquipped.ifPresent(profile::equipSleeve);
-                player.sendMessage("§cYour Sleeve could not be saved. The prototype was not consumed.");
-                return;
-            }
+            profile = profiles.getOrLoad(player.getUniqueId());
+        } catch (RuntimeException unavailable) {
+            player.sendMessage("§cYour Platinum profile is unavailable. The prototype was not consumed.");
+            return;
+        }
 
-            if (held != null) {
-                if (held.getAmount() <= 1) {
-                    player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
-                } else {
-                    held.setAmount(held.getAmount() - 1);
-                }
+        boolean alreadyOwned = profile.hasSleeve(sleeveId.get());
+        Optional<ContentId> previousEquipped = profile.equippedSleeve();
+        try {
+            loadouts.grant(profile, sleeveId.get());
+            loadouts.equip(profile, sleeveId.get());
+            profiles.save(player.getUniqueId());
+        } catch (IOException | RuntimeException failure) {
+            if (!alreadyOwned) profile.lockSleeve(sleeveId.get());
+            profile.unequipSleeve();
+            previousEquipped.ifPresent(profile::equipSleeve);
+            player.sendMessage("§cYour Sleeve could not be saved. The prototype was not consumed.");
+            return;
+        }
+
+        if (held != null) {
+            if (held.getAmount() <= 1) {
+                player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
+            } else {
+                held.setAmount(held.getAmount() - 1);
             }
-            player.sendMessage("§dSleeve equipped: §f" + registry.find(sleeveId.get()).orElseThrow().displayName());
+        }
+        player.sendMessage("§dSleeve equipped: §f"
+                + registry.find(sleeveId.get()).orElseThrow().displayName());
     }
 }
