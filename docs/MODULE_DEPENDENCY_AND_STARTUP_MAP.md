@@ -14,6 +14,7 @@ Plugin bootstrap
   ├── Ability engine
   ├── Combat pipeline
   ├── UI coordinator
+  ├── Audit log service
   ├── Economy + reward ledger (next foundation)
   ├── Admin / Developer tools (later)
   └── Third-party adapters
@@ -42,6 +43,7 @@ Shutdown is reverse dependency order: stop accepting new work, save/unload playe
 - Ability and combat engines may read profiles through an interface but must not own profile storage.
 - Item identity must not depend on economy, UI or gameplay rules.
 - UI renders state and sends interaction intents; it does not own balances, XP or item rewards.
+- Privileged actions and economic mutations should emit audit records; the audit service must not call back into gameplay services.
 - Economy owns balances and transaction records. Reward sources request a transaction; they do not directly mutate balances.
 - Third-party adapters translate external APIs/events into stable Platinum contracts. Core services must not import third-party classes.
 - Admin and Developer tools call the same validated service APIs as gameplay; they must not write directly into YAML files or static maps.
@@ -56,6 +58,7 @@ Shutdown is reverse dependency order: stop accepting new work, save/unload playe
 | combat | ordered damage modifiers | Bukkit damage events |
 | items | persistent Platinum item IDs | Bukkit item metadata |
 | ui | action bar, title and boss bar channels | Bukkit display APIs |
+| audit | queued structured audit records | plugin data folder and scheduler |
 
 The current bootstrap registers these modules after the legacy managers. This is a transitional arrangement; final ordering will be enforced through explicit module dependencies before large-scale migration.
 
