@@ -1,0 +1,14 @@
+package com.platinum.core.ability;
+
+/**
+ * Result of an ability activation attempt.
+ */
+public enum AbilityResult {
+    ACTIVATED,
+    UNKNOWN_ABILITY,
+    PLAYER_UNAVAILABLE,
+    NO_PERMISSION,
+    REQUIREMENTS_NOT_MET,
+    ON_COOLDOWN,
+    EXECUTION_FAILED
+}
