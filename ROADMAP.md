@@ -185,3 +185,13 @@ Do not combine these labels into a misleading single completion percentage.
 - Added independent configuration switches for freerunning, mountaineering, traversal, aquatic movement, flight/Elytra, gliders, weather interactions, mob ranks, movement profiles and scaling sources. Unimplemented mechanics default off.
 - Added movement, mountaineering and aerial traversal specification.
 - Source is uncompiled and untested; no successful build or JAR is claimed.
+
+
+## RPG systems build-out — 2026-11-09
+
+- Added HudModule: native sidebar with level, XP, balance, Agility, thirst and stamina; player overall-level teams; per-player persistent display preferences.
+- Added Nether Star HUD settings page and admin RPG Systems Controls page. Admins can toggle movement families, flight, mob profiles/AI, mob nameplates and boss-bar arbitration config gates without chat commands.
+- Added MobProfileModule: persistent baseline common rank and configurable mob level for hostile monsters, plus optional spawn-time level nameplates. Existing custom mob names are preserved.
+- Added explicit config families for freerunning, mountaineering, advanced traversal, aquatic movement, flight/Elytra, gliders, weather, mob ranks, AI and scaling.
+- The menu labels these as config gates: enabling a gate does not activate mechanics that are not yet implemented.
+- All changes remain source-only and untested. Latest Gradle workflow failed before producing an artifact; no JAR is available.
