@@ -15,8 +15,11 @@ Platinum Survival is a first-party module inside the standalone PlatinumBridge p
 - Wound infection with persistent exposure time, escalating severity and configurable periodic damage.
 - Food poisoning chance from selected unsafe foods, with nausea and gradual recovery.
 - Blood Moon event windows with warnings and temporary Strength/Speed effects on newly spawned hostile mobs.
-- Acid Rain event windows during normal rain, with announcements, duration, sky exposure and a per-player damage cooldown.
+- Acid Rain event windows during normal rain, with announcements, duration, shelter checks and periodic exposure damage. Damage is applied on the event heartbeat, so stationary exposed players are affected too.
 - Native medical items with stable IDs: bandage, splint, antiseptic, antibiotics and medical kit.
+- Configurable native crafting recipes for all five medical supplies (`core.survival.medical-recipes.enabled`).
+- Slow natural recovery of sprains, fractures, broken arms and concussions while resting, with configurable per-minute rates.
+- Survival menu displays live Blood Moon and Acid Rain status for the player's current world.
 - Right-click treatment interactions; supplies are consumed only after successful treatment.
 - /platinum survival status displays player survival condition.
 - Admin-only /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit> [amount] issues test supplies.
@@ -35,10 +38,8 @@ Platinum Survival is a first-party module inside the standalone PlatinumBridge p
 
 - Food/water contamination, disease outbreaks and fever, plus more detailed infection recovery and immunity.
 - Proper shelter quality, exposure calculations and environmental protection equipment.
-- Additional injuries such as sprains, broken-arm penalties and concussion.
-- Natural healing and medical progression.
-- Native recipes, configurable treatment times and medical station blocks.
-- Dedicated survival HUD/menu and event visuals.
+- Additional event visuals, stronger event phases and dedicated event bossbar/HUD.
+- Configurable treatment times, medical station blocks and deeper medical progression.
 - More world events: blizzard, heatwave, toxic fog/plague, drought, meteor shower and mob migration.
 
 ## Important status
