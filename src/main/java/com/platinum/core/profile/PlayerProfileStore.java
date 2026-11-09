@@ -1,6 +1,7 @@
 package com.platinum.core.profile;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -37,7 +38,16 @@ public final class PlayerProfileStore {
             return new PlayerProfile(playerId);
         }
 
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(file.toFile());
+        } catch (InvalidConfigurationException exception) {
+            throw new IOException("Profile file is invalid YAML: " + file, exception);
+        }
+        String storedId = yaml.getString("player-uuid");
+        if (storedId != null && !playerId.toString().equalsIgnoreCase(storedId)) {
+            throw new IOException("Profile UUID mismatch in file " + file + ".");
+        }
         int schema = yaml.getInt("schema-version", 0);
         if (schema > PlayerProfile.CURRENT_SCHEMA_VERSION) {
             throw new IOException("Profile " + playerId + " uses newer schema " + schema
@@ -85,10 +95,12 @@ public final class PlayerProfileStore {
         Path temporary = profileDirectory.resolve(profile.playerId() + ".yml.tmp");
         Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
         try {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException ignored) {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException failure) {
             Files.deleteIfExists(temporary);
             throw failure;
