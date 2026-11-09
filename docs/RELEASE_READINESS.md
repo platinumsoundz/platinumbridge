@@ -232,3 +232,6 @@ Latest reviewed source commit: `071b316abad800540bd6e7813e1b348ed3cbf540`. Lates
 
 
 - Join-time legacy key migration now retains one tagged Nether Star and removes duplicate marked keys from storage/offhand.
+
+
+- Nether Star interaction now accepts the marked access item in either hand; the main-hand-only restriction has been removed while the event still requires the actual tagged menu item.
