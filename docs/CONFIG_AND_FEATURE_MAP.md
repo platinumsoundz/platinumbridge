@@ -43,7 +43,7 @@ The current `config.yml` contains UI display settings and gameplay mechanics set
 | `/bridgereload` | `platinum.admin` | BridgeReloadCommand also checks `platinum.admin`; calls BridgeManager.reload(). | Wired; duplicate declaration/code check is consistent |
 | `/open_sellgui` | None | BridgeCommand runs `sellgui all` as the player; no explicit permission check. | Wired; intended access policy needs confirmation |
 
-No explicit `permissions:` registry appears in plugin.yml. The only explicit permission check found in the inspected command source is `platinum.admin` in BridgeReloadCommand. The future admin/developer permission model should be capability-based and must not simply grant broad permissions to all commands.
+At the historical source baseline recorded above, no explicit permission registry appeared in plugin.yml and only a narrow admin check was found. The active `feature/standalone-core` branch now includes `platinum.admin` / `platinum.developer` permission nodes and a named `CapabilityService`; see the current-branch note below.
 
 | Menu entry point | Current behaviour |
 |---|---|
@@ -96,8 +96,21 @@ No durable player profile repository or migration layer is present in these insp
 2. Complete the permission and command parity map.
 3. Build the HUD/UI ownership matrix against actual server plugins and configuration.
 4. Define the first safe vertical slice and the tests needed to preserve current player-facing mechanics.
-5. Obtain a readable baseline Gradle run before changing application code.
+5. Continue source implementation in dependency order; record build and runtime evidence separately before release.
 
 ## Current-branch status note (2026-11-09)
 
 This file contains historical configuration and feature mapping. The active implementation branch is now feature/standalone-core; use [Release Readiness](RELEASE_READINESS.md) for the current source inventory, verification status and disabled/Coming soon policy. Configuration presence does not prove a feature is enabled, safe or complete. Before exposing a feature, verify its module state, GUI handler, permissions, persistence and restart behaviour.
+
+
+## Current-branch platform additions — Batch 1
+
+The historical inventory above remains a snapshot of the inherited baseline and must not be treated as a complete description of the current branch. The active source now also includes:
+
+- `ConfigSchema`: typed validation for selected safety-critical module, progression, HUD, movement and mechanic settings. Invalid values are reported and replaced in memory with safe defaults; the config file is not silently rewritten.
+- `ConfigurationEngine.reloadValidated()`: parses YAML before reloading the active configuration and rejects malformed input.
+- `CapabilityService`: named admin/developer capabilities mapped to the existing Bukkit permission nodes; unknown capabilities deny access.
+- `DeveloperSettingsService`: code-registered typed settings, validation, optional confirmation and audit reporting.
+- `RuntimeHealthMonitor`: module-state, data-folder writability and periodic configuration checks.
+
+This is a deliberately explicit schema allowlist, not validation of every key in the large legacy configuration file. See [Diagnostics and Recovery](DIAGNOSTICS_AND_RECOVERY.md) and [Current Bootstrap and Lifecycle](CURRENT_BOOTSTRAP_AND_LIFECYCLE.md) for current behaviour and remaining expansion.
