@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Last verified branch HEAD:** `66624ca71358a19aa1d53d821a75e99ee60a2a67`  
+**Last verified branch HEAD before this handover update:** `1b0d17d4b1082b8f01c592f0aca201eb90182081`  
 **Current batch:** Batch 1 — Shared platform foundations (first diagnostics tranche)  
 **Release status:** Not release-ready
 
@@ -88,9 +88,12 @@ At the end of each session update:
 - Added `DiagnosticSeverity`, `DiagnosticPhase`, immutable `DiagnosticEntry` and `DiagnosticService`.
 - Diagnostic collector assigns stable IDs, groups repeated conditions, tracks first/last occurrence and count, records recovery notes, redacts common secret assignments, and bounds memory to 500 unique conditions.
 - Added atomic latest-report output at `plugins/Platinum/diagnostics/latest-report.txt`; report is written after startup and during orderly shutdown.
-- Connected `ModuleRegistry` to diagnostics for config-disabled modules, blocked dependencies, failed startup, failed rollback and shutdown failures.
+- Connected `ModuleRegistry` to diagnostics for enabled/disabled modules, blocked dependencies, isolated constructor/registration failures, failed startup, failed rollback and shutdown failures.
+- Added `registerSafely` so each module is constructed and registered independently; a failed prerequisite causes dependent modules to be blocked while independent modules continue.
+- Added explicit service dependencies for HUD, Economy, Shop, Admin, Progression Gameplay, Survival, Sleeves, Movement, Aerial Traversal and Forge, and ordered registration so prerequisites start first.
 - Connected `ModuleContext` to diagnostics; a repeating task that throws is recorded and cancelled without cancelling unrelated module tasks. One-shot task failures and resource-cleanup failures are also recorded.
-- Plugin bootstrap now starts diagnostics before configuration. Event registration, command setup and menu setup are attempted in separate guarded stages so one of those failures does not prevent the other stages from being checked.
+- Plugin bootstrap now starts diagnostics before configuration. Module construction is isolated; event registration, command setup and menu setup are attempted in separate guarded stages so one of those failures does not prevent the other stages from being checked.
+- Added Developer-only `/platinum diagnostics` and a System Diagnostics entry in the Nether Star main menu; the command can refresh the latest report.
 - Critical core bootstrap failures are recorded with stack traces in the server log and cause the plugin to disable rather than continue in unsafe state.
 - Added unit tests for deduplication, report secret redaction, recovery markers and bounded collection.
 - Added `docs/DIAGNOSTICS_AND_RECOVERY.md` and linked it from README.
@@ -101,9 +104,9 @@ At the end of each session update:
 2. Add fine-grained event-handler failure boundaries and runtime health checks.
 3. Add typed configuration/settings registry, validation and safe reload/preview.
 4. Formalise permissions/capabilities and audit integration.
-5. Add searchable Nether Star diagnostic dashboard and `/platinum diagnostics` staff shortcut.
-6. Add failure-injection tests for module continuation, dependency blocking, task cancellation and cleanup continuation.
-7. Verify with clean Gradle build and Paper runtime tests when GitHub Actions allocates a runner.
+5. Expand the initial diagnostics chat summary into a searchable/paginated Nether Star dashboard and add module/config deep checks.
+6. Add failure-injection tests for module constructor continuation, dependency blocking, task cancellation and cleanup continuation.
+7. Verify with clean Gradle build and Paper runtime tests when GitHub Actions allocates a runner. Latest build run `42703162618` failed before any steps (`runner_id=0`, empty runner name); no compiler/test output exists.
 
 ### Verification and safety
 
@@ -112,3 +115,12 @@ At the end of each session update:
 - No MineKeep files, live server settings, player data, world data, production plugins or deployment state were changed.
 - No merge or release was performed.
 - Diagnostic report is a latest-run snapshot, not a historical archive. The admin GUI, command, event listener wrappers, configuration schema validation and broad automatic recovery policies are not implemented yet.
+
+
+### Latest source and workflow check
+
+- Latest source commit before this handover update: `5890e11358789a91a98e07e6f586896bb74d20d1` (Nether Star diagnostics access).
+- Latest documentation commit before this handover update: `1b0d17d4b1082b8f01c592f0aca201eb90182081`.
+- Current observed Gradle run for the implementation tranche: [run 42703162618](https://github.com/platinumsoundz/platinumbridge/actions/runs/42703162618). Job `129452942137` reports zero steps, `runner_id=0`, empty runner name. This is still runner allocation failure, not a compiler result.
+- Project index workflow also failed before useful execution. Generated project index remains unverified.
+- No local clone, shell/SSH, live MineKeep, server files, player data or world data were used or changed.
