@@ -42,6 +42,101 @@ core:
     trade:
       # Keep player trading unavailable until durable escrow/restart recovery is verified.
       enabled: false
+  hud:
+    enabled: true
+    update-interval-ticks: 20
+    sidebar:
+      enabled: true
+      show-balance: true
+      show-level: true
+      show-survival: true
+      rotate-seconds: 10
+    nameplates:
+      players: true
+      mobs: true
+      common-mobs-visible: false
+    boss-bars:
+      enabled: true
+      arbitration: true
+      show-events: true
+      show-boss-health: true
+  movement:
+    enabled: true
+    freerunning:
+      enabled: false
+      wall-running: false
+      wall-jumping: false
+      vaulting: false
+      sliding: false
+      rolling: false
+      double-jump: false
+      air-dash: false
+      ledge-grab: false
+    mountaineering:
+      enabled: false
+      climbing: false
+      ledge-traversal: false
+      controlled-descent: false
+      rope-traversal: false
+    traversal:
+      enabled: false
+      grappling: false
+      ziplines: false
+      rope-swinging: false
+      ceiling-hanging: false
+      gliding: false
+    aquatic:
+      enabled: false
+      underwater-dash: false
+      currents: false
+  flight:
+    enabled: false
+    elytra:
+      enhanced-control: false
+      dive-and-pull-up: false
+      braking: false
+      emergency-landing: false
+    gliders:
+      parachutes: false
+      hang-gliders: false
+      launch-boosts: false
+      air-dash: false
+    weather:
+      wind: false
+      thermals: false
+      storm-effects: false
+  mobs:
+    enabled: false
+    difficulty-preset: standard
+    default-level: 1
+    max-level: 30
+    ranks:
+      hardened: false
+      veteran: false
+      elite: false
+      champion: false
+      boss: false
+    movement:
+      enabled: false
+      ground-hunter: false
+      agile-skirmisher: false
+      climbing: false
+      aerial-hunter: false
+      aquatic-hunter: false
+      crawler: false
+      ceiling-traversal: false
+    scaling:
+      by-world: false
+      by-biome: false
+      by-depth: false
+      by-distance: false
+      by-events: false
+      by-player-progression: false
+    limits:
+      max-special-mobs-near-player: 4
+      max-active-abilities-per-mob: 1
+      path-recheck-ticks: 20
+      ability-cooldown-min-ticks: 60
   profiles:
     autosave-seconds: 300
   survival:
