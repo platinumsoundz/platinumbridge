@@ -44,11 +44,13 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Generate and validate project index
+      - name: Validate committed project index
         if: always()
-        run: |
-          python tools/project_index.py --write
-          python tools/project_index.py --check
+        run: python tools/project_index.py --check
+
+      - name: Generate index for artifact review
+        if: always()
+        run: python tools/project_index.py --write
 
       - name: Verify packaged JAR and checksum
         if: success()
