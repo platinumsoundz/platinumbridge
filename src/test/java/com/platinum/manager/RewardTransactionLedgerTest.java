@@ -48,6 +48,27 @@ class RewardTransactionLedgerTest {
     }
 
     @Test
+    void preservesGoodBackupWhenReplacingDamagedRewardLedger() throws IOException {
+        String firstId = "platinum:quest:player:first";
+        String secondId = "platinum:quest:player:second";
+        RewardTransactionLedger first = ledger();
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, first.begin(firstId));
+        assertTrue(first.complete(firstId));
+
+        Path primary = temporaryDirectory.resolve("reward-transactions.yml");
+        Path backup = temporaryDirectory.resolve("reward-transactions.yml.bak");
+        Files.writeString(primary, "broken: [yaml");
+        RewardTransactionLedger recovered = ledger();
+        assertEquals(RewardTransactionLedger.State.STARTED, recovered.state(firstId));
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, recovered.begin(secondId));
+
+        assertTrue(RewardTransactionLedger.isValidLedgerFile(backup));
+        RewardTransactionLedger restored = ledger();
+        assertEquals(RewardTransactionLedger.State.STARTED, restored.state(firstId));
+        assertEquals(RewardTransactionLedger.State.STARTED, restored.state(secondId));
+    }
+
+    @Test
     void validatesCanonicalTransactionKeysAndKnownStates() throws IOException {
         String id = "platinum:mob-kill:player:entity";
         String key = Base64.getUrlEncoder().withoutPadding()
