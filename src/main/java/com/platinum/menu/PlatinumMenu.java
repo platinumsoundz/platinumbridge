@@ -53,6 +53,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SURVIVAL_SLOT = 15;
     private static final int SLEEVE_COLLECTION_SLOT = 16;
     private static final int FORGE_SLOT = 17;
+    private static final int TRADE_SLOT = 13;
     private static final int SWORD_SLOT = 20;
     private static final int SLEEVE_TEST_SLOT = 22;
     private static final int BACK_SLOT = 22;
@@ -143,6 +144,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int slot = event.getRawSlot();
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
+            case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
                 else if (slot == BACK_SLOT) openMain(player);
@@ -173,6 +175,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SURVIVAL_SLOT -> openSurvival(player);
             case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
             case FORGE_SLOT -> openForge(player);
+            case TRADE_SLOT -> openTradePlayers(player, 0);
             case SWORD_SLOT -> givePlatinumSword(player);
             case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
             default -> { }
@@ -265,6 +268,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "View owned and equipped Sleeve prototypes."));
         inventory.setItem(FORGE_SLOT, button(Material.SMITHING_TABLE, ChatColor.GOLD + "Platinum Forge",
                 "View equipment upgrade paths and requirements."));
+        inventory.setItem(TRADE_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Player Trading",
+                "Browse online players and send secure trade requests."));
         if (player.hasPermission("platinum.developer")) {
             inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD,
                     ChatColor.GOLD + "Platinum Sword Test", "Developer test item."));
@@ -635,6 +640,42 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int MARKET_PREVIOUS_SLOT = 45;
     private static final int MARKET_NEXT_SLOT = 53;
 
+    private void openTradePlayers(Player viewer, int page) {
+        List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
+        online.removeIf(candidate -> candidate.getUniqueId().equals(viewer.getUniqueId()));
+        online.sort(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER));
+        int safePage = Math.max(0, page);
+        Inventory inventory = createInventory(MenuPage.TRADE_PLAYERS, safePage, ChatColor.DARK_PURPLE + "Trade with a Player", 54);
+        int start = safePage * 36;
+        for (int index = start; index < Math.min(online.size(), start + 36); index++) {
+            Player target = online.get(index);
+            inventory.setItem(index - start, button(Material.PLAYER_HEAD, ChatColor.AQUA + target.getName(), "Send a secure item-trade request."));
+        }
+        if (online.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE, ChatColor.GRAY + "No other players online", "Another player must be online to trade."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
+        if (start + 36 < online.size()) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
+        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        viewer.openInventory(inventory);
+    }
+
+    private void handleTradePlayerClick(Player viewer, int page, int slot) {
+        if (slot == 49) { openMain(viewer); return; }
+        if (slot == 45 && page > 0) { openTradePlayers(viewer, page - 1); return; }
+        if (slot == 53) { openTradePlayers(viewer, page + 1); return; }
+        if (slot < 0 || slot >= 36) return;
+        ItemStack selected = viewer.getOpenInventory().getTopInventory().getItem(slot);
+        if (selected == null || !selected.hasItemMeta() || !selected.getItemMeta().hasDisplayName()) return;
+        String targetName = ChatColor.stripColor(selected.getItemMeta().getDisplayName());
+        Player target = Bukkit.getPlayerExact(targetName);
+        if (target == null || target.getUniqueId().equals(viewer.getUniqueId())) {
+            viewer.sendMessage(ChatColor.RED + "That player is no longer available.");
+            openTradePlayers(viewer, page);
+            return;
+        }
+        if (plugin.getTradeModule().service().request(viewer, target)) viewer.closeInventory();
+        else viewer.sendMessage(ChatColor.RED + "A trade could not be started. One of you may already be trading.");
+    }
+
     private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
         List<String> categories = shop.categories();
@@ -807,7 +848,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
