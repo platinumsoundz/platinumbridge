@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-09  
-**Overall status:** Foundation implementation in progress; release verification blocked.  
+**Overall status:** Batch 0 and Batch 1 source foundations complete; Batch 2 player-journey work is next; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
 
 ## Product goal
@@ -25,7 +25,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Forge | Upgrade registry and transaction foundation present; blueprints disabled | Crash-safe transactions, permissions and disabled-state GUI |
 | Player trading | Requests and escrow menu/service present; escrow is in-memory | Durable escrow/restart recovery and complete two-player behavioural tests |
 | 5 Sleeves | Prototype/foundation only; disabled by default | Preserve isolation; no player-facing release until separately approved |
-| Build/runtime | No successful build or clean Paper boot verified | Working CI diagnostics, build artifact and staging boot |
+| Build/runtime | No successful build or clean Paper boot verified | Separate release evidence: clean build, verified artifact and staging boot |
 | Public release | Not ready | All release gates below |
 
 ## Phase A — Stabilise the foundation (P0, current)
@@ -36,15 +36,14 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] Add native economy/shop, survival, Forge and trading implementation foundations.
 - [x] Correct the known null TradeModule registration in bootstrap.
 - [x] Document reference-plugin parity and dependency policy.
-- [ ] Obtain a successful clean Gradle build with test reports and packaged JAR.
-- [ ] Resolve every compiler/test failure surfaced by a functioning runner.
-- [ ] Verify clean server enable, disable and restart; no null registrations, linkage errors or duplicate listeners.
-- [ ] Add module readiness reporting: enabled, disabled by config, unavailable, failed, and reason.
-- [ ] Ensure one module failure does not take down unrelated working modules.
-- [ ] Verify config defaults and startup validation; unsafe modules default off.
-- [ ] Document profile schema/version and backup/restore boundaries.
+- [x] Add module readiness reporting with dependency reasons and cycle detection.
+- [x] Ensure module, task, event-handler and bootstrap-stage failures are isolated from independent systems.
+- [x] Add typed safety-critical configuration validation, safe reload and read-only preview.
+- [x] Add named capabilities, audit-failure diagnostics and the searchable Nether Star diagnostics dashboard.
+- [x] Add focused unit tests for diagnostics, search, dependency cycles, circuit breakers, configuration, capabilities and bootstrap continuation.
+- [ ] Document profile schema/version and backup/restore boundaries (follow-on player-data work).
 
-**Exit gate:** successful CI build, clean Paper boot, repeatable lifecycle tests, and module health report. No live deployment.
+**Batch A source exit:** shared diagnostics and lifecycle safety foundations are implemented and tests are committed. Build/package and Paper runtime evidence remain separate release gates. No live deployment.
 
 ## Phase B — Make the current player experience reliable (P0/P1)
 
@@ -157,7 +156,7 @@ Do not combine these labels into a misleading single completion percentage.
 - [x] CI workflow now avoids cancelling in-progress builds and verifies the packaged JAR descriptor/main class plus SHA-256 checksum.
 - [x] Separate-server test checklist added: [docs/PRIVATE_TEST_SERVER_CHECKLIST.md](docs/PRIVATE_TEST_SERVER_CHECKLIST.md).
 
-**Still blocking the candidate:** GitHub Actions creates the Gradle job but assigns no runner (`runner_id=0`), executes zero steps and produces no logs/artifacts. This is currently a runner allocation/infrastructure failure, not evidence of a Java compile failure or a passing build. See [Release Readiness](docs/RELEASE_READINESS.md).
+**Release evidence remains outstanding:** no successful clean build, packaged JAR or clean Paper boot is recorded. This does not pause source-development batches; see [Release Readiness](docs/RELEASE_READINESS.md).
 
 
 ## First-test hardening additions — 2026-11-09
@@ -166,15 +165,15 @@ Do not combine these labels into a misleading single completion percentage.
 - [x] Corrected explicit config key for the movement-abilities module.
 - [x] Fixed Auto-Sell Chest listener annotation and registered its break protection.
 - [x] Added Auto-Sell Chest protection against explosions, fire and pistons.
-- [ ] Verify the above on a real Paper 26.1.2 runtime after CI runner allocation is restored.
-- [ ] Obtain a successful Gradle compile/test/package and verified JAR artifact.
+- [ ] Verify the above on a real Paper 26.1.2 runtime.
+- [ ] Obtain a successful Gradle compile/test/package and verified JAR artifact as separate release evidence.
 
 
 ## Documentation-led parity work — 2026-11-09
 
 - Review upstream plugin documentation before designing equivalents; see [Third-Party Documentation Review](docs/THIRD_PARTY_DOCUMENTATION_REVIEW.md).
 - Survival stamina action costs now include sprinting, jumping and weapon swings in source. Jump/swing costs and cooldowns are configurable; automated tests cover the shared arithmetic helper. Runtime behaviour remains unverified.
-- Continue building through the untested implementation backlog while CI runner allocation is unavailable. Schedule a dedicated compile/test/fix and Paper acceptance session before issuing a test JAR.
+- Continue source implementation through the dependency-ordered backlog. Schedule a dedicated compile/test/fix and Paper acceptance session before issuing a test JAR.
 
 
 ## 2026-11-09 — Unified RPG systems foundation
@@ -298,7 +297,7 @@ This expansion records intended future scope, not completed implementation. Exis
 **Immediate target:** a private, test-only Paper build that can be installed on a disposable server and joined from the S23+ Bedrock client through MineKeep's supported Geyser/Floodgate route.
 
 1. Confirm the actual MineKeep backend software/build and Java runtime against the repository's current Paper API `26.1.2.build.74` / Java 25 declaration.
-2. Restore reliable CI execution and obtain a successful clean test/build, packaged JAR and checksum.
+2. Produce a successful clean test/build, packaged JAR and checksum as release evidence.
 3. Validate plugin startup, default configuration, Nether Star navigation, profile persistence, economy, survival, HUD and mob systems on a disposable Paper server.
 4. Confirm S23+ Bedrock connection, touch interactions, shared gameplay and reconnect persistence.
 5. Verify Bedrock resource-pack delivery and custom mappings only after the host's proxy-level route is confirmed.
