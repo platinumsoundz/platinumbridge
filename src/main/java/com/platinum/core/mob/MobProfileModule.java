@@ -12,6 +12,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -131,11 +134,18 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
                 || !plugin.getConfig().getBoolean("core.hud.health.mobs", true)) return;
-        for (var world : plugin.getServer().getWorlds()) {
-            for (var entity : world.getEntities()) {
-                if (entity instanceof Monster monster && monster.isValid() && !monster.isDead()) {
-                    updateNameplate(monster);
-                }
+        // Refresh only nearby mobs, with hard per-pulse scan/update budgets.
+        Set<UUID> seen = new HashSet<>();
+        int scanned = 0;
+        int updated = 0;
+        outer:
+        for (var viewer : plugin.getServer().getOnlinePlayers()) {
+            for (var entity : viewer.getNearbyEntities(32.0D, 32.0D, 32.0D)) {
+                if (++scanned > 256 || updated >= 64) break outer;
+                if (!(entity instanceof Monster monster) || !monster.isValid()
+                        || monster.isDead() || !seen.add(monster.getUniqueId())) continue;
+                updateNameplate(monster);
+                updated++;
             }
         }
     }
@@ -149,7 +159,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         String rank = rank(monster);
         boolean commonVisible = plugin.getConfig().getBoolean(
                 "core.hud.nameplates.common-mobs-visible", false);
-        if ("common".equalsIgnoreCase(rank) && !commonVisible) {
+        boolean healthVisible = plugin.getConfig().getBoolean("core.hud.health.mobs", true);
+        if ("common".equalsIgnoreCase(rank) && !commonVisible && !healthVisible) {
             clearOwnedNameplate(monster);
             return;
         }
