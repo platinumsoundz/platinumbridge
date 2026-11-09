@@ -194,3 +194,20 @@ The built-in catalog currently registers these two item definitions with schema 
 
 A packaging utility, `ResourcePackArchiveBuilder`, now creates ZIP-based Java and Bedrock pack archives from prepared directories. It checks for the required root descriptor (`pack.mcmeta` or `manifest.json`), rejects symbolic links and unsupported filesystem entries, prevents writing the archive inside its own source tree, sorts entries, and writes through a temporary file before replacement. It performs no upload or server publication. Automated tests cover both archive types and the validation boundaries.
 
+
+
+## 12. The Five Sleeves framework
+
+The development brief establishes a full five-Sleeve system with both passive equipped effects and activated abilities. The implementation deliberately separates canonical IDs from canon-authored content:
+
+- Reserved technical IDs: `the5sleeves:sleeve_01` through `the5sleeves:sleeve_05`.
+- These IDs reserve exactly five slots in the content registry. They are not canon names and do not imply an order, element, power, colour, history, or tribe.
+- `SleeveDefinition` accepts a canon-approved display name/description, passive modifier data, and a list of active ability IDs.
+- `SleeveRegistry` only registers one of the five reserved IDs and rejects duplicates.
+- `SleeveLoadoutService` enforces ownership, one equipped Sleeve at a time, passive modifier lookup, and activation gating through the existing shared `AbilityService`.
+- Player profile schema version 2 stores Sleeve ownership and the equipped Sleeve. Existing schema 0/1 profiles remain readable; invalid or non-canonical Sleeve IDs are ignored with a warning.
+- The Sleeve module is registered in the plugin bootstrap alongside the existing modules.
+
+The one-equipped-Sleeve rule is the initial equipment-slot model. Players can own multiple/all five and switch the equipped one. This can later be expanded if the original game design calls for multiple simultaneous slots.
+
+**Not yet implemented:** a physical Sleeve item factory/texture/model, equip GUI/commands, reward/drop acquisition, actual Bukkit attribute application, active ability definitions, animation/visual effects, pack assets and Geyser mappings. The framework provides data and service boundaries for these features, but it does not yet make an in-game Sleeve appear or grant invented powers. Canonical names and mechanics must be supplied from the user's established *The 5 Sleeves* material before content definitions are activated.
