@@ -214,8 +214,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             long previousExperience = profile.experience();
             int previousLevel = profile.level();
             double previousClaimed = profile.statistic(MOVEMENT_MILESTONE_STATISTIC);
-            long previousAgilityXp = (long) profile.statistic("skills.agility.experience");
-            double previousAgilityLevel = profile.statistic("skills.agility.level");
+            long previousAgilityXp = profile.longStatistic("skills.agility.experience");
+            long previousAgilityLevel = profile.longStatistic("skills.agility.level");
             java.util.List<String> newlyUnlocked = java.util.List.of();
             SkillProgressionService.SkillChange agilityChange = null;
             try {
@@ -331,8 +331,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             int previousLevel = profile.level();
             double previousKills = profile.statistic(KILLS_STATISTIC);
             double previousAwardAt = profile.statistic(LAST_KILL_XP_AT_STATISTIC);
-            long previousFightingXp = (long) profile.statistic("skills.fighting.experience");
-            double previousFightingLevel = profile.statistic("skills.fighting.level");
+            long previousFightingXp = profile.longStatistic("skills.fighting.experience");
+            long previousFightingLevel = profile.longStatistic("skills.fighting.level");
             java.util.List<String> newlyUnlocked = java.util.List.of();
             SkillProgressionService.SkillChange fightingChange = null;
 
@@ -409,14 +409,14 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, claimedMilestone);
     }
 
-    private static void rollbackSkill(PlayerProfile profile, String skill, long experience, double level) {
-        profile.setStatistic("skills." + skill + ".experience", experience);
-        profile.setStatistic("skills." + skill + ".level", level);
+    private static void rollbackSkill(PlayerProfile profile, String skill, long experience, long level) {
+        profile.setLongStatistic("skills." + skill + ".experience", experience);
+        profile.setLongStatistic("skills." + skill + ".level", level);
     }
 
-    private static void rollbackAgility(PlayerProfile profile, long experience, double level) {
-        profile.setStatistic("skills.agility.experience", experience);
-        profile.setStatistic("skills.agility.level", level);
+    private static void rollbackAgility(PlayerProfile profile, long experience, long level) {
+        profile.setLongStatistic("skills.agility.experience", experience);
+        profile.setLongStatistic("skills.agility.level", level);
     }
 
     private static void rollback(PlayerProfile profile, long experience, int level,
