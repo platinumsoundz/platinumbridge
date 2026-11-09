@@ -1,5 +1,8 @@
 # PlatinumBridge Core Modules
 core:
+  modules:
+    trade:
+      enabled: true
   profiles:
     autosave-seconds: 300
   survival:
