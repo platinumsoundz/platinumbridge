@@ -491,7 +491,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         for (var module : registry.snapshots()) {
             ChatColor colour = switch (module.state()) {
                 case ENABLED -> ChatColor.GREEN;
-                case DEGRADED, ENABLING, DISABLING -> ChatColor.YELLOW;
+                case DEGRADED, ENABLING, DISABLING, BLOCKED -> ChatColor.YELLOW;
                 case FAILED -> ChatColor.RED;
                 default -> ChatColor.GRAY;
             };
