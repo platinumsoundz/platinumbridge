@@ -1,0 +1,111 @@
+# PlatinumBridge — Private Test Server Checklist
+
+**Target:** private test candidate only  
+**Candidate filename:** `PlatinumBridge-0.1.0-test.jar`  
+**Plugin data-folder identity:** `Platinum` (intentionally retained for continuity)  
+**Server target currently configured:** Java 25 / Paper API 26.1.2
+
+This checklist is for a separate disposable test server. It is not permission to install on the live MineKeep server.
+
+## Before installation
+
+- [ ] Obtain the JAR from a successful GitHub Actions artifact for the exact reviewed commit.
+- [ ] Confirm the artifact contains `PlatinumBridge-0.1.0-test.jar` and its SHA-256 checksum.
+- [ ] Confirm the CI build and unit tests passed.
+- [ ] Confirm the target server is Paper 26.1.2-compatible and runs Java 25.
+- [ ] Make a complete backup of the test server.
+- [ ] Start with a fresh test world/server where practical; do not point at production player data.
+- [ ] Do not remove existing plugins from a production server as part of this test.
+
+## Installation
+
+1. Stop the separate test server.
+2. Upload `PlatinumBridge-0.1.0-test.jar` into that server's `plugins` directory.
+3. Start the server and inspect the complete startup log.
+4. Confirm the plugin reports successful enable and the module status output contains no unexpected failures.
+5. Stop the server and restart once to verify persistence.
+6. If the server fails to start, stop testing and collect the complete log. Do not repeatedly restart against the same test data.
+
+The plugin descriptor keeps the internal plugin name `Platinum` to preserve the existing `plugins/Platinum` data directory identity. The downloadable archive is named `PlatinumBridge-0.1.0-test.jar`.
+
+## First login and Nether Star
+
+- [ ] Join as a new player.
+- [ ] Confirm one Platinum Menu Nether Star is supplied.
+- [ ] Right-click the Nether Star and confirm the main menu opens.
+- [ ] Confirm `/menu` opens the same menu as a fallback.
+- [ ] Confirm the key cannot be dropped.
+- [ ] Confirm the key is not duplicated by relogging or death/respawn.
+- [ ] Open every enabled page and use Back/Close.
+- [ ] Confirm unavailable features show Coming Soon/Unavailable and do not open broken workflows.
+- [ ] Confirm the Sleeve Collection and Sleeve prototype grant are disabled on the normal profile.
+- [ ] Confirm Player Trading and Trade Requests are Coming Soon.
+- [ ] Confirm Forge blueprints are not purchasable or executable.
+- [ ] Confirm developer test items are not visible or usable to a non-developer.
+
+## Current systems to exercise after successful startup
+
+### Profile and progression
+- [ ] Profile opens and displays the current player.
+- [ ] Progression page shows level and XP.
+- [ ] Skills page lists the configured 11 skills.
+- [ ] Gain XP through normal supported gameplay and confirm progression changes.
+- [ ] Relog and restart; confirm values persist.
+
+### Economy and shop
+- [ ] Open every shop category.
+- [ ] Inspect products and prices.
+- [ ] Do not perform large or irreversible purchases until price balance and transaction rollback are approved.
+- [ ] Verify insufficient funds and full inventory are handled safely.
+- [ ] Check buy/sell totals and balances before and after each small transaction.
+- [ ] Verify Auto-Sell Chest only sells eligible products and pays the correct owner.
+- [ ] Verify spawners are limited to the documented whitelist and do not generate progression XP from spawned mobs.
+
+### Survival and events
+- [ ] Confirm thirst and stamina values initialise.
+- [ ] Sprint and observe stamina drain/recovery.
+- [ ] Drink water and observe hydration.
+- [ ] Test body temperature in hot/cold conditions and compare armour insulation.
+- [ ] Test medical item crafting and treatment only on disposable test characters.
+- [ ] Observe Acid Rain and Blood Moon announcements, damage/buffs and event cleanup.
+- [ ] Record any unexpected damage, repeated effects, event overlap or restart persistence issue.
+
+### Platinum Sword
+- [ ] Test only the developer-gated Platinum Sword prototype.
+- [ ] Compare damage against a normal sword under equivalent conditions.
+- [ ] Confirm the canonical Platinum item identity remains after relog/restart.
+- [ ] Do not test unapproved additional melee weapons; they are outside this candidate scope.
+
+## Known disabled or incomplete systems
+
+- Player trading (durable escrow/restart recovery not complete).
+- Forge upgrades (blueprints disabled pending transaction safety verification).
+- The 5 Sleeves development profile (disabled on normal Platinum).
+- Zombie hordes, supply drops, complete event rewards/history and full survival HUD.
+- Full shop staff editing, complete sell/quantity/receipt workflow and final price balance.
+- Full skill trees, attributes, perks and respec.
+- Full mob levels, elites, bosses, quests, dungeons, jobs, homes, warps, parties, pets and claims.
+
+These are not test failures if correctly labelled Coming Soon/Disabled. A visible button that starts an unfinished workflow is a defect.
+
+## What to report
+
+For each issue, record:
+- exact server software/version and Java version;
+- plugin version and Git commit SHA;
+- steps to reproduce;
+- expected result and actual result;
+- full relevant console log/stack trace;
+- whether it happens after a fresh restart;
+- screenshots only when they add useful evidence.
+
+Do not send player passwords, tokens or unrelated private data.
+
+## Rollback
+
+1. Stop the test server.
+2. Remove only the PlatinumBridge test JAR.
+3. Restore the test server backup if plugin data or world state changed.
+4. Keep the failed test logs for diagnosis.
+
+Do not copy test data into production. A private test candidate does not authorise a public release or MineKeep deployment.
