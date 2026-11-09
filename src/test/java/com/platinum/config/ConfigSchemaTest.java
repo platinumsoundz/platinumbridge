@@ -13,13 +13,15 @@ class ConfigSchemaTest {
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.progression.maximum-level", "one million");
         config.set("core.modules.profiles.enabled", "yes");
+        config.set("core.modules.trade.enabled", "yes");
         config.set("core.movement.costs.air-dash", -5);
 
         List<ConfigSchema.ValidationIssue> issues = ConfigSchema.validate(config);
 
-        assertEquals(3, issues.size());
+        assertEquals(4, issues.size());
         assertEquals(1_000_000, config.getInt("core.progression.maximum-level"));
         assertTrue(config.getBoolean("core.modules.profiles.enabled"));
+        assertFalse(config.getBoolean("core.modules.trade.enabled"));
         assertEquals(12.0D, config.getDouble("core.movement.costs.air-dash"), 0.0001D);
     }
 
