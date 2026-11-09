@@ -255,8 +255,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     private void handleConfigCommand(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.config")) return;
         if (args.length != 2 || !("validate".equalsIgnoreCase(args[1])
-                || "reload".equalsIgnoreCase(args[1]))) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum config <validate|reload>");
+                || "preview".equalsIgnoreCase(args[1]) || "reload".equalsIgnoreCase(args[1]))) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum config <validate|preview|reload>");
+            return;
+        }
+        if ("preview".equalsIgnoreCase(args[1])) {
+            var preview = plugin.getConfigEngine().previewReload();
+            if (!preview.parseable()) {
+                sender.sendMessage(ChatColor.RED + preview.message());
+                return;
+            }
+            sender.sendMessage(preview.issues().isEmpty()
+                    ? ChatColor.GREEN + "Config preview: " + preview.message()
+                    : ChatColor.YELLOW + "Config preview: " + preview.issues().size()
+                    + " invalid known value(s) will use safe fallbacks; active settings were not changed.");
+            preview.issues().stream().limit(8).forEach(issue -> sender.sendMessage(ChatColor.GRAY
+                    + issue.path() + " → " + issue.expected() + " (fallback " + issue.fallback() + ")"));
             return;
         }
         if ("validate".equalsIgnoreCase(args[1])) {
