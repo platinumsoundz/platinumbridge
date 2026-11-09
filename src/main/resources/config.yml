@@ -31,6 +31,9 @@ core:
       foraging-block-xp: 1
       excavation-block-xp: 1
       archery-hit-xp: 2
+      defense-damage-xp: 1
+      defense-cooldown-seconds: 5
+      enchanting-item-xp: 5
     catalogue:
       - archery
       - fighting
