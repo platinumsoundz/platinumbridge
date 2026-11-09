@@ -57,16 +57,16 @@ The roadmap is broader than the current implementation. A feature appearing in a
 Read these in order when joining the project or starting a new development task:
 
 1. **[Agent and contributor instructions](AGENTS.md)** — mandatory working rules, branch safety and task workflow.
-2. **[Project Start Guide](docs/START_HERE.md)** — current project direction and handover.
-3. **[Development Operating System](docs/DEVELOPMENT_OPERATING_SYSTEM.md)** — batch planning, agent roles, indexing and quality gates.
-4. **[Release Readiness](docs/RELEASE_READINESS.md)** — evidence-based implementation and release status.
-5. **[Master Roadmap](ROADMAP.md)** — phases, priorities and milestones.
-6. **[Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md)** — dependency-ordered work packages.
-7. **[Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md)** — complete planned feature scope.
-8. **[Decision Register](docs/DECISION_REGISTER.md)** — confirmed decisions and unresolved technical choices.
-9. **[Standalone Architecture](docs/STANDALONE_ARCHITECTURE.md)** — module and service architecture.
-10. **[Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md)** — current configuration and code ownership.
-11. **[Cross-platform Bedrock Architecture](docs/CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md)** — Java/Bedrock capability and resource-pack strategy.
+2. **[Active Work Handover](docs/ACTIVE_WORK.md)** — exact current batch, blockers and next actions.\n3. **[Project Start Guide](docs/START_HERE.md)** — current project direction and handover.
+4. **[Development Operating System](docs/DEVELOPMENT_OPERATING_SYSTEM.md)** — batch planning, agent roles, indexing and quality gates.
+5. **[Release Readiness](docs/RELEASE_READINESS.md)** — evidence-based implementation and release status.
+6. **[Master Roadmap](ROADMAP.md)** — phases, priorities and milestones.
+7. **[Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md)** — dependency-ordered work packages.
+8. **[Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md)** — complete planned feature scope.
+9. **[Decision Register](docs/DECISION_REGISTER.md)** — confirmed decisions and unresolved technical choices.
+10. **[Standalone Architecture](docs/STANDALONE_ARCHITECTURE.md)** — module and service architecture.
+11. **[Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md)** — current configuration and code ownership.
+12. **[Cross-platform Bedrock Architecture](docs/CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md)** — Java/Bedrock capability and resource-pack strategy.
 
 For a specific task, read the relevant feature specification and tests as well. Prefer current source and Release Readiness over older historical audit notes.
 
