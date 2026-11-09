@@ -192,6 +192,16 @@ core:
       # Spiders and cave spiders get a brief upward pull while already climbing.
       climbing-cooldown-ms: 5000
       climbing-pull-force: 0.36
+      # Phantoms and vexes use a short, capped 3D pursuit burst.
+      aerial-hunter-min-range: 5.0
+      aerial-hunter-max-range: 28.0
+      aerial-hunter-cooldown-ms: 7000
+      aerial-hunter-force: 0.28
+      # Drowned and guardians surge only when both hunter and target are submerged.
+      aquatic-hunter-min-range: 3.0
+      aquatic-hunter-max-range: 20.0
+      aquatic-hunter-cooldown-ms: 6000
+      aquatic-hunter-force: 0.30
     scaling:
       by-world: false
       by-biome: false
