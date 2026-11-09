@@ -35,7 +35,7 @@ public final class ModuleRegistry {
             throw new IllegalStateException("Modules cannot be registered after startup has begun.");
         }
 
-        String id = Objects.requireNonNull(module.id(), "module id").trim().toLowerCase();
+        String id = Objects.requireNonNull(module.id(), "module id").trim().toLowerCase(Locale.ROOT);
         if (!id.matches("[a-z0-9][a-z0-9._-]*")) {
             throw new IllegalArgumentException("Invalid module id: " + id);
         }
