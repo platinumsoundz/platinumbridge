@@ -50,6 +50,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleShopCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "survival".equalsIgnoreCase(args[0])) {
+            handleSurvival(sender, args);
+            return true;
+        }
         if (args.length > 0 && "health".equalsIgnoreCase(args[0])) {
             handleHealthDiagnostics(sender);
             return true;
@@ -129,6 +133,74 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    private void handleSurvival(CommandSender sender, String[] args) {
+        if (args.length == 1 || "status".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit> [amount]");
+                return;
+            }
+            try {
+                PlayerProfile profile = plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId());
+                sender.sendMessage(ChatColor.AQUA + "PLATINUM SURVIVAL");
+                sender.sendMessage(ChatColor.WHITE + "Thirst: " + ChatColor.AQUA
+                        + Math.round(profile.statistic("survival.thirst")) + "%");
+                sender.sendMessage(ChatColor.WHITE + "Temperature: " + ChatColor.YELLOW
+                        + String.format(java.util.Locale.ROOT, "%.1f", profile.statistic("survival.temperature")));
+                sender.sendMessage(ChatColor.WHITE + "Bleeding: " + (profile.statistic("survival.bleeding") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
+                sender.sendMessage(ChatColor.WHITE + "Fracture: " + (profile.statistic("survival.fracture") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
+                sender.sendMessage(ChatColor.WHITE + "Infection: " + (profile.statistic("survival.infection") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
+            } catch (Exception failure) {
+                sender.sendMessage(ChatColor.RED + "Could not load your survival profile.");
+            }
+            return;
+        }
+        if ("give".equalsIgnoreCase(args[1])) {
+            if (!sender.hasPermission("platinum.admin")) {
+                sender.sendMessage(ChatColor.RED + "Only admins can issue medical supplies.");
+                return;
+            }
+            if (args.length < 4 || args.length > 5) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit> [amount]");
+                return;
+            }
+            Player target = Bukkit.getPlayerExact(args[2]);
+            if (target == null) {
+                sender.sendMessage(ChatColor.RED + "That player must be online.");
+                return;
+            }
+            String itemId = switch (args[3].toLowerCase(java.util.Locale.ROOT)) {
+                case "bandage" -> com.platinum.core.survival.MedicalItemFactory.BANDAGE;
+                case "splint" -> com.platinum.core.survival.MedicalItemFactory.SPLINT;
+                case "antiseptic" -> com.platinum.core.survival.MedicalItemFactory.ANTISEPTIC;
+                case "antibiotics" -> com.platinum.core.survival.MedicalItemFactory.ANTIBIOTICS;
+                case "kit" -> com.platinum.core.survival.MedicalItemFactory.MEDICAL_KIT;
+                default -> null;
+            };
+            if (itemId == null) {
+                sender.sendMessage(ChatColor.RED + "Unknown medical supply.");
+                return;
+            }
+            int amount = 1;
+            if (args.length == 5) {
+                try {
+                    amount = Integer.parseInt(args[4]);
+                    if (amount < 1 || amount > 64) throw new NumberFormatException();
+                } catch (NumberFormatException invalid) {
+                    sender.sendMessage(ChatColor.RED + "Amount must be between 1 and 64.");
+                    return;
+                }
+            }
+            var item = plugin.getSurvivalModule().createMedicalItem(itemId);
+            item.setAmount(amount);
+            var leftovers = target.getInventory().addItem(item);
+            leftovers.values().forEach(leftover -> target.getWorld().dropItemNaturally(target.getLocation(), leftover));
+            sender.sendMessage(ChatColor.GREEN + "Issued " + amount + " " + args[3] + " to " + target.getName() + ".");
+            target.sendMessage(ChatColor.GREEN + "You received " + amount + " " + args[3] + ".");
+            return;
+        }
+        sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival [status|give]");
+    }
 
     private void handleShopCommand(CommandSender sender, String[] args) {
         if (!sender.hasPermission("platinum.admin")) {
