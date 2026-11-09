@@ -54,10 +54,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleModuleDiagnostics(sender);
             return true;
         }
-        if (args.length > 0 && "bridges".equalsIgnoreCase(args[0])) {
-            handleBridgeDiagnostics(sender);
-            return true;
-        }
         if (args.length > 0 && "rewards".equalsIgnoreCase(args[0])) {
             handleRewardDiagnostics(sender, args);
             return true;
@@ -244,15 +240,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     + " | Ledger: " + (rewards.ledger().isAvailable() ? "available" : "unavailable"));
         }
 
-        var bridges = plugin.getBridgeManager();
-        if (bridges == null) {
-            sender.sendMessage(ChatColor.RED + "BridgeManager: NOT INITIALIZED");
-        } else {
-            long active = bridges.snapshots().stream().filter(b -> "ACTIVE".equals(b.state())).count();
-            long failed = bridges.snapshots().stream().filter(b -> "FAILED".equals(b.state())).count();
-            sender.sendMessage(ChatColor.GRAY + "BridgeManager: " + active + " active, " + failed + " failed");
-        }
-
         var modules = plugin.getModuleRegistry();
         if (modules == null) {
             sender.sendMessage(ChatColor.RED + "ModuleRegistry: NOT INITIALIZED");
@@ -285,26 +272,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             };
             sender.sendMessage(colour + module.id() + ChatColor.GRAY + " — " + module.state());
             if (!module.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + module.lastError());
-        }
-    }
-
-    private void handleBridgeDiagnostics(CommandSender sender) {
-        if (!sender.hasPermission("platinum.admin")) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect bridges.");
-            return;
-        }
-        var manager = plugin.getBridgeManager();
-        if (manager == null) {
-            sender.sendMessage(ChatColor.RED + "Bridge manager is unavailable.");
-            return;
-        }
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Integration health");
-        for (var bridge : manager.snapshots()) {
-            ChatColor colour = bridge.state().equals("ACTIVE") ? ChatColor.GREEN
-                    : bridge.state().equals("FAILED") || bridge.state().equals("STOP_FAILED") ? ChatColor.RED
-                    : ChatColor.GRAY;
-            sender.sendMessage(colour + bridge.id() + ChatColor.GRAY + " — " + bridge.state());
-            if (!bridge.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + bridge.lastError());
         }
     }
 
