@@ -250,9 +250,18 @@ public final class SurvivalModule implements PlatinumModule {
         return medicalItems.create(id);
     }
 
-    private boolean isBloodMoon(World world) {
+    public boolean isBloodMoonActive(World world) {
         Long end = bloodMoons.get(world.getUID());
         return end != null && System.currentTimeMillis() < end;
+    }
+
+    public boolean isAcidRainActive(World world) {
+        Long end = acidStorms.get(world.getUID());
+        return end != null && System.currentTimeMillis() < end && world.hasStorm() && !world.isThundering();
+    }
+
+    private boolean isBloodMoon(World world) {
+        return isBloodMoonActive(world);
     }
     private boolean isHot(Player p) {
         Biome b = p.getLocation().getBlock().getBiome();
