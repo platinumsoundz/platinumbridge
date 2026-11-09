@@ -54,6 +54,7 @@ public final class CapabilityService {
 
     public synchronized boolean allows(String capabilityId, Predicate<String> permissionCheck) {
         Objects.requireNonNull(permissionCheck, "permissionCheck");
+        if (capabilityId == null || capabilityId.isBlank()) return false;
         Capability capability;
         try {
             capability = capabilities.get(normalise(capabilityId));
