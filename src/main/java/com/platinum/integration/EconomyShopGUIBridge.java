@@ -7,28 +7,47 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.plugin.RegisteredServiceProvider;
 
 public class EconomyShopGUIBridge implements ServerBridge, Listener {
     private final Platinum plugin;
-    private Economy economy = null;
+    private Economy economy;
 
-    public EconomyShopGUIBridge(Platinum plugin) { this.plugin = plugin; }
+    public EconomyShopGUIBridge(Platinum plugin) {
+        this.plugin = plugin;
+    }
 
     @Override
     public void init() {
-        this.economy = Bukkit.getServer().getServicesManager().getRegistration(Economy.class).getProvider();
+        RegisteredServiceProvider<Economy> registration =
+                Bukkit.getServer().getServicesManager().getRegistration(Economy.class);
+
+        if (registration == null || registration.getProvider() == null) {
+            plugin.getLogger().info("[Platinum] Vault economy service unavailable; mob-kill economy rewards skipped.");
+            return;
+        }
+
+        this.economy = registration.getProvider();
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onMobKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-        if (killer == null || economy == null) return;
+        if (killer == null || economy == null) {
+            return;
+        }
 
-        // Use the new centralized logic
         double reward = plugin.getRewardsManager().calculateReward(killer);
+        if (!Double.isFinite(reward) || reward <= 0.0D) {
+            return;
+        }
+
         economy.depositPlayer(killer, reward);
     }
 
-    @Override public void disable() { this.economy = null; }
+    @Override
+    public void disable() {
+        this.economy = null;
+    }
 }
