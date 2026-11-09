@@ -78,6 +78,31 @@ public final class ProgressionService {
         return total.min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
     }
 
+
+    public ProgressSnapshot snapshot(PlayerProfile profile) {
+        Objects.requireNonNull(profile, "profile");
+        long totalExperience = profile.experience();
+        int currentLevel = levelForExperience(totalExperience);
+        long currentThreshold = experienceRequiredForLevel(currentLevel);
+        if (currentLevel >= maximumLevel) {
+            return new ProgressSnapshot(currentLevel, totalExperience, currentThreshold,
+                    Long.MAX_VALUE, Math.max(0L, totalExperience - currentThreshold),
+                    0L, 100.0D, true);
+        }
+        long nextThreshold = experienceRequiredForLevel(currentLevel + 1);
+        long required = Math.max(1L, nextThreshold - currentThreshold);
+        long earned = Math.max(0L, Math.min(required, totalExperience - currentThreshold));
+        double percent = Math.max(0.0D, Math.min(100.0D, earned * 100.0D / required));
+        return new ProgressSnapshot(currentLevel, totalExperience, currentThreshold,
+                nextThreshold, earned, Math.max(0L, nextThreshold - totalExperience),
+                percent, false);
+    }
+
+    public record ProgressSnapshot(int level, long totalExperience, long currentLevelThreshold,
+                                   long nextLevelThreshold, long experienceIntoLevel,
+                                   long experienceRemaining, double percentComplete,
+                                   boolean maximumLevelReached) { }
+
     public int maximumLevel() {
         return maximumLevel;
     }
