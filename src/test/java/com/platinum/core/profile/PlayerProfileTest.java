@@ -56,7 +56,7 @@ class PlayerProfileTest {
 
         assertTrue(profile.ownsContent(creature));
         assertTrue(profile.ownsContent(vehicle));
-        assertFalse(profile.hasSleeve(creature));
+        assertThrows(IllegalArgumentException.class, () -> profile.hasSleeve(creature));
         assertEquals(2, profile.ownedContent().size());
         assertThrows(UnsupportedOperationException.class,
                 () -> profile.ownedContent().clear());
