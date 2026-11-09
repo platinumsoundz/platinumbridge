@@ -9,6 +9,7 @@ public enum ModuleState {
     ENABLED,
     DEGRADED,
     FAILED,
+    BLOCKED,
     DISABLING,
     DISABLED
 }
