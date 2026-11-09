@@ -49,6 +49,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleAbilityCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "setting".equalsIgnoreCase(args[0])) {
+            handleDeveloperSetting(sender, args);
+            return true;
+        }
         if (args.length > 0 && ("confirm".equalsIgnoreCase(args[0]) || "cancel".equalsIgnoreCase(args[0]))) {
             if (!sender.hasPermission("platinum.developer")) {
                 sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
@@ -84,6 +88,41 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    private void handleDeveloperSetting(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.developer")) {
+            sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+            return;
+        }
+        if (args.length != 3) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum setting <setting-id> <value>");
+            sender.sendMessage(ChatColor.GRAY + "Example: /platinum setting movement.air-dash.multiplier 1.8");
+            return;
+        }
+        double value;
+        try {
+            value = Double.parseDouble(args[2]);
+            if (!Double.isFinite(value)) throw new NumberFormatException();
+        } catch (NumberFormatException invalid) {
+            sender.sendMessage(ChatColor.RED + "Enter a valid finite number.");
+            return;
+        }
+        try {
+            DeveloperSettingsService.ChangeResult result =
+                    plugin.getAdminModule().developerSettings().request(sender, args[1], value);
+            switch (result) {
+                case CONFIRMATION_REQUIRED -> sender.sendMessage(ChatColor.YELLOW
+                        + "Change staged for 30 seconds. Run /platinum confirm to apply or /platinum cancel to discard.");
+                case APPLIED -> sender.sendMessage(ChatColor.GREEN + "Developer setting applied.");
+                case DENIED -> sender.sendMessage(ChatColor.RED + "Permission denied.");
+                case INVALID -> sender.sendMessage(ChatColor.RED + "Unknown setting or value outside its allowed range.");
+                case FAILED -> sender.sendMessage(ChatColor.RED + "Setting could not be applied; check the server log.");
+                case NO_PENDING_CHANGE -> sender.sendMessage(ChatColor.RED + "No pending change.");
+            }
+        } catch (IllegalStateException unavailable) {
+            sender.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
+        }
+    }
 
     private void handleExperienceCommand(CommandSender sender, String[] args) {
         if (!sender.hasPermission("platinum.admin")) {
