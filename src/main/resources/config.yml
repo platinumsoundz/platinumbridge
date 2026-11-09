@@ -96,6 +96,9 @@ core:
   shop:
     # Native Platinum Marketplace. Prices are starter balancing values and can be
     # adjusted without code changes. Sell price is paid per configured bundle.
+    auto-sell-chest:
+      enabled: true
+      interval-seconds: 60
     products:
       grass_block:
         category: blocks
