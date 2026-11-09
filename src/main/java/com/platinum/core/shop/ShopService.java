@@ -99,6 +99,9 @@ public final class ShopService {
     public SaleResult sell(Player player, String productId) {
         requirePrimaryThread();
         Objects.requireNonNull(player, "player");
+        if (!player.isOnline()) {
+            return new SaleResult(false, null, 0, "You must be online to sell items.");
+        }
         ShopProduct product;
         try {
             product = products.get(normalizeId(productId));
