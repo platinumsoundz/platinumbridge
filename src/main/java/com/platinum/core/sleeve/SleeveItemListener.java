@@ -11,6 +11,9 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
+import java.io.IOException;
+import java.util.Optional;
+
 import java.util.Objects;
 
 /**
@@ -58,9 +61,26 @@ public final class SleeveItemListener implements Listener {
         }
 
         try {
-            PlayerProfile profile = profiles.getOrLoad(player.getUniqueId());
-            loadouts.grant(profile, sleeveId.get());
-            loadouts.equip(profile, sleeveId.get());
+            PlayerProfile profile;
+            try {
+                profile = profiles.getOrLoad(player.getUniqueId());
+            } catch (RuntimeException unavailable) {
+                player.sendMessage("§cYour Platinum profile is unavailable. The prototype was not consumed.");
+                return;
+            }
+            boolean alreadyOwned = profile.hasSleeve(sleeveId.get());
+            Optional<com.platinum.core.content.ContentId> previousEquipped = profile.equippedSleeve();
+            try {
+                loadouts.grant(profile, sleeveId.get());
+                loadouts.equip(profile, sleeveId.get());
+                profiles.save(player.getUniqueId());
+            } catch (IOException | RuntimeException failure) {
+                if (!alreadyOwned) profile.lockSleeve(sleeveId.get());
+                profile.unequipSleeve();
+                previousEquipped.ifPresent(profile::equipSleeve);
+                player.sendMessage("§cYour Sleeve could not be saved. The prototype was not consumed.");
+                return;
+            }
 
             if (held != null) {
                 if (held.getAmount() <= 1) {
@@ -70,8 +90,5 @@ public final class SleeveItemListener implements Listener {
                 }
             }
             player.sendMessage("§dSleeve equipped: §f" + registry.find(sleeveId.get()).orElseThrow().displayName());
-        } catch (RuntimeException failure) {
-            player.sendMessage("§cYour Sleeve could not be equipped. Please contact staff.");
-        }
     }
 }
