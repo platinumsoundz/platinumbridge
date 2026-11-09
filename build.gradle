@@ -10,9 +10,6 @@ dependencies {
     // Paper 26.1+ uses the versioned build format rather than the old SNAPSHOT scheme.
     compileOnly "io.papermc.paper:paper-api:26.1.2.build.+"
 
-    // Include optional server plugin APIs from the local libs folder at compile time only.
-    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
-
     // Profile persistence tests exercise Bukkit's YAML configuration implementation.
     testImplementation "io.papermc.paper:paper-api:26.1.2.build.+"
 
