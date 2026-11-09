@@ -1,0 +1,54 @@
+name: Gradle Paper plugin build
+
+on:
+  push:
+    branches:
+      - docs/fresh-server-gradle-foundation
+  pull_request:
+    branches:
+      - docs/platinumbridge-blueprint-2026-11-08
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gradle-paper-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile and test Paper plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 baseline
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile, test and package
+        run: ./gradlew --no-daemon clean test build
+
+      - name: Upload plugin JAR and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platinumbridge-${{ github.sha }}
+          path: |
+            build/libs/*.jar
+            build/reports/tests/
+            build/test-results/
+          if-no-files-found: warn
+          retention-days: 14
