@@ -36,23 +36,23 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length > 0 && "confirm".equalsIgnoreCase(args[0])) {
+        if (args.length > 0 && ("confirm".equalsIgnoreCase(args[0]) || "cancel".equalsIgnoreCase(args[0]))) {
+            if (!sender.hasPermission("platinum.developer")) {
+                sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+                return true;
+            }
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(ChatColor.RED + "Only a player can confirm a pending setting change.");
                 return true;
             }
-            DeveloperSettingsService.ChangeResult result =
-                    plugin.getAdminModule().developerSettings().confirm(player);
-            player.sendMessage(ChatColor.YELLOW + "Developer change: " + result.name());
-            return true;
-        }
-        if (args.length > 0 && "cancel".equalsIgnoreCase(args[0])) {
-            if (sender instanceof Player player) {
-                plugin.getAdminModule().developerSettings().cancel(player);
-                player.sendMessage(ChatColor.GREEN + "Pending developer change cancelled.");
-            } else {
-                sender.sendMessage("This command is only available to players.");
+            DeveloperSettingsService.ChangeResult result;
+            try {
+                result = plugin.getAdminModule().developerSettings().confirm(player);
+            } catch (IllegalStateException unavailable) {
+                player.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
+                return true;
             }
+            player.sendMessage(ChatColor.YELLOW + "Developer change: " + result.name());
             return true;
         }
         if (!(sender instanceof Player player)) {
@@ -98,7 +98,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         Inventory inventory = inventory(54, "PlatinumBridge • Developer", "developer");
-        Map<String, String> settings = plugin.getAdminModule().developerSettings().descriptions();
+        Map<String, String> settings;
+        try {
+            settings = plugin.getAdminModule().developerSettings().descriptions();
+        } catch (IllegalStateException unavailable) {
+            player.closeInventory();
+            player.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
+            return;
+        }
         inventory.setItem(4, item(Material.REDSTONE_TORCH, ChatColor.LIGHT_PURPLE + "Developer Mode",
                 "Only code-registered settings can be changed.",
                 "Sensitive settings require /platinum confirm."));
