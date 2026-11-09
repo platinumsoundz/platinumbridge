@@ -470,7 +470,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 if (!ledger.complete(transactionId)) {
                     rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
                     rollbackSkill(profile, "fighting", previousFightingXp, previousFightingLevel);
-                    newlyUnlocked.forEach(profile::lockAbility);
+                    newlyUnlocked.forEach(profile::removeAbilityUnlock);
                     try {
                         profiles.save(killer.getUniqueId());
                     } catch (IOException rollbackFailure) {
