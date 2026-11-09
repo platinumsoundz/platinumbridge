@@ -67,11 +67,21 @@ public final class ShopService {
                     throw new IllegalArgumentException("Buy price must be positive; sell price must be between zero and buy price.");
                 }
                 String name = item.getString("name", material.name().replace('_', ' '));
+                String spawnerType = item.getString("spawner-type", "").trim().toUpperCase(Locale.ROOT);
+                if (!spawnerType.isEmpty()) {
+                    if (material != Material.SPAWNER) {
+                        throw new IllegalArgumentException("Spawner products must use SPAWNER material.");
+                    }
+                    org.bukkit.entity.EntityType type = org.bukkit.entity.EntityType.valueOf(spawnerType);
+                    if (!java.util.Set.of("ZOMBIE", "SKELETON", "SPIDER", "CREEPER").contains(type.name())) {
+                        throw new IllegalArgumentException("Spawner type is not in the supported marketplace whitelist.");
+                    }
+                }
                 String category = item.getString("category", "misc").trim().toLowerCase(Locale.ROOT);
                 if (!category.matches("[a-z0-9_-]{1,24}")) {
                     throw new IllegalArgumentException("Invalid marketplace category.");
                 }
-                products.put(id, new ShopProduct(id, category, material, amount, price, sellPrice, name));
+                products.put(id, new ShopProduct(id, category, material, amount, price, sellPrice, name, spawnerType));
             } catch (RuntimeException invalid) {
                 plugin.getLogger().warning("[Shop] Ignoring product '" + rawId + "': " + invalid.getMessage());
             }
@@ -165,7 +175,7 @@ public final class ShopService {
         }
         ShopProduct product = products.get(normalizedId);
         if (product == null) return new PurchaseResult(Status.UNKNOWN_PRODUCT, null, "That product is unavailable.");
-        if (!canFit(player.getInventory(), product.createItem())) {
+        if (!canFit(player.getInventory(), createItem(product))) {
             return new PurchaseResult(Status.INVENTORY_FULL, product, "Make room in your inventory first.");
         }
 
@@ -182,7 +192,7 @@ public final class ShopService {
             return new PurchaseResult(status, product, debit.message());
         }
 
-        Map<Integer, ItemStack> leftovers = inventory.addItem(product.createItem());
+        Map<Integer, ItemStack> leftovers = inventory.addItem(createItem(product));
         if (!leftovers.isEmpty()) {
             // addItem may have inserted part of a stack before returning leftovers.
             // Restore the exact pre-purchase storage snapshot before refunding, so a
@@ -207,6 +217,22 @@ public final class ShopService {
         plugin.getLogger().info("[Shop] " + player.getUniqueId() + " purchased "
                 + product.id() + " for " + product.price() + ".");
         return new PurchaseResult(Status.SUCCESS, product, "Purchase complete.");
+    }
+
+    private ItemStack createItem(ShopProduct product) {
+        ItemStack item = product.createItem();
+        if (!product.spawnerType().isBlank()) {
+            var meta = item.getItemMeta();
+            meta.setDisplayName("§6" + product.name());
+            meta.setLore(List.of("§7Native Platinum mob spawner",
+                    "§7Mob: §f" + product.spawnerType(),
+                    "§8Place to configure the spawner"));
+            meta.getPersistentDataContainer().set(
+                    new org.bukkit.NamespacedKey(plugin, "spawner_type"),
+                    org.bukkit.persistence.PersistentDataType.STRING, product.spawnerType());
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     private boolean canFit(Inventory inventory, ItemStack item) {
@@ -239,7 +265,7 @@ public final class ShopService {
     }
 
     public record ShopProduct(String id, String category, Material material, int amount,
-                              BigDecimal price, BigDecimal sellPrice, String name) {
+                              BigDecimal price, BigDecimal sellPrice, String name, String spawnerType) {
         public ItemStack createItem() {
             // Keep ordinary catalogue stock as unmodified vanilla items. The
             // display name belongs in the menu, not on the purchased stack:
