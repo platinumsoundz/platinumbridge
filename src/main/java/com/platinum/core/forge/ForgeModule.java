@@ -11,8 +11,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Loads and validates the native Forge catalogue. The crafting/UI flow is
- * deliberately gated until its transaction and item-mutation layer is wired.
+ * Loads and validates the native Forge catalogue and owns its transaction service.
+ * Player-facing upgrade definitions remain individually gated by configuration.
  */
 public final class ForgeModule implements PlatinumModule {
 
