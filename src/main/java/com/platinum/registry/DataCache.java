@@ -2,13 +2,13 @@ package com.platinum.registry;
 
 import com.platinum.Platinum;
 import org.bukkit.entity.Player;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DataCache {
 
-    private static final Map<UUID, Double> eldenMultipliers = new HashMap<>();
+    private static final Map<UUID, Double> eldenMultipliers = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> totalSkillCaches = new HashMap<>();
     private static final Map<UUID, Boolean> combatStates = new HashMap<>();
     private static final Map<UUID, Double> miningBoosts = new HashMap<>();
@@ -20,7 +20,7 @@ public class DataCache {
     public static void setCachedSkillPoints(UUID uuid, int val) { totalSkillCaches.put(uuid, val); }
 
     public static int getCombinedBlendedPower(Player p) {
-        return totalSkillCaches.getOrDefault(p.getUniqueId(), 0);
+        return p == null ? 0 : totalSkillCaches.getOrDefault(p.getUniqueId(), 0);
     }
 
     public static void setPlayerPrefix(UUID uuid, String val) { playerPrefixes.put(uuid, val); }
