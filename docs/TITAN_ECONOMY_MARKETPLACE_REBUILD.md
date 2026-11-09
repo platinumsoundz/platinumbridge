@@ -121,3 +121,12 @@ The first native marketplace implementation is now in the plugin itself:
 The following reference ideas are deliberately not enabled as fake products yet: auto-sell chests, functional mob spawners, dynamic beacon buffs, remote ender storage, and special Platinum XP bottles. Each needs its own persistent, server-authoritative mechanic before it is sold. Ordinary vanilla items retain their vanilla behaviour.
 
 The implementation is committed to `feature/standalone-core`; it has not been merged or installed on the live MineKeep server. GitHub Actions has continued to fail before a runner starts (`runner_id: 0`, no executed steps), so compilation and in-game behaviour remain unverified.
+
+
+### Follow-up hardening
+
+- Marketplace purchases now deliver unmodified vanilla stacks. The product name is shown in the menu only, so a player can sell ordinary stock back without the purchase name blocking the sale.
+- The sale path requires the player to be online and still removes only plain, unmodified stacks. Custom named, enchanted, damaged, and PDC-identified items remain protected.
+- Selling requires the complete configured bundle; partial removals are rolled back.
+- The native economy now rejects balances above the configured hard ceiling of 1,000,000,000,000.00.
+- The native transactional provider persists transaction IDs and transaction details alongside balance changes, providing replay protection across normal restarts. A separate append-only economy ledger, administrative reconciliation tools, and backup/restore workflow are still outstanding.
