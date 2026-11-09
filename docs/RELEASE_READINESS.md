@@ -49,7 +49,7 @@ These are source-level observations. They are not a claim that each system has p
 
 - Guarded event registration with per-handler circuit breakers and isolated bootstrap stages.
 - Module dependency cycle detection, safe startup/rollback and independent module continuation.
-- Typed safety-critical configuration validation, safe YAML reload and in-memory fallbacks.
+- Typed safety-critical configuration validation, read-only preview, safe YAML reload and in-memory fallbacks.
 - Named admin/developer capabilities, audited developer setting changes and permission denials.
 - Runtime health monitoring, audit queue/flush diagnostics and a searchable paginated Nether Star diagnostics dashboard.
 - Focused unit tests added for diagnostics, search, config validation, capabilities, dependency cycles, handler circuit breakers and bootstrap-stage continuation. These tests have not been executed in a verified build.
