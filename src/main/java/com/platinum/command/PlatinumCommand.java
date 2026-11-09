@@ -38,6 +38,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "health".equalsIgnoreCase(args[0])) {
+            handleHealthDiagnostics(sender);
+            return true;
+        }
         if (args.length > 0 && "modules".equalsIgnoreCase(args[0])) {
             handleModuleDiagnostics(sender);
             return true;
@@ -113,6 +117,64 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    /**
+     * Compact environment and lifecycle report for diagnosing startup problems.
+     * This is read-only and does not reload or mutate any server integration.
+     */
+    private void handleHealthDiagnostics(CommandSender sender) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to inspect Platinum health.");
+            return;
+        }
+
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Server Health");
+        sender.sendMessage(ChatColor.GRAY + "Server: " + Bukkit.getServer().getName()
+                + " | API: " + Bukkit.getServer().getBukkitVersion());
+        sender.sendMessage(ChatColor.GRAY + "Java: " + System.getProperty("java.version")
+                + " | Runtime: " + System.getProperty("java.vm.name"));
+
+        String[] integrations = {
+                "AuraSkills", "PlaceholderAPI", "Vault", "DeluxeMenus", "EconomyShopGUI",
+                "EliteMobs", "SimpleScore", "ViaVersion"
+        };
+        sender.sendMessage(ChatColor.GOLD + "External integrations");
+        for (String name : integrations) {
+            var installed = Bukkit.getPluginManager().getPlugin(name);
+            sender.sendMessage((installed == null ? ChatColor.RED + "MISSING " : ChatColor.GREEN + "FOUND ")
+                    + ChatColor.GRAY + name
+                    + (installed == null ? "" : " v" + installed.getDescription().getVersion()));
+        }
+
+        var rewards = plugin.getRewardsManager();
+        if (rewards == null) {
+            sender.sendMessage(ChatColor.RED + "RewardsManager: NOT INITIALIZED");
+        } else {
+            sender.sendMessage(ChatColor.GREEN + "RewardsManager: READY"
+                    + ChatColor.GRAY + " | Providers: " + rewards.providerSnapshots().size()
+                    + " | Ledger: " + (rewards.ledger().isAvailable() ? "available" : "unavailable"));
+        }
+
+        var bridges = plugin.getBridgeManager();
+        if (bridges == null) {
+            sender.sendMessage(ChatColor.RED + "BridgeManager: NOT INITIALIZED");
+        } else {
+            long active = bridges.snapshots().stream().filter(b -> "ACTIVE".equals(b.state())).count();
+            long failed = bridges.snapshots().stream().filter(b -> "FAILED".equals(b.state())).count();
+            sender.sendMessage(ChatColor.GRAY + "BridgeManager: " + active + " active, " + failed + " failed");
+        }
+
+        var modules = plugin.getModuleRegistry();
+        if (modules == null) {
+            sender.sendMessage(ChatColor.RED + "ModuleRegistry: NOT INITIALIZED");
+        } else {
+            long failed = modules.snapshots().stream()
+                    .filter(m -> m.state() == com.platinum.core.module.ModuleState.FAILED).count();
+            sender.sendMessage(ChatColor.GRAY + "ModuleRegistry: " + modules.snapshots().size()
+                    + " registered, " + failed + " failed");
+        }
+        sender.sendMessage(ChatColor.DARK_GRAY + "Read-only report • no reload or configuration changes performed.");
+    }
 
     private void handleModuleDiagnostics(CommandSender sender) {
         if (!sender.hasPermission("platinum.admin")) {
