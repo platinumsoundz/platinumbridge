@@ -109,6 +109,26 @@ public final class EconomyService {
 
         String providerId = normalizeId(activeProvider.id());
         try {
+            if (activeProvider instanceof TransactionalEconomyProvider transactional) {
+                EconomyTransactionOutcome outcome = transactional.transact(accountId, amount, transactionId, deposit);
+                if (outcome.status() == EconomyTransactionOutcome.Status.DUPLICATE) {
+                    return result(EconomyResult.Status.DUPLICATE_TRANSACTION, transactionId, amount,
+                            outcome.balanceAfter(), "Transaction ID has already been processed.");
+                }
+                if (outcome.status() == EconomyTransactionOutcome.Status.INSUFFICIENT_FUNDS) {
+                    return result(EconomyResult.Status.INSUFFICIENT_FUNDS, transactionId, amount,
+                            outcome.balanceAfter(), "Insufficient funds.");
+                }
+                EconomyResult success = new EconomyResult(EconomyResult.Status.SUCCESS, transactionId,
+                        providerId, amount, outcome.balanceAfter(), "Transaction completed.");
+                completedTransactions.put(transactionId, success);
+                audit.record("SYSTEM", null, deposit ? "economy.deposit" : "economy.withdraw",
+                        accountId.toString(), "SUCCESS",
+                        "transaction=" + transactionId + ", amount=" + amount + ", provider=" + providerId
+                                + ", reason=" + Objects.requireNonNullElse(reason, ""));
+                return success;
+            }
+
             if (!deposit && activeProvider.balance(accountId).compareTo(amount) < 0) {
                 return result(EconomyResult.Status.INSUFFICIENT_FUNDS, transactionId, amount, null,
                         "Insufficient funds.");
