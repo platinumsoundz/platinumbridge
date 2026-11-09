@@ -156,6 +156,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SKILLS -> {
                 if (slot == BACK_SLOT) openMain(player);
             }
+            case FORGE -> handleForgeClick(player, slot);
             case SLEEVES -> handleSleeveClick(player, slot);
             case SHOP -> handleShopCategoryClick(player, slot);
             case SHOP_CATEGORY -> handleShopProductClick(player, holder.pageIndex, slot, event.getClick().isRightClick());
@@ -261,6 +262,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Hydration, stamina, injuries and conditions."));
         inventory.setItem(SLEEVE_COLLECTION_SLOT, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Collection",
                 "View owned and equipped Sleeve prototypes."));
+        inventory.setItem(FORGE_SLOT, button(Material.SMITHING_TABLE, ChatColor.GOLD + "Platinum Forge",
+                "View equipment upgrade paths and requirements."));
         if (player.hasPermission("platinum.developer")) {
             inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD,
                     ChatColor.GOLD + "Platinum Sword Test", "Developer test item."));
