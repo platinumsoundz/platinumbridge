@@ -40,7 +40,7 @@ Repository navigation, agent operating guidance, generated indexes and repositor
 - Per-listener event registration boundaries. Three consecutive failures disable only the affected handler; successful calls reset the failure counter.
 - Periodic runtime health monitoring for module-state transitions, data-folder writability and configuration validation.
 - Typed safety-critical configuration schema with range/type validation and safe in-memory fallbacks.
-- Safe config reload: malformed YAML is rejected before active config reload; invalid known values are not silently written back to disk.
+- Safe config reload: malformed YAML is rejected before active config reload; validation itself does not write invalid values back to disk; a later explicit save may persist corrected in-memory values.
 - Named capability registry for admin/developer operations; unknown capabilities fail closed.
 - Developer setting changes use typed allowlists, validation, confirmation and audit reporting.
 - Audit queue overflow and write/flush failures feed into diagnostics; failed writes retain queued records.
