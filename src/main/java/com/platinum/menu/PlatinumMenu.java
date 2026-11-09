@@ -292,7 +292,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         Inventory inventory = createInventory(MenuPage.SKILLS, ChatColor.DARK_AQUA + "Platinum Skills");
         var service = plugin.getSkillProgressionModule().service();
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = 0;
         for (String skill : service.skills()) {
             if (index >= slots.length) break;
