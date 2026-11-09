@@ -31,6 +31,7 @@ It is **not** a standalone game, separate server application or collection of in
 7. [Phase 0 Audit Report](PHASE_0_AUDIT_REPORT.md) — verified findings, blockers and outstanding evidence.
 8. [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md) — source inventory, adapter status and local JAR inventory.
 9. [Configuration and Existing Feature Map](CONFIG_AND_FEATURE_MAP.md) — actual config coverage and gameplay behaviour.
+10. [Tracked Server Tree Audit](SERVER_TREE_AUDIT.md) — exact tracked server footprint and world/runtime-data risks.
 
 Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices. The audit and mapping documents record evidence; they do not themselves authorise implementation.
 
