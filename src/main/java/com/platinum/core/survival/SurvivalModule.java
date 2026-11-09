@@ -40,6 +40,7 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String BLEEDING = "survival.bleeding";
     private static final String FRACTURE = "survival.fracture";
     private static final String INFECTION = "survival.infection";
+    private static final String INFECTION_MINUTES = "survival.infection.minutes";
     private static final String TEMPERATURE = "survival.temperature";
     private static final String INITIALISED = "survival.initialised";
     private static final String STAMINA = "survival.stamina";
@@ -161,7 +162,19 @@ public final class SurvivalModule implements PlatinumModule {
                 if (p.statistic(BROKEN_ARM) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
                 if (p.statistic(CONCUSSION) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
                 if (p.statistic(INFECTION) > 0) {
+                    double infectionMinutes = p.statistic(INFECTION_MINUTES) + 1.0D;
+                    p.setStatistic(INFECTION_MINUTES, infectionMinutes);
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Infection: medical treatment required"));
+                    if (infectionMinutes % 5.0D == 0.0D) {
+                        player.damage(config.getDouble("core.survival.injuries.infection-damage-per-stage", 0.5D)
+                                * Math.max(1.0D, p.statistic(INFECTION)));
+                    }
+                    if (infectionMinutes >= config.getDouble("core.survival.injuries.infection-stage-minutes", 15.0D)
+                            && p.statistic(INFECTION) < 3.0D) {
+                        p.setStatistic(INFECTION, p.statistic(INFECTION) + 1.0D);
+                        p.setStatistic(INFECTION_MINUTES, 0.0D);
+                        player.sendMessage("§4Your infection has worsened. Find antibiotics immediately.");
+                    }
                 }
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Profile update failed: " + ex.getMessage());
@@ -282,6 +295,7 @@ public final class SurvivalModule implements PlatinumModule {
                     case MedicalItemFactory.ANTISEPTIC, MedicalItemFactory.ANTIBIOTICS -> {
                         if (p.statistic(INFECTION) <= 0) yield false;
                         p.setStatistic(INFECTION, id.equals(MedicalItemFactory.ANTIBIOTICS) ? 0 : Math.max(0, p.statistic(INFECTION) - 1));
+                        p.setStatistic(INFECTION_MINUTES, 0);
                         yield true;
                     }
                     case MedicalItemFactory.MEDICAL_KIT -> {
@@ -351,6 +365,7 @@ public final class SurvivalModule implements PlatinumModule {
                 if (p.statistic(BLEEDING) > 0 && random.nextDouble()
                         < context.plugin().getConfig().getDouble("core.survival.injuries.infection-chance-on-wound", 0.02)) {
                     p.setStatistic(INFECTION, Math.min(3, p.statistic(INFECTION) + 1));
+                    p.setStatistic(INFECTION_MINUTES, 0);
                     player.sendMessage("§4Your untreated wound has become infected.");
                 }
             } catch (IOException | RuntimeException ex) {
