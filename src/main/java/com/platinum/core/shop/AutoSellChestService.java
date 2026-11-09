@@ -98,7 +98,6 @@ public final class AutoSellChestService implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    @EventHandler(ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent event) {
         if (!(event.getPlayer() instanceof Player player)) return;
         Block block = inventoryBlock(event.getInventory());
@@ -130,6 +129,7 @@ public final class AutoSellChestService implements Listener {
                 && chest.getPersistentDataContainer().has(blockKey, PersistentDataType.BYTE);
     }
 
+    @EventHandler(ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         if (!(block.getState() instanceof Chest chest)
