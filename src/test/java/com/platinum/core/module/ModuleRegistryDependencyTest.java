@@ -69,6 +69,12 @@ class ModuleRegistryDependencyTest {
     }
 
     @Test
+    void detectsSelfDependencyCycle() {
+        assertEquals(java.util.Set.of("self"),
+                ModuleRegistry.dependencyCycles(Map.of("self", List.of("self"))));
+    }
+
+    @Test
     void ignoresAcyclicAndMissingDependencyEdgesWhenDetectingCycles() {
         assertEquals(java.util.Set.of(), ModuleRegistry.dependencyCycles(Map.of(
                 "profiles", List.of(),
