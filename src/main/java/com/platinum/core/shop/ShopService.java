@@ -27,7 +27,7 @@ import java.util.UUID;
  */
 public final class ShopService {
 
-    private static final int MAX_PRODUCTS = 200;
+    private static final int MAX_PRODUCTS = 3000;
     private final Platinum plugin;
     private final Map<String, ShopProduct> products = new LinkedHashMap<>();
 
@@ -40,7 +40,7 @@ public final class ShopService {
         requirePrimaryThread();
         products.clear();
         ConfigurationSection section = plugin.getConfig().getConfigurationSection("core.shop.products");
-        if (section == null) return;
+        if (section != null) {
         for (String rawId : section.getKeys(false)) {
             if (products.size() >= MAX_PRODUCTS) {
                 plugin.getLogger().warning("[Shop] Product limit reached; remaining entries ignored.");
@@ -86,7 +86,45 @@ public final class ShopService {
                 plugin.getLogger().warning("[Shop] Ignoring product '" + rawId + "': " + invalid.getMessage());
             }
         }
+        }
+        if (plugin.getConfig().getBoolean("core.shop.catalogue.auto-include-vanilla-items", true)) {
+            includeMissingVanillaItems();
+        }
         plugin.getLogger().info("[Shop] Loaded " + products.size() + " native shop product(s).");
+    }
+
+    private void includeMissingVanillaItems() {
+        java.util.Set<Material> alreadyListed = new java.util.HashSet<>();
+        products.values().forEach(product -> alreadyListed.add(product.material()));
+        BigDecimal sellRatio = plugin.getConfig().getBigDecimal("core.shop.catalogue.default-sell-ratio",
+                new BigDecimal("0.20"));
+        if (sellRatio == null || sellRatio.signum() < 0 || sellRatio.compareTo(BigDecimal.ONE) > 0) {
+            plugin.getLogger().warning("[Shop] Invalid generated sell ratio; using 0.20.");
+            sellRatio = new BigDecimal("0.20");
+        }
+        BigDecimal maximumPrice = plugin.getConfig().getBigDecimal("core.shop.catalogue.maximum-generated-price",
+                new BigDecimal("100000000.00"));
+        if (maximumPrice == null || maximumPrice.signum() <= 0) {
+            maximumPrice = new BigDecimal("100000000.00");
+        }
+        int generated = 0;
+        for (Material material : Material.values()) {
+            if (products.size() >= MAX_PRODUCTS) {
+                plugin.getLogger().warning("[Shop] Generated catalogue reached the " + MAX_PRODUCTS + " product limit.");
+                break;
+            }
+            if (!ShopCatalogueDefaults.isEligible(material) || alreadyListed.contains(material)) continue;
+            String id = "vanilla_" + material.name().toLowerCase(Locale.ROOT);
+            BigDecimal price = ShopCatalogueDefaults.buyPrice(material).min(maximumPrice)
+                    .setScale(2, RoundingMode.HALF_UP);
+            BigDecimal sellPrice = price.multiply(sellRatio).setScale(2, RoundingMode.HALF_UP);
+            if (price.signum() <= 0) continue;
+            products.put(id, new ShopProduct(id, ShopCatalogueDefaults.category(material), material, 1,
+                    price, sellPrice, ShopCatalogueDefaults.displayName(material), ""));
+            alreadyListed.add(material);
+            generated++;
+        }
+        plugin.getLogger().info("[Shop] Added " + generated + " automatically priced vanilla item(s).");
     }
 
     public List<ShopProduct> products() {
