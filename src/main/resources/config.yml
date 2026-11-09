@@ -7,6 +7,10 @@ core:
       enabled: true
     movement-abilities:
       enabled: true
+    aerial-traversal:
+      enabled: true
+    mob-profiles:
+      enabled: true
     combat:
       enabled: true
     items:
