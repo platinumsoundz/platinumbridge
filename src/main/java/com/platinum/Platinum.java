@@ -3,6 +3,7 @@ package com.platinum;
 import com.platinum.config.ConfigurationEngine;
 import com.platinum.core.module.ModuleRegistry;
 import com.platinum.core.profile.PlayerProfileModule;
+import com.platinum.core.ability.AbilityModule;
 import com.platinum.manager.BridgeManager;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
@@ -29,6 +30,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
     private PlayerProfileModule playerProfileModule;
+    private AbilityModule abilityModule;
 
     @Override
     public void onEnable() {
@@ -52,7 +54,9 @@ public class Platinum extends JavaPlugin implements Listener {
             // managers remain active until their replacement modules pass tests.
             moduleRegistry = new ModuleRegistry(this);
             playerProfileModule = new PlayerProfileModule();
+            abilityModule = new AbilityModule();
             moduleRegistry.register(playerProfileModule);
+            moduleRegistry.register(abilityModule);
             moduleRegistry.enableAll();
 
             new com.platinum.events.EventsRegister(this).registerAll();
@@ -120,5 +124,9 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public PlayerProfileModule getPlayerProfileModule() {
         return playerProfileModule;
+    }
+
+    public AbilityModule getAbilityModule() {
+        return abilityModule;
     }
 }
