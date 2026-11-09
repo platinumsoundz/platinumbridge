@@ -46,6 +46,11 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         if (!(event.getEntity() instanceof Monster monster)
                 || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
 
+        ensureProfile(monster);
+        updateNameplate(monster);
+    }
+
+    private void ensureProfile(Monster monster) {
         var data = monster.getPersistentDataContainer();
         if (!data.has(levelKey, PersistentDataType.INTEGER)) {
             data.set(levelKey, PersistentDataType.INTEGER, calculateLevel(monster));
@@ -53,13 +58,11 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         if (!data.has(rankKey, PersistentDataType.STRING)) {
             data.set(rankKey, PersistentDataType.STRING, rollRank());
         }
-
         if (!data.has(scaledKey, PersistentDataType.BYTE)
                 && plugin.getConfig().getBoolean("core.mobs.rank-scaling.enabled", false)) {
             applyRankScaling(monster, rank(monster));
             data.set(scaledKey, PersistentDataType.BYTE, (byte) 1);
         }
-        updateNameplate(monster);
     }
 
     private int calculateLevel(Monster monster) {
@@ -114,8 +117,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         for (var world : plugin.getServer().getWorlds()) {
             for (var entity : world.getEntities()) {
                 if (!(entity instanceof Monster monster)) continue;
-                if (visible) updateNameplate(monster);
-                else clearOwnedNameplate(monster);
+                if (visible) {
+                    ensureProfile(monster);
+                    updateNameplate(monster);
+                } else clearOwnedNameplate(monster);
             }
         }
     }
