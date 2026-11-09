@@ -1,0 +1,182 @@
+package com.platinum.core.profile;
+
+import com.platinum.Platinum;
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+import com.platinum.manager.RewardTransactionLedger;
+import org.bukkit.ChatColor;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
+import java.util.UUID;
+
+/**
+ * Connects validated survival events to Platinum's own progression.
+ *
+ * Hostile mobs created by spawners are marked in persistent entity data and do
+ * not grant XP. A persistent per-player cooldown further limits rapid kill
+ * farming. Every kill event has a stable transaction ID in the reward ledger.
+ */
+public final class ProgressionGameplayModule implements PlatinumModule {
+
+    private static final String KILLS_STATISTIC = "combat.hostile_mobs_killed";
+    private static final String LAST_KILL_XP_AT_STATISTIC = "progression.mob_kill.last_award_at";
+
+    private final Platinum plugin;
+    private final ProgressionService progression;
+    private NamespacedKey spawnerMobKey;
+    private long mobKillXp;
+    private long mobKillCooldownMillis;
+
+    public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
+        this.plugin = plugin;
+        this.progression = progression;
+    }
+
+    @Override
+    public String id() {
+        return "progression-gameplay";
+    }
+
+    @Override
+    public String displayName() {
+        return "Progression Gameplay";
+    }
+
+    @Override
+    public void enable(ModuleContext context) {
+        spawnerMobKey = new NamespacedKey(plugin, "progression_spawner_mob");
+        mobKillXp = Math.max(0L, plugin.getConfig().getLong(
+                "core.progression.rewards.mob-kill-xp", 5L));
+        long cooldownSeconds = Math.max(0L, plugin.getConfig().getLong(
+                "core.progression.rewards.mob-kill-cooldown-seconds", 3L));
+        mobKillCooldownMillis = Math.min(cooldownSeconds, 86_400L) * 1_000L;
+        context.registerListener(new GameplayListener());
+        plugin.getLogger().info("[Progression] Gameplay awards enabled: hostile mob XP="
+                + mobKillXp + ", cooldown=" + cooldownSeconds + "s.");
+    }
+
+    private final class GameplayListener implements Listener {
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onCreatureSpawn(CreatureSpawnEvent event) {
+            if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
+                event.getEntity().getPersistentDataContainer()
+                        .set(spawnerMobKey, PersistentDataType.BYTE, (byte) 1);
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onHostileMobDeath(EntityDeathEvent event) {
+            if (!(event.getEntity() instanceof Monster monster)) {
+                return;
+            }
+            Player killer = monster.getKiller();
+            if (killer == null) {
+                return;
+            }
+
+            String transactionId = "platinum:mob-kill:"
+                    + killer.getUniqueId() + ":" + monster.getUniqueId();
+            RewardTransactionLedger ledger = plugin.getRewardsManager().ledger();
+            RewardTransactionLedger.BeginResult begin;
+            try {
+                begin = ledger.begin(transactionId);
+            } catch (IllegalArgumentException invalidId) {
+                plugin.getLogger().warning("[Progression] Rejected mob-kill transaction ID: "
+                        + invalidId.getMessage());
+                return;
+            }
+            if (begin != RewardTransactionLedger.BeginResult.STARTED) {
+                return;
+            }
+
+            PlayerProfileService profiles;
+            PlayerProfile profile;
+            try {
+                profiles = plugin.getPlayerProfileModule().profiles();
+                profile = profiles.get(killer.getUniqueId()).orElse(null);
+            } catch (RuntimeException unavailable) {
+                ledger.fail(transactionId);
+                plugin.getLogger().warning("[Progression] Could not access profile for "
+                        + killer.getUniqueId() + ": " + unavailable.getMessage());
+                return;
+            }
+            if (profile == null) {
+                ledger.fail(transactionId);
+                return;
+            }
+
+            long previousExperience = profile.experience();
+            int previousLevel = profile.level();
+            double previousKills = profile.statistic(KILLS_STATISTIC);
+            double previousAwardAt = profile.statistic(LAST_KILL_XP_AT_STATISTIC);
+            long now = System.currentTimeMillis();
+            boolean spawnerMob = monster.getPersistentDataContainer()
+                    .has(spawnerMobKey, PersistentDataType.BYTE);
+            boolean awardXp = mobKillXp > 0L && !spawnerMob
+                    && (mobKillCooldownMillis == 0L
+                    || now - (long) previousAwardAt >= mobKillCooldownMillis);
+
+            try {
+                profile.addStatistic(KILLS_STATISTIC, 1.0D);
+                ProgressionService.ProgressionChange change = null;
+                if (awardXp) {
+                    change = progression.addExperience(profile, mobKillXp);
+                    profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, now);
+                }
+
+                profiles.save(killer.getUniqueId());
+                if (!ledger.complete(transactionId)) {
+                    rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
+                    try {
+                        profiles.save(killer.getUniqueId());
+                    } catch (IOException rollbackFailure) {
+                        plugin.getLogger().severe("[Progression] Could not persist rollback for "
+                                + killer.getUniqueId() + ": " + rollbackFailure.getMessage());
+                    }
+                    plugin.getLogger().severe("[Progression] Could not complete mob-kill transaction "
+                            + transactionId + "; changes were rolled back where possible.");
+                    return;
+                }
+
+                if (awardXp) {
+                    killer.sendMessage(ChatColor.GREEN + "+" + mobKillXp + " Platinum XP"
+                            + ChatColor.GRAY + " • Hostile mob defeated");
+                    if (change != null && change.levelChanged()) {
+                        killer.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
+                                + ChatColor.YELLOW + change.previousLevel()
+                                + ChatColor.GRAY + " → " + ChatColor.GREEN + change.level());
+                    }
+                }
+            } catch (Exception failure) {
+                rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
+                try {
+                    profiles.save(killer.getUniqueId());
+                } catch (IOException rollbackFailure) {
+                    plugin.getLogger().severe("[Progression] Could not persist rollback for "
+                            + killer.getUniqueId() + ": " + rollbackFailure.getMessage());
+                }
+                ledger.fail(transactionId);
+                plugin.getLogger().severe("[Progression] Mob-kill progression failed for "
+                        + killer.getUniqueId() + ": " + failure.getMessage());
+            }
+        }
+    }
+
+    private static void rollback(PlayerProfile profile, long experience, int level,
+                                 double kills, double lastAwardAt) {
+        profile.setExperience(experience);
+        profile.setLevel(level);
+        profile.setStatistic(KILLS_STATISTIC, kills);
+        profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, lastAwardAt);
+    }
+}
