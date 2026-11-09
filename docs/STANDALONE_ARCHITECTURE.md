@@ -48,7 +48,7 @@ This table is a migration target, not a claim that every replacement is complete
 
 - Replace the legacy server feature set with native modules: skills/tree progression, shop catalogue and buy/sell, mob systems, utility commands, combat mechanics, scoreboards/holograms and internal placeholders.
 - Recreate the supplied DeluxeMenus hub and shop layouts in the native menu framework without requiring DeluxeMenus.
-- Add durable economy transaction idempotency and player-facing balance/history commands.
+- Add player-facing balance/history commands and shop sales/refund administration.
 - Remove or migrate legacy files that still reference old plugin concepts after their native replacements are complete.
 - Add automated tests for the native economy, shop, menu routing and profile migrations.
 - Achieve a successful Java 25 / Paper 26.1.2 CI build before packaging a clean-server test JAR.
@@ -61,3 +61,24 @@ This table is a migration target, not a claim that every replacement is complete
 - First complete native systems, remove external API compile dependencies and obsolete adapters, then run CI.
 - The user will test on a separate clean server only when the standalone build is ready.
 - No deployment, live-server modification, or data migration without explicit approval.
+
+
+## Native shop configuration
+
+Add entries beneath `core.shop.products` in `config.yml`:
+
+```yaml
+core:
+  modules:
+    shop:
+      enabled: true
+  shop:
+    products:
+      torch_bundle:
+        material: TORCH
+        amount: 16
+        price: '25.00'
+        name: Torch Bundle
+```
+
+Product IDs must be unique lowercase identifiers. Materials must be valid Bukkit item materials, amounts must fit one stack, and prices must be positive with at most two decimal places. After editing the file, an admin can run `/platinum shop reload`. The example is illustrative only; the shipped catalogue is empty until the server owner chooses prices.
