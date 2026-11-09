@@ -94,15 +94,212 @@ core:
       - alchemy
       - enchanting
   shop:
-    # Add products under products using unique IDs, Bukkit material names, amounts and prices.
-    # Example:
-    # products:
-    #   torch_bundle:
-    #     material: TORCH
-    #     amount: 16
-    #     price: '25.00'
-    #     name: Torch Bundle
-    products: {}
+    # Native Platinum Marketplace. Prices are starter balancing values and can be
+    # adjusted without code changes. Sell price is paid per configured bundle.
+    products:
+      grass_block:
+        category: blocks
+        material: GRASS_BLOCK
+        amount: 1
+        price: '8.00'
+        sell-price: '2.00'
+        name: Grass Block
+      dirt_bundle:
+        category: blocks
+        material: DIRT
+        amount: 16
+        price: '12.00'
+        sell-price: '3.00'
+        name: Dirt x16
+      stone_bundle:
+        category: blocks
+        material: STONE
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Stone x16
+      oak_log_bundle:
+        category: blocks
+        material: OAK_LOG
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Oak Logs x8
+      sand_bundle:
+        category: blocks
+        material: SAND
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Sand x16
+      cooked_beef:
+        category: food
+        material: COOKED_BEEF
+        amount: 8
+        price: '32.00'
+        sell-price: '8.00'
+        name: Steak x8
+      cooked_pork:
+        category: food
+        material: COOKED_PORKCHOP
+        amount: 8
+        price: '28.00'
+        sell-price: '7.00'
+        name: Cooked Pork x8
+      bread_bundle:
+        category: food
+        material: BREAD
+        amount: 8
+        price: '16.00'
+        sell-price: '4.00'
+        name: Bread x8
+      golden_carrot:
+        category: food
+        material: GOLDEN_CARROT
+        amount: 4
+        price: '48.00'
+        sell-price: '12.00'
+        name: Golden Carrots x4
+      coal_bundle:
+        category: ores
+        material: COAL
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Coal x16
+      iron_ingot:
+        category: ores
+        material: IRON_INGOT
+        amount: 4
+        price: '40.00'
+        sell-price: '10.00'
+        name: Iron Ingots x4
+      gold_ingot:
+        category: ores
+        material: GOLD_INGOT
+        amount: 4
+        price: '64.00'
+        sell-price: '16.00'
+        name: Gold Ingots x4
+      diamond:
+        category: ores
+        material: DIAMOND
+        amount: 1
+        price: '120.00'
+        sell-price: '30.00'
+        name: Diamond
+      lapis_bundle:
+        category: ores
+        material: LAPIS_LAZULI
+        amount: 16
+        price: '32.00'
+        sell-price: '8.00'
+        name: Lapis x16
+      iron_sword:
+        category: weapons
+        material: IRON_SWORD
+        amount: 1
+        price: '80.00'
+        sell-price: '20.00'
+        name: Iron Sword
+      iron_pickaxe:
+        category: weapons
+        material: IRON_PICKAXE
+        amount: 1
+        price: '90.00'
+        sell-price: '22.50'
+        name: Iron Pickaxe
+      bow:
+        category: weapons
+        material: BOW
+        amount: 1
+        price: '65.00'
+        sell-price: '16.00'
+        name: Bow
+      arrows:
+        category: weapons
+        material: ARROW
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Arrows x16
+      redstone_bundle:
+        category: redstone
+        material: REDSTONE
+        amount: 16
+        price: '28.00'
+        sell-price: '7.00'
+        name: Redstone x16
+      repeater:
+        category: redstone
+        material: REPEATER
+        amount: 4
+        price: '36.00'
+        sell-price: '9.00'
+        name: Repeaters x4
+      piston:
+        category: redstone
+        material: PISTON
+        amount: 4
+        price: '48.00'
+        sell-price: '12.00'
+        name: Pistons x4
+      hopper:
+        category: redstone
+        material: HOPPER
+        amount: 1
+        price: '55.00'
+        sell-price: '13.00'
+        name: Hopper
+      ender_pearl:
+        category: misc
+        material: ENDER_PEARL
+        amount: 4
+        price: '48.00'
+        sell-price: '12.00'
+        name: Ender Pearls x4
+      name_tag:
+        category: misc
+        material: NAME_TAG
+        amount: 1
+        price: '100.00'
+        sell-price: '25.00'
+        name: Name Tag
+      saddle:
+        category: misc
+        material: SADDLE
+        amount: 1
+        price: '90.00'
+        sell-price: '22.50'
+        name: Saddle
+      glowstone:
+        category: nether
+        material: GLOWSTONE
+        amount: 4
+        price: '40.00'
+        sell-price: '10.00'
+        name: Glowstone x4
+      soul_sand:
+        category: nether
+        material: SOUL_SAND
+        amount: 8
+        price: '40.00'
+        sell-price: '10.00'
+        name: Soul Sand x8
+      quartz:
+        category: nether
+        material: QUARTZ
+        amount: 8
+        price: '48.00'
+        sell-price: '12.00'
+        name: Nether Quartz x8
+      magma_block:
+        category: nether
+        material: MAGMA_BLOCK
+        amount: 4
+        price: '44.00'
+        sell-price: '11.00'
+        name: Magma Blocks x4
   modules:
     profiles:
       enabled: true
