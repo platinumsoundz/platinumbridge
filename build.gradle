@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.platinum'
-version = '1.0-SNAPSHOT'
+version = '0.1.0-test'
 
 dependencies {
     // Compile against the same Paper API generation used by PlatinumSurvival.
@@ -29,4 +29,9 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// Keep the distributable name clear for phone-based test installation.
+tasks.named('jar') {
+    archiveBaseName.set('PlatinumBridge')
 }
