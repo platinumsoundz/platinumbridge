@@ -43,6 +43,7 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String TEMPERATURE = "survival.temperature";
     private static final String INITIALISED = "survival.initialised";
     private static final String STAMINA = "survival.stamina";
+    private static final String STAMINA_INITIALISED = "survival.stamina.initialised";
     private static final String FOOD_POISONING = "survival.food_poisoning";
     private final PlayerProfileModule profiles;
     private final ItemModule itemModule;
@@ -68,6 +69,7 @@ public final class SurvivalModule implements PlatinumModule {
         context.registerListener(new SurvivalListener(context));
         long seconds = Math.max(30L, context.plugin().getConfig().getLong("core.survival.tick-seconds", 60L));
         context.runTaskTimer(() -> tickPlayers(context), seconds * 20L, seconds * 20L);
+        context.runTaskTimer(this::tickStamina, 20L, 20L);
         context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
         Bukkit.getOnlinePlayers().forEach(this::initialise);
         context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
@@ -82,8 +84,33 @@ public final class SurvivalModule implements PlatinumModule {
                 p.setStatistic(STAMINA, 100);
                 p.setStatistic(INITIALISED, 1);
             }
+            if (p.statistic(STAMINA_INITIALISED) < 1) {
+                p.setStatistic(STAMINA, 100);
+                p.setStatistic(STAMINA_INITIALISED, 1);
+            }
         } catch (IOException | RuntimeException ex) {
             player.sendMessage("§cYour survival profile could not be loaded.");
+        }
+    }
+
+    private void tickStamina() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
+            try {
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                double stamina = Math.max(0.0D, Math.min(100.0D, profile.statistic(STAMINA)));
+                if (player.isSprinting()) stamina = Math.max(0.0D, stamina - com.platinum.Platinum.getInstance().getConfig().getDouble("core.survival.stamina.sprint-drain-per-second", 1.0D));
+                else stamina = Math.min(100.0D, stamina + com.platinum.Platinum.getInstance().getConfig().getDouble("core.survival.stamina.recovery-per-second", 2.0D));
+                profile.setStatistic(STAMINA, stamina);
+                if (stamina <= 0.0D && player.isSprinting()) {
+                    player.setSprinting(false);
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Exhausted! Recover your stamina."));
+                } else if (stamina <= 20.0D) {
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Stamina: " + Math.round(stamina) + "%"));
+                }
+            } catch (IOException | RuntimeException ex) {
+                com.platinum.Platinum.getInstance().getLogger().warning("[Survival] Stamina update failed: " + ex.getMessage());
+            }
         }
     }
 
@@ -104,15 +131,6 @@ public final class SurvivalModule implements PlatinumModule {
                 } else if (thirst <= 20) {
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"));
                 }
-                double stamina = Math.max(0, Math.min(100, p.statistic(STAMINA)));
-                if (player.isSprinting()) stamina = Math.max(0, stamina - config.getDouble("core.survival.stamina.sprint-drain", 4.0));
-                else stamina = Math.min(100, stamina + config.getDouble("core.survival.stamina.recovery", 6.0));
-                p.setStatistic(STAMINA, stamina);
-                if (stamina <= 0 && player.isSprinting()) {
-                    player.setSprinting(false);
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Exhausted! Recover your stamina."));
-                }
-                if (stamina <= 20) player.sendActionBar(net.kyori.adventure.text.Component.text("Stamina: " + Math.round(stamina) + "%"));
                 double temperature = p.statistic(TEMPERATURE);
                 double target = isHot(player) ? 39 : isCold(player) ? 34 : 37;
                 double nextTemperature = temperature + Math.signum(target - temperature) * Math.min(0.25, Math.abs(target - temperature));
