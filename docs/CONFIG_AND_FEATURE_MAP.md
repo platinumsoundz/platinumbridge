@@ -108,6 +108,7 @@ This file contains historical configuration and feature mapping. The active impl
 The historical inventory above remains a snapshot of the inherited baseline and must not be treated as a complete description of the current branch. The active source now also includes:
 
 - `ConfigSchema`: typed validation for selected safety-critical module, progression, HUD, movement and mechanic settings. Invalid values are reported and replaced in memory with safe defaults; the config file is not silently rewritten.
+- `ConfigurationEngine.previewReload()`: read-only candidate parse and typed fallback preview.
 - `ConfigurationEngine.reloadValidated()`: parses YAML before reloading the active configuration and rejects malformed input.
 - `CapabilityService`: named admin/developer capabilities mapped to the existing Bukkit permission nodes; unknown capabilities deny access.
 - `DeveloperSettingsService`: code-registered typed settings, validation, optional confirmation and audit reporting.
