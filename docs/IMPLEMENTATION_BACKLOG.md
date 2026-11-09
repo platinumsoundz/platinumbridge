@@ -270,3 +270,6 @@ The older epics remain useful for expansion, but they are not the immediate work
 - Keep the menu key bound to the player's inventory and prevent it being stored or transferred into containers.
 - Cover cursor swaps, drag, shift-click, creative inventory, hoppers, pickups, death and respawn.
 - **Acceptance:** key remains singular and accessible after container interaction, relog, death/respawn and full-inventory scenarios; `/menu` remains the fallback.
+
+
+- Auto-Sell Chest placement now rejects chest adjacency that would create a double chest, including an ordinary chest being placed beside an existing Auto-Sell Chest.
