@@ -1,0 +1,92 @@
+package com.platinum.core.forge;
+
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Loads and validates the native Forge catalogue. The crafting/UI flow is
+ * deliberately gated until its transaction and item-mutation layer is wired.
+ */
+public final class ForgeModule implements PlatinumModule {
+
+    private ForgeUpgradeRegistry registry;
+    private boolean enabled;
+
+    @Override
+    public String id() {
+        return "forge";
+    }
+
+    @Override
+    public String displayName() {
+        return "Platinum Forge";
+    }
+
+    @Override
+    public void enable(ModuleContext context) {
+        registry = new ForgeUpgradeRegistry();
+        enabled = context.plugin().getConfig().getBoolean("core.forge.enabled", false);
+        ConfigurationSection upgrades = context.plugin().getConfig()
+                .getConfigurationSection("core.forge.upgrades");
+        if (upgrades == null) {
+            return;
+        }
+
+        for (String id : upgrades.getKeys(false)) {
+            ConfigurationSection section = upgrades.getConfigurationSection(id);
+            if (section == null) {
+                throw new IllegalArgumentException("Forge upgrade '" + id + "' must be a section.");
+            }
+            Map<String, Integer> ingredients = new LinkedHashMap<>();
+            ConfigurationSection ingredientSection = section.getConfigurationSection("ingredients");
+            if (ingredientSection != null) {
+                for (String materialName : ingredientSection.getKeys(false)) {
+                    Material material = Material.matchMaterial(materialName);
+                    if (material == null || !material.isItem()) {
+                        throw new IllegalArgumentException("Unknown Forge ingredient material: " + materialName);
+                    }
+                    ingredients.put(material.name(), ingredientSection.getInt(materialName));
+                }
+            }
+
+            ForgeUpgradeDefinition definition = new ForgeUpgradeDefinition(
+                    id,
+                    section.getString("path", ""),
+                    section.getInt("from-tier", 0),
+                    section.getInt("to-tier", 1),
+                    section.getString("display-name", ""),
+                    ForgeUpgradeDefinition.Category.valueOf(
+                            section.getString("category", "TOOL").toUpperCase(Locale.ROOT)),
+                    ForgeUpgradeDefinition.Rarity.valueOf(
+                            section.getString("rarity", "COMMON").toUpperCase(Locale.ROOT)),
+                    section.getString("required-skill", ""),
+                    section.getInt("required-skill-level", 0),
+                    new BigDecimal(section.getString("currency-cost", "0.00")),
+                    section.getLong("experience-cost", 0L),
+                    ingredients,
+                    section.getBoolean("enabled", false)
+            );
+            registry.register(definition);
+        }
+        context.plugin().getLogger().info("[Forge] Loaded " + registry.size()
+                + " upgrade definitions; interaction enabled=" + enabled + ".");
+    }
+
+    public ForgeUpgradeRegistry registry() {
+        if (registry == null) {
+            throw new IllegalStateException("Forge module is not enabled.");
+        }
+        return registry;
+    }
+
+    public boolean enabled() {
+        return enabled;
+    }
+}
