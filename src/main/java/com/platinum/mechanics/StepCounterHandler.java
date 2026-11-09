@@ -11,10 +11,10 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Tracks grounded movement distance.
@@ -28,7 +28,7 @@ public class StepCounterHandler implements Listener {
     private static final String DISTANCE_STATISTIC = "movement.distance";
 
     private final Platinum plugin;
-    private final Map<UUID, Double> transientStepCount = new HashMap<>();
+    private final Map<UUID, Double> transientStepCount = new ConcurrentHashMap<>();
 
     public StepCounterHandler(Platinum plugin) {
         this.plugin = plugin;
