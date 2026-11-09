@@ -23,6 +23,6 @@ class BuiltInContentCatalogTest {
                 legacy.resolve("utility.grappling_hook").orElseThrow());
         assertEquals(7, content.definitions().size());
         assertTrue(com.platinum.core.sleeve.SleeveIds.all().stream()
-                .allMatch(id -> content.find(id).orElseThrow().kind() == ContentKind.OTHER));
+                .allMatch(id -> content.find(id).orElseThrow().kind() == ContentKind.SLEEVE));
     }
 }
