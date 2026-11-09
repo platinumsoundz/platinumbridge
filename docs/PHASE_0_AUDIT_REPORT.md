@@ -25,7 +25,7 @@ The reviewed default-branch source baseline contains:
 
 The committed `build/classes/java/main/` tree contains compiled class files for the plugin packages. This proves that compiled outputs were committed at some point; it does **not** prove that the current source revision builds cleanly or that those class files match the current source. Build outputs should be treated as generated artefacts during the repository-hygiene review, not as proof of a reproducible build.
 
-The complete initial Java source/dependency list and per-file local-JAR inventory are recorded in [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md).
+The complete initial Java source/dependency list and per-file local-JAR inventory are recorded in [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md). The source-level adapter capability, API usage and lifecycle assessment is now recorded in [Integration Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md).
 
 ## 2. Build and runtime baseline
 
@@ -125,7 +125,7 @@ This creates repository size, privacy, backup, licensing and accidental-producti
 
 ## 7. UI/HUD and integration audit still outstanding
 
-The initial source-level player-data and UI/HUD ownership maps are now recorded in [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md). The remaining work in this section is live-server/plugin parity and validation of the proposed channel owners; the source-level map does not prove what is installed on MineKeep.
+The initial source-level player-data and UI/HUD ownership maps are now recorded in [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md). The adapter/API and lifecycle map is recorded in [Integration Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). The remaining work in this section is live-server/plugin parity and validation of the proposed channel owners; the source-level map does not prove what is installed on MineKeep.
 
 The planned coordinator must be the single owner of managed display channels, rather than allowing modules and third-party plugins to overwrite one another. The full matrix still needs evidence for:
 
