@@ -165,3 +165,10 @@ Do not combine these labels into a misleading single completion percentage.
 - [x] Added Auto-Sell Chest protection against explosions, fire and pistons.
 - [ ] Verify the above on a real Paper 26.1.2 runtime after CI runner allocation is restored.
 - [ ] Obtain a successful Gradle compile/test/package and verified JAR artifact.
+
+
+## Documentation-led parity work — 2026-11-09
+
+- Review upstream plugin documentation before designing equivalents; see [Third-Party Documentation Review](docs/THIRD_PARTY_DOCUMENTATION_REVIEW.md).
+- Survival stamina action costs now include sprinting, jumping and weapon swings in source. Jump/swing costs and cooldowns are configurable; automated tests cover the shared arithmetic helper. Runtime behaviour remains unverified.
+- Continue building through the untested implementation backlog while CI runner allocation is unavailable. Schedule a dedicated compile/test/fix and Paper acceptance session before issuing a test JAR.
