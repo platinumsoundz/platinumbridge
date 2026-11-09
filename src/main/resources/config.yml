@@ -116,6 +116,8 @@ core:
     enabled: false
     elytra:
       enhanced-control: false
+      stamina-cost: 2.0
+      stamina-interval-ms: 1000
       dive-and-pull-up: false
       braking: false
       emergency-landing: false
