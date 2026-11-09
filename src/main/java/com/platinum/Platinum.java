@@ -21,6 +21,7 @@ import com.platinum.core.sleeve.SleeveModule;
 import com.platinum.core.text.PlaceholderModule;
 import com.platinum.core.shop.ShopModule;
 import com.platinum.core.survival.SurvivalModule;
+import com.platinum.core.forge.ForgeModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -62,6 +63,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ShopModule shopModule;
     private SkillProgressionModule skillProgressionModule;
     private SurvivalModule survivalModule;
+    private ForgeModule forgeModule;
 
     @Override
     public void onEnable() {
@@ -102,6 +104,7 @@ public class Platinum extends JavaPlugin implements Listener {
             sleeveModule = new SleeveModule(playerProfileModule);
             placeholderModule = new PlaceholderModule();
             shopModule = new ShopModule();
+            forgeModule = new ForgeModule();
             skillProgressionModule = new SkillProgressionModule(this);
             ProgressionGameplayModule progressionGameplayModule =
                     new ProgressionGameplayModule(this, progressionService);
@@ -123,6 +126,7 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(progressionGameplayModule);
             survivalModule = new SurvivalModule(playerProfileModule, itemModule);
             moduleRegistry.register(survivalModule);
+            moduleRegistry.register(forgeModule);
             moduleRegistry.enableAll();
 
             new com.platinum.events.EventsRegister(this).registerAll();
@@ -263,6 +267,11 @@ public class Platinum extends JavaPlugin implements Listener {
     public SurvivalModule getSurvivalModule() {
         if (survivalModule == null) throw new IllegalStateException("Survival module is not initialized.");
         return survivalModule;
+    }
+
+    public ForgeModule getForgeModule() {
+        if (forgeModule == null) throw new IllegalStateException("Forge module is not initialized.");
+        return forgeModule;
     }
 
     public ShopModule getShopModule() {
