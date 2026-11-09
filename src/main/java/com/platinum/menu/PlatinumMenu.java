@@ -428,8 +428,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private Inventory createInventory(MenuPage page, int pageIndex, String title) {
+        return createInventory(page, pageIndex, title, MENU_SIZE);
+    }
+
+    private Inventory createInventory(MenuPage page, int pageIndex, String title, int size) {
+        if (size < 9 || size > 54 || size % 9 != 0) {
+            throw new IllegalArgumentException("Menu size must be a multiple of 9 between 9 and 54.");
+        }
         MenuHolder holder = new MenuHolder(page, pageIndex);
-        Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE, title);
+        Inventory inventory = Bukkit.createInventory(holder, size, title);
         holder.inventory = inventory;
         return inventory;
     }
@@ -454,11 +461,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 + ChatColor.WHITE + " " + Math.round(percent) + "%";
     }
 
+    // Preserve the original 54-slot Platinum shop layout while keeping navigation
+    // and page controls in their own dedicated bottom-row slots.
     private static final int[] SHOP_SLOTS = {
-            10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 25
+            10, 11, 12, 13, 14, 15, 16,
+            19, 20, 21, 22, 23, 24, 25,
+            28, 29, 30, 31, 32, 33, 34,
+            37, 38, 39, 40, 41, 42, 43
     };
-    private static final int SHOP_PREVIOUS_SLOT = 18;
-    private static final int SHOP_NEXT_SLOT = 26;
+    private static final int SHOP_PREVIOUS_SLOT = 45;
+    private static final int SHOP_NEXT_SLOT = 53;
+    private static final int SHOP_BACK_SLOT = 49;
     private static final int SHOP_PAGE_SIZE = SHOP_SLOTS.length;
 
     private void openShop(Player player) {
@@ -471,7 +484,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int pageCount = Math.max(1, (products.size() + SHOP_PAGE_SIZE - 1) / SHOP_PAGE_SIZE);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
         Inventory inventory = createInventory(MenuPage.SHOP, safePage,
-                ChatColor.DARK_GREEN + "Platinum Shop • " + (safePage + 1) + "/" + pageCount);
+                ChatColor.DARK_GREEN + "Platinum Shop • " + (safePage + 1) + "/" + pageCount, 54);
         if (products.isEmpty()) {
             inventory.setItem(13, button(Material.BARREL, ChatColor.GREEN + "Shop Catalogue",
                     "No products have been configured yet.",
@@ -491,13 +504,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 button(Material.ARROW, ChatColor.YELLOW + "Previous Page"));
         if (safePage + 1 < pageCount) inventory.setItem(SHOP_NEXT_SLOT,
                 button(Material.ARROW, ChatColor.YELLOW + "Next Page"));
-        inventory.setItem(BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Back",
+        inventory.setItem(SHOP_BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Back",
                 "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private void handleShopClick(Player player, int page, int slot) {
-        if (slot == BACK_SLOT) {
+        if (slot == SHOP_BACK_SLOT) {
             openMain(player);
             return;
         }
