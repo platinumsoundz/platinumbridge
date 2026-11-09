@@ -100,10 +100,17 @@ public final class ModuleRegistry {
             return;
         }
         started = true;
+        java.util.Set<String> cyclicModules = dependencyCycles(dependencyGraph());
 
         for (Map.Entry<String, Entry> item : entries.entrySet()) {
             String id = item.getKey();
             Entry entry = item.getValue();
+            if (cyclicModules.contains(id)) {
+                entry.state = ModuleState.BLOCKED;
+                entry.lastError = "Dependency cycle detected in the module graph.";
+                diagnose(DiagnosticSeverity.ERROR, id, DiagnosticPhase.VALIDATION, entry.lastError, null);
+                continue;
+            }
             if (!plugin.getConfig().getBoolean("core.modules." + id + ".enabled", true)) {
                 entry.state = ModuleState.DISABLED;
                 if (diagnostics == null) {
@@ -205,6 +212,44 @@ public final class ModuleRegistry {
         Map<String, ModuleState> snapshot = new LinkedHashMap<>();
         entries.forEach((id, entry) -> snapshot.put(id, entry.state));
         return Collections.unmodifiableMap(snapshot);
+    }
+
+    private Map<String, List<String>> dependencyGraph() {
+        Map<String, List<String>> graph = new LinkedHashMap<>();
+        entries.forEach((id, entry) -> graph.put(id, List.copyOf(entry.module.dependencies())));
+        return graph;
+    }
+
+    static java.util.Set<String> dependencyCycles(Map<String, List<String>> graph) {
+        Objects.requireNonNull(graph, "graph");
+        java.util.Set<String> complete = new java.util.HashSet<>();
+        java.util.Set<String> active = new java.util.HashSet<>();
+        java.util.Set<String> cyclic = new java.util.LinkedHashSet<>();
+        List<String> path = new ArrayList<>();
+        for (String id : graph.keySet()) visitDependency(id, graph, complete, active, cyclic, path);
+        return java.util.Collections.unmodifiableSet(cyclic);
+    }
+
+    private static void visitDependency(String id, Map<String, List<String>> graph,
+                                         java.util.Set<String> complete, java.util.Set<String> active,
+                                         java.util.Set<String> cyclic, List<String> path) {
+        if (complete.contains(id)) return;
+        if (active.contains(id)) {
+            int start = path.indexOf(id);
+            if (start >= 0) cyclic.addAll(path.subList(start, path.size()));
+            return;
+        }
+        active.add(id);
+        path.add(id);
+        for (String dependency : graph.getOrDefault(id, List.of())) {
+            String normalized = dependency == null ? "" : dependency.trim().toLowerCase(Locale.ROOT);
+            if (graph.containsKey(normalized)) {
+                visitDependency(normalized, graph, complete, active, cyclic, path);
+            }
+        }
+        path.remove(path.size() - 1);
+        active.remove(id);
+        complete.add(id);
     }
 
     static List<String> unavailableDependencies(PlatinumModule module,
