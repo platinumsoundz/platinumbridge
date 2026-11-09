@@ -1,5 +1,6 @@
 package com.platinum.core.sleeve;
 
+import com.platinum.core.profile.PlayerProfile;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -23,29 +24,61 @@ class SleeveLoadoutServiceTest {
         registry.register(second);
 
         SleeveLoadoutService service = new SleeveLoadoutService(registry);
-        UUID player = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        service.grant(profile, SleeveIds.SLEEVE_1);
+        service.grant(profile, SleeveIds.SLEEVE_2);
 
-        service.equip(player, SleeveIds.SLEEVE_1);
-        assertEquals(first, service.equippedDefinition(player).orElseThrow());
-        assertEquals(Map.of("defence", 2.0D), service.activePassiveModifiers(player));
-        assertTrue(service.mayActivate(player, "sleeve.guard"));
-        assertFalse(service.mayActivate(player, "sleeve.dash"));
+        service.equip(profile, SleeveIds.SLEEVE_1);
+        assertEquals(first, service.equippedDefinition(profile).orElseThrow());
+        assertEquals(Map.of("defence", 2.0D), service.activePassiveModifiers(profile));
+        assertTrue(service.mayActivate(profile, "sleeve.guard"));
+        assertFalse(service.mayActivate(profile, "sleeve.dash"));
 
-        service.equip(player, SleeveIds.SLEEVE_2);
-        assertEquals(second, service.equippedDefinition(player).orElseThrow());
-        assertTrue(service.mayActivate(player, "sleeve.dash"));
-        assertFalse(service.mayActivate(player, "sleeve.guard"));
+        service.equip(profile, SleeveIds.SLEEVE_2);
+        assertEquals(second, service.equippedDefinition(profile).orElseThrow());
+        assertTrue(service.mayActivate(profile, "sleeve.dash"));
+        assertFalse(service.mayActivate(profile, "sleeve.guard"));
 
-        assertEquals(SleeveIds.SLEEVE_2, service.unequip(player).orElseThrow());
-        assertTrue(service.equippedDefinition(player).isEmpty());
-        assertEquals(Map.of(), service.activePassiveModifiers(player));
+        assertEquals(SleeveIds.SLEEVE_2, service.unequip(profile).orElseThrow());
+        assertTrue(service.equippedDefinition(profile).isEmpty());
+        assertEquals(Map.of(), service.activePassiveModifiers(profile));
     }
 
     @Test
     void refusesToEquipAnUnregisteredSleeve() {
         SleeveLoadoutService service = new SleeveLoadoutService(new SleeveRegistry());
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.unlockSleeve(SleeveIds.SLEEVE_1);
 
         assertThrows(IllegalArgumentException.class,
-                () -> service.equip(UUID.randomUUID(), SleeveIds.SLEEVE_1));
+                () -> service.equip(profile, SleeveIds.SLEEVE_1));
+    }
+
+    @Test
+    void refusesToEquipSleevesThePlayerDoesNotOwn() {
+        SleeveRegistry registry = new SleeveRegistry();
+        registry.register(new SleeveDefinition(
+                SleeveIds.SLEEVE_1, "Approved Sleeve", "", Map.of(), Set.of()));
+        SleeveLoadoutService service = new SleeveLoadoutService(registry);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+
+        assertThrows(IllegalStateException.class,
+                () -> service.equip(profile, SleeveIds.SLEEVE_1));
+    }
+
+    @Test
+    void revokingAnEquippedSleeveAlsoUnequipsIt() {
+        SleeveRegistry registry = new SleeveRegistry();
+        registry.register(new SleeveDefinition(
+                SleeveIds.SLEEVE_1, "Approved Sleeve", "", Map.of(), Set.of()));
+        SleeveLoadoutService service = new SleeveLoadoutService(registry);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        service.grant(profile, SleeveIds.SLEEVE_1);
+        service.equip(profile, SleeveIds.SLEEVE_1);
+
+        service.revoke(profile, SleeveIds.SLEEVE_1);
+
+        assertFalse(profile.hasSleeve(SleeveIds.SLEEVE_1));
+        assertTrue(profile.equippedSleeve().isEmpty());
     }
 }
