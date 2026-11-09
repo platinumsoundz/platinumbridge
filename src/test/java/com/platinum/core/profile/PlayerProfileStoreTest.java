@@ -24,11 +24,17 @@ class PlayerProfileStoreTest {
     }
 
     @Test
-    void roundTripsSchemaFiveOwnershipAndExactCounters() throws IOException {
+    void roundTripsSchemaSixOwnershipInstancesAndExactCounters() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile profile = new PlayerProfile(playerId);
         var creature = new com.platinum.core.content.ContentId("platinum", "storm_wolf");
         profile.ownContent(creature);
+        var firstCreature = new com.platinum.core.content.ContentInstance(
+                UUID.randomUUID(), creature, 3, 9_007_199_254_740_993L, "Storm",
+                Map.of("health", 47.5D, "bond", 2.0D), Map.of("temperament", "loyal"));
+        var secondCreature = com.platinum.core.content.ContentInstance.create(creature);
+        profile.addContentInstance(firstCreature);
+        profile.addContentInstance(secondCreature);
         profile.unlockSleeve(com.platinum.core.sleeve.SleeveIds.SLEEVE_1);
         profile.equipSleeve(com.platinum.core.sleeve.SleeveIds.SLEEVE_1);
         profile.setLongStatistic("skills.mining.experience", 9_007_199_254_740_993L);
@@ -41,6 +47,13 @@ class PlayerProfileStoreTest {
         assertEquals(9_007_199_254_740_993L, restored.longStatistic("skills.mining.experience"));
         assertEquals(123.5D, restored.statistic("movement.distance"));
         assertTrue(restored.ownsContent(creature));
+        assertEquals(2, restored.contentInstances().size());
+        var restoredCreature = restored.contentInstance(firstCreature.instanceId()).orElseThrow();
+        assertEquals(creature, restoredCreature.contentId());
+        assertEquals(9_007_199_254_740_993L, restoredCreature.experience());
+        assertEquals("Storm", restoredCreature.customName());
+        assertEquals("loyal", restoredCreature.metadata().get("temperament"));
+        assertEquals(47.5D, restoredCreature.attributes().get("health"));
         assertTrue(restored.hasSleeve(com.platinum.core.sleeve.SleeveIds.SLEEVE_1));
         assertEquals(com.platinum.core.sleeve.SleeveIds.SLEEVE_1, restored.equippedSleeve().orElseThrow());
     }
