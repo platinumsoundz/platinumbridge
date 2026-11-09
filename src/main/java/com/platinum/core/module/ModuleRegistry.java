@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Locale;
 
 /**
  * Owns the lifecycle of first-party PlatinumBridge modules.
@@ -21,6 +22,8 @@ public final class ModuleRegistry {
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private boolean started;
     private boolean closed;
+
+    public record ModuleSnapshot(String id, String displayName, ModuleState state, String lastError) { }
 
     public ModuleRegistry(JavaPlugin plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -68,7 +71,8 @@ public final class ModuleRegistry {
                 plugin.getLogger().info("[Modules] Enabled " + entry.module.displayName() + " (" + id + ").");
             } catch (Exception | LinkageError failure) {
                 entry.state = ModuleState.FAILED;
-                plugin.getLogger().severe("[Modules] Failed to enable " + id + ": " + failure.getMessage());
+                entry.lastError = safeMessage(failure);
+                plugin.getLogger().severe("[Modules] Failed to enable " + id + ": " + entry.lastError);
                 rollback(entry);
             }
         }
@@ -87,8 +91,9 @@ public final class ModuleRegistry {
                 try {
                     entry.module.disable();
                 } catch (Exception | LinkageError failure) {
+                    entry.lastError = safeMessage(failure);
                     plugin.getLogger().warning("[Modules] Error disabling " + entry.module.id()
-                            + ": " + failure.getMessage());
+                            + ": " + entry.lastError);
                 } finally {
                     if (entry.context != null) {
                         entry.context.close();
@@ -112,6 +117,13 @@ public final class ModuleRegistry {
         return entry == null ? null : entry.state;
     }
 
+    public synchronized List<ModuleSnapshot> snapshots() {
+        List<ModuleSnapshot> snapshot = new ArrayList<>();
+        entries.forEach((id, entry) -> snapshot.add(new ModuleSnapshot(
+                id, entry.module.displayName(), entry.state, entry.lastError)));
+        return List.copyOf(snapshot);
+    }
+
     public synchronized Map<String, ModuleState> states() {
         Map<String, ModuleState> snapshot = new LinkedHashMap<>();
         entries.forEach((id, entry) -> snapshot.put(id, entry.state));
@@ -122,8 +134,9 @@ public final class ModuleRegistry {
         try {
             entry.module.disable();
         } catch (Exception | LinkageError cleanupFailure) {
+            entry.lastError = safeMessage(cleanupFailure);
             plugin.getLogger().warning("[Modules] Rollback failed for " + entry.module.id()
-                    + ": " + cleanupFailure.getMessage());
+                    + ": " + entry.lastError);
         } finally {
             if (entry.context != null) {
                 entry.context.close();
@@ -131,10 +144,17 @@ public final class ModuleRegistry {
         }
     }
 
+    private static String safeMessage(Throwable failure) {
+        String message = failure.getMessage();
+        if (message == null || message.isBlank()) message = failure.getClass().getSimpleName();
+        return message.length() > 240 ? message.substring(0, 240) : message;
+    }
+
     private static final class Entry {
         private final PlatinumModule module;
         private ModuleContext context;
         private ModuleState state = ModuleState.REGISTERED;
+        private String lastError = "";
 
         private Entry(PlatinumModule module) {
             this.module = module;
