@@ -187,6 +187,7 @@ core:
       max-special-mobs-near-player: 4
       max-active-abilities-per-mob: 1
       max-ground-hunter-updates-per-pulse: 16
+      max-ground-hunter-scans-per-pulse: 128
       path-recheck-ticks: 20
       ability-cooldown-min-ticks: 60
   profiles:
