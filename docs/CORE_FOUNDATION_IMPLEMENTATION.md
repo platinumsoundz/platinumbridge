@@ -45,8 +45,8 @@ Package: `com.platinum.core.ability`
 
 - Added an opt-in `MovementAbilityModule` that registers double-jump, air-dash, combat-roll and floor-slide with the shared `AbilityService`.
 - The migration uses the existing movement configuration values and AuraSkills agility placeholder, with safe fallback values if the placeholder is unavailable.
-- Sneak input is arbitrated centrally while airborne: sprinting selects combat-roll; otherwise it selects air-dash. This removes the old two-listener overlap when the migration is enabled.
-- `mechanics.ability-engine-movement.enabled` defaults to `false`. With the default, all three legacy handlers remain active. When explicitly enabled, the new module owns those three inputs and the old listeners are skipped; floor-slide, grapple and other mechanics are unchanged.
+- Sneak input is arbitrated centrally: sprint + grounded selects floor-slide; sprint + airborne selects combat-roll; airborne without sprint selects air-dash. This removes the old competing-listener overlap when the migration is enabled.
+- `mechanics.ability-engine-movement.enabled` defaults to `false`. With the default, the four legacy handlers remain active. When explicitly enabled, the new module owns double-jump, air-dash, combat-roll and floor-slide, and those four legacy listeners are skipped; grapple and other mechanics are unchanged.
 - Individual legacy switches for double-jump, air-dash, combat-roll and floor-slide are still respected inside the migrated module.
 - This is a controlled migration slice, not a claim that every movement mechanic has been ported. Wall-run and grapple migration remain future work.
 
