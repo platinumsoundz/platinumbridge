@@ -167,3 +167,7 @@ Complete this section only after the Paper candidate has passed CI and clean sta
 - [ ] Verify server-side item identity and permissions remain authoritative.
 
 **Important:** a successful Paper build does not prove Bedrock UI, pack or mapping compatibility. Record each result separately. Do not change production MineKeep settings or install the candidate on the live server without explicit approval.
+
+
+- [ ] Run `/platinum platform` as an administrator on the Paper test server and record the output.
+- [ ] Compare the diagnostic with MineKeep's confirmed proxy-managed Geyser/Floodgate status; do not interpret backend plugin absence as proxy absence.
