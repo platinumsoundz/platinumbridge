@@ -2,6 +2,8 @@ package com.platinum.core.ability;
 
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.Platinum;
+import com.platinum.core.profile.ProgressionUnlockService;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -19,11 +21,18 @@ import java.util.UUID;
 public final class AbilityService {
 
     private final JavaPlugin plugin;
+    private final ProgressionUnlockService progressionUnlocks;
     private final Map<String, AbilityDefinition> abilities = new LinkedHashMap<>();
     private final Map<UUID, Map<String, Long>> cooldowns = new LinkedHashMap<>();
 
     public AbilityService(JavaPlugin plugin) {
+        this(plugin, plugin instanceof Platinum platinum
+                ? platinum.getProgressionUnlockService() : null);
+    }
+
+    public AbilityService(JavaPlugin plugin, ProgressionUnlockService progressionUnlocks) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.progressionUnlocks = progressionUnlocks;
     }
 
     public void register(AbilityDefinition definition) {
@@ -54,6 +63,10 @@ public final class AbilityService {
         }
         if (ability.permission() != null && !player.hasPermission(ability.permission())) {
             return AbilityResult.NO_PERMISSION;
+        }
+        if (progressionUnlocks != null && progressionUnlocks.isLevelGated(ability.id())
+                && !progressionUnlocks.isUnlocked(player, ability.id())) {
+            return AbilityResult.LOCKED;
         }
 
         long now = System.nanoTime();
