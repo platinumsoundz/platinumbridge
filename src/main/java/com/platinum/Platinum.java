@@ -9,6 +9,7 @@ import com.platinum.core.profile.ProgressionUnlockService;
 import com.platinum.core.profile.SkillProgressionModule;
 import com.platinum.core.ability.AbilityModule;
 import com.platinum.core.ability.MovementAbilityModule;
+import com.platinum.core.ability.AerialTraversalModule;
 import com.platinum.core.combat.CombatModule;
 import com.platinum.core.item.ItemModule;
 import com.platinum.core.content.ContentModule;
@@ -53,6 +54,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ProgressionUnlockService progressionUnlockService;
     private AbilityModule abilityModule;
     private MovementAbilityModule movementAbilityModule;
+    private AerialTraversalModule aerialTraversalModule;
     private CombatModule combatModule;
     private ItemModule itemModule;
     private ContentModule contentModule;
@@ -99,6 +101,7 @@ public class Platinum extends JavaPlugin implements Listener {
             playerProfileModule = new PlayerProfileModule();
             abilityModule = new AbilityModule();
             movementAbilityModule = new MovementAbilityModule();
+            aerialTraversalModule = new AerialTraversalModule();
             combatModule = new CombatModule();
             itemModule = new ItemModule();
             contentModule = new ContentModule();
@@ -137,6 +140,7 @@ public class Platinum extends JavaPlugin implements Listener {
             survivalModule = new SurvivalModule(playerProfileModule, itemModule);
             moduleRegistry.register(survivalModule);
             moduleRegistry.register(movementAbilityModule);
+            moduleRegistry.register(aerialTraversalModule);
             moduleRegistry.register(forgeModule);
             moduleRegistry.register(tradeModule);
             moduleRegistry.enableAll();
