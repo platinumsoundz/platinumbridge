@@ -33,7 +33,7 @@ public class BackDashHandler implements Listener {
         player.setAllowFlight(false);
         cooldowns.put(player.getUniqueId(), System.currentTimeMillis());
 
-        String agilityRaw = plugin.getBridgeManager().getPlaceholderValue(player, "%auraskills_agility%");
+        String agilityRaw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%");
         double agilityLevel = 0.0;
         try { agilityLevel = Double.parseDouble(agilityRaw); } catch (NumberFormatException e) { agilityLevel = 1.0; }
 
