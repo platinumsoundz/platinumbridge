@@ -254,6 +254,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
+    public void showDiagnostics(Player player, int page, String query) {
+        openDiagnostics(player, page, query);
+    }
+
     private void openDiagnostics(Player player, int page, String query) {
         if (!plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
             player.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
