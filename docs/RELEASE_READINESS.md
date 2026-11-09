@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-09  
 **Branch:** `feature/standalone-core`  
-**Commit reviewed:** pending final handover pin  
+**Commit reviewed:** `72304e15d6412a9e94af9e28d8d2b283b4e68a67`  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
