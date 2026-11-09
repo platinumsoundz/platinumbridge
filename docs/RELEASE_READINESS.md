@@ -207,3 +207,16 @@ Latest Gradle workflow run: [run 42675380274](https://github.com/platinumsoundz/
 ### Test handover
 
 The private, separate-server test procedure is documented in [PRIVATE_TEST_SERVER_CHECKLIST.md](PRIVATE_TEST_SERVER_CHECKLIST.md). It requires a successful CI artifact, checksum and exact commit before installation. It explicitly excludes the live MineKeep server.
+
+
+## 12. Additional source audit — 2026-11-09
+
+- Added dependency-aware module startup validation and a focused JUnit test suite for enabled, disabled, missing, case-normalized and whitespace-trimmed dependency IDs.
+- Corrected the configured module key to `movement-abilities`, matching the actual module identifier.
+- Source audit found and corrected a duplicate `@EventHandler` annotation on the Auto-Sell Chest inventory-open listener, which would prevent Java compilation, and added the missing event annotation to its block-break protection handler.
+- Auto-Sell Chests are now excluded from entity/block explosion block lists and protected against fire and piston movement. These behaviours still require Paper runtime acceptance testing.
+- The private test checklist has been expanded to cover these protections.
+
+### Latest build evidence
+
+Latest source commit before this status note: `a413ae9ee387a518d4275632c2b424a804cb7f67`. Latest workflow run: [42676953375](https://github.com/platinumsoundz/platinumbridge/actions/runs/42676953375). GitHub created the job but assigned `runner_id=0`, no runner name and zero steps; it failed before checkout or Gradle. This is still a runner-allocation failure, not a compiler result. No build artifact exists.
