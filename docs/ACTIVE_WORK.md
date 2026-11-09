@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 2 — player-data precision and persistence hardening
 **Release status:** Not release-ready
-**Latest implementation commit before this handover update:** `39049f6327017690a53a0733a9e4d6a7aa3960c2`
+**Latest implementation commit before this handover update:** `3da5a8ba7fed2c2a53e8b903dbdea2c7ae05ef8b`
 
 ## Owner rules
 
@@ -66,11 +66,11 @@ Batch 1 source implementation and test additions are committed. The tests have n
 ### Completed in this source slice
 - Added schema 5 exact `long` profile counters and generic owned-content IDs alongside existing decimal statistics.
 - Skill XP and skill levels now use exact integer counters, avoiding `double` precision loss above 2^53.
-- Existing schema 0–3 skill XP/level statistics are migrated only when they are non-negative, whole-number values that fit safely in a `long`; ambiguous legacy values are warned about and not silently rounded.
+- Existing schema 0–3 skill XP/level statistics are migrated only when non-negative whole numbers are within the exact integer range of a `double` (up to 2^53); larger legacy values are treated as ambiguous and are not guessed.
 - Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file.
 - Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
 - Backup rotation validates the existing primary identity/schema first, so a damaged primary cannot overwrite the known-good backup.
-- Added focused tests for exact long counters, overflow rejection, nested counter restoration, profile backup-source validation and reward-ledger file validation.
+- Added 11 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata and generic ownership.
 - Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup.
 - The Nether Star profile now links to progression and skills; skill entries open a detail page, and the route safely reports when the skills module is disabled.
 - Canonical content definitions now support namespaced IDs, kind, schema version, display name, tags, finite numeric attributes, platform asset references and optional behaviour/interaction/progression/reward extension references.
