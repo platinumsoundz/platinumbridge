@@ -245,3 +245,10 @@ The older epics remain useful for expansion, but they are not the immediate work
 - Produce release notes, checksum, fresh-server instructions, known limitations and rollback.
 - Do not tag, publish or deploy until Owner reviews the artifact and explicitly approves.
 - **Acceptance:** private test candidate passes the Release Readiness gates.
+
+
+### PB-RC09 — Verify GUI module availability and test access (P0)
+- Main Nether Star destinations must reflect module state and required services.
+- Developer test grants must require the relevant modules and permissions.
+- Unavailable modules must not leave active-looking click paths.
+- **Acceptance:** disable one module at a time in a disposable test profile; the main menu clearly marks only dependent pages unavailable and unrelated pages remain usable.
