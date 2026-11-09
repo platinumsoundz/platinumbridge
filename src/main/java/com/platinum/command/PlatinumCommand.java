@@ -37,6 +37,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "xp".equalsIgnoreCase(args[0])) {
+            handleExperienceCommand(sender, args);
+            return true;
+        }
         if (args.length > 0 && ("confirm".equalsIgnoreCase(args[0]) || "cancel".equalsIgnoreCase(args[0]))) {
             if (!sender.hasPermission("platinum.developer")) {
                 sender.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
@@ -70,6 +74,65 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         openMain(player);
         return true;
+    }
+
+
+    private void handleExperienceCommand(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to adjust Platinum XP.");
+            return;
+        }
+        if (args.length != 4) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum xp <online-player> <add|set> <amount>");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        long amount;
+        try {
+            amount = Long.parseLong(args[3]);
+            if (amount < 0 || amount > 1_000_000_000_000L) throw new NumberFormatException();
+        } catch (NumberFormatException invalid) {
+            sender.sendMessage(ChatColor.RED + "Enter a whole XP amount between 0 and 1,000,000,000,000.");
+            return;
+        }
+        try {
+            var profiles = plugin.getPlayerProfileModule().profiles();
+            PlayerProfile profile = profiles.get(target.getUniqueId()).orElse(null);
+            if (profile == null) {
+                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                return;
+            }
+            long before = profile.experience();
+            long after;
+            if ("add".equalsIgnoreCase(args[2])) {
+                after = Math.addExact(before, amount);
+            } else if ("set".equalsIgnoreCase(args[2])) {
+                after = amount;
+            } else {
+                sender.sendMessage(ChatColor.YELLOW + "Mode must be add or set.");
+                return;
+            }
+            profile.setExperience(after);
+            profiles.save(target.getUniqueId());
+            plugin.getAuditModule().audit().record(sender.getName(),
+                    sender instanceof Player actor ? actor.getUniqueId() : null,
+                    "admin.profile.xp", target.getUniqueId().toString(), "SUCCESS",
+                    "mode=" + args[2].toLowerCase(java.util.Locale.ROOT)
+                            + ", before=" + before + ", after=" + after);
+            sender.sendMessage(ChatColor.GREEN + "Updated " + target.getName()
+                    + "'s Platinum XP: " + before + " → " + after + ".");
+            target.sendMessage(ChatColor.YELLOW + "Your Platinum XP was updated by staff.");
+        } catch (ArithmeticException overflow) {
+            sender.sendMessage(ChatColor.RED + "That XP adjustment would exceed the supported limit.");
+        } catch (Exception failure) {
+            sender.sendMessage(ChatColor.RED + "Could not save the XP change. Check the server log.");
+            plugin.getLogger().severe("XP adjustment failed for " + target.getUniqueId()
+                    + ": " + failure.getMessage());
+        }
     }
 
     private void openMain(Player player) {
