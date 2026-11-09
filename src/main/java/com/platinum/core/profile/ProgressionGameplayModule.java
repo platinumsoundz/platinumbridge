@@ -74,13 +74,42 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             }
         }
 
-        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        @EventHandler(priority = EventPriority.MONITOR)
         public void onHostileMobDeath(EntityDeathEvent event) {
             if (!(event.getEntity() instanceof Monster monster)) {
                 return;
             }
             Player killer = monster.getKiller();
             if (killer == null) {
+                return;
+            }
+
+            PlayerProfileService profiles;
+            PlayerProfile profile;
+            try {
+                profiles = plugin.getPlayerProfileModule().profiles();
+                profile = profiles.get(killer.getUniqueId()).orElse(null);
+            } catch (RuntimeException unavailable) {
+                plugin.getLogger().warning("[Progression] Could not access profile for "
+                        + killer.getUniqueId() + ": " + unavailable.getMessage());
+                return;
+            }
+            if (profile == null) {
+                return;
+            }
+
+            boolean spawnerMob = monster.getPersistentDataContainer()
+                    .has(spawnerMobKey, PersistentDataType.BYTE);
+            long now = System.currentTimeMillis();
+            long previousAwardAt = (long) profile.statistic(LAST_KILL_XP_AT_STATISTIC);
+            boolean awardXp = mobKillXp > 0L && !spawnerMob
+                    && (mobKillCooldownMillis == 0L
+                    || now - previousAwardAt >= mobKillCooldownMillis);
+
+            // Statistics still record real kills, but cooldown/spawner kills do
+            // not cause synchronous disk or ledger writes on every mob death.
+            if (!awardXp) {
+                profile.addStatistic(KILLS_STATISTIC, 1.0D);
                 return;
             }
 
@@ -99,40 +128,16 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 return;
             }
 
-            PlayerProfileService profiles;
-            PlayerProfile profile;
-            try {
-                profiles = plugin.getPlayerProfileModule().profiles();
-                profile = profiles.get(killer.getUniqueId()).orElse(null);
-            } catch (RuntimeException unavailable) {
-                ledger.fail(transactionId);
-                plugin.getLogger().warning("[Progression] Could not access profile for "
-                        + killer.getUniqueId() + ": " + unavailable.getMessage());
-                return;
-            }
-            if (profile == null) {
-                ledger.fail(transactionId);
-                return;
-            }
-
             long previousExperience = profile.experience();
             int previousLevel = profile.level();
             double previousKills = profile.statistic(KILLS_STATISTIC);
             double previousAwardAt = profile.statistic(LAST_KILL_XP_AT_STATISTIC);
-            long now = System.currentTimeMillis();
-            boolean spawnerMob = monster.getPersistentDataContainer()
-                    .has(spawnerMobKey, PersistentDataType.BYTE);
-            boolean awardXp = mobKillXp > 0L && !spawnerMob
-                    && (mobKillCooldownMillis == 0L
-                    || now - (long) previousAwardAt >= mobKillCooldownMillis);
 
             try {
                 profile.addStatistic(KILLS_STATISTIC, 1.0D);
-                ProgressionService.ProgressionChange change = null;
-                if (awardXp) {
-                    change = progression.addExperience(profile, mobKillXp);
-                    profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, now);
-                }
+                ProgressionService.ProgressionChange change =
+                        progression.addExperience(profile, mobKillXp);
+                profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, now);
 
                 profiles.save(killer.getUniqueId());
                 if (!ledger.complete(transactionId)) {
@@ -148,14 +153,12 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                     return;
                 }
 
-                if (awardXp) {
-                    killer.sendMessage(ChatColor.GREEN + "+" + mobKillXp + " Platinum XP"
-                            + ChatColor.GRAY + " • Hostile mob defeated");
-                    if (change != null && change.levelChanged()) {
-                        killer.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
-                                + ChatColor.YELLOW + change.previousLevel()
-                                + ChatColor.GRAY + " → " + ChatColor.GREEN + change.level());
-                    }
+                killer.sendMessage(ChatColor.GREEN + "+" + mobKillXp + " Platinum XP"
+                        + ChatColor.GRAY + " • Hostile mob defeated");
+                if (change.levelChanged()) {
+                    killer.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
+                            + ChatColor.YELLOW + change.previousLevel()
+                            + ChatColor.GRAY + " → " + ChatColor.GREEN + change.level());
                 }
             } catch (Exception failure) {
                 rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
