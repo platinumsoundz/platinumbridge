@@ -53,6 +53,12 @@ public final class ShopCatalogueDefaults {
         if (name.contains("NETHERITE")) return money("1800.00");
         if (name.contains("TRIDENT")) return money("1200.00");
         if (name.contains("ANCIENT_DEBRIS")) return money("900.00");
+        if (isEquipment(name)) {
+            if (name.startsWith("WOODEN_") || name.startsWith("STONE_")) return money("25.00");
+            if (name.startsWith("GOLDEN_") || name.startsWith("IRON_")) return money("65.00");
+            if (name.startsWith("DIAMOND_")) return money("300.00");
+            return money("75.00");
+        }
         if (name.contains("DIAMOND")) return money("180.00");
         if (name.contains("EMERALD")) return money("150.00");
         if (name.contains("ECHO_SHARD") || name.contains("HEART_OF_THE_SEA")) return money("350.00");
@@ -68,12 +74,6 @@ public final class ShopCatalogueDefaults {
         if (name.contains("BREEZE_ROD") || name.contains("WIND_CHARGE")) return money("90.00");
         if (name.contains("TRIAL_KEY")) return money("125.00");
         if (name.contains("BUNDLE")) return money("80.00");
-        if (isEquipment(name)) {
-            if (name.startsWith("WOODEN_") || name.startsWith("STONE_")) return money("25.00");
-            if (name.startsWith("GOLDEN_") || name.startsWith("IRON_")) return money("65.00");
-            if (name.startsWith("DIAMOND_")) return money("300.00");
-            return money("75.00");
-        }
         return switch (category(material)) {
             case "blocks" -> money("5.00");
             case "food" -> money("8.00");
