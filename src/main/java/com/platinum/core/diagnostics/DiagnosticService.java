@@ -151,8 +151,10 @@ public final class DiagnosticService {
                         || entry.id.toLowerCase(Locale.ROOT).contains(needle)
                         || entry.system.toLowerCase(Locale.ROOT).contains(needle)
                         || entry.phase.name().toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.severity.name().toLowerCase(Locale.ROOT).contains(needle)
                         || entry.message.toLowerCase(Locale.ROOT).contains(needle)
-                        || entry.exceptionType.toLowerCase(Locale.ROOT).contains(needle))
+                        || entry.exceptionType.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.recoveryMessage.toLowerCase(Locale.ROOT).contains(needle))
                 .map(MutableEntry::snapshot)
                 .sorted(java.util.Comparator.comparing(DiagnosticEntry::lastSeen).reversed())
                 .toList();
@@ -168,8 +170,10 @@ public final class DiagnosticService {
                         || entry.id.toLowerCase(Locale.ROOT).contains(needle)
                         || entry.system.toLowerCase(Locale.ROOT).contains(needle)
                         || entry.phase.name().toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.severity.name().toLowerCase(Locale.ROOT).contains(needle)
                         || entry.message.toLowerCase(Locale.ROOT).contains(needle)
-                        || entry.exceptionType.toLowerCase(Locale.ROOT).contains(needle))
+                        || entry.exceptionType.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.recoveryMessage.toLowerCase(Locale.ROOT).contains(needle))
                 .count();
     }
 
