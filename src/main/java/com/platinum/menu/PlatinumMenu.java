@@ -523,7 +523,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SHOP_BACK_SLOT = 49;
     private static final int SHOP_PAGE_SIZE = SHOP_SLOTS.length;
 
-    private static final int[] MARKET_CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16};
+    private static final int[] MARKET_CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17};
     private static final int[] MARKET_PRODUCT_SLOTS = {
             19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43
@@ -537,7 +537,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         List<String> categories = shop.categories();
         Inventory inventory = createInventory(MenuPage.SHOP, 0, ChatColor.DARK_GREEN + "Platinum Marketplace", 54);
         Material[] icons = {Material.GRASS_BLOCK, Material.COOKED_BEEF, Material.DIAMOND,
-                Material.IRON_SWORD, Material.REDSTONE, Material.ENDER_PEARL, Material.NETHERRACK};
+                Material.IRON_SWORD, Material.REDSTONE, Material.ENDER_PEARL, Material.NETHERRACK,
+                Material.SPAWNER};
         for (int index = 0; index < categories.size() && index < MARKET_CATEGORY_SLOTS.length; index++) {
             String category = categories.get(index);
             inventory.setItem(MARKET_CATEGORY_SLOTS[index], button(
@@ -564,6 +565,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "redstone" -> "Redstone";
             case "misc" -> "Miscellaneous";
             case "nether" -> "Nether & End";
+            case "spawners" -> "Mob Spawners";
             default -> category.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + category.substring(1);
         };
     }
