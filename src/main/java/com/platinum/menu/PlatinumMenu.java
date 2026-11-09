@@ -230,7 +230,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (moduleEnabled("hud")) openHudSettings(player);
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
-            case 25 -> { if (player.hasPermission("platinum.admin")) openRpgSystems(player); }
+            case 25 -> { if (plugin.getCapabilityService().allows(player, "admin.panel")) openRpgSystems(player); }
             case 26 -> { if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, ""); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
@@ -240,14 +240,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (tradingEnabled()) openTradeRequests(player, 0);
             }
             case SWORD_SLOT -> {
-                if (player.hasPermission("platinum.developer") && moduleEnabled("items") && moduleEnabled("combat")) {
+                if (plugin.getCapabilityService().allows(player, "developer.tools") && moduleEnabled("items") && moduleEnabled("combat")) {
                     givePlatinumSword(player);
                 } else {
                     player.sendMessage(ChatColor.YELLOW + "Platinum Sword test grants are unavailable.");
                 }
             }
             case SLEEVE_TEST_SLOT -> {
-                if (player.hasPermission("platinum.developer") && sleevesEnabled()) giveSleevePrototype(player);
+                if (plugin.getCapabilityService().allows(player, "developer.tools") && sleevesEnabled()) giveSleevePrototype(player);
                 else player.sendMessage(ChatColor.YELLOW + "Sleeve prototype grants are disabled on this server profile.");
             }
             default -> { }
@@ -494,7 +494,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading • Coming Soon",
                 tradingEnabled ? "Browse online players and send secure trade requests."
                         : "Durable escrow and restart recovery are being completed."));
-        if (player.hasPermission("platinum.developer")) {
+        if (plugin.getCapabilityService().allows(player, "developer.tools")) {
             inventory.setItem(SWORD_SLOT, button(swordReady ? Material.DIAMOND_SWORD : Material.GRAY_STAINED_GLASS_PANE,
                     swordReady ? ChatColor.GOLD + "Platinum Sword Test" : ChatColor.GRAY + "Platinum Sword • Unavailable",
                     swordReady ? "Developer test item." : "Item identity or combat service is unavailable."));
@@ -516,12 +516,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(24, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings" : ChatColor.GRAY + "HUD Settings • Disabled",
                 "Toggle your personal sidebar and player nameplate."));
-        if (player.hasPermission("platinum.admin")) {
+        if (plugin.getCapabilityService().allows(player, "admin.panel")) {
             inventory.setItem(25, button(Material.COMPARATOR, ChatColor.GOLD + "RPG Systems Controls",
                     "Configure movement, flight and mob feature gates.",
                     "Some advanced mechanics are still being implemented."));
         }
-        if (player.hasPermission("platinum.developer")) {
+        if (plugin.getCapabilityService().allows(player, "developer.tools")) {
             inventory.setItem(26, button(Material.REPEATER,
                     ChatColor.LIGHT_PURPLE + "System Diagnostics",
                     "Review collected errors, warnings and recovery status.",
@@ -595,7 +595,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     };
 
     private void openRpgSystems(Player player) {
-        if (!player.hasPermission("platinum.admin")) return;
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "Movement & Flight Controls");
         for (int i = 0; i < RPG_SETTING_PATHS.length; i++) {
             String path = RPG_SETTING_PATHS[i];
@@ -615,7 +615,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleRpgSystemsClick(Player player, int slot) {
-        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
         if (slot == 9) { openRpgHudSettings(player); return; }
@@ -631,7 +631,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openRpgHudSettings(Player player) {
-        if (!player.hasPermission("platinum.admin")) return;
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_HUD, ChatColor.DARK_RED + "Health & Combat Feedback");
         String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
                 "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
@@ -651,7 +651,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleRpgHudSettingsClick(Player player, int slot) {
-        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openRpgSystems(player); return; }
         String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
                 "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
@@ -668,7 +668,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openRpgMobSettings(Player player) {
-        if (!player.hasPermission("platinum.admin")) return;
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_MOBS, ChatColor.DARK_RED + "Mob Difficulty & Ranks");
         for (int i = 0; i < RPG_MOB_PATHS.length; i++) {
             String path = RPG_MOB_PATHS[i];
@@ -686,7 +686,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleRpgMobSettingsClick(Player player, int slot) {
-        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgAdvancedSettings(player); return; }
         for (int i = 0; i < RPG_MOB_SLOTS.length; i++) {
@@ -701,7 +701,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openRpgAdvancedSettings(Player player) {
-        if (!player.hasPermission("platinum.admin")) return;
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_ADVANCED, ChatColor.DARK_RED + "Flight & Mob Behaviours");
         for (int i = 0; i < RPG_ADVANCED_PATHS.length; i++) {
             String path = RPG_ADVANCED_PATHS[i];
@@ -720,7 +720,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleRpgAdvancedSettingsClick(Player player, int slot) {
-        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
         if (slot == 24) { openRpgWorldSettings(player); return; }
@@ -742,7 +742,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openRpgWorldSettings(Player player) {
-        if (!player.hasPermission("platinum.admin")) return;
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_WORLD, ChatColor.DARK_RED + "Weather & Scaling Sources");
         String preset = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
         inventory.setItem(10, button(Material.DIAMOND, ChatColor.GOLD + "Mob Difficulty: " + preset.toUpperCase(),
@@ -763,7 +763,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleRpgWorldSettingsClick(Player player, int slot) {
-        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgAdvancedSettings(player); return; }
         if (slot == 10) {
@@ -1549,7 +1549,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void givePlatinumSword(Player player) {
-        if (!player.hasPermission("platinum.developer")) {
+        if (!plugin.getCapabilityService().allows(player, "developer.tools")) {
             player.sendMessage(ChatColor.RED + "Test items are restricted to Platinum developers.");
             return;
         }
@@ -1561,7 +1561,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void giveSleevePrototype(Player player) {
-        if (!player.hasPermission("platinum.developer")) {
+        if (!plugin.getCapabilityService().allows(player, "developer.tools")) {
             player.sendMessage(ChatColor.RED + "Test items are restricted to Platinum developers.");
             return;
         }
