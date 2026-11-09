@@ -141,8 +141,11 @@ public final class MovementAbilityModule implements PlatinumModule {
                 return;
             }
             AbilityResult result = abilities.activate(player, "double_jump");
-            if (result == AbilityResult.ACTIVATED) {
+            if (result == AbilityResult.ACTIVATED || result == AbilityResult.LOCKED) {
                 event.setCancelled(true);
+            }
+            if (result == AbilityResult.LOCKED) {
+                player.sendMessage("§cThat movement ability is locked by your Platinum progression.");
             }
         }
 
@@ -155,10 +158,16 @@ public final class MovementAbilityModule implements PlatinumModule {
             // A sprinting player receives the roll when enabled; otherwise
             // air-dash is the fallback. The two legacy sneak listeners no
             // longer race to apply different velocities.
+            AbilityResult result;
             if (player.isSprinting() && combatRollEnabled) {
-                abilities.activate(player, "combat_roll");
+                result = abilities.activate(player, "combat_roll");
             } else if (airDashEnabled) {
-                abilities.activate(player, "air_dash");
+                result = abilities.activate(player, "air_dash");
+            } else {
+                return;
+            }
+            if (result == AbilityResult.LOCKED) {
+                player.sendMessage("§cThat movement ability is locked by your Platinum progression.");
             }
         }
     }
