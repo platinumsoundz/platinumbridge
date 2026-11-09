@@ -34,6 +34,7 @@ core:
       defense-damage-xp: 1
       defense-cooldown-seconds: 5
       enchanting-item-xp: 5
+      alchemy-brew-xp: 5
     catalogue:
       - archery
       - fighting
