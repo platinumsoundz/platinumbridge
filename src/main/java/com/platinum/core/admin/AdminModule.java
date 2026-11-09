@@ -45,12 +45,20 @@ public final class AdminModule implements PlatinumModule {
     private void registerDoubleSetting(Platinum plugin, String id, String path,
                                        double minimum, double maximum, String description,
                                        boolean confirmationRequired) {
-        double current = plugin.getConfig().getDouble(path);
+        double configured = plugin.getConfig().getDouble(path);
+        double current = Double.isFinite(configured)
+                ? Math.max(minimum, Math.min(maximum, configured)) : minimum;
         developerSettings.register(new SettingDefinition<>(id, Double.class, current,
                 value -> Double.isFinite(value) && value >= minimum && value <= maximum,
                 confirmationRequired, description), value -> {
+            double previous = plugin.getConfig().getDouble(path);
             plugin.getConfig().set(path, value);
-            plugin.saveConfig();
+            try {
+                plugin.saveConfig();
+            } catch (RuntimeException failure) {
+                plugin.getConfig().set(path, previous);
+                throw failure;
+            }
         });
     }
 
