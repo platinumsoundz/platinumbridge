@@ -80,4 +80,28 @@ class PlayerProfileTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> profile.unlockedAbilities().add("movement.roll"));
     }
+
+    @Test
+    void explicitAbilityRevocationSurvivesProgressionReconciliation() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.unlockAbility("movement.air_dash");
+        profile.lockAbility("movement.air_dash");
+
+        assertFalse(profile.hasAbility("movement.air_dash"));
+        assertTrue(profile.isAbilityLocked("movement.air_dash"));
+
+        profile.unlockAbility("movement.air_dash");
+        assertTrue(profile.hasAbility("movement.air_dash"));
+        assertFalse(profile.isAbilityLocked("movement.air_dash"));
+    }
+
+    @Test
+    void progressionRollbackCanRemoveGrantWithoutCreatingManualLock() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.unlockAbility("movement.double_jump");
+        profile.removeAbilityUnlock("movement.double_jump");
+
+        assertFalse(profile.hasAbility("movement.double_jump"));
+        assertFalse(profile.isAbilityLocked("movement.double_jump"));
+    }
 }
