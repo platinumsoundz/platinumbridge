@@ -264,3 +264,9 @@ The older epics remain useful for expansion, but they are not the immediate work
 - Restore GitHub Actions runner allocation (current jobs have `runner_id=0`, zero steps).
 - Run clean Gradle tests/build and verify archive contents and SHA-256.
 - **Acceptance:** successful CI run with a real runner, test reports, and a retrievable `PlatinumBridge-0.1.0-test.jar`.
+
+
+### PB-RC12 — Nether Star access-item binding (P0)
+- Keep the menu key bound to the player's inventory and prevent it being stored or transferred into containers.
+- Cover cursor swaps, drag, shift-click, creative inventory, hoppers, pickups, death and respawn.
+- **Acceptance:** key remains singular and accessible after container interaction, relog, death/respawn and full-inventory scenarios; `/menu` remains the fallback.
