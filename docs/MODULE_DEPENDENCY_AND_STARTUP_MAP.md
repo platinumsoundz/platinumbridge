@@ -15,7 +15,8 @@ Plugin bootstrap
   ├── Combat pipeline
   ├── UI coordinator
   ├── Audit log service
-  ├── Economy + reward ledger (next foundation)
+  ├── Economy transaction gateway
+  ├── Admin / Developer settings
   ├── Admin / Developer tools (later)
   └── Third-party adapters
         └── translate external plugin APIs into Platinum services
@@ -60,6 +61,7 @@ Shutdown is reverse dependency order: stop accepting new work, save/unload playe
 | ui | action bar, title and boss bar channels | Bukkit display APIs |
 | audit | queued structured audit records | plugin data folder and scheduler |
 | economy | validated transactions and provider routing | audit service; optional Vault provider |
+| admin | allowlisted developer settings and confirmation | audit service |
 
 The current bootstrap registers these modules after the legacy managers. Audit starts before economy so transaction outcomes can be recorded. This is a transitional arrangement; final ordering will be enforced through explicit module dependencies before large-scale migration.
 
