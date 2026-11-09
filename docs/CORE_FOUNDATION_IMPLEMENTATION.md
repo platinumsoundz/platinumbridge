@@ -63,6 +63,14 @@ Package: `com.platinum.core.ui`
 - Player quit and module shutdown cleanup.
 - Scoreboard, tab, nametag, hologram, chat and inventory menus remain outside this first pass until their existing owners are fully mapped.
 
+### Audit logging
+Package: `com.platinum.core.audit`
+
+- Structured records for actor, actor UUID, action ID, target, outcome and details.
+- Queued JSON Lines output, UTC daily files and periodic flush.
+- Bounded queue, validated action IDs, JSON control-character escaping and orderly shutdown flush.
+- Intended as the audit foundation for privileged Admin/Developer actions and economy transactions; those tools are not yet wired to it.
+
 ## Module dependency map
 
 See [Module Dependency and Startup Map](MODULE_DEPENDENCY_AND_STARTUP_MAP.md) for startup order, dependency direction, cycle-avoidance rules and acceptance checks.
@@ -92,6 +100,7 @@ See [Module Dependency and Startup Map](MODULE_DEPENDENCY_AND_STARTUP_MAP.md) fo
 5. Build the central UI/HUD coordinator and replace unsafe fixed-slot menu behaviour.
 6. Add economy/reward transaction ownership and idempotency.
 7. Implement Admin and Developer Mode with permissions, validation and audit logs.
-8. Complete integrations and optional content modules, including The 5 Sleeves pack.
+8. Wire Admin and Developer actions through the audit service, with explicit permission nodes and confirmation for dangerous changes.
+9. Complete integrations and optional content modules, including The 5 Sleeves pack.
 
 **Approval boundary:** Source changes in this document are limited to the new first-party core foundation and safe bootstrap ordering. Production deployment and merging remain separate approvals.
