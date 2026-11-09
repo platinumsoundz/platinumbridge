@@ -2,7 +2,6 @@ package com.platinum.events;
 
 import com.platinum.Platinum;
 import com.platinum.event.RewardListener; // Added missing import
-import com.platinum.manager.MechanicsManager;
 import com.platinum.menu.PlatinumMenu;
 import org.bukkit.Bukkit;
 
@@ -21,9 +20,7 @@ public class EventsRegister {
         // Register the new RewardListener
         Bukkit.getPluginManager().registerEvents(new RewardListener(plugin), plugin);
 
-        // Delegate game mechanics to the manager
-        new MechanicsManager(plugin).init();
 
-        plugin.getLogger().info("[Platinum 3.0] All events, listeners, and MechanicsManager registered.");
+        plugin.getLogger().info("[Platinum 3.0] Legacy event listeners registered.");
     }
 }
