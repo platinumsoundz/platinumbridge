@@ -118,8 +118,8 @@ public class Platinum extends JavaPlugin implements Listener {
             playerProfileModule = moduleRegistry.registerSafely("profiles", PlayerProfileModule::new);
             abilityModule = moduleRegistry.registerSafely("abilities", AbilityModule::new);
             combatModule = moduleRegistry.registerSafely("combat", CombatModule::new);
-            itemModule = moduleRegistry.registerSafely("items", ItemModule::new);
             contentModule = moduleRegistry.registerSafely("content", ContentModule::new);
+            itemModule = moduleRegistry.registerSafely("items", ItemModule::new);
             platformModule = moduleRegistry.registerSafely("platform", PlatformModule::new);
             uiModule = moduleRegistry.registerSafely("ui", UIModule::new);
             mobProfileModule = moduleRegistry.registerSafely("mob-profiles", MobProfileModule::new);
