@@ -229,3 +229,6 @@ Latest reviewed source commit: `d4473a0882b91474bd0f2aa6df51f07a9b6b89aa`. Lates
 
 
 - Hotbar-number swaps and offhand swaps into containers are also blocked; the join check recognises a key held in the offhand so it does not issue a duplicate.
+
+
+- Join-time legacy key migration now retains one tagged Nether Star and removes duplicate marked keys from storage/offhand.
