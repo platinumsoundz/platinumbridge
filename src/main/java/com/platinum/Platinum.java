@@ -145,7 +145,7 @@ public class Platinum extends JavaPlugin implements Listener {
             forgeModule = moduleRegistry.registerSafely("forge", ForgeModule::new);
             tradeModule = moduleRegistry.registerSafely("trade", TradeModule::new);
             moduleRegistry.enableAll();
-            runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry);
+            runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
             runtimeHealthMonitor.start();
 
             BootstrapStageRunner.runAll(diagnosticService,
