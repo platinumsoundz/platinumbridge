@@ -173,6 +173,45 @@ public final class DiagnosticService {
                 .count();
     }
 
+    public synchronized DiagnosticEntry find(String diagnosticId) {
+        if (diagnosticId == null || diagnosticId.isBlank()) return null;
+        return entries.values().stream().filter(entry -> entry.id.equalsIgnoreCase(diagnosticId.trim()))
+                .map(MutableEntry::snapshot).findFirst().orElse(null);
+    }
+
+    /** Searches newest-first with bounded page sizes. */
+    public synchronized List<DiagnosticEntry> search(String query, DiagnosticSeverity severity,
+                                                       int offset, int limit) {
+        if (offset < 0 || limit < 1) throw new IllegalArgumentException("Invalid diagnostic page bounds.");
+        String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        List<DiagnosticEntry> matches = entries.values().stream()
+                .filter(entry -> severity == null || entry.severity == severity)
+                .filter(entry -> needle.isEmpty()
+                        || entry.id.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.system.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.phase.name().toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.message.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.exceptionType.toLowerCase(Locale.ROOT).contains(needle))
+                .map(MutableEntry::snapshot)
+                .sorted(java.util.Comparator.comparing(DiagnosticEntry::lastSeen).reversed())
+                .toList();
+        if (offset >= matches.size()) return List.of();
+        return matches.subList(offset, Math.min(matches.size(), offset + Math.min(limit, 100)));
+    }
+
+    public synchronized int searchCount(String query, DiagnosticSeverity severity) {
+        String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        return (int) entries.values().stream()
+                .filter(entry -> severity == null || entry.severity == severity)
+                .filter(entry -> needle.isEmpty()
+                        || entry.id.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.system.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.phase.name().toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.message.toLowerCase(Locale.ROOT).contains(needle)
+                        || entry.exceptionType.toLowerCase(Locale.ROOT).contains(needle))
+                .count();
+    }
+
     /**
      * Writes a compact, sanitised snapshot using an atomic replace where supported.
      * This is intended for startup completion and orderly shutdown, not per-tick use.
