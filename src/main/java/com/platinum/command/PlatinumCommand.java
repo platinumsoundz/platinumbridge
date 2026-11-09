@@ -246,11 +246,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     + " | Ledger: " + (rewards.ledger().isAvailable() ? "available" : "unavailable"));
         }
 
-        var modules = plugin.getModuleRegistry();
-        if (modules == null) {
+        var moduleRegistry = plugin.getModuleRegistry();
+        if (moduleRegistry == null) {
             sender.sendMessage(ChatColor.RED + "ModuleRegistry: NOT INITIALIZED");
         } else {
-            long failed = modules.snapshots().stream()
+            long failed = moduleRegistry.snapshots().stream()
                     .filter(m -> m.state() == com.platinum.core.module.ModuleState.FAILED).count();
             sender.sendMessage(ChatColor.GRAY + "ModuleRegistry: " + modules.snapshots().size()
                     + " registered, " + failed + " failed");
