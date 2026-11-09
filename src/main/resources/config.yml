@@ -43,6 +43,8 @@ core:
       acid-rain-enabled: true
       acid-rain-chance-per-check: 0.02
       acid-rain-damage: 1.0
+      # Each worn leather armour piece reduces acid rain damage by this fraction (maximum 25% per piece).
+      acid-rain-leather-protection-per-piece: 0.15
       acid-rain-damage-interval-seconds: 10
       acid-rain-duration-minutes: 3
       blood-moon-chance-per-check: 0.002
