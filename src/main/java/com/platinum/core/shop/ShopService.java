@@ -60,11 +60,18 @@ public final class ShopService {
                 }
                 BigDecimal price = new BigDecimal(item.getString("price", "0"))
                         .setScale(2, RoundingMode.UNNECESSARY);
-                if (price.signum() <= 0 || price.compareTo(new BigDecimal("1000000000000.00")) > 0) {
-                    throw new IllegalArgumentException("Price must be positive and within the economy limit.");
+                BigDecimal sellPrice = new BigDecimal(item.getString("sell-price", "0"))
+                        .setScale(2, RoundingMode.UNNECESSARY);
+                if (price.signum() <= 0 || price.compareTo(new BigDecimal("1000000000000.00")) > 0
+                        || sellPrice.signum() < 0 || sellPrice.compareTo(price) > 0) {
+                    throw new IllegalArgumentException("Buy price must be positive; sell price must be between zero and buy price.");
                 }
                 String name = item.getString("name", material.name().replace('_', ' '));
-                products.put(id, new ShopProduct(id, material, amount, price, name));
+                String category = item.getString("category", "misc").trim().toLowerCase(Locale.ROOT);
+                if (!category.matches("[a-z0-9_-]{1,24}")) {
+                    throw new IllegalArgumentException("Invalid marketplace category.");
+                }
+                products.put(id, new ShopProduct(id, category, material, amount, price, sellPrice, name));
             } catch (RuntimeException invalid) {
                 plugin.getLogger().warning("[Shop] Ignoring product '" + rawId + "': " + invalid.getMessage());
             }
@@ -78,6 +85,64 @@ public final class ShopService {
 
     public ShopProduct product(String id) {
         return products.get(normalizeId(id));
+    }
+
+    public List<String> categories() {
+        return products.values().stream().map(ShopProduct::category).distinct().toList();
+    }
+
+    public List<ShopProduct> products(String category) {
+        String normalized = Objects.requireNonNull(category, "category").trim().toLowerCase(Locale.ROOT);
+        return products.values().stream().filter(product -> product.category().equals(normalized)).toList();
+    }
+
+    public SaleResult sell(Player player, String productId) {
+        requirePrimaryThread();
+        Objects.requireNonNull(player, "player");
+        ShopProduct product;
+        try {
+            product = products.get(normalizeId(productId));
+        } catch (RuntimeException invalidId) {
+            return new SaleResult(false, null, 0, "That product is unavailable.");
+        }
+        if (product == null) return new SaleResult(false, null, 0, "That product is unavailable.");
+        if (product.sellPrice().signum() <= 0) {
+            return new SaleResult(false, product, 0, "This item cannot be sold here.");
+        }
+        Inventory inventory = player.getInventory();
+        ItemStack[] before = cloneContents(inventory.getStorageContents());
+        int remaining = product.amount();
+        for (int slot = 0; slot < inventory.getStorageContents().length && remaining > 0; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack == null || stack.getType() != product.material() || stack.hasItemMeta()) continue;
+            int take = Math.min(remaining, stack.getAmount());
+            if (take == stack.getAmount()) inventory.setItem(slot, null);
+            else {
+                ItemStack reduced = stack.clone();
+                reduced.setAmount(stack.getAmount() - take);
+                inventory.setItem(slot, reduced);
+            }
+            remaining -= take;
+        }
+        int sold = product.amount() - remaining;
+        if (sold == 0) return new SaleResult(false, product, 0, "You do not have enough plain " + product.name() + ".");
+        BigDecimal payout = product.sellPrice().multiply(BigDecimal.valueOf(sold))
+                .divide(BigDecimal.valueOf(product.amount()), 2, RoundingMode.DOWN);
+        EconomyResult credit;
+        try {
+            credit = plugin.getEconomyModule().service().deposit(player.getUniqueId(), payout,
+                    "market:sell:" + UUID.randomUUID(), "Marketplace sale: " + product.id() + " x" + sold);
+        } catch (RuntimeException failure) {
+            inventory.setStorageContents(before);
+            return new SaleResult(false, product, 0, "The sale failed; your items were restored.");
+        }
+        if (!credit.successful()) {
+            inventory.setStorageContents(before);
+            return new SaleResult(false, product, 0, "The sale payment failed; your items were restored.");
+        }
+        plugin.getLogger().info("[Shop] " + player.getUniqueId() + " sold " + product.id()
+                + " x" + sold + " for " + payout + ".");
+        return new SaleResult(true, product, sold, "Sold " + sold + " for " + payout + ".");
     }
 
     public PurchaseResult purchase(Player player, String productId) {
@@ -167,7 +232,8 @@ public final class ShopService {
         return normalized;
     }
 
-    public record ShopProduct(String id, Material material, int amount, BigDecimal price, String name) {
+    public record ShopProduct(String id, String category, Material material, int amount,
+                              BigDecimal price, BigDecimal sellPrice, String name) {
         public ItemStack createItem() {
             ItemStack item = new ItemStack(material, amount);
             org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
@@ -178,6 +244,8 @@ public final class ShopService {
             return item;
         }
     }
+
+    public record SaleResult(boolean successful, ShopProduct product, int amount, String message) { }
 
     public enum Status {
         SUCCESS, UNKNOWN_PRODUCT, INVENTORY_FULL, INSUFFICIENT_FUNDS, PAYMENT_FAILED, REFUND_REQUIRED
