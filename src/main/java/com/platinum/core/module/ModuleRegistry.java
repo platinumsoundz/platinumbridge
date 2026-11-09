@@ -104,7 +104,7 @@ public final class ModuleRegistry {
                 if (entry.context != null) {
                     entry.context.close();
                 }
-                if (entry.state == ModuleState.FAILED || entry.state == ModuleState.REGISTERED) {
+                if (entry.state == ModuleState.REGISTERED) {
                     entry.state = ModuleState.DISABLED;
                 }
             }
