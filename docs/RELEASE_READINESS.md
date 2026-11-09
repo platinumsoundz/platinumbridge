@@ -283,7 +283,7 @@ Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbri
 - [x] Admin Nether Star RPG Systems Controls for movement-family, flight, mob, mob-nameplate and boss-bar config gates.
 - [x] Persistent hostile-mob common rank/default-level metadata, gated off by default.
 - [x] Optional spawn-time mob level nameplates; common mobs remain hidden by default and existing custom names are preserved.
-- [ ] Runtime refresh/removal for mob nameplates after configuration changes.
+- [x] Refresh/removal of Platinum-owned mob nameplates after admin configuration changes; unrelated custom names are preserved.
 - [x] Boss-bar priority arbitration foundation, owner clearing, expiry and restoration.
 - [ ] Wire event and boss producers to distinct owner IDs and complete event-specific HUD lifecycle.
 - [ ] Advanced movement, mountaineering, rope, aquatic, aerial, weather and mob AI implementations.
