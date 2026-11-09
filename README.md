@@ -1,73 +1,166 @@
 # PlatinumBridge
 
-**A standalone, modular Paper gameplay plugin delivered as one JAR.**
+<p align="center">
+  <strong>A modular Minecraft Paper platform for Platinum Survival</strong><br/>
+  One plugin. Shared systems. Consistent player experience.
+</p>
 
-PlatinumBridge is being built as the shared foundation for Platinum Survival/RPG and, later, a separately isolated **The 5 Sleeves** server profile. It should own the gameplay systems deliberately brought into scope, with one consistent player experience and a Nether Star control centre.
+<p align="center">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Paper-2E8B57"/>
+  <img alt="Language" src="https://img.shields.io/badge/language-Java%2025-orange"/>
+  <img alt="Status" src="https://img.shields.io/badge/status-in%20development-yellow"/>
+  <img alt="Release" src="https://img.shields.io/badge/release-not%20ready-lightgrey"/>
+  <img alt="Repository" src="https://img.shields.io/badge/repository-private-blue"/>
+</p>
 
-> **Current state (2026-11-09):** active implementation on `feature/standalone-core`. Several native systems are present in source, but the build has not yet been verified successfully and no clean Paper boot or player-facing acceptance test has been recorded. This is not yet a publishable release.
+PlatinumBridge is the shared gameplay and integration foundation for **Platinum Survival**. Its goal is to bring deliberately selected systems into one maintainable, modular Paper plugin, with consistent player data, progression, economy, content identities, permissions and a central in-game control centre.
+
+The intended delivery is **one plugin JAR with internally separated modules**. This is an active development project, not a published or production-ready release.
+
+> **Current status:** implementation is in progress on `feature/standalone-core`. Source code exists for a number of gameplay systems, but a successful clean CI build, packaged candidate, clean target-server boot and player acceptance test must be evidenced before installation. Do not install an unverified build on the live MineKeep server.
+
+---
+
+## Project at a glance
+
+| Area | Direction |
+|---|---|
+| Server platform | Paper |
+| Build | Gradle |
+| Language/runtime target | Java 25 (target compatibility must be confirmed against the actual host before release) |
+| Delivery | One PlatinumBridge plugin JAR |
+| Primary player interface | Nether Star menu and shared GUI framework |
+| Development source of truth | Private GitHub repository |
+| Active branch | `feature/standalone-core` |
+| First target | Platinum Survival |
+| Future profile | The 5 Sleeves, isolated and disabled by default |
+| Client support | Java first, Bedrock through the host's Geyser/Floodgate route and platform-specific presentation where required |
+
+## What is being built
+
+The current source and roadmap cover these major areas:
+
+- **Core platform:** module lifecycle, shared services, configuration, permissions, audit and diagnostics.
+- **Player identity and progression:** UUID-based profiles, levels, skills, unlocks and player records.
+- **Economy and commerce:** native currency, catalogues, shops, selling, transactions and future trading.
+- **Survival:** thirst, stamina, temperature, injuries, medical items and world events.
+- **Combat and equipment:** combat foundations, canonical item identity, equipment and upgrade paths.
+- **Mobs and encounters:** behaviour profiles, difficulty, bosses and reward handling.
+- **World and adventure:** quests, exploration, dungeons, player properties and world activities.
+- **Future expansion:** original collectible creatures, creature battles, vehicles, professions, competitions and richer world systems.
+- **Cross-platform presentation:** capability-aware Java/Bedrock menus, resource packs and content mappings.
+
+The roadmap is broader than the current implementation. A feature appearing in a document or menu is not proof that it is ready to use.
 
 ## Start here
 
-1. [Current Release Readiness](docs/RELEASE_READINESS.md) — authoritative snapshot of what exists, what is safe to expose, and the release gates.
-2. [Master Roadmap](ROADMAP.md) — current phases and priorities.
-3. [Start Guide](docs/START_HERE.md) — project rules and development handover.
-4. [Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md) — ordered work packages.
-5. [Decision Register](docs/DECISION_REGISTER.md) — confirmed decisions and unresolved technical choices.
-6. [Standalone Parity and Dependency Review](docs/STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md) — reference feature comparison and dependency policy.
-7. [Third-Party Documentation Review](docs/THIRD_PARTY_DOCUMENTATION_REVIEW.md) — upstream feature documentation, design clues, integration boundaries and licence cautions.
-7. [UI Integration and Preservation](docs/UI_INTEGRATION_AND_PRESERVATION.md) — preserve existing menu designs and route player actions through shared navigation.
-8. [Core Foundation Implementation](docs/CORE_FOUNDATION_IMPLEMENTATION.md) — earlier foundation work and its limitations.
-9. [Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md) — configuration and feature inventory.
+Read these in order when joining the project or starting a new development task:
 
-## Confirmed direction
+1. **[Agent and contributor instructions](AGENTS.md)** — mandatory working rules, branch safety and task workflow.
+2. **[Project Start Guide](docs/START_HERE.md)** — current project direction and handover.
+3. **[Development Operating System](docs/DEVELOPMENT_OPERATING_SYSTEM.md)** — batch planning, agent roles, indexing and quality gates.
+4. **[Release Readiness](docs/RELEASE_READINESS.md)** — evidence-based implementation and release status.
+5. **[Master Roadmap](ROADMAP.md)** — phases, priorities and milestones.
+6. **[Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md)** — dependency-ordered work packages.
+7. **[Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md)** — complete planned feature scope.
+8. **[Decision Register](docs/DECISION_REGISTER.md)** — confirmed decisions and unresolved technical choices.
+9. **[Standalone Architecture](docs/STANDALONE_ARCHITECTURE.md)** — module and service architecture.
+10. **[Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md)** — current configuration and code ownership.
+11. **[Cross-platform Bedrock Architecture](docs/CROSS_PLATFORM_BEDROCK_ARCHITECTURE.md)** — Java/Bedrock capability and resource-pack strategy.
 
-- One Paper plugin JAR, internally modular. Paper API and the Java runtime are platform requirements, not bundled gameplay plugins.
-- Reimplement desired gameplay behaviour natively; do not embed or copy third-party plugin JARs/source without verified licence rights.
-- Keep routine player actions in the Nether Star GUI. Commands remain optional shortcuts and staff/diagnostic tools.
-- Preserve the existing designed menus and upgrade them; do not replace them with disconnected menu systems.
-- Implemented features should be usable; incomplete features should be visibly marked **Coming soon** or **Disabled** and must not lead into broken flows.
-- Feature modules must use shared profiles, item identities, economy/transaction services, permissions, audit and UI navigation.
-- The Platinum Sword and Sleeve prototype remain the limited custom-equipment test scope. No expanded melee catalogue until separately approved.
-- The 5 Sleeves remains disabled by default and isolated to its own future server profile.
-- Work on a feature branch. No merge, public release, live server edit, plugin retirement or deployment without explicit Owner approval.
+For a specific task, read the relevant feature specification and tests as well. Prefer current source and Release Readiness over older historical audit notes.
 
-## Current engineering snapshot
+## Development workflow
 
-Native source currently includes player profiles and progression, an 11-skill catalogue, internal placeholders, movement/ability and combat foundations, Platinum Sword identity/modifier, native economy and shop catalogue, Auto-Sell Chest, whitelisted spawner items, survival needs/conditions/medical items, Blood Moon and Acid Rain events, Forge upgrade foundations, and player trading with a Nether Star GUI.
+PlatinumBridge is developed in coordinated, dependency-aware batches:
 
-This list describes source coverage, **not verified release readiness**. Important gaps remain: successful build and runtime boot, full menu/action verification, durable trade escrow recovery, complete economy/shop transaction safety, and feature-specific gameplay tests. See the [release-readiness report](docs/RELEASE_READINESS.md) for the exact evidence labels.
+1. **Orient:** read the agent instructions, current status, relevant architecture and feature entries.
+2. **Plan:** identify dependencies, files, data/config changes, risks and acceptance criteria.
+3. **Build:** implement a coherent vertical slice on the approved development branch.
+4. **Verify:** run the clean Gradle build and relevant automated tests; inspect failure paths.
+5. **Review:** check security, performance, permissions, persistence, Java/Bedrock behaviour and regression risks.
+6. **Record:** update feature status, indexes, docs, test evidence and known limitations.
+7. **Hand over:** report commits, changed areas, verification results and the next batch.
 
-## Build and release
+Large batches are welcome when systems share foundations and can be tested together. Avoid mixing unrelated high-risk changes into one unreviewable batch. Keep each batch independently understandable and reversible.
 
-The intended delivery is one plugin JAR. The current CI target is Java 25 with Paper API 26.1.2 build 74, but the latest GitHub Actions run failed without exposing job steps or logs. No successful build or clean server boot has been confirmed. Do not install this branch yet.
+## Build and verification
 
-A first test release should be a clearly labelled **private test candidate**, not a public stable release. It may expose only features that pass build, startup, permission, GUI, persistence and gameplay checks. Everything else should be visibly disabled or marked Coming soon. Public release and production migration require separate Owner approval.
+The repository's intended CI build uses the Gradle wrapper:
 
-## Branch
+```bash
+./gradlew --no-daemon clean test build
+```
 
-Active work: `feature/standalone-core`
+The CI workflow is expected to compile, run tests, package the plugin, verify key JAR contents and publish diagnostics/artifacts.
 
-Do not merge into the default branch or alter the live MineKeep server without explicit approval.
+A successful source compile is only one verification level:
 
-### Private test handover
+| Evidence label | Meaning |
+|---|---|
+| Implemented | Relevant source exists and is connected to the current architecture. |
+| Code reviewed | Logic, dependencies and failure handling have been inspected. |
+| Build verified | Clean CI compile, tests and packaging succeeded. |
+| Runtime verified | Plugin enabled/disabled cleanly on the target Paper runtime. |
+| Feature verified | The player/staff workflow and important edge cases passed acceptance tests. |
+| Release ready | All release gates and Owner approvals are satisfied. |
 
-The separate-server installation and acceptance checklist is [docs/PRIVATE_TEST_SERVER_CHECKLIST.md](docs/PRIVATE_TEST_SERVER_CHECKLIST.md). The intended archive name is `PlatinumBridge-0.1.0-test.jar`; the plugin descriptor name remains `Platinum` deliberately so the existing `plugins/Platinum` data folder is not silently renamed.
+Never describe a feature or JAR as tested, working or release-ready without the corresponding evidence.
 
+## Safety and change control
 
-### Current first-test blocker
+- Work on `feature/standalone-core` or another specifically approved development branch.
+- Do not merge, publish, deploy, install on MineKeep, alter production settings, modify live player data or remove existing plugins without explicit Owner approval.
+- Use GitHub as the source of truth; the Owner should not need a local clone or development environment for normal work.
+- Do not introduce third-party gameplay-plugin dependencies into the core JAR.
+- Do not copy, bundle or redistribute third-party code, assets or JARs without verified provenance and licence rights.
+- Keep optional integrations isolated behind adapters. Their failure must not disable unrelated core gameplay.
+- Preserve player-facing actions in the Nether Star GUI. Commands are optional shortcuts or staff/diagnostic tools.
+- Keep incomplete features disabled or clearly marked Coming Soon.
+- Treat player data, transactions, migrations, economy, permissions and server-world changes as high-risk.
+- Never delete historical assets, libraries, data or configuration merely to tidy the repository. Audit first.
+- No unexpected paid services or infrastructure should be introduced.
 
-A source audit has added module dependency tests and hardened Auto-Sell Chest protections. The current GitHub Actions job is still failing before any runner is assigned (`runner_id=0`, zero steps); this is not a Java compile result. No installable JAR is available until CI actually executes and passes.
+## Repository structure
 
+```text
+.
+├── .github/
+│   └── workflows/       # CI and repository automation
+├── docs/                # Architecture, roadmap, audits and specifications
+├── libs/                # Historical/reference artefacts; audit provenance before reuse
+├── src/
+│   ├── main/java/       # Plugin and native module source
+│   ├── main/resources/  # Plugin metadata and default configuration
+│   └── test/java/       # Automated tests
+├── tools/               # Development and indexing utilities
+├── AGENTS.md            # Instructions for coding agents
+├── ROADMAP.md
+├── build.gradle
+└── README.md
+```
 
-## First cross-play test target — Samsung Galaxy S23+
+Some legacy/runtime folders may still exist in the repository. Their presence does not make them part of the distributable plugin. See the repository hygiene audit in the Development Operating System before moving or removing anything.
 
-Paper is the selected baseline for the first private test candidate. The immediate goal is to validate server-authoritative Platinum gameplay from the S23+ Bedrock client through MineKeep's managed Geyser/Floodgate route. This does not require two gameplay plugins: the core gameplay remains on the Paper server, with Bedrock-specific presentation and mappings added only where needed.
+## First private test milestone
 
-The S23+ test plan is [docs/S23_BEDROCK_TEST_PLAN.md](docs/S23_BEDROCK_TEST_PLAN.md). Purpur remains a later Paper-derived compatibility option; it is not the first target. The configured build baseline is Java 25 / Paper API 26.1.2 build 74, but MineKeep's actual server/runtime must be confirmed before installation.
+The first candidate should contain a coherent, usable slice of the current systems, not every future feature. It must have:
 
-The first test should use vanilla-compatible item representations and validate joining, the Nether Star menu, progression, survival, events and shared world behaviour. Custom Bedrock pack delivery/mappings are a separate gate. No live MineKeep changes or JAR installation are authorised by this plan.
+- a successful clean build and verified JAR checksum;
+- a clean boot and shutdown on a separate fresh Paper server;
+- a working Nether Star menu with no dead-end actions;
+- verified profiles, progression, survival, events, core mobs, economy and essential GUI paths;
+- permission and inventory-safety checks;
+- persistence and restart checks for stateful systems;
+- clearly disabled unfinished features;
+- a documented Java/Bedrock test matrix and known limitations.
 
+The live MineKeep server is not the first test environment.
 
-### First-test diagnostic command
+## Contributing and agent handover
 
-Administrators can use `/platinum platform` on the test server to record the backend version, Java runtime, registered client-platform providers and backend-visible Geyser/Floodgate plugins. Proxy-managed services may not appear in the backend plugin list. The command is read-only and does not change configuration or pack delivery.
+Before starting work, agents must read [AGENTS.md](AGENTS.md). Every task should state its objective, dependencies, allowed scope, acceptance criteria and files likely to change. Every handover must identify the exact branch and commit, tests run, results, unresolved risks and whether documentation/indexes were refreshed.
+
+---
+
+**PlatinumBridge is built in deliberate stages: reliable foundations first, complete player journeys next, major world and content expansion after that.**
