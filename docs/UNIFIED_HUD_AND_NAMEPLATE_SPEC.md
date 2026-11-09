@@ -129,3 +129,12 @@ Every channel is independently switchable. Disabling the HUD must not affect gam
 - MobProfileModule can show spawn-time hostile-mob level nameplates when the mob profile master switch and mob-nameplate switch are enabled and common-mob visibility is enabled. It preserves pre-existing custom names. Runtime updates/removal after config changes, elite rank formatting and chunk lifecycle cleanup remain incomplete.
 - Entity-context placeholders and multi-source boss-bar arbitration remain unimplemented. The existing basic boss-bar service remains separate.
 - This specification is not a claim that the complete HUD is implemented, build-verified or runtime-tested.
+
+## Implementation update — 2026-11-09
+
+- The existing `HudModule` provides a first sidebar with player level, XP, cash, Agility, thirst and stamina, and player nameplates with level prefixes. It respects non-empty main scoreboards rather than replacing them.
+- Per-player sidebar and player-nameplate preferences are persisted in player persistent data and exposed through the Nether Star HUD settings page.
+- Mob rank/nameplate output now receives its data from `MobProfileModule` when mob profiles are enabled.
+- Aerial stamina feedback uses the existing action-bar channel.
+- **Still outstanding:** coordinated multi-owner boss-bar priority queue and restoration, event-specific boss bars, rotating sidebar panels, robust cross-plugin scoreboard ownership/teams, party/rank/title nameplate formatting, and player-side mob-nameplate preferences.
+- HUD work is source-only and not build/runtime verified. External scoreboard conflicts are intentionally handled conservatively by skipping attachment.
