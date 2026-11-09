@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 import java.util.Map;
 
@@ -17,6 +18,81 @@ class PlayerProfileStoreTest {
 
     @TempDir
     Path temporaryDirectory;
+
+    private PlayerProfileStore store() {
+        return new PlayerProfileStore(temporaryDirectory, Logger.getLogger("profile-store-test"));
+    }
+
+    @Test
+    void roundTripsSchemaFiveOwnershipAndExactCounters() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        var creature = new com.platinum.core.content.ContentId("platinum", "storm_wolf");
+        profile.ownContent(creature);
+        profile.unlockSleeve(com.platinum.core.sleeve.SleeveIds.SLEEVE_1);
+        profile.equipSleeve(com.platinum.core.sleeve.SleeveIds.SLEEVE_1);
+        profile.setLongStatistic("skills.mining.experience", 9_007_199_254_740_993L);
+        profile.setStatistic("movement.distance", 123.5D);
+        profile.setExperience(250L);
+        store().save(profile);
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(250L, restored.experience());
+        assertEquals(9_007_199_254_740_993L, restored.longStatistic("skills.mining.experience"));
+        assertEquals(123.5D, restored.statistic("movement.distance"));
+        assertTrue(restored.ownsContent(creature));
+        assertTrue(restored.hasSleeve(com.platinum.core.sleeve.SleeveIds.SLEEVE_1));
+        assertEquals(com.platinum.core.sleeve.SleeveIds.SLEEVE_1, restored.equippedSleeve().orElseThrow());
+    }
+
+    @Test
+    void recoversLastKnownGoodProfileWhenPrimaryYamlIsDamaged() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile first = new PlayerProfile(playerId);
+        first.setExperience(100L);
+        store().save(first);
+        PlayerProfile second = new PlayerProfile(playerId);
+        second.setExperience(150L);
+        store().save(second);
+
+        Path primary = temporaryDirectory.resolve("profiles").resolve(playerId + ".yml");
+        Files.writeString(primary, "schema-version: [broken");
+        assertEquals(100L, store().load(playerId).experience());
+    }
+
+    @Test
+    void preservesGoodBackupWhenSavingOverDamagedPrimaryAndRecoversIfPrimaryDisappears() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile first = new PlayerProfile(playerId);
+        first.setExperience(100L);
+        store().save(first);
+        PlayerProfile second = new PlayerProfile(playerId);
+        second.setExperience(150L);
+        store().save(second);
+
+        Path primary = temporaryDirectory.resolve("profiles").resolve(playerId + ".yml");
+        Path backup = temporaryDirectory.resolve("profiles").resolve(playerId + ".yml.bak");
+        Files.writeString(primary, "schema-version: [broken");
+        PlayerProfile replacement = new PlayerProfile(playerId);
+        replacement.setExperience(200L);
+        store().save(replacement);
+
+        Files.writeString(primary, "schema-version: [broken");
+        assertEquals(100L, store().load(playerId).experience());
+        Files.delete(primary);
+        assertEquals(100L, store().load(playerId).experience());
+        assertTrue(Files.isRegularFile(backup));
+    }
+
+    @Test
+    void refusesProfilesWrittenByAFutureSchema() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"),
+                "schema-version: 999\nplayer-uuid: " + playerId + "\n");
+        assertThrows(IOException.class, () -> store().load(playerId));
+    }
 
     @Test
     void refusesToTreatDamagedOrMismatchedProfilesAsBackupSources() throws IOException {
