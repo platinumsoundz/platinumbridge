@@ -217,3 +217,11 @@ These are research references, not dependencies or proof of parity.
 - The burst is bounded and uses the shared mob scheduler, global update/scan budgets and action-bar cue. It does not implement ceiling walking or replace vanilla pathfinding.
 - The Crawler switch is exposed on the existing Nether Star advanced mob behaviour page and remains disabled by default.
 - Source-only; build and gameplay verification remain outstanding.
+
+
+## Crawler archetype — 2026-11-09
+
+- Crawler movement supports Silverfish, Endermites and Cave Spiders. While grounded, dry and targeting a visible player, each can perform a short horizontal scamper burst.
+- Range, force and cooldown are independently configurable. The behaviour shares the central scheduler, global scan/update budgets and nearby action-bar notifications.
+- This is a movement burst, not ceiling walking or replacement pathfinding. Ceiling traversal remains unimplemented.
+- Source-only; compile/runtime verification outstanding.
