@@ -38,6 +38,7 @@ public final class SurvivalModule implements PlatinumModule {
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
     private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> lastDamage = new HashMap<>();
+    private final Map<UUID, Long> lastAcidExposure = new HashMap<>();
 
     public SurvivalModule(PlayerProfileModule profiles) { this.profiles = profiles; }
     @Override public String id() { return "survival"; }
@@ -149,7 +150,8 @@ public final class SurvivalModule implements PlatinumModule {
         private final ModuleContext context;
         private SurvivalListener(ModuleContext context) { this.context = context; }
         @EventHandler public void onJoin(PlayerJoinEvent e) { initialise(e.getPlayer()); }
-        @EventHandler public void onQuit(PlayerQuitEvent e) { lastDamage.remove(e.getPlayer().getUniqueId()); }
+        @EventHandler public void onQuit(PlayerQuitEvent e) { lastDamage.remove(e.getPlayer().getUniqueId());
+            lastAcidExposure.remove(e.getPlayer().getUniqueId()); }
 
         @EventHandler public void onDamage(EntityDamageEvent e) {
             if (!(e.getEntity() instanceof Player player) || player.getGameMode() == GameMode.CREATIVE
@@ -186,7 +188,11 @@ public final class SurvivalModule implements PlatinumModule {
                     || e.getTo() == null || !e.getTo().getBlock().getType().isAir()
                     || e.getTo().getBlock().getLightFromSky() == 0) return;
             Player player = e.getPlayer();
-            if (random.nextDouble() < 0.03) player.damage(context.plugin().getConfig().getDouble("core.survival.events.acid-rain-damage", 1));
+            long now = System.currentTimeMillis();
+            if (now - lastAcidExposure.getOrDefault(player.getUniqueId(), 0L) >= 5_000L && random.nextDouble() < 0.03) {
+                player.damage(context.plugin().getConfig().getDouble("core.survival.events.acid-rain-damage", 1));
+                lastAcidExposure.put(player.getUniqueId(), now);
+            }
         }
 
         @EventHandler public void onSpawn(CreatureSpawnEvent e) {
