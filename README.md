@@ -15,6 +15,7 @@ PlatinumBridge is intended to become a reusable game platform for multiple Minec
 5. [Independent Platform Specification](docs/PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md) — complete product and architecture requirements.
 6. [Development Blueprint](docs/PLATINUMBRIDGE_BLUEPRINT.md) — repository audit and delivery batches.
 7. [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md) — intended Gradle pipeline, dependency policy and clean Paper test-server setup.
+8. [IntelliJ Setup](docs/INTELLIJ_SETUP.md) — how to clone the GitHub repository and open/build it in IntelliJ IDEA.
 
 ## Product decisions at a glance
 
