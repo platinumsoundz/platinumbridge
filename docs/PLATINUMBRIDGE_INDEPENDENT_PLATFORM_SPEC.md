@@ -929,3 +929,178 @@ No new gameplay module is complete until its UI contribution manifest, screen-sp
 - EconomyShopGUI GUI configuration: https://wiki.gpplugins.com/economyshopgui/file-configuration/config.yml
 - EssentialsX chat configuration: https://github.com/EssentialsX/Essentials/blob/2.x/Essentials/src/main/resources/config.yml
 - Paper Adventure display APIs: https://docs.papermc.io/adventure/
+
+
+---
+
+## 16. Platform-wide architecture completion and multi-server content-pack strategy
+
+**Status:** Design direction for review; no implementation or live-server changes authorised by this document.
+
+### 16.1 Product identity
+
+PlatinumBridge is a reusable, modular Paper game-platform plugin delivered as one JAR. It is not tied to one server, game mode, brand theme or fictional universe. A server installation selects a versioned server profile, enabled modules, content packs, UI theme and ruleset.
+
+The same compatible JAR should be usable on:
+- The existing Platinum survival/RPG server, using the normal Platinum server profile.
+- A separate future The 5 Sleeves server, using the same core JAR plus the optional 5 Sleeves content pack and its own server profile.
+- Future Platinum servers with their own profiles/content packs, subject to compatibility testing.
+
+This is a shared codebase and deployment artifact, not shared live state. Each server has separate configuration, world data, player progression, economy, audit history, secrets and backups by default. Cross-server identity, progression or economy sharing is a later opt-in connector feature and must never happen implicitly.
+
+### 16.2 Core versus content
+
+**Core owns reusable mechanics and contracts:** profiles, permissions, persistence, economy, items, attributes, progression, skills, combat, entities, quests, world/region rules, UI/HUD, events, rewards, audit, diagnostics and module lifecycle.
+
+**Content packs own setting-specific definitions:** names, lore, factions, classes, weapons, relics, creatures, bosses, quest lines, dialogue, locations, recipes, loot tables, sounds, visual assets and progression presentation.
+
+A content pack must call documented core services. It must not fork core code, bypass permissions, write directly to another module's database tables, or create a competing HUD/menu framework.
+
+Use namespaced IDs, for example `core:iron_sword`, `platinum:miner`, `sleeves:relic_<id>`, `sleeves:faction_<id>`. The exact final naming convention is to be formalised before implementation. IDs must be stable and independent of display names/translations.
+
+### 16.3 The 5 Sleeves optional pack
+
+Create a separately toggleable `the_5_sleeves` content pack / feature module. It is **disabled by default** and absent from the normal server's player-facing menus, HUD, commands, loot, recipes, mobs, quests, world generation and announcements while disabled.
+
+When enabled on the dedicated 5 Sleeves server, it may provide:
+- Universe identity, lore, terminology, journals and codex.
+- Tribe/faction identities, ranks, reputation and relationships.
+- Canon-compatible character classes, disciplines and progression definitions.
+- Original weapons, armour, tools, relics and ancient technology.
+- Universe-specific creatures, elites, bosses and encounter definitions.
+- Exploration, discovery, archaeology, hidden locations and world events.
+- Story campaigns, dialogue, NPCs, quest chains and choices.
+- Universe-specific crafting, materials, recipes, loot and collections.
+- Its own UI theme, menu labels, sounds, announcements and optional resource-pack assets.
+
+The pack supplies definitions and adapters, not duplicate implementations of core systems. For example, a relic uses the shared item registry, a tribe uses shared permissions/reputation/party or guild contracts as appropriate, and a boss uses shared entity, combat, reward, quest and audit services.
+
+All existing established 5 Sleeves canon must be stored in reviewed content/lore documents and validated against the owner's source material. Do not invent or silently alter canon. Separate canon facts from optional game mechanics and implementation notes.
+
+### 16.4 Activation and isolation controls
+
+- Global default: disabled.
+- Activation requires Owner permission, a clear preview of the content pack/version/dependencies and an explicit confirmation.
+- Production activation should require a controlled restart unless a specific subsystem is proven safe for hot activation. Do not promise hot reload for world generation, registry identity or schema changes.
+- Developer Mode may expose a content-pack manager, but Developer permission alone does not grant authority to activate a universe pack on the production server.
+- Provide an obvious enabled/disabled status, pack version, validation report and disable plan.
+- Disabling must stop pack listeners/tasks/commands and hide pack-owned UI/content safely; it must not delete player data or silently invalidate saved items.
+- Pack-owned player data remains namespaced and dormant if the pack is disabled. Re-enabling a compatible version restores access.
+- Pack removal requires a migration/export/retention decision and backup; it is not equivalent to toggling off.
+- Do not load pack assets, lore, recipes, mobs or commands on a server where the pack is disabled.
+- No cross-server data sharing by default. Use distinct server IDs and storage namespaces, and reject accidental reuse of another server's data directory.
+- Validate pack compatibility against the core API and content schema before enabling it.
+
+### 16.5 Server profile model
+
+Each installation has an explicit server identity/profile, for example `platinum_survival` or `the_5_sleeves`. The profile references:
+- Unique server ID and display identity.
+- Core and content schema versions.
+- Enabled modules and their dependency graph.
+- Enabled content packs and pinned versions.
+- UI theme, HUD preset defaults and feature presentation.
+- World/region rules and gameplay difficulty profile.
+- Economy/progression tuning and enabled currencies.
+- Optional integration adapters.
+- Data namespace and backup policy.
+
+Profiles are declarative and validated at startup. Secrets do not belong in portable content packs or committed profile files. A profile change produces a diff, validation result and audit record. High-impact changes require confirmation and, where necessary, restart.
+
+### 16.6 Stable extension contracts and module dependency graph
+
+Before large gameplay modules are implemented, define and test versioned service contracts. Initial dependency direction:
+
+1. Bootstrap, platform compatibility and deterministic lifecycle.
+2. Typed configuration, schema validation, settings registry and secret handling.
+3. Module registry, dependency resolver, service registry and capability reporting.
+4. Scheduler abstraction, thread rules, internal event bus and cancellation/lifecycle scopes.
+5. Player identity/profile domain model and persistence repositories/migrations.
+6. Permission/context engine and audit/security policy.
+7. Economy ledger and atomic transaction service.
+8. Item/content registry, namespaced IDs and metadata validation.
+9. Reward engine, progression/attributes and cooldown/idempotency services.
+10. UI/HUD coordinator, menu/session router, message/localisation service.
+11. World/region/location and protection contracts.
+12. Content-pack loader, pack validation, dependency manifests and server profiles.
+13. Gameplay vertical slices: gathering, combat, equipment, entities, quests, parties/guilds, pets, crafting, marketplace and adventures.
+
+This is the intended dependency order, not a requirement to finish each entire subsystem before beginning the next. Each foundation should expose a small tested contract and a working vertical slice. Feature modules must depend on interfaces/services, not reach into another module's private classes or database tables. Detect dependency cycles before enabling modules.
+
+### 16.7 Additional platform-wide design requirements
+
+**Player lifecycle and identity**
+- UUID is the primary identity; names are mutable display metadata.
+- Define first-join, returning, reconnect, death, respawn, world transfer and profile-unavailable behaviour.
+- Profile creation and reward grants must be idempotent.
+- Define data export, retention, deletion and recovery rules.
+
+**Transactions and consistency**
+- Economy changes use an auditable ledger and atomic operations.
+- Trade, auction, shop, reward and guild-bank flows need explicit pending/completed/cancelled/expired states.
+- Use transaction IDs and idempotency keys to prevent duplicate payouts after retries/restarts.
+- Never trust client-provided prices, rewards, cooldowns or permission decisions.
+
+**Anti-exploit and abuse controls**
+- Server-authoritative validation for rewards, damage, cooldowns, item ownership and progression.
+- Configurable rate limits and bounded work queues.
+- Detect repeat kill/reward farming, duplicate event handling and suspicious economic transfers.
+- Log evidence and flag for staff review; do not automatically punish solely on a weak heuristic.
+- Separate gameplay balancing from security limits so Developer Mode cannot accidentally disable core protections without Owner-authorised override.
+
+**World and region context**
+- Support per-world rules, region tags, safe zones, difficulty profiles and content-pack eligibility.
+- World generation or irreversible block/world changes require separate compatibility, backup and staging plans.
+- Do not assume a world-management plugin's API or data format; adapt only after audit.
+
+**Content authoring**
+- Content definitions have IDs, schema versions, validation, dependencies and clear error locations.
+- Provide templates, preview/test mode, import/export, version history and rollback.
+- Validate references (missing item, skill, mob, quest, sound, region or reward IDs) before activation.
+- Separate display text from IDs and support localisation.
+- Never execute arbitrary Java, scripts or expressions from untrusted content files.
+
+**Operational quality**
+- Structured logs with correlation/action IDs; redact secrets and avoid unnecessary personal data.
+- Health/readiness states for modules and adapters.
+- Performance budgets for tick-time work, task counts, memory/cache size and async queues.
+- Backups must be verified by restore tests, not merely reported as successful writes.
+- Publish a tested Paper/Minecraft/Java compatibility matrix; compilation alone is not compatibility proof.
+- Keep optional adapters isolated. Core startup and normal gameplay must work when third-party plugins, Guild, external APIs or content packs are absent.
+- Keep the existing approval rule: branch-based development and staging first; no merge, live config changes, plugin retirement or deployment without explicit owner approval.
+
+### 16.8 Expanded feature catalogue to complete the gameplay platform
+
+These are candidate systems, not a commitment to build all of them immediately:
+
+- Crafting professions, recipe discovery, stations, salvage, repair, reforging and material refinement.
+- Player trading, escrow, auctions, shops, player businesses, banking and economic sinks.
+- Achievements, collections, codex, exploration records, boss records and seasonal challenges.
+- Parties, friends, guilds, ranks, guild banks, shared objectives and group matchmaking.
+- Housing, player towns, land ownership, claims and region permissions.
+- Fishing, farming, cooking, gathering, mining, woodcutting and expedition systems.
+- Mounts, pets, companions, storage and companion missions.
+- Dungeons, instanced encounters where feasible, world bosses, invasions and dynamic events.
+- Reputation, factions, bounties, tournaments, arenas and player challenges.
+- Moderation, reports, staff notes, appeals, sanctions and evidence/audit history.
+- Accessibility, localisation, optional resource packs, Java/Bedrock fallbacks and per-player interface preferences.
+- Content creator tools for items, mobs, bosses, abilities, quests, NPCs, events and UI layouts.
+
+### 16.9 Delivery strategy and definition of ready
+
+Do not begin with a broad rewrite or attempt to ship every feature in one release.
+
+**Foundation milestone:** source/build audit; deterministic bootstrap; service lifecycle; configuration/schema validation; module registry; diagnostics; profile/persistence contracts; permissions/audit; test harness.
+
+**First vertical slice:** one complete player journey using the foundations: profile creation, one progression action, one reward, one item, one UI display, persistence across restart, permission checks and audit evidence.
+
+**Second vertical slice:** one complete economy flow: earn, inspect balance, purchase, ledger entry, inventory delivery, duplicate/retry protection and restart recovery.
+
+**Third vertical slice:** one complete content-driven encounter: spawn/trigger, combat, loot, XP, quest progress, UI feedback and audit.
+
+**Platform expansion:** add gathering, skills, equipment, crafting, quests, bosses, pets, guilds and marketplace one module at a time, using the same services.
+
+**5 Sleeves validation:** first prove the optional content-pack loader with a tiny harmless test pack. Then create the 5 Sleeves pack on a separate staging server profile, verify disabled-by-default isolation on the normal profile, and only then populate canon-approved content.
+
+A batch is ready to start only when its dependencies/contracts, acceptance criteria, migration/data impact, test plan, permissions, UI/HUD contribution, performance risks and rollback path are documented.
+
+**No implementation, content activation, live server change, plugin removal, merge or deployment is authorised by this planning addition.**
