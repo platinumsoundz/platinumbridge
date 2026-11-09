@@ -201,7 +201,7 @@ Do not combine these labels into a misleading single completion percentage.
 - [x] Register first-phase freerunning ability handlers with stamina, cooldown and Agility gates (source only; unverified).
 - [x] Add player-facing Nether Star Movement & Freerunning progression page (source only; unverified).
 - [x] Add optional Elytra stamina upkeep without replacing vanilla glide physics (source only; unverified).
-- [x] Add persistent mob level/rank metadata, optional distance/depth level scaling and one-time rank stat scaling (source only; unverified).
+- [x] Add persistent mob level/rank metadata, optional distance/depth level scaling, one-time rank stat scaling and a capped ground-hunter pursuit burst (source only; unverified).
 - [x] Add paginated admin controls for movement, flight, mob difficulty/ranks, AI archetypes, weather and scaling-source gates (source only; unverified).
 - [x] Add owner-scoped boss-bar priority arbitration, expiry and restoration foundation (source only; unverified).
 - [ ] Build and test all new modules on a clean Paper test server.
