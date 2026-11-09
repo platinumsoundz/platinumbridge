@@ -2,6 +2,7 @@ package com.platinum.menu;
 
 import com.platinum.Platinum;
 import com.platinum.core.content.ContentId;
+import com.platinum.core.module.ModuleState;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
 import com.platinum.core.sleeve.SleeveIds;
@@ -16,12 +17,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -31,15 +32,16 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
- * Platinum's central player menu.
- *
- * The Nether Star is an access key, not a reserved hotbar slot. It is added
- * only when an empty inventory slot exists, and its identity uses persistent
- * item data rather than lore or display text.
+ * Platinum's central player menu. The Nether Star is an access key, not a
+ * reserved hotbar slot. Menu actions are server-authoritative and profile
+ * changes are persisted before success is reported.
  */
 public final class PlatinumMenu implements CommandExecutor, Listener {
 
@@ -47,8 +49,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SHOP_SLOT = 10;
     private static final int PROFILE_SLOT = 12;
     private static final int PROGRESS_SLOT = 14;
-    private static final int SWORD_SLOT = 16;
-    private static final int SLEEVE_SLOT = 22;
+    private static final int SLEEVE_COLLECTION_SLOT = 16;
+    private static final int SWORD_SLOT = 20;
+    private static final int SLEEVE_TEST_SLOT = 22;
+    private static final int BACK_SLOT = 22;
+    private static final int UNEQUIP_SLOT = 16;
+    private static final int[] SLEEVE_SLOTS = {10, 11, 12, 13, 14};
 
     private final Platinum plugin;
     private final NamespacedKey menuItemKey;
@@ -66,7 +72,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             sender.sendMessage("The Platinum menu can only be opened in-game.");
             return true;
         }
-        open(player);
+        openMain(player);
         return true;
     }
 
@@ -95,7 +101,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         event.setCancelled(true);
-        open(event.getPlayer());
+        openMain(event.getPlayer());
     }
 
     @EventHandler
@@ -124,73 +130,81 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (event.getClickedInventory() == null) {
             return;
         }
-        if (event.getClickedInventory() != event.getView().getTopInventory()) {
-            event.setCancelled(true);
-            return;
-        }
         event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player)
+        if (event.getClickedInventory() != event.getView().getTopInventory()
+                || !(event.getWhoClicked() instanceof Player player)
                 || (!event.getClick().isLeftClick() && !event.getClick().isRightClick())) {
             return;
         }
-        switch (event.getRawSlot()) {
+
+        int slot = event.getRawSlot();
+        switch (holder.page) {
+            case MAIN -> handleMainClick(player, slot);
+            case PROFILE, PROGRESSION -> {
+                if (slot == BACK_SLOT) openMain(player);
+            }
+            case SLEEVES -> handleSleeveClick(player, slot);
+        }
+    }
+
+    private void handleMainClick(Player player, int slot) {
+        switch (slot) {
             case SHOP_SLOT -> openShop(player);
-            case PROFILE_SLOT -> showProfile(player);
-            case PROGRESS_SLOT -> showProgress(player);
+            case PROFILE_SLOT -> openProfile(player);
+            case PROGRESS_SLOT -> openProgress(player);
+            case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
             case SWORD_SLOT -> givePlatinumSword(player);
-            case SLEEVE_SLOT -> giveSleevePrototype(player);
-            default -> {
-                // Decorative or reserved menu space.
+            case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
+            default -> { }
+        }
+    }
+
+    private void handleSleeveClick(Player player, int slot) {
+        if (slot == BACK_SLOT) {
+            openMain(player);
+            return;
+        }
+        if (slot == UNEQUIP_SLOT) {
+            unequipSleeve(player);
+            return;
+        }
+        for (int i = 0; i < SLEEVE_SLOTS.length; i++) {
+            if (SLEEVE_SLOTS[i] == slot) {
+                equipOwnedSleeve(player, SleeveIds.all().get(i));
+                return;
             }
         }
     }
 
     private void giveAccessItem(Player player) {
-        if (!player.isOnline() || hasMenuItem(player)) {
-            return;
-        }
-        ItemStack key = createMenuItem();
+        if (!player.isOnline() || hasMenuItem(player)) return;
         if (player.getInventory().firstEmpty() < 0) {
             player.sendMessage(ChatColor.LIGHT_PURPLE
                     + "Your Platinum Menu is ready. Use /menu to open it (your inventory was full).");
             return;
         }
-        player.getInventory().addItem(key);
+        player.getInventory().addItem(createMenuItem());
     }
 
     private boolean hasMenuItem(Player player) {
         for (ItemStack item : player.getInventory().getContents()) {
-            if (isMenuItem(item)) {
-                return true;
-            }
+            if (isMenuItem(item)) return true;
         }
         return false;
     }
 
     private ItemStack createMenuItem() {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
-        ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(ChatColor.LIGHT_PURPLE + "Platinum Menu");
-        meta.setLore(List.of(
-                ChatColor.GRAY + "Right-click to open PlatinumBridge.",
-                ChatColor.DARK_GRAY + "Menu access item"
-        ));
-        item.setItemMeta(meta);
         tagMenuItem(item);
         return item;
     }
 
     private boolean isMenuItem(ItemStack item) {
-        if (item == null || item.getType() != Material.NETHER_STAR || !item.hasItemMeta()) {
-            return false;
-        }
+        if (item == null || item.getType() != Material.NETHER_STAR || !item.hasItemMeta()) return false;
         ItemMeta meta = item.getItemMeta();
         Byte marker = meta.getPersistentDataContainer().get(menuItemKey, PersistentDataType.BYTE);
         String type = meta.getPersistentDataContainer().get(menuItemValue, PersistentDataType.STRING);
-        if (marker != null && marker == (byte) 1 && "main".equals(type)) {
-            return true;
-        }
-        // Upgrade the original lore-tagged Nether Star without losing it.
+        if (marker != null && marker == (byte) 1 && "main".equals(type)) return true;
         List<String> lore = meta.getLore();
         return lore != null && lore.stream().anyMatch(line ->
                 ChatColor.stripColor(line).contains("platinum_menu_item"));
@@ -198,17 +212,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void upgradeLegacyMenuItems(Player player) {
         for (ItemStack item : player.getInventory().getContents()) {
-            if (isMenuItem(item)) {
-                tagMenuItem(item);
-            }
+            if (isMenuItem(item)) tagMenuItem(item);
         }
     }
 
     private void tagMenuItem(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return;
-        }
+        if (meta == null) return;
         meta.getPersistentDataContainer().set(menuItemKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(menuItemValue, PersistentDataType.STRING, "main");
         meta.setDisplayName(ChatColor.LIGHT_PURPLE + "Platinum Menu");
@@ -219,74 +229,196 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         item.setItemMeta(meta);
     }
 
-    private void open(Player player) {
-        MenuHolder holder = new MenuHolder();
-        Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE,
-                ChatColor.DARK_PURPLE + "PlatinumBridge");
-        holder.inventory = inventory;
+    private void openMain(Player player) {
+        Inventory inventory = createInventory(MenuPage.MAIN, ChatColor.DARK_PURPLE + "PlatinumBridge");
         inventory.setItem(SHOP_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Server Shop",
                 "Open the existing shop menu."));
         inventory.setItem(PROFILE_SLOT, button(Material.PLAYER_HEAD, ChatColor.AQUA + "My Profile",
-                "View your Platinum profile and equipped Sleeve."));
+                "Your Platinum profile and Sleeve loadout."));
         inventory.setItem(PROGRESS_SLOT, button(Material.EXPERIENCE_BOTTLE, ChatColor.GOLD + "Progression",
-                "View your Platinum level and XP."));
-        inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD, ChatColor.GOLD + "Platinum Sword",
-                "Developer test item only."));
-        inventory.setItem(SLEEVE_SLOT, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Prototype",
-                "Developer test item only. Canon details remain unassigned."));
+                "Your Platinum level and XP progress."));
+        inventory.setItem(SLEEVE_COLLECTION_SLOT, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Collection",
+                "View owned and equipped Sleeve prototypes."));
+        if (player.hasPermission("platinum.developer")) {
+            inventory.setItem(SWORD_SLOT, button(Material.DIAMOND_SWORD,
+                    ChatColor.GOLD + "Platinum Sword Test", "Developer test item."));
+            inventory.setItem(SLEEVE_TEST_SLOT, button(Material.PAPER,
+                    ChatColor.LIGHT_PURPLE + "Sleeve Prototype Test", "Developer test item; neutral prototype only."));
+        } else {
+            inventory.setItem(SWORD_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
+                    ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
+            inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
+                    ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
+        }
         player.openInventory(inventory);
     }
 
-    private ItemStack button(Material material, String title, String description) {
-        ItemStack item = new ItemStack(material);
-        ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(title);
-        meta.setLore(List.of(ChatColor.GRAY + description));
-        item.setItemMeta(meta);
-        return item;
-    }
-
-    private void openShop(Player player) {
-        if (Bukkit.getPluginCommand("shop_menu") == null) {
-            player.sendMessage(ChatColor.RED
-                    + "The existing shop menu provider is not installed.");
-            return;
-        }
-        player.closeInventory();
-        player.performCommand("shop_menu");
-    }
-
-    private void showProfile(Player player) {
+    private void openProfile(Player player) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
             player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
             return;
         }
-        String sleeve = profile.equippedSleeve().map(ContentId::toString).orElse("None");
-        player.sendMessage(ChatColor.LIGHT_PURPLE + "Your Platinum Profile");
-        player.sendMessage(ChatColor.GRAY + "Level " + profile.level()
-                + "  •  " + profile.experience() + " XP");
-        player.sendMessage(ChatColor.GRAY + "Equipped Sleeve: " + sleeve);
-        player.sendMessage(ChatColor.GRAY + "Owned Sleeves: " + profile.ownedSleeves().size());
+        Inventory inventory = createInventory(MenuPage.PROFILE, ChatColor.DARK_AQUA + "My Platinum Profile");
+        inventory.setItem(4, button(Material.PLAYER_HEAD, ChatColor.AQUA + player.getName(),
+                "Platinum Level: " + profile.level(),
+                "Total Platinum XP: " + profile.experience(),
+                "Owned Sleeves: " + profile.ownedSleeves().size(),
+                "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None")));
+        inventory.setItem(12, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Loadout",
+                "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None"),
+                "Select to view your Sleeve collection."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
     }
 
-    private void showProgress(Player player) {
+    private void openProgress(Player player) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
             player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
             return;
         }
         var snapshot = plugin.getProgressionService().snapshot(profile);
-        player.sendMessage(ChatColor.GOLD + "Platinum Progression");
-        player.sendMessage(ChatColor.GRAY + "Level " + snapshot.level()
-                + "  •  " + snapshot.totalExperience() + " total XP");
+        Inventory inventory = createInventory(MenuPage.PROGRESSION, ChatColor.GOLD + "Platinum Progression");
+        String bar = progressBar(snapshot.percentComplete());
+        List<String> lore = new ArrayList<>();
+        lore.add(ChatColor.GRAY + "Level " + snapshot.level());
+        lore.add(ChatColor.GRAY + "Total XP: " + snapshot.totalExperience());
+        lore.add(ChatColor.GRAY + bar);
         if (snapshot.maximumLevelReached()) {
-            player.sendMessage(ChatColor.GREEN + "Maximum level reached.");
+            lore.add(ChatColor.GREEN + "Maximum level reached.");
         } else {
-            player.sendMessage(ChatColor.YELLOW + snapshot.experienceIntoLevel()
-                    + " / " + (snapshot.experienceIntoLevel() + snapshot.experienceRemaining())
-                    + " XP to next level.");
+            lore.add(ChatColor.YELLOW + snapshot.experienceIntoLevel() + " / "
+                    + (snapshot.experienceIntoLevel() + snapshot.experienceRemaining()) + " XP");
+            lore.add(ChatColor.GRAY + snapshot.experienceRemaining() + " XP to next level");
         }
+        inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
+                ChatColor.GOLD + "Your Progress", lore.toArray(String[]::new)));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
+    }
+
+    private void openSleeves(Player player) {
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) {
+            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.SLEEVES, ChatColor.DARK_PURPLE + "Sleeve Collection");
+        boolean enabled = plugin.getModuleRegistry() != null
+                && plugin.getModuleRegistry().stateOf("sleeves") == ModuleState.ENABLED;
+        for (int i = 0; i < SleeveIds.all().size(); i++) {
+            ContentId id = SleeveIds.all().get(i);
+            boolean owned = profile.hasSleeve(id);
+            boolean equipped = profile.equippedSleeve().filter(id::equals).isPresent();
+            Material material = equipped ? Material.ENCHANTED_BOOK : owned ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE;
+            String status = equipped ? "Equipped" : owned ? "Owned • click to equip" : "Not owned";
+            List<String> lore = new ArrayList<>();
+            lore.add(ChatColor.GRAY + status);
+            lore.add(ChatColor.DARK_GRAY + id.toString());
+            if (!enabled) lore.add(ChatColor.RED + "Sleeve module is disabled.");
+            else if (!owned) lore.add(ChatColor.GRAY + "Developer test prototypes only.");
+            inventory.setItem(SLEEVE_SLOTS[i], button(material,
+                    ChatColor.LIGHT_PURPLE + "Sleeve Prototype " + String.format("%02d", i + 1),
+                    lore.toArray(String[]::new)));
+        }
+        inventory.setItem(UNEQUIP_SLOT, button(Material.BARRIER, ChatColor.RED + "Unequip Sleeve",
+                "Remove your currently equipped Sleeve."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
+    }
+
+    private void equipOwnedSleeve(Player player, ContentId sleeveId) {
+        if (!sleevesEnabled()) {
+            player.sendMessage(ChatColor.RED + "The Sleeve development module is disabled.");
+            return;
+        }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null || !profile.hasSleeve(sleeveId)) {
+            player.sendMessage(ChatColor.RED + "You do not own that Sleeve prototype.");
+            return;
+        }
+        Optional<ContentId> previous = profile.equippedSleeve();
+        try {
+            plugin.getSleeveModule().loadouts().equip(profile, sleeveId);
+            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+            player.sendMessage(ChatColor.LIGHT_PURPLE + "Sleeve equipped: " + sleeveId);
+            openSleeves(player);
+        } catch (IOException | RuntimeException failure) {
+            restoreSleeve(profile, previous);
+            player.sendMessage(ChatColor.RED + "Sleeve loadout could not be saved. Your previous loadout was restored.");
+            plugin.getLogger().warning("Could not save Sleeve loadout for " + player.getUniqueId()
+                    + ": " + failure.getMessage());
+        }
+    }
+
+    private void unequipSleeve(Player player) {
+        if (!sleevesEnabled()) {
+            player.sendMessage(ChatColor.RED + "The Sleeve development module is disabled.");
+            return;
+        }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) return;
+        Optional<ContentId> previous = profile.equippedSleeve();
+        if (previous.isEmpty()) {
+            player.sendMessage(ChatColor.GRAY + "You do not have a Sleeve equipped.");
+            return;
+        }
+        try {
+            plugin.getSleeveModule().loadouts().unequip(profile);
+            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+            player.sendMessage(ChatColor.GRAY + "Sleeve unequipped.");
+            openSleeves(player);
+        } catch (IOException | RuntimeException failure) {
+            restoreSleeve(profile, previous);
+            player.sendMessage(ChatColor.RED + "Sleeve loadout could not be saved. Your previous loadout was restored.");
+        }
+    }
+
+    private void restoreSleeve(PlayerProfile profile, Optional<ContentId> previous) {
+        profile.unequipSleeve();
+        previous.ifPresent(profile::equipSleeve);
+    }
+
+    private boolean sleevesEnabled() {
+        return plugin.getModuleRegistry() != null
+                && plugin.getModuleRegistry().stateOf("sleeves") == ModuleState.ENABLED;
+    }
+
+    private Inventory createInventory(MenuPage page, String title) {
+        MenuHolder holder = new MenuHolder(page);
+        Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE, title);
+        holder.inventory = inventory;
+        return inventory;
+    }
+
+    private ItemStack button(Material material, String title, String... descriptions) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return item;
+        meta.setDisplayName(title);
+        List<String> lore = new ArrayList<>();
+        for (String description : descriptions) {
+            lore.add(description.startsWith("§") ? description : ChatColor.GRAY + description);
+        }
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private String progressBar(double percent) {
+        int filled = (int) Math.round(Math.max(0.0D, Math.min(100.0D, percent)) / 10.0D);
+        return ChatColor.GREEN + "■".repeat(filled) + ChatColor.DARK_GRAY + "■".repeat(10 - filled)
+                + ChatColor.WHITE + " " + Math.round(percent) + "%";
+    }
+
+    private void openShop(Player player) {
+        if (Bukkit.getPluginCommand("shop_menu") == null) {
+            player.sendMessage(ChatColor.RED + "The existing shop menu provider is not installed.");
+            return;
+        }
+        player.closeInventory();
+        player.performCommand("shop_menu");
     }
 
     private PlayerProfile loadedProfile(Player player) {
@@ -303,7 +435,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.RED + "Test items are restricted to Platinum developers.");
             return;
         }
-        giveSafely(player, plugin.getItemModule().factory().createPlatinumSword(), "Platinum Sword");
+        try {
+            giveSafely(player, plugin.getItemModule().factory().createPlatinumSword(), "Platinum Sword");
+        } catch (RuntimeException unavailable) {
+            player.sendMessage(ChatColor.RED + "The Platinum Sword item module is unavailable.");
+        }
     }
 
     private void giveSleevePrototype(Player player) {
@@ -311,9 +447,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.RED + "Test items are restricted to Platinum developers.");
             return;
         }
-        ItemStack prototype = plugin.getSleeveModule().items()
-                .createPrototype(SleeveIds.SLEEVE_1);
-        giveSafely(player, prototype, "Sleeve Prototype 01");
+        if (!sleevesEnabled()) {
+            player.sendMessage(ChatColor.RED + "Enable core.modules.sleeves.enabled to use Sleeve test prototypes.");
+            return;
+        }
+        giveSafely(player, plugin.getSleeveModule().items()
+                .createPrototype(SleeveIds.SLEEVE_1), "Sleeve Prototype 01");
     }
 
     private void giveSafely(Player player, ItemStack item, String label) {
@@ -326,8 +465,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SLEEVES }
+
     private static final class MenuHolder implements InventoryHolder {
+        private final MenuPage page;
         private Inventory inventory;
+
+        private MenuHolder(MenuPage page) {
+            this.page = page;
+        }
 
         @Override
         public Inventory getInventory() {
