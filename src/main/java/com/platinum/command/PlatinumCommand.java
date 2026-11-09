@@ -50,6 +50,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleRewardDiagnostics(sender, args);
             return true;
         }
+        if (args.length > 0 && "progress".equalsIgnoreCase(args[0])) {
+            handleProgressCommand(sender, args);
+            return true;
+        }
         if (args.length > 0 && "xp".equalsIgnoreCase(args[0])) {
             handleExperienceCommand(sender, args);
             return true;
@@ -227,6 +231,62 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
         } catch (IllegalStateException unavailable) {
             sender.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
+        }
+    }
+
+    private void handleProgressCommand(CommandSender sender, String[] args) {
+        if (args.length > 2) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum progress [online-player]");
+            return;
+        }
+        Player target;
+        if (args.length == 2) {
+            if (!sender.hasPermission("platinum.admin")) {
+                sender.sendMessage(ChatColor.RED + "Only staff can inspect another player's progression.");
+                return;
+            }
+            target = Bukkit.getPlayerExact(args[1]);
+        } else if (sender instanceof Player player) {
+            target = player;
+        } else {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum progress <online-player>");
+            return;
+        }
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        try {
+            PlayerProfile profile = plugin.getPlayerProfileModule().profiles()
+                    .get(target.getUniqueId()).orElse(null);
+            if (profile == null) {
+                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                return;
+            }
+            ProgressionService.ProgressSnapshot progress =
+                    plugin.getProgressionService().snapshot(profile);
+            sender.sendMessage(ChatColor.GOLD + "Platinum Progress • " + target.getName());
+            sender.sendMessage(ChatColor.YELLOW + "Level " + progress.level()
+                    + ChatColor.GRAY + "  |  Total XP: "
+                    + String.format(java.util.Locale.US, "%,d", progress.totalExperience()));
+            if (progress.maximumLevelReached()) {
+                sender.sendMessage(ChatColor.GREEN + "Maximum Platinum level reached.");
+                return;
+            }
+            long required = progress.nextLevelThreshold() - progress.currentLevelThreshold();
+            int filled = (int) Math.round(progress.percentComplete() / 5.0D);
+            filled = Math.max(0, Math.min(20, filled));
+            String bar = ChatColor.GREEN + "■".repeat(filled)
+                    + ChatColor.DARK_GRAY + "■".repeat(20 - filled);
+            sender.sendMessage(bar + ChatColor.YELLOW + " "
+                    + String.format(java.util.Locale.US, "%.1f%%", progress.percentComplete()));
+            sender.sendMessage(ChatColor.GRAY + String.format(java.util.Locale.US, "%,d / %,d XP",
+                    progress.experienceIntoLevel(), required)
+                    + "  •  " + String.format(java.util.Locale.US, "%,d XP to Level %d",
+                    progress.experienceRemaining(), progress.level() + 1));
+        } catch (RuntimeException failure) {
+            sender.sendMessage(ChatColor.RED + "Could not read Platinum progression right now.");
+            plugin.getLogger().warning("Progress display failed: " + failure.getMessage());
         }
     }
 
