@@ -131,3 +131,8 @@ Grounded exploration milestones now also award configurable Agility skill XP. Th
 ### Transactional skill rewards
 
 Fighting XP is now applied inside the existing hostile-mob reward transaction. It is saved with the kill count and Platinum XP, and its prior XP/level are restored if the reward ledger or profile persistence fails. Skill level-up messages are sent only after the reward transaction completes. Agility XP follows the same transactional pattern for movement milestones.
+
+
+### Platinum Sword combat balance
+
+The native Platinum Sword modifier now applies the configured base multiplier plus a small Fighting-level contribution, bounded by `mechanics.attack.max-sword-multiplier` (default 2.5). Invalid or contradictory multiplier settings disable the extra modifier rather than allowing unbounded damage. The base multiplier remains `mechanics.attack.sword-multiplier` (default 1.5).
