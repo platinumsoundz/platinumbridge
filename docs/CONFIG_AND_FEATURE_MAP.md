@@ -161,3 +161,5 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 
 - Schema 6 persists unique player-owned content instances under `ownership.instances.<instance-uuid>`, with canonical definition ID, level, exact XP, optional custom name, numeric attributes and string metadata. Multiple individuals of one creature species or model can be stored independently.
 - Each player is capped at 1,000 owned content instances. Each instance is capped at 64 attributes, 64 metadata fields, 64 custom-name characters and 512 characters per metadata value. Instance definition IDs are immutable after creation.
+- Profile persistence tests now simulate a failed backup rotation and verify that the existing primary profile remains readable and unchanged.
+- Reward-ledger recovery tests verify that a valid backup survives replacement of a damaged primary and that uncertain `STARTED` transactions are not replayed.
