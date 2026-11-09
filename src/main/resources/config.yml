@@ -125,7 +125,7 @@ bossbar:
     - "&a &b------"
     - "&a &bAttributes"
     - "&a &fCombined Skill Level: %platinum_skill_points% &b| &fStrength Level: &e%platinum_stat.strength%"
-    - "&a &fHealth Level: %platinum_stat.health% %auraskills_hp% &b| &fRegeneration Level: &e%platinum_stat.regeneration%"
+    - "&a &fHealth Level: %platinum_stat.health% &b| &fRegeneration Level: &e%platinum_stat.regeneration%"
     - "&a &fLuck Level: %platinum_stat.luck% &b| &fWisdom Level: &e%platinum_stat.wisdom%"
     - "&a &fToughness Level: %platinum_stat.toughness% &b| &fCrit. Chance Level: &e%platinum_stat.crit_chance%"
     - "&a &fCrit. Damage Level: %platinum_stat.crit_damage% &b| &fSpeed Level: &e%platinum_stat.speed%"
