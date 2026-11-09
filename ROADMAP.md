@@ -16,7 +16,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Area | Current state | Next proof required |
 |---|---|---|
 | Standalone plugin/bootstrap | Native modules registered; missing TradeModule construction corrected | Successful build, clean Paper boot, enable/disable smoke test |
-| Player profiles | UUID-keyed profile module; schema 5 exact counters and generic owned-content IDs; backup recovery; backup-aware delete/existence | Simulated write failures, full migration matrix and restart verification |
+| Player profiles | UUID-keyed profile module; schema 6 exact counters, generic owned-content IDs and unique instances; backup recovery; backup-aware delete/existence | Simulated write failures, full migration matrix and restart verification |
 | Skills/progression | Native 11-skill catalogue; exact long counters; detail GUI; action awards connected for all 11 skills | Runtime balance/anti-exploit checks, full GUI path and autosave recovery verification |
 | Nether Star menu | Central menu; profile links to progression/skills; skill detail page added | Verify every click path, role visibility, Java/Bedrock behaviour and no dead ends |
 | Economy/shop | Native economy, catalogue, Auto-Sell Chest and spawner items present | Purchase/sell atomicity, inventory rollback, anti-dupe and GUI acceptance |
