@@ -176,6 +176,14 @@ core:
       ground-hunter-radius: 24.0
       ground-hunter-cooldown-ms: 8000
       ground-hunter-boost: 0.32
+      # Skeletons and strays perform a short lateral dodge at medium range.
+      skirmisher-min-range: 5.0
+      skirmisher-max-range: 14.0
+      skirmisher-cooldown-ms: 6000
+      skirmisher-dodge-force: 0.38
+      # Spiders and cave spiders get a brief upward pull while already climbing.
+      climbing-cooldown-ms: 5000
+      climbing-pull-force: 0.36
     scaling:
       by-world: false
       by-biome: false
