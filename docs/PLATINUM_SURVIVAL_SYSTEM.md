@@ -7,12 +7,12 @@ Platinum Survival is a first-party module inside the standalone PlatinumBridge p
 - Persistent thirst (0–100), initialized once and retained across sessions.
 - Configurable hydration drain, sprint multiplier, hot-biome multiplier and dehydration damage.
 - Clean water potion bottles restore configurable hydration.
-- Persistent stamina with sprint drain, passive recovery and sprint interruption at exhaustion.
+- Persistent stamina with a one-second sprint drain, passive recovery and sprint interruption at exhaustion.
 - Body-temperature tracking influenced by hot and cold biome categories.
 - Hypothermia and heatstroke threshold effects.
 - Bleeding condition from severe damage, periodic damage and severity reduction.
-- Fall-fracture condition with a movement penalty.
-- Wound infection state and treatment messaging.
+- Fall fractures, broken-arm conditions, sprains and concussion, with movement, weakness or nausea penalties.
+- Wound infection with persistent exposure time, escalating severity and configurable periodic damage.
 - Food poisoning chance from selected unsafe foods, with nausea and gradual recovery.
 - Blood Moon event windows with warnings and temporary Strength/Speed effects on newly spawned hostile mobs.
 - Acid Rain event windows during normal rain, with announcements, duration, sky exposure and a per-player damage cooldown.
@@ -28,12 +28,12 @@ Platinum Survival is a first-party module inside the standalone PlatinumBridge p
 - Splint clears fracture severity.
 - Antiseptic reduces infection severity by one stage.
 - Antibiotics clear infection.
-- Medical kit clears bleeding and reduces fracture severity by one stage.
+- Medical kit clears bleeding and reduces fracture severity by one stage; it also treats sprains and concussion.
 - Medical supplies do not consume on an inapplicable treatment.
 
 ## Planned expansion
 
-- Detailed infection stages, food/water contamination, disease outbreaks and fever.
+- Food/water contamination, disease outbreaks and fever, plus more detailed infection recovery and immunity.
 - Proper shelter quality, exposure calculations and environmental protection equipment.
 - Additional injuries such as sprains, broken-arm penalties and concussion.
 - Natural healing and medical progression.
