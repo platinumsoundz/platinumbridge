@@ -52,7 +52,8 @@ public final class ProgressionUnlockService {
         Objects.requireNonNull(profile, "profile");
         java.util.List<String> unlocked = new java.util.ArrayList<>();
         for (Map.Entry<String, Integer> rule : configuredUnlocks().entrySet()) {
-            if (profile.level() >= rule.getValue() && !profile.hasAbility(rule.getKey())) {
+            if (profile.level() >= rule.getValue() && !profile.hasAbility(rule.getKey())
+                    && !profile.isAbilityLocked(rule.getKey())) {
                 profile.unlockAbility(rule.getKey());
                 unlocked.add(rule.getKey());
             }
