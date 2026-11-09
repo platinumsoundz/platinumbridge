@@ -17,6 +17,16 @@ core:
       # Award once per configured amount of grounded movement distance.
       movement-xp-per-milestone: 10
       movement-distance-per-milestone: 250.0
+  shop:
+    # Add products under products using unique IDs, Bukkit material names, amounts and prices.
+    # Example:
+    # products:
+    #   torch_bundle:
+    #     material: TORCH
+    #     amount: 16
+    #     price: '25.00'
+    #     name: Torch Bundle
+    products: {}
   modules:
     profiles:
       enabled: true
@@ -31,6 +41,8 @@ core:
     audit:
       enabled: true
     economy:
+      enabled: true
+    shop:
       enabled: true
     admin:
       enabled: true
