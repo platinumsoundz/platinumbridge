@@ -16,10 +16,10 @@ class SleeveLoadoutServiceTest {
         SleeveRegistry registry = new SleeveRegistry();
         SleeveDefinition first = new SleeveDefinition(
                 SleeveIds.SLEEVE_1, "First approved Sleeve", "",
-                Map.of("defence", 2.0D), Set.of("sleeve.guard"));
+                Map.of("defence", 2.0D), Set.of("sleeve.guard"), true);
         SleeveDefinition second = new SleeveDefinition(
                 SleeveIds.SLEEVE_2, "Second approved Sleeve", "",
-                Map.of("movement.speed", 0.1D), Set.of("sleeve.dash"));
+                Map.of("movement.speed", 0.1D), Set.of("sleeve.dash"), true);
         registry.register(first);
         registry.register(second);
 
@@ -58,7 +58,7 @@ class SleeveLoadoutServiceTest {
     void refusesToEquipSleevesThePlayerDoesNotOwn() {
         SleeveRegistry registry = new SleeveRegistry();
         registry.register(new SleeveDefinition(
-                SleeveIds.SLEEVE_1, "Approved Sleeve", "", Map.of(), Set.of()));
+                SleeveIds.SLEEVE_1, "Approved Sleeve", "", Map.of(), Set.of(), true));
         SleeveLoadoutService service = new SleeveLoadoutService(registry);
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
 
@@ -70,7 +70,7 @@ class SleeveLoadoutServiceTest {
     void revokingAnEquippedSleeveAlsoUnequipsIt() {
         SleeveRegistry registry = new SleeveRegistry();
         registry.register(new SleeveDefinition(
-                SleeveIds.SLEEVE_1, "Approved Sleeve", "", Map.of(), Set.of()));
+                SleeveIds.SLEEVE_1, "Approved Sleeve", "", Map.of(), Set.of(), true));
         SleeveLoadoutService service = new SleeveLoadoutService(registry);
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         service.grant(profile, SleeveIds.SLEEVE_1);
