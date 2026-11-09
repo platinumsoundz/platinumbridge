@@ -50,6 +50,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleShopCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "trade".equalsIgnoreCase(args[0])) {
+            handleTradeCommand(sender, args);
+            return true;
+        }
         if (args.length > 0 && "survival".equalsIgnoreCase(args[0])) {
             handleSurvival(sender, args);
             return true;
@@ -206,6 +210,32 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival [status|give]");
+    }
+
+
+    private void handleTradeCommand(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Player trading is only available in-game.");
+            return;
+        }
+        if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
+            player.sendMessage(ChatColor.GOLD + "Platinum Player Trading");
+            player.sendMessage(ChatColor.YELLOW + "/platinum trade <player> - Send a request");
+            player.sendMessage(ChatColor.YELLOW + "/platinum trade accept|deny|cancel");
+            return;
+        }
+        var trades = plugin.getTradeModule().service();
+        switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
+            case "accept" -> player.sendMessage(trades.accept(player) ? ChatColor.GREEN + "Trade request accepted." : ChatColor.RED + "No valid trade request was found.");
+            case "deny" -> player.sendMessage(trades.deny(player) ? ChatColor.GRAY + "Trade request declined." : ChatColor.RED + "No trade request was found.");
+            case "cancel" -> player.sendMessage(trades.cancel(player) ? ChatColor.YELLOW + "Trade cancelled." : ChatColor.RED + "You have no pending request or active trade.");
+            default -> {
+                if (args.length != 2) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum trade <player>"); return; }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) { player.sendMessage(ChatColor.RED + "That player must be online."); return; }
+                if (!trades.request(player, target)) player.sendMessage(ChatColor.RED + "A trade could not be started. Check that neither player is already trading.");
+            }
+        }
     }
 
     private void handleShopCommand(CommandSender sender, String[] args) {
