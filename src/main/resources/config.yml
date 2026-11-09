@@ -15,6 +15,8 @@ core:
       enabled: true
     economy:
       enabled: true
+    admin:
+      enabled: true
 
 # Platinum Configuration
 scoreboard:
