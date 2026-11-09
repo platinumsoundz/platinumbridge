@@ -28,53 +28,50 @@ It is **not** a standalone game, separate server application or collection of in
 4. [Decision Register](DECISION_REGISTER.md).
 5. [Independent Platform Specification](PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md).
 6. [Development Blueprint](PLATINUMBRIDGE_BLUEPRINT.md).
-7. [Phase 0 Audit Report](PHASE_0_AUDIT_REPORT.md) — current verified findings, blockers and outstanding evidence.
+7. [Phase 0 Audit Report](PHASE_0_AUDIT_REPORT.md) — verified findings, blockers and outstanding evidence.
+8. [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md) — source inventory, adapter status and local JAR inventory.
+9. [Configuration and Existing Feature Map](CONFIG_AND_FEATURE_MAP.md) — actual config coverage and gameplay behaviour.
 
-Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices. The Phase 0 report records audit evidence and does not itself authorise implementation.
+Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices. The audit and mapping documents record evidence; they do not themselves authorise implementation.
 
-## 4. Current repository baseline (verified from planning branch)
+## 4. Current repository baseline (verified from inspected source)
 
-The planning branch inspected for this handover contains:
+The source currently contains:
 - Existing Java plugin entry point `com.platinum.Platinum`.
-- Existing managers for bridges, mechanics and rewards.
-- Existing movement/combat-style mechanics including back-dash, air dash, floor slide, grapple, combat roll, attack/crossbow and step counter.
-- Integration adapters for multiple plugins including AuraSkills, CelestCombat, DecentHolograms, EconomyShopGUI, EliteMobs, EssentialsX, HereNavy, LevelledMobs, MiningBoost, quests, RPGTools, SimpleSurvivalRPG, SkillTree, TreeChopper, Vault and VeinMiner.
-- A menu class, configuration engine, placeholder expansions and reward-provider API.
+- Managers for bridges, mechanics and rewards.
+- Eight mechanics handlers covering double-jump-style movement, air dash, floor slide, grapple, combat roll, sword attack, crossbow arrow handling and movement-distance counting.
+- Integration adapter source for AuraSkills, CelestCombat, DecentHolograms, EconomyShopGUI, EliteMobs, EssentialsX, HereNavy, LevelledMobs, MiningBoost, EliteMobs quests, RPGTools, SimpleSurvivalRPG, SkillTree, TreeChopper, Vault and VeinMiner.
+- A menu listener, basic config saver, two PlaceholderAPI expansions and a reward-provider API.
 - `build.gradle` targeting Paper API 1.20.1 and Java 21.
-- `pom.xml` with a separate provided-dependency set; it is not yet established as a working build.
-- `gradle.properties` containing Forge/mod-era properties that need to be checked for relevance.
-- `plugin.yml` declaring AuraSkills and PlaceholderAPI as hard dependencies, contrary to the intended optional-adapter architecture.
-- `.github/workflows/automated-roadmap-build.yml` currently checks Node scripts if a package manifest exists; it does not invoke Gradle or run Paper plugin tests. It is scheduled hourly.
-- A tracked `server/` directory and many JARs under `libs/`. Their provenance, purpose, licence, source-control suitability and runtime status must be audited. Do not delete them as part of Phase 0.
+- `pom.xml` with a separate dependency set; it is not a complete Maven project descriptor.
+- `gradle.properties` containing Forge/mod-era properties that need to be classified.
+- `plugin.yml` declaring AuraSkills and PlaceholderAPI as hard dependencies.
+- A tracked `server/` directory, 53 files under `libs/`, and committed `build/` outputs. Provenance, licensing, source-control suitability and runtime status remain to be audited.
 
-These findings are not a complete source audit and are not a statement that every listed integration currently works.
+Important source findings are recorded in the Phase 0 report and the source register. Not every adapter is a real API integration; several are placeholders or generic Bukkit event handlers.
 
-## 5. Phase 0 — exact first work package
+## 5. Phase 0 — remaining work
 
-### Work package 0A: repository inventory (read-only)
+### Work package 0A: repository and source inventory
 - Record branch, commit, tree and clean/dirty status.
-- Inventory source packages/classes and map each to current responsibilities.
-- Inventory commands, permission nodes, event listeners, scheduled tasks and plugin hooks.
+- Map each source class to commands, permissions, listeners, tasks, mechanics, integrations and user-visible behaviour.
 - Inventory config/resources and identify defaults, generated files and reload semantics.
 - Identify persistent data, caches, file writes and external endpoints.
-- Inventory `libs/` by filename, checksum, source, licence, version and actual usage.
 - Inspect tracked `server/` and decide what is source, test fixture, runtime state or accidental repository content. Make no deletion before approval.
-- Record all third-party feature dependencies and which ones are actually present on the live server from the supplied log/config evidence.
 
-### Work package 0B: build and runtime baseline
-- Compare Gradle and Maven descriptors and determine which one can reproduce the existing artifact.
-- Check wrapper distribution/version, Java toolchain and all dependency repositories.
-- Run builds in a disposable workspace only after agreeing the test environment; capture exact commands and outputs.
-- Select one authoritative build path and document why. Do not delete the other build definition until owner-reviewed.
-- Resolve the intended Paper/Minecraft/Java target against MineKeep's supported runtime and a separate staging server. The supplied MineKeep log reported Paper 26.1.2 and Java 25; the repository's Gradle target is Paper 1.20.1 / Java 21. Verify actual current supported versions before choosing.
-- Inspect the current plugin descriptor and every optional API reference. Define how core behaves with each integration absent or incompatible.
-- Inspect the hourly workflow. Propose correct Java/Gradle build, unit/integration tests, artifact upload, dependency review and roadmap status. Do not alter automation until its intended cadence and behaviour are approved.
+### Work package 0B: build and dependency baseline
+- Obtain usable Gradle CI diagnostics or reproduce the build in a disposable environment.
+- Compare Gradle and Maven descriptors and determine which can reproduce the existing artifact.
+- Check wrapper distribution/version, Java toolchain and dependency repositories.
+- Verify each local JAR's upstream source, checksum, licence, redistribution conditions and actual source usage.
+- Resolve the intended Paper/Minecraft/Java target against MineKeep's supported runtime and a separate staging server. The supplied historical MineKeep log mentioned Paper 26.1.2 and Java 25; verify actual current supported versions before choosing.
+- Keep both build descriptors and local JARs untouched until the audit supports a reviewed change.
 
 ### Work package 0C: architecture mapping
 - Map current code to intended core services and modules.
-- Identify reusable code, bugs, unsafe coupling, duplicate integrations and dead code.
+- Identify reusable code, bugs, unsafe coupling, duplicate integrations and incomplete features.
 - Map every HUD/UI writer and menu owner, including external plugin output.
-- Build a feature parity matrix for the installed plugin set.
+- Build a feature-parity matrix from actual installed-plugin evidence, not the `libs/` folder alone.
 - Map existing player data and define migration/rollback needs.
 - Create a service dependency diagram and select the first vertical slice.
 
