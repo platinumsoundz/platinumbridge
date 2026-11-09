@@ -169,8 +169,10 @@ public final class AutoSellChestService implements Listener {
                 org.bukkit.block.BlockFace.NORTH, org.bukkit.block.BlockFace.SOUTH,
                 org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.WEST}) {
             Block adjacent = placed.getRelative(face);
-            if (adjacent.getType() != Material.CHEST) continue;
-            if (placingAutoSell || isAutoSellChest(adjacent)) return true;
+            boolean adjacentIsChest = adjacent.getType() == Material.CHEST;
+            boolean adjacentIsAutoSell = adjacentIsChest && isAutoSellChest(adjacent);
+            if (AutoSellChestPlacementRules.rejectsAdjacentChest(
+                    placingAutoSell, adjacentIsChest, adjacentIsAutoSell)) return true;
         }
         return false;
     }
