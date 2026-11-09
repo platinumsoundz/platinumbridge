@@ -2,13 +2,14 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Last verified branch HEAD before this handover update:** `b7b1e5ec8e34a4822379484d24a07e6d6087ed66`  
-**Current batch:** Batch 0 — Repository and build reliability  
+**Last verified branch HEAD:** `66624ca71358a19aa1d53d821a75e99ee60a2a67`  
+**Current batch:** Batch 1 — Shared platform foundations (first diagnostics tranche)  
 **Release status:** Not release-ready
 
 This is the fast-resume page for the next coding-agent session. Update it at the end of each meaningful batch/session.
 
-**Batch 0 tracker:** [Issue #5 — Restore CI runner, generate agent index, finish repository audit](https://github.com/platinumsoundz/platinumbridge/issues/5).
+**Batch 0 tracker:** [Issue #5 — Restore CI runner, generate agent index, finish repository audit](https://github.com/platinumsoundz/platinumbridge/issues/5).  
+**Batch 1 tracker:** [Issue #6 — Shared platform foundations: diagnostics, lifecycle isolation and recovery](https://github.com/platinumsoundz/platinumbridge/issues/6).
 
 ## Current objective
 
@@ -63,7 +64,7 @@ Make the repository easy for agents to understand and navigate, make GitHub auto
 4. Complete the per-JAR provenance/licence review and decide whether the server snapshot should be archived separately; preserve both until then.
 5. Confirm whether pom.xml is intentionally retained or legacy-only.
 6. Configure branch protection for master and the active development branch after CI checks are stable; create labels/milestones if the GitHub connector or repository settings expose the required actions.
-7. Begin Batch 1 shared platform contracts only after the build baseline is understood.
+7. Batch 1 has now started under explicit Owner approval. Keep implementation source-reviewed and isolated while the hosted-runner/build verification blocker remains unresolved.
 
 ## Session handover template
 
@@ -76,3 +77,38 @@ At the end of each session update:
 - Current blockers.
 - Decisions needed from Owner.
 - Next 3 concrete actions.
+
+
+## Batch 1 — first implementation tranche (2026-11-09)
+
+**Tracker:** [Issue #6 — Shared platform foundations](https://github.com/platinumsoundz/platinumbridge/issues/6).
+
+### Implemented in source (not build-verified)
+
+- Added `DiagnosticSeverity`, `DiagnosticPhase`, immutable `DiagnosticEntry` and `DiagnosticService`.
+- Diagnostic collector assigns stable IDs, groups repeated conditions, tracks first/last occurrence and count, records recovery notes, redacts common secret assignments, and bounds memory to 500 unique conditions.
+- Added atomic latest-report output at `plugins/Platinum/diagnostics/latest-report.txt`; report is written after startup and during orderly shutdown.
+- Connected `ModuleRegistry` to diagnostics for config-disabled modules, blocked dependencies, failed startup, failed rollback and shutdown failures.
+- Connected `ModuleContext` to diagnostics; a repeating task that throws is recorded and cancelled without cancelling unrelated module tasks. One-shot task failures and resource-cleanup failures are also recorded.
+- Plugin bootstrap now starts diagnostics before configuration. Event registration, command setup and menu setup are attempted in separate guarded stages so one of those failures does not prevent the other stages from being checked.
+- Critical core bootstrap failures are recorded with stack traces in the server log and cause the plugin to disable rather than continue in unsafe state.
+- Added unit tests for deduplication, report secret redaction, recovery markers and bounded collection.
+- Added `docs/DIAGNOSTICS_AND_RECOVERY.md` and linked it from README.
+
+### Remaining Batch 1 work
+
+1. Isolate module construction/registration so one constructor failure can be reported without abandoning safe independent module construction.
+2. Add fine-grained event-handler failure boundaries and runtime health checks.
+3. Add typed configuration/settings registry, validation and safe reload/preview.
+4. Formalise permissions/capabilities and audit integration.
+5. Add searchable Nether Star diagnostic dashboard and `/platinum diagnostics` staff shortcut.
+6. Add failure-injection tests for module continuation, dependency blocking, task cancellation and cleanup continuation.
+7. Verify with clean Gradle build and Paper runtime tests when GitHub Actions allocates a runner.
+
+### Verification and safety
+
+- Latest source commit at this handover update: `66624ca71358a19aa1d53d821a75e99ee60a2a67`.
+- Build/test execution: **not verified**. The prior GitHub Actions runner-allocation issue remains unresolved; no successful compiler/test output exists.
+- No MineKeep files, live server settings, player data, world data, production plugins or deployment state were changed.
+- No merge or release was performed.
+- Diagnostic report is a latest-run snapshot, not a historical archive. The admin GUI, command, event listener wrappers, configuration schema validation and broad automatic recovery policies are not implemented yet.
