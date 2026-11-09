@@ -5,6 +5,9 @@ import com.platinum.core.module.ModuleRegistry;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
+import com.platinum.core.diagnostics.RuntimeHealthMonitor;
+import com.platinum.core.diagnostics.GuardedEventRegistrar;
+import com.platinum.core.security.CapabilityService;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.core.profile.ProgressionGameplayModule;
@@ -55,6 +58,8 @@ public class Platinum extends JavaPlugin implements Listener {
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
     private DiagnosticService diagnosticService;
+    private RuntimeHealthMonitor runtimeHealthMonitor;
+    private CapabilityService capabilityService;
     private PlayerProfileModule playerProfileModule;
     private ProgressionService progressionService;
     private ProgressionUnlockService progressionUnlockService;
@@ -84,9 +89,10 @@ public class Platinum extends JavaPlugin implements Listener {
     public void onEnable() {
         instance = this;
         diagnosticService = new DiagnosticService(getLogger(), getDataFolder().toPath());
+        capabilityService = CapabilityService.standard();
 
         try {
-            configEngine = new ConfigurationEngine(this);
+            configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
 
             // Initialise first-party mechanics and the native reward ledger.
@@ -138,6 +144,8 @@ public class Platinum extends JavaPlugin implements Listener {
             forgeModule = moduleRegistry.registerSafely("forge", ForgeModule::new);
             tradeModule = moduleRegistry.registerSafely("trade", TradeModule::new);
             moduleRegistry.enableAll();
+            runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry);
+            runtimeHealthMonitor.start();
 
             try {
                 new com.platinum.events.EventsRegister(this).registerAll();
@@ -150,7 +158,8 @@ public class Platinum extends JavaPlugin implements Listener {
             try {
                 PlatinumCommand platinumCommand = new PlatinumCommand(this);
                 bindCommand("platinum", platinumCommand);
-                getServer().getPluginManager().registerEvents(platinumCommand, this);
+                GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
+                        this, diagnosticService, "commands");
             } catch (Exception | LinkageError failure) {
                 diagnosticService.record(DiagnosticSeverity.ERROR, "commands", DiagnosticPhase.BOOTSTRAP,
                         "Platinum command setup failed; independent menu setup will continue.", failure);
@@ -159,7 +168,8 @@ public class Platinum extends JavaPlugin implements Listener {
             try {
                 PlatinumMenu platinumMenu = new PlatinumMenu(this);
                 bindCommand("menu", platinumMenu);
-                getServer().getPluginManager().registerEvents(platinumMenu, this);
+                GuardedEventRegistrar.register(getServer().getPluginManager(), platinumMenu,
+                        this, diagnosticService, "menus");
             } catch (Exception | LinkageError failure) {
                 diagnosticService.record(DiagnosticSeverity.ERROR, "menus", DiagnosticPhase.BOOTSTRAP,
                         "Menu setup failed; other successfully initialised systems remain available.", failure);
@@ -211,6 +221,14 @@ public class Platinum extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (runtimeHealthMonitor != null) {
+            try { runtimeHealthMonitor.close(); }
+            catch (RuntimeException failure) {
+                if (diagnosticService != null) diagnosticService.record(DiagnosticSeverity.WARNING,
+                        "health-monitor", DiagnosticPhase.MODULE_SHUTDOWN,
+                        "Runtime health monitor cleanup failed.", failure);
+            }
+        }
         if (moduleRegistry != null) {
             try {
                 moduleRegistry.disableAll();
@@ -278,6 +296,15 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public DiagnosticService getDiagnosticService() {
         return diagnosticService;
+    }
+
+    public CapabilityService getCapabilityService() {
+        if (capabilityService == null) throw new IllegalStateException("Capability service is not initialized.");
+        return capabilityService;
+    }
+
+    public ConfigurationEngine getConfigEngine() {
+        return configEngine;
     }
 
     public ProgressionService getProgressionService() {
