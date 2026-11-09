@@ -84,7 +84,7 @@ public final class MovementAbilityModule implements PlatinumModule {
 
     private double agility(Player player, double fallback) {
         try {
-            String raw = plugin.getBridgeManager().getPlaceholderValue(player, "%auraskills_agility%");
+            String raw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%");
             double value = Double.parseDouble(raw);
             return Double.isFinite(value) ? value : fallback;
         } catch (RuntimeException exception) {
