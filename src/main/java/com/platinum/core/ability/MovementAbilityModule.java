@@ -236,7 +236,10 @@ public final class MovementAbilityModule implements PlatinumModule {
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
-            grantedDoubleJumpFlight.remove(event.getPlayer().getUniqueId());
+            Player player = event.getPlayer();
+            if (grantedDoubleJumpFlight.remove(player.getUniqueId()) && !player.isFlying()) {
+                player.setAllowFlight(false);
+            }
         }
 
         @EventHandler
