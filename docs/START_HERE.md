@@ -34,6 +34,7 @@ It is **not** a standalone game, separate server application or collection of in
 10. [Tracked Server Tree Audit](SERVER_TREE_AUDIT.md) — exact tracked server footprint and world/runtime-data risks.
 11. [Current Bootstrap and Lifecycle](CURRENT_BOOTSTRAP_AND_LIFECYCLE.md) — existing startup order and safe lifecycle target.
 12. [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md) — UUID-keyed data, persistence gaps, current HUD/menu ownership and proposed safe target.
+13. [Integration Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md) — actual third-party API usage, placeholder adapters, reward triggers and lifecycle risks.
 
 Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices. The audit and mapping documents record evidence; they do not themselves authorise implementation.
 
