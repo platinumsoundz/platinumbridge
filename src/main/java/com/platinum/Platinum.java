@@ -209,4 +209,8 @@ public class Platinum extends JavaPlugin implements Listener {
     public AdminModule getAdminModule() {
         return adminModule;
     }
+
+    public SleeveModule getSleeveModule() {
+        return sleeveModule;
+    }
 }
