@@ -1,35 +1,38 @@
 package com.platinum.skills;
 
-import dev.aurelium.auraskills.api.AuraSkillsApi;
-import dev.aurelium.auraskills.api.skill.Skill;
-import dev.aurelium.auraskills.api.user.SkillsUser;
+import com.platinum.Platinum;
+import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.entity.Player;
 
-public class SkillsAPI {
+/**
+ * Native skill-point compatibility facade.
+ *
+ * Skill modules store their levels as statistics named skills.<skill-id>.level.
+ * The sum is calculated from Platinum-owned profile data only.
+ */
+public final class SkillsAPI {
 
-    /**
-     * Gets the total skill levels a player has earned across all active skills.
-     */
+    private SkillsAPI() { }
+
     public static int getTotalSkillPoints(Player player) {
+        if (player == null || Platinum.getInstance() == null) return 0;
         try {
-            AuraSkillsApi api = AuraSkillsApi.get();
-            SkillsUser user = api.getUserManager().getUser(player.getUniqueId());
-
-            if (user != null) {
-                int totalPoints = 0;
-
-                // Loop through every registered skill on the server (Mining, Foraging, Combat, etc.)
-                for (Skill skill : api.getGlobalRegistry().getSkills()) {
-                    // Add the player's level in that specific skill to the total counter
-                    totalPoints += user.getSkillLevel(skill);
+            PlayerProfile profile = Platinum.getInstance().getPlayerProfileModule()
+                    .profiles().get(player.getUniqueId()).orElse(null);
+            if (profile == null) return 0;
+            long total = 0;
+            for (var entry : profile.statistics().entrySet()) {
+                if (entry.getKey().startsWith("skills.") && entry.getKey().endsWith(".level")) {
+                    double value = entry.getValue();
+                    if (Double.isFinite(value) && value > 0) {
+                        total += (long) Math.floor(value);
+                        if (total >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
+                    }
                 }
-
-                return totalPoints;
             }
-        } catch (Exception e) {
-            // Fallback if AuraSkills fails
+            return (int) total;
+        } catch (RuntimeException unavailable) {
             return 0;
         }
-        return 0;
     }
 }
