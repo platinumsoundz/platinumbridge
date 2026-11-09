@@ -45,7 +45,7 @@ references:
 |---|---|---|
 | `schema-version` | Required, positive integer | Version of this definition's data contract |
 | `id` | Required, namespaced ID | Stable identity; never use display text as an ID |
-| `kind` | Required | One of the current `ContentKind` values: ITEM, BLOCK, ENTITY, VEHICLE, EFFECT or OTHER |
+| `kind` | Required | One of the current `ContentKind` values: ITEM, BLOCK, ENTITY, VEHICLE, EFFECT, SLEEVE or OTHER |
 | `display-name` | Optional | Player-facing label; blank is permitted for reserved/internal definitions |
 | `tags` | Optional list | Lowercase classification tags such as creature, rarity or element |
 | `assets` | Optional string map | Platform asset references, commonly java and bedrock |
@@ -66,6 +66,7 @@ references:
 ## Current integration
 
 - Built-in Platinum Sword and Grappling Hook have canonical content IDs and retain their existing legacy item IDs.
+- The five reserved Sleeve definitions use the dedicated `SLEEVE` kind rather than being hidden in `OTHER`.
 - New item stacks receive both IDs in persistent metadata.
 - Legacy item IDs can resolve through `LegacyContentIdentityRegistry`.
 - Player profiles persist generic owned content IDs under `ownership.content`, including future creature, vehicle and equipment ownership. Sleeve-specific methods remain compatible.
