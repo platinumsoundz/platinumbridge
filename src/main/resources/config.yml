@@ -27,6 +27,7 @@ core:
       acid-rain-enabled: true
       acid-rain-chance-per-check: 0.02
       acid-rain-damage: 1.0
+      acid-rain-duration-minutes: 3
       blood-moon-chance-per-check: 0.002
       blood-moon-duration-minutes: 5
   progression:
