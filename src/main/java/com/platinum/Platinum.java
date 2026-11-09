@@ -4,6 +4,7 @@ import com.platinum.config.ConfigurationEngine;
 import com.platinum.core.module.ModuleRegistry;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
+import com.platinum.core.profile.ProgressionGameplayModule;
 import com.platinum.core.ability.AbilityModule;
 import com.platinum.core.ability.MovementAbilityModule;
 import com.platinum.core.combat.CombatModule;
@@ -74,6 +75,11 @@ public class Platinum extends JavaPlugin implements Listener {
             bridgeManager = new BridgeManager(this);
             bridgeManager.init();
 
+            progressionService = new ProgressionService(
+                    getConfig().getLong("core.progression.base-xp-per-level", 100L),
+                    getConfig().getLong("core.progression.increment-per-level", 50L),
+                    getConfig().getInt("core.progression.maximum-level", 1_000_000));
+
             // New first-party modules are introduced incrementally. Existing
             // managers remain active until their replacement modules pass tests.
             moduleRegistry = new ModuleRegistry(this);
@@ -89,6 +95,8 @@ public class Platinum extends JavaPlugin implements Listener {
             economyModule = new EconomyModule();
             adminModule = new AdminModule();
             sleeveModule = new SleeveModule(playerProfileModule);
+            ProgressionGameplayModule progressionGameplayModule =
+                    new ProgressionGameplayModule(this, progressionService);
             moduleRegistry.register(playerProfileModule);
             moduleRegistry.register(abilityModule);
             moduleRegistry.register(movementAbilityModule);
@@ -101,12 +109,8 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(economyModule);
             moduleRegistry.register(adminModule);
             moduleRegistry.register(sleeveModule);
+            moduleRegistry.register(progressionGameplayModule);
             moduleRegistry.enableAll();
-
-            progressionService = new ProgressionService(
-                    getConfig().getLong("core.progression.base-xp-per-level", 100L),
-                    getConfig().getLong("core.progression.increment-per-level", 50L),
-                    getConfig().getInt("core.progression.maximum-level", 1_000_000));
 
             new com.platinum.events.EventsRegister(this).registerAll();
 
