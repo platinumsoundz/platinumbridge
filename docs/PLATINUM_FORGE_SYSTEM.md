@@ -5,8 +5,9 @@
 The standalone Forge foundation is being built as a first-party Platinum module. It currently provides:
 
 - A Platinum Forge entry in the existing Nether Star menu, preserving the current main-menu layout and adding a dedicated Forge page.
-- A main-hand upgrade transaction coordinator with preflight checks for item path/tier, loaded player profile, skill level, ingredients and native economy balance.
-- Inventory snapshot/rollback and a separate idempotent refund transaction if the item mutation fails after currency debit.
+- A main-hand upgrade transaction coordinator with preflight checks for item path/tier, loaded player profile, skill level, Platinum XP, ingredients and native economy balance.
+- Inventory snapshot/rollback, Platinum XP persistence/rollback and a separate idempotent refund transaction if the item mutation fails after currency debit.
+- An explicit confirmation screen showing the tier transition, Platinum XP, currency, ingredients and skill requirement before a transaction can begin.
 - PDC-backed Forge path and tier metadata; the existing custom Platinum Sword identity remains intact.
 - Audit records for successful upgrades and rolled-back attempts.
 - Immutable upgrade definitions with stable IDs, path IDs, tier transitions, category, rarity, skill gates, currency/experience costs and material requirements.
@@ -31,7 +32,7 @@ The config setting core.forge.enabled and each individual upgrade's enabled flag
 1. Compile and test the Paper API integration on a working CI runner.
 2. Add durable profile/economy persistence verification around upgrade completion and restart recovery.
 3. Add transaction tests for insufficient materials, skill gates, duplicate clicks, provider failure, rollback and refund failure.
-4. Add upgrade preview details and explicit confirmation for expensive upgrades.
+4. Extend transaction tests and verify the confirmation screen on the Paper test server.
 5. Expand the item-path whitelist deliberately; never infer an upgrade path from a display name.
 6. Preserve enchantments, attributes and durability according to explicit per-path rules.
 
