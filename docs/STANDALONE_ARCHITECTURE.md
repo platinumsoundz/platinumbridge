@@ -114,3 +114,10 @@ These rewards are configurable beneath `core.skills.rewards`. Defense cooldown d
 ### Native combat pipeline
 
 The combat module now registers a Platinum Sword modifier in the ordered first-party damage pipeline. It uses the stable Platinum item ID, retains legacy display-name recognition for migration, and applies the configured sword multiplier plus a small fighting-skill scaling factor. The old attack listener retains its legacy knockback and sound feedback only; damage is no longer multiplied twice.
+
+
+### Native shop interface and transaction safety
+
+The player-facing native shop uses a 54-slot inventory, matching the original Platinum shop's chest-sized layout rather than compressing it into the 27-slot hub. It displays 28 products per page and reserves the bottom row for previous-page, back and next-page navigation. Product data remains in `core.shop.products`, and administrators can reload it with `/platinum shop reload`.
+
+Purchases are server-thread-only. The service simulates inventory capacity before debiting the player's Platinum balance. If Bukkit nevertheless reports a partial insertion, the service restores the player's exact pre-purchase storage contents before issuing the compensating refund; this prevents a partial stack being retained after a full refund. Invalid product IDs return an unavailable result rather than escaping as an exception. The economy transaction and refund remain separately identified and logged.
