@@ -1,10 +1,12 @@
 package com.platinum.events;
 
 import com.platinum.Platinum;
-import com.platinum.event.RewardListener;
-import org.bukkit.Bukkit;
 
-public class EventsRegister {
+/**
+ * Compatibility registration entry point. Native gameplay listeners are now
+ * owned and lifecycle-managed by their respective Platinum modules.
+ */
+public final class EventsRegister {
 
     private final Platinum plugin;
 
@@ -13,7 +15,6 @@ public class EventsRegister {
     }
 
     public void registerAll() {
-        Bukkit.getPluginManager().registerEvents(new RewardListener(plugin), plugin);
-        plugin.getLogger().info("[PlatinumBridge] Legacy gameplay event listeners registered.");
+        plugin.getLogger().info("[Platinum] Native gameplay listeners are registered by their modules.");
     }
 }
