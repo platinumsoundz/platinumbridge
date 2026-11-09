@@ -34,8 +34,18 @@ class SkillProgressionServiceTest {
     void addingExperiencePersistsLevelAndExperienceInProfileStatistics() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         skills.addExperience(profile, "fishing", 130L);
-        assertEquals(130.0D, profile.statistic("skills.fishing.experience"));
-        assertEquals(3.0D, profile.statistic("skills.fishing.level"));
+        assertEquals(130L, profile.longStatistic("skills.fishing.experience"));
+        assertEquals(3L, profile.longStatistic("skills.fishing.level"));
+    }
+
+    @Test
+    void skillExperienceRemainsExactAboveDoubleIntegerPrecisionLimit() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        long exact = 9_007_199_254_740_993L;
+        profile.setLongStatistic("skills.mining.experience", exact);
+        assertEquals(exact, skills.snapshot(profile, "mining").totalExperience());
+        skills.addExperience(profile, "mining", 7L);
+        assertEquals(exact + 7L, profile.longStatistic("skills.mining.experience"));
     }
 
     @Test
