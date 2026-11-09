@@ -1,7 +1,7 @@
 # Build and Fresh Server Environment Plan
 
 **Status:** preparation in progress; no production changes authorised.  
-**Working branch:** `docs/fresh-server-gradle-foundation`
+**Active implementation branch:** `feature/standalone-core` (this document retains historical planning notes; no live deployment is authorised)
 
 ## 1. Decisions
 
@@ -13,7 +13,7 @@
 
 ## 2. What is known — and what is not
 
-The current Gradle file declares Paper API `1.20.1-R0.1-SNAPSHOT`, Java toolchain/release 21, and every JAR in `libs/` as a compile-only dependency. The wrapper points to Gradle 9.6.1.
+The current Gradle file declares Paper API `26.1.2.build.74` and Java toolchain/release 25. The wrapper points to Gradle 9.6.1. Confirm the full current dependency list directly in `build.gradle` before release.
 
 This is a repository configuration, **not a verified compatibility statement**. The correct Paper/Minecraft and Java target must be chosen after:
 1. inspecting the actual APIs used by the source;
@@ -91,3 +91,14 @@ This plan does not authorise:
 - publishing or redistributing third-party JARs.
 
 All implementation changes remain on a development branch until reviewed. Production migration is a separate, explicitly approved stage.
+
+
+## 8. Updated first-test platform decision — 2026-11-09
+
+The first test platform is **Paper**, not Purpur. This is a sequencing decision: the source and CI are currently configured for Paper API `26.1.2.build.74` / Java 25, so stabilising that declared target is the shortest path to a reproducible test artifact. The configured version is not yet confirmed as the exact MineKeep runtime.
+
+Purpur is Paper-derived and may be evaluated later against the same test suite. It is not required for Bedrock cross-play and does not replace the proxy-managed Geyser/Floodgate route. Do not switch MineKeep's software as part of this first test.
+
+The primary device test is Minecraft Bedrock on the Samsung Galaxy S23+. Follow [S23 Bedrock Test Plan](S23_BEDROCK_TEST_PLAN.md) and [Private Test Server Checklist](PRIVATE_TEST_SERVER_CHECKLIST.md). First validate the server-authoritative systems using vanilla-compatible representations; custom Bedrock resource packs/mappings are a separate integration gate.
+
+The previous sections describing Paper 1.20.1 / Java 21 and the old Gradle dependency assumptions are historical planning context and are superseded by the current `build.gradle` for the active branch. Actual MineKeep runtime compatibility remains unverified and must be checked before JAR installation.
