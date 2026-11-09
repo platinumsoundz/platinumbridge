@@ -104,55 +104,39 @@ public class Platinum extends JavaPlugin implements Listener {
                     getConfig().getInt("core.progression.maximum-level", 1_000_000));
             progressionUnlockService = new ProgressionUnlockService(this);
 
-            // First-party modules own the standalone gameplay services.
+            // First-party modules are constructed and registered independently.
+            // A failed constructor is recorded; dependent modules are then blocked
+            // by the registry while unrelated modules continue.
             moduleRegistry = new ModuleRegistry(this, diagnosticService);
-            playerProfileModule = new PlayerProfileModule();
-            abilityModule = new AbilityModule();
-            movementAbilityModule = new MovementAbilityModule();
-            aerialTraversalModule = new AerialTraversalModule();
-            combatModule = new CombatModule();
-            itemModule = new ItemModule();
-            contentModule = new ContentModule();
-            platformModule = new PlatformModule();
-            uiModule = new UIModule();
-            hudModule = new HudModule();
-            mobProfileModule = new MobProfileModule();
-            mobBehaviourModule = new MobBehaviourModule();
-            auditModule = new AuditModule();
-            economyModule = new EconomyModule();
-            adminModule = new AdminModule();
-            sleeveModule = new SleeveModule(playerProfileModule);
-            placeholderModule = new PlaceholderModule();
-            shopModule = new ShopModule();
-            forgeModule = new ForgeModule();
-            tradeModule = new TradeModule();
-            skillProgressionModule = new SkillProgressionModule(this);
-            ProgressionGameplayModule progressionGameplayModule =
-                    new ProgressionGameplayModule(this, progressionService);
-            moduleRegistry.register(playerProfileModule);
-            moduleRegistry.register(abilityModule);
-            moduleRegistry.register(combatModule);
-            moduleRegistry.register(itemModule);
-            moduleRegistry.register(contentModule);
-            moduleRegistry.register(platformModule);
-            moduleRegistry.register(uiModule);
-            moduleRegistry.register(hudModule);
-            moduleRegistry.register(mobProfileModule);
-            moduleRegistry.register(mobBehaviourModule);
-            moduleRegistry.register(auditModule);
-            moduleRegistry.register(economyModule);
-            moduleRegistry.register(shopModule);
-            moduleRegistry.register(skillProgressionModule);
-            moduleRegistry.register(adminModule);
-            moduleRegistry.register(sleeveModule);
-            moduleRegistry.register(placeholderModule);
-            moduleRegistry.register(progressionGameplayModule);
-            survivalModule = new SurvivalModule(playerProfileModule, itemModule);
-            moduleRegistry.register(survivalModule);
-            moduleRegistry.register(movementAbilityModule);
-            moduleRegistry.register(aerialTraversalModule);
-            moduleRegistry.register(forgeModule);
-            moduleRegistry.register(tradeModule);
+            playerProfileModule = moduleRegistry.registerSafely("profiles", PlayerProfileModule::new);
+            abilityModule = moduleRegistry.registerSafely("abilities", AbilityModule::new);
+            combatModule = moduleRegistry.registerSafely("combat", CombatModule::new);
+            itemModule = moduleRegistry.registerSafely("items", ItemModule::new);
+            contentModule = moduleRegistry.registerSafely("content", ContentModule::new);
+            platformModule = moduleRegistry.registerSafely("platform", PlatformModule::new);
+            uiModule = moduleRegistry.registerSafely("ui", UIModule::new);
+            hudModule = moduleRegistry.registerSafely("hud", HudModule::new);
+            mobProfileModule = moduleRegistry.registerSafely("mob-profiles", MobProfileModule::new);
+            mobBehaviourModule = moduleRegistry.registerSafely("mob-behaviours", MobBehaviourModule::new);
+            auditModule = moduleRegistry.registerSafely("audit", AuditModule::new);
+            economyModule = moduleRegistry.registerSafely("economy", EconomyModule::new);
+            shopModule = moduleRegistry.registerSafely("shop", ShopModule::new);
+            skillProgressionModule = moduleRegistry.registerSafely(
+                    "skills", () -> new SkillProgressionModule(this));
+            adminModule = moduleRegistry.registerSafely("admin", AdminModule::new);
+            sleeveModule = moduleRegistry.registerSafely(
+                    "sleeves", () -> new SleeveModule(playerProfileModule));
+            placeholderModule = moduleRegistry.registerSafely("placeholders", PlaceholderModule::new);
+            ProgressionGameplayModule progressionGameplayModule = moduleRegistry.registerSafely(
+                    "progression-gameplay", () -> new ProgressionGameplayModule(this, progressionService));
+            survivalModule = moduleRegistry.registerSafely(
+                    "survival", () -> new SurvivalModule(playerProfileModule, itemModule));
+            movementAbilityModule = moduleRegistry.registerSafely(
+                    "movement-abilities", MovementAbilityModule::new);
+            aerialTraversalModule = moduleRegistry.registerSafely(
+                    "aerial-traversal", AerialTraversalModule::new);
+            forgeModule = moduleRegistry.registerSafely("forge", ForgeModule::new);
+            tradeModule = moduleRegistry.registerSafely("trade", TradeModule::new);
             moduleRegistry.enableAll();
 
             try {
