@@ -2,35 +2,30 @@
 
 **Status:** In progress — not an implementation approval  
 **Working branch:** `docs/fresh-server-gradle-foundation`  
-**Scope:** Read-only review of the existing project plus documentation and CI groundwork  
+**Scope:** Read-only source/build/dependency review plus documentation and CI groundwork  
 **Production status:** No MineKeep deployment, live-server change, plugin removal, data migration, or merge to `master` has been performed.
 
 ## Executive summary
 
-The repository contains a substantial existing Paper plugin and supporting material, but it is not yet safe to begin broad refactoring or feature replacement. The most important blockers are an unverified build/runtime target, inconsistent build descriptors, an overly broad local-JAR compile classpath, likely source/package and lifecycle defects, and unclear provenance/licensing for bundled third-party artefacts.
+The existing Paper plugin has a real starting foundation: a plugin bootstrap, managers, movement/combat handlers, menu, placeholder expansions, reward interfaces and a set of third-party integration adapters. It is not yet a reliable modular platform. Several adapters are placeholders or only partially integrated, initialisation order prevents some reward providers from registering, duplicate mechanics managers are created, and multiple gameplay paths have incomplete persistence or safety handling.
 
-A Gradle CI workflow has been added on this development branch. Its first observed run failed. GitHub returned the run as failed, but the job-log endpoint returned a 404 (BlobNotFound) and the step-summary endpoint returned no steps. **The failure cause is therefore unknown**; it must not be represented as a confirmed Java compilation error until usable logs or a reproducible local/cloud run establish that.
+The Gradle build target remains unverified. The existing Maven descriptor is incomplete and inconsistent with Gradle. The broad local-JAR compile classpath obscures actual dependencies, and the 53 tracked files under `libs/` have not had their origin/licence/runtime status verified.
+
+A Gradle CI workflow has been added on this development branch. The observed workflow runs failed. The GitHub job-log endpoint returned 404 (BlobNotFound), the step list was empty, and no build artifact was available. **The cause remains unknown**; it must not be represented as a confirmed Java compilation error.
 
 ## 1. Repository and source inventory
 
-Previously observed repository inventory:
+The reviewed default-branch source baseline contains:
+- 43 Java files under `src/main/java/`.
+- 53 tracked files under `libs/`.
+- A tracked `build/` directory containing 76 entries, including compiled class files.
+- A tracked `server/` directory with runtime/server material.
+- Gradle wrapper/build files, `pom.xml`, `.github/`, `.idea/`, and `src/main/resources/`.
+- No `src/test/` source tree in the inspected baseline.
 
-- 783 tree entries.
-- 59 Java source files.
-- 68 entries under `src/`.
-- No `src/test` test suite was present in the inspected baseline.
-- Top-level build/project material includes Gradle wrapper and build files, `pom.xml`, `libs/`, `server/`, `.github/`, `.idea/`, `build/`, and `docs/`.
+The committed `build/classes/java/main/` tree contains compiled class files for the plugin packages. This proves that compiled outputs were committed at some point; it does **not** prove that the current source revision builds cleanly or that those class files match the current source. Build outputs should be treated as generated artefacts during the repository-hygiene review, not as proof of a reproducible build.
 
-### Existing source responsibilities identified
-
-- Main plugin bootstrap: `com.platinum.Platinum`.
-- Bridge/adapters: `BridgeManager` and integration classes, including AuraSkills and PlaceholderAPI-related integrations.
-- Gameplay mechanics: `MechanicsManager` and handlers for movement/combat actions.
-- Rewards: `RewardsManager` and reward-provider contract.
-- Events: `EventsRegister`, menu and reward listeners.
-- Data cache: static in-memory maps in `DataCache`.
-
-This is a responsibility-level inventory, not yet a complete class-by-class feature-parity map. Each source class still needs to be mapped to its commands, permissions, events, configuration keys, external API usage and user-visible behaviour.
+The complete initial Java source/dependency list and per-file local-JAR inventory are recorded in [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md).
 
 ## 2. Build and runtime baseline
 
@@ -47,52 +42,63 @@ This is a responsibility-level inventory, not yet a complete class-by-class feat
 
 ### CI observation
 
-The new Gradle Paper build workflow ran and failed (observed run 7, run ID `42607120175`). The workflow job was returned as failed, but GitHub's log download returned 404/BlobNotFound and its step list was empty. The exact failure point is **not established**.
+The new Gradle Paper build workflow has failed repeatedly on PR-triggered runs. The latest inspected run was `42607489531` for commit `c60c296c31e4b84a9896f4b88820bb1213250a8f`. The job-log download returned 404/BlobNotFound, its step list was empty, and no artifact was reported. The failure point is **not established**.
 
-The CI workflow currently tests Java 21 and runs:
+The diagnostic workflow now records Java and Gradle versions and runs:
 
 ```bash
-./gradlew --no-daemon clean test build
+./gradlew --no-daemon --stacktrace --info clean test build
 ```
+
+It also attempts to upload `build-ci.log`, JARs and test reports even on failure. The next useful evidence must come from a run where those artifacts/logs are actually available, or from a reproducible isolated build.
 
 Java 21 is only the current configured baseline. It is not yet an approved compatibility target. A previous MineKeep log mentioned Paper 26.1.2 and Java 25; that historical clue must be checked against the actual intended host/runtime before choosing a release matrix.
 
+### Important correction to the earlier draft audit
+
+The Java package declarations and import statements are consistent with one another. Some files are stored in directories whose names do not mirror their declared package (for example `EventsRegister.java` is under `event/` but declares `com.platinum.events`; `BridgeCommand.java` is under `commands/` but declares `com.platinum.command`). Java compilation follows the declared package, not the source folder name alone. These are organisation inconsistencies, **not evidence by themselves of a compile error**. The initial warning that these imports were likely broken has been withdrawn.
+
 ### Required next evidence
 
-1. Obtain a readable CI log or reproduce the workflow on a fresh commit.
-2. Capture the exact Gradle wrapper, dependency resolution, compile, test and packaging outcomes.
+1. Obtain readable CI diagnostics or reproduce the baseline in a disposable environment.
+2. Capture dependency resolution, compile, test and packaging outcomes.
 3. Confirm the intended MineKeep Paper version and Java runtime.
 4. Decide whether Maven has a genuine secondary use. Keep the POM untouched until its consumers and dependency parity are understood.
 5. Do not claim a working JAR until the workflow produces and validates one.
 
-## 3. Source-level risks to verify and repair
+## 3. Confirmed source-level findings from inspected code
 
-The prior source inspection identified the following likely defects. They are risk findings, not yet individually reproduced by a passing/failing test:
+These are direct observations from the source, not unverified assumptions:
 
-| Area | Finding | Risk / required verification |
+| Area | Finding | Impact |
 |---|---|---|
-| Bootstrap imports | `Platinum.java` imports package paths that do not appear to match the actual `EventsRegister` and `BridgeCommand` source packages. | Possible compile failure; verify package declarations and imports together. |
-| Bootstrap order | `BridgeManager` is initialised before `RewardsManager`, while `AuraSkillsBridge.init()` registers itself through `getRewardsManager()`. | Possible null access swallowed by adapter error handling; initialise dependencies in a deterministic order. |
-| Mechanics lifecycle | Bootstrap creates a `MechanicsManager`, while event registration constructs another instance. | Duplicate listeners/handlers or split state; one owned instance and explicit lifecycle required. |
-| Command registration | Calls to `getCommand(...)` may return null if plugin metadata and command names diverge. | Startup exception or missing commands; validate all declared commands before registration. |
-| Enable failure | Broad exception handling may leave partially initialised services/listeners active. | Require reverse-order rollback and clear disabled state. |
-| Bridge lifecycle | Adapter initialisation may partially register resources before failure; shutdown/reload does not clearly guarantee complete cleanup. | Registration leaks, duplicate expansions/listeners on reload; add lifecycle ownership and tests. |
-| Rewards | Reward calculation appears to mutate context and call providers without a persistent idempotency ledger. | Duplicate rewards on retries/restarts; define transaction IDs, eligibility and persistence before expanding. |
-| Data cache | Static maps appear in-memory only, without persistence or eviction. | Lost data on restart and memory growth; establish ownership and persistence boundaries. |
-| Mechanics | Step counter access may be nullable and shutdown appears empty. | Null failures and leaked tasks/listeners; verify all handlers and cleanup paths. |
+| Bootstrap order | `Platinum.onEnable()` calls `BridgeManager.init()` before constructing `RewardsManager`. Several adapters call `plugin.getRewardsManager().registerProvider(this)` during init. | Those provider registrations can throw a null-pointer exception. BridgeManager catches the exception, but listeners registered earlier in the adapter init may remain active while the adapter is not added to the active list. |
+| Mechanics lifecycle | Bootstrap creates/initialises a MechanicsManager; `EventsRegister.registerAll()` constructs and initialises another. | Duplicate mechanic listeners and separate handler state; placeholder expansion receives only the bootstrap instance. |
+| Economy service lookup | `EconomyShopGUIBridge.init()` dereferences Vault's Economy service registration without checking whether the registration exists. | Can fail during plugin startup when Vault/economy is absent or not registered. |
+| Adapter lifecycle | `BridgeManager` adds an adapter to `activeBridges` only after `init()` returns. | If init partially registers listeners then throws, shutdown cannot call that adapter's disable method. |
+| Incomplete adapters | `DecentHologramsBridge` and `VaultBridge` source files exist but are not constructed by BridgeManager. DecentHologramsBridge also does not implement ServerBridge. | Their functionality is not active through the inspected bootstrap. |
+| Reward triggers | RewardListener dispatches `SKILL_LEVEL_UP`. Several providers only accept other trigger names, including maritime, survival and skill-tree milestones; no corresponding dispatch was found in inspected source. | Those provider reward paths appear unreachable through current event wiring. |
+| Reward persistence | RewardsManager calculates a value and calls providers directly; there is no persistent ledger, transaction ID or idempotency guard. | Duplicate/lost rewards can occur under retries, repeated events or restart/recovery scenarios. |
+| Command wiring | plugin.yml declares `/platinum`, `/menu`, `/bridgereload` and `/open_sellgui`. Bootstrap binds executors only for bridgereload and open_sellgui. | The first two declared commands have no executor in the inspected bootstrap. |
+| Menu item | PlatinumMenu places a Nether Star into inventory slot 8 on join/respawn. | It can replace an existing player item. The click action runs `shop_menu`, while BridgeCommand runs `sellgui all`; these paths need a single intended behaviour. |
+| Placeholder handler | StepPlaceholderExpansion is registered using the StepCounterHandler reference. MechanicsManager only creates that handler if the config flag is enabled. | If disabled, the expansion can hold a null handler and fail when the steps placeholder is requested. |
+| Data lifecycle | DataCache uses static in-memory UUID maps. StepCounterHandler and mechanic cooldown maps are also in-memory. | Data resets on restart; entries are not consistently evicted on player quit; no persistent profile boundary exists. |
+| Mechanics arbitration | AirDashHandler, FloorSlideHandler and CombatRollHandler all listen to PlayerToggleSneakEvent and may apply velocity changes for overlapping states. | Movement effects can conflict; a shared action/state arbitration layer and tests are needed. |
+| Plugin identifier | CelestCombat bridge checks `CelestCombatPro`; plugin.yml lists `CelestCombat-Pro`. | Presence check may never match the actual plugin name; verify embedded plugin metadata and live server evidence before changing. |
+| Optional API model | plugin.yml declares AuraSkills and PlaceholderAPI as hard dependencies, while some bridge code checks for them conditionally. | Current metadata prevents a genuinely optional startup model; direct API references also need safe classloading boundaries before optionalising. |
 
-No source code has been changed as part of this report.
+No application source code has been changed as part of this audit.
 
 ## 4. Dependencies, JARs and licensing
 
-- `libs/` contains 54 entries, including third-party plugin JARs, multiple ViaVersion variants, existing Platinum artefacts and configuration material.
+- The exact tree contains 53 tracked files under `libs/`.
+- The inventory includes third-party plugin JARs, multiple ViaVersion variants, existing Platinum JARs and a YAML file.
+- Git blob SHAs and byte sizes have been recorded in [Dependency and Source Register](DEPENDENCY_AND_SOURCE_REGISTER.md). A Git blob SHA is not a substitute for a binary SHA-256 checksum or licence attestation.
 - A JAR being present in the repository does not prove it is installed on the live server, required by source code, or licensed for redistribution.
 - The broad Gradle `fileTree` makes all local JARs compile-visible, masking which APIs are actually needed.
-- The Maven descriptor lists a different collection of dependencies and repositories, so it is not a reliable second build path today.
+- The Maven descriptor lists a different collection of dependencies and versions, so it is not a reliable second build path today.
 
-### Required dependency register fields
-
-For every local or external dependency, record: exact filename/artifact, version, upstream source, checksum, licence, redistribution/shading conditions, compile-time use, runtime presence requirement, adapter owner, and replacement/migration status.
+For each local/external dependency, the remaining register fields are: upstream source, verified version, licence, redistribution/shading conditions, compile-time use, runtime presence requirement, adapter owner, and replacement/migration status.
 
 **Do not bundle, shade, copy or redistribute an artefact whose origin and licence are not verified.** Do not delete or reorganise `libs/` as part of this audit.
 
@@ -100,19 +106,22 @@ For every local or external dependency, record: exact filename/artifact, version
 
 The inspected `plugin.yml` identifies the plugin as `Platinum`, main class `com.platinum.Platinum`, API version `1.20`, and declares commands including `platinum`, `menu`, `bridgereload` and `open_sellgui`. It declares AuraSkills and PlaceholderAPI as hard dependencies and several other plugins as soft dependencies.
 
+The existing config includes scoreboard, nametag, bossbar and mechanics settings. Some of the UI sections are configuration-only in the inspected code; no corresponding central HUD coordinator or renderer is present in the inspected Java source. Several mechanics config values are not read by the visible handler code (for example wall-run is configured but no WallRunHandler appears in the source inventory).
+
 Required checks:
 
 - Compare every descriptor dependency with actual source/API usage and intended optionality.
 - Confirm command and permission declarations match registrations and code checks.
 - Audit all config keys against code reads/writes and reload behaviour.
 - Resolve the intended plugin identity and output JAR naming without breaking existing installation/data expectations.
-- Review malformed-looking placeholder text and duplicate comments in `config.yml` only after mapping current behaviour.
+- Identify configuration keys that are unused, only partially implemented or misleadingly named.
+- Do not delete or rewrite config values until existing behaviour and compatibility are mapped.
 
 ## 6. Tracked server data and repository hygiene
 
-The inspected baseline includes a tracked `server/` directory with hundreds of entries, including a Paper server JAR, runtime files, plugin folders, logs, worlds/regions/entities and cache. This creates repository size, privacy, backup, licensing and accidental-production-data risks.
+The inspected baseline includes a tracked `server/` directory with hundreds of entries, including runtime/server material, plugin data, logs and world-related content. This creates repository size, privacy, backup, licensing and accidental-production-data risks.
 
-No server files have been changed. Before any cleanup, inventory the exact tracked paths, identify whether any are required project fixtures, inspect for secrets and personal/player data, and propose a reversible archival/removal plan for Owner approval. Do not copy production worlds or player data into a test server.
+No server files have been changed. Before any cleanup, inventory exact tracked paths, identify whether they are required project fixtures, inspect for secrets and personal/player data, and propose a reversible archival/removal plan for Owner approval. Do not copy production worlds or player data into a test server.
 
 ## 7. UI/HUD and integration audit still outstanding
 
@@ -128,32 +137,36 @@ The planned coordinator must be the single owner of managed display channels, ra
 - Menus and inventory screens.
 - Java/Bedrock output differences.
 
+The existing config describes scoreboard, nametag and bossbar output, but the inspected Java source does not yet implement a shared renderer/coordinator for these channels. Several external plugins in `libs/` could also own UI output, but their actual live installation status remains unverified.
+
 For each channel, identify current owner(s), contributing plugins, current config, collision behaviour, migration priority, and rollback method. Do not disable existing plugins to test this.
 
 ## 8. Phase 0 completion checklist
 
 - [x] Initial repository/build inventory captured.
 - [x] Existing build descriptors compared at a high level.
-- [x] Initial source lifecycle and package risks recorded.
+- [x] Java source tree and principal responsibilities mapped.
+- [x] Initial integration implementation matrix recorded.
+- [x] Confirmed bootstrap, reward, command, data and mechanics risks recorded.
+- [x] Local JAR filenames, sizes and Git blob SHAs inventoried.
 - [x] Tracked server folder and local JAR inventory risk recorded.
-- [x] Gradle CI workflow added on development branch.
-- [x] First CI failure observed and recorded without guessing its cause.
+- [x] Gradle CI workflow added and diagnostic capture improved on development branch.
 - [ ] Obtain readable CI failure details and reproduce baseline.
-- [ ] Complete class-by-class source/command/permission/config inventory.
-- [ ] Complete dependency provenance/licence register.
+- [ ] Verify local JAR upstream provenance, checksums, licences and redistribution conditions.
 - [ ] Complete config and player-data ownership/migration map.
-- [ ] Complete installed-plugin and integration feature-parity matrix.
+- [ ] Verify actual installed-plugin inventory and complete feature-parity matrix.
 - [ ] Complete HUD/UI channel ownership matrix.
 - [ ] Confirm intended Paper/Java target with evidence.
 - [ ] Publish final Phase 0 architecture report and proposed first implementation batch.
 
 ## 9. Recommended next sequence
 
-1. Make CI failure diagnostics reliable and rerun the baseline without changing application source.
-2. Complete the dependency and source usage inventory; replace broad local-JAR assumptions only in a separately reviewed implementation batch.
-3. Finish integration and HUD ownership matrices.
-4. Present the completed Phase 0 report, exact blockers, and a small Batch 1 proposal to the Owner.
-5. Begin code changes only after explicit approval.
+1. Obtain a usable CI log or run the build in an isolated workspace; diagnose without changing application source.
+2. Verify dependency provenance/licences and identify the minimal explicit compile-time dependency set.
+3. Complete command/permission/config/player-data inventory and verify plugin identifiers.
+4. Complete installed-plugin feature parity and HUD/UI ownership matrices.
+5. Present the final Phase 0 report, exact blockers, and a small Batch 1 proposal to the Owner.
+6. Begin code changes only after explicit approval.
 
 ## 10. Safety and approval gates
 
