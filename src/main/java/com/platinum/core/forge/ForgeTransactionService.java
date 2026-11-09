@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -87,11 +86,14 @@ public final class ForgeTransactionService {
         }
 
         String transactionId = "forge:" + UUID.randomUUID();
-        EconomyResult debit = plugin.getEconomyModule().service().withdraw(
-                player.getUniqueId(), definition.currencyCost(), transactionId,
-                "Platinum Forge upgrade " + definition.id());
-        if (!debit.successful()) {
-            return Result.failure(Status.PAYMENT_FAILED, debit.message());
+        boolean paid = definition.currencyCost().signum() > 0;
+        if (paid) {
+            EconomyResult debit = plugin.getEconomyModule().service().withdraw(
+                    player.getUniqueId(), definition.currencyCost(), transactionId,
+                    "Platinum Forge upgrade " + definition.id());
+            if (!debit.successful()) {
+                return Result.failure(Status.PAYMENT_FAILED, debit.message());
+            }
         }
 
         try {
@@ -110,17 +112,19 @@ public final class ForgeTransactionService {
         } catch (RuntimeException failure) {
             inventory.setStorageContents(cloneContents(before));
             player.updateInventory();
-            EconomyResult refund = plugin.getEconomyModule().service().deposit(
-                    player.getUniqueId(), definition.currencyCost(), transactionId + ":refund",
-                    "Rollback of failed Forge upgrade " + definition.id());
+            EconomyResult refund = paid
+                    ? plugin.getEconomyModule().service().deposit(
+                            player.getUniqueId(), definition.currencyCost(), transactionId + ":refund",
+                            "Rollback of failed Forge upgrade " + definition.id())
+                    : null;
             plugin.getAuditModule().audit().record(
                     "SYSTEM", null, "forge.upgrade", definition.id(), "ROLLED_BACK",
-                    "transaction=" + transactionId + ", refund=" + refund.status()
+                    "transaction=" + transactionId + ", refund=" + (refund == null ? "NOT_REQUIRED" : refund.status())
                             + ", error=" + failure.getClass().getSimpleName());
             plugin.getLogger().severe("[Forge] Upgrade " + definition.id() + " rolled back: "
                     + failure.getMessage());
             return Result.failure(Status.ROLLED_BACK,
-                    refund.successful()
+                    (refund == null || refund.successful())
                             ? "The upgrade failed safely; your materials and currency were restored."
                             : "The upgrade failed. Staff have been alerted to verify the refund.");
         }
