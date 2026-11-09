@@ -147,6 +147,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MAIN -> handleMainClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
+            case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_REQUEST_DECISION -> handleTradeRequestDecision(player, holder.payload, slot);
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
@@ -675,12 +676,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (online.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE, ChatColor.GRAY + "No other players online", "Another player must be online to trade."));
         if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
         if (start + 36 < online.size()) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
+        inventory.setItem(47, button(Material.WRITABLE_BOOK, ChatColor.GOLD + "My Sent Requests",
+                "Review or cancel invitations you have sent."));
         inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         viewer.openInventory(inventory);
     }
 
     private void handleTradePlayerClick(Player viewer, int page, int slot) {
         if (slot == 49) { openMain(viewer); return; }
+        if (slot == 47) { openSentTradeRequests(viewer, 0); return; }
         if (slot == 45 && page > 0) { openTradePlayers(viewer, page - 1); return; }
         if (slot == 53) { openTradePlayers(viewer, page + 1); return; }
         if (slot < 0 || slot >= 36) return;
@@ -742,6 +746,52 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         var request = requests.get(index);
         openTradeRequestDecision(player, request.requesterId(), request.requesterName());
+    }
+
+    private void openSentTradeRequests(Player player, int page) {
+        var service = plugin.getTradeModule().service();
+        List<com.platinum.core.trade.PlayerTradeService.OutgoingRequest> requests =
+                service.outgoingRequests(player.getUniqueId());
+        int safePage = Math.max(0, page);
+        Inventory inventory = createInventory(MenuPage.TRADE_SENT_REQUESTS, safePage,
+                ChatColor.DARK_PURPLE + "My Sent Trade Requests", 54);
+        int start = safePage * 36;
+        for (int index = start; index < Math.min(requests.size(), start + 36); index++) {
+            var request = requests.get(index);
+            long seconds = Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L);
+            inventory.setItem(index - start, button(Material.PLAYER_HEAD,
+                    ChatColor.AQUA + request.targetName(),
+                    "Invitation is awaiting a response.",
+                    ChatColor.YELLOW + "Expires in " + seconds + " seconds",
+                    "Click to cancel this request."));
+        }
+        if (requests.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE,
+                ChatColor.GRAY + "No sent requests", "Invitations you send will appear here."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
+        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
+        inventory.setItem(49, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to player trading."));
+        player.openInventory(inventory);
+    }
+
+    private void handleSentTradeRequestClick(Player player, int page, int slot) {
+        if (slot == 49) { openTradePlayers(player, 0); return; }
+        if (slot == 45 && page > 0) { openSentTradeRequests(player, page - 1); return; }
+        if (slot == 53) { openSentTradeRequests(player, page + 1); return; }
+        if (slot < 0 || slot >= 36) return;
+        List<com.platinum.core.trade.PlayerTradeService.OutgoingRequest> requests =
+                plugin.getTradeModule().service().outgoingRequests(player.getUniqueId());
+        int index = page * 36 + slot;
+        if (index < 0 || index >= requests.size()) {
+            openSentTradeRequests(player, page);
+            return;
+        }
+        var request = requests.get(index);
+        if (plugin.getTradeModule().service().cancelRequest(player, request.targetId())) {
+            player.sendMessage(ChatColor.GREEN + "Trade invitation cancelled.");
+        } else {
+            player.sendMessage(ChatColor.YELLOW + "That invitation is no longer pending.");
+        }
+        openSentTradeRequests(player, page);
     }
 
     private void openTradeRequestDecision(Player player, UUID requesterId, String requesterName) {
@@ -953,7 +1003,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
