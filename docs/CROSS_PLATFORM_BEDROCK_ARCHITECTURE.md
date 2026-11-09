@@ -159,3 +159,5 @@ No live test should be attempted until the pack route is known and the user expl
 - Geyser custom items: https://geysermc.org/wiki/geyser/custom-items/
 - Geyser custom content: https://geysermc.org/crp/wiki/geyser/custom-content/
 - Geyser resource packs: https://geysermc.org/wiki/geyser/packs/
+- Microsoft Bedrock resource-pack guide: https://learn.microsoft.com/minecraft/creator/documents/resourcepack
+- Microsoft Bedrock pack manifest reference: https://learn.microsoft.com/minecraft/creator/reference/content/addonsreference/packmanifest
