@@ -185,7 +185,7 @@ These are research references, not dependencies or proof of parity.
 - Optional level scaling derives a bounded level from distance from world spawn and depth below sea level. It is disabled by default and has configurable level cap and distance/depth steps.
 - Optional rank rolls support Common, Hardened, Veteran, Elite and Champion. Individual rank switches and configurable weighted chances are present; all non-common ranks default off.
 - Optional rank stat scaling applies bounded maximum-health and attack-damage multipliers once per entity, guarded by a persistent marker to prevent repeated multiplication.
-- Mob nameplates can display rank, mob type and level, while Common mobs remain hidden by default.
+- Mob nameplates can display rank, mob type and level, while Common mobs remain hidden by default. Admin changes refresh already-loaded mobs and clear only names owned by Platinum, preserving unrelated custom names.
 - Nether Star admin controls now separate mob profile/rank/scaling settings from reserved special-AI switches.
 
 ### First AI behaviour slice (source only; unverified)
