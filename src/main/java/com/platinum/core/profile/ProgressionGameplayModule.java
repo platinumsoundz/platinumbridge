@@ -6,11 +6,11 @@ import com.platinum.core.module.PlatinumModule;
 import com.platinum.manager.RewardTransactionLedger;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Block;
-import org.bukkit.block.Location;
 import org.bukkit.Material;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Monster;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -334,7 +334,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionBrew(BrewEvent event) {
-            UUID brewerId = brewingOwners.remove(blockKey(event.getBlock()));
+            UUID brewerId = brewingOwners.get(blockKey(event.getBlock()));
             if (brewerId == null) return;
             Player brewer = plugin.getServer().getPlayer(brewerId);
             if (brewer != null && brewer.isOnline()) awardSkill(brewer, "alchemy", alchemySkillXp);
@@ -491,45 +491,35 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         }
     }
 
+    /**
+     * Ordinary action XP is kept in the loaded profile and persisted by the
+     * profile autosave/session-save path. Do not synchronously write a YAML
+     * file for every mined block, arrow hit or defensive action.
+     */
     private void awardSkill(Player player, String skillId, long amount) {
         if (amount <= 0L || plugin.getModuleRegistry() == null
                 || plugin.getModuleRegistry().stateOf("skills") != com.platinum.core.module.ModuleState.ENABLED
                 || plugin.getPlayerProfileModule() == null) return;
-        PlayerProfileService profiles;
         PlayerProfile profile;
         try {
-            profiles = plugin.getPlayerProfileModule().profiles();
-            profile = profiles.get(player.getUniqueId()).orElse(null);
+            profile = plugin.getPlayerProfileModule().profiles()
+                    .get(player.getUniqueId()).orElse(null);
         } catch (RuntimeException unavailable) {
             return;
         }
         if (profile == null) return;
-
-        String xpKey = "skills." + skillId + ".experience";
-        String levelKey = "skills." + skillId + ".level";
-        long previousXp = profile.longStatistic(xpKey);
-        long previousLevel = profile.longStatistic(levelKey);
         try {
             SkillProgressionService.SkillChange change = plugin.getSkillProgressionModule()
                     .service().addExperience(profile, skillId, amount);
-            profiles.save(player.getUniqueId());
             if (change.levelChanged()) {
                 player.sendMessage(ChatColor.GOLD + skillId.substring(0, 1).toUpperCase()
                         + skillId.substring(1) + " Level Up! " + ChatColor.YELLOW
                         + change.before().level() + ChatColor.GRAY + " → " + ChatColor.GREEN
                         + change.after().level());
             }
-        } catch (Exception failure) {
-            profile.setLongStatistic(xpKey, previousXp);
-            profile.setLongStatistic(levelKey, previousLevel);
-            try {
-                profiles.save(player.getUniqueId());
-            } catch (IOException rollbackFailure) {
-                failure.addSuppressed(rollbackFailure);
-            }
-            plugin.getLogger().severe("[Skills] Could not persist " + skillId + " XP for "
-                    + player.getUniqueId() + "; the in-memory award was rolled back: "
-                    + failure.getMessage());
+        } catch (RuntimeException failure) {
+            plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP to "
+                    + player.getUniqueId() + ": " + failure.getMessage());
         }
     }
 
