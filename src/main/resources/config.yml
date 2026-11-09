@@ -9,6 +9,8 @@ core:
       enabled: true
     items:
       enabled: true
+    ui:
+      enabled: true
 
 # Platinum Configuration
 scoreboard:
