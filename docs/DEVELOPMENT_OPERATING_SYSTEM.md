@@ -231,6 +231,8 @@ Do not assume that adding a path to `.gitignore` removes files already tracked b
 - `.gitignore` now excludes future IDE/editor state, but adding ignore rules does not untrack files already committed.
 - The contents of `server/` and `libs/` need a provenance, data-sensitivity, dependency and licence audit before any removal or archival.
 - The active branch must remain the working branch. Do not change the default branch or apply branch rules that block the current workflow until the required CI checks have produced reliable successful runs.
+- New Project Navigation Index workflow attempts have also failed with zero reported steps and no downloadable job logs. This is consistent with a runner/orchestration failure, not evidence that the index script itself failed; the script remains unverified until a runner executes it.
+- GitHub scheduled workflows run from the default branch. The new weekly workflow is available for manual dispatch from the feature branch, but its weekly schedule will not take effect until that workflow is present on the default branch. Do not merge merely to activate the schedule.
 
 **Recommended GitHub settings after CI is reliable:** protect `master` from direct pushes; require pull requests for changes to `master); protect the active development branch from force-push/deletion; require the successful Gradle and index checks on pull requests; retain Owner review for merges. These are recommendations only; repository protection settings have not been changed by this audit.
 
