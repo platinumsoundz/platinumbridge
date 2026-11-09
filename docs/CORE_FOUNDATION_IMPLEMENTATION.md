@@ -71,6 +71,16 @@ Package: `com.platinum.core.audit`
 - Bounded queue, validated action IDs, JSON control-character escaping and orderly shutdown flush.
 - Intended as the audit foundation for privileged Admin/Developer actions and economy transactions; those tools are not yet wired to it.
 
+### Economy transaction gateway
+Package: `com.platinum.core.economy`
+
+- Provider contract and a Vault adapter using the currently registered Vault service.
+- Validated positive monetary amounts with two-decimal precision and a maximum transaction limit.
+- Deposit/withdraw gateway, balance lookup, provider selection and session-scoped idempotency keys.
+- Successful transactions emit audit records.
+- The gateway does not migrate or replace existing balance ownership. Vault is selected only when it is present and has a registered economy provider.
+- Important limitation: idempotency keys are currently held in memory. Durable transaction journals and crash recovery must be implemented before using this gateway for high-value or production-critical transactions.
+
 ## Module dependency map
 
 See [Module Dependency and Startup Map](MODULE_DEPENDENCY_AND_STARTUP_MAP.md) for startup order, dependency direction, cycle-avoidance rules and acceptance checks.
@@ -101,6 +111,6 @@ See [Module Dependency and Startup Map](MODULE_DEPENDENCY_AND_STARTUP_MAP.md) fo
 6. Add economy/reward transaction ownership and idempotency.
 7. Implement Admin and Developer Mode with permissions, validation and audit logs.
 8. Wire Admin and Developer actions through the audit service, with explicit permission nodes and confirmation for dangerous changes.
-9. Complete integrations and optional content modules, including The 5 Sleeves pack.
+10. Complete integrations and optional content modules, including The 5 Sleeves pack.
 
 **Approval boundary:** Source changes in this document are limited to the new first-party core foundation and safe bootstrap ordering. Production deployment and merging remain separate approvals.
