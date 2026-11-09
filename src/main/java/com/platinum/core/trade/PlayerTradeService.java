@@ -146,7 +146,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         event.setCancelled(true);
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || clicked.getType().isAir()) return;
-        addOffer(session, player, clicked);
+        addOffer(session, player, clicked, event.getSlot());
     }
 
     @EventHandler
@@ -173,7 +173,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         if (session != null) cancelSession(session, event.getPlayer().getName() + " disconnected.", event.getPlayer());
     }
 
-    private void addOffer(TradeSession session, Player player, ItemStack clicked) {
+    private void addOffer(TradeSession session, Player player, ItemStack clicked, int sourceSlot) {
         boolean firstSide = session.first.equals(player.getUniqueId());
         if (!firstSide && !session.second.equals(player.getUniqueId())) return;
         int[] slots = firstSide ? FIRST_OFFER_SLOTS : SECOND_OFFER_SLOTS;
@@ -190,7 +190,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             return;
         }
         session.inventory.setItem(empty, clicked.clone());
-        clicked.setAmount(0);
+        player.getInventory().setItem(sourceSlot, null);
         resetConfirmations(session);
         render(session);
     }
