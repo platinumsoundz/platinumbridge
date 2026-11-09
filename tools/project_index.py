@@ -72,7 +72,7 @@ def collect() -> dict:
     docs = files_under(ROOT / "docs", ".md")
     resources = files_under(ROOT / "src/main/resources")
     workflows = files_under(ROOT / ".github/workflows")
-    jars = sorted((p.name for p in files_under(ROOT / "libs", ".jar")), key=str.lower)
+    jars = sorted((p.name for p in (ROOT / "libs").glob("*.jar") if p.is_file()), key=str.lower)
     source = [java_info(p) for p in main]
     test = [java_info(p) for p in tests]
     modules = [{"name": x["file"], "path": x["path"]} for x in source if x["file"].endswith("Module")]
