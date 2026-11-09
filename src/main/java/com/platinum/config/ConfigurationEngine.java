@@ -35,12 +35,9 @@ public final class ConfigurationEngine {
         for (ConfigSchema.ValidationIssue issue : issues) {
             String message = "Invalid value at '" + issue.path() + "'; expected "
                     + issue.expected() + ". Safe in-memory fallback applied: " + issue.fallback() + ".";
-            if (diagnostics != null) {
-                diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
-                        DiagnosticPhase.VALIDATION, message, null);
-            } else {
-                plugin.getLogger().warning("[Configuration] " + message);
-            }
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
+                    DiagnosticPhase.VALIDATION, message, null);
+            else plugin.getLogger().warning("[Configuration] " + message);
         }
         return issues;
     }
@@ -48,7 +45,7 @@ public final class ConfigurationEngine {
     /**
      * Parses the candidate file before touching the active config. Malformed
      * YAML leaves the active configuration unchanged. Invalid known values
-     * are replaced with safe in-memory defaults and are not written back.
+     * receive safe in-memory fallbacks; the file is not silently rewritten.
      */
     public boolean reloadValidated() {
         File file = new File(plugin.getDataFolder(), "config.yml");
@@ -56,17 +53,13 @@ public final class ConfigurationEngine {
         try {
             candidate.load(file);
         } catch (IOException | org.bukkit.configuration.InvalidConfigurationException failure) {
-            if (diagnostics != null) {
-                diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
-                        DiagnosticPhase.VALIDATION,
-                        "Configuration reload rejected; the active configuration was left unchanged.", failure);
-            } else {
-                plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                        "Configuration reload rejected; active configuration was left unchanged.", failure);
-            }
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Configuration reload rejected; active configuration was left unchanged.", failure);
+            else plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Configuration reload rejected; active configuration was left unchanged.", failure);
             return false;
         }
-
         ConfigSchema.validate(candidate);
         plugin.reloadConfig();
         validateCurrent();
