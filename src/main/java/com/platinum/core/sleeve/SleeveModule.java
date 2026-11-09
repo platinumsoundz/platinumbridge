@@ -29,6 +29,7 @@ public final class SleeveModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         registry = new SleeveRegistry();
+        SleevePrototypeCatalog.register(registry);
         loadouts = new SleeveLoadoutService(registry);
         items = new SleeveItemFactory(context.plugin());
         context.registerListener(new SleeveItemListener(
