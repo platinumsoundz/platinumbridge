@@ -1,0 +1,109 @@
+package com.platinum.core.profile;
+
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * File-backed profile persistence. All methods are synchronous and must be
+ * called from the server thread until an asynchronous storage adapter is added.
+ */
+public final class PlayerProfileStore {
+
+    private final JavaPlugin plugin;
+    private final Path profileDirectory;
+
+    public PlayerProfileStore(JavaPlugin plugin) {
+        this.plugin = plugin;
+        this.profileDirectory = plugin.getDataFolder().toPath().resolve("profiles");
+    }
+
+    public PlayerProfile load(UUID playerId) throws IOException {
+        Files.createDirectories(profileDirectory);
+        Path file = profilePath(playerId);
+        if (!Files.exists(file)) {
+            return new PlayerProfile(playerId);
+        }
+
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+        int schema = yaml.getInt("schema-version", 0);
+        if (schema > PlayerProfile.CURRENT_SCHEMA_VERSION) {
+            throw new IOException("Profile " + playerId + " uses newer schema " + schema
+                    + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
+        }
+
+        // Schema 0 is the initial unversioned format; its fields are compatible
+        // with schema 1 and are upgraded on the next save.
+        long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
+        int level = Math.max(1, yaml.getInt("progression.level", 1));
+
+        Set<String> abilities = new LinkedHashSet<>(
+                yaml.getStringList("progression.unlocked-abilities"));
+
+        Map<String, Double> statistics = new LinkedHashMap<>();
+        ConfigurationSection stats = yaml.getConfigurationSection("statistics");
+        if (stats != null) {
+            for (String key : stats.getKeys(false)) {
+                double value = stats.getDouble(key);
+                if (Double.isFinite(value)) {
+                    statistics.put(key, value);
+                } else {
+                    plugin.getLogger().warning("Ignoring non-finite statistic '" + key
+                            + "' in profile " + playerId + ".");
+                }
+            }
+        }
+
+        return new PlayerProfile(playerId, experience, level, abilities, statistics);
+    }
+
+    public void save(PlayerProfile profile) throws IOException {
+        Files.createDirectories(profileDirectory);
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
+        yaml.set("player-uuid", profile.playerId().toString());
+        yaml.set("progression.experience", profile.experience());
+        yaml.set("progression.level", profile.level());
+        yaml.set("progression.unlocked-abilities", new java.util.ArrayList<>(profile.unlockedAbilities()));
+        for (Map.Entry<String, Double> statistic : profile.statistics().entrySet()) {
+            yaml.set("statistics." + statistic.getKey(), statistic.getValue());
+        }
+
+        Path target = profilePath(profile.playerId());
+        Path temporary = profileDirectory.resolve(profile.playerId() + ".yml.tmp");
+        Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
+        try {
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException ignored) {
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException failure) {
+            Files.deleteIfExists(temporary);
+            throw failure;
+        }
+    }
+
+    public boolean exists(UUID playerId) {
+        return Files.isRegularFile(profilePath(playerId));
+    }
+
+    public boolean delete(UUID playerId) throws IOException {
+        return Files.deleteIfExists(profilePath(playerId));
+    }
+
+    private Path profilePath(UUID playerId) {
+        return profileDirectory.resolve(playerId + ".yml");
+    }
+}
