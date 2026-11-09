@@ -102,3 +102,22 @@ Other product IDs, material names, item types, and prices must be validated agai
 - Catalogue reload validates data and reports invalid entries without corrupting the live catalogue.
 - The marketplace is accessible through the existing Platinum Nether Star navigation and remains usable without external plugins.
 - The original visual identity is preserved and improved, not replaced with a plain generic menu.
+
+
+## Implemented in the standalone-core branch
+
+The first native marketplace implementation is now in the plugin itself:
+
+- A 54-slot Platinum Marketplace category screen is opened from the existing Platinum Nether Star menu.
+- Seven configurable categories are seeded: Blocks & Building, Food & Farming, Ores & Minerals, Weapons & Tools, Redstone, Miscellaneous, and Nether & End.
+- Category product screens preserve the existing framed inventory style and include page navigation.
+- Left-click buys the configured bundle using the native Platinum economy.
+- Right-click sells one complete configured bundle using the native Platinum economy.
+- Each product has a configurable `category`, `material`, `amount`, `price`, `sell-price`, and display `name`.
+- Selling only accepts plain, unmodified vanilla stacks of the exact configured material. Named, enchanted, damaged, or plugin-tagged items are not accepted, protecting custom items such as the Platinum Sword and Sleeve prototypes.
+- Sales are all-or-nothing per configured bundle. The inventory is restored if the economy credit fails.
+- Buy prices and sell prices are starter balancing values in `config.yml`, not final economy decisions.
+
+The following reference ideas are deliberately not enabled as fake products yet: auto-sell chests, functional mob spawners, dynamic beacon buffs, remote ender storage, and special Platinum XP bottles. Each needs its own persistent, server-authoritative mechanic before it is sold. Ordinary vanilla items retain their vanilla behaviour.
+
+The implementation is committed to `feature/standalone-core`; it has not been merged or installed on the live MineKeep server. GitHub Actions has continued to fail before a runner starts (`runner_id: 0`, no executed steps), so compilation and in-game behaviour remain unverified.
