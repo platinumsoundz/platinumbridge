@@ -14,6 +14,7 @@ PlatinumBridge is being built as the shared foundation for Platinum Survival/RPG
 4. [Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md) — ordered work packages.
 5. [Decision Register](docs/DECISION_REGISTER.md) — confirmed decisions and unresolved technical choices.
 6. [Standalone Parity and Dependency Review](docs/STANDALONE_PARITY_AND_DEPENDENCY_REVIEW.md) — reference feature comparison and dependency policy.
+7. [Third-Party Documentation Review](docs/THIRD_PARTY_DOCUMENTATION_REVIEW.md) — upstream feature documentation, design clues, integration boundaries and licence cautions.
 7. [UI Integration and Preservation](docs/UI_INTEGRATION_AND_PRESERVATION.md) — preserve existing menu designs and route player actions through shared navigation.
 8. [Core Foundation Implementation](docs/CORE_FOUNDATION_IMPLEMENTATION.md) — earlier foundation work and its limitations.
 9. [Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md) — configuration and feature inventory.
