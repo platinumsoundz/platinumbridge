@@ -66,3 +66,12 @@ A feature is not done just because a class or button exists. It must have:
 - clear status and rollback notes.
 
 No production or public release action is implied by a development task.
+
+
+## Latest first-test preparation
+
+- Nether Star main-menu entries are now gated by module readiness; incomplete/disabled destinations show Unavailable or Coming Soon.
+- The normal profile explicitly disables Sleeve development and Player Trading.
+- The test archive is intended to be `PlatinumBridge-0.1.0-test.jar`; the internal plugin name remains `Platinum` to preserve its data folder.
+- Follow [Private Test Server Checklist](PRIVATE_TEST_SERVER_CHECKLIST.md) only after a successful CI artifact is available.
+- Latest build runner failure: job assigned no GitHub-hosted runner, executed zero steps and produced no log. This is not a confirmed source compilation result.
