@@ -11,8 +11,8 @@ core:
       dehydration-damage: 1.0
       water-bottle-hydration: 30.0
     stamina:
-      sprint-drain: 4.0
-      recovery: 6.0
+      sprint-drain-per-second: 1.0
+      recovery-per-second: 2.0
     temperature:
       hypothermia-threshold: 35.0
       heatstroke-threshold: 39.0
