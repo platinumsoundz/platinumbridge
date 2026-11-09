@@ -2,6 +2,9 @@ package com.platinum.core.mob;
 
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -22,17 +25,20 @@ public final class MobBehaviourModule implements PlatinumModule {
             EntityType.VINDICATOR, EntityType.PILLAGER
     );
     private final Set<UUID> processedThisPulse = new HashSet<>();
+    private JavaPlugin plugin;
+    private NamespacedKey cooldownKey;
 
     @Override public String id() { return "mob-behaviours"; }
     @Override public String displayName() { return "Budgeted Mob Behaviour AI"; }
 
     @Override
     public void enable(ModuleContext context) {
+        plugin = context.plugin();
+        cooldownKey = new NamespacedKey(plugin, "ground_hunter_next_burst");
         context.runTaskTimer(this::tickGroundHunters, 10L, 10L);
     }
 
     private void tickGroundHunters() {
-        var plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(getClass());
         var config = plugin.getConfig();
         if (!config.getBoolean("core.mobs.enabled", false)
                 || !config.getBoolean("core.mobs.movement.enabled", false)
@@ -61,8 +67,7 @@ public final class MobBehaviourModule implements PlatinumModule {
                         || monster.isDead() || !processedThisPulse.add(monster.getUniqueId())) continue;
                 if (++nearPlayer > perPlayerCap || updated >= globalBudget) break;
                 var data = monster.getPersistentDataContainer();
-                var key = new org.bukkit.NamespacedKey(plugin, "ground_hunter_next_burst");
-                Long next = data.get(key, org.bukkit.persistence.PersistentDataType.LONG);
+                Long next = data.get(cooldownKey, PersistentDataType.LONG);
                 if (next != null && next > now) continue;
                 double distance = monster.getLocation().distance(player.getLocation());
                 if (distance < 5.0D || distance > radius) continue;
@@ -75,7 +80,7 @@ public final class MobBehaviourModule implements PlatinumModule {
                 if (impulse.length() > 0.65D) impulse.normalize().multiply(0.65D);
                 impulse.setY(Math.max(0.08D, monster.getVelocity().getY()));
                 monster.setVelocity(impulse);
-                data.set(key, org.bukkit.persistence.PersistentDataType.LONG, now + cooldown);
+                data.set(cooldownKey, PersistentDataType.LONG, now + cooldown);
                 updated++;
                 if (updated >= globalBudget) break;
             }
