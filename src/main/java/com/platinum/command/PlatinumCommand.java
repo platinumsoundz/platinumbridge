@@ -2,6 +2,7 @@ package com.platinum.command;
 
 import com.platinum.Platinum;
 import com.platinum.core.admin.DeveloperSettingsService;
+import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -89,7 +90,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         inventory.setItem(13, item(Material.GOLD_INGOT, ChatColor.GOLD + "Economy gateway",
                 "Vault provider gateway is available when Vault is installed.",
                 "Legacy balances have not been migrated."));
-        inventory.setItem(16, item(Material.SHIELD, ChatColor.GREEN + "Safety",
+        inventory.setItem(15, item(Material.PLAYER_HEAD, ChatColor.AQUA + "Online players",\n                "Inspect loaded Platinum profiles."));\n        inventory.setItem(16, item(Material.SHIELD, ChatColor.GREEN + "Safety",
                 "Existing mechanics and external providers remain active.",
                 "No live configuration is changed by this panel."));
         inventory.setItem(22, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to the main panel."));
@@ -150,7 +151,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
     }
 
-    private Inventory inventory(int size, String title, String page) {
+\n    private void openPlayers(Player viewer, int page) {\n        Inventory inventory = inventory(54, "PlatinumBridge • Online Players", "players");\n        List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());\n        online.sort(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER));\n        int start = Math.max(0, page) * 36;\n        for (int index = start; index < Math.min(online.size(), start + 36); index++) {\n            Player target = online.get(index);\n            inventory.setItem(index - start, item(Material.PLAYER_HEAD, ChatColor.AQUA + target.getName(),\n                    "Click to inspect Platinum profile.", "UUID: " + target.getUniqueId()));\n        }\n        if (online.isEmpty()) inventory.setItem(22, item(Material.GRAY_DYE, ChatColor.GRAY + "No players online"));\n        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to Admin Mode."));\n        viewer.openInventory(inventory);\n    }\n\n    private void openPlayerProfile(Player viewer, Player target) {\n        Inventory inventory = inventory(54, "PlatinumBridge • " + target.getName(), "profile");\n        PlayerProfile profile = null;\n        try {\n            profile = plugin.getPlayerProfileModule().profiles().get(target.getUniqueId()).orElse(null);\n        } catch (IllegalStateException unavailable) {\n            viewer.sendMessage(ChatColor.RED + "Player profile service is unavailable.");\n            return;\n        }\n        inventory.setItem(4, item(Material.PLAYER_HEAD, ChatColor.AQUA + target.getName(),\n                "UUID: " + target.getUniqueId(), "Online: " + target.isOnline()));\n        if (profile == null) {\n            inventory.setItem(22, item(Material.BARRIER, ChatColor.RED + "Profile not loaded",\n                    "No profile values are displayed until loading succeeds."));\n        } else {\n            inventory.setItem(20, item(Material.EXPERIENCE_BOTTLE, ChatColor.GREEN + "Platinum XP",\n                    "XP: " + profile.experience(), "Level: " + profile.level()));\n            inventory.setItem(24, item(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + "Unlocked abilities",\n                    profile.unlockedAbilities().isEmpty() ? "None unlocked"\n                            : String.join(", ", profile.unlockedAbilities())));\n            inventory.setItem(31, item(Material.PAPER, ChatColor.YELLOW + "Profile statistics",\n                    "Tracked stats: " + profile.statistics().size(),\n                    "Values are Platinum-owned only."));\n        }\n        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to online players."));\n        viewer.openInventory(inventory);\n    }\n\n    private Inventory inventory(int size, String title, String page) {
         return Bukkit.createInventory(new PanelHolder(page), size, title);
     }
 
