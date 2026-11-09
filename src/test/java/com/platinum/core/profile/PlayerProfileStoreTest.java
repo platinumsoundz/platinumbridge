@@ -98,6 +98,38 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void loadsValidOwnedInstancesAndSkipsOnlyInvalidInstanceEntries() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        UUID validInstanceId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"), """
+                schema-version: 6
+                player-uuid: %s
+                ownership:
+                  instances:
+                    %s:
+                      content-id: platinum:storm_wolf
+                      level: 4
+                      experience: 250
+                      custom-name: Tempest
+                      attributes:
+                        health: 48.5
+                      metadata:
+                        temperament: loyal
+                    invalid-instance:
+                      content-id: not-a-valid-id
+                      level: 1
+                      experience: 0
+                """.formatted(playerId, validInstanceId));
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(1, restored.contentInstances().size());
+        assertEquals("Tempest", restored.contentInstance(validInstanceId).orElseThrow().customName());
+        assertTrue(restored.ownsContent(com.platinum.core.content.ContentId.parse("platinum:storm_wolf")));
+    }
+
+    @Test
     void existenceIncludesRecoveryBackupAndDeleteRemovesAllProfileCopies() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile first = new PlayerProfile(playerId);
