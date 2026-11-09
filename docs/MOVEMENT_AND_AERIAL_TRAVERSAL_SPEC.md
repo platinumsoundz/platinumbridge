@@ -78,3 +78,11 @@ Mob movement profiles are separate from player abilities. Only designated archet
 - The traversal action bar now includes a transition-only WALL RUNNING status.
 - The mechanic has an independent config switch and an admin toggle in Flight & Mob Behaviours. It remains disabled by default.
 - This is not a full parkour system: wall vaulting, corner transitions, wall cling and ledge grabs remain unimplemented. Source-only; physics and collision behaviour need Paper gameplay tuning.
+
+
+## Wall-running — 2026-11-09
+
+- Added a first server-authoritative wall-run mechanic for survival players. Hold sprint while airborne beside a horizontal wall and face generally along the wall to engage.
+- The movement direction is projected onto the wall plane, with capped horizontal speed and a limited fall rate. The mechanic consumes configurable stamina at a bounded interval.
+- Landing, leaving the wall, entering water, gliding, climbing, entering a vehicle, exhaustion or disabling the feature ends the active state. A transition-only WALL RUNNING action-bar indicator is included.
+- Independent config switch and Nether Star admin toggle; disabled by default. Wall vaulting, corner transitions, wall cling and ledge grabs remain unimplemented. Source-only; collision and physics need Paper gameplay tuning.
