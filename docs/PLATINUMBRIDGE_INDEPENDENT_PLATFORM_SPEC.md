@@ -556,3 +556,96 @@ The first major foundation milestone should:
 ---
 
 **Owner-approved direction:** one independent PlatinumBridge JAR, modular internal architecture, easy-to-find configuration and content definitions, and an in-game administration panel with a separately permissioned Developer Mode for advanced game variables and player-state tools.
+
+
+## 14. Reference repository destinations and implementation plan
+
+The following repositories were supplied by the owner as research references. They are now part of the PlatinumBridge planning inventory. **A reference is not a dependency, an endorsement, permission to copy code, or proof that the feature has been implemented.** The long-term destination is a native PlatinumBridge module inside the single Paper JAR wherever practical.
+
+### 14.1 Repository-to-module map
+
+| Reference repository | Destination in PlatinumBridge | What to study and how to use it | Reuse / compatibility decision |
+|---|---|---|---|
+| [EliteMobs](https://github.com/magmaguy/elitemobs) | Entities & Bosses; Adventures; Quests; Parties; Loot; optional NPC/content tooling | Study elite mob levels, boss phases, dungeons, arenas, quests, parties, custom loot/items, events, spawn rules and admin/content workflows. Translate selected mechanics into data-driven mob, boss, encounter and dungeon definitions. Connect boss completion to the shared Reward, Progression, Quest and Event engines. | Strong feature reference. Repository identifies GPL-3.0; do not copy or adapt source into PlatinumBridge unless the project deliberately accepts and complies with GPL obligations. Prefer independent implementation from documented behaviour. |
+| [EconomyShopGUI-API](https://github.com/Gypopo/EconomyShopGUI-API) | Compatibility layer only; Marketplace API design | Study public shop integration contracts and the way external plugins query shop capabilities. Use this to inform a narrow transitional adapter if a real migration needs it. | This is a mock API intended for IDE/development use, not the complete shop implementation. Do not mistake it for a shop engine or bundle it as one. |
+| [Minecraft-Custom-Economy-including-shop](https://github.com/Sunnymittal112/Minecraft-Custom-Economy-including-shop) | Economy; Marketplace; Auction House; Banking; Rewards | Inspect the original implementation and history for wallet/balance handling, category shops, quantity purchasing, selling, auction listings and bank-note concepts. Use feature ideas to build against PlatinumBridge's own transactional Economy Engine and ledger. | Licence and provenance must be verified from the exact repository before any code reuse. Compare its history with TitanEconomy forks; do not assume a fork's licence applies to the original. |
+| [RPGTools](https://github.com/andrewletz/RPGTools) | Items & Equipment; Combat; Custom Tool Registry | Audit custom weapon/tool definitions, stats, item metadata, abilities and player-facing interactions. Map useful concepts to namespaced item definitions and the shared Item Registry; integrate item effects with Combat and Progression. | Source, licence, maintenance and target-version compatibility remain to be verified. Reference-only until audited. |
+| [Passive-Skill-Tree](https://github.com/Daripher/Passive-Skill-Tree) | Progression & Skills; Skill Tree UI; passive bonuses | Study large branching passive trees, node prerequisites, point allocation, build planning and passive effect composition. Adapt the design into a server-authoritative Paper skill-tree model with validated node definitions. | Appears to be a Minecraft mod rather than a Bukkit/Paper plugin. Use as a design reference only; no mod loader or client mixin dependency in PlatinumBridge. Verify licence before considering any reuse. |
+| [Skill-Tree](https://github.com/JammingDino/Skill-Tree) | Progression & Skills; Developer Content Editor | Study data-driven skill definitions, prerequisites, unlock costs, altar/interaction flows and the in-game developer editing concept. Recreate the useful authoring workflow in PlatinumBridge's Developer Mode and YAML/content registry. | Fabric mod for Minecraft 1.20, not a Paper plugin. Design reference only. Inspect exact licence and assets before reuse. |
+| [skill-trees](https://github.com/ThizThizzyDizzy/skill-trees) | Progression & Skills; Skill Tree UI | Inspect node layouts, unlock paths, prerequisites, skill effects and progression balance. Compare against the other two skill-tree references and consolidate into one native skill-tree engine rather than implementing three competing systems. | Source, licence, project type and compatibility require a direct audit before reliance. |
+| [TreeChopper](https://github.com/BeanFeed/TreeChopper) | Gathering; Woodcutting Skill; Tool Rules | Study safe tree detection, connected-log handling, supported wood variants, tool durability, XP/reward hooks and configurable behaviour. Implement a bounded native woodcutting action, integrated with tool checks, skill XP, drops and anti-exploit limits. | Paper plugin reference; README reports testing through a 1.21.x version. Verify current source, licence and behaviour on the target Paper 26.1.x runtime before implementation. |
+| [RandomEnchantments2](https://github.com/Hir0shiyt/RandomEnchantments2) | Items & Equipment; Enchantment Registry; Loot | Study enchantment concepts, effect definitions, rarity and loot integration. Use only concepts that can be independently implemented through supported Paper APIs and PlatinumBridge's item/effect registry. | Identified as a Forge mod, not a Paper plugin. MIT licence was reported, but verify the exact repository licence and asset/dependency notices. Reference only for architecture and ideas; no Forge code in the plugin. |
+| [RealisticSurvival](https://github.com/ValMobile/RealisticSurvival) | Survival Systems; Player Needs; Environment; World Events; optional RPG integration | Audit survival mechanics such as temperature, thirst/hydration, nutrition, injury/health, environment hazards and modular survival rules. Decide which are actually wanted for the server; make each selected mechanic independently toggleable and tuneable in Admin/Developer Mode. | GPL-3.0 reported. The project warns that some versions/features are immature and compatibility gaps exist. Treat as feature research; no source reuse without accepting GPL obligations. Do not assume its mod/plugin integrations are available on MineKeep. |
+| [SmartSurvivalRPG v2.0.0-beta](https://github.com/SHAURYASANYAL3/SmartSurvivalRPG/releases/tag/v2.0.0-beta) | Survival RPG; Entities; World Events; Progression | Study post-apocalyptic survival/RPG loops, intelligent zombie encounters, world-event pacing and survival progression. Consider selected mechanics as an optional PlatinumBridge survival profile, not as mandatory base gameplay. | Beta release: verify repository source, release assets, licence, dependencies and exact Paper/Java support. Do not treat a beta release listing as production-ready evidence. |
+| [Plugin Portal](https://github.com/flytegg/plugin-portal) | Admin Mode; Plugin/Module Diagnostics; Optional External Plugin Manager | Study search/install/update UX, plugin discovery, compatibility messaging and administrator workflows. PlatinumBridge should provide its own module health, capability status, migration checklist and safe diagnostics; it should not silently download or replace server plugins. | Source Available License is not OSI-approved open source, and hosted/premium components may be separate. Do not copy code or assume redistribution rights. This is a UX reference, not a core gameplay dependency. |
+| [MC-MiningBoost](https://github.com/kezdev/MC-MiningBoost) | Gathering; Mining Skill; Tool/World Multipliers | Study per-tool mining boosts, configurable efficiency/break-speed values, toggles and reload behaviour. Implement bounded mining modifiers as part of the Gathering engine, with world/tool/permission conditions and skill/reward hooks. | MIT licence reported; Paper 26.1.x and JDK 25 reported. Particularly relevant as a target-version comparison, but still verify source, API usage and tests before implementation. |
+
+### 14.2 Additional combat reference
+
+[CelestCombat-Pro](https://github.com/ShyamStudios/CelestCombat-Pro) and its archived upstream [CelestCombat](https://github.com/OpenVdra/CelestCombat) map to the **Combat & Player Protection** module.
+
+Study and independently specify:
+- Combat tagging, remaining combat time and opponent tracking.
+- Flight/Elytra restrictions and configurable command blocklists/allowlists while tagged.
+- Logout handling, attacker rewards and staff exemptions.
+- Safe-zone behaviour, region/claim integration and pearl/trident restrictions.
+- New-player protection, anti-farming kill rewards and per-world combat profiles.
+- Bossbar/actionbar feedback, combat history and staff inspect/release tools.
+
+Expose durations, exemptions, world rules, cooldowns, rewards and safe-zone behaviour through the setting registry and Developer Mode. Connect combat rewards to the shared Reward/Economy engines and record punitive or administrative actions in Audit.
+
+**Licensing caution:** the Pro repository was reported as CC BY-NC-SA 4.0 while crediting an upstream project reported as GPL-3.0. That provenance/licence relationship is unresolved. Do not copy, port or bundle either codebase until rights and obligations are clarified. Treat the feature list and public behaviour as research only and implement independently.
+
+### 14.3 Consolidated module destinations
+
+The references are grouped into these native destinations so we do not create one module per inspiration project:
+
+1. **Economy & Marketplace:** native wallet/ledger, currencies, banks, shops, sell flows, auction house, trading, price controls and reward payouts. References: Custom Economy/TitanEconomy lineage and EconomyShopGUI-API.
+2. **Progression & Skills:** unified XP, levels, jobs, skill trees, passive nodes, active abilities, prerequisites, points, prestige and leaderboards. References: Passive-Skill-Tree, JD Skill Tree, skill-trees, RPGTools and SmartSurvivalRPG.
+3. **Items, Equipment & Enchantments:** custom item definitions, tool stats, rarity, affixes, enchantments, upgrades, repair and loot integration. References: RPGTools, RandomEnchantments2 and EliteMobs.
+4. **Gathering:** mining boosts, vein mining, tree chopping, tool durability, world restrictions, skill XP, resource drops and anti-exploit limits. References: MC-MiningBoost and TreeChopper.
+5. **Combat & Player Protection:** combat tags, safe zones, logout rules, cooldowns, protection exceptions, kill rewards and staff controls. Reference: CelestCombat-Pro/upstream, subject to the licence restriction above.
+6. **Entities, Bosses & Adventures:** elite mobs, scaling, bosses, arenas, dungeons, parties, quests, encounter rewards and world events. References: EliteMobs and SmartSurvivalRPG.
+7. **Survival Systems:** optional hydration/temperature/nutrition/environmental survival mechanics and survival profiles. Reference: RealisticSurvival.
+8. **Admin & Developer Tooling:** module health, dependency diagnostics, configuration search, compatibility reports and safe content editing. Reference: Plugin Portal UX only; PlatinumBridge owns its implementation.
+
+### 14.4 How the reference research feeds the delivery roadmap
+
+| Delivery phase | Work to perform using the references | Exit condition |
+|---|---|---|
+| Phase 0 — Reference and licence audit | Confirm each repository's source tree, project type, licence, dependencies, latest meaningful activity, release status and Minecraft/Java compatibility. Inspect original/fork lineage where relevant. Record code, documentation, assets and dependency licences separately. | Each reference is marked **feature reference**, **possible adapter**, **code-reuse eligible after review**, or **excluded**. No unclear licence is treated as permission. |
+| Phase 1 — Shared platform foundation | Define stable module contracts, setting registry, event contracts, item IDs, reward provider lifecycle, persistence and audit. Use the references to derive requirements, not to create direct dependencies. | Core builds and starts independently; optional reference projects are not required at runtime. |
+| Phase 2 — Economy & Marketplace | Design the ledger first, then wallet/bank, shop catalogue, buy/sell, quantity selection, auction house and trade safety. Use the economy/shop repositories as behavioural checklists. | Transactions are atomic, auditable, restart-safe and protected against duplication; shop/auction flows pass staging tests. |
+| Phase 3 — Progression & Skills | Consolidate the skill-tree references into one node/prerequisite model, then add XP curves, points, passive effects, jobs and active skills. Build the in-game Developer Mode content editor after the data model is stable. | One skill engine supports multiple tree layouts without separate incompatible progression stores. |
+| Phase 4 — Items, Combat & Protection | Implement namespaced items, equipment stats and enchantment/effect registry; then combat tagging, world rules, safe zones and configurable abilities. Preserve existing PlatinumBridge movement mechanics after source audit. | Item/effect definitions are data-driven; combat state and permissions are testable; no unresolved third-party code is copied. |
+| Phase 5 — Gathering & Survival | Add mining and woodcutting actions with tool durability, bounded block selection, per-world/tool modifiers and progression rewards. Survival needs remain optional modules with independent toggles. | No unbounded block scans or excessive synchronous work; tools, drops and XP behave consistently on target Paper. |
+| Phase 6 — Entities, Bosses & Adventures | Implement mob profiles, level scaling, boss phases, encounter arenas, loot tables, party support, quests and event triggers. Connect to the shared reward/progression engines. | A complete test encounter can spawn, run, reward once, record completion and clean up safely. |
+| Phase 7 — Admin/Developer experience | Expose module status, setting search, preview/apply/reset, content validation and audit trails. Use Plugin Portal only as a workflow/UX reference. | Admins can manage approved settings in-game; sensitive economy/player edits remain separately permissioned and audited. |
+| Phase 8 — Migration and retirement | Compare actual installed plugin features and data with PlatinumBridge parity. Build read-only importers, validate counts and samples, test rollback and prepare a per-plugin retirement checklist. | No third-party gameplay plugin is removed until parity, migration, staging, recovery and explicit owner approval are complete. |
+
+### 14.5 Reference handling rules
+
+- Keep a source register recording repository URL, owner, project type (Paper plugin/mod/API/library/tool), licence, release/tag inspected, commit inspected, dependencies, compatibility evidence, intended module and decision.
+- Recheck repository state at implementation time; repository names, default branches, licences and supported versions can change.
+- Read the actual licence file and inspect code/assets/dependencies separately. A README claim or a fork's licence is not sufficient.
+- Do not copy code from repositories with missing/unclear licences, source-available restrictions, non-commercial terms or unresolved provenance.
+- GPL code reuse may impose obligations on a combined/derivative distribution; CC BY-NC-SA adds non-commercial and share-alike restrictions. Obtain appropriate legal review before any such reuse.
+- Prefer independent implementations against Paper APIs and PlatinumBridge's own interfaces. Preserve attribution where required even for permitted reuse.
+- Do not bundle another plugin JAR inside PlatinumBridge as a shortcut to the one-JAR design.
+- A mod-only reference can inform mechanics and UX, but PlatinumBridge must implement the feature using server-supported Paper APIs. Do not add Fabric/Forge loaders, client mixins or mod runtime dependencies.
+- Verify every feature on the actual target Paper and Java versions; a repository badge or release note alone is not acceptance evidence.
+- Keep the original projects' names in this research register for traceability, not as promises of partnership, endorsement or dependency.
+
+### 14.6 Updated implementation priority
+
+The immediate priority remains **Phase 0 + Foundation Batch 1**, not building all referenced features at once:
+
+1. Re-audit the current PlatinumBridge source and build against the MineKeep Paper 26.1.2 / Java 25 environment without changing the live server.
+2. Verify the RewardsManager initialisation defect and establish the module/service lifecycle.
+3. Produce the source/licence/compatibility register for the 13 supplied repositories plus CelestCombat and already identified installed-plugin references.
+4. Inventory actual server features, commands, permissions, configurations and player data before setting retirement scope.
+5. Define the shared Economy, Reward, Progression, Item, Combat and Gathering service contracts before parallel feature development.
+6. Deliver the first testable vertical slice: core startup, module diagnostics, setting registry, safe in-game control-panel shell and one non-destructive Developer Mode setting.
+7. Implement subsequent feature batches in the phase order above, with branch-based review and staging evidence.
+
+This expanded reference roadmap changes planning scope only. It does not claim that any module, feature, migration or compatibility adapter has been implemented. No third-party plugin is to be removed, no live server setting changed, and no deployment or production migration is authorised by this research plan.
