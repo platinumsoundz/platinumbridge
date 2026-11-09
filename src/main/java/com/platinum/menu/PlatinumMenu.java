@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Platinum's central player menu. The Nether Star is an access key, not a
@@ -145,6 +146,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
+            case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
+            case TRADE_REQUEST_DECISION -> handleTradeRequestDecision(player, holder.payload, slot);
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
                 else if (slot == BACK_SLOT) openMain(player);
@@ -176,6 +179,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
             case FORGE_SLOT -> openForge(player);
             case TRADE_SLOT -> openTradePlayers(player, 0);
+            case 4 -> openTradeRequests(player, 0);
             case SWORD_SLOT -> givePlatinumSword(player);
             case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
             default -> { }
@@ -254,6 +258,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openMain(Player player) {
         Inventory inventory = createInventory(MenuPage.MAIN, ChatColor.DARK_PURPLE + "PlatinumBridge");
+        int incomingTrades = plugin.getModuleRegistry().stateOf("trade") == ModuleState.ENABLED
+                ? plugin.getTradeModule().service().incomingRequests(player.getUniqueId()).size() : 0;
+        inventory.setItem(4, button(incomingTrades > 0 ? Material.WRITABLE_BOOK : Material.BOOK,
+                incomingTrades > 0 ? ChatColor.GOLD + "Trade Requests • " + incomingTrades
+                        : ChatColor.YELLOW + "Trade Requests",
+                "Review incoming player trade invitations.",
+                "Accept or decline without using chat commands."));
         inventory.setItem(SHOP_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Server Shop",
                 "Open Platinum's native shop."));
         inventory.setItem(SKILLS_SLOT, button(Material.IRON_PICKAXE, ChatColor.YELLOW + "Skills",
@@ -591,10 +602,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private Inventory createInventory(MenuPage page, int pageIndex, String title, int size) {
+        return createInventory(page, pageIndex, title, size, null);
+    }
+
+    private Inventory createInventory(MenuPage page, int pageIndex, String title, int size, String payload) {
         if (size < 9 || size > 54 || size % 9 != 0) {
             throw new IllegalArgumentException("Menu size must be a multiple of 9 between 9 and 54.");
         }
-        MenuHolder holder = new MenuHolder(page, pageIndex);
+        MenuHolder holder = new MenuHolder(page, pageIndex, payload);
         Inventory inventory = Bukkit.createInventory(holder, size, title);
         holder.inventory = inventory;
         return inventory;
@@ -680,6 +695,90 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         if (plugin.getTradeModule().service().request(viewer, target)) viewer.closeInventory();
         else viewer.sendMessage(ChatColor.RED + "A trade could not be started. One of you may already be trading.");
+    }
+
+    private void openTradeRequests(Player player, int page) {
+        if (plugin.getModuleRegistry().stateOf("trade") != ModuleState.ENABLED) {
+            player.sendMessage(ChatColor.RED + "Player trading is currently disabled.");
+            openMain(player);
+            return;
+        }
+        var service = plugin.getTradeModule().service();
+        List<com.platinum.core.trade.PlayerTradeService.IncomingRequest> requests =
+                service.incomingRequests(player.getUniqueId());
+        int safePage = Math.max(0, page);
+        Inventory inventory = createInventory(MenuPage.TRADE_REQUESTS, safePage,
+                ChatColor.DARK_PURPLE + "Incoming Trade Requests", 54);
+        int start = safePage * 36;
+        for (int index = start; index < Math.min(requests.size(), start + 36); index++) {
+            var request = requests.get(index);
+            long seconds = Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L);
+            inventory.setItem(index - start, button(Material.PLAYER_HEAD,
+                    ChatColor.AQUA + request.requesterName(),
+                    "Wants to trade items with you.",
+                    ChatColor.YELLOW + "Expires in " + seconds + " seconds",
+                    "Click to accept or decline."));
+        }
+        if (requests.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE,
+                ChatColor.GRAY + "No incoming requests",
+                "New invitations will appear here."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
+        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
+        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
+    }
+
+    private void handleTradeRequestClick(Player player, int page, int slot) {
+        if (slot == 49) { openMain(player); return; }
+        if (slot == 45 && page > 0) { openTradeRequests(player, page - 1); return; }
+        if (slot == 53) { openTradeRequests(player, page + 1); return; }
+        if (slot < 0 || slot >= 36) return;
+        List<com.platinum.core.trade.PlayerTradeService.IncomingRequest> requests =
+                plugin.getTradeModule().service().incomingRequests(player.getUniqueId());
+        int index = page * 36 + slot;
+        if (index < 0 || index >= requests.size()) {
+            openTradeRequests(player, page);
+            return;
+        }
+        var request = requests.get(index);
+        openTradeRequestDecision(player, request.requesterId(), request.requesterName());
+    }
+
+    private void openTradeRequestDecision(Player player, UUID requesterId, String requesterName) {
+        Inventory inventory = createInventory(MenuPage.TRADE_REQUEST_DECISION, 0,
+                ChatColor.DARK_PURPLE + "Trade Invitation", 27, requesterId.toString());
+        inventory.setItem(13, button(Material.PLAYER_HEAD, ChatColor.AQUA + requesterName,
+                "This player wants to trade items.",
+                "No items move until both players confirm the trade."));
+        inventory.setItem(11, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Accept Trade",
+                "Open the shared trade window."));
+        inventory.setItem(15, button(Material.RED_CONCRETE, ChatColor.RED + "Decline",
+                "Decline this invitation."));
+        inventory.setItem(22, button(Material.ARROW, ChatColor.YELLOW + "Back",
+                "Return to incoming requests."));
+        player.openInventory(inventory);
+    }
+
+    private void handleTradeRequestDecision(Player player, String payload, int slot) {
+        if (slot == 22) { openTradeRequests(player, 0); return; }
+        if (slot != 11 && slot != 15) return;
+        UUID requesterId;
+        try {
+            requesterId = UUID.fromString(payload);
+        } catch (RuntimeException invalid) {
+            player.sendMessage(ChatColor.RED + "That trade invitation is no longer valid.");
+            openTradeRequests(player, 0);
+            return;
+        }
+        var service = plugin.getTradeModule().service();
+        boolean successful = slot == 11
+                ? service.accept(player, requesterId) : service.deny(player, requesterId);
+        if (!successful) {
+            player.sendMessage(ChatColor.RED + "That invitation expired or is no longer available.");
+            openTradeRequests(player, 0);
+        } else if (slot == 15) {
+            openTradeRequests(player, 0);
+        }
     }
 
     private void openShop(Player player) {
@@ -854,16 +953,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
         private final int pageIndex;
+        private final String payload;
         private Inventory inventory;
 
         private MenuHolder(MenuPage page, int pageIndex) {
+            this(page, pageIndex, null);
+        }
+
+        private MenuHolder(MenuPage page, int pageIndex, String payload) {
             this.page = page;
             this.pageIndex = pageIndex;
+            this.payload = payload;
         }
 
         @Override
