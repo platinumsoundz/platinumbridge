@@ -1,0 +1,75 @@
+package com.platinum.core.security;
+
+import org.bukkit.command.CommandSender;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Predicate;
+
+/**
+ * Central allowlist mapping named Platinum capabilities to Bukkit permissions.
+ * Unknown capabilities fail closed.
+ */
+public final class CapabilityService {
+    public record Capability(String id, String permission, String description) {
+        public Capability {
+            id = normalise(id);
+            permission = Objects.requireNonNull(permission, "permission").trim();
+            description = Objects.requireNonNullElse(description, "");
+            if (!permission.matches("[a-zA-Z0-9._-]+")) {
+                throw new IllegalArgumentException("Invalid permission node: " + permission);
+            }
+        }
+    }
+
+    private final Map<String, Capability> capabilities = new LinkedHashMap<>();
+
+    public static CapabilityService standard() {
+        CapabilityService service = new CapabilityService();
+        service.register(new Capability("admin.panel", "platinum.admin", "Open Platinum administration."));
+        service.register(new Capability("admin.health", "platinum.admin", "Inspect runtime health."));
+        service.register(new Capability("admin.modules", "platinum.admin", "Inspect module states."));
+        service.register(new Capability("admin.platform", "platinum.admin", "Inspect platform compatibility."));
+        service.register(new Capability("admin.rewards", "platinum.admin", "Inspect reward processing."));
+        service.register(new Capability("developer.tools", "platinum.developer", "Open developer tools."));
+        service.register(new Capability("developer.settings", "platinum.developer", "Change registered developer settings."));
+        service.register(new Capability("developer.diagnostics", "platinum.developer", "Inspect detailed diagnostics."));
+        return service;
+    }
+
+    public synchronized void register(Capability capability) {
+        Objects.requireNonNull(capability, "capability");
+        if (capabilities.putIfAbsent(capability.id(), capability) != null) {
+            throw new IllegalArgumentException("Duplicate capability: " + capability.id());
+        }
+    }
+
+    public boolean allows(CommandSender actor, String capabilityId) {
+        return actor != null && allows(capabilityId, actor::hasPermission);
+    }
+
+    public synchronized boolean allows(String capabilityId, Predicate<String> permissionCheck) {
+        Objects.requireNonNull(permissionCheck, "permissionCheck");
+        Capability capability = capabilities.get(normalise(capabilityId));
+        return capability != null && permissionCheck.test(capability.permission());
+    }
+
+    public synchronized Capability find(String capabilityId) {
+        return capabilityId == null ? null : capabilities.get(normalise(capabilityId));
+    }
+
+    public synchronized Map<String, Capability> capabilities() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(capabilities));
+    }
+
+    private static String normalise(String value) {
+        String normalized = Objects.requireNonNull(value, "id").trim().toLowerCase(Locale.ROOT);
+        if (!normalized.matches("[a-z0-9][a-z0-9._-]*")) {
+            throw new IllegalArgumentException("Invalid capability ID: " + value);
+        }
+        return normalized;
+    }
+}
