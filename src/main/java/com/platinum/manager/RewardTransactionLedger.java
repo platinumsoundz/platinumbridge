@@ -83,6 +83,13 @@ public final class RewardTransactionLedger {
         return transactions.size();
     }
 
+    public synchronized Map<State, Long> stateCounts() {
+        Map<State, Long> counts = new LinkedHashMap<>();
+        for (State state : State.values()) counts.put(state, 0L);
+        for (State state : transactions.values()) counts.put(state, counts.get(state) + 1L);
+        return java.util.Collections.unmodifiableMap(counts);
+    }
+
     private boolean transition(String transactionId, State next) {
         String id = storageKey(transactionId);
         if (!available || transactions.get(id) != State.STARTED) {
