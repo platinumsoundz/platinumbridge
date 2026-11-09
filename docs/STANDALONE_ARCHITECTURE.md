@@ -121,3 +121,8 @@ The combat module now registers a Platinum Sword modifier in the ordered first-p
 The player-facing native shop uses a 54-slot inventory, matching the original Platinum shop's chest-sized layout rather than compressing it into the 27-slot hub. It displays 28 products per page and reserves the bottom row for previous-page, back and next-page navigation. Product data remains in `core.shop.products`, and administrators can reload it with `/platinum shop reload`.
 
 Purchases are server-thread-only. The service simulates inventory capacity before debiting the player's Platinum balance. If Bukkit nevertheless reports a partial insertion, the service restores the player's exact pre-purchase storage contents before issuing the compensating refund; this prevents a partial stack being retained after a full refund. Invalid product IDs return an unavailable result rather than escaping as an exception. The economy transaction and refund remain separately identified and logged.
+
+
+### Agility progression
+
+Grounded exploration milestones now also award configurable Agility skill XP. The Agility award is part of the same reward transaction as the existing Platinum movement milestone: both are saved together, and both are rolled back if the reward ledger cannot complete or profile persistence fails. The default is one Agility XP per movement milestone, configurable at `core.skills.rewards.agility-movement-xp`. The existing movement distance threshold and anti-duplicate milestone ledger remain authoritative.
