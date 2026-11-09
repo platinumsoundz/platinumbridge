@@ -197,6 +197,17 @@ public final class MovementAbilityModule implements PlatinumModule {
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.7F, 1.35F);
     }
 
+    @Override
+    public void disable() {
+        for (UUID id : Set.copyOf(grantedDoubleJumpFlight)) {
+            Player player = org.bukkit.Bukkit.getPlayer(id);
+            if (player != null && player.isOnline() && !player.isFlying()) {
+                player.setAllowFlight(false);
+            }
+        }
+        grantedDoubleJumpFlight.clear();
+    }
+
     private final class MovementInputListener implements Listener {
         @EventHandler
         public void onJoin(PlayerJoinEvent event) {
