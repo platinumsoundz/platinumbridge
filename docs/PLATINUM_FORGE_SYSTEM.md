@@ -4,6 +4,11 @@
 
 The standalone Forge foundation is being built as a first-party Platinum module. It currently provides:
 
+- A Platinum Forge entry in the existing Nether Star menu, preserving the current main-menu layout and adding a dedicated Forge page.
+- A main-hand upgrade transaction coordinator with preflight checks for item path/tier, loaded player profile, skill level, ingredients and native economy balance.
+- Inventory snapshot/rollback and a separate idempotent refund transaction if the item mutation fails after currency debit.
+- PDC-backed Forge path and tier metadata; the existing custom Platinum Sword identity remains intact.
+- Audit records for successful upgrades and rolled-back attempts.
 - Immutable upgrade definitions with stable IDs, path IDs, tier transitions, category, rarity, skill gates, currency/experience costs and material requirements.
 - A registry that rejects duplicate upgrade IDs and ambiguous next steps within a path.
 - Configuration loading and validation through the Forge module.
@@ -21,14 +26,14 @@ These are upgrade-path blueprints only. They do not add new shop products, hand 
 
 ## Safety gate
 
-The config setting core.forge.enabled and each individual upgrade's enabled flag default to false. The player-facing forge must remain disabled until the next implementation stage completes:
+The config setting core.forge.enabled and each individual upgrade's enabled flag default to false. The Forge page is visible, but the configured blueprints remain disabled. Do not enable player upgrades until the following hardening and verification stage completes:
 
-1. Server-authoritative item identity and tier metadata.
-2. Ingredient and currency preflight checks.
-3. Atomic ingredient/currency/item mutation with rollback on failure.
-4. A native graphical Forge menu that matches the existing Platinum menu style.
-5. Skill requirement checks against the native Platinum skill service.
-6. Audit logging and tests for duplicate clicks, insufficient materials, failed persistence and inventory overflow.
+1. Compile and test the Paper API integration on a working CI runner.
+2. Add durable profile/economy persistence verification around upgrade completion and restart recovery.
+3. Add transaction tests for insufficient materials, skill gates, duplicate clicks, provider failure, rollback and refund failure.
+4. Add upgrade preview details and explicit confirmation for expensive upgrades.
+5. Expand the item-path whitelist deliberately; never infer an upgrade path from a display name.
+6. Preserve enchantments, attributes and durability according to explicit per-path rules.
 
 The Forge must never consume ingredients or currency unless the upgraded item can be delivered and persisted. It must preserve vanilla enchantments and durability where the upgrade definition allows it.
 
