@@ -82,7 +82,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
     @Override
     public java.util.List<String> dependencies() {
-        return java.util.List.of("profiles");
+        return java.util.List.of("profiles", "skills");
     }
 
     @Override
