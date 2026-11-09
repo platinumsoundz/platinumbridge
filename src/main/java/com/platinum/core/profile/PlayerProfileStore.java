@@ -1,5 +1,8 @@
 package com.platinum.core.profile;
 
+import com.platinum.core.content.ContentId;
+import com.platinum.core.sleeve.SleeveIds;
+
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -76,7 +79,37 @@ public final class PlayerProfileStore {
             }
         }
 
-        return new PlayerProfile(playerId, experience, level, abilities, statistics);
+        Set<ContentId> ownedSleeves = new LinkedHashSet<>();
+        for (String storedSleeveId : yaml.getStringList("progression.owned-sleeves")) {
+            try {
+                ContentId sleeveId = ContentId.parse(storedSleeveId);
+                if (SleeveIds.isCanonicalSleeve(sleeveId)) {
+                    ownedSleeves.add(sleeveId);
+                } else {
+                    plugin.getLogger().warning("Ignoring non-canonical Sleeve ID in profile " + playerId);
+                }
+            } catch (IllegalArgumentException invalidId) {
+                plugin.getLogger().warning("Ignoring invalid Sleeve ID in profile " + playerId);
+            }
+        }
+
+        ContentId equippedSleeve = null;
+        String storedEquippedSleeve = yaml.getString("progression.equipped-sleeve");
+        if (storedEquippedSleeve != null && !storedEquippedSleeve.isBlank()) {
+            try {
+                ContentId parsed = ContentId.parse(storedEquippedSleeve);
+                if (ownedSleeves.contains(parsed)) {
+                    equippedSleeve = parsed;
+                } else {
+                    plugin.getLogger().warning("Ignoring equipped Sleeve not owned by profile " + playerId);
+                }
+            } catch (IllegalArgumentException invalidId) {
+                plugin.getLogger().warning("Ignoring invalid equipped Sleeve ID in profile " + playerId);
+            }
+        }
+
+        return new PlayerProfile(playerId, experience, level, abilities, statistics,
+                ownedSleeves, equippedSleeve);
     }
 
     public void save(PlayerProfile profile) throws IOException {
@@ -87,6 +120,10 @@ public final class PlayerProfileStore {
         yaml.set("progression.experience", profile.experience());
         yaml.set("progression.level", profile.level());
         yaml.set("progression.unlocked-abilities", new java.util.ArrayList<>(profile.unlockedAbilities()));
+        yaml.set("progression.owned-sleeves", profile.ownedSleeves().stream()
+                .map(ContentId::toString).sorted().toList());
+        yaml.set("progression.equipped-sleeve",
+                profile.equippedSleeve().map(ContentId::toString).orElse(null));
         for (Map.Entry<String, Double> statistic : profile.statistics().entrySet()) {
             yaml.set("statistics." + statistic.getKey(), statistic.getValue());
         }
