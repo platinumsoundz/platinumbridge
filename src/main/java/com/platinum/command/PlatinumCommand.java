@@ -224,6 +224,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.YELLOW + "/platinum trade accept|deny|cancel");
             return;
         }
+        if (plugin.getModuleRegistry().stateOf("trade") != com.platinum.core.module.ModuleState.ENABLED) {
+            player.sendMessage(ChatColor.RED + "Player trading is currently disabled.");
+            return;
+        }
         var trades = plugin.getTradeModule().service();
         switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
             case "accept" -> player.sendMessage(trades.accept(player) ? ChatColor.GREEN + "Trade request accepted." : ChatColor.RED + "No valid trade request was found.");
