@@ -290,7 +290,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             };
             String message = entry.message().length() > 90
                     ? entry.message().substring(0, 87) + "..." : entry.message();
-            inventory.setItem(index, button(material, ChatColor.WHITE + entry.id(),
+            inventory.setItem(index + 9, button(material, ChatColor.WHITE + entry.id(),
                     ChatColor.GRAY + entry.severity() + " • " + entry.system(),
                     "Phase: " + entry.phase(), "Occurrences: " + entry.occurrences(),
                     message, entry.recovered() ? ChatColor.GREEN + "Recovery recorded"
@@ -314,10 +314,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int pages = Math.max(1, (total + 35) / 36);
         if (slot == 45 && page > 0) { openDiagnostics(player, page - 1, query); return; }
         if (slot == 53 && page + 1 < pages) { openDiagnostics(player, page + 1, query); return; }
-        if (slot < 0 || slot >= 36) return;
+        if (slot < 9 || slot > 44) return;
         List<com.platinum.core.diagnostics.DiagnosticEntry> entries =
                 plugin.getDiagnosticService().search(query, null, page * 36, 36);
-        if (slot < entries.size()) openDiagnosticDetail(player, page, query, entries.get(slot).id());
+        int index = slot - 9;
+        if (index < entries.size()) openDiagnosticDetail(player, page, query, entries.get(index).id());
     }
 
     private void openDiagnosticDetail(Player player, int page, String query, String id) {
