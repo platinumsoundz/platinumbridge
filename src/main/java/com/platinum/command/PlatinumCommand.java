@@ -302,7 +302,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         try {
-            plugin.reloadConfig();
+            if (!plugin.getConfigEngine().reloadValidated()) {
+                sender.sendMessage(ChatColor.RED + "Shop reload rejected because config.yml could not be parsed.");
+                return;
+            }
             plugin.getShopModule().service().reload();
             sender.sendMessage(ChatColor.GREEN + "Native shop catalogue reloaded: "
                     + plugin.getShopModule().service().products().size() + " product(s).");
@@ -601,29 +604,71 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length > 1 && "report".equalsIgnoreCase(args[1])) {
+            if (args.length != 2) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics report");
+                return;
+            }
             try {
                 var report = diagnostics.writeReport();
                 sender.sendMessage(ChatColor.GREEN + "Diagnostic report refreshed: "
                         + plugin.getDataFolder().toPath().relativize(report));
             } catch (java.io.IOException failure) {
                 sender.sendMessage(ChatColor.RED + "Could not write the diagnostic report. Check the server log.");
+                diagnostics.record(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR,
+                        "diagnostics", com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                        "Manual diagnostic report write failed.", failure);
             }
-        } else if (args.length > 1) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics [report]");
             return;
         }
 
-        var entries = diagnostics.entries();
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Diagnostic health");
-        sender.sendMessage(ChatColor.GRAY + "Unique conditions: " + entries.size()
-                + " | INFO: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.INFO)
+        String query = "";
+        int page = 0;
+        if (args.length > 1 && "search".equalsIgnoreCase(args[1])) {
+            if (args.length < 3) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics search <words> [page]");
+                return;
+            }
+            int queryEnd = args.length;
+            if (args.length >= 4) {
+                try {
+                    int requestedPage = Integer.parseInt(args[args.length - 1]);
+                    if (requestedPage < 1) throw new NumberFormatException();
+                    page = requestedPage - 1;
+                    queryEnd--;
+                } catch (NumberFormatException ignored) {
+                    // The final token is part of the search phrase, not a page number.
+                }
+            }
+            query = String.join(" ", java.util.Arrays.copyOfRange(args, 2, queryEnd));
+        } else if (args.length == 2) {
+            try {
+                int requestedPage = Integer.parseInt(args[1]);
+                if (requestedPage < 1) throw new NumberFormatException();
+                page = requestedPage - 1;
+            } catch (NumberFormatException invalid) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics [page|search <words> [page]|report]");
+                return;
+            }
+        } else if (args.length > 1) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics [page|search <words> [page]|report]");
+            return;
+        }
+
+        int total = diagnostics.searchCount(query, null);
+        int pageCount = Math.max(1, (total + 14) / 15);
+        if (page >= pageCount) {
+            sender.sendMessage(ChatColor.YELLOW + "That page does not exist. There are " + pageCount + " page(s).");
+            return;
+        }
+        var entries = diagnostics.search(query, null, page * 15, 15);
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Diagnostic health • Page "
+                + (page + 1) + "/" + pageCount);
+        sender.sendMessage(ChatColor.GRAY + "Matching: " + total
                 + " | Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING)
                 + " | Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR)
-                + " | Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL));
-        sender.sendMessage(ChatColor.GRAY + "Omitted due to collector limit: " + diagnostics.droppedEntries());
-        int start = Math.max(0, entries.size() - 15);
-        for (int index = start; index < entries.size(); index++) {
-            var entry = entries.get(index);
+                + " | Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL)
+                + " | Omitted: " + diagnostics.droppedEntries());
+        for (var entry : entries) {
             ChatColor colour = switch (entry.severity()) {
                 case INFO -> ChatColor.GRAY;
                 case WARNING -> ChatColor.YELLOW;
@@ -632,14 +677,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(colour + entry.id() + ChatColor.GRAY + " • "
                     + entry.system() + " / " + entry.phase() + " • x" + entry.occurrences());
             sender.sendMessage(ChatColor.WHITE + "  " + entry.message());
-            if (entry.recovered()) {
-                sender.sendMessage(ChatColor.GREEN + "  Recovered: " + entry.recoveryMessage());
-            }
+            if (entry.recovered()) sender.sendMessage(ChatColor.GREEN + "  Recovered: " + entry.recoveryMessage());
         }
-        if (entries.isEmpty()) {
-            sender.sendMessage(ChatColor.GREEN + "No diagnostics have been recorded.");
-        }
-        sender.sendMessage(ChatColor.GRAY + "Use /platinum diagnostics report to refresh the saved report.");
+        if (entries.isEmpty()) sender.sendMessage(ChatColor.GREEN + "No matching diagnostics.");
+        sender.sendMessage(ChatColor.GRAY + "Use the Nether Star menu for the clickable dashboard.");
     }
 
     private void handleRewardDiagnostics(CommandSender sender, String[] args) {
