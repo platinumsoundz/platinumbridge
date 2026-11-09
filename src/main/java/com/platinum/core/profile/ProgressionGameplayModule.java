@@ -17,6 +17,9 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.block.data.Ageable;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
@@ -42,6 +45,10 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long mobKillCooldownMillis;
     private long movementXp;
     private double movementDistancePerMilestone;
+    private long miningSkillXp;
+    private long farmingSkillXp;
+    private long fishingSkillXp;
+    private long fightingSkillXp;
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -70,6 +77,10 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 "core.progression.rewards.movement-xp-per-milestone", 10L));
         movementDistancePerMilestone = plugin.getConfig().getDouble(
                 "core.progression.rewards.movement-distance-per-milestone", 250.0D);
+        miningSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.mining-block-xp", 1L));
+        farmingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.farming-harvest-xp", 2L));
+        fishingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.fishing-catch-xp", 5L));
+        fightingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.fighting-kill-xp", 3L));
         if (!Double.isFinite(movementDistancePerMilestone) || movementDistancePerMilestone <= 0.0D) {
             movementDistancePerMilestone = 0.0D;
             plugin.getLogger().warning("[Progression] Movement XP disabled: milestone distance must be positive.");
@@ -269,6 +280,15 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
             try {
                 profile.addStatistic(KILLS_STATISTIC, 1.0D);
+                if (fightingSkillXp > 0L) {
+                    var skillChange = plugin.getSkillProgressionModule().service()
+                            .addExperience(profile, "fighting", fightingSkillXp);
+                    if (skillChange.levelChanged()) {
+                        killer.sendMessage(ChatColor.GOLD + "Fighting Level Up! "
+                                + ChatColor.YELLOW + skillChange.before().level()
+                                + ChatColor.GRAY + " → " + ChatColor.GREEN + skillChange.after().level());
+                    }
+                }
                 ProgressionService.ProgressionChange change =
                         progression.addExperience(profile, mobKillXp);
                 profile.setStatistic(LAST_KILL_XP_AT_STATISTIC, now);
