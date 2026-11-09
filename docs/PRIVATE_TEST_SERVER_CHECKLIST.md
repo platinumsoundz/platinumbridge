@@ -131,3 +131,6 @@ Do not copy test data into production. A private test candidate does not authori
 
 
 - [ ] Confirm legacy menu keys are normalised to exactly one key per player at join, including duplicates in storage/offhand.
+
+
+- [ ] Confirm right-clicking the menu star in the offhand opens the same Nether Star control centre without duplicate opening or consuming the item.
