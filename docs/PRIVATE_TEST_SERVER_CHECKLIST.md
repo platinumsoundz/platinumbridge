@@ -134,3 +134,6 @@ Do not copy test data into production. A private test candidate does not authori
 
 
 - [ ] Confirm right-clicking the menu star in the offhand opens the same Nether Star control centre without duplicate opening or consuming the item.
+
+
+- [ ] Confirm an Auto-Sell Chest cannot merge with a normal chest and a normal chest cannot merge into an Auto-Sell Chest.
