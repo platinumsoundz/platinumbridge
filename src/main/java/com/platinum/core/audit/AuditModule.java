@@ -22,7 +22,7 @@ public final class AuditModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
-        audit = context.track(new AuditLogService(context.plugin()));
+        audit = context.track(new AuditLogService(context.plugin(), context.diagnostics()));
     }
 
     public AuditLogService audit() {
