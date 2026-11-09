@@ -1,5 +1,7 @@
 # PlatinumBridge Core Modules
 core:
+  profiles:
+    autosave-seconds: 300
   progression:
     base-xp-per-level: 100
     increment-per-level: 50
