@@ -32,11 +32,19 @@ public final class MobBehaviourModule implements PlatinumModule {
     private static final Set<EntityType> CLIMBERS = Set.of(
             EntityType.SPIDER, EntityType.CAVE_SPIDER
     );
+    private static final Set<EntityType> AERIAL_HUNTERS = Set.of(
+            EntityType.PHANTOM, EntityType.VEX
+    );
+    private static final Set<EntityType> AQUATIC_HUNTERS = Set.of(
+            EntityType.DROWNED, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN
+    );
 
     private JavaPlugin plugin;
     private NamespacedKey groundCooldownKey;
     private NamespacedKey skirmisherCooldownKey;
     private NamespacedKey climbingCooldownKey;
+    private NamespacedKey aerialCooldownKey;
+    private NamespacedKey aquaticCooldownKey;
 
     @Override public String id() { return "mob-behaviours"; }
     @Override public String displayName() { return "Budgeted Mob Behaviour AI"; }
@@ -47,6 +55,8 @@ public final class MobBehaviourModule implements PlatinumModule {
         groundCooldownKey = new NamespacedKey(plugin, "ground_hunter_next_burst");
         skirmisherCooldownKey = new NamespacedKey(plugin, "agile_skirmisher_next_dodge");
         climbingCooldownKey = new NamespacedKey(plugin, "climber_next_pull");
+        aerialCooldownKey = new NamespacedKey(plugin, "aerial_hunter_next_dive");
+        aquaticCooldownKey = new NamespacedKey(plugin, "aquatic_hunter_next_burst");
         context.runTaskTimer(this::tickBehaviours, 10L, 10L);
     }
 
@@ -77,7 +87,15 @@ public final class MobBehaviourModule implements PlatinumModule {
                         || mob.getTarget() != player || !mob.hasLineOfSight(player)) continue;
                 if (++handledNearPlayer > perPlayerCap || updates >= globalBudget) break;
 
-                if (config.getBoolean("core.mobs.movement.ground-hunter", false)
+                if (config.getBoolean("core.mobs.movement.aerial-hunter", false)
+                        && AERIAL_HUNTERS.contains(mob.getType())
+                        && applyAerialHunter(mob, player, now, config)) {
+                    updates++;
+                } else if (config.getBoolean("core.mobs.movement.aquatic-hunter", false)
+                        && AQUATIC_HUNTERS.contains(mob.getType())
+                        && applyAquaticHunter(mob, player, now, config)) {
+                    updates++;
+                } else if (config.getBoolean("core.mobs.movement.ground-hunter", false)
                         && GROUND_HUNTERS.contains(mob.getType())
                         && applyGroundHunter(mob, player, now, config)) {
                     updates++;
@@ -94,6 +112,51 @@ public final class MobBehaviourModule implements PlatinumModule {
             }
             if (updates >= globalBudget || scans >= scanBudget) break;
         }
+    }
+
+    private boolean applyAerialHunter(Monster mob, Player player, long now,
+                                      org.bukkit.configuration.file.FileConfiguration config) {
+        double distance = mob.getLocation().distance(player.getLocation());
+        double minimum = clamp(config.getDouble(
+                "core.mobs.movement.aerial-hunter-min-range", 5.0D), 3.0D, 12.0D);
+        double maximum = clamp(config.getDouble(
+                "core.mobs.movement.aerial-hunter-max-range", 28.0D), minimum + 1.0D, 40.0D);
+        if (distance < minimum || distance > maximum || mob.isInWater()
+                || !ready(mob, aerialCooldownKey, now,
+                config.getLong("core.mobs.movement.aerial-hunter-cooldown-ms", 7_000L))) return false;
+
+        Vector pursuit = toward3D(mob, player).multiply(clamp(config.getDouble(
+                "core.mobs.movement.aerial-hunter-force", 0.28D), 0.10D, 0.55D));
+        pursuit.add(mob.getVelocity().clone().multiply(0.25D));
+        capVector(pursuit, 0.65D);
+        mob.setVelocity(pursuit);
+        setNext(mob, aerialCooldownKey, now,
+                config.getLong("core.mobs.movement.aerial-hunter-cooldown-ms", 7_000L));
+        announceNearby(mob, ChatColor.AQUA + "✈ " + mob.getType().name().replace('_', ' ') + " dives!");
+        return true;
+    }
+
+    private boolean applyAquaticHunter(Monster mob, Player player, long now,
+                                       org.bukkit.configuration.file.FileConfiguration config) {
+        double distance = mob.getLocation().distance(player.getLocation());
+        double minimum = clamp(config.getDouble(
+                "core.mobs.movement.aquatic-hunter-min-range", 3.0D), 2.0D, 10.0D);
+        double maximum = clamp(config.getDouble(
+                "core.mobs.movement.aquatic-hunter-max-range", 20.0D), minimum + 1.0D, 32.0D);
+        if (!mob.isInWater() || !player.isInWater()
+                || distance < minimum || distance > maximum
+                || !ready(mob, aquaticCooldownKey, now,
+                config.getLong("core.mobs.movement.aquatic-hunter-cooldown-ms", 6_000L))) return false;
+
+        Vector pursuit = toward3D(mob, player).multiply(clamp(config.getDouble(
+                "core.mobs.movement.aquatic-hunter-force", 0.30D), 0.10D, 0.55D));
+        pursuit.add(mob.getVelocity().clone().multiply(0.30D));
+        capVector(pursuit, 0.62D);
+        mob.setVelocity(pursuit);
+        setNext(mob, aquaticCooldownKey, now,
+                config.getLong("core.mobs.movement.aquatic-hunter-cooldown-ms", 6_000L));
+        announceNearby(mob, ChatColor.BLUE + "≈ " + mob.getType().name().replace('_', ' ') + " surges!");
+        return true;
     }
 
     private boolean applyGroundHunter(Monster mob, Player player, long now,
@@ -189,8 +252,19 @@ public final class MobBehaviourModule implements PlatinumModule {
     }
 
     private Vector toward(Monster mob, Player player) {
-        return player.getLocation().toVector()
-                .subtract(mob.getLocation().toVector()).setY(0.0D).normalize();
+        Vector direction = player.getLocation().toVector()
+                .subtract(mob.getLocation().toVector()).setY(0.0D);
+        return direction.lengthSquared() < 1.0E-6D ? new Vector() : direction.normalize();
+    }
+
+    private Vector toward3D(Monster mob, Player player) {
+        Vector direction = player.getLocation().toVector().subtract(mob.getLocation().toVector());
+        return direction.lengthSquared() < 1.0E-6D ? new Vector() : direction.normalize();
+    }
+
+    private void capVector(Vector vector, double maximum) {
+        double length = vector.length();
+        if (length > maximum && length > 0.0D) vector.multiply(maximum / length);
     }
 
     private void capHorizontal(Vector vector, double maximum) {
