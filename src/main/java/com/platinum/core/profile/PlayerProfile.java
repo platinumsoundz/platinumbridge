@@ -244,6 +244,9 @@ public final class PlayerProfile {
 
     public void lockSleeve(ContentId sleeveId) {
         ContentId id = requireSleeveId(sleeveId);
+        if (contentInstances.values().stream().anyMatch(instance -> instance.contentId().equals(id))) {
+            throw new IllegalStateException("Cannot lock a Sleeve while owned instances still exist: " + id);
+        }
         ownedSleeves.remove(id);
         ownedContent.remove(id);
         if (id.equals(equippedSleeve)) {
