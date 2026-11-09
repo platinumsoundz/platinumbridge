@@ -130,3 +130,10 @@ The implementation is committed to `feature/standalone-core`; it has not been me
 - Selling requires the complete configured bundle; partial removals are rolled back.
 - The native economy now rejects balances above the configured hard ceiling of 1,000,000,000,000.00.
 - The native transactional provider persists transaction IDs and transaction details alongside balance changes, providing replay protection across normal restarts. A separate append-only economy ledger, administrative reconciliation tools, and backup/restore workflow are still outstanding.
+
+
+### Catalogue expansion
+
+The configurable starter catalogue has now been expanded beyond the initial 28 entries to cover more of the original reference list: additional building blocks, cooked foods and crops, emeralds and quartz, iron armour and tools, shields, redstone components, vanilla experience bottles, ordinary ender chests and beacons, and more Nether/End blocks.
+
+Special product distinction: the experience bottle is currently the vanilla Minecraft item and grants vanilla XP only. Ender chests and beacons are ordinary vanilla blocks with their normal vanilla behaviour; no custom remote-storage or Platinum stat-buff claims are attached to them. Auto-sell chests and functional mob spawner purchases remain unimplemented and are not in the catalogue.
