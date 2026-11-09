@@ -5,6 +5,10 @@ core:
       enabled: true
     abilities:
       enabled: true
+    combat:
+      enabled: true
+    items:
+      enabled: true
 
 # Platinum Configuration
 scoreboard:
