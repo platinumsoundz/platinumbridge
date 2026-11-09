@@ -21,6 +21,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -71,7 +72,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        upgradeLegacyMenuItems(event.getPlayer());
         giveAccessItem(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onDeath(PlayerDeathEvent event) {
+        event.getDrops().removeIf(this::isMenuItem);
     }
 
     @EventHandler
@@ -168,9 +175,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.GRAY + "Right-click to open PlatinumBridge.",
                 ChatColor.DARK_GRAY + "Menu access item"
         ));
-        meta.getPersistentDataContainer().set(menuItemKey, PersistentDataType.BYTE, (byte) 1);
-        meta.getPersistentDataContainer().set(menuItemValue, PersistentDataType.STRING, "main");
         item.setItemMeta(meta);
+        tagMenuItem(item);
         return item;
     }
 
@@ -178,11 +184,39 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (item == null || item.getType() != Material.NETHER_STAR || !item.hasItemMeta()) {
             return false;
         }
-        Byte marker = item.getItemMeta().getPersistentDataContainer()
-                .get(menuItemKey, PersistentDataType.BYTE);
-        String type = item.getItemMeta().getPersistentDataContainer()
-                .get(menuItemValue, PersistentDataType.STRING);
-        return marker != null && marker == (byte) 1 && "main".equals(type);
+        ItemMeta meta = item.getItemMeta();
+        Byte marker = meta.getPersistentDataContainer().get(menuItemKey, PersistentDataType.BYTE);
+        String type = meta.getPersistentDataContainer().get(menuItemValue, PersistentDataType.STRING);
+        if (marker != null && marker == (byte) 1 && "main".equals(type)) {
+            return true;
+        }
+        // Upgrade the original lore-tagged Nether Star without losing it.
+        List<String> lore = meta.getLore();
+        return lore != null && lore.stream().anyMatch(line ->
+                ChatColor.stripColor(line).contains("platinum_menu_item"));
+    }
+
+    private void upgradeLegacyMenuItems(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (isMenuItem(item)) {
+                tagMenuItem(item);
+            }
+        }
+    }
+
+    private void tagMenuItem(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        meta.getPersistentDataContainer().set(menuItemKey, PersistentDataType.BYTE, (byte) 1);
+        meta.getPersistentDataContainer().set(menuItemValue, PersistentDataType.STRING, "main");
+        meta.setDisplayName(ChatColor.LIGHT_PURPLE + "Platinum Menu");
+        meta.setLore(List.of(
+                ChatColor.GRAY + "Right-click to open PlatinumBridge.",
+                ChatColor.DARK_GRAY + "Menu access item"
+        ));
+        item.setItemMeta(meta);
     }
 
     private void open(Player player) {
