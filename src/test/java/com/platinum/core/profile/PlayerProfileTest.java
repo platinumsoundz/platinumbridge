@@ -46,6 +46,36 @@ class PlayerProfileTest {
     }
 
     @Test
+    void tracksGenericCreatureAndVehicleOwnershipWithoutConfusingSleeves() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        var creature = new com.platinum.core.content.ContentId("platinum", "storm_wolf");
+        var vehicle = new com.platinum.core.content.ContentId("platinum", "hover_buggy");
+
+        profile.ownContent(creature);
+        profile.ownContent(vehicle);
+
+        assertTrue(profile.ownsContent(creature));
+        assertTrue(profile.ownsContent(vehicle));
+        assertFalse(profile.hasSleeve(creature));
+        assertEquals(2, profile.ownedContent().size());
+        assertThrows(UnsupportedOperationException.class,
+                () -> profile.ownedContent().clear());
+
+        profile.releaseContent(creature);
+        assertFalse(profile.ownsContent(creature));
+        assertTrue(profile.ownsContent(vehicle));
+    }
+
+    @Test
+    void sleeveOwnershipIsAlsoIncludedInGenericContentOwnership() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.unlockSleeve(SleeveIds.SLEEVE_1);
+        assertTrue(profile.ownsContent(SleeveIds.SLEEVE_1));
+        profile.lockSleeve(SleeveIds.SLEEVE_1);
+        assertFalse(profile.ownsContent(SleeveIds.SLEEVE_1));
+    }
+
+    @Test
     void rejectsNonSleeveContentIdsInPlayerOwnership() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         assertThrows(IllegalArgumentException.class, () ->
