@@ -119,7 +119,6 @@ public class Platinum extends JavaPlugin implements Listener {
                     new ProgressionGameplayModule(this, progressionService);
             moduleRegistry.register(playerProfileModule);
             moduleRegistry.register(abilityModule);
-            moduleRegistry.register(movementAbilityModule);
             moduleRegistry.register(combatModule);
             moduleRegistry.register(itemModule);
             moduleRegistry.register(contentModule);
@@ -137,6 +136,7 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(progressionGameplayModule);
             survivalModule = new SurvivalModule(playerProfileModule, itemModule);
             moduleRegistry.register(survivalModule);
+            moduleRegistry.register(movementAbilityModule);
             moduleRegistry.register(forgeModule);
             moduleRegistry.register(tradeModule);
             moduleRegistry.enableAll();
