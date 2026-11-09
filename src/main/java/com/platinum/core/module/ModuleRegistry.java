@@ -91,8 +91,13 @@ public final class ModuleRegistry {
                     }
                     entry.state = ModuleState.DISABLED;
                 }
-            } else if (entry.context != null) {
-                entry.context.close();
+            } else {
+                if (entry.context != null) {
+                    entry.context.close();
+                }
+                if (entry.state == ModuleState.FAILED || entry.state == ModuleState.REGISTERED) {
+                    entry.state = ModuleState.DISABLED;
+                }
             }
         }
         closed = true;
