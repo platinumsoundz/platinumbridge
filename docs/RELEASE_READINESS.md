@@ -289,3 +289,14 @@ Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbri
 - [ ] Compile and runtime verification.
 
 Latest workflow for HEAD 5e52f2b failed. It did not produce a verified JAR; earlier runs showed GitHub runner allocation failure before build steps. No compiler success is claimed.
+
+## 2026-11-09 implementation continuation
+
+The feature branch has received a first source implementation tranche for movement, aerial stamina and mob profiles:
+
+- Movement abilities: double jump, air dash, combat roll, floor slide and wall jump are registered with stamina costs, cooldowns, Agility checks and existing Platinum-level unlock gates. A player-facing Nether Star page exposes their requirements.
+- Aerial: optional Elytra stamina upkeep is wired through a separate module. Vanilla glide physics remain unchanged.
+- Mobs: persistent level/rank metadata, optional distance/depth level scaling, configurable rank chances, one-time bounded health/damage multipliers and rank-aware mob nameplates are implemented in source.
+- Admin menu: separate pages expose movement/flight gates and mob rank/scaling/AI gates.
+
+**Verification status remains unchanged:** these additions have not passed a successful clean build, Paper startup or gameplay acceptance test. Keep mob rank/scaling and enhanced Elytra disabled in production until those gates pass. Reserved AI/flight switches are not evidence that the underlying mechanic exists.
