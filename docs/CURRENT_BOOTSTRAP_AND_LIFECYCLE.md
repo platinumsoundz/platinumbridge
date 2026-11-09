@@ -32,7 +32,7 @@
 - Validation checks an explicit allowlist of critical settings and replaces invalid values in memory with safe fallbacks.
 - `reloadValidated()` parses the candidate YAML before reloading the active configuration.
 - Malformed YAML is rejected and leaves the active configuration unchanged.
-- Invalid known values are reported and corrected in memory; the file is not silently rewritten.
+- Invalid known values are reported and corrected in memory. Validation itself does not write the file; a later explicit save may persist the corrected in-memory values.
 - Reload does not restart modules or promise that every runtime service dynamically adopts every setting. Module-specific reload hooks remain explicit.
 
 ## Listener and task ownership
