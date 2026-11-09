@@ -1,78 +1,58 @@
-# PlatinumBridge — Current Bootstrap and Lifecycle Map
+# PlatinumBridge — Bootstrap and Lifecycle
 
-**Purpose:** show the real current startup sequence and why the first foundation batch must address lifecycle before adding features.  
-**Status:** design/audit only; no source changes.
+**Status:** Batch 1 bootstrap and lifecycle safety implementation is present in source. Automated tests are added; build/runtime verification remains separate.
 
-## 1. Current observed startup order
+## Current startup flow
 
-```mermaid
-flowchart TD
-    A[Paper calls Platinum.onEnable] --> B[Set static Platinum instance]
-    B --> C[Create ConfigurationEngine]
-    C --> D[Save default config]
-    D --> E[Create BridgeManager]
-    E --> F[BridgeManager.init]
-    F --> G[Create and initialise bridge adapters]
-    G --> H[Adapters register Bukkit listeners]
-    H --> I[Reward providers call getRewardsManager]
-    I --> J[RewardsManager is still null]
-    J --> K[BridgeManager catches adapter exception]
-    K --> L[Create and initialise MechanicsManager #1]
-    L --> M[Create RewardsManager]
-    M --> N[EventsRegister.registerAll]
-    N --> O[Register menu and reward listeners]
-    O --> P[Create and initialise MechanicsManager #2]
-    P --> Q[Bind bridgereload and open_sellgui]
-    Q --> R[Register step PlaceholderAPI expansion]
-    R --> S[Log successful enable]
-```
+1. Paper calls `Platinum.onEnable()`.
+2. The plugin creates its bounded diagnostic collector and capability registry.
+3. `ConfigurationEngine` loads the default configuration and validates safety-critical typed settings.
+4. Core mechanics/reward services are constructed.
+5. `ModuleRegistry` independently constructs/registers modules, validates dependency declarations, detects dependency cycles and enables modules in dependency order.
+6. Each module receives a `ModuleContext` that owns listeners, scheduled tasks and closeable resources.
+7. Periodic runtime health monitoring starts if its scheduler setup is available.
+8. Independent event, command and menu bootstrap stages execute through `BootstrapStageRunner`; one failed stage does not skip the next.
+9. Listener methods are individually registered by `GuardedEventRegistrar`.
+10. The diagnostic snapshot is written after startup and during orderly shutdown.
 
-The diagram reflects source order. The exact runtime impact of every failed adapter depends on whether it registered resources before the exception. At least some adapters register listeners before trying to access RewardsManager, so an init failure can leave an active listener that BridgeManager does not own for shutdown.
+## Failure and recovery behaviour
 
-## 2. Current shutdown
+- A module constructor or dependency declaration failure marks only that module failed.
+- Missing, disabled, failed or cyclic prerequisites block dependent modules.
+- A module enable failure triggers rollback; independent modules continue.
+- Resource cleanup runs in reverse registration order and continues after individual failures.
+- A failed repeating task is cancelled; other module tasks remain scheduled.
+- An event-handler failure is recorded independently. Three consecutive failures disable only that handler.
+- A failed optional health-monitor setup is recorded and does not abort gameplay module startup.
+- A failure that prevents core invariants from being established is CRITICAL and disables the plugin.
 
-```text
-onDisable:
-  if BridgeManager exists -> shutdown tracked active bridges
-  if MechanicsManager exists -> shutdown (currently empty)
-  if ConfigurationEngine exists -> save config
-  clear static plugin instance
-```
+## Configuration lifecycle
 
-Bukkit will disable plugin-owned registered listeners as part of plugin shutdown, but the bridge abstraction still needs to own and reverse every registration it creates, especially during reload or partial startup failure. The current BridgeManager reloads bridges without rebuilding the other managers or explicitly unregistering/re-registering PlaceholderAPI expansions.
+- Initial load uses `saveDefaultConfig()`, then typed validation.
+- Validation checks an explicit allowlist of critical settings and replaces invalid values in memory with safe fallbacks.
+- `reloadValidated()` parses the candidate YAML before reloading the active configuration.
+- Malformed YAML is rejected and leaves the active configuration unchanged.
+- Invalid known values are reported and corrected in memory; the file is not silently rewritten.
+- Reload does not restart modules or promise that every runtime service dynamically adopts every setting. Module-specific reload hooks remain explicit.
 
-## 3. First foundation target (proposed, not yet approved)
+## Listener and task ownership
 
-```mermaid
-flowchart TD
-    A[Paper calls plugin onEnable] --> B[Create lifecycle/diagnostics context]
-    B --> C[Load and validate configuration]
-    C --> D[Create core services and repositories]
-    D --> E[Create Rewards service and contracts]
-    E --> F[Create one Mechanics service]
-    F --> G[Resolve required/optional capabilities]
-    G --> H[Initialise adapters transactionally]
-    H --> I[Register listeners/tasks through lifecycle owner]
-    I --> J[Register commands with metadata validation]
-    J --> K[Register placeholders after providers are ready]
-    K --> L[Mark plugin READY]
-    L --> M[Publish startup capability summary]
-```
+- Use `ModuleContext.registerListener` for module-owned listeners.
+- Use `ModuleContext.runTaskTimer` and `runTaskLater` for module-owned tasks.
+- Track every closeable resource with `ModuleContext.track`.
+- Avoid direct unowned scheduler tasks or listener registrations inside modules.
+- Use `GuardedEventRegistrar` for top-level command/menu listeners.
 
-Failure at any stage should unwind successfully created resources in reverse order and leave the plugin in a known disabled/not-ready state. Optional adapter failures should disable only that capability and report the reason, not leave partially registered resources behind.
+## Permissions and audit
 
-## 4. Required lifecycle contracts
+- Named capabilities are registered centrally and map to the existing `platinum.admin` and `platinum.developer` permission nodes.
+- Unknown capability IDs deny access.
+- Developer settings are typed, code-registered and validated; confirmation-required changes expire after 30 seconds.
+- Privileged setting changes and denied capability requests are audited when the audit service is available.
+- Audit queue and persistence failures are recorded in diagnostics.
 
-- One owned instance per service; no hidden `new MechanicsManager(...)` inside an event registrar.
-- Constructor/factory dependencies are explicit and available before adapter initialisation.
-- Adapter init is transactional: either it returns a complete registration handle or cleans up its own partial work before returning failure.
-- A lifecycle registry owns listeners, scheduled tasks, PlaceholderAPI expansions, service registrations and other closeable resources.
-- Shutdown is reverse-order, idempotent and safe after partial startup.
-- Reload validates new configuration first, previews changes, then applies a controlled transition. It must not duplicate registrations.
-- Commands declared in plugin metadata must be bound or explicitly documented as intentionally unavailable.
-- Startup diagnostics distinguish required core services from optional capabilities and include the reason an adapter is unavailable.
-- Tests cover repeated enable/disable, adapter failure midway through init, absent optional dependencies and reload without duplicate listeners/providers.
+## Test and release boundary
 
-## 5. Scope boundary
+Unit tests cover diagnostic collection/search, module dependency/cycle logic, circuit-breaker behaviour, bootstrap-stage continuation, configuration validation and capability mapping. They are committed but not reported as executed in a verified build.
 
-This document does not authorise changing startup code. It is evidence for backlog PB-0101 (Deterministic bootstrap and lifecycle), PB-0103 (Module and service registry), PB-0106 (Permissions and security policy) and PB-0107 (Audit and diagnostics). The first implementation batch should be proposed only after Phase 0 is complete and the Owner approves it.
+No JAR, clean Paper boot, Java/Bedrock player test, merge, release or live MineKeep change is implied by this source implementation.
