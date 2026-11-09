@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 4;
+    public static final int CURRENT_SCHEMA_VERSION = 5;
 
     private final UUID playerId;
     private long experience;
@@ -31,6 +31,7 @@ public final class PlayerProfile {
     private final Map<String, Double> statistics;
     private final Map<String, Long> longStatistics = new LinkedHashMap<>();
     private final Set<ContentId> ownedSleeves;
+    private final Set<ContentId> ownedContent;
     private ContentId equippedSleeve;
 
     public PlayerProfile(UUID playerId) {
@@ -63,6 +64,7 @@ public final class PlayerProfile {
         this.lockedAbilities.forEach(this.unlockedAbilities::remove);
         this.statistics = new LinkedHashMap<>(statistics);
         this.ownedSleeves = new LinkedHashSet<>();
+        this.ownedContent = new LinkedHashSet<>();
         Objects.requireNonNull(ownedSleeves, "ownedSleeves").forEach(this::unlockSleeve);
         if (equippedSleeve != null) {
             equipSleeve(equippedSleeve);
@@ -161,17 +163,45 @@ public final class PlayerProfile {
         return Collections.unmodifiableMap(statistics);
     }
 
+
+    /** Records ownership of any canonical content, including future creatures, vehicles and equipment. */
+    public boolean ownsContent(ContentId contentId) {
+        return ownedContent.contains(Objects.requireNonNull(contentId, "contentId"));
+    }
+
+    public void ownContent(ContentId contentId) {
+        ContentId id = Objects.requireNonNull(contentId, "contentId");
+        ownedContent.add(id);
+        if (SleeveIds.isCanonicalSleeve(id)) ownedSleeves.add(id);
+    }
+
+    public void releaseContent(ContentId contentId) {
+        ContentId id = Objects.requireNonNull(contentId, "contentId");
+        ownedContent.remove(id);
+        if (SleeveIds.isCanonicalSleeve(id)) {
+            ownedSleeves.remove(id);
+            if (id.equals(equippedSleeve)) equippedSleeve = null;
+        }
+    }
+
+    public Set<ContentId> ownedContent() {
+        return Collections.unmodifiableSet(ownedContent);
+    }
+
     public boolean hasSleeve(ContentId sleeveId) {
         return ownedSleeves.contains(requireSleeveId(sleeveId));
     }
 
     public void unlockSleeve(ContentId sleeveId) {
-        ownedSleeves.add(requireSleeveId(sleeveId));
+        ContentId id = requireSleeveId(sleeveId);
+        ownedSleeves.add(id);
+        ownedContent.add(id);
     }
 
     public void lockSleeve(ContentId sleeveId) {
         ContentId id = requireSleeveId(sleeveId);
         ownedSleeves.remove(id);
+        ownedContent.remove(id);
         if (id.equals(equippedSleeve)) {
             equippedSleeve = null;
         }
