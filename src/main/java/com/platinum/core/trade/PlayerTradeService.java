@@ -170,7 +170,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         invitations.remove(id);
         invitations.entrySet().removeIf(entry -> entry.getValue().requester().equals(id));
         TradeSession session = activeTrades.get(id);
-        if (session != null) cancelSession(session, event.getPlayer().getName() + " disconnected.");
+        if (session != null) cancelSession(session, event.getPlayer().getName() + " disconnected.", event.getPlayer());
     }
 
     private void addOffer(TradeSession session, Player player, ItemStack clicked) {
@@ -261,10 +261,14 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     }
 
     private void cancelSession(TradeSession session, String reason) {
+        cancelSession(session, reason, null);
+    }
+
+    private void cancelSession(TradeSession session, String reason, Player departingPlayer) {
         if (!session.active) return;
         session.active = false;
-        Player first = Bukkit.getPlayer(session.first);
-        Player second = Bukkit.getPlayer(session.second);
+        Player first = departingPlayer != null && departingPlayer.getUniqueId().equals(session.first) ? departingPlayer : Bukkit.getPlayer(session.first);
+        Player second = departingPlayer != null && departingPlayer.getUniqueId().equals(session.second) ? departingPlayer : Bukkit.getPlayer(session.second);
         List<ItemStack> firstOffer = collect(session.inventory, FIRST_OFFER_SLOTS);
         List<ItemStack> secondOffer = collect(session.inventory, SECOND_OFFER_SLOTS);
         clearSlots(session.inventory, FIRST_OFFER_SLOTS);
