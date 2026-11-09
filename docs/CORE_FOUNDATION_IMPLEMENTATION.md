@@ -81,6 +81,18 @@ Package: `com.platinum.core.economy`
 - The gateway does not migrate or replace existing balance ownership. Vault is selected only when it is present and has a registered economy provider.
 - Important limitation: idempotency keys are currently held in memory. Durable transaction journals and crash recovery must be implemented before using this gateway for high-value or production-critical transactions.
 
+### In-game control panel
+
+Package: `com.platinum.command`
+
+- `/platinum` now opens a Bukkit inventory control panel instead of being an unassigned command.
+- Admin Mode and Developer Mode are separate entry points with separate permission checks.
+- The Admin page currently reports the implemented service foundations and clearly states that legacy balances have not been migrated.
+- The Developer page lists registered typed settings and displays an honest empty state until settings are registered.
+- `/platinum confirm` and `/platinum cancel` are developer-permission-gated subcommands for the existing short-lived confirmation workflow.
+- Inventory clicks are cancelled and routed only when the top inventory belongs to this panel; player inventory clicks are not intercepted.
+- This is an initial control surface, not the finished admin GUI. Cash/XP edits, live gameplay controls, paginated diagnostics and settings registration still need implementation.
+
 ### Admin and Developer settings foundation
 Package: `com.platinum.core.admin`
 
