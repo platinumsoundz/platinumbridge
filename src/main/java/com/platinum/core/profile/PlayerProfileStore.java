@@ -37,15 +37,32 @@ public final class PlayerProfileStore {
     public PlayerProfile load(UUID playerId) throws IOException {
         Files.createDirectories(profileDirectory);
         Path file = profilePath(playerId);
+        Path backup = profileDirectory.resolve(playerId + ".yml.bak");
         if (!Files.exists(file)) {
-            return new PlayerProfile(playerId);
+            if (Files.isRegularFile(backup)) {
+                file = backup;
+                plugin.getLogger().warning("Primary profile missing; loading last known-good backup for " + playerId);
+            } else {
+                return new PlayerProfile(playerId);
+            }
         }
 
         YamlConfiguration yaml = new YamlConfiguration();
         try {
             yaml.load(file.toFile());
         } catch (InvalidConfigurationException exception) {
-            throw new IOException("Profile file is invalid YAML: " + file, exception);
+            if (file.equals(backup) || !Files.isRegularFile(backup)) {
+                throw new IOException("Profile file is invalid YAML and no backup is available: " + file, exception);
+            }
+            try {
+                yaml = new YamlConfiguration();
+                yaml.load(backup.toFile());
+                plugin.getLogger().warning("Loaded the last known-good backup for profile " + playerId
+                        + "; the damaged primary file was preserved for inspection.");
+            } catch (InvalidConfigurationException backupFailure) {
+                backupFailure.addSuppressed(exception);
+                throw new IOException("Both primary and backup profile files are invalid for " + playerId, backupFailure);
+            }
         }
         String storedId = yaml.getString("player-uuid");
         if (storedId != null && !playerId.toString().equalsIgnoreCase(storedId)) {
@@ -57,7 +74,7 @@ public final class PlayerProfileStore {
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
         }
 
-        // Schema 0 is the initial unversioned format. Schemas 0-2 remain readable;
+        // Schema 0 is the initial unversioned format. Schemas 0-3 remain readable;
         // Sleeve and explicit ability-lock fields are optional in older profiles.
         long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
         int level = Math.max(1, yaml.getInt("progression.level", 1));
@@ -99,8 +116,23 @@ public final class PlayerProfileStore {
             }
         }
 
-        return new PlayerProfile(playerId, experience, level, abilities, statistics,
+        PlayerProfile profile = new PlayerProfile(playerId, experience, level, abilities, statistics,
                 ownedSleeves, lockedAbilities, equippedSleeve);
+        ConfigurationSection counters = yaml.getConfigurationSection("counters");
+        flattenLongCounters(counters).forEach(profile::setLongStatistic);
+        // Schema 0-3 stored skill XP/levels as doubles. Migrate only exact whole-number values.
+        for (Map.Entry<String, Double> entry : statistics.entrySet()) {
+            String key = entry.getKey();
+            if (!key.startsWith("skills.") || !(key.endsWith(".experience") || key.endsWith(".level"))
+                    || profile.longStatistics().containsKey(key)) continue;
+            double legacy = entry.getValue();
+            if (legacy >= 0.0D && legacy < 9.223372036854776E18 && legacy == Math.rint(legacy)) {
+                profile.setLongStatistic(key, (long) legacy);
+            } else {
+                plugin.getLogger().warning("Ignoring inexact legacy skill counter " + key + " for profile " + playerId);
+            }
+        }
+        return profile;
     }
 
 
@@ -129,6 +161,25 @@ public final class PlayerProfileStore {
         return flattened;
     }
 
+    static Map<String, Long> flattenLongCounters(ConfigurationSection counters) {
+        Map<String, Long> flattened = new LinkedHashMap<>();
+        if (counters == null) return flattened;
+        for (String key : counters.getKeys(true)) {
+            if (counters.isConfigurationSection(key)) continue;
+            Object raw = counters.get(key);
+            if (raw instanceof Byte || raw instanceof Short || raw instanceof Integer || raw instanceof Long) {
+                long value = ((Number) raw).longValue();
+                if (value >= 0L) flattened.put(key, value);
+            } else if (raw instanceof java.math.BigInteger integer) {
+                try {
+                    long value = integer.longValueExact();
+                    if (value >= 0L) flattened.put(key, value);
+                } catch (ArithmeticException ignored) { }
+            }
+        }
+        return flattened;
+    }
+
     public void save(PlayerProfile profile) throws IOException {
         Files.createDirectories(profileDirectory);
         YamlConfiguration yaml = new YamlConfiguration();
@@ -146,10 +197,15 @@ public final class PlayerProfileStore {
             yaml.set("statistics." + statistic.getKey(), statistic.getValue());
         }
 
+        for (Map.Entry<String, Long> statistic : profile.longStatistics().entrySet()) {
+            yaml.set("counters." + statistic.getKey(), statistic.getValue());
+        }
         Path target = profilePath(profile.playerId());
         Path temporary = profileDirectory.resolve(profile.playerId() + ".yml.tmp");
-        Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
+        Path backup = profileDirectory.resolve(profile.playerId() + ".yml.bak");
         try {
+            Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
+            if (Files.isRegularFile(target)) Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
             try {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
