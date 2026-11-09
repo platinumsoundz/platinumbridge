@@ -412,43 +412,50 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
+    private static final String[] RPG_SETTING_PATHS = {
+            "core.movement.freerunning.enabled", "core.movement.mountaineering.enabled",
+            "core.movement.traversal.enabled", "core.movement.aquatic.enabled", "core.flight.enabled",
+            "core.mobs.enabled", "core.mobs.movement.enabled", "core.hud.nameplates.mobs",
+            "core.hud.boss-bars.arbitration", "core.movement.enabled",
+            "core.movement.freerunning.double-jump", "core.movement.freerunning.combat-roll",
+            "core.movement.freerunning.sliding", "core.movement.freerunning.air-dash",
+            "core.movement.freerunning.wall-jumping", "mechanics.ability-engine-movement.enabled"
+    };
+    private static final String[] RPG_SETTING_LABELS = {
+            "Freerunning", "Mountaineering", "Advanced Traversal", "Aquatic Movement", "Aerial & Flight",
+            "Mob Profiles", "Mob Special AI", "Mob Nameplates", "Boss Bar Arbitration", "All Player Movement",
+            "Double Jump", "Combat Roll", "Floor Slide", "Air Dash", "Wall Jump", "Ability Engine Migration"
+    };
+    private static final int[] RPG_SETTING_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+    };
+
     private void openRpgSystems(Player player) {
         if (!player.hasPermission("platinum.admin")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "RPG Systems Controls");
-        String[] paths = {"core.movement.freerunning.enabled", "core.movement.mountaineering.enabled",
-                "core.movement.traversal.enabled", "core.movement.aquatic.enabled",
-                "core.flight.enabled", "core.mobs.enabled", "core.mobs.movement.enabled",
-                "core.hud.nameplates.mobs", "core.hud.boss-bars.arbitration", "core.movement.enabled"};
-        String[] labels = {"Freerunning", "Mountaineering", "Advanced Traversal", "Aquatic Movement",
-                "Aerial & Flight", "Mob Profiles", "Mob Special AI", "Mob Nameplates", "Boss Bar Arbitration", "All Player Movement"};
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
-        for (int i = 0; i < paths.length; i++) {
-            boolean active = plugin.getConfig().getBoolean(paths[i], false);
-            inventory.setItem(slots[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + labels[i] + ": " + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
-                    "Config gate: " + paths[i], "Click to toggle and save.",
+        for (int i = 0; i < RPG_SETTING_PATHS.length; i++) {
+            String path = RPG_SETTING_PATHS[i];
+            boolean active = plugin.getConfig().getBoolean(path, false);
+            inventory.setItem(RPG_SETTING_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + RPG_SETTING_LABELS[i] + ": "
+                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config gate: " + path, "Click to toggle and save.",
                     "Unimplemented mechanics remain unavailable even when enabled."));
         }
-        inventory.setItem(22, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back"));
         player.openInventory(inventory);
     }
 
     private void handleRpgSystemsClick(Player player, int slot) {
         if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
-        if (slot == 22) { openMain(player); return; }
-        String[] paths = {"core.movement.freerunning.enabled", "core.movement.mountaineering.enabled",
-                "core.movement.traversal.enabled", "core.movement.aquatic.enabled",
-                "core.flight.enabled", "core.mobs.enabled", "core.mobs.movement.enabled",
-                "core.hud.nameplates.mobs", "core.hud.boss-bars.arbitration", "core.movement.enabled"};
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == slot) {
-                String path = paths[i];
-                plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
-                plugin.saveConfig();
-                openRpgSystems(player);
-                return;
-            }
+        if (slot == BACK_SLOT) { openMain(player); return; }
+        for (int i = 0; i < RPG_SETTING_SLOTS.length; i++) {
+            if (RPG_SETTING_SLOTS[i] != slot) continue;
+            String path = RPG_SETTING_PATHS[i];
+            plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
+            plugin.saveConfig();
+            openRpgSystems(player);
+            return;
         }
     }
 
