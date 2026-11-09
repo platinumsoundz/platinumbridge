@@ -57,6 +57,12 @@ public final class PlaceholderService {
                 case "jobs" -> "None";
                 case "combat_status" -> "Not tracked";
                 case "skill_points" -> Integer.toString(totalSkillPoints(profile));
+                case "thirst" -> Integer.toString((int) Math.round(profile.statistic("survival.thirst")));
+                case "temperature" -> String.format(Locale.ROOT, "%.1f", profile.statistic("survival.temperature"));
+                case "bleeding" -> profile.statistic("survival.bleeding") > 0 ? "Yes" : "No";
+                case "fracture" -> profile.statistic("survival.fracture") > 0 ? "Yes" : "No";
+                case "infection" -> profile.statistic("survival.infection") > 0 ? "Yes" : "No";
+                case "survival_status" -> survivalStatus(profile);
                 default -> resolveProfileValue(profile, token);
             };
         } catch (RuntimeException unavailable) {
@@ -86,6 +92,14 @@ public final class PlaceholderService {
             }
         }
         return null;
+    }
+
+    private String survivalStatus(PlayerProfile profile) {
+        if (profile.statistic("survival.infection") > 0) return "Infected";
+        if (profile.statistic("survival.bleeding") > 0) return "Bleeding";
+        if (profile.statistic("survival.fracture") > 0) return "Injured";
+        if (profile.statistic("survival.thirst") <= 20) return "Dehydrated";
+        return "Healthy";
     }
 
     private int totalSkillPoints(PlayerProfile profile) {
