@@ -289,7 +289,7 @@ Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbri
 - [ ] Advanced movement, mountaineering, rope, aquatic, aerial, weather and mob AI implementations.
 - [ ] Compile and runtime verification.
 
-Latest workflow for HEAD 5e52f2b failed. It did not produce a verified JAR; earlier runs showed GitHub runner allocation failure before build steps. No compiler success is claimed.
+The most recent inspected workflow before the final source commits (HEAD `8c59be9`) failed before any job steps were reported (`steps: null`). This provides no Java compiler diagnostics and produced no verified JAR. Later commits have not been build-verified. No compiler success is claimed.
 
 ## 2026-11-09 implementation continuation
 
