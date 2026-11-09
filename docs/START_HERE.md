@@ -84,3 +84,6 @@ No production or public release action is implied by a development task.
 - Auto-Sell Chest break protection is now registered, and the custom chest is protected against explosions, fire and piston movement.
 - The normal config explicitly enables the implemented foundation modules and keeps Sleeves and Trading disabled.
 - Latest workflow still fails before a runner is allocated; there is no successful JAR artifact yet.
+
+
+- Nether Star interaction now accepts the marked access item in either hand; the main-hand-only restriction has been removed while the event still requires the actual tagged menu item.
