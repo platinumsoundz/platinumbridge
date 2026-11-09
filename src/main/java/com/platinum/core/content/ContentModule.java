@@ -24,6 +24,16 @@ public final class ContentModule implements PlatinumModule {
         registry = new ContentRegistry();
         legacyIdentities = new LegacyContentIdentityRegistry();
         BuiltInContentCatalog.register(registry, legacyIdentities);
+        try {
+            ContentDefinitionLoader.LoadSummary loaded = ContentDefinitionLoader.loadDirectory(
+                    context.plugin().getDataFolder().toPath().resolve("content"), registry,
+                    context.plugin().getLogger());
+            context.plugin().getLogger().info("[Content] Loaded " + loaded.loaded()
+                    + " definition(s); rejected " + loaded.rejected() + " invalid/duplicate file(s).");
+        } catch (java.io.IOException failure) {
+            context.plugin().getLogger().warning("[Content] Could not scan content definitions: "
+                    + failure.getMessage());
+        }
     }
 
     public LegacyContentIdentityRegistry legacyIdentities() {
