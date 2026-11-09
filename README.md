@@ -57,7 +57,8 @@ The roadmap is broader than the current implementation. A feature appearing in a
 Read these in order when joining the project or starting a new development task:
 
 1. **[Agent and contributor instructions](AGENTS.md)** — mandatory working rules, branch safety and task workflow.
-2. **[Active Work Handover](docs/ACTIVE_WORK.md)** — exact current batch, blockers and next actions.\n3. **[Project Start Guide](docs/START_HERE.md)** — current project direction and handover.
+2. **[Active Work Handover](docs/ACTIVE_WORK.md)** — exact current batch, blockers and next actions.
+3. **[Project Start Guide](docs/START_HERE.md)** — current project direction and handover.
 4. **[Development Operating System](docs/DEVELOPMENT_OPERATING_SYSTEM.md)** — batch planning, agent roles, indexing and quality gates.
 5. **[Release Readiness](docs/RELEASE_READINESS.md)** — evidence-based implementation and release status.
 6. **[Master Roadmap](ROADMAP.md)** — phases, priorities and milestones.
