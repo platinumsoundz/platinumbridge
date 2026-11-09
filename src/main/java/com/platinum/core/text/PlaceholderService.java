@@ -59,6 +59,8 @@ public final class PlaceholderService {
                 case "skill_points" -> Integer.toString(totalSkillPoints(profile));
                 case "thirst" -> Integer.toString((int) Math.round(profile.statistic("survival.thirst")));
                 case "temperature" -> String.format(Locale.ROOT, "%.1f", profile.statistic("survival.temperature"));
+                case "stamina" -> Integer.toString((int) Math.round(profile.statistic("survival.stamina")));
+                case "food_poisoning" -> profile.statistic("survival.food_poisoning") > 0 ? "Yes" : "No";
                 case "bleeding" -> profile.statistic("survival.bleeding") > 0 ? "Yes" : "No";
                 case "fracture" -> profile.statistic("survival.fracture") > 0 ? "Yes" : "No";
                 case "infection" -> profile.statistic("survival.infection") > 0 ? "Yes" : "No";
@@ -96,6 +98,7 @@ public final class PlaceholderService {
 
     private String survivalStatus(PlayerProfile profile) {
         if (profile.statistic("survival.infection") > 0) return "Infected";
+        if (profile.statistic("survival.food_poisoning") > 0) return "Sick";
         if (profile.statistic("survival.bleeding") > 0) return "Bleeding";
         if (profile.statistic("survival.fracture") > 0) return "Injured";
         if (profile.statistic("survival.thirst") <= 20) return "Dehydrated";
