@@ -88,8 +88,6 @@ core:
       ledge-grab: false
       # First playable movement set. Each ability remains independently switchable.
       combat-roll: true
-      # Wall-running requires sprinting and an adjacent wall while airborne.
-      wall-running: false
     costs:
       double-jump: 5.0
       air-dash: 12.0
