@@ -32,6 +32,7 @@ core:
       infection-damage-per-stage: 0.5
       infection-stage-minutes: 15.0
     events:
+      blood-moon-enabled: true
       acid-rain-enabled: true
       acid-rain-chance-per-check: 0.02
       acid-rain-damage: 1.0
