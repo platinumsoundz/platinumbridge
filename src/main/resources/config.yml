@@ -4,6 +4,11 @@ core:
     base-xp-per-level: 100
     increment-per-level: 50
     maximum-level: 1000000
+    rewards:
+      # Hostile mob kills earn XP only when not spawned by a mob spawner.
+      mob-kill-xp: 5
+      # Persisted per-player cooldown to reduce rapid kill farming.
+      mob-kill-cooldown-seconds: 3
   modules:
     profiles:
       enabled: true
