@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 2 — player-data precision and persistence hardening
 **Release status:** Not release-ready
-**Current branch HEAD at handover:** `19309a0b944964ed5a87fd0f2de7f7392b847906`
+**Current branch HEAD at handover:** `365bce59058ecd5ed838e40fb946c96f67127093`
 
 ## Owner rules
 
@@ -69,7 +69,8 @@ Batch 1 source implementation and test additions are committed. The tests have n
 - Existing schema 0–3 skill XP/level statistics are migrated only when they are non-negative, whole-number values that fit safely in a `long`; ambiguous legacy values are warned about and not silently rounded.
 - Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file.
 - Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
-- Added focused tests for exact long counters, overflow rejection and nested counter restoration.
+- Backup rotation validates the existing primary identity/schema first, so a damaged primary cannot overwrite the known-good backup.
+- Added focused tests for exact long counters, overflow rejection, nested counter restoration and profile backup-source validation.
 
 ### Remaining in Batch 2
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
