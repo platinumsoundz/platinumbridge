@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Last verified branch HEAD before this handover update:** `1b0d17d4b1082b8f01c592f0aca201eb90182081`  
+**Last verified branch HEAD before this handover update:** `ad42b2323f46725c1535299c1b17fd659b126e0c`  
 **Current batch:** Batch 1 — Shared platform foundations (first diagnostics tranche)  
 **Release status:** Not release-ready
 
@@ -94,6 +94,9 @@ At the end of each session update:
 - Connected `ModuleContext` to diagnostics; a repeating task that throws is recorded and cancelled without cancelling unrelated module tasks. One-shot task failures and resource-cleanup failures are also recorded.
 - Plugin bootstrap now starts diagnostics before configuration. Module construction is isolated; event registration, command setup and menu setup are attempted in separate guarded stages so one of those failures does not prevent the other stages from being checked.
 - Added Developer-only `/platinum diagnostics` and a System Diagnostics entry in the Nether Star main menu; the command can refresh the latest report.
+- Guarded the main-menu Movement and HUD entries so unavailable modules do not open screens that would dereference missing services.
+- Expanded module dependency coverage and added a unit test proving a merely REGISTERED prerequisite is not considered ready.
+- Added tests for diagnostic deduplication, report redaction, recovery markers and bounded collection; logger output is suppressed in the tests to avoid flooding test logs.
 - Critical core bootstrap failures are recorded with stack traces in the server log and cause the plugin to disable rather than continue in unsafe state.
 - Added unit tests for deduplication, report secret redaction, recovery markers and bounded collection.
 - Added `docs/DIAGNOSTICS_AND_RECOVERY.md` and linked it from README.
@@ -124,3 +127,10 @@ At the end of each session update:
 - Current observed Gradle run for the implementation tranche: [run 42703162618](https://github.com/platinumsoundz/platinumbridge/actions/runs/42703162618). Job `129452942137` reports zero steps, `runner_id=0`, empty runner name. This is still runner allocation failure, not a compiler result.
 - Project index workflow also failed before useful execution. Generated project index remains unverified.
 - No local clone, shell/SSH, live MineKeep, server files, player data or world data were used or changed.
+
+
+### Latest verification attempt
+
+- Latest implementation commit before this handover update: `ad42b2323f46725c1535299c1b17fd659b126e0c`.
+- Gradle workflow: [run 42703460783](https://github.com/platinumsoundz/platinumbridge/actions/runs/42703460783), job `129453983770`. GitHub reports `runner_id=0`, empty runner name and zero steps. No Gradle command ran; compilation and tests remain unknown.
+- Project index workflow also continues to fail before useful execution. Do not interpret these workflow failures as Java or Python test failures.
