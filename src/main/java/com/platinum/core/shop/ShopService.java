@@ -99,8 +99,11 @@ public final class ShopService {
         Map<Integer, ItemStack> leftovers = player.getInventory().addItem(product.createItem());
         if (!leftovers.isEmpty()) {
             try {
-                economy.deposit(player.getUniqueId(), product.price(), transactionId + ":refund",
+                EconomyResult refund = economy.deposit(player.getUniqueId(), product.price(), transactionId + ":refund",
                         "Shop purchase inventory rollback: " + product.id());
+                if (!refund.successful()) {
+                    throw new IllegalStateException("Refund transaction was rejected: " + refund.status());
+                }
             } catch (RuntimeException refundFailure) {
                 plugin.getLogger().severe("[Shop] CRITICAL: purchase refund failed for "
                         + player.getUniqueId() + ", product=" + product.id()
