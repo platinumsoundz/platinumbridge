@@ -181,6 +181,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
+            case MOVEMENT -> { if (slot == BACK_SLOT) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
@@ -215,6 +216,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
             case SURVIVAL_SLOT -> { if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player); else unavailable(player, "Survival is currently unavailable."); }
             case SLEEVE_COLLECTION_SLOT -> { if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player); else unavailable(player, "The Sleeve development profile is disabled."); }
+            case 23 -> openMovement(player);
             case 24 -> openHudSettings(player);
             case 25 -> { if (player.hasPermission("platinum.admin")) openRpgSystems(player); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
@@ -442,6 +444,47 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 return;
             }
         }
+    }
+
+    private void openMovement(Player player) {
+        if (!moduleEnabled("movement-abilities")
+                || !plugin.getConfig().getBoolean("core.movement.enabled", true)
+                || !plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)) {
+            unavailable(player, "Freerunning is currently disabled.");
+            return;
+        }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) {
+            unavailable(player, "Your progression profile is not ready.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.MOVEMENT, ChatColor.DARK_GREEN + "Movement & Freerunning");
+        int agility = (int) Math.max(1, Math.round(plugin.getSkillLevel(player, "agility", 1.0D)));
+        inventory.setItem(4, button(Material.FEATHER, ChatColor.AQUA + "Movement Progression",
+                "Platinum Level: " + profile.level(), "Agility Level: " + agility,
+                "Abilities consume stamina and have individual cooldowns."));
+        String[] ids = {"double_jump", "combat_roll", "floor_slide", "air_dash", "wall_jump"};
+        String[] labels = {"Double Jump", "Combat Roll", "Floor Slide", "Air Dash", "Wall Jump"};
+        Material[] icons = {Material.FEATHER, Material.LEATHER_BOOTS, Material.SLIME_BLOCK, Material.FIREWORK_ROCKET, Material.IRON_BOOTS};
+        String[] keys = {"double-jump", "combat-roll", "sliding", "air-dash", "wall-jumping"};
+        int[] slots = {10, 12, 14, 16, 22};
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            boolean enabled = plugin.getConfig().getBoolean("core.movement.freerunning." + keys[i], false);
+            int overall = plugin.getConfig().getInt("core.progression.ability-unlocks." + id, 1);
+            int agilityRequired = plugin.getConfig().getInt("core.movement.unlocks." + id.replace('_', '-'), 1);
+            boolean unlocked = profile.hasAbility(id);
+            String status = !enabled ? ChatColor.GRAY + "Disabled by server"
+                    : profile.level() < overall ? ChatColor.RED + "Platinum Lv. " + overall + " required"
+                    : agility < agilityRequired ? ChatColor.YELLOW + "Agility Lv. " + agilityRequired + " required"
+                    : !unlocked ? ChatColor.YELLOW + "Unlock pending profile sync" : ChatColor.GREEN + "UNLOCKED";
+            inventory.setItem(slots[i], button(enabled && unlocked ? icons[i] : Material.GRAY_DYE,
+                    ChatColor.YELLOW + labels[i] + " • " + status,
+                    "Platinum level: " + overall, "Agility level: " + agilityRequired,
+                    "Use your normal jump/sneak controls in-game."));
+        }
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
     }
 
     private void openHudSettings(Player player) {
@@ -1191,7 +1234,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, RPG_SYSTEMS, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
