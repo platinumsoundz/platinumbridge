@@ -190,4 +190,7 @@ The cross-platform catalog assigns stable namespaced identities:
 
 These are additional canonical identities, not replacements for the existing item IDs. `LegacyContentIdentityRegistry` resolves the old IDs to canonical IDs and can resolve a canonical ID back to its original legacy ID. Existing `ItemIdentityService` values and item factory constants remain unchanged.
 
-The built-in catalog currently registers these two item definitions with schema version 1 and no asset references. This is intentional: metadata registration does not imply that Java/Bedrock textures, models, mappings, or pack archives exist yet. The next asset milestone must attach verified platform outputs without changing the legacy identity values.
+The built-in catalog currently registers these two item definitions with schema version 1 and no asset references. This is intentional: metadata registration does not imply that Java/Bedrock textures, models, or mappings exist yet. The next asset milestone must attach verified platform outputs without changing the legacy identity values.
+
+A packaging utility, `ResourcePackArchiveBuilder`, now creates ZIP-based Java and Bedrock pack archives from prepared directories. It checks for the required root descriptor (`pack.mcmeta` or `manifest.json`), rejects symbolic links and unsupported filesystem entries, prevents writing the archive inside its own source tree, sorts entries, and writes through a temporary file before replacement. It performs no upload or server publication. Automated tests cover both archive types and the validation boundaries.
+
