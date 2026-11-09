@@ -82,8 +82,7 @@ public final class ModuleRegistry {
         Collections.reverse(reverse);
 
         for (Entry entry : reverse) {
-            if (entry.state == ModuleState.ENABLED || entry.state == ModuleState.DEGRADED
-                    || entry.state == ModuleState.FAILED) {
+            if (entry.state == ModuleState.ENABLED || entry.state == ModuleState.DEGRADED) {
                 entry.state = ModuleState.DISABLING;
                 try {
                     entry.module.disable();
