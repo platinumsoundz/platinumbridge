@@ -16,7 +16,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * Configures marketplace spawner items as real vanilla mob spawners.
@@ -88,6 +87,13 @@ public final class NativeSpawnerService implements Listener {
         if (rawType == null) return;
         EntityType type = parseAllowed(rawType);
         if (type == null) return;
+        String owner = state.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
+        if (owner != null && !owner.equals(event.getPlayer().getUniqueId().toString())
+                && !event.getPlayer().hasPermission("platinum.admin")) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cYou cannot break another player's Platinum spawner.");
+            return;
+        }
 
         event.setDropItems(false);
         event.setExpToDrop(0);
