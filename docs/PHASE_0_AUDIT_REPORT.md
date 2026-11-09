@@ -119,9 +119,9 @@ Required checks:
 
 ## 6. Tracked server data and repository hygiene
 
-The inspected baseline includes a tracked `server/` directory with hundreds of entries, including runtime/server material, plugin data, logs and world-related content. This creates repository size, privacy, backup, licensing and accidental-production-data risks.
+The inspected baseline contains **182 tracked files totalling 208,819,316 bytes** (about 199 MiB) under `server/`: 117 JARs (including Paper/runtime libraries), 25 `.mca` world/entity/POI region files, 10 `.dat` files and 3 `.dat_old` files. It includes `world/`, `world_nether/` and `world_the_end/`, server configuration, logs and player/server metadata. Only `server/plugins/bStats/config.yml` is tracked under `server/plugins/`; there are no plugin JARs in that folder. This directory therefore does not establish the live MineKeep plugin inventory. See [Tracked Server Tree Audit](SERVER_TREE_AUDIT.md).
 
-No server files have been changed. Before any cleanup, inventory exact tracked paths, identify whether they are required project fixtures, inspect for secrets and personal/player data, and propose a reversible archival/removal plan for Owner approval. Do not copy production worlds or player data into a test server.
+This creates repository size, privacy, backup, licensing and accidental-production-data risks. World files, usercache, ops/whitelist metadata, logs and console history may contain sensitive operational or player information. No server files have been changed. Before any cleanup, inspect exact contents for secrets and personal/player data, identify whether any files are required project fixtures, and propose a reversible archival/removal plan for Owner approval. Do not copy production worlds or player data into a test server.
 
 ## 7. UI/HUD and integration audit still outstanding
 
