@@ -1,83 +1,86 @@
 package com.platinum.core.sleeve;
 
-import com.platinum.core.content.ContentId;
 import com.platinum.core.ability.AbilityResult;
 import com.platinum.core.ability.AbilityService;
+import com.platinum.core.content.ContentId;
+import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * In-memory owner of player Sleeve loadouts.
+ * Applies Sleeve loadout rules to the durable player profile.
  *
- * Persistence is intentionally a separate adapter milestone; this service
- * does not pretend a loadout is saved until a durable store is connected.
+ * Ownership and the equipped slot are stored by PlayerProfile/PlayerProfileStore;
+ * this service is intentionally stateless so reconnects cannot lose a loadout.
  */
 public final class SleeveLoadoutService {
 
     private final SleeveRegistry registry;
-    private final Map<UUID, SleeveLoadout> loadouts = new ConcurrentHashMap<>();
 
     public SleeveLoadoutService(SleeveRegistry registry) {
-        if (registry == null) {
-            throw new IllegalArgumentException("registry cannot be null");
-        }
-        this.registry = registry;
+        this.registry = Objects.requireNonNull(registry, "registry");
     }
 
-    public SleeveLoadout loadout(UUID playerId) {
-        if (playerId == null) {
-            throw new IllegalArgumentException("playerId cannot be null");
-        }
-        return loadouts.computeIfAbsent(playerId, SleeveLoadout::new);
+    public void grant(PlayerProfile profile, ContentId sleeveId) {
+        Objects.requireNonNull(profile, "profile");
+        requireRegistered(sleeveId);
+        profile.unlockSleeve(sleeveId);
     }
 
-    public void equip(UUID playerId, ContentId sleeveId) {
-        loadout(playerId).equip(sleeveId, registry);
+    public void revoke(PlayerProfile profile, ContentId sleeveId) {
+        Objects.requireNonNull(profile, "profile");
+        requireRegistered(sleeveId);
+        profile.lockSleeve(sleeveId);
     }
 
-    public Optional<ContentId> unequip(UUID playerId) {
-        return loadout(playerId).unequip();
+    public void equip(PlayerProfile profile, ContentId sleeveId) {
+        Objects.requireNonNull(profile, "profile");
+        requireRegistered(sleeveId);
+        profile.equipSleeve(sleeveId);
     }
 
-    public Optional<SleeveDefinition> equippedDefinition(UUID playerId) {
-        return loadout(playerId).equippedSleeve().flatMap(registry::find);
+    public Optional<ContentId> unequip(PlayerProfile profile) {
+        return Objects.requireNonNull(profile, "profile").unequipSleeve();
     }
 
-    public Map<String, Double> activePassiveModifiers(UUID playerId) {
-        Optional<SleeveDefinition> equipped = equippedDefinition(playerId);
-        return equipped.map(SleeveDefinition::passiveModifiers).orElseGet(Map::of);
+    public Optional<SleeveDefinition> equippedDefinition(PlayerProfile profile) {
+        return Objects.requireNonNull(profile, "profile").equippedSleeve().flatMap(registry::find);
     }
 
-    public boolean mayActivate(UUID playerId, String abilityId) {
+    public Map<String, Double> activePassiveModifiers(PlayerProfile profile) {
+        return equippedDefinition(profile).map(SleeveDefinition::passiveModifiers).orElseGet(Map::of);
+    }
+
+    public boolean mayActivate(PlayerProfile profile, String abilityId) {
         if (abilityId == null || abilityId.isBlank()) {
             return false;
         }
-        return equippedDefinition(playerId)
+        return equippedDefinition(profile)
                 .map(definition -> definition.activeAbilityIds().contains(abilityId))
                 .orElse(false);
     }
 
     /** Activates only an ability explicitly granted by the currently equipped Sleeve. */
-    public AbilityResult activate(Player player, String abilityId, AbilityService abilities) {
+    public AbilityResult activate(Player player, PlayerProfile profile,
+                                  String abilityId, AbilityService abilities) {
         if (player == null || !player.isOnline() || player.isDead()) {
             return AbilityResult.PLAYER_UNAVAILABLE;
         }
-        if (abilities == null) {
-            throw new IllegalArgumentException("abilities cannot be null");
-        }
-        if (!mayActivate(player.getUniqueId(), abilityId)) {
+        Objects.requireNonNull(abilities, "abilities");
+        if (profile == null || !profile.playerId().equals(player.getUniqueId())
+                || !mayActivate(profile, abilityId)) {
             return AbilityResult.REQUIREMENTS_NOT_MET;
         }
         return abilities.activate(player, abilityId);
     }
 
-    public void clear(UUID playerId) {
-        if (playerId != null) {
-            loadouts.remove(playerId);
+    private void requireRegistered(ContentId sleeveId) {
+        Objects.requireNonNull(sleeveId, "sleeveId");
+        if (!registry.isRegistered(sleeveId)) {
+            throw new IllegalArgumentException("Sleeve is not registered: " + sleeveId);
         }
     }
 }
