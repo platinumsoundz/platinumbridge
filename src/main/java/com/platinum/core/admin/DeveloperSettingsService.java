@@ -4,6 +4,7 @@ import com.platinum.core.audit.AuditLogService;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
+import com.platinum.core.security.CapabilityService;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -28,12 +29,19 @@ public final class DeveloperSettingsService {
     private final Map<UUID, PendingChange> confirmations = new HashMap<>();
     private final AuditLogService audit;
     private final DiagnosticService diagnostics;
+    private final CapabilityService capabilities;
 
-    public DeveloperSettingsService(AuditLogService audit) { this(audit, null); }
+    public DeveloperSettingsService(AuditLogService audit) { this(audit, null, null); }
 
     public DeveloperSettingsService(AuditLogService audit, DiagnosticService diagnostics) {
+        this(audit, diagnostics, null);
+    }
+
+    public DeveloperSettingsService(AuditLogService audit, DiagnosticService diagnostics,
+                                    CapabilityService capabilities) {
         this.audit = Objects.requireNonNull(audit, "audit");
         this.diagnostics = diagnostics;
+        this.capabilities = capabilities;
     }
 
     public <T> void register(SettingDefinition<T> definition, Consumer<T> applier) {
@@ -54,7 +62,9 @@ public final class DeveloperSettingsService {
 
     public <T> ChangeResult request(CommandSender actor, String settingId, T value) {
         requirePrimaryThread();
-        if (actor == null || !actor.hasPermission("platinum.developer")) {
+        if (actor == null || !(capabilities == null
+                ? actor.hasPermission("platinum.developer")
+                : capabilities.allows(actor, "developer.settings"))) {
             return ChangeResult.DENIED;
         }
         RegisteredSetting<T> setting = find(settingId);
@@ -75,7 +85,9 @@ public final class DeveloperSettingsService {
 
     public ChangeResult confirm(Player actor) {
         requirePrimaryThread();
-        if (actor == null || !actor.hasPermission("platinum.developer")) {
+        if (actor == null || !(capabilities == null
+                ? actor.hasPermission("platinum.developer")
+                : capabilities.allows(actor, "developer.settings"))) {
             return ChangeResult.DENIED;
         }
         PendingChange pending = confirmations.remove(actor.getUniqueId());
