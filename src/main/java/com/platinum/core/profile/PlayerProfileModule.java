@@ -34,6 +34,11 @@ public final class PlayerProfileModule implements PlatinumModule {
         profiles = new PlayerProfileService(plugin);
         context.registerListener(new SessionListener());
         context.plugin().getServer().getOnlinePlayers().forEach(player -> load(player.getUniqueId()));
+        long autosaveSeconds = Math.max(30L,
+                context.plugin().getConfig().getLong("core.profiles.autosave-seconds", 300L));
+        long autosaveTicks = autosaveSeconds * 20L;
+        context.runTaskTimer(() -> profiles.saveAll(), autosaveTicks, autosaveTicks);
+        plugin.getLogger().info("[Profiles] Autosave enabled every " + autosaveSeconds + " seconds.");
     }
 
     @Override
