@@ -274,3 +274,18 @@ Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbri
 - [ ] Compile, unit tests, Paper runtime tests, external-scoreboard compatibility and Java/Bedrock review.
 
 **Verification:** Source-only implementation. No successful Gradle build, JAR, or runtime validation is available. Unimplemented toggles are configuration scaffolding only; they do not activate placeholder mechanics.
+
+
+## RPG systems implementation update — 2026-11-09
+
+- [x] HUD sidebar and player overall-level nameplate source foundation.
+- [x] Persistent per-player HUD preferences and Nether Star settings page.
+- [x] Admin Nether Star RPG Systems Controls for movement-family, flight, mob, mob-nameplate and boss-bar config gates.
+- [x] Persistent hostile-mob common rank/default-level metadata, gated off by default.
+- [x] Optional spawn-time mob level nameplates; common mobs remain hidden by default and existing custom names are preserved.
+- [ ] Runtime refresh/removal for mob nameplates after configuration changes.
+- [ ] Full boss-bar arbitration and event ownership.
+- [ ] Advanced movement, mountaineering, rope, aquatic, aerial, weather and mob AI implementations.
+- [ ] Compile and runtime verification.
+
+Latest workflow for HEAD 5e52f2b failed. It did not produce a verified JAR; earlier runs showed GitHub runner allocation failure before build steps. No compiler success is claimed.
