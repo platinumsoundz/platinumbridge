@@ -46,10 +46,10 @@ The collector caps memory at 500 unique entries. If the cap is exceeded, the old
 ## Not yet implemented
 
 - Fine-grained per-listener event-handler boundaries. Bukkit listener exceptions outside ModuleContext task wrappers still rely on the server logger until those handlers are individually guarded or routed through a shared event adapter.
-- Isolated construction/registration of every module. A constructor or registration failure before ModuleRegistry can take ownership still aborts core bootstrap.
+- Per-listener event-handler failure boundaries. Bukkit listener exceptions outside ModuleContext task wrappers still rely on the server logger until those handlers are individually guarded or routed through a shared event adapter.
 - Full configuration schema validation and per-key diagnostics.
 - Deep read/write storage checks and dependency-cycle validation.
-- A searchable Nether Star Admin/Developer diagnostic dashboard and `/platinum diagnostics` command.
+- A full searchable/paginated Nether Star diagnostic dashboard; the current menu entry provides a concise chat summary, and the staff command provides the recent list.
 - Live report refresh/rotation and historical report retention. The current report file is a latest-run snapshot and is overwritten on the next write.
 - Automated recovery policies beyond cancelling a repeating task that throws and rolling back a failed module.
 - Cross-platform Java/Bedrock diagnostic presentation and performance profiling.
