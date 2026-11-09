@@ -16,6 +16,10 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.Material;
+import org.bukkit.potion.PotionMeta;
+import org.bukkit.potion.PotionType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -152,6 +156,19 @@ public final class SurvivalModule implements PlatinumModule {
         @EventHandler public void onJoin(PlayerJoinEvent e) { initialise(e.getPlayer()); }
         @EventHandler public void onQuit(PlayerQuitEvent e) { lastDamage.remove(e.getPlayer().getUniqueId());
             lastAcidExposure.remove(e.getPlayer().getUniqueId()); }
+
+        @EventHandler public void onDrink(PlayerItemConsumeEvent e) {
+            if (e.getItem().getType() != Material.POTION
+                    || !(e.getItem().getItemMeta() instanceof PotionMeta meta)
+                    || meta.getBasePotionType() != PotionType.WATER) return;
+            try {
+                PlayerProfile p = profiles.profiles().getOrLoad(e.getPlayer().getUniqueId());
+                p.setStatistic(THIRST, Math.min(100, Math.max(0, p.statistic(THIRST)) + 30));
+                e.getPlayer().sendMessage("§bYou drink clean water. Hydration restored.");
+            } catch (IOException | RuntimeException ex) {
+                context.plugin().getLogger().warning("[Survival] Hydration update failed: " + ex.getMessage());
+            }
+        }
 
         @EventHandler public void onDamage(EntityDamageEvent e) {
             if (!(e.getEntity() instanceof Player player) || player.getGameMode() == GameMode.CREATIVE
