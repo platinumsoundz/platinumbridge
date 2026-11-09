@@ -2,8 +2,7 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Verified HEAD before this handover update:** `209111ad4d0bf1dff74dd73123093a8e42aeded8`  
-**Current work:** Batch 1 — shared foundations / diagnostics  
+**Current work:** Batch 2 — complete player journey and shared data contracts  
 **Release status:** Not release-ready
 
 ## Owner rules
@@ -11,61 +10,66 @@
 - Work on `feature/standalone-core`; GitHub is the source of truth.
 - Do not merge, release, deploy, alter the live MineKeep server, migrate data or change production settings without explicit approval.
 - No local clone or SSH workflow is required.
-- Report source implementation, build verification and runtime verification separately.
-- Failed hosted CI runners are not a development gate. Do not repeatedly retry or wait on them; continue source review, documentation and implementation. Build/runtime evidence is tracked separately.
+- Report source implementation, automated test execution, build verification and runtime verification separately.
+- Continue source review and implementation independently of hosted build automation; do not wait on it or make it a development plan dependency.
 - Preserve the tracked `server/` snapshot and `libs/` binaries unless a verified backup and separate Owner decision authorise a change.
 - Routine gameplay actions should use the Nether Star GUI, not require chat commands.
 
 ## Batch 0 — COMPLETE
 
-Repository navigation, operating guidance, index outputs and audit dispositions are committed on this feature branch. Build execution and runtime acceptance are separate verification items, not Batch 0 gates.
+Repository navigation, agent operating guidance, generated indexes and repository hygiene dispositions are complete on this branch.
 
-Completed:
-- Root README and `AGENTS.md` establish project navigation, source-of-truth order, safety boundaries and agent task rules.
-- `docs/DEVELOPMENT_OPERATING_SYSTEM.md` defines agent roles, indexing, parallel-work boundaries and batches 0–8.
-- `docs/generated/PROJECT_INDEX.md` and `PROJECT_INDEX.json` inventory 115 main Java files, 31 test Java files, 48 Markdown documents, resources, workflows, config keys and 52 reference JAR names.
-- `tools/project_index.py` generates/checks both indexes deterministically. It is path/filename-based, not a Java parser or dependency graph.
-- Weekly/manual Gradle verification and project-index workflows are defined; their source has been reviewed, but successful execution is not claimed.
-- PR template and structured bug/feature issue forms are present.
-- Removed 106 generated/local files from `.idea/`, `.gradle/` and `build/`; ignore rules prevent new local server/library snapshots without untracking existing assets.
-- Repository hygiene and dependency registers now reflect the active branch's actual Gradle metadata.
+- README and `AGENTS.md` establish project navigation, source-of-truth order, safety boundaries and agent task rules.
+- Development operating guide defines agent roles, indexing, parallel-work boundaries and the batch sequence.
+- Markdown and JSON project indexes inventory source/test files, configuration keys, resources, workflows and retained reference JAR names.
+- Deterministic index generator and project-index workflow are committed.
+- PR template and structured issue forms are present.
+- Removed 106 generated/local files from `.idea/`, `.gradle/` and `build/`.
+- Preserved `server/` world data and `libs/` reference binaries. Gradle is canonical; `pom.xml` remains legacy metadata.
 
-Retained by design:
-- `server/`: 182 tracked files including three world folders. Preserve because it may contain valuable builds/state; archive only after a verified backup and Owner decision.
-- `libs/`: 52 JARs plus two non-JAR files. Not declared as Gradle dependencies or packaged. Upstream, licence and live-server provenance remain unverified; do not bundle or redistribute.
-- `pom.xml`: retained as legacy compatibility metadata. Gradle is canonical; checked workflows invoke Gradle, not Maven.
-- No Git history rewrite or fresh-repository migration.
-
-Evidence boundary:
-- Index entries are navigation hints inferred from paths/filenames; they do not prove Java declarations, registration, dependencies or runtime.
-- No current JAR is build-verified; no clean Paper boot or player acceptance test is verified.
-- No MineKeep files, live settings, player data or world data were changed.
-- No merge, release or deployment was performed.
-
-## Batch 1 — shared foundations / diagnostics
+## Batch 1 — COMPLETE (source implementation)
 
 **Tracker:** [Issue #6](https://github.com/platinumsoundz/platinumbridge/issues/6).
 
-Implemented in source (not build-verified):
-- Diagnostic severity, phase, immutable entry and collector services.
-- Unique IDs, repeated-condition grouping, first/last occurrence, repeat counts, recovery notes, common secret redaction and bounded collection.
-- Atomic latest report at `plugins/Platinum/diagnostics/latest-report.txt`.
-- Module startup/dependency/shutdown diagnostics and safe registration; failed prerequisites block dependants while independent modules continue.
-- Task failure recording and cancellation for a repeating task that throws, without cancelling unrelated tasks.
-- Separate guarded bootstrap stages for modules, events, commands and menus.
-- Developer diagnostics command and Nether Star menu entry.
-- Unit tests for dependency readiness, diagnostic grouping, redaction, recovery markers and bounded collection.
+### Implemented
 
-Remaining Batch 1:
-1. Fine-grained event-handler failure boundaries and runtime health checks.
-2. Typed configuration/settings registry, validation and safe reload/preview.
-3. Permissions/capabilities and audit integration.
-4. Searchable/paginated Nether Star diagnostics dashboard and deeper module/config checks.
-5. Failure-injection tests for constructor continuation, dependency blocking, task cancellation and cleanup continuation.
-6. Continue source review; record build/runtime evidence separately.
+- Bounded, de-duplicated diagnostics with stable IDs, severities, phases, timestamps, recovery notes, redaction, report writing, search and pagination.
+- Isolated bootstrap stage runner: a failed independent stage does not prevent later stages from running.
+- Module registry catches constructor, dependency declaration, startup, rollback and shutdown failures; detects dependency cycles and blocks affected modules/dependants.
+- Module resource scopes isolate task and cleanup failures.
+- Per-listener event registration boundaries. Three consecutive failures disable only the affected handler; successful calls reset the failure counter.
+- Periodic runtime health monitoring for module-state transitions, data-folder writability and configuration validation.
+- Typed safety-critical configuration schema with range/type validation and safe in-memory fallbacks.
+- Safe config reload: malformed YAML is rejected before active config reload; invalid known values are not silently written back to disk.
+- Named capability registry for admin/developer operations; unknown capabilities fail closed.
+- Developer setting changes use typed allowlists, validation, confirmation and audit reporting.
+- Audit queue overflow and write/flush failures feed into diagnostics; failed writes retain queued records.
+- Nether Star diagnostics dashboard has clickable details, pagination and search via `/platinum diagnostics search <words> [page]`.
+- Configuration commands provide permission-gated validation and controlled reload.
 
-## Next actions
+### Tests added (not executed in a verified build)
 
-1. Continue Batch 1 in coherent, reviewable commits.
-2. Keep shared content/entity contracts aligned before expanding creatures and vehicles.
-3. Update this handover and roadmap after each substantial batch.
+- Diagnostic grouping/redaction/recovery/bounds/search.
+- Module dependency readiness and cycle detection.
+- Event handler circuit-breaker reset/threshold.
+- Independent bootstrap-stage continuation after injected failure.
+- Config schema validation/fallback.
+- Capability mapping and fail-closed behaviour.
+
+### Evidence boundary
+
+Batch 1 source implementation and test additions are committed. The tests have not been run in a verified build, and no clean Paper boot or player acceptance test is claimed. Runtime testing remains a separate verification step; it does not hold up the next source-development batch.
+
+## Batch 2 — next
+
+1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
+2. Check every profile repository and write path for atomicity, rollback, schema versioning and restart safety.
+3. Establish shared content/entity identity contracts before expanding creatures and vehicles.
+4. Keep all player-facing actions accessible through the Nether Star menu and gate unavailable destinations.
+
+## Preserved data and release boundary
+
+- `server/`: 182 tracked files including three world folders. Preserve until a verified backup and separate Owner decision.
+- `libs/`: 52 JARs plus two non-JAR files. Not declared as Gradle dependencies or packaged. Provenance/licences remain unverified; do not bundle or redistribute.
+- `pom.xml`: retained as legacy compatibility metadata.
+- No Git history rewrite, live MineKeep change, player/world data change, merge, release or deployment has occurred.
