@@ -48,7 +48,7 @@ public final class ForgeEquipmentIdentityService {
         identities.tag(item, expected);
     }
 
-    private static String identityFor(Material material, String pathId) {
+    static String identityFor(Material material, String pathId) {
         if ("weapon.platinum_sword".equals(pathId)) {
             return material == Material.DIAMOND_SWORD ? "weapon.platinum_sword" : null;
         }
