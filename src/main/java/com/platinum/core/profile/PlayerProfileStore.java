@@ -134,7 +134,7 @@ public final class PlayerProfileStore {
             if (!key.startsWith("skills.") || !(key.endsWith(".experience") || key.endsWith(".level"))
                     || profile.longStatistics().containsKey(key)) continue;
             double legacy = entry.getValue();
-            if (legacy >= 0.0D && legacy < 9.223372036854776E18 && legacy == Math.rint(legacy)) {
+            if (legacy >= 0.0D && legacy <= 9_007_199_254_740_992D && legacy == Math.rint(legacy)) {
                 profile.setLongStatistic(key, (long) legacy);
             } else {
                 plugin.getLogger().warning("Ignoring inexact legacy skill counter " + key + " for profile " + playerId);
