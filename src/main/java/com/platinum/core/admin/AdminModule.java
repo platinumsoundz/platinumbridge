@@ -18,6 +18,11 @@ public final class AdminModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("audit");
+    }
+
+    @Override
     public String displayName() {
         return "Admin and Developer Tools";
     }
