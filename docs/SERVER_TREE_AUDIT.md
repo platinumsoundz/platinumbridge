@@ -29,7 +29,15 @@ The 117 JAR count includes the server's Paper JAR, its cached Mojang JAR and run
 | World data | `world/`, `world_nether/`, `world_the_end/` | Contains region, entity, POI, level and UID data. These are persistent world saves, not disposable build outputs. |
 | Console history | `.console_history` | May contain administrative commands or sensitive operational details. |
 
-## 3. What this proves — and does not prove
+
+
+## 3. Checked-in server log evidence
+
+The tracked `server/logs/latest.log` records a short Paper startup for **Paper git-Paper-196, Minecraft 1.20.1**. It reaches `Done` and then shuts down cleanly. It does not show any third-party plugin enable/startup lines. This is evidence about the checked-in local server snapshot only; it is **not** proof of the current MineKeep production runtime or its plugin inventory.
+
+This differs from the historical MineKeep log context previously discussed (Paper 26.1.2 / Java 25). Keep the two environments separate in the compatibility record. Do not choose the release target from the checked-in server snapshot alone.
+
+## 4. What this proves — and does not prove
 
 - The repository includes a sizeable Paper 1.20.1-era server runtime and world saves.
 - The tracked `server/plugins/` folder does **not** provide an installed-plugin inventory; only a bStats configuration file appears there.
@@ -37,7 +45,7 @@ The 117 JAR count includes the server's Paper JAR, its cached Mojang JAR and run
 - The current live MineKeep plugin list and server runtime must be established from fresh server evidence, not inferred from repository contents.
 - This tree may contain personal/player identifiers and admin operational information. Its contents should not be copied into public reports or a staging server without review.
 
-## 4. Recommendation
+## 5. Recommendation
 
 Keep the current directory untouched until the Owner approves a repository-hygiene plan. The likely long-term separation is:
 
