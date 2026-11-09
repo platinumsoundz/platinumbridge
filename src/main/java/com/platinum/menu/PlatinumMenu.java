@@ -47,6 +47,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private static final int MENU_SIZE = 27;
     private static final int SHOP_SLOT = 10;
+    private static final int SKILLS_SLOT = 11;
     private static final int PROFILE_SLOT = 12;
     private static final int PROGRESS_SLOT = 14;
     private static final int SLEEVE_COLLECTION_SLOT = 16;
@@ -147,6 +148,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROGRESSION -> {
                 if (slot == BACK_SLOT) openMain(player);
             }
+            case SKILLS -> {
+                if (slot == BACK_SLOT) openMain(player);
+            }
             case SLEEVES -> handleSleeveClick(player, slot);
             case SHOP -> handleShopClick(player, holder.pageIndex, slot);
         }
@@ -155,6 +159,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
             case SHOP_SLOT -> openShop(player);
+            case SKILLS_SLOT -> openSkills(player);
             case PROFILE_SLOT -> openProfile(player);
             case PROGRESS_SLOT -> openProgress(player);
             case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
@@ -237,7 +242,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openMain(Player player) {
         Inventory inventory = createInventory(MenuPage.MAIN, ChatColor.DARK_PURPLE + "PlatinumBridge");
         inventory.setItem(SHOP_SLOT, button(Material.EMERALD, ChatColor.GREEN + "Server Shop",
-                "Open the existing shop menu."));
+                "Open Platinum's native shop."));
+        inventory.setItem(SKILLS_SLOT, button(Material.IRON_PICKAXE, ChatColor.YELLOW + "Skills",
+                "View your independent Platinum skills."));
         inventory.setItem(PROFILE_SLOT, button(Material.PLAYER_HEAD, ChatColor.AQUA + "My Profile",
                 "Your Platinum profile and Sleeve loadout."));
         inventory.setItem(PROGRESS_SLOT, button(Material.EXPERIENCE_BOTTLE, ChatColor.GOLD + "Progression",
@@ -273,6 +280,32 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(12, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Loadout",
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None"),
                 "Select to view your Sleeve collection."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        player.openInventory(inventory);
+    }
+
+    private void openSkills(Player player) {
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) {
+            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.SKILLS, ChatColor.DARK_AQUA + "Platinum Skills");
+        var service = plugin.getSkillProgressionModule().service();
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22};
+        int index = 0;
+        for (String skill : service.skills()) {
+            if (index >= slots.length) break;
+            var snapshot = service.snapshot(profile, skill);
+            String progress = progressBar(snapshot.percentComplete());
+            inventory.setItem(slots[index++], button(Material.EXPERIENCE_BOTTLE,
+                    ChatColor.GOLD + skill.substring(0, 1).toUpperCase() + skill.substring(1),
+                    ChatColor.GRAY + "Level " + snapshot.level(),
+                    ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
+                    progress,
+                    snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
+                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level"));
+        }
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
