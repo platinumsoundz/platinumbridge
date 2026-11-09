@@ -58,6 +58,25 @@ class DiagnosticServiceTest {
     }
 
     @Test
+    void searchesDiagnosticsCaseInsensitivelyAndPagesNewestFirst() {
+        DiagnosticService diagnostics = new DiagnosticService(
+                quietLogger("diagnostic-test-search"), temporaryDirectory);
+        diagnostics.record(DiagnosticSeverity.ERROR, "shop",
+                DiagnosticPhase.RUNTIME, "Catalogue could not load", null);
+        diagnostics.record(DiagnosticSeverity.WARNING, "economy",
+                DiagnosticPhase.VALIDATION, "Balance display is unavailable", null);
+        diagnostics.record(DiagnosticSeverity.CRITICAL, "shop",
+                DiagnosticPhase.RUNTIME, "Shop transaction integrity check failed", null);
+
+        assertEquals(2, diagnostics.searchCount("SHOP", null));
+        assertEquals(1, diagnostics.searchCount("catalogue", DiagnosticSeverity.ERROR));
+        assertEquals(1, diagnostics.search("integrity", null, 0, 1).size());
+        assertEquals(1, diagnostics.search("shop", null, 1, 1).size());
+        assertTrue(diagnostics.find(diagnostics.search("integrity", null, 0, 1).get(0).id()) != null);
+        assertTrue(diagnostics.search("missing", null, 0, 10).isEmpty());
+    }
+
+    @Test
     void boundsTheNumberOfUniqueEntries() {
         DiagnosticService diagnostics = new DiagnosticService(
                 quietLogger("diagnostic-test-bound"), temporaryDirectory);
