@@ -23,6 +23,11 @@ core:
     temperature:
       hypothermia-threshold: 35.0
       heatstroke-threshold: 39.0
+      # Per-piece protection slows body-temperature change; each value is capped at 25%.
+      leather-cold-protection-per-piece: 0.15
+      leather-heat-protection-per-piece: 0.05
+      metal-heat-protection-per-piece: 0.10
+      netherite-heat-protection-per-piece: 0.18
     injuries:
       bleeding-threshold: 7.0
       bleeding-chance: 0.15
