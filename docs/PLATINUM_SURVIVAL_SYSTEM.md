@@ -9,6 +9,8 @@ Platinum Survival is a first-party module inside the standalone PlatinumBridge p
 - Clean water potion bottles restore configurable hydration.
 - Persistent stamina with a one-second sprint drain, passive recovery and sprint interruption at exhaustion.
 - Body-temperature tracking influenced by hot and cold biome categories.
+- Armour-based temperature insulation: leather slows cooling in cold biomes; leather, chainmail, iron and gold provide configurable heat insulation, with Netherite offering the strongest heat protection.
+- Insulation slows the rate of body-temperature change rather than granting immunity, so players still need to seek suitable shelter and manage exposure.
 - Hypothermia and heatstroke threshold effects.
 - Bleeding condition from severe damage, periodic damage and severity reduction.
 - Fall fractures, broken-arm conditions, sprains and concussion, with movement, weakness or nausea penalties.
@@ -34,6 +36,10 @@ Platinum Survival is a first-party module inside the standalone PlatinumBridge p
 - Antibiotics clear infection.
 - Medical kit clears bleeding and reduces fracture severity by one stage; it also treats sprains and concussion.
 - Medical supplies do not consume on an inapplicable treatment.
+
+## Equipment roles and weapon progression
+
+The equipment design is being expanded so lower-tier gear remains useful in specialist situations. Temperature insulation is the first implementation. Planned weapon progression includes a wooden training sword that starts deliberately weak but can develop into a specialist weapon through earned mastery and crafted upgrades. Upgrade paths should provide distinct utility rather than simply letting every low-tier weapon out-damage endgame equipment. No weapon upgrade tree is considered implemented yet.
 
 ## Planned expansion
 
