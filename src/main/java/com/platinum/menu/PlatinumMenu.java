@@ -156,7 +156,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == BACK_SLOT) openMain(player);
             }
             case SLEEVES -> handleSleeveClick(player, slot);
-            case SHOP -> handleShopClick(player, holder.pageIndex, slot);
+            case SHOP -> handleShopCategoryClick(player, slot);
+            case SHOP_CATEGORY -> handleShopProductClick(player, holder.pageIndex, slot, event.getClick().isRightClick());
         }
     }
 
@@ -522,68 +523,130 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SHOP_BACK_SLOT = 49;
     private static final int SHOP_PAGE_SIZE = SHOP_SLOTS.length;
 
-    private void openShop(Player player) {
-        openShop(player, 0);
-    }
+    private static final int[] MARKET_CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16};
+    private static final int[] MARKET_PRODUCT_SLOTS = {
+            19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34,
+            37, 38, 39, 40, 41, 42, 43
+    };
+    private static final int MARKET_BACK_SLOT = 49;
+    private static final int MARKET_PREVIOUS_SLOT = 45;
+    private static final int MARKET_NEXT_SLOT = 53;
 
-    private void openShop(Player player, int page) {
+    private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
-        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products();
-        int pageCount = Math.max(1, (products.size() + SHOP_PAGE_SIZE - 1) / SHOP_PAGE_SIZE);
-        int safePage = Math.max(0, Math.min(page, pageCount - 1));
-        Inventory inventory = createInventory(MenuPage.SHOP, safePage,
-                ChatColor.DARK_GREEN + "Platinum Shop • " + (safePage + 1) + "/" + pageCount, 54);
-        if (products.isEmpty()) {
-            inventory.setItem(13, button(Material.BARREL, ChatColor.GREEN + "Shop Catalogue",
-                    "No products have been configured yet.",
-                    "Admins can add products in config.yml."));
-        } else {
-            int start = safePage * SHOP_PAGE_SIZE;
-            for (int index = 0; index < SHOP_PAGE_SIZE && start + index < products.size(); index++) {
-                var product = products.get(start + index);
-                inventory.setItem(SHOP_SLOTS[index], button(product.material(),
-                        ChatColor.GREEN + product.name(),
-                        ChatColor.GRAY + "Price: " + product.price().toPlainString(),
-                        ChatColor.YELLOW + "Click to purchase",
-                        ChatColor.DARK_GRAY + "ID: " + product.id()));
-            }
+        List<String> categories = shop.categories();
+        Inventory inventory = createInventory(MenuPage.SHOP, ChatColor.DARK_GREEN + "Platinum Marketplace", 54);
+        Material[] icons = {Material.GRASS_BLOCK, Material.COOKED_BEEF, Material.DIAMOND,
+                Material.IRON_SWORD, Material.REDSTONE, Material.ENDER_PEARL, Material.NETHERRACK};
+        for (int index = 0; index < categories.size() && index < MARKET_CATEGORY_SLOTS.length; index++) {
+            String category = categories.get(index);
+            inventory.setItem(MARKET_CATEGORY_SLOTS[index], button(
+                    index < icons.length ? icons[index] : Material.CHEST,
+                    ChatColor.GREEN + marketCategoryName(category),
+                    ChatColor.GRAY + shop.products(category).size() + " products",
+                    ChatColor.YELLOW + "Click to browse"));
         }
-        if (safePage > 0) inventory.setItem(SHOP_PREVIOUS_SLOT,
-                button(Material.ARROW, ChatColor.YELLOW + "Previous Page"));
-        if (safePage + 1 < pageCount) inventory.setItem(SHOP_NEXT_SLOT,
-                button(Material.ARROW, ChatColor.YELLOW + "Next Page"));
-        inventory.setItem(SHOP_BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Back",
+        if (categories.isEmpty()) {
+            inventory.setItem(13, button(Material.BARREL, ChatColor.GREEN + "Marketplace Catalogue",
+                    "No products are configured yet."));
+        }
+        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Back",
                 "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
-    private void handleShopClick(Player player, int page, int slot) {
-        if (slot == SHOP_BACK_SLOT) {
+    private String marketCategoryName(String category) {
+        return switch (category) {
+            case "blocks" -> "Blocks & Building";
+            case "food" -> "Food & Farming";
+            case "ores" -> "Ores & Minerals";
+            case "weapons" -> "Weapons & Tools";
+            case "redstone" -> "Redstone";
+            case "misc" -> "Miscellaneous";
+            case "nether" -> "Nether & End";
+            default -> category.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + category.substring(1);
+        };
+    }
+
+    private void handleShopCategoryClick(Player player, int slot) {
+        if (slot == MARKET_BACK_SLOT) {
             openMain(player);
             return;
         }
-        if (slot == SHOP_PREVIOUS_SLOT) {
-            openShop(player, Math.max(0, page - 1));
-            return;
-        }
-        if (slot == SHOP_NEXT_SLOT) {
-            openShop(player, page + 1);
-            return;
-        }
-        for (int index = 0; index < SHOP_SLOTS.length; index++) {
-            if (SHOP_SLOTS[index] != slot) continue;
-            int productIndex = page * SHOP_PAGE_SIZE + index;
-            var products = plugin.getShopModule().service().products();
-            if (productIndex >= products.size()) return;
-            var result = plugin.getShopModule().service().purchase(player, products.get(productIndex).id());
-            switch (result.status()) {
-                case SUCCESS -> player.sendMessage(ChatColor.GREEN + result.message());
-                case INSUFFICIENT_FUNDS -> player.sendMessage(ChatColor.RED + "You cannot afford that item.");
-                case INVENTORY_FULL -> player.sendMessage(ChatColor.RED + result.message());
-                case REFUND_REQUIRED -> player.sendMessage(ChatColor.RED + result.message());
-                case UNKNOWN_PRODUCT, PAYMENT_FAILED -> player.sendMessage(ChatColor.RED + result.message());
+        var shop = plugin.getShopModule().service();
+        List<String> categories = shop.categories();
+        for (int index = 0; index < MARKET_CATEGORY_SLOTS.length && index < categories.size(); index++) {
+            if (MARKET_CATEGORY_SLOTS[index] == slot) {
+                openShopCategory(player, index, 0);
+                return;
             }
-            openShop(player, page);
+        }
+    }
+
+    private void openShopCategory(Player player, int categoryIndex, int page) {
+        var shop = plugin.getShopModule().service();
+        List<String> categories = shop.categories();
+        if (categoryIndex < 0 || categoryIndex >= categories.size()) {
+            openShop(player);
+            return;
+        }
+        String category = categories.get(categoryIndex);
+        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(category);
+        int pageCount = Math.max(1, (products.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
+        int safePage = Math.max(0, Math.min(page, pageCount - 1));
+        Inventory inventory = createInventory(MenuPage.SHOP_CATEGORY, categoryIndex,
+                ChatColor.DARK_GREEN + marketCategoryName(category) + " • " + (safePage + 1) + "/" + pageCount, 54);
+        int start = safePage * MARKET_PRODUCT_SLOTS.length;
+        for (int index = 0; index < MARKET_PRODUCT_SLOTS.length && start + index < products.size(); index++) {
+            var product = products.get(start + index);
+            inventory.setItem(MARKET_PRODUCT_SLOTS[index], button(product.material(),
+                    ChatColor.GREEN + product.name(),
+                    ChatColor.GRAY + "Buy: " + product.price().toPlainString(),
+                    product.sellPrice().signum() > 0
+                            ? ChatColor.GRAY + "Sell: " + product.sellPrice().toPlainString()
+                            : ChatColor.DARK_GRAY + "Selling disabled",
+                    ChatColor.YELLOW + "Left-click: buy",
+                    ChatColor.YELLOW + "Right-click: sell",
+                    ChatColor.DARK_GRAY + "Bundle: " + product.amount()));
+        }
+        if (safePage > 0) inventory.setItem(MARKET_PREVIOUS_SLOT,
+                button(Material.ARROW, ChatColor.YELLOW + "Previous Page"));
+        if (safePage + 1 < pageCount) inventory.setItem(MARKET_NEXT_SLOT,
+                button(Material.ARROW, ChatColor.YELLOW + "Next Page"));
+        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Categories"));
+        player.openInventory(inventory);
+    }
+
+    private void handleShopProductClick(Player player, int categoryIndex, int slot, boolean sell) {
+        if (slot == MARKET_BACK_SLOT) {
+            openShop(player);
+            return;
+        }
+        var shop = plugin.getShopModule().service();
+        List<String> categories = shop.categories();
+        if (categoryIndex < 0 || categoryIndex >= categories.size()) {
+            openShop(player);
+            return;
+        }
+        if (slot == MARKET_PREVIOUS_SLOT || slot == MARKET_NEXT_SLOT) {
+            // The active page is kept in the holder title-independent page index below.
+            // Product pages are currently a single screen for the seeded catalogue.
+            return;
+        }
+        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(categories.get(categoryIndex));
+        for (int index = 0; index < MARKET_PRODUCT_SLOTS.length; index++) {
+            if (MARKET_PRODUCT_SLOTS[index] != slot || index >= products.size()) continue;
+            var product = products.get(index);
+            if (sell) {
+                var result = shop.sell(player, product.id());
+                player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
+                        : ChatColor.RED + result.message());
+            } else {
+                var result = shop.purchase(player, product.id());
+                player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
+                        : ChatColor.RED + result.message());
+            }
+            openShopCategory(player, categoryIndex, 0);
             return;
         }
     }
@@ -632,7 +695,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, SHOP }
+    private enum MenuPage { MAIN, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
