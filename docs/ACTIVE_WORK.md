@@ -45,7 +45,7 @@ Repository navigation, agent operating guidance, generated indexes and repositor
 - Developer setting changes use typed allowlists, validation, confirmation and audit reporting.
 - Audit queue overflow and write/flush failures feed into diagnostics; failed writes retain queued records.
 - Nether Star diagnostics dashboard has clickable details, pagination and search via `/platinum diagnostics search <words> [page]`.
-- Configuration commands provide permission-gated validation and controlled reload.
+- Configuration commands provide permission-gated validation, read-only preview and controlled reload.
 
 ### Tests added (not executed in a verified build)
 
