@@ -3,6 +3,7 @@ package com.platinum.core.mob;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import org.bukkit.NamespacedKey;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
@@ -42,6 +43,18 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         }
         if (!data.has(rankKey, PersistentDataType.STRING)) {
             data.set(rankKey, PersistentDataType.STRING, "common");
+        }
+        if (plugin.getConfig().getBoolean("core.hud.enabled", true)
+                && plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
+                && !monster.hasCustomName()) {
+            String rank = data.get(rankKey, PersistentDataType.STRING);
+            boolean commonVisible = plugin.getConfig().getBoolean("core.hud.nameplates.common-mobs-visible", false);
+            if (!"common".equalsIgnoreCase(rank) || commonVisible) {
+                monster.setCustomName(ChatColor.GRAY + monster.getType().name().replace('_', ' ')
+                        + ChatColor.DARK_GRAY + " [Lv. "
+                        + data.getOrDefault(levelKey, PersistentDataType.INTEGER, 1) + "]");
+                monster.setCustomNameVisible(true);
+            }
         }
     }
 
