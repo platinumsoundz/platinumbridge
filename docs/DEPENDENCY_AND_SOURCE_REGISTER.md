@@ -202,7 +202,32 @@ The AuraSkills bridge, HereNavy bridge and other reward-provider adapters call `
 11. **Data lifecycle:** step counts, cooldown maps and DataCache values are not persisted or consistently removed on quit.
 12. **Optional dependency boundary:** plugin.yml currently marks AuraSkills and PlaceholderAPI as hard dependencies even though some code paths check for their presence. The desired optional-adapter model must be reconciled with direct API references before making them optional.
 
-## 7. Next audit work
+
+## 7. Direct external API references found in Java source
+
+The following external package references were found in inspected Java source. This is the initial evidence-based compile dependency shortlist; exact compatible API artefacts and licences still need verification.
+
+| External API/package | Source classes using it | Matching local artefact evidence | Build implication |
+|---|---|---|---|
+| Paper/Bukkit API (`org.bukkit.*`) | Core plugin, all listeners, mechanics, commands, menu | Paper API 1.20.1 is declared from Paper Maven; server snapshot also contains Paper API 1.20.1 | Keep as compileOnly/provided; choose final API version only after target runtime is confirmed. |
+| AuraSkills (`dev.aurelium.auraskills.api.*`) | AuraSkillsBridge, RewardListener, LevelAPI, SkillsAPI | `AuraSkills-2.3.12.jar` | Direct compile dependency; the POM's 2.2.1 API coordinate is not aligned to the local JAR version. |
+| PlaceholderAPI (`me.clip.placeholderapi.*`) | Both PlaceholderExpansion subclasses, BridgeManager | `PlaceholderAPI-2.12.3.jar` | Direct compile dependency; POM says 2.11.6. |
+| Vault (`net.milkbowl.vault.economy.*`) | VaultBridge, EconomyShopGUIBridge | `Vault.jar` | Direct compile dependency; POM says VaultAPI 1.7. |
+| EssentialsX (`com.earth2me.essentials.*`) | EssentialsXBridge | `EssentialsX-2.22.0.jar` | Direct compile dependency; POM says EssentialsX 2.20.1. |
+| DecentHolograms (`eu.decentsoftware.holograms.api.*`) | DecentHologramsBridge | `DecentHolograms_...-2.9.10.jar` | Direct compile dependency, but not listed in the current POM; adapter is not wired into BridgeManager. |
+| EliteMobs (`com.magmaguy.elitemobs.api.*`) | QuestAcceptBridge, QuestCompleteBridge | `EliteMobs.jar` | Direct compile dependency, but not listed in the current POM; verify its exact embedded API version and absent-plugin classloading. |
+
+### Not direct API dependencies in the inspected source
+
+Several adapters do not import or call their named third-party plugin APIs. They use generic Bukkit events, plugin-presence checks, fixed values or log statements instead. Examples include CelestCombat, LevelledMobs, MiningBoost, RPGTools, SimpleSurvivalRPG, SkillTree, TreeChopper and VeinMiner. Their corresponding JARs should not be retained as compile dependencies merely because adapter class names mention them.
+
+The POM also lists Elden, RPGTools and WorldGuard, but no direct imports from those APIs were found in the inspected Java source. This does not prove those plugins are unused at runtime; it only means their API artefacts are not justified as direct compile dependencies by the source inspected so far.
+
+### Optional dependency/classloading caution
+
+AuraSkills and PlaceholderAPI are currently hard dependencies in `plugin.yml`, so the existing design does not actually promise successful startup without them. EliteMobs and DecentHolograms APIs are referenced directly by classes whose adapters are not currently wired or are only conditionally intended. Before making any plugin optional, isolate API-specific classes behind safe capability checks and test classloading with the plugin absent. Do not simply change hard dependencies to soft dependencies.
+
+## 8. Next audit work
 
 - Verify plugin identifiers against each JAR's embedded `plugin.yml` and live-server evidence; local `libs/` is not proof of live installation.
 - Complete API usage and licence/source verification for each dependency.
@@ -211,6 +236,6 @@ The AuraSkills bridge, HereNavy bridge and other reward-provider adapters call `
 - Complete HUD/UI ownership and feature-parity matrices.
 - Re-run the Gradle workflow and capture its failure diagnostics; current GitHub job logs have been unavailable through the connector, so failure cause remains unknown.
 
-## 8. Safety
+## 9. Safety
 
 This register is documentation only. No source, dependency, configuration, server or player data has been modified. No JAR has been redistributed or deployed. Do not remove any integration or plugin based on this initial assessment alone.
