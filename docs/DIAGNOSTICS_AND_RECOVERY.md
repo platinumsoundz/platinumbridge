@@ -70,9 +70,10 @@
 
 ## Automated test coverage added
 
-**14 focused test cases were added or extended in this batch.**
+**16 focused test cases were added or extended in this batch.**
 
 - Diagnostic grouping, secret redaction, recovery markers, bounded storage, search and pagination.
+- One-shot repeating-task failure isolation and reverse-order cleanup continuation after a resource failure.
 - Dependency readiness and dependency-cycle detection.
 - Handler circuit-breaker threshold and reset behaviour.
 - Independent bootstrap stage continuation after an injected failure.
