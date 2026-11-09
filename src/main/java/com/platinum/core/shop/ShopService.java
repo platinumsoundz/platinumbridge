@@ -4,6 +4,7 @@ import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.economy.EconomyService;
 import org.bukkit.Material;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -36,6 +37,7 @@ public final class ShopService {
     }
 
     public void reload() {
+        requirePrimaryThread();
         products.clear();
         ConfigurationSection section = plugin.getConfig().getConfigurationSection("core.shop.products");
         if (section == null) return;
@@ -79,12 +81,25 @@ public final class ShopService {
     }
 
     public PurchaseResult purchase(Player player, String productId) {
+        requirePrimaryThread();
         Objects.requireNonNull(player, "player");
-        ShopProduct product = products.get(normalizeId(productId));
+        if (!player.isOnline()) {
+            return new PurchaseResult(Status.PAYMENT_FAILED, null, "You must be online to make a purchase.");
+        }
+        String normalizedId;
+        try {
+            normalizedId = normalizeId(productId);
+        } catch (IllegalArgumentException | NullPointerException invalidId) {
+            return new PurchaseResult(Status.UNKNOWN_PRODUCT, null, "That product is unavailable.");
+        }
+        ShopProduct product = products.get(normalizedId);
         if (product == null) return new PurchaseResult(Status.UNKNOWN_PRODUCT, null, "That product is unavailable.");
         if (!canFit(player.getInventory(), product.createItem())) {
             return new PurchaseResult(Status.INVENTORY_FULL, product, "Make room in your inventory first.");
         }
+
+        Inventory inventory = player.getInventory();
+        ItemStack[] originalContents = cloneContents(inventory.getStorageContents());
 
         EconomyService economy = plugin.getEconomyModule().service();
         String transactionId = "shop:" + UUID.randomUUID();
@@ -96,8 +111,12 @@ public final class ShopService {
             return new PurchaseResult(status, product, debit.message());
         }
 
-        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(product.createItem());
+        Map<Integer, ItemStack> leftovers = inventory.addItem(product.createItem());
         if (!leftovers.isEmpty()) {
+            // addItem may have inserted part of a stack before returning leftovers.
+            // Restore the exact pre-purchase storage snapshot before refunding, so a
+            // failed delivery cannot become a free partial purchase.
+            inventory.setStorageContents(originalContents);
             try {
                 EconomyResult refund = economy.deposit(player.getUniqueId(), product.price(), transactionId + ":refund",
                         "Shop purchase inventory rollback: " + product.id());
@@ -120,12 +139,24 @@ public final class ShopService {
     }
 
     private boolean canFit(Inventory inventory, ItemStack item) {
-        Inventory simulation = org.bukkit.Bukkit.createInventory(null, inventory.getStorageContents().length);
-        ItemStack[] contents = inventory.getStorageContents();
-        for (int slot = 0; slot < contents.length; slot++) {
-            simulation.setItem(slot, contents[slot] == null ? null : contents[slot].clone());
-        }
+        ItemStack[] contents = cloneContents(inventory.getStorageContents());
+        Inventory simulation = Bukkit.createInventory(null, contents.length);
+        simulation.setStorageContents(contents);
         return simulation.addItem(item.clone()).isEmpty();
+    }
+
+    private ItemStack[] cloneContents(ItemStack[] contents) {
+        ItemStack[] copy = new ItemStack[contents.length];
+        for (int slot = 0; slot < contents.length; slot++) {
+            copy[slot] = contents[slot] == null ? null : contents[slot].clone();
+        }
+        return copy;
+    }
+
+    private static void requirePrimaryThread() {
+        if (!Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("Shop operations must run on the server thread.");
+        }
     }
 
     private static String normalizeId(String id) {
