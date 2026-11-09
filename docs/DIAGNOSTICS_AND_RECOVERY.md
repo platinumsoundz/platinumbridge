@@ -55,7 +55,7 @@
 ### Configuration and capabilities
 
 - `ConfigSchema` validates an explicit typed allowlist of safety-critical module, progression, HUD, movement and mechanic settings.
-- Invalid types/ranges are replaced in memory with documented safe defaults. The user's YAML file is not silently rewritten.
+- Invalid types/ranges are replaced in memory with documented safe defaults. Validation itself does not write the YAML file; a later explicit save may persist the corrected in-memory values.
 - `ConfigurationEngine.reloadValidated()` parses the candidate YAML before reloading. Malformed YAML is rejected and leaves the active configuration unchanged.
 - `CapabilityService` maps named admin/developer capabilities to existing Bukkit permission nodes. Unknown capability IDs fail closed.
 - Developer settings remain code-registered, typed and validator-backed; sensitive changes require confirmation and all changes/failures are audited.
