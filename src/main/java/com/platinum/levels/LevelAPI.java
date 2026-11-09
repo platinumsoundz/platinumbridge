@@ -1,30 +1,22 @@
 package com.platinum.levels;
 
-import dev.aurelium.auraskills.api.AuraSkillsApi;
-import dev.aurelium.auraskills.api.user.SkillsUser;
+import com.platinum.Platinum;
+import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.entity.Player;
 
-public class LevelAPI {
+/** Native Platinum level lookup; no AuraSkills API is required. */
+public final class LevelAPI {
 
-    /**
-     * Gets the custom level of a player based on their AuraSkills Power Level.
-     */
+    private LevelAPI() { }
+
     public static int getPlayerLevel(Player player) {
+        if (player == null || Platinum.getInstance() == null) return 1;
         try {
-            // Get the running instance of AuraSkills
-            AuraSkillsApi api = AuraSkillsApi.get();
-
-            // Fetch the user profile for the player using their UUID
-            SkillsUser user = api.getUserManager().getUser(player.getUniqueId());
-
-            if (user != null) {
-                // Returns the sum of all skill levels (often used as global level/power level)
-                return user.getPowerLevel();
-            }
-        } catch (Exception e) {
-            // Fallback if AuraSkills isn't loaded or fails
+            PlayerProfile profile = Platinum.getInstance().getPlayerProfileModule()
+                    .profiles().get(player.getUniqueId()).orElse(null);
+            return profile == null ? 1 : profile.level();
+        } catch (RuntimeException unavailable) {
             return 1;
         }
-        return 1;
     }
 }
