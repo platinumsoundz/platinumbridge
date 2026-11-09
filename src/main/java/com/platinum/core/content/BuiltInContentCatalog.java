@@ -12,8 +12,8 @@ import java.util.Map;
  */
 public final class BuiltInContentCatalog {
 
-    public static final ContentId PLATINUM_SWORD = new ContentId("platinum:platinum_sword");
-    public static final ContentId GRAPPLING_HOOK = new ContentId("platinum:grappling_hook");
+    public static final ContentId PLATINUM_SWORD = new ContentId("platinum", "platinum_sword");
+    public static final ContentId GRAPPLING_HOOK = new ContentId("platinum", "grappling_hook");
 
     private BuiltInContentCatalog() {
     }
