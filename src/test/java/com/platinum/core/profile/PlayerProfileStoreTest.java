@@ -10,6 +10,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class PlayerProfileStoreTest {
 
     @Test
+    void restoresNestedLongCounterPathsWithoutFloatingPointConversion() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("counters.skills.mining.experience", 9_007_199_254_740_993L);
+        Map<String, Long> restored =
+                PlayerProfileStore.flattenLongCounters(yaml.getConfigurationSection("counters"));
+        assertEquals(9_007_199_254_740_993L, restored.get("skills.mining.experience"));
+    }
+
+    @Test
     void restoresNestedStatisticPathsAsDottedProfileKeys() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("statistics.movement.distance", 125.75D);
