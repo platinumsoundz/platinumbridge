@@ -84,7 +84,7 @@ public final class RewardTransactionLedger {
     }
 
     private boolean transition(String transactionId, State next) {
-        String id = normalize(transactionId);
+        String id = storageKey(transactionId);
         if (!available || transactions.get(id) != State.STARTED) {
             return false;
         }
@@ -148,7 +148,13 @@ public final class RewardTransactionLedger {
         }
     }
 
-    private static String storageKey(String transactionId) {\n        String normalized = normalize(transactionId);\n        return Base64.getUrlEncoder().withoutPadding()\n                .encodeToString(normalized.getBytes(StandardCharsets.UTF_8));\n    }\n\n    private static String normalize(String transactionId) {
+    private static String storageKey(String transactionId) {
+        String normalized = normalize(transactionId);
+        return Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(normalized.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String normalize(String transactionId) {
         String id = Objects.requireNonNull(transactionId, "transactionId").trim();
         if (!id.matches("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")) {
             throw new IllegalArgumentException("Invalid reward transaction ID.");
