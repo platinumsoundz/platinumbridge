@@ -51,3 +51,8 @@ Do not merge into the default branch or alter the live MineKeep server without e
 ### Private test handover
 
 The separate-server installation and acceptance checklist is [docs/PRIVATE_TEST_SERVER_CHECKLIST.md](docs/PRIVATE_TEST_SERVER_CHECKLIST.md). The intended archive name is `PlatinumBridge-0.1.0-test.jar`; the plugin descriptor name remains `Platinum` deliberately so the existing `plugins/Platinum` data folder is not silently renamed.
+
+
+### Current first-test blocker
+
+A source audit has added module dependency tests and hardened Auto-Sell Chest protections. The current GitHub Actions job is still failing before any runner is assigned (`runner_id=0`, zero steps); this is not a Java compile result. No installable JAR is available until CI actually executes and passes.
