@@ -32,7 +32,7 @@ public class FloorSlideHandler implements Listener {
                 return;
             }
 
-            String agilityRaw = plugin.getBridgeManager().getPlaceholderValue(player, "%auraskills_agility%");
+            String agilityRaw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%");
             double agilityLevel = 0.0;
             try {
                 agilityLevel = Double.parseDouble(agilityRaw);
