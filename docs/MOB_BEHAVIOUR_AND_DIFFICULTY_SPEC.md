@@ -1,6 +1,6 @@
 # PlatinumBridge — Mob Behaviour, Movement and Difficulty Specification
 
-**Status:** Design approved for development planning; not implemented unless explicitly listed in the source inventory.  
+**Status:** Initial persistent mob rank/level metadata foundation added; difficulty scaling and AI remain specification-only.  
 **Date:** 2026-11-09  
 **Scope:** Native Paper implementation. No third-party gameplay plugin dependency.
 
@@ -175,4 +175,5 @@ These are research references, not dependencies or proof of parity.
 
 - Existing source has combat and movement-ability foundations, and the survival module has Blood Moon hostile-mob buffs.
 - The current roadmap already identifies mob levels, elites and bosses as incomplete.
-- This document is a specification only. Do not describe mob climbing, advanced AI, difficulty presets, mob ranks or level scaling as implemented until code exists and the appropriate build/runtime/feature checks pass.
+- Initial `MobProfileModule` assigns persistent baseline `common` rank and configured default level to hostile monsters when `core.mobs.enabled` is true. The master toggle defaults false. This metadata does not change attributes, nameplates, AI, XP or loot.
+- Mob rank tiers, difficulty presets, bounded scaling, movement archetypes, AI abilities and reward balancing remain unimplemented.
