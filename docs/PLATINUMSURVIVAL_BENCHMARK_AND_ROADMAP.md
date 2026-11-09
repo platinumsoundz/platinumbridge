@@ -55,9 +55,9 @@ Already present in the development branch:
 ## Feature gaps worth adding
 
 ### Economy and trading
-1. **Player-owned chest shops:** owners set item, quantity, buy price and sell price; protect stock and earnings; browse/search shops.
-2. **Auction house:** fixed-price listings first, then optional timed bidding; listing fees, expiry, offline delivery and anti-duplication transaction records.
-3. **Secure trade window:** both players see the exact item and currency offer; both must confirm; any change resets confirmations.
+1. **Secure item trade window — first implementation committed:** online-player requests, expiring invitations, shared item escrow GUI, per-player confirmation, confirmation reset on offer changes, capacity checks and cancellation/disconnect refunds. Current version is item-only and memory-backed; durable escrow recovery and currency atomicity remain release blockers (see `docs/PLAYER_TRADING_SYSTEM.md`).
+2. **Player-owned chest shops:** owners set item, quantity, buy price and sell price; protect stock and earnings; browse/search shops.
+3. **Auction house:** fixed-price listings first, then optional timed bidding; listing fees, expiry, offline delivery and anti-duplication transaction records.
 4. **Player payments and bank accounts:** pay another player, deposit/withdraw, optional bank storage and transaction history.
 5. **Dynamic supply and demand:** controlled price movement based on server-wide buys/sells with minimum/maximum bounds and anti-manipulation controls.
 6. **Economy sinks and taxation:** optional market fees, auction listing fees, claim upkeep, repairs and service costs to control inflation.
@@ -102,15 +102,16 @@ Already present in the development branch:
 ## Recommended implementation order
 
 1. Finish and validate the complete catalogue and economy price model.
-2. Add player-owned shops, secure trading and auction house.
-3. Add jobs and controlled economy sinks.
-4. Add claims, trust, audit and rollback before expanding the player count.
-5. Add homes, warps and death recovery.
-6. Add quests, custom fishing and brewing.
-7. Add dungeons, bosses, elite encounters and event rewards.
-8. Expand Forge, equipment specialisations and custom enchantments.
-9. Add parties, guilds, leaderboards, pets and seasonal progression.
-10. Finish admin diagnostics, backups, migration and release hardening.
+2. Harden item trading with durable escrow, restart recovery and automated tests.
+3. Add player-owned shops, searchable shop directory and auction house.
+4. Add jobs and controlled economy sinks.
+5. Add claims, trust, audit and rollback before expanding the player count.
+6. Add homes, warps and death recovery.
+7. Add quests, custom fishing and brewing.
+8. Add dungeons, bosses, elite encounters and event rewards.
+9. Expand Forge, equipment specialisations and custom enchantments.
+10. Add parties, guilds, leaderboards, pets and seasonal progression.
+11. Finish admin diagnostics, backups, migration and release hardening.
 
 ## Design rules
 
