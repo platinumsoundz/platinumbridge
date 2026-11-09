@@ -109,7 +109,7 @@ Other product IDs, material names, item types, and prices must be validated agai
 The first native marketplace implementation is now in the plugin itself:
 
 - A 54-slot Platinum Marketplace category screen is opened from the existing Platinum Nether Star menu.
-- Seven configurable categories are seeded: Blocks & Building, Food & Farming, Ores & Minerals, Weapons & Tools, Redstone, Miscellaneous, and Nether & End.
+- Eight configurable categories are seeded: Blocks & Building, Food & Farming, Ores & Minerals, Weapons & Tools, Redstone, Miscellaneous, Nether & End, and Mob Spawners.
 - Category product screens preserve the existing framed inventory style and include page navigation.
 - Left-click buys the configured bundle using the native Platinum economy.
 - Right-click sells one complete configured bundle using the native Platinum economy.
@@ -118,7 +118,7 @@ The first native marketplace implementation is now in the plugin itself:
 - Sales are all-or-nothing per configured bundle. The inventory is restored if the economy credit fails.
 - Buy prices and sell prices are starter balancing values in `config.yml`, not final economy decisions.
 
-The following reference ideas are deliberately not enabled as fake products yet: auto-sell chests, functional mob spawners, dynamic beacon buffs, remote ender storage, and special Platinum XP bottles. Each needs its own persistent, server-authoritative mechanic before it is sold. Ordinary vanilla items retain their vanilla behaviour.
+Dynamic beacon buffs, remote ender storage, and special Platinum XP bottles remain out of scope until their persistent, server-authoritative mechanics exist. Ordinary vanilla items retain their vanilla behaviour.
 
 The implementation is committed to `feature/standalone-core`; it has not been merged or installed on the live MineKeep server. GitHub Actions has continued to fail before a runner starts (`runner_id: 0`, no executed steps), so compilation and in-game behaviour remain unverified.
 
@@ -136,7 +136,7 @@ The implementation is committed to `feature/standalone-core`; it has not been me
 
 The configurable starter catalogue has now been expanded beyond the initial 28 entries to cover more of the original reference list: additional building blocks, cooked foods and crops, emeralds and quartz, iron armour and tools, shields, redstone components, vanilla experience bottles, ordinary ender chests and beacons, and more Nether/End blocks.
 
-Special product distinction: the experience bottle is currently the vanilla Minecraft item and grants vanilla XP only. Ender chests and beacons are ordinary vanilla blocks with their normal vanilla behaviour; no custom remote-storage or Platinum stat-buff claims are attached to them. Auto-sell chests and functional mob spawner purchases remain unimplemented and are not in the catalogue.
+Special product distinction: the experience bottle is currently the vanilla Minecraft item and grants vanilla XP only. Ender chests and beacons are ordinary vanilla blocks with their normal vanilla behaviour; no custom remote-storage or Platinum stat-buff claims are attached to them. Auto-sell chests and typed mob spawners have since been implemented as native Platinum features and are documented below.
 
 
 ### Native Auto-Sell Chest implementation
@@ -167,3 +167,10 @@ The marketplace now includes a dedicated Mob Spawners category with four typed p
 These are not ordinary unconfigured spawner items. Each purchased item carries a Platinum persistent-data type. On placement, the standalone plugin configures the real Minecraft `CreatureSpawner` with the selected mob type and configurable delay, spawn count, nearby-entity cap, player activation range, and spawn range. The placed block stores its type and owner UUID. Only the owner or a Platinum administrator can reclaim it; reclaiming returns the correctly typed item. The spawner uses Minecraft's native spawning engine and remains subject to normal world, light, and player-range rules. Existing progression safeguards identify mobs created by any vanilla spawner and exclude those kills from the normal hostile-mob XP reward, preventing this marketplace feature from becoming an unlimited progression-XP exploit.
 
 The supported mob list is deliberately limited to zombie, skeleton, spider, and creeper for the initial economy balance. Spawner products cannot be sold back to the marketplace. Settings live under `core.shop.spawners`.
+
+
+### Current catalogue coverage
+
+The standalone config now contains **101 marketplace product entries** across the eight categories. The latest expansion adds the remaining straightforward vanilla entries from the supplied reference, including spruce and birch logs, wool, bricks, gravel, clay, ice, snow, sea lanterns, bookshelf, granite, copper, tuff, basalt, additional foods, cake and golden apples, iron/gold/diamond blocks, netherite ingots, totems, iron shovels, netherite swords, TNT, slimeballs, dispensers, spawn eggs, dyes, end rods, purpur blocks, and elytra.
+
+These are ordinary vanilla products with configured bundle quantities and starter buy/sell values. The prices are placeholders for later economy balancing, not approved final prices. The catalogue is configuration-driven, so these additions do not require adding a third-party plugin or changing the item identity system.
