@@ -155,16 +155,35 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(tradeModule);
             moduleRegistry.enableAll();
 
-            new com.platinum.events.EventsRegister(this).registerAll();
+            try {
+                new com.platinum.events.EventsRegister(this).registerAll();
+            } catch (Exception | LinkageError failure) {
+                diagnosticService.record(DiagnosticSeverity.ERROR, "events", DiagnosticPhase.BOOTSTRAP,
+                        "One or more legacy event registrations failed; command and menu setup will continue.",
+                        failure);
+            }
 
-            PlatinumCommand platinumCommand = new PlatinumCommand(this);
-            PlatinumMenu platinumMenu = new PlatinumMenu(this);
-            bindCommand("platinum", platinumCommand);
-            bindCommand("menu", platinumMenu);
-            getServer().getPluginManager().registerEvents(platinumCommand, this);
-            getServer().getPluginManager().registerEvents(platinumMenu, this);
+            try {
+                PlatinumCommand platinumCommand = new PlatinumCommand(this);
+                bindCommand("platinum", platinumCommand);
+                getServer().getPluginManager().registerEvents(platinumCommand, this);
+            } catch (Exception | LinkageError failure) {
+                diagnosticService.record(DiagnosticSeverity.ERROR, "commands", DiagnosticPhase.BOOTSTRAP,
+                        "Platinum command setup failed; independent menu setup will continue.", failure);
+            }
+
+            try {
+                PlatinumMenu platinumMenu = new PlatinumMenu(this);
+                bindCommand("menu", platinumMenu);
+                getServer().getPluginManager().registerEvents(platinumMenu, this);
+            } catch (Exception | LinkageError failure) {
+                diagnosticService.record(DiagnosticSeverity.ERROR, "menus", DiagnosticPhase.BOOTSTRAP,
+                        "Menu setup failed; other successfully initialised systems remain available.", failure);
+            }
+
             diagnosticService.record(DiagnosticSeverity.INFO, "core", DiagnosticPhase.BOOTSTRAP,
-                    "Standalone Platinum core startup completed.", null);
+                    "Standalone Platinum core startup sequence completed; inspect the report for isolated failures.",
+                    null);
             writeDiagnosticReport();
             getLogger().info("Standalone Platinum core enabled; no external plugins are required.");
         } catch (Exception | LinkageError failure) {
