@@ -125,9 +125,12 @@ public final class ShopService {
             remaining -= take;
         }
         int sold = product.amount() - remaining;
-        if (sold == 0) return new SaleResult(false, product, 0, "You do not have enough plain " + product.name() + ".");
-        BigDecimal payout = product.sellPrice().multiply(BigDecimal.valueOf(sold))
-                .divide(BigDecimal.valueOf(product.amount()), 2, RoundingMode.DOWN);
+        if (remaining > 0) {
+            inventory.setStorageContents(before);
+            return new SaleResult(false, product, 0,
+                    "You need the full bundle of " + product.amount() + " plain " + product.name() + ".");
+        }
+        BigDecimal payout = product.sellPrice();
         EconomyResult credit;
         try {
             credit = plugin.getEconomyModule().service().deposit(player.getUniqueId(), payout,
