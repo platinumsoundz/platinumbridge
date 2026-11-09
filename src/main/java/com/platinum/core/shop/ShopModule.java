@@ -9,6 +9,7 @@ public final class ShopModule implements PlatinumModule {
 
     private ShopService service;
     private AutoSellChestService autoSellChests;
+    private NativeSpawnerService spawners;
 
     @Override
     public String id() {
@@ -25,6 +26,10 @@ public final class ShopModule implements PlatinumModule {
         Platinum plugin = (Platinum) context.plugin();
         service = new ShopService(plugin);
         if (!plugin.getConfig().getBoolean("core.modules.shop.enabled", true)) return;
+        if (plugin.getConfig().getBoolean("core.shop.spawners.enabled", true)) {
+            spawners = new NativeSpawnerService(plugin);
+            context.registerListener(spawners);
+        }
         if (plugin.getConfig().getBoolean("core.shop.auto-sell-chest.enabled", true)) {
             autoSellChests = new AutoSellChestService(plugin, service, plugin.getItemModule().identities());
             context.registerListener(autoSellChests);
@@ -35,6 +40,11 @@ public final class ShopModule implements PlatinumModule {
             context.track(() -> org.bukkit.Bukkit.removeRecipe(
                     new org.bukkit.NamespacedKey(plugin, "auto_sell_chest")));
         }
+    }
+
+    public NativeSpawnerService spawners() {
+        if (spawners == null) throw new IllegalStateException("Native spawners are not enabled.");
+        return spawners;
     }
 
     public AutoSellChestService autoSellChests() {
