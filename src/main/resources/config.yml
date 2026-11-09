@@ -165,6 +165,12 @@ core:
       max-nearby-entities: 6
       player-range: 16
       spawn-range: 4
+    catalogue:
+      # Explicit products above always override generated prices. Missing player-obtainable
+      # vanilla items are added automatically and grouped into the existing eight shop tabs.
+      auto-include-vanilla-items: true
+      default-sell-ratio: '0.20'
+      maximum-generated-price: '100000000.00'
     products:
       grass_block:
         category: blocks
