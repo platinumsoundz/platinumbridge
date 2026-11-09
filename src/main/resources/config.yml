@@ -51,8 +51,14 @@ core:
   hud:
     enabled: true
     update-interval-ticks: 20
+    health:
+      players-below-name: true
+      mobs: true
+    combat-feedback:
+      mob-abilities: true
     sidebar:
       enabled: true
+      show-health: true
       show-balance: true
       show-level: true
       show-survival: true
