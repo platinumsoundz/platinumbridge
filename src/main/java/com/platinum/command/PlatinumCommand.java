@@ -46,6 +46,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleMoney(sender, args);
             return true;
         }
+        if (args.length > 0 && "shop".equalsIgnoreCase(args[0])) {
+            handleShopCommand(sender, args);
+            return true;
+        }
         if (args.length > 0 && "health".equalsIgnoreCase(args[0])) {
             handleHealthDiagnostics(sender);
             return true;
@@ -121,6 +125,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    private void handleShopCommand(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.admin")) {
+            sender.sendMessage(ChatColor.RED + "You do not have permission to manage the Platinum shop.");
+            return;
+        }
+        if (args.length != 2 || !"reload".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum shop reload");
+            return;
+        }
+        try {
+            plugin.reloadConfig();
+            plugin.getShopModule().service().reload();
+            sender.sendMessage(ChatColor.GREEN + "Native shop catalogue reloaded: "
+                    + plugin.getShopModule().service().products().size() + " product(s).");
+        } catch (RuntimeException failure) {
+            sender.sendMessage(ChatColor.RED + "Shop reload failed. Check the server log.");
+            plugin.getLogger().warning("[Shop] Reload failed: " + failure.getMessage());
+        }
+    }
 
     private void handleBalance(CommandSender sender, String[] args) {
         if (args.length > 2) {
