@@ -8,24 +8,27 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Single owner for Platinum-managed player display channels.
+ * Single owner for Platinum-managed display channels.
  *
- * This service deliberately manages only its own channels and does not
- * replace another plugin's scoreboard or tab list. Priority and expiry
- * prevent transient notifications from permanently occupying a channel.
+ * Boss bars are owner-scoped requests. The highest-priority unexpired request
+ * is displayed; when it expires or is cleared, the next valid request returns.
+ * Only Platinum-created boss bars are touched.
  */
 public final class UIService implements AutoCloseable {
 
     private final JavaPlugin plugin;
     private final Map<UUID, Map<UIChannel, Entry>> entries = new HashMap<>();
     private final Map<UUID, BossBar> bossBars = new HashMap<>();
+    private final Map<UUID, Map<String, BossRequest>> bossRequests = new HashMap<>();
     private final BukkitTask expiryTask;
     private boolean closed;
 
@@ -50,95 +53,140 @@ public final class UIService implements AutoCloseable {
         return accepted;
     }
 
+    /** Backwards-compatible single-owner boss-bar entry point. */
     public boolean bossBar(Player player, String text, double progress,
                            BarColor color, BarStyle style, int priority, long durationTicks) {
+        return bossBarOwned(player, "legacy", text, progress, color, style, priority, durationTicks);
+    }
+
+    public boolean bossBarOwned(Player player, String ownerId, String text, double progress,
+                                BarColor color, BarStyle style, int priority, long durationTicks) {
         requirePrimaryThread();
+        if (closed || player == null || !player.isOnline() || durationTicks < 1
+                || ownerId == null || ownerId.isBlank()) return false;
+        Objects.requireNonNull(text, "text");
         Objects.requireNonNull(color, "color");
         Objects.requireNonNull(style, "style");
-        boolean accepted = put(player, UIChannel.BOSS_BAR, text, priority, durationTicks);
-        if (!accepted) {
-            return false;
-        }
-
-        BossBar bar = bossBars.computeIfAbsent(player.getUniqueId(),
-                ignored -> Bukkit.createBossBar(text, color, style));
-        bar.setTitle(text);
-        bar.setColor(color);
-        bar.setStyle(style);
-        bar.setProgress(Math.max(0.0D, Math.min(1.0D, progress)));
-        if (!bar.getPlayers().contains(player)) {
-            bar.addPlayer(player);
-        }
-        bar.setVisible(true);
+        long now = System.nanoTime();
+        long expiresAt = now + durationTicks * 50_000_000L;
+        BossRequest request = new BossRequest(ownerId, text,
+                Math.max(0.0D, Math.min(1.0D, progress)), color, style, priority, expiresAt, now);
+        bossRequests.computeIfAbsent(player.getUniqueId(), ignored -> new LinkedHashMap<>())
+                .put(ownerId, request);
+        renderBossBar(player.getUniqueId());
         return true;
+    }
+
+    public void clearBossBar(Player player, String ownerId) {
+        requirePrimaryThread();
+        if (player == null || ownerId == null) return;
+        Map<String, BossRequest> requests = bossRequests.get(player.getUniqueId());
+        if (requests != null) {
+            requests.remove(ownerId);
+            if (requests.isEmpty()) bossRequests.remove(player.getUniqueId());
+        }
+        renderBossBar(player.getUniqueId());
     }
 
     public void clear(Player player, UIChannel channel) {
         requirePrimaryThread();
-        if (player == null || channel == null) {
+        if (player == null || channel == null) return;
+        if (channel == UIChannel.BOSS_BAR) {
+            bossRequests.remove(player.getUniqueId());
+            removeBossBar(player.getUniqueId());
             return;
         }
         Map<UIChannel, Entry> playerEntries = entries.get(player.getUniqueId());
         if (playerEntries != null) {
             playerEntries.remove(channel);
-            if (playerEntries.isEmpty()) {
-                entries.remove(player.getUniqueId());
-            }
+            if (playerEntries.isEmpty()) entries.remove(player.getUniqueId());
         }
-        if (channel == UIChannel.BOSS_BAR) {
-            removeBossBar(player.getUniqueId());
-        } else if (channel == UIChannel.ACTION_BAR) {
-            player.sendActionBar("");
-        } else if (channel == UIChannel.TITLE) {
-            player.resetTitle();
-        }
+        if (channel == UIChannel.ACTION_BAR) player.sendActionBar("");
+        else if (channel == UIChannel.TITLE) player.resetTitle();
     }
 
     public void clearPlayer(UUID playerId) {
         requirePrimaryThread();
         entries.remove(playerId);
+        bossRequests.remove(playerId);
         removeBossBar(playerId);
     }
 
     public int activeChannels(UUID playerId) {
         requirePrimaryThread();
-        return entries.getOrDefault(playerId, Map.of()).size();
+        int count = entries.getOrDefault(playerId, Map.of()).size();
+        if (!bossRequests.getOrDefault(playerId, Map.of()).isEmpty()) count++;
+        return count;
     }
 
     private boolean put(Player player, UIChannel channel, String text,
                         int priority, long durationTicks) {
         requirePrimaryThread();
-        if (closed || player == null || !player.isOnline() || durationTicks < 1) {
-            return false;
-        }
+        if (closed || player == null || !player.isOnline() || durationTicks < 1) return false;
         Objects.requireNonNull(channel, "channel");
         Objects.requireNonNull(text, "text");
-
         long now = System.nanoTime();
         long expiresAt = now + durationTicks * 50_000_000L;
         Map<UIChannel, Entry> playerEntries =
                 entries.computeIfAbsent(player.getUniqueId(), ignored -> new EnumMap<>(UIChannel.class));
         Entry current = playerEntries.get(channel);
-        if (current != null && current.expiresAtNanos > now && current.priority > priority) {
-            return false;
-        }
+        if (current != null && current.expiresAtNanos > now && current.priority > priority) return false;
         playerEntries.put(channel, new Entry(text, priority, expiresAt));
-        if (channel == UIChannel.ACTION_BAR) {
-            player.sendActionBar(text);
-        }
+        if (channel == UIChannel.ACTION_BAR) player.sendActionBar(text);
         return true;
     }
 
-    private void expire() {
-        if (closed) {
+    private void renderBossBar(UUID playerId) {
+        requirePrimaryThread();
+        long now = System.nanoTime();
+        Map<String, BossRequest> requests = bossRequests.get(playerId);
+        if (requests != null) {
+            requests.values().removeIf(request -> request.expiresAtNanos <= now);
+            if (requests.isEmpty()) {
+                bossRequests.remove(playerId);
+                requests = null;
+            }
+        }
+        if (requests == null) {
+            removeBossBar(playerId);
             return;
         }
+        BossRequest selected = requests.values().stream()
+                .max(Comparator.comparingInt(BossRequest::priority)
+                        .thenComparingLong(BossRequest::createdAtNanos))
+                .orElse(null);
+        if (selected == null) {
+            removeBossBar(playerId);
+            return;
+        }
+        Player player = Bukkit.getPlayer(playerId);
+        if (player == null || !player.isOnline()) {
+            removeBossBar(playerId);
+            return;
+        }
+        BossBar bar = bossBars.computeIfAbsent(playerId,
+                ignored -> Bukkit.createBossBar(selected.text, selected.color, selected.style));
+        bar.setTitle(selected.text);
+        bar.setColor(selected.color);
+        bar.setStyle(selected.style);
+        bar.setProgress(selected.progress);
+        if (!bar.getPlayers().contains(player)) bar.addPlayer(player);
+        bar.setVisible(true);
+    }
+
+    private void expire() {
+        if (closed) return;
         long now = System.nanoTime();
+        for (UUID playerId : bossRequests.keySet().toArray(UUID[]::new)) {
+            Map<String, BossRequest> requests = bossRequests.get(playerId);
+            if (requests != null && requests.values().removeIf(request -> request.expiresAtNanos <= now)) {
+                if (requests.isEmpty()) bossRequests.remove(playerId);
+                renderBossBar(playerId);
+            }
+        }
         for (UUID playerId : entries.keySet().toArray(UUID[]::new)) {
             Map<UIChannel, Entry> playerEntries = entries.get(playerId);
-            if (playerEntries == null) {
-                continue;
-            }
+            if (playerEntries == null) continue;
             for (UIChannel channel : playerEntries.keySet().toArray(UIChannel[]::new)) {
                 Entry entry = playerEntries.get(channel);
                 if (entry != null && entry.expiresAtNanos <= now) {
@@ -148,16 +196,12 @@ public final class UIService implements AutoCloseable {
                         switch (channel) {
                             case ACTION_BAR -> player.sendActionBar("");
                             case TITLE -> player.resetTitle();
-                            case BOSS_BAR -> removeBossBar(playerId);
+                            case BOSS_BAR -> { /* Boss bars use owner-scoped requests above. */ }
                         }
-                    } else if (channel == UIChannel.BOSS_BAR) {
-                        removeBossBar(playerId);
                     }
                 }
             }
-            if (playerEntries.isEmpty()) {
-                entries.remove(playerId);
-            }
+            if (playerEntries.isEmpty()) entries.remove(playerId);
         }
     }
 
@@ -178,9 +222,7 @@ public final class UIService implements AutoCloseable {
     @Override
     public void close() {
         requirePrimaryThread();
-        if (closed) {
-            return;
-        }
+        if (closed) return;
         closed = true;
         expiryTask.cancel();
         bossBars.values().forEach(bar -> {
@@ -188,9 +230,12 @@ public final class UIService implements AutoCloseable {
             bar.setVisible(false);
         });
         bossBars.clear();
+        bossRequests.clear();
         entries.clear();
     }
 
-    private record Entry(String text, int priority, long expiresAtNanos) {
-    }
+    private record Entry(String text, int priority, long expiresAtNanos) { }
+    private record BossRequest(String ownerId, String text, double progress,
+                               BarColor color, BarStyle style, int priority,
+                               long expiresAtNanos, long createdAtNanos) { }
 }
