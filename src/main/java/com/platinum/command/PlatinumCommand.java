@@ -145,11 +145,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sender.sendMessage(ChatColor.AQUA + "PLATINUM SURVIVAL");
                 sender.sendMessage(ChatColor.WHITE + "Thirst: " + ChatColor.AQUA
                         + Math.round(profile.statistic("survival.thirst")) + "%");
+                sender.sendMessage(ChatColor.WHITE + "Stamina: " + ChatColor.YELLOW
+                        + Math.round(profile.statistic("survival.stamina")) + "%");
                 sender.sendMessage(ChatColor.WHITE + "Temperature: " + ChatColor.YELLOW
                         + String.format(java.util.Locale.ROOT, "%.1f", profile.statistic("survival.temperature")));
                 sender.sendMessage(ChatColor.WHITE + "Bleeding: " + (profile.statistic("survival.bleeding") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
                 sender.sendMessage(ChatColor.WHITE + "Fracture: " + (profile.statistic("survival.fracture") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
                 sender.sendMessage(ChatColor.WHITE + "Infection: " + (profile.statistic("survival.infection") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
+                sender.sendMessage(ChatColor.WHITE + "Food poisoning: " + (profile.statistic("survival.food_poisoning") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
             } catch (Exception failure) {
                 sender.sendMessage(ChatColor.RED + "Could not load your survival profile.");
             }
