@@ -205,7 +205,13 @@ public final class PlayerProfileStore {
         Path backup = profileDirectory.resolve(profile.playerId() + ".yml.bak");
         try {
             Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
-            if (Files.isRegularFile(target)) Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+            if (Files.isRegularFile(target)) {
+                if (isValidProfileFile(target, profile.playerId())) {
+                    Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+                } else if (!Files.isRegularFile(backup)) {
+                    throw new IOException("Refusing to replace an invalid profile without a known-good backup: " + target);
+                }
+            }
             try {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
@@ -216,6 +222,20 @@ public final class PlayerProfileStore {
             Files.deleteIfExists(temporary);
             throw failure;
         }
+    }
+
+    static boolean isValidProfileFile(Path file, UUID expectedPlayerId) {
+        if (!Files.isRegularFile(file)) return false;
+        YamlConfiguration existing = new YamlConfiguration();
+        try {
+            existing.load(file.toFile());
+        } catch (IOException | InvalidConfigurationException invalid) {
+            return false;
+        }
+        String storedId = existing.getString("player-uuid");
+        int schema = existing.getInt("schema-version", 0);
+        return (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
+                && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
     }
 
     public boolean exists(UUID playerId) {
