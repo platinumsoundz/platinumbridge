@@ -21,3 +21,8 @@ run/
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Historical server snapshot and reference plugin binaries are retained for audit.
+# Prevent additional local runtime files or downloaded JARs from entering Git.
+/server/
+/libs/
