@@ -17,6 +17,7 @@ import com.platinum.core.platform.PlatformModule;
 import com.platinum.core.ui.UIModule;
 import com.platinum.core.ui.HudModule;
 import com.platinum.core.mob.MobProfileModule;
+import com.platinum.core.mob.MobBehaviourModule;
 import com.platinum.core.audit.AuditModule;
 import com.platinum.core.economy.EconomyModule;
 import com.platinum.core.admin.AdminModule;
@@ -62,6 +63,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private UIModule uiModule;
     private HudModule hudModule;
     private MobProfileModule mobProfileModule;
+    private MobBehaviourModule mobBehaviourModule;
     private AuditModule auditModule;
     private EconomyModule economyModule;
     private AdminModule adminModule;
@@ -109,6 +111,7 @@ public class Platinum extends JavaPlugin implements Listener {
             uiModule = new UIModule();
             hudModule = new HudModule();
             mobProfileModule = new MobProfileModule();
+            mobBehaviourModule = new MobBehaviourModule();
             auditModule = new AuditModule();
             economyModule = new EconomyModule();
             adminModule = new AdminModule();
@@ -129,6 +132,7 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(uiModule);
             moduleRegistry.register(hudModule);
             moduleRegistry.register(mobProfileModule);
+            moduleRegistry.register(mobBehaviourModule);
             moduleRegistry.register(auditModule);
             moduleRegistry.register(economyModule);
             moduleRegistry.register(shopModule);
