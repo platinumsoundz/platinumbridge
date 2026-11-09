@@ -132,7 +132,20 @@ The first cross-platform test should be deliberately small and repeatable:
 
 No live test should be attempted until the pack route is known and the user explicitly approves the server-side change. A decline/download failure must never corrupt gameplay; use a safe vanilla fallback where practical.
 
-## 9. Development sequence
+## 9. Implemented foundation (not yet build-verified)
+
+The current development branch now contains:
+- `ClientPlatform` and provider-neutral `PlatformIdentityProvider` / `ClientPlatformService`; no Geyser/Floodgate dependency is required by core, and unresolved players safely report `UNKNOWN`.
+- `ContentId`, `ContentKind`, `ContentDefinition` and `ContentRegistry` for stable namespaced content identities.
+- `PackVersion` for explicit three-part pack versions.
+- `BedrockPackManifest` for Bedrock resource-pack manifest generation with caller-supplied UUIDs and minimum engine version.
+- `BedrockPackManifestWriter` for UTF-8 manifest output using temporary-file replacement.
+- `JavaPackMetadata` for Java `pack.mcmeta` generation using a caller-supplied pack format.
+- Initial JUnit tests for ID validation, registry duplicate handling, optional platform detection, pack versioning, metadata escaping and manifest writing.
+
+The manifest and metadata generators only create metadata files. They do not yet generate textures, models, sounds, item mappings, ZIP/`.mcpack` archives, upload assets or configure MineKeep. Those are subsequent steps. The minimum Bedrock engine version and Java pack format must come from the verified target versions; current test values are examples, not a declaration of the live server/client versions.
+
+## 10. Development sequence
 
 1. **Foundation:** canonical IDs, content schema, platform-neutral capability model and pack manifest/version model.
 2. **Build pipeline:** generate Java and Bedrock pack skeletons from the same source asset registry; validate manifests and mapping JSON.
@@ -141,7 +154,7 @@ No live test should be attempted until the pack route is known and the user expl
 5. **S23+ test:** verify pack delivery, mapping and gameplay parity through MineKeep.
 6. **Expand content:** custom items, then blocks, entities, animations and vehicles, each with a working cross-platform test.
 
-## 10. Safety and approval boundaries
+## 11. Safety and approval boundaries
 
 - Preserve the existing PlatinumBridge plugin and legacy mechanics while new systems are introduced.
 - Do not modify MineKeep live files, proxy configuration, installed plugins, resource-pack settings or worlds during development.
