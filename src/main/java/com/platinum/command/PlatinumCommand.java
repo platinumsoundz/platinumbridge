@@ -62,6 +62,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleLevelCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "abilities".equalsIgnoreCase(args[0])) {
+            handleAbilitiesList(sender, args);
+            return true;
+        }
         if (args.length > 0 && "ability".equalsIgnoreCase(args[0])) {
             handleAbilityCommand(sender, args);
             return true;
@@ -464,6 +468,59 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.RED + "Could not create that Sleeve prototype.");
             plugin.getLogger().warning("Sleeve prototype issue failed for " + player.getUniqueId()
                     + ": " + failure.getMessage());
+        }
+    }
+
+    private void handleAbilitiesList(CommandSender sender, String[] args) {
+        if (args.length > 2) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum abilities [online-player]");
+            return;
+        }
+        Player target;
+        if (args.length == 2) {
+            if (!sender.hasPermission("platinum.admin")) {
+                sender.sendMessage(ChatColor.RED + "Only staff can inspect another player's abilities.");
+                return;
+            }
+            target = Bukkit.getPlayerExact(args[1]);
+        } else if (sender instanceof Player player) {
+            target = player;
+        } else {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum abilities <online-player>");
+            return;
+        }
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        try {
+            PlayerProfile profile = plugin.getPlayerProfileModule().profiles()
+                    .get(target.getUniqueId()).orElse(null);
+            if (profile == null) {
+                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                return;
+            }
+            var definitions = plugin.getAbilityModule().service().definitions();
+            var unlockRules = plugin.getProgressionUnlockService().configuredUnlocks();
+            sender.sendMessage(ChatColor.GOLD + "Platinum Abilities • " + target.getName());
+            if (definitions.isEmpty()) {
+                sender.sendMessage(ChatColor.GRAY + "No abilities are currently registered.");
+                return;
+            }
+            for (String abilityId : definitions.keySet()) {
+                Integer requiredLevel = unlockRules.get(abilityId);
+                if (requiredLevel != null && !profile.hasAbility(abilityId)) {
+                    sender.sendMessage(ChatColor.RED + "LOCKED " + ChatColor.GRAY + abilityId
+                            + ChatColor.DARK_GRAY + " • Requires level " + requiredLevel);
+                } else if (profile.hasAbility(abilityId) || requiredLevel == null) {
+                    sender.sendMessage(ChatColor.GREEN + "AVAILABLE " + ChatColor.GRAY + abilityId);
+                } else {
+                    sender.sendMessage(ChatColor.GRAY + "UNAVAILABLE " + abilityId);
+                }
+            }
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(ChatColor.RED + "The ability system is currently unavailable.");
+            plugin.getLogger().warning("Ability list failed: " + unavailable.getMessage());
         }
     }
 
