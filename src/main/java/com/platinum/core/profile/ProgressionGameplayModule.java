@@ -27,6 +27,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockFormEvent;
 import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -75,6 +77,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long defenseCooldownMillis;
     private final Map<UUID, Long> lastDefenseAward = new HashMap<>();
     private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
+    private final java.util.LinkedHashSet<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -281,7 +284,25 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onPlayerBlockPlace(BlockPlaceEvent event) {
+            rememberNonNaturalBlock(event.getBlockPlaced());
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onBlockForm(BlockFormEvent event) {
+            rememberNonNaturalBlock(event.getBlock());
+        }
+
+        private void rememberNonNaturalBlock(Block block) {
+            nonNaturalBlocks.add(blockKey(block));
+            while (nonNaturalBlocks.size() > 100_000) {
+                nonNaturalBlocks.remove(nonNaturalBlocks.iterator().next());
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
+            if (nonNaturalBlocks.remove(blockKey(event.getBlock()))) return;
             String skill = skillForBrokenBlock(event.getBlock());
             if (skill == null) return;
             long amount = switch (skill) {
