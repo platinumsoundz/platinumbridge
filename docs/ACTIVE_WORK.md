@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Last verified branch HEAD before this handover update:** `a943a95d853cdd7fa0bde6513197a99ca0bb7937`  
+**Last verified branch HEAD before this handover update:** `4e32481c936e51c079bed0b1520135bcb923f809`  
 **Current batch:** Batch 0 — Repository and build reliability  
 **Release status:** Not release-ready
 
@@ -17,8 +17,9 @@ Make the repository easy for agents to understand and navigate, make GitHub auto
 - Rewrote root `README.md` as the main project introduction and navigation page.
 - Added root `AGENTS.md` with source-of-truth order, safety rules, task contract, batch coordination and evidence requirements.
 - Added `docs/DEVELOPMENT_OPERATING_SYSTEM.md` with specialist agent roles, generated indexing design, parallel-work boundaries and Batches 0–8.
-- Added `tools/project_index.py`, a deterministic Python standard-library index generator for Java source/types, tests, module/service candidates, configuration keys, docs, resources and workflows.
-- Added `.github/workflows/project-index.yml` to generate and upload the index.
+- Expanded `tools/project_index.py` to generate deterministic Markdown and JSON indexes, redact secret-like configuration values, and distinguish heuristic matches from verified dependencies.
+- Updated `.github/workflows/project-index.yml` to check the committed index before generating review artifacts; the prior write-then-check sequence could not detect stale files.
+- Updated the weekly verification workflow to retain both index formats and verify the JAR before index validation can affect that step.
 - Replaced the old hourly roadmap workflow with a weekly/manual Gradle verification workflow.
 - Added a pull request template and structured bug/feature issue forms.
 - Updated `.gitignore` to ignore future IDE/editor state.
@@ -31,7 +32,7 @@ Make the repository easy for agents to understand and navigate, make GitHub auto
 - The new runner diagnostic workflow has been committed, but its first run has not yet been inspected. Do not infer success or failure until GitHub reports its job and steps.
 - The Gradle build workflow has not yet produced a successful, evidenced clean build and JAR.
 - No clean Paper runtime boot or player acceptance test is verified.
-- The generated project index is currently a placeholder in the branch until a runner executes `python tools/project_index.py --write`; do not treat it as a completed source map yet.
+- The committed Markdown index is still a placeholder and the JSON index is not yet generated. The first successful index workflow should upload both generated files as artifacts; commit those generated outputs back to the feature branch before treating the index as current.
 - The weekly schedule in the new weekly workflow only activates once that workflow exists on GitHub's default branch. It can be manually dispatched from the feature branch. Do not merge just to activate the schedule.
 
 ## Repository audit findings
@@ -48,7 +49,7 @@ Make the repository easy for agents to understand and navigate, make GitHub auto
 ## Next actions — in order
 
 1. Inspect the new runner diagnostic workflow run. If it also fails before its first step, treat this as a hosted-runner/service issue and retry later or use GitHub Actions support/status rather than changing project code blindly.
-2. Once a runner starts, execute the project index generator in CI; inspect its output and fix any parser/link issues.
+2. Once a runner starts, inspect the Markdown/JSON index artifacts, correct any script issues, and commit the generated outputs.
 3. Obtain a clean Gradle `clean test build` and verified JAR with checksum.
 4. Audit tracked `.idea/`, `build/`, `server/` and `libs/` for purpose, size, secrets/player data, provenance and licence; propose safe cleanup without deleting anything.
 5. Configure branch protection for `master` and the active development branch after CI checks are stable.
