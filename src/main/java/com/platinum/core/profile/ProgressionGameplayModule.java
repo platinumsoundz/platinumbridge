@@ -13,6 +13,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
@@ -29,12 +31,15 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
     private static final String KILLS_STATISTIC = "combat.hostile_mobs_killed";
     private static final String LAST_KILL_XP_AT_STATISTIC = "progression.mob_kill.last_award_at";
+    private static final String MOVEMENT_MILESTONE_STATISTIC = "progression.movement.claimed_milestone";
 
     private final Platinum plugin;
     private final ProgressionService progression;
     private NamespacedKey spawnerMobKey;
     private long mobKillXp;
     private long mobKillCooldownMillis;
+    private long movementXp;
+    private double movementDistancePerMilestone;
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -59,9 +64,18 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         long cooldownSeconds = Math.max(0L, plugin.getConfig().getLong(
                 "core.progression.rewards.mob-kill-cooldown-seconds", 3L));
         mobKillCooldownMillis = Math.min(cooldownSeconds, 86_400L) * 1_000L;
+        movementXp = Math.max(0L, plugin.getConfig().getLong(
+                "core.progression.rewards.movement-xp-per-milestone", 10L));
+        movementDistancePerMilestone = plugin.getConfig().getDouble(
+                "core.progression.rewards.movement-distance-per-milestone", 250.0D);
+        if (!Double.isFinite(movementDistancePerMilestone) || movementDistancePerMilestone <= 0.0D) {
+            movementDistancePerMilestone = 0.0D;
+            plugin.getLogger().warning("[Progression] Movement XP disabled: milestone distance must be positive.");
+        }
         context.registerListener(new GameplayListener());
         plugin.getLogger().info("[Progression] Gameplay awards enabled: hostile mob XP="
-                + mobKillXp + ", cooldown=" + cooldownSeconds + "s.");
+                + mobKillXp + ", cooldown=" + cooldownSeconds + "s; movement XP="
+                + movementXp + " per " + movementDistancePerMilestone + " grounded blocks.");
     }
 
     private final class GameplayListener implements Listener {
@@ -71,6 +85,96 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
                 event.getEntity().getPersistentDataContainer()
                         .set(spawnerMobKey, PersistentDataType.BYTE, (byte) 1);
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onGroundedMovement(PlayerMoveEvent event) {
+            if (movementXp <= 0L || movementDistancePerMilestone <= 0.0D
+                    || event.getTo() == null || event instanceof PlayerTeleportEvent
+                    || event.getFrom().getWorld() == null
+                    || !event.getFrom().getWorld().equals(event.getTo().getWorld())) {
+                return;
+            }
+            if (plugin.getMechanicsManager() == null
+                    || plugin.getMechanicsManager().getStepCounterHandler() == null) {
+                return;
+            }
+
+            Player player = event.getPlayer();
+            PlayerProfile profile;
+            try {
+                profile = plugin.getPlayerProfileModule().profiles()
+                        .get(player.getUniqueId()).orElse(null);
+            } catch (RuntimeException unavailable) {
+                return;
+            }
+            if (profile == null) {
+                return;
+            }
+
+            double distance = profile.statistic("movement.distance");
+            if (!Double.isFinite(distance) || distance < movementDistancePerMilestone) {
+                return;
+            }
+            long milestone = (long) Math.floor(distance / movementDistancePerMilestone);
+            long claimed = (long) profile.statistic(MOVEMENT_MILESTONE_STATISTIC);
+            if (milestone <= claimed) {
+                return;
+            }
+
+            String transactionId = "platinum:movement:" + player.getUniqueId() + ":" + milestone;
+            RewardTransactionLedger ledger = plugin.getRewardsManager().ledger();
+            RewardTransactionLedger.BeginResult begin;
+            try {
+                begin = ledger.begin(transactionId);
+            } catch (IllegalArgumentException invalidId) {
+                plugin.getLogger().warning("[Progression] Rejected movement transaction ID: "
+                        + invalidId.getMessage());
+                return;
+            }
+            if (begin != RewardTransactionLedger.BeginResult.STARTED) {
+                return;
+            }
+
+            long previousExperience = profile.experience();
+            int previousLevel = profile.level();
+            double previousClaimed = profile.statistic(MOVEMENT_MILESTONE_STATISTIC);
+            try {
+                ProgressionService.ProgressionChange change =
+                        progression.addExperience(profile, movementXp);
+                profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, milestone);
+                plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+                if (!ledger.complete(transactionId)) {
+                    rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
+                    try {
+                        plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+                    } catch (IOException rollbackFailure) {
+                        plugin.getLogger().severe("[Progression] Could not persist movement rollback for "
+                                + player.getUniqueId() + ": " + rollbackFailure.getMessage());
+                    }
+                    plugin.getLogger().severe("[Progression] Could not complete movement transaction "
+                            + transactionId + "; changes were rolled back where possible.");
+                    return;
+                }
+                player.sendMessage(ChatColor.GREEN + "+" + movementXp + " Platinum XP"
+                        + ChatColor.GRAY + " • Exploration milestone");
+                if (change.levelChanged()) {
+                    player.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
+                            + ChatColor.YELLOW + change.previousLevel()
+                            + ChatColor.GRAY + " → " + ChatColor.GREEN + change.level());
+                }
+            } catch (Exception failure) {
+                rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
+                try {
+                    plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+                } catch (IOException rollbackFailure) {
+                    plugin.getLogger().severe("[Progression] Could not persist movement rollback for "
+                            + player.getUniqueId() + ": " + rollbackFailure.getMessage());
+                }
+                ledger.fail(transactionId);
+                plugin.getLogger().severe("[Progression] Movement progression failed for "
+                        + player.getUniqueId() + ": " + failure.getMessage());
             }
         }
 
@@ -173,6 +277,13 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         + killer.getUniqueId() + ": " + failure.getMessage());
             }
         }
+    }
+
+    private static void rollbackMovement(PlayerProfile profile, long experience,
+                                         int level, double claimedMilestone) {
+        profile.setExperience(experience);
+        profile.setLevel(level);
+        profile.setStatistic(MOVEMENT_MILESTONE_STATISTIC, claimedMilestone);
     }
 
     private static void rollback(PlayerProfile profile, long experience, int level,
