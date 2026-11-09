@@ -32,13 +32,7 @@ public class FloorSlideHandler implements Listener {
                 return;
             }
 
-            String agilityRaw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%");
-            double agilityLevel = 0.0;
-            try {
-                agilityLevel = Double.parseDouble(agilityRaw);
-            } catch (NumberFormatException e) {
-                agilityLevel = 1.0;
-            }
+            double agilityLevel = plugin.getSkillLevel(player, "agility", 1.0);
 
             double baseMultiplier = plugin.getConfig().getDouble("mechanics.floor-slide.multiplier", 1.5);
             double upwardForce = plugin.getConfig().getDouble("mechanics.floor-slide.upward-force", 0.1);
