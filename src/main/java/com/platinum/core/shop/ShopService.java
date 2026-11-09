@@ -42,39 +42,39 @@ public final class ShopService {
         ConfigurationSection section = plugin.getConfig().getConfigurationSection("core.shop.products");
         if (section != null) {
             for (String rawId : section.getKeys(false)) {
-            if (products.size() >= MAX_PRODUCTS) {
-                plugin.getLogger().warning("[Shop] Product limit reached; remaining entries ignored.");
-                break;
-            }
-            ConfigurationSection item = section.getConfigurationSection(rawId);
-            if (item == null) continue;
-            try {
-                String id = normalizeId(rawId);
-                Material material = Material.matchMaterial(item.getString("material", ""));
-                if (material == null || !material.isItem()) {
-                    throw new IllegalArgumentException("Unknown or non-item material.");
+                if (products.size() >= MAX_PRODUCTS) {
+                    plugin.getLogger().warning("[Shop] Product limit reached; remaining entries ignored.");
+                    break;
                 }
-                int amount = item.getInt("amount", 1);
-                if (amount < 1 || amount > material.getMaxStackSize()) {
-                    throw new IllegalArgumentException("Amount must be within the material stack limit.");
-                }
-                BigDecimal price = new BigDecimal(item.getString("price", "0"))
-                        .setScale(2, RoundingMode.UNNECESSARY);
-                BigDecimal sellPrice = new BigDecimal(item.getString("sell-price", "0"))
-                        .setScale(2, RoundingMode.UNNECESSARY);
-                if (price.signum() <= 0 || price.compareTo(new BigDecimal("1000000000000.00")) > 0
-                        || sellPrice.signum() < 0 || sellPrice.compareTo(price) > 0) {
-                    throw new IllegalArgumentException("Buy price must be positive; sell price must be between zero and buy price.");
-                }
-                String name = item.getString("name", material.name().replace('_', ' '));
-                String spawnerType = item.getString("spawner-type", "").trim().toUpperCase(Locale.ROOT);
-                if (!spawnerType.isEmpty()) {
-                    if (material != Material.SPAWNER) {
-                        throw new IllegalArgumentException("Spawner products must use SPAWNER material.");
+                ConfigurationSection item = section.getConfigurationSection(rawId);
+                if (item == null) continue;
+                try {
+                    String id = normalizeId(rawId);
+                    Material material = Material.matchMaterial(item.getString("material", ""));
+                    if (material == null || !material.isItem()) {
+                        throw new IllegalArgumentException("Unknown or non-item material.");
                     }
-                    org.bukkit.entity.EntityType type = org.bukkit.entity.EntityType.valueOf(spawnerType);
-                    if (!java.util.Set.of("ZOMBIE", "SKELETON", "SPIDER", "CREEPER").contains(type.name())) {
-                        throw new IllegalArgumentException("Spawner type is not in the supported marketplace whitelist.");
+                    int amount = item.getInt("amount", 1);
+                    if (amount < 1 || amount > material.getMaxStackSize()) {
+                        throw new IllegalArgumentException("Amount must be within the material stack limit.");
+                    }
+                    BigDecimal price = new BigDecimal(item.getString("price", "0"))
+                            .setScale(2, RoundingMode.UNNECESSARY);
+                    BigDecimal sellPrice = new BigDecimal(item.getString("sell-price", "0"))
+                            .setScale(2, RoundingMode.UNNECESSARY);
+                    if (price.signum() <= 0 || price.compareTo(new BigDecimal("1000000000000.00")) > 0
+                            || sellPrice.signum() < 0 || sellPrice.compareTo(price) > 0) {
+                        throw new IllegalArgumentException("Buy price must be positive; sell price must be between zero and buy price.");
+                    }
+                    String name = item.getString("name", material.name().replace('_', ' '));
+                    String spawnerType = item.getString("spawner-type", "").trim().toUpperCase(Locale.ROOT);
+                    if (!spawnerType.isEmpty()) {
+                        if (material != Material.SPAWNER) {
+                            throw new IllegalArgumentException("Spawner products must use SPAWNER material.");
+                        }
+                        org.bukkit.entity.EntityType type = org.bukkit.entity.EntityType.valueOf(spawnerType);
+                        if (!java.util.Set.of("ZOMBIE", "SKELETON", "SPIDER", "CREEPER").contains(type.name())) {
+                            throw new IllegalArgumentException("Spawner type is not in the supported marketplace whitelist.");
                     }
                 }
                 String category = item.getString("category", "misc").trim().toLowerCase(Locale.ROOT);
