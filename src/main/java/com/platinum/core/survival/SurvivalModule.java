@@ -45,6 +45,9 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String STAMINA = "survival.stamina";
     private static final String STAMINA_INITIALISED = "survival.stamina.initialised";
     private static final String FOOD_POISONING = "survival.food_poisoning";
+    private static final String BROKEN_ARM = "survival.broken_arm";
+    private static final String SPRAIN = "survival.sprain";
+    private static final String CONCUSSION = "survival.concussion";
     private final PlayerProfileModule profiles;
     private final ItemModule itemModule;
     private ItemIdentityService identities;
@@ -152,9 +155,11 @@ public final class SurvivalModule implements PlatinumModule {
                     p.setStatistic(BLEEDING, Math.max(0, p.statistic(BLEEDING) - 1));
                     lastDamage.put(player.getUniqueId(), now);
                 }
-                if (p.statistic(FRACTURE) > 0) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 0, true, false, true));
+                if (p.statistic(FRACTURE) > 0 || p.statistic(SPRAIN) > 0) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, p.statistic(FRACTURE) > 0 ? 1 : 0, true, false, true));
                 }
+                if (p.statistic(BROKEN_ARM) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
+                if (p.statistic(CONCUSSION) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
                 if (p.statistic(INFECTION) > 0) {
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Infection: medical treatment required"));
                 }
@@ -268,8 +273,10 @@ public final class SurvivalModule implements PlatinumModule {
                         yield true;
                     }
                     case MedicalItemFactory.SPLINT -> {
-                        if (p.statistic(FRACTURE) <= 0) yield false;
+                        if (p.statistic(FRACTURE) <= 0 && p.statistic(BROKEN_ARM) <= 0 && p.statistic(SPRAIN) <= 0) yield false;
                         p.setStatistic(FRACTURE, 0);
+                        p.setStatistic(BROKEN_ARM, 0);
+                        p.setStatistic(SPRAIN, 0);
                         yield true;
                     }
                     case MedicalItemFactory.ANTISEPTIC, MedicalItemFactory.ANTIBIOTICS -> {
@@ -278,10 +285,14 @@ public final class SurvivalModule implements PlatinumModule {
                         yield true;
                     }
                     case MedicalItemFactory.MEDICAL_KIT -> {
-                        boolean any = p.statistic(BLEEDING) > 0 || p.statistic(FRACTURE) > 0;
+                        boolean any = p.statistic(BLEEDING) > 0 || p.statistic(FRACTURE) > 0
+                                || p.statistic(BROKEN_ARM) > 0 || p.statistic(SPRAIN) > 0 || p.statistic(CONCUSSION) > 0;
                         if (!any) yield false;
                         p.setStatistic(BLEEDING, 0);
                         p.setStatistic(FRACTURE, Math.max(0, p.statistic(FRACTURE) - 1));
+                        p.setStatistic(BROKEN_ARM, Math.max(0, p.statistic(BROKEN_ARM) - 1));
+                        p.setStatistic(SPRAIN, 0);
+                        p.setStatistic(CONCUSSION, 0);
                         yield true;
                     }
                     default -> false;
@@ -318,6 +329,24 @@ public final class SurvivalModule implements PlatinumModule {
                         && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.fracture-chance", 0.25)) {
                     p.setStatistic(FRACTURE, Math.min(2, p.statistic(FRACTURE) + 1));
                     player.sendMessage("§cYou have fractured a limb. A splint is needed.");
+                }
+                if (e.getCause() == EntityDamageEvent.DamageCause.FALL
+                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.sprain-fall-damage", 6.0)
+                        && p.statistic(FRACTURE) <= 0 && random.nextDouble()
+                        < context.plugin().getConfig().getDouble("core.survival.injuries.sprain-chance", 0.20)) {
+                    p.setStatistic(SPRAIN, 1);
+                    player.sendMessage("§eYou have sprained an ankle. Rest or use a splint.");
+                }
+                if (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.arm-fracture-damage", 9.0)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.arm-fracture-chance", 0.08)) {
+                    p.setStatistic(BROKEN_ARM, 1);
+                    player.sendMessage("§cYour arm is fractured. A splint is needed.");
+                }
+                if (damage >= context.plugin().getConfig().getDouble("core.survival.injuries.concussion-damage", 14.0)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.concussion-chance", 0.08)) {
+                    p.setStatistic(CONCUSSION, 1);
+                    player.sendMessage("§cYou have suffered a concussion. Seek medical attention.");
                 }
                 if (p.statistic(BLEEDING) > 0 && random.nextDouble()
                         < context.plugin().getConfig().getDouble("core.survival.injuries.infection-chance-on-wound", 0.02)) {
