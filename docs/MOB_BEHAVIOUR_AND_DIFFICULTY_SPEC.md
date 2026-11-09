@@ -208,3 +208,12 @@ These are research references, not dependencies or proof of parity.
 - Both behaviours use the existing central 10-tick mob scheduler, global scan/update budgets, per-player cap and nearby action-bar notification system. They do not replace vanilla targeting or create per-entity tasks.
 - Their independent switches already appear on the Nether Star admin advanced mob behaviour page and remain disabled by default.
 - Source implementation only; compile/runtime and gameplay tuning are outstanding.
+
+
+## Crawler archetype — 2026-11-09
+
+- Crawler movement now supports Silverfish, Endermites and Cave Spiders.
+- While grounded, dry and actively targeting a visible player, a crawler can perform a short horizontal scamper burst. Range, force and cooldown are independently configurable.
+- The burst is bounded and uses the shared mob scheduler, global update/scan budgets and action-bar cue. It does not implement ceiling walking or replace vanilla pathfinding.
+- The Crawler switch is exposed on the existing Nether Star advanced mob behaviour page and remains disabled by default.
+- Source-only; build and gameplay verification remain outstanding.
