@@ -29,7 +29,7 @@ public class MechanicsManager {
             Bukkit.getPluginManager().registerEvents(new AirDashHandler(plugin), plugin);
         }
 
-        if (config.getBoolean("mechanics.floor-slide.enabled", true)) {
+        if (!useAbilityMovement && config.getBoolean("mechanics.floor-slide.enabled", true)) {
             Bukkit.getPluginManager().registerEvents(new FloorSlideHandler(plugin), plugin);
         }
 
