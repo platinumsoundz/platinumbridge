@@ -2,9 +2,9 @@
 
 **Last updated:** 2026-11-09  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 2 — complete player journey and shared data contracts
+**Current work:** Batch 2 — player-data precision and persistence hardening
 **Release status:** Not release-ready
-**Last verified source HEAD before this handover update:** `72304e15d6412a9e94af9e28d8d2b283b4e68a67`
+**Current branch HEAD at handover:** `19309a0b944964ed5a87fd0f2de7f7392b847906`
 
 ## Owner rules
 
@@ -61,12 +61,24 @@ Repository navigation, agent operating guidance, generated indexes and repositor
 
 Batch 1 source implementation and test additions are committed. The tests have not been run in a verified build, and no clean Paper boot or player acceptance test is claimed. Runtime testing remains a separate verification step; it does not hold up the next source-development batch.
 
-## Batch 2 — next
+## Batch 2 — IN PROGRESS
 
+### Completed in this source slice
+- Added schema 4 exact `long` profile counters alongside existing decimal statistics.
+- Skill XP and skill levels now use exact integer counters, avoiding `double` precision loss above 2^53.
+- Existing schema 0–3 skill XP/level statistics are migrated only when they are non-negative, whole-number values that fit safely in a `long`; ambiguous legacy values are warned about and not silently rounded.
+- Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file.
+- Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
+- Added focused tests for exact long counters, overflow rejection and nested counter restoration.
+
+### Remaining in Batch 2
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
-2. Check every profile repository and write path for atomicity, rollback, schema versioning and restart safety.
-3. Establish shared content/entity identity contracts before expanding creatures and vehicles.
-4. Keep all player-facing actions accessible through the Nether Star menu and gate unavailable destinations.
+2. Add persistence tests for backup recovery, schema migration and failed writes using an isolated temporary plugin data folder.
+3. Review reward idempotency and ensure all XP/reward mutations are saved and audited consistently.
+4. Establish shared content/entity ownership and stats contracts before expanding creatures and vehicles.
+5. Check every player-facing Nether Star destination for working navigation and clear disabled states.
+
+**Verification:** source changes and tests are committed; tests/build/runtime are not yet verified.
 
 ## Preserved data and release boundary
 
