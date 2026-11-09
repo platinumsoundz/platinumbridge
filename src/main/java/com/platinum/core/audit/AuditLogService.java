@@ -53,7 +53,7 @@ public final class AuditLogService implements AutoCloseable {
     public synchronized boolean record(AuditRecord record) {
         Objects.requireNonNull(record, "record");
         if (closed || pending.size() >= MAX_QUEUE_SIZE) {
-            String message = "Audit queue unavailable/full; action record rejected: " + record.action();
+            String message = "Audit queue unavailable/full; a privileged action record was rejected.";
             if (diagnostics != null) {
                 queueFailureDiagnosticId = diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
                         DiagnosticPhase.RUNTIME, message, null).id();
@@ -64,13 +64,7 @@ public final class AuditLogService implements AutoCloseable {
             return false;
         }
         pending.add(record);
-        if (queueFailureActive && pending.size() < MAX_QUEUE_SIZE / 2) {
-            if (diagnostics != null && queueFailureDiagnosticId != null) {
-                diagnostics.markRecovered(queueFailureDiagnosticId, "Audit queue returned below its recovery threshold.");
-            }
-            queueFailureDiagnosticId = null;
-            queueFailureActive = false;
-        }
+        markQueueRecoveredIfReady();
         return true;
     }
 
@@ -113,6 +107,7 @@ public final class AuditLogService implements AutoCloseable {
                     StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             pending.remove();
         }
+        markQueueRecoveredIfReady();
         if (flushFailureActive) {
             if (diagnostics != null && flushFailureDiagnosticId != null) {
                 diagnostics.markRecovered(flushFailureDiagnosticId, "Audit log writes resumed and the pending queue flushed.");
@@ -122,6 +117,15 @@ public final class AuditLogService implements AutoCloseable {
             flushFailureDiagnosticId = null;
             flushFailureActive = false;
         }
+    }
+
+    private void markQueueRecoveredIfReady() {
+        if (!queueFailureActive || pending.size() >= MAX_QUEUE_SIZE / 2) return;
+        if (diagnostics != null && queueFailureDiagnosticId != null) {
+            diagnostics.markRecovered(queueFailureDiagnosticId, "Audit queue returned below its recovery threshold.");
+        }
+        queueFailureDiagnosticId = null;
+        queueFailureActive = false;
     }
 
     private static String toJson(AuditRecord record) {
