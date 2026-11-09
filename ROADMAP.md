@@ -155,3 +155,13 @@ Do not combine these labels into a misleading single completion percentage.
 - [x] Separate-server test checklist added: [docs/PRIVATE_TEST_SERVER_CHECKLIST.md](docs/PRIVATE_TEST_SERVER_CHECKLIST.md).
 
 **Still blocking the candidate:** GitHub Actions creates the Gradle job but assigns no runner (`runner_id=0`), executes zero steps and produces no logs/artifacts. This is currently a runner allocation/infrastructure failure, not evidence of a Java compile failure or a passing build. See [Release Readiness](docs/RELEASE_READINESS.md).
+
+
+## First-test hardening additions — 2026-11-09
+
+- [x] Dependency-aware module startup gates and unit tests.
+- [x] Corrected explicit config key for the movement-abilities module.
+- [x] Fixed Auto-Sell Chest listener annotation and registered its break protection.
+- [x] Added Auto-Sell Chest protection against explosions, fire and pistons.
+- [ ] Verify the above on a real Paper 26.1.2 runtime after CI runner allocation is restored.
+- [ ] Obtain a successful Gradle compile/test/package and verified JAR artifact.
