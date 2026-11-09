@@ -25,6 +25,7 @@ import com.platinum.command.PlatinumCommand;
 import com.platinum.menu.PlatinumMenu;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.event.Listener;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -152,6 +153,21 @@ public class Platinum extends JavaPlugin implements Listener {
             configEngine.saveConfigurations();
         }
         instance = null;
+    }
+
+    public double getSkillLevel(Player player, String skillId, double fallback) {
+        if (player == null || skillId == null || placeholderModule == null
+                || moduleRegistry == null
+                || moduleRegistry.stateOf("placeholders") != com.platinum.core.module.ModuleState.ENABLED) {
+            return fallback;
+        }
+        try {
+            String raw = placeholderModule.service().resolve(player, "%platinum_skill." + skillId + "%");
+            double value = Double.parseDouble(raw);
+            return Double.isFinite(value) ? value : fallback;
+        } catch (RuntimeException failure) {
+            return fallback;
+        }
     }
 
     public static Platinum getInstance() {
