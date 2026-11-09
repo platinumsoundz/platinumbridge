@@ -52,7 +52,10 @@ A failed workflow with no runner steps is an infrastructure result, not a compil
 - [ ] Open inventory, hotbar, chat and pause/settings screens.
 - [ ] Interact with doors, chests, crafting tables, furnaces and ordinary containers.
 - [ ] Reconnect and confirm the player returns safely.
+- [ ] As an administrator, run `/platinum platform` and record its read-only output. `UNKNOWN` is expected until a trusted platform provider is available; backend plugin absence does not prove the proxy lacks Geyser/Floodgate.
 - [ ] Record any touch-control or inventory interaction that behaves differently from Java.
+
+The administrator-only `/platinum platform` diagnostic reports the backend runtime and registered platform providers. It cannot independently inspect a MineKeep-managed proxy; confirm proxy services with the host.
 
 ### B. Shared gameplay
 - [ ] Confirm the Bedrock player receives the same server-side profile and overall level.
