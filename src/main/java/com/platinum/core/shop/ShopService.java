@@ -96,14 +96,24 @@ public final class ShopService {
     private void includeMissingVanillaItems() {
         java.util.Set<Material> alreadyListed = new java.util.HashSet<>();
         products.values().forEach(product -> alreadyListed.add(product.material()));
-        BigDecimal sellRatio = plugin.getConfig().getBigDecimal("core.shop.catalogue.default-sell-ratio",
-                new BigDecimal("0.20"));
+        BigDecimal sellRatio;
+        try {
+            sellRatio = new BigDecimal(plugin.getConfig().getString(
+                    "core.shop.catalogue.default-sell-ratio", "0.20"));
+        } catch (RuntimeException invalidRatio) {
+            sellRatio = new BigDecimal("0.20");
+        }
         if (sellRatio == null || sellRatio.signum() < 0 || sellRatio.compareTo(BigDecimal.ONE) > 0) {
             plugin.getLogger().warning("[Shop] Invalid generated sell ratio; using 0.20.");
             sellRatio = new BigDecimal("0.20");
         }
-        BigDecimal maximumPrice = plugin.getConfig().getBigDecimal("core.shop.catalogue.maximum-generated-price",
-                new BigDecimal("100000000.00"));
+        BigDecimal maximumPrice;
+        try {
+            maximumPrice = new BigDecimal(plugin.getConfig().getString(
+                    "core.shop.catalogue.maximum-generated-price", "100000000.00"));
+        } catch (RuntimeException invalidMaximum) {
+            maximumPrice = new BigDecimal("100000000.00");
+        }
         if (maximumPrice == null || maximumPrice.signum() <= 0) {
             maximumPrice = new BigDecimal("100000000.00");
         }
