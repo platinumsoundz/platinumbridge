@@ -49,4 +49,30 @@ class ProgressionServiceTest {
         assertThrows(IllegalArgumentException.class, () -> progression.addExperience(profile, -1L));
         assertThrows(IllegalArgumentException.class, () -> progression.setLevel(profile, 1001));
     }
+
+
+    @Test
+    void progressSnapshotReportsCurrentAndRemainingExperience() {
+        PlayerProfile profile = new PlayerProfile(java.util.UUID.randomUUID());
+        progression.addExperience(profile, 175L);
+        ProgressionService.ProgressSnapshot snapshot = progression.snapshot(profile);
+        assertEquals(2, snapshot.level());
+        assertEquals(100L, snapshot.currentLevelThreshold());
+        assertEquals(250L, snapshot.nextLevelThreshold());
+        assertEquals(75L, snapshot.experienceIntoLevel());
+        assertEquals(75L, snapshot.experienceRemaining());
+        assertEquals(50.0D, snapshot.percentComplete(), 0.0001D);
+        assertFalse(snapshot.maximumLevelReached());
+    }
+
+    @Test
+    void maximumLevelSnapshotDoesNotRequestAnotherLevel() {
+        ProgressionService capped = new ProgressionService(10L, 0L, 2);
+        PlayerProfile profile = new PlayerProfile(java.util.UUID.randomUUID());
+        capped.setLevel(profile, 2);
+        ProgressionService.ProgressSnapshot snapshot = capped.snapshot(profile);
+        assertEquals(2, snapshot.level());
+        assertTrue(snapshot.maximumLevelReached());
+        assertEquals(100.0D, snapshot.percentComplete());
+    }
 }
