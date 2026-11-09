@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Registers listener methods individually. A broken handler is isolated from
@@ -34,10 +36,13 @@ public final class GuardedEventRegistrar {
         Objects.requireNonNull(diagnostics, "diagnostics");
 
         List<Method> handlers = new ArrayList<>();
+        Set<String> signatures = new HashSet<>();
         for (Class<?> type = listener.getClass(); type != null && type != Object.class;
              type = type.getSuperclass()) {
             for (Method method : type.getDeclaredMethods()) {
-                if (method.isAnnotationPresent(EventHandler.class)) handlers.add(method);
+                if (!method.isAnnotationPresent(EventHandler.class) || method.isBridge() || method.isSynthetic()) continue;
+                String signature = method.getName() + java.util.Arrays.toString(method.getParameterTypes());
+                if (signatures.add(signature)) handlers.add(method);
             }
         }
         handlers.sort(Comparator.comparing(Method::getName)
