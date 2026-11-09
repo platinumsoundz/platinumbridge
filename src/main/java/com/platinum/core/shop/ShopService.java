@@ -41,7 +41,7 @@ public final class ShopService {
         products.clear();
         ConfigurationSection section = plugin.getConfig().getConfigurationSection("core.shop.products");
         if (section != null) {
-        for (String rawId : section.getKeys(false)) {
+            for (String rawId : section.getKeys(false)) {
             if (products.size() >= MAX_PRODUCTS) {
                 plugin.getLogger().warning("[Shop] Product limit reached; remaining entries ignored.");
                 break;
@@ -85,7 +85,7 @@ public final class ShopService {
             } catch (RuntimeException invalid) {
                 plugin.getLogger().warning("[Shop] Ignoring product '" + rawId + "': " + invalid.getMessage());
             }
-        }
+            }
         }
         if (plugin.getConfig().getBoolean("core.shop.catalogue.auto-include-vanilla-items", true)) {
             includeMissingVanillaItems();
