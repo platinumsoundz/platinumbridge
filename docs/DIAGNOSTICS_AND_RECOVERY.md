@@ -1,73 +1,92 @@
 # PlatinumBridge Diagnostics and Recovery
 
-**Status:** First implementation tranche — source implemented, build/runtime verification outstanding.  
-**Owner direction:** collect multiple independent failures in one pass; isolate a failed subsystem where safe; never hide an exception or continue through unsafe state.
+**Status:** Batch 1 source implementation complete; automated tests added; build and Paper runtime verification remain separate evidence items.  
+**Owner direction:** collect independent failures in one pass, isolate unsafe components, continue safe independent work, and never hide exceptions or fake recovery.
 
-## Goals
+## Operating rules
 
-PlatinumBridge diagnostics must turn a noisy, one-error-at-a-time startup experience into a bounded, de-duplicated report. The system records which subsystem failed, when it failed, how often it repeated, whether recovery was recorded, and whether other systems could continue.
-
-Diagnostics are a core platform service, not an optional third-party plugin.
-
-## Safety rules
-
-1. **Continue independent work, not unsafe dependent work.** A failed module is rolled back and marked failed. Modules that require it are marked blocked. Unrelated modules continue initialising.
-2. **Never swallow an exception silently.** A new failure is logged with its stack trace and receives a stable diagnostic ID. Reports contain sanitised summaries.
-3. **Never fake success.** A failed save, transaction, permission check or data migration remains failed. Do not retry non-idempotent operations automatically.
-4. **Isolate repeating tasks.** A repeating task registered through ModuleContext is cancelled if it throws, and the failure is recorded against its owning module. Other module tasks continue.
-5. **Keep diagnostics bounded.** At most 500 unique conditions are retained in memory per plugin run. Repeated identical conditions increment an occurrence counter instead of creating console spam.
-6. **Protect secrets.** Diagnostic summaries redact common password, token, secret, API-key and authorization assignments. Full stack traces go to the normal server logger, not the exported summary.
-7. **Preserve a critical stop.** If core bootstrap cannot safely construct the platform or establish required invariants, PlatinumBridge records a CRITICAL diagnostic and disables itself rather than running in a corrupt state.
+1. Continue independent work, not unsafe dependent work. A failed module is rolled back and marked failed; dependants are blocked; unrelated modules continue.
+2. Every caught failure receives a diagnostic ID and a server-log stack trace. Reports contain sanitised summaries.
+3. Never automatically retry non-idempotent saves, transactions or migrations.
+4. A failing repeating task is cancelled without cancelling unrelated module tasks. A one-shot failure is recorded.
+5. Listener methods are registered individually. A failing handler does not prevent other handlers from registering or running. Three consecutive failures disable only that handler; a successful call resets its consecutive-failure counter.
+6. Keep diagnostics bounded to 500 unique conditions per plugin run. Repeated conditions increment occurrence counts.
+7. Redact common password, token, secret, API-key and authorization assignments in diagnostic summaries. Full exception traces remain in the normal server log.
+8. If a core invariant cannot be established safely, record CRITICAL and disable the plugin. Optional health-monitor or UI setup failures do not abort unrelated bootstrap stages.
 
 ## Severity
 
 | Severity | Meaning | Default response |
 |---|---|---|
-| INFO | Normal disabled/diagnostic state | Continue |
-| WARNING | Optional capability unavailable or cleanup issue | Continue where safe |
-| ERROR | A module, task, event, command or menu path failed | Isolate affected component; continue independent setup |
-| CRITICAL | Core bootstrap or integrity failure | Stop unsafe plugin startup |
+| INFO | Normal startup, disabled state or recovery | Continue |
+| WARNING | Optional capability unavailable or recoverable cleanup issue | Continue where safe |
+| ERROR | A module, task, event handler, command or menu path failed | Isolate affected component; continue independent work |
+| CRITICAL | Core integrity, persistence or repeated handler failure | Stop/disable the affected unsafe component |
 
-## Diagnostic identity and grouping
+## Implemented source
 
-Each unique condition receives an ID such as `PB-SHOP-0001`. The collector groups entries by severity, subsystem, lifecycle phase, exception type and sanitised message. It stores first/last occurrence, count, recovery status and a concise recovery note.
+### Collection and reports
 
-The collector caps memory at 500 unique entries. If the cap is exceeded, the oldest entries are removed and the omitted count is reported. This avoids unbounded memory use during repeated runtime failures.
-
-## Current implementation
-
-- `DiagnosticService`: thread-safe bounded collector, stable IDs, deduplication, severity, phase, occurrence count, recovery marker, common secret redaction and report writer.
+- `DiagnosticService`: thread-safe collector, stable IDs, grouping, first/last occurrence, repeat counts, recovery markers, bounded memory, redaction and atomic report writing.
 - `DiagnosticEntry`, `DiagnosticSeverity`, `DiagnosticPhase`: immutable diagnostic data and controlled categories.
-- `ModuleRegistry`: records disabled modules, blocked dependencies, startup failures, rollback failures and shutdown failures. Existing module-level isolation remains in place.
-- `ModuleContext`: guarded repeating/one-shot tasks record runtime failures; a failed repeating task is cancelled. Resource cleanup failures are collected while remaining resources continue closing.
-- `Platinum` bootstrap: diagnostics starts before configuration. Independent event, command and menu setup blocks are attempted separately. Unsafe core bootstrap failure is recorded as CRITICAL.
-- Report output: `plugins/Platinum/diagnostics/latest-report.txt`, written after startup and during orderly shutdown.
+- Latest report: `plugins/Platinum/diagnostics/latest-report.txt`; written after startup and during orderly shutdown. A manual report refresh is available through the staff diagnostics command.
+- Search API supports case-insensitive query, severity filtering, newest-first ordering, bounded pagination and lookup by diagnostic ID.
 
-## Not yet implemented
+### Startup and module recovery
 
-- Fine-grained per-listener event-handler boundaries. Bukkit listener exceptions outside ModuleContext task wrappers still rely on the server logger until those handlers are individually guarded or routed through a shared event adapter.
-- Full configuration schema validation and per-key diagnostics.
-- Deep read/write storage checks and dependency-cycle validation.
-- A full searchable/paginated Nether Star diagnostic dashboard; the current menu entry provides a concise chat summary, and the staff command provides the recent list.
-- Live report refresh/rotation and historical report retention. The current report file is a latest-run snapshot and is overwritten on the next write.
-- Automated recovery policies beyond cancelling a repeating task that throws and rolling back a failed module.
-- Cross-platform Java/Bedrock diagnostic presentation and performance profiling.
+- `BootstrapStageRunner` executes independent bootstrap stages and records a failed stage without skipping later stages.
+- `ModuleRegistry` isolates module constructor, dependency declaration, enable, rollback and shutdown failures.
+- Dependency graph preflight detects cycles. Affected modules are blocked before startup; dependants are then blocked through normal readiness checks.
+- `ModuleContext` owns listeners, tasks and closeable resources. Cleanup continues after an individual resource fails.
 
-## Acceptance tests
+### Event and task boundaries
 
-1. Two identical failures produce one ID and increment its occurrence count.
-2. More than 500 unique conditions never grow the in-memory collector beyond its cap; the dropped count increases.
-3. Exported reports redact common secret assignments and contain no raw secret value.
-4. Recovery markers are retained in the report.
-5. A module startup exception rolls back that module and independent modules still initialise.
-6. A required dependent is blocked with a reason when its prerequisite fails.
-7. A failing repeating task is cancelled and other module tasks continue.
-8. A failed cleanup resource is recorded and later resources still close.
-9. A critical bootstrap failure produces a report and disables the plugin.
-10. Clean startup, shutdown and restart preserve the expected report and do not duplicate registrations.
+- `GuardedEventRegistrar` discovers annotated listener methods and registers each independently through Bukkit's event executor.
+- Each handler has its own consecutive-failure circuit breaker. At three consecutive failures the handler is disabled and a CRITICAL recovery diagnostic is recorded; other handlers remain registered.
+- Module repeating tasks are cancelled after their own failure; unrelated tasks continue.
+- Command and Nether Star menu listener registration use the same guarded event path.
 
-## Rollback and operational impact
+### Runtime health
 
-This tranche adds no configuration migration and does not change player data, world data, economy balances or item formats. If diagnostics causes an issue, revert the diagnostics integration commits on the development branch; do not remove the original module isolation. The standalone collector is only wired into the plugin bootstrap and module lifecycle.
+- `RuntimeHealthMonitor` checks module state transitions and plugin data-folder writability.
+- It periodically revalidates the safety-critical configuration schema. Invalid values receive a safe in-memory fallback and a diagnostic.
+- The monitor is low-frequency and self-isolates its own check failures.
 
-No live MineKeep deployment is authorised or implied.
+### Configuration and capabilities
+
+- `ConfigSchema` validates an explicit typed allowlist of safety-critical module, progression, HUD, movement and mechanic settings.
+- Invalid types/ranges are replaced in memory with documented safe defaults. The user's YAML file is not silently rewritten.
+- `ConfigurationEngine.reloadValidated()` parses the candidate YAML before reloading. Malformed YAML is rejected and leaves the active configuration unchanged.
+- `CapabilityService` maps named admin/developer capabilities to existing Bukkit permission nodes. Unknown capability IDs fail closed.
+- Developer settings remain code-registered, typed and validator-backed; sensitive changes require confirmation and all changes/failures are audited.
+
+### Audit integration and operator UI
+
+- Audit queue overflow and persistence/flush failures are reported to diagnostics; queued records are retained when a write fails.
+- Developer-setting changes and denied capability requests are audited where the audit service is available.
+- The Nether Star System Diagnostics entry opens a searchable, paginated dashboard with clickable detail pages.
+- `/platinum diagnostics search <words> [page]` filters the same dashboard; `/platinum diagnostics <page>` navigates unfiltered results; `/platinum diagnostics report` refreshes the saved report.
+- Admin module/health/config checks are permission-gated. Configuration commands are read-only validation or controlled reload; they do not install or deploy anything.
+
+## Automated test coverage added
+
+- Diagnostic grouping, secret redaction, recovery markers, bounded storage, search and pagination.
+- Dependency readiness and dependency-cycle detection.
+- Handler circuit-breaker threshold and reset behaviour.
+- Independent bootstrap stage continuation after an injected failure.
+- Configuration type/range fallback behaviour.
+- Capability mapping, duplicate registration and unknown-capability denial.
+
+**Evidence status:** tests are committed but have not been executed in a verified build in this handover. No Paper runtime or player acceptance test is claimed.
+
+## Remaining future hardening (not Batch 1 completion gates)
+
+- Expand the typed configuration schema to cover every gameplay key and add per-setting reload policies, preview/apply/cancel and migration support.
+- Add explicit deep storage read/write probes, persistence latency metrics and audit backlog thresholds.
+- Add optional integration capability adapters and cross-platform diagnostics presentation.
+- Add long-term report rotation/history and an operator export workflow.
+- Run the unit suite, clean build, disposable Paper boot and deliberate failure-injection acceptance when a test environment is available.
+
+## Safety and rollback
+
+This work adds no player-data migration and changes no economy balances, world data or live MineKeep configuration. All changes remain on the development branch. No merge, release, deployment or live-server operation is authorised or implied.
