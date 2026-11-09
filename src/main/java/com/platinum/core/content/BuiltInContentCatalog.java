@@ -35,7 +35,7 @@ public final class BuiltInContentCatalog {
         // Reserve the five canonical universe content IDs without inventing
         // names, descriptions, abilities, or visual assets.
         for (ContentId sleeveId : SleeveIds.all()) {
-            content.register(new ContentDefinition(sleeveId, ContentKind.OTHER, 1, Map.of()));
+            content.register(new ContentDefinition(sleeveId, ContentKind.SLEEVE, 1, Map.of()));
         }
     }
 }
