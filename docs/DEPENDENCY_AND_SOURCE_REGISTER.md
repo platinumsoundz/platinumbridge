@@ -70,7 +70,7 @@ No file has been deleted, copied, shaded, uploaded elsewhere or installed on a s
 | `worldedit-bukkit-7.4.4.jar` | 7,707,538 | `507cad8885d3ded67127de5c6398fb45f86ef626` | Unknown | Unknown | Unknown |
 | `worldguard-bukkit-7.0.17.jar` | 1,177,934 | `e19a2191e0084d6dac0b3980b46b74ca453c41c4` | Unknown | Unknown | Unknown |
 
-All entries currently have upstream/source, licence and runtime status marked **Unknown / unverified** pending evidence. Do not redistribute or package any of these artefacts until those fields are verified.
+All entries currently have upstream/source, licence and runtime status marked **Unknown / unverified** pending evidence. A repository-wide tracked-tree filename scan found no LICENSE, LICENCE, NOTICE, COPYING or attribution/third-party notice files. This absence does not prove the upstream projects lack licences; it means the repository currently supplies no local licence evidence. Do not redistribute or package any of these artefacts until those fields are verified.
 
 ## 3. Build dependency usage
 
