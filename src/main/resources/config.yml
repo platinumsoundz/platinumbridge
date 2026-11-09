@@ -540,6 +540,288 @@ core:
         price: '4500.00'
         sell-price: '0.00'
         name: Creeper Spawner
+
+      spruce_log_bundle:
+        category: blocks
+        material: SPRUCE_LOG
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Spruce Logs x8
+      birch_log_bundle:
+        category: blocks
+        material: BIRCH_LOG
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Birch Logs x8
+      white_wool_bundle:
+        category: blocks
+        material: WHITE_WOOL
+        amount: 16
+        price: '40.00'
+        sell-price: '10.00'
+        name: White Wool x16
+      bricks_bundle:
+        category: blocks
+        material: BRICKS
+        amount: 8
+        price: '48.00'
+        sell-price: '12.00'
+        name: Bricks x8
+      gravel_bundle:
+        category: blocks
+        material: GRAVEL
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Gravel x16
+      clay_bundle:
+        category: blocks
+        material: CLAY
+        amount: 8
+        price: '36.00'
+        sell-price: '9.00'
+        name: Clay x8
+      ice_bundle:
+        category: blocks
+        material: ICE
+        amount: 8
+        price: '48.00'
+        sell-price: '12.00'
+        name: Ice x8
+      snow_block_bundle:
+        category: blocks
+        material: SNOW_BLOCK
+        amount: 8
+        price: '24.00'
+        sell-price: '6.00'
+        name: Snow Blocks x8
+      sea_lantern_bundle:
+        category: blocks
+        material: SEA_LANTERN
+        amount: 4
+        price: '80.00'
+        sell-price: '20.00'
+        name: Sea Lanterns x4
+      bookshelf:
+        category: blocks
+        material: BOOKSHELF
+        amount: 1
+        price: '65.00'
+        sell-price: '16.25'
+        name: Bookshelf
+      granite_bundle:
+        category: blocks
+        material: GRANITE
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Granite x16
+      copper_block:
+        category: blocks
+        material: COPPER_BLOCK
+        amount: 1
+        price: '72.00'
+        sell-price: '18.00'
+        name: Copper Block
+      tuff_bundle:
+        category: blocks
+        material: TUFF
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Tuff x16
+      basalt_bundle:
+        category: nether
+        material: BASALT
+        amount: 16
+        price: '32.00'
+        sell-price: '8.00'
+        name: Basalt x16
+      cooked_cod_bundle:
+        category: food
+        material: COOKED_COD
+        amount: 8
+        price: '28.00'
+        sell-price: '7.00'
+        name: Cooked Cod x8
+      cookie_bundle:
+        category: food
+        material: COOKIE
+        amount: 16
+        price: '20.00'
+        sell-price: '5.00'
+        name: Cookies x16
+      melon_slice_bundle:
+        category: food
+        material: MELON_SLICE
+        amount: 16
+        price: '16.00'
+        sell-price: '4.00'
+        name: Melon Slices x16
+      cake:
+        category: food
+        material: CAKE
+        amount: 1
+        price: '45.00'
+        sell-price: '11.25'
+        name: Cake
+      golden_apple:
+        category: food
+        material: GOLDEN_APPLE
+        amount: 1
+        price: '180.00'
+        sell-price: '45.00'
+        name: Golden Apple
+      enchanted_golden_apple:
+        category: food
+        material: ENCHANTED_GOLDEN_APPLE
+        amount: 1
+        price: '1800.00'
+        sell-price: '450.00'
+        name: Enchanted Golden Apple
+      iron_block:
+        category: ores
+        material: IRON_BLOCK
+        amount: 1
+        price: '90.00'
+        sell-price: '22.50'
+        name: Iron Block
+      gold_block:
+        category: ores
+        material: GOLD_BLOCK
+        amount: 1
+        price: '144.00'
+        sell-price: '36.00'
+        name: Gold Block
+      diamond_block:
+        category: ores
+        material: DIAMOND_BLOCK
+        amount: 1
+        price: '1080.00'
+        sell-price: '270.00'
+        name: Diamond Block
+      netherite_ingot:
+        category: ores
+        material: NETHERITE_INGOT
+        amount: 1
+        price: '2400.00'
+        sell-price: '600.00'
+        name: Netherite Ingot
+      totem_of_undying:
+        category: weapons
+        material: TOTEM_OF_UNDYING
+        amount: 1
+        price: '2500.00'
+        sell-price: '625.00'
+        name: Totem of Undying
+      iron_shovel:
+        category: weapons
+        material: IRON_SHOVEL
+        amount: 1
+        price: '55.00'
+        sell-price: '13.75'
+        name: Iron Shovel
+      netherite_sword:
+        category: weapons
+        material: NETHERITE_SWORD
+        amount: 1
+        price: '1800.00'
+        sell-price: '450.00'
+        name: Netherite Sword
+      tnt_bundle:
+        category: redstone
+        material: TNT
+        amount: 4
+        price: '160.00'
+        sell-price: '40.00'
+        name: TNT x4
+      slimeball_bundle:
+        category: redstone
+        material: SLIME_BALL
+        amount: 8
+        price: '80.00'
+        sell-price: '20.00'
+        name: Slimeballs x8
+      dispenser:
+        category: redstone
+        material: DISPENSER
+        amount: 2
+        price: '56.00'
+        sell-price: '14.00'
+        name: Dispensers x2
+      zombie_spawn_egg:
+        category: misc
+        material: ZOMBIE_SPAWN_EGG
+        amount: 1
+        price: '180.00'
+        sell-price: '45.00'
+        name: Zombie Spawn Egg
+      skeleton_spawn_egg:
+        category: misc
+        material: SKELETON_SPAWN_EGG
+        amount: 1
+        price: '200.00'
+        sell-price: '50.00'
+        name: Skeleton Spawn Egg
+      spider_spawn_egg:
+        category: misc
+        material: SPIDER_SPAWN_EGG
+        amount: 1
+        price: '160.00'
+        sell-price: '40.00'
+        name: Spider Spawn Egg
+      creeper_spawn_egg:
+        category: misc
+        material: CREEPER_SPAWN_EGG
+        amount: 1
+        price: '240.00'
+        sell-price: '60.00'
+        name: Creeper Spawn Egg
+      white_dye_bundle:
+        category: misc
+        material: WHITE_DYE
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: White Dye x16
+      red_dye_bundle:
+        category: misc
+        material: RED_DYE
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Red Dye x16
+      blue_dye_bundle:
+        category: misc
+        material: BLUE_DYE
+        amount: 16
+        price: '24.00'
+        sell-price: '6.00'
+        name: Blue Dye x16
+      end_rod_bundle:
+        category: nether
+        material: END_ROD
+        amount: 4
+        price: '120.00'
+        sell-price: '30.00'
+        name: End Rods x4
+      purpur_block_bundle:
+        category: nether
+        material: PURPUR_BLOCK
+        amount: 16
+        price: '80.00'
+        sell-price: '20.00'
+        name: Purpur Blocks x16
+      elytra:
+        category: nether
+        material: ELYTRA
+        amount: 1
+        price: '5000.00'
+        sell-price: '1250.00'
+        name: Elytra
+
   modules:
     profiles:
       enabled: true
