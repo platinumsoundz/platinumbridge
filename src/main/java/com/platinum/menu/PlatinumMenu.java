@@ -140,7 +140,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int slot = event.getRawSlot();
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
-            case PROFILE, PROGRESSION -> {
+            case PROFILE -> {
+                if (slot == 12) openSleeves(player);
+                else if (slot == BACK_SLOT) openMain(player);
+            }
+            case PROGRESSION -> {
                 if (slot == BACK_SLOT) openMain(player);
             }
             case SLEEVES -> handleSleeveClick(player, slot);
