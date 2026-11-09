@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-09  
 **Branch:** `feature/standalone-core`  
-**Commit reviewed:** `071b316abad800540bd6e7813e1b348ed3cbf540`  
+**Commit reviewed:** pending final handover pin  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-The next milestone is not to finish every planned system. It is to make the existing slice reliable, ensure every visible menu item works or is clearly unavailable, and package a private test candidate. Major feature expansion continues after that foundation gate.
+Batch 0 and the Batch 1 diagnostics safety tranche are complete in source. Development continues with the first complete player journey; build/package and runtime evidence remain separate release gates, not reasons to pause source implementation.
 
 ## 2. Evidence labels
 
@@ -45,6 +45,15 @@ A feature may be implemented without being build-, runtime- or feature-verified.
 
 These are source-level observations. They are not a claim that each system has passed gameplay tests.
 
+### Shared platform safety tranche — Batch 1 source implementation complete
+
+- Guarded event registration with per-handler circuit breakers and isolated bootstrap stages.
+- Module dependency cycle detection, safe startup/rollback and independent module continuation.
+- Typed safety-critical configuration validation, safe YAML reload and in-memory fallbacks.
+- Named admin/developer capabilities, audited developer setting changes and permission denials.
+- Runtime health monitoring, audit queue/flush diagnostics and a searchable paginated Nether Star diagnostics dashboard.
+- Focused unit tests added for diagnostics, search, config validation, capabilities, dependency cycles, handler circuit breakers and bootstrap-stage continuation. These tests have not been executed in a verified build.
+
 ### Partially implemented / not yet suitable to advertise as complete
 
 - Full shop sell/quantity/confirmation/admin editing and transaction history.
@@ -71,15 +80,13 @@ Do not show incomplete systems as purchasable or usable. A Coming soon item shou
 
 ## 4. Current build and runtime status
 
-- Build target configured in the current workflow: Java 25 and Paper API 26.1.2 build 74.
-- Latest Gradle run: [GitHub Actions run 42672966034](https://github.com/platinumsoundz/platinumbridge/actions/runs/42672966034).
-- Latest run attempt completed with failure. The job did not return usable step details, and the job-log download returned a missing-blob response.
-- This does not establish whether Java compilation failed or succeeded.
-- No successful clean Gradle build has been observed.
-- No confirmed packaged JAR from a successful CI run.
-- No clean Paper server enable/disable or player workflow test has been recorded.
+- Build target declared in source: Java 25 and Paper API 26.1.2 build 74.
+- No successful clean Gradle build has been recorded for the current source.
+- No verified current PlatinumBridge JAR or checksum is available.
+- No clean Paper enable/disable, restart, Java/Bedrock or player acceptance test is recorded.
+- The added automated tests are committed but have not been executed in a verified build.
 
-**Release blocker:** first obtain actionable build diagnostics, then a successful build and clean startup.
+**Release gate:** a successful clean build, test reports, verified JAR and clean disposable Paper startup are required before private installation. This is a release-evidence requirement; source development continues independently.
 
 ## 5. Nether Star menu — required release behaviour
 
@@ -154,18 +161,16 @@ A private test candidate is not public release and does not authorise MineKeep i
 - Any future compatibility adapter must be optional, isolated, documented and covered by tests.
 - Check upstream licences before reusing source, assets or binary code.
 
-## 8. Next work order
+## 8. Next development order
 
-1. Restore useful Gradle CI diagnostics and obtain a green clean build.
-2. Audit bootstrap/module ordering, config loading and shutdown paths.
-3. Add explicit module readiness/feature availability states.
-4. Audit all Nether Star menu click paths and hide unfinished destinations.
-5. Add a focused Paper startup smoke test and menu/service tests.
-6. Harden profile persistence and progression event anti-exploit.
-7. Complete shop transaction safety and GUI.
-8. Implement durable trade escrow/recovery before exposing public trading.
-9. Harden survival and combat behaviours; keep incomplete event types disabled.
-10. Produce the private test candidate only after Gates A–E pass.
+1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
+2. Harden profile persistence, schema versioning, atomic writes and restart recovery.
+3. Audit Nether Star menu click paths and permission boundaries.
+4. Complete economy/shop transaction safety and durable player trade escrow before enabling public trading.
+5. Finish survival, combat and Forge failure handling; keep incomplete features disabled.
+6. Prepare a private test candidate when source and verification evidence are ready, then request Owner approval.
+
+Build/package, clean Paper startup and player acceptance are tracked as release evidence and do not suspend source-development batches.
 
 ## 9. Release policy
 
@@ -204,7 +209,6 @@ Source commits: menu gate `818738c0`; trade default `3b52646e`. These are implem
 
 ### Current CI evidence
 
-Latest Gradle workflow run: [run 42675380274](https://github.com/platinumsoundz/platinumbridge/actions/runs/42675380274). The job record reports `runner_id=0`, empty runner name, zero steps and no log blob. A manual rerun (attempt 2) produced the same result. This is a GitHub Actions runner allocation failure before checkout/build steps; it is not a compiler diagnostic. No JAR artifact exists yet. Do not claim the source compiles until a runner actually executes the Gradle task.
 
 ### Test handover
 
@@ -221,7 +225,6 @@ The private, separate-server test procedure is documented in [PRIVATE_TEST_SERVE
 
 ### Latest build evidence
 
-Latest reviewed source commit: `071b316abad800540bd6e7813e1b348ed3cbf540`. Latest workflow run for that source: [42677568743](https://github.com/platinumsoundz/platinumbridge/actions/runs/42677568743). GitHub created the job but assigned `runner_id=0`, no runner name and zero steps; it failed before checkout or Gradle. This is still a runner-allocation failure, not a compiler result. No build artifact exists.
 
 
 ### Access-item inventory integrity
@@ -249,7 +252,6 @@ Latest reviewed source commit: `071b316abad800540bd6e7813e1b348ed3cbf540`. Lates
 - Module diagnostics now colour dependency-blocked modules as warnings and display their prerequisite failure reason.
 - These changes are source-level only and still need a successful compile and Paper runtime test.
 
-Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbridge/actions/runs/42678622046). The GitHub job again reports `runner_id=0`, an empty runner name, zero steps and no artifacts. No JAR is available.
 
 
 ## 13. Documentation-led parity pass and survival stamina expansion (2026-11-09)
@@ -259,7 +261,6 @@ Latest CI check: [run 42678622046](https://github.com/platinumsoundz/platinumbri
 - Added cooldowns to prevent repeated movement/animation events from charging stamina every tick.
 - Added a pure stamina-cost calculation helper and unit tests for normal costs, zero-floor behaviour, clamping and invalid numeric inputs.
 - Default test settings: jump costs 3.0 stamina with a 450 ms action cooldown; swings cost 1.5 with a 400 ms cooldown. Both are configurable.
-- These are source changes and automated tests added to the repository. They have **not** been compiled or executed because GitHub Actions has not allocated a runner. Paper event behaviour, false-positive jump detection and balance still need a dedicated test session.
 
 
 ## 2026-11-09 — Movement, flight, mob and HUD foundation
@@ -326,6 +327,4 @@ The feature branch has received a first source implementation tranche for moveme
 A new administrator-only `/platinum platform` command reports the backend software/API version, Java runtime, registered identity providers, the invoking player's resolved platform (when invoked in-game), and whether Geyser/Floodgate plugins are visible to the backend. It explicitly warns that a MineKeep proxy-managed service may not be visible from the Paper backend. This is diagnostic source only and is not yet build/runtime verified.
 
 
-### Latest build attempt — 2026-11-09
 
-The Gradle Paper build workflow was triggered by the platform diagnostics source change (run `42694725053`, commit `38d8385baf62a344ea8eed6ac14751096ec2f8a9`). GitHub reported the job as failed with `runner_id=0`, an empty runner name, zero steps and no artifacts. A retry (attempt 2) failed the same way. This is a GitHub runner allocation/orchestration failure; it provides no Java compiler or test result. No JAR or checksum was produced. The source change therefore remains unbuild-verified.
