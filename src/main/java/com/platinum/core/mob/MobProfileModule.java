@@ -111,16 +111,16 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     public void refreshLoadedEntities() {
         if (plugin == null || levelKey == null || rankKey == null || nameplateKey == null) return;
-        boolean visible = plugin.getConfig().getBoolean("core.mobs.enabled", false)
+        boolean profilesEnabled = plugin.getConfig().getBoolean("core.mobs.enabled", false);
+        boolean visible = profilesEnabled
                 && plugin.getConfig().getBoolean("core.hud.enabled", true)
                 && plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true);
         for (var world : plugin.getServer().getWorlds()) {
             for (var entity : world.getEntities()) {
                 if (!(entity instanceof Monster monster)) continue;
-                if (visible) {
-                    ensureProfile(monster);
-                    updateNameplate(monster);
-                } else clearOwnedNameplate(monster);
+                if (profilesEnabled) ensureProfile(monster);
+                if (visible) updateNameplate(monster);
+                else clearOwnedNameplate(monster);
             }
         }
     }
