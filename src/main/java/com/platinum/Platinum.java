@@ -8,6 +8,7 @@ import com.platinum.core.combat.CombatModule;
 import com.platinum.core.item.ItemModule;
 import com.platinum.core.ui.UIModule;
 import com.platinum.core.audit.AuditModule;
+import com.platinum.core.economy.EconomyModule;
 import com.platinum.manager.BridgeManager;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
@@ -39,6 +40,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ItemModule itemModule;
     private UIModule uiModule;
     private AuditModule auditModule;
+    private EconomyModule economyModule;
 
     @Override
     public void onEnable() {
@@ -67,12 +69,14 @@ public class Platinum extends JavaPlugin implements Listener {
             itemModule = new ItemModule();
             uiModule = new UIModule();
             auditModule = new AuditModule();
+            economyModule = new EconomyModule();
             moduleRegistry.register(playerProfileModule);
             moduleRegistry.register(abilityModule);
             moduleRegistry.register(combatModule);
             moduleRegistry.register(itemModule);
             moduleRegistry.register(uiModule);
             moduleRegistry.register(auditModule);
+            moduleRegistry.register(economyModule);
             moduleRegistry.enableAll();
 
             new com.platinum.events.EventsRegister(this).registerAll();
@@ -160,5 +164,9 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public AuditModule getAuditModule() {
         return auditModule;
+    }
+
+    public EconomyModule getEconomyModule() {
+        return economyModule;
     }
 }
