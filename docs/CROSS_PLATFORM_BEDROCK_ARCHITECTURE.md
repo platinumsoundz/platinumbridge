@@ -176,3 +176,18 @@ The manifest and metadata generators only create metadata files. They do not yet
 - Geyser resource packs: https://geysermc.org/wiki/geyser/packs/
 - Microsoft Bedrock resource-pack guide: https://learn.microsoft.com/minecraft/creator/documents/resourcepack
 - Microsoft Bedrock pack manifest reference: https://learn.microsoft.com/minecraft/creator/reference/content/addonsreference/packmanifest
+
+
+## 10. First-party content catalog and legacy identity bridge
+
+The first vertical slice uses two items confirmed in the existing source code:
+- Platinum Sword: existing server identity `weapon.platinum_sword`
+- Grappling Hook: existing server identity `utility.grappling_hook`
+
+The cross-platform catalog assigns stable namespaced identities:
+- `platinum:platinum_sword`
+- `platinum:grappling_hook`
+
+These are additional canonical identities, not replacements for the existing item IDs. `LegacyContentIdentityRegistry` resolves the old IDs to canonical IDs and can resolve a canonical ID back to its original legacy ID. Existing `ItemIdentityService` values and item factory constants remain unchanged.
+
+The built-in catalog currently registers these two item definitions with schema version 1 and no asset references. This is intentional: metadata registration does not imply that Java/Bedrock textures, models, mappings, or pack archives exist yet. The next asset milestone must attach verified platform outputs without changing the legacy identity values.
