@@ -165,7 +165,8 @@ public final class SurvivalModule implements PlatinumModule {
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
                 world.getPlayers().forEach(p -> p.sendTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20));
             }
-            if (world.hasStorm() && !world.isThundering() && !acidStorms.containsKey(world.getUID())
+            if (context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
+                    && world.hasStorm() && !world.isThundering() && !acidStorms.containsKey(world.getUID())
                     && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.acid-rain-chance-per-check", 0.02)) {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
@@ -316,7 +317,8 @@ public final class SurvivalModule implements PlatinumModule {
                     || System.currentTimeMillis() >= acidStorms.get(e.getPlayer().getWorld().getUID())
                     || !e.getPlayer().getWorld().hasStorm() || e.getPlayer().getWorld().isThundering()
                     || e.getTo() == null || !e.getTo().getBlock().getType().isAir()
-                    || e.getTo().getBlock().getLightFromSky() == 0) return;
+                    || e.getTo().getBlock().getLightFromSky() == 0
+                    || e.getTo().getWorld().getHighestBlockYAt(e.getTo().getBlockX(), e.getTo().getBlockZ()) > e.getTo().getBlockY()) return;
             Player player = e.getPlayer();
             long now = System.currentTimeMillis();
             if (now - lastAcidExposure.getOrDefault(player.getUniqueId(), 0L) >= 5_000L && random.nextDouble() < 0.03) {
