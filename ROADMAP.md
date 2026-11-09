@@ -206,6 +206,15 @@ Do not combine these labels into a misleading single completion percentage.
 - [x] Add owner-scoped boss-bar priority arbitration, expiry and restoration foundation (source only; unverified).
 - [ ] Build and test all new modules on a clean Paper test server.
 - [ ] Wire boss/event producers to owner-scoped boss-bar requests; finish event HUD, rotating sidebar and full player/mob nameplate coordination.
+- [x] Add source-only ground-hunter pursuit, agile-skirmisher dodge and spider climbing-assist behaviours behind independent disabled-by-default switches.
 - [ ] Implement remaining mountaineering, traversal, aquatic, flight equipment/weather and mob special-AI mechanics.
 
 These checkboxes mean source implementation only. They do not mean compile, runtime or gameplay verification.
+
+
+## 2026-11-09 — mob movement archetype expansion
+
+- [x] Extend the central budgeted mob scheduler with a separate agile-skirmisher dodge for skeletons and strays.
+- [x] Add a spider/cave-spider climbing assist that only operates while vanilla climbing is already active and the target is above.
+- [x] Give each archetype independent config values and persistent cooldowns; retain shared per-player and global scan/update caps.
+- [ ] Compile, test and tune all three behaviours on a disposable Paper server. These are source implementations only; all mob movement switches remain disabled by default.
