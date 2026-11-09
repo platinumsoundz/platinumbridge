@@ -1,6 +1,7 @@
 package com.platinum.core.module;
 
 import org.junit.jupiter.api.Test;
+import com.platinum.core.item.ItemModule;
 
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,11 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ModuleRegistryDependencyTest {
+
+    @Test
+    void itemIdentityModuleRequiresCanonicalContentRegistry() {
+        assertEquals(List.of("content"), new ItemModule().dependencies());
+    }
 
     @Test
     void allEnabledDependenciesAllowModuleToStart() {
