@@ -26,6 +26,11 @@ public final class ForgeModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<String> dependencies() {
+        return java.util.List.of("profiles", "economy", "items", "audit", "skills");
+    }
+
+    @Override
     public String displayName() {
         return "Platinum Forge";
     }
