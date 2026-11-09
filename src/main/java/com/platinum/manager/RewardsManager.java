@@ -87,6 +87,18 @@ public class RewardsManager {
     }
 
     /**
+     * Removes a provider when its bridge is stopped or reloaded. This prevents
+     * stale integrations from remaining in the reward pipeline.
+     */
+    public void unregisterProvider(RewardProvider provider) {
+        if (provider == null) {
+            return;
+        }
+        providers.remove(provider);
+        providerDiagnostics.remove(provider);
+    }
+
+    /**
      * Compatibility entry point for older callers. Since it creates a fresh
      * transaction ID, callers that can retry must migrate to the stable-ID
      * overload to receive duplicate protection.
