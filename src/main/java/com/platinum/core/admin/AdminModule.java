@@ -34,7 +34,7 @@ public final class AdminModule implements PlatinumModule {
         if (audit == null) {
             throw new IllegalStateException("Audit module must be registered before admin tools.");
         }
-        developerSettings = new DeveloperSettingsService(audit.audit());
+        developerSettings = new DeveloperSettingsService(audit.audit(), plugin.getDiagnosticService());
 
         registerDoubleSetting(plugin, "movement.double-jump.base-height",
                 "mechanics.double-jump.base-height", 0.1D, 3.0D,
