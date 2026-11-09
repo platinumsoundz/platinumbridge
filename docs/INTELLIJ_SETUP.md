@@ -20,7 +20,7 @@ Gradle is the project's intended primary build system.
 
 - Open the repository root — the folder containing `settings.gradle`, `build.gradle` and `gradlew`.
 - IntelliJ should detect the Gradle project automatically.
-- Set the Gradle JVM to a compatible installed JDK. The current repository baseline is Java 21; the final Paper/Java target remains subject to the compatibility audit.
+- Set the Gradle JVM to an installed **JDK 25**. The feature branch now targets MineKeep's Paper 26.1.2 environment and uses Java 25 bytecode.
 - Use the Gradle tool window or the built-in terminal to run:
 
 ```bash
@@ -40,7 +40,7 @@ The plugin JAR is produced under `build/libs/` if the build succeeds.
 IntelliJ IDEA can work with both Gradle and Maven projects. A repository may contain both `build.gradle` and `pom.xml`, but the two build descriptions must be kept consistent if both are expected to build the same artifact.
 
 Current repository findings:
-- Gradle has a wrapper and currently declares Java 21 and Paper API 1.20.1.
+- Gradle has a wrapper and now declares Java 25 and Paper API 26.1.2.
 - The current `pom.xml` is only a dependency/repository fragment: it is missing the outer Maven `project` element and project/build metadata, so it is not currently a complete standalone Maven project descriptor.
 - The Maven dependency list differs from Gradle's broad local `libs/*.jar` compile classpath.
 
@@ -58,6 +58,6 @@ Before editing:
 
 ## 5. What should be in Git
 
-The source code, Gradle wrapper, build files, documentation, resources and tests belong in Git. Machine-specific IDE caches, build output, local credentials, live server data and generated runtime files generally do not.
+The source code, Gradle wrapper, build files, documentation, resources and tests belong in Git. Machine-specific IDE caches, build output, local credentials, live server data and generated runtime files generally do not. A root `.gitignore` now excludes new Gradle output, local runtime logs and environment secrets; it does not automatically untrack files already committed.
 
 Do not manually delete existing tracked `.idea/`, `server/` or `libs/` content as part of setting up IntelliJ. Those existing repository contents are under audit and need a separate reviewed decision.
