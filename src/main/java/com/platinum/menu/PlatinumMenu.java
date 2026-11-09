@@ -505,6 +505,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String path = RPG_SETTING_PATHS[i];
             plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
             plugin.saveConfig();
+            refreshMobNameplates();
             openRpgSystems(player);
             return;
         }
@@ -537,6 +538,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String path = RPG_MOB_PATHS[i];
             plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
             plugin.saveConfig();
+            refreshMobNameplates();
             openRpgMobSettings(player);
             return;
         }
@@ -571,8 +573,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String path = RPG_ADVANCED_PATHS[i];
             plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
             plugin.saveConfig();
+            refreshMobNameplates();
             openRpgAdvancedSettings(player);
             return;
+        }
+    }
+
+    private void refreshMobNameplates() {
+        if (plugin.getMobProfileModule() != null) {
+            plugin.getMobProfileModule().refreshLoadedEntities();
         }
     }
 
@@ -617,6 +626,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String path = RPG_WORLD_PATHS[i];
             plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
             plugin.saveConfig();
+            refreshMobNameplates();
             openRpgWorldSettings(player);
             return;
         }
