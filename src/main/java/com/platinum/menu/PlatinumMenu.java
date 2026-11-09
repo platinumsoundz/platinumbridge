@@ -419,15 +419,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             "core.hud.boss-bars.arbitration", "core.movement.enabled",
             "core.movement.freerunning.double-jump", "core.movement.freerunning.combat-roll",
             "core.movement.freerunning.sliding", "core.movement.freerunning.air-dash",
-            "core.movement.freerunning.wall-jumping", "mechanics.ability-engine-movement.enabled"
+            "core.movement.freerunning.wall-jumping"
     };
     private static final String[] RPG_SETTING_LABELS = {
             "Freerunning", "Mountaineering", "Advanced Traversal", "Aquatic Movement", "Aerial & Flight",
             "Mob Profiles", "Mob Special AI", "Mob Nameplates", "Boss Bar Arbitration", "All Player Movement",
-            "Double Jump", "Combat Roll", "Floor Slide", "Air Dash", "Wall Jump", "Ability Engine Migration"
+            "Double Jump", "Combat Roll", "Floor Slide", "Air Dash", "Wall Jump"
     };
     private static final int[] RPG_SETTING_SLOTS = {
-            10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+            10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
     };
 
     private void openRpgSystems(Player player) {
