@@ -33,9 +33,7 @@ public class BackDashHandler implements Listener {
         player.setAllowFlight(false);
         cooldowns.put(player.getUniqueId(), System.currentTimeMillis());
 
-        String agilityRaw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%");
-        double agilityLevel = 0.0;
-        try { agilityLevel = Double.parseDouble(agilityRaw); } catch (NumberFormatException e) { agilityLevel = 1.0; }
+        double agilityLevel = plugin.getSkillLevel(player, "agility", 1.0);
 
         double baseJump = plugin.getConfig().getDouble("mechanics.double-jump.base-height", 0.6);
         double finalJump = baseJump + (agilityLevel * 0.01);
