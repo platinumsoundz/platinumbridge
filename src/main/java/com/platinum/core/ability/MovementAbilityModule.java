@@ -17,7 +17,9 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.util.Vector;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -38,6 +40,7 @@ public final class MovementAbilityModule implements PlatinumModule {
     private AbilityService abilities;
     private SurvivalModule survival;
     private final Set<UUID> grantedDoubleJumpFlight = new HashSet<>();
+    private final Map<UUID, String> traversalStates = new HashMap<>();
 
     @Override
     public String id() { return "movement-abilities"; }
@@ -141,6 +144,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         velocity.setY(Math.max(velocity.getY(), height));
         player.setVelocity(velocity);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.65F, 1.6F);
+        movementCue(player, "✦ DOUBLE JUMP", "Second jump activated");
     }
 
     private void airDash(Player player) {
@@ -150,6 +154,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         Vector dash = player.getLocation().getDirection().normalize().multiply(multiplier);
         dash.setY(Math.max(-0.35D, Math.min(0.15D, downward)));
         player.setVelocity(dash);
+        movementCue(player, "➤ AIR DASH", "Air dash activated");
     }
 
     private void combatRoll(Player player) {
@@ -162,6 +167,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         if (direction.lengthSquared() < 0.01D) return;
         player.setVelocity(direction.normalize().multiply(multiplier).setY(-0.05D));
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.8F);
+        movementCue(player, "↻ COMBAT ROLL", "Combat roll activated");
     }
 
     private void floorSlide(Player player) {
@@ -171,6 +177,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         if (direction.lengthSquared() < 0.01D) return;
         player.setVelocity(direction.multiply(multiplier).setY(0.08D));
         player.getWorld().playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.45F, 1.4F);
+        movementCue(player, "⇢ SLIDING", "Freerun slide activated");
     }
 
     private Vector findWallNormal(Player player) {
@@ -195,6 +202,38 @@ public final class MovementAbilityModule implements PlatinumModule {
         launch.setY(Math.max(vertical, player.getVelocity().getY()));
         player.setVelocity(launch);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.7F, 1.35F);
+        movementCue(player, "↑ WALL JUMP", "Wall jump activated");
+    }
+
+    private void movementCue(Player player, String title, String detail) {
+        if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.hud.combat-feedback.movement-abilities", true)) return;
+        plugin.getUiModule().service().actionBar(player,
+                org.bukkit.ChatColor.AQUA + title + org.bukkit.ChatColor.DARK_GRAY + " • "
+                        + org.bukkit.ChatColor.GRAY + detail, 25, 24L);
+    }
+
+    private void updateTraversalIndicator(Player player) {
+        if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.hud.combat-feedback.traversal-state", true)) return;
+        String state = player.isClimbing() ? "climbing"
+                : player.isGliding() ? "gliding"
+                : player.isSwimming() ? "swimming" : "";
+        UUID id = player.getUniqueId();
+        String previous = traversalStates.getOrDefault(id, "");
+        if (state.equals(previous)) return;
+        if (state.isEmpty()) traversalStates.remove(id);
+        else {
+            traversalStates.put(id, state);
+            String label = switch (state) {
+                case "climbing" -> "↑ CLIMBING";
+                case "gliding" -> "✈ GLIDING";
+                case "swimming" -> "≈ SWIMMING";
+                default -> "";
+            };
+            plugin.getUiModule().service().actionBar(player,
+                    org.bukkit.ChatColor.GREEN + label, 12, 30L);
+        }
     }
 
     @Override
@@ -206,6 +245,7 @@ public final class MovementAbilityModule implements PlatinumModule {
             }
         }
         grantedDoubleJumpFlight.clear();
+        traversalStates.clear();
     }
 
     private final class MovementInputListener implements Listener {
@@ -218,6 +258,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         @EventHandler(ignoreCancelled = true)
         public void onGroundReset(PlayerMoveEvent event) {
             Player player = event.getPlayer();
+            updateTraversalIndicator(player);
             if (!isSurvivalPlayer(player) || player.isGliding() || player.isInsideVehicle()) return;
             if (player.isOnGround()) syncDoubleJumpFlight(player);
         }
@@ -237,6 +278,7 @@ public final class MovementAbilityModule implements PlatinumModule {
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
             Player player = event.getPlayer();
+            traversalStates.remove(player.getUniqueId());
             if (grantedDoubleJumpFlight.remove(player.getUniqueId()) && !player.isFlying()) {
                 player.setAllowFlight(false);
             }
