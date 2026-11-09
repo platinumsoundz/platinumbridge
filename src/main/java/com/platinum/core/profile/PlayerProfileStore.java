@@ -75,6 +75,9 @@ public final class PlayerProfileStore {
             throw new IOException("Profile UUID mismatch in file " + file + ".");
         }
         int schema = yaml.getInt("schema-version", 0);
+        if (schema < 0) {
+            throw new IOException("Profile " + playerId + " has invalid negative schema " + schema + ".");
+        }
         if (schema > PlayerProfile.CURRENT_SCHEMA_VERSION) {
             throw new IOException("Profile " + playerId + " uses newer schema " + schema
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
@@ -261,11 +264,18 @@ public final class PlayerProfileStore {
     }
 
     public boolean exists(UUID playerId) {
-        return Files.isRegularFile(profilePath(playerId));
+        Path primary = profilePath(playerId);
+        Path backup = profileDirectory.resolve(playerId + ".yml.bak");
+        return Files.isRegularFile(primary) || Files.isRegularFile(backup);
     }
 
+    /** Deletes primary, recovery backup and interrupted-write temporary files together. */
     public boolean delete(UUID playerId) throws IOException {
-        return Files.deleteIfExists(profilePath(playerId));
+        boolean deleted = false;
+        deleted |= Files.deleteIfExists(profilePath(playerId));
+        deleted |= Files.deleteIfExists(profileDirectory.resolve(playerId + ".yml.bak"));
+        deleted |= Files.deleteIfExists(profileDirectory.resolve(playerId + ".yml.tmp"));
+        return deleted;
     }
 
     private Path profilePath(UUID playerId) {
