@@ -91,3 +91,19 @@ The Sleeve system remains developer-only and disabled by default. No new melee w
 - Java and Bedrock presentation is tested independently.
 - Every migrated screen/channel has parity evidence and a rollback route.
 - No merge or deployment occurs without explicit approval.
+
+## 8. Private test candidate menu policy (2026-11-09)
+
+The current Nether Star menu is the primary player control centre. Preserve its established layout and upgrade its existing navigation; do not introduce a competing player launcher.
+
+For the private test candidate:
+- Every visible clickable item must route to a real, permission-checked handler.
+- Incomplete destinations must be hidden or shown as non-clickable **Coming soon** entries with a short explanation.
+- A disabled module must not leave an active menu entry, listener, recipe, task or player-facing command route.
+- Every nested page must have working Back/Close navigation and must not rely on chat commands for routine player actions.
+- Menu inventories must reject unsafe drag/shift-click paths without cancelling ordinary player inventory interactions outside Platinum-owned menus.
+- The Nether Star access item must be recoverable, non-droppable and resistant to death/respawn/relog duplication.
+- Verify menu paths independently on Java and supported Bedrock/Geyser clients.
+- Preserve the Platinum Sword and Sleeve prototype test scope; do not add a wider melee catalogue.
+
+See [Release Readiness](RELEASE_READINESS.md) for the menu acceptance checklist and release gates.
