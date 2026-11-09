@@ -319,3 +319,8 @@ The feature branch has received a first source implementation tranche for moveme
 - [ ] Prototype and verify a Bedrock pack/mapping only after MineKeep's supported delivery path is known.
 
 **Release gate:** documentation and source coverage do not make this installable. The current branch still has no verified build/JAR or recorded S23+ test. Do not install it on the live MineKeep server. See [S23 Bedrock Test Plan](S23_BEDROCK_TEST_PLAN.md).
+
+
+### Read-only cross-play diagnostic
+
+A new administrator-only `/platinum platform` command reports the backend software/API version, Java runtime, registered identity providers, the invoking player's resolved platform (when invoked in-game), and whether Geyser/Floodgate plugins are visible to the backend. It explicitly warns that a MineKeep proxy-managed service may not be visible from the Paper backend. This is diagnostic source only and is not yet build/runtime verified.
