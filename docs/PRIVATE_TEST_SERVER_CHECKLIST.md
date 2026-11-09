@@ -137,3 +137,33 @@ Do not copy test data into production. A private test candidate does not authori
 
 
 - [ ] Confirm an Auto-Sell Chest cannot merge with a normal chest and a normal chest cannot merge into an Auto-Sell Chest.
+
+
+## Samsung Galaxy S23+ Bedrock test pass
+
+Complete this section only after the Paper candidate has passed CI and clean startup on a disposable test server. The separate device-focused sequence is in [S23 Bedrock Test Plan](S23_BEDROCK_TEST_PLAN.md).
+
+### Host and client versions
+- [ ] Record MineKeep backend software and exact build (Paper/Purpur/other).
+- [ ] Record backend Java runtime.
+- [ ] Record Minecraft Java protocol/version and S23+ Bedrock client version.
+- [ ] Record Bedrock address/port and Geyser/Floodgate versions.
+- [ ] Confirm whether MineKeep exposes a supported custom-pack/mapping delivery path; do not assume proxy files are accessible through backend SFTP.
+
+### Mobile baseline
+- [ ] Join from the S23+ using the Bedrock address/port.
+- [ ] Verify touch movement, jump, sprint, crouch, swimming, inventory and chat.
+- [ ] Open the Nether Star control centre and navigate Back/Close on touch.
+- [ ] Verify profile, level, skills, balance, thirst and stamina.
+- [ ] Verify shop and survival menus do not depend on mouse-only interactions.
+- [ ] Verify event announcements, sidebar, boss bars and nameplates are legible and do not obstruct controls.
+- [ ] Verify mobs and world changes are shared with Java players.
+- [ ] Reconnect and confirm profile persistence.
+
+### Bedrock content
+- [ ] First test custom item gameplay using a vanilla-compatible visual representation.
+- [ ] Only then test a Bedrock pack delivered through the confirmed MineKeep/Geyser route.
+- [ ] Verify pack acceptance/download, icon, held appearance, dropped appearance, pickup and reconnect.
+- [ ] Verify server-side item identity and permissions remain authoritative.
+
+**Important:** a successful Paper build does not prove Bedrock UI, pack or mapping compatibility. Record each result separately. Do not change production MineKeep settings or install the candidate on the live server without explicit approval.
