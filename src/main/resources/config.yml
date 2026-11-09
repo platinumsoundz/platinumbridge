@@ -1,3 +1,11 @@
+# PlatinumBridge Core Modules
+core:
+  modules:
+    profiles:
+      enabled: true
+    abilities:
+      enabled: true
+
 # Platinum Configuration
 scoreboard:
   enabled: false
