@@ -50,9 +50,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             String rank = data.get(rankKey, PersistentDataType.STRING);
             boolean commonVisible = plugin.getConfig().getBoolean("core.hud.nameplates.common-mobs-visible", false);
             if (!"common".equalsIgnoreCase(rank) || commonVisible) {
+                Integer mobLevel = data.get(levelKey, PersistentDataType.INTEGER);
                 monster.setCustomName(ChatColor.GRAY + monster.getType().name().replace('_', ' ')
-                        + ChatColor.DARK_GRAY + " [Lv. "
-                        + data.getOrDefault(levelKey, PersistentDataType.INTEGER, 1) + "]");
+                        + ChatColor.DARK_GRAY + " [Lv. " + (mobLevel == null ? 1 : mobLevel) + "]");
                 monster.setCustomNameVisible(true);
             }
         }
