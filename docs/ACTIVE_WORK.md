@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 2 — player-data precision and persistence hardening
 **Release status:** Not release-ready
-**Current branch HEAD at handover:** `ad0deb7017ddc36118f51f448363895b0d1bb9b0`
+**Latest implementation commit before this handover update:** `662e006856828f816f37f627a6f0ac61efa29991`
 
 ## Owner rules
 
@@ -70,12 +70,14 @@ Batch 1 source implementation and test additions are committed. The tests have n
 - Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file.
 - Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
 - Backup rotation validates the existing primary identity/schema first, so a damaged primary cannot overwrite the known-good backup.
-- Added focused tests for exact long counters, overflow rejection, nested counter restoration and profile backup-source validation.
+- Added focused tests for exact long counters, overflow rejection, nested counter restoration, profile backup-source validation and reward-ledger file validation.
+- Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup.
+- The Nether Star profile now links to progression and skills; skill entries open a detail page, and the route safely reports when the skills module is disabled.
 
 ### Remaining in Batch 2
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
 2. Add persistence tests for backup recovery, schema migration and failed writes using an isolated temporary plugin data folder.
-3. Review reward idempotency and ensure all XP/reward mutations are saved and audited consistently.
+3. Add restart/recovery tests for the reward ledger and trace every XP/reward mutation through save, rollback and audit.
 4. Establish shared content/entity ownership and stats contracts before expanding creatures and vehicles.
 5. Check every player-facing Nether Star destination for working navigation and clear disabled states.
 
