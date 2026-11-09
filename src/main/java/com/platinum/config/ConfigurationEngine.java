@@ -13,6 +13,10 @@ import java.util.Objects;
 
 /** Owns safe loading, validation and saving of Platinum configuration. */
 public final class ConfigurationEngine {
+    public record PreviewResult(boolean parseable, List<ConfigSchema.ValidationIssue> issues, String message) {
+        public PreviewResult { issues = List.copyOf(issues); }
+    }
+
     private final JavaPlugin plugin;
     private final DiagnosticService diagnostics;
 
@@ -47,23 +51,45 @@ public final class ConfigurationEngine {
      * YAML leaves the active configuration unchanged. Invalid known values
      * receive safe in-memory fallbacks; the file is not silently rewritten.
      */
-    public boolean reloadValidated() {
+    public PreviewResult previewReload() {
         File file = new File(plugin.getDataFolder(), "config.yml");
         YamlConfiguration candidate = new YamlConfiguration();
         try {
             candidate.load(file);
+            List<ConfigSchema.ValidationIssue> issues = ConfigSchema.validate(candidate);
+            return new PreviewResult(true, issues,
+                    issues.isEmpty() ? "Candidate YAML is valid." :
+                            "Candidate YAML parsed; known invalid values would use safe in-memory fallbacks.");
         } catch (IOException | org.bukkit.configuration.InvalidConfigurationException failure) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
-                    "Configuration reload rejected; active configuration was left unchanged.", failure);
+                    "Configuration preview rejected; the active configuration was not changed.", failure);
             else plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Configuration reload rejected; active configuration was left unchanged.", failure);
+                    "Configuration preview rejected; the active configuration was not changed.", failure);
+            return new PreviewResult(false, List.of(), "Candidate YAML could not be parsed.");
+        }
+    }
+
+    /**
+     * Parses the candidate file before touching the active config. Malformed
+     * YAML leaves the active configuration unchanged. Invalid known values
+     * receive safe in-memory fallbacks; validation itself does not write the file.
+     */
+    public boolean reloadValidated() {
+        PreviewResult preview = previewReload();
+        if (!preview.parseable()) return false;
+        try {
+            plugin.reloadConfig();
+            validateCurrent();
+            return true;
+        } catch (RuntimeException | LinkageError failure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Configuration reload failed after candidate parsing.", failure);
+            else plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Configuration reload failed after candidate parsing.", failure);
             return false;
         }
-        ConfigSchema.validate(candidate);
-        plugin.reloadConfig();
-        validateCurrent();
-        return true;
     }
 
     public void saveConfigurations() {
