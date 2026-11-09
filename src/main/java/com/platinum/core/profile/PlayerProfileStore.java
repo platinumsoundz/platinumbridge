@@ -74,7 +74,7 @@ public final class PlayerProfileStore {
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
         }
 
-        // Schema 0 is the initial unversioned format. Schemas 0-3 remain readable;
+        // Schema 0 is the initial unversioned format. Schemas 0-4 remain readable;
         // Sleeve and explicit ability-lock fields are optional in older profiles.
         long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
         int level = Math.max(1, yaml.getInt("progression.level", 1));
@@ -119,7 +119,15 @@ public final class PlayerProfileStore {
         PlayerProfile profile = new PlayerProfile(playerId, experience, level, abilities, statistics,
                 ownedSleeves, lockedAbilities, equippedSleeve);
         ConfigurationSection counters = yaml.getConfigurationSection("counters");
+
         flattenLongCounters(counters).forEach(profile::setLongStatistic);
+        for (String storedContentId : yaml.getStringList("ownership.content")) {
+            try {
+                profile.ownContent(ContentId.parse(storedContentId));
+            } catch (IllegalArgumentException invalidId) {
+                plugin.getLogger().warning("Ignoring invalid owned content ID in profile " + playerId);
+            }
+        }
         // Schema 0-3 stored skill XP/levels as doubles. Migrate only exact whole-number values.
         for (Map.Entry<String, Double> entry : statistics.entrySet()) {
             String key = entry.getKey();
@@ -197,6 +205,8 @@ public final class PlayerProfileStore {
             yaml.set("statistics." + statistic.getKey(), statistic.getValue());
         }
 
+        yaml.set("ownership.content", profile.ownedContent().stream()
+                .map(ContentId::toString).sorted().toList());
         for (Map.Entry<String, Long> statistic : profile.longStatistics().entrySet()) {
             yaml.set("counters." + statistic.getKey(), statistic.getValue());
         }
