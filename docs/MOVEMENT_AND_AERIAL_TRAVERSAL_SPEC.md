@@ -58,3 +58,13 @@ Mob movement profiles are separate from player abilities. Only designated archet
 - Double-jump flight permission is tracked separately so the module can restore vanilla flight permission when its own feature is disabled; staff/creative flight is not intentionally claimed by the feature.
 - Advanced wall-running, vaulting, ledge grabs, climbing, ropes, grappling, zip-lines, aquatic currents, parachutes, hang-gliders, thermal lift and aerial manoeuvres remain planned.
 - Aerial stamina upkeep and movement input handling have not been compiled or tested on Paper. Do not enable enhanced Elytra on a live server before a test build.
+
+
+## Player traversal indicators — 2026-11-09
+
+- The action bar displays short activation cues for implemented double jump, air dash, combat roll, floor slide and wall jump abilities.
+- A transition-based traversal status indicator appears when a player begins climbing, gliding or swimming. It only announces state entry, not every movement tick, and clears its internal state when the player leaves that mode.
+- Both feedback families have independent admin switches under Health & Combat Feedback: `core.hud.combat-feedback.movement-abilities` and `core.hud.combat-feedback.traversal-state`.
+- The UI coordinator's action-bar priority system is used so lower-priority traversal status does not replace more important notifications.
+- Wall-running itself is not yet implemented; its indicator should be added with the actual wall-run mechanic rather than implying that it is already available.
+- Source-only; not compiled or runtime-tested.
