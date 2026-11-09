@@ -62,6 +62,21 @@ public final class ModuleRegistry {
                 plugin.getLogger().info("[Modules] Skipped disabled module " + id + ".");
                 continue;
             }
+
+            List<String> unavailableDependencies = entry.module.dependencies().stream()
+                    .map(dependency -> dependency.toLowerCase(Locale.ROOT))
+                    .filter(dependency -> {
+                        Entry required = entries.get(dependency);
+                        return required == null || required.state != ModuleState.ENABLED;
+                    })
+                    .toList();
+            if (!unavailableDependencies.isEmpty()) {
+                entry.state = ModuleState.BLOCKED;
+                entry.lastError = "Required module(s) unavailable: " + String.join(", ", unavailableDependencies);
+                plugin.getLogger().warning("[Modules] Blocked " + id + ": " + entry.lastError);
+                continue;
+            }
+
             entry.context = new ModuleContext(plugin, id);
             entry.state = ModuleState.ENABLING;
 
@@ -104,7 +119,7 @@ public final class ModuleRegistry {
                 if (entry.context != null) {
                     entry.context.close();
                 }
-                if (entry.state == ModuleState.REGISTERED) {
+                if (entry.state == ModuleState.REGISTERED || entry.state == ModuleState.BLOCKED) {
                     entry.state = ModuleState.DISABLED;
                 }
             }
@@ -113,7 +128,7 @@ public final class ModuleRegistry {
     }
 
     public synchronized ModuleState stateOf(String moduleId) {
-        Entry entry = entries.get(moduleId.toLowerCase(java.util.Locale.ROOT));
+        Entry entry = entries.get(moduleId.toLowerCase(Locale.ROOT));
         return entry == null ? null : entry.state;
     }
 
