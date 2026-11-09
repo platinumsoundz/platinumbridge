@@ -64,17 +64,19 @@ Batch 1 source implementation and test additions are committed. The tests have n
 ## Batch 2 — IN PROGRESS
 
 ### Completed in this source slice
-- Added schema 5 exact `long` profile counters and generic owned-content IDs alongside existing decimal statistics.
+- Added schema 6 exact `long` profile counters, generic owned-content IDs and unique per-player content instances alongside existing decimal statistics.
 - Skill XP and skill levels now use exact integer counters, avoiding `double` precision loss above 2^53.
 - Existing schema 0–3 skill XP/level statistics are migrated only when non-negative whole numbers are within the exact integer range of a `double` (up to 2^53); larger legacy values are treated as ambiguous and are not guessed.
 - Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file. Isolated tests now cover schema 5 round-trip, corrupt/missing primary recovery, backup preservation and future-schema rejection.
 - Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
 - Backup rotation validates the existing primary identity/schema first, so a damaged primary cannot overwrite the known-good backup.
-- Added 23 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata, generic ownership, item/content dependency and backup-aware profile deletion.
+- Added 25 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata, generic ownership, item/content dependency and backup-aware profile deletion.
 - Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup. Isolated tests cover state reload, duplicate protection and recovery of uncertain STARTED transactions without automatic replay.
 - The Nether Star profile now links to progression and skills; skill entries open a detail page, and the route safely reports when the skills module is disabled.
 - Canonical content definitions now support namespaced IDs, kind, schema version, display name, tags, finite numeric attributes, platform asset references and optional behaviour/interaction/progression/reward extension references.
 - Player profiles now persist generic owned content IDs for future creature, vehicle and equipment ownership while preserving the existing Sleeve ownership API.
+- Player profiles now store multiple unique instances of the same content definition, each with its own UUID, level, exact XP, custom name, numeric attributes and string metadata. Instance IDs are stable and an instance cannot be silently retargeted to a different definition.
+- Per-player instance count and per-instance custom data sizes are bounded to protect profile files. A content definition cannot be released while player-owned instances of it remain.
 - Built-in Platinum items carry both their existing legacy item ID and canonical content ID; legacy IDs can resolve through the compatibility registry.
 - Content module now starts before the item module; the item module declares a hard dependency on content and uses its legacy identity registry for old-item resolution.
 - Native skill actions are now connected for mining, farming, fishing, fighting, foraging, excavation, archery, defence, alchemy, enchanting and agility. Skill XP remains exact `long` profile data.
@@ -88,7 +90,7 @@ Batch 1 source implementation and test additions are committed. The tests have n
 
 ### Remaining in Batch 2
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey; skill action sources are now connected but still need runtime balance/anti-exploit verification.
-2. Add simulated write-failure tests and broaden real schema 0–4 migration fixtures; current tests include a schema 4 skill-counter fixture, schema 5 round-trip and conservative legacy numeric boundaries.
+2. Add simulated write-failure tests and broaden real schema 0–4 migration fixtures; current tests include a schema 4 skill-counter fixture, schema 6 ownership/instance round-trip and conservative legacy numeric boundaries.
 3. Trace every XP/reward mutation through save, rollback and audit, including all failure paths.
 4. Add restart/recovery coverage and typed per-content progression/behaviour/reward engines before expanding creatures and vehicles.
 5. Check every player-facing Nether Star destination for working navigation and clear disabled states.
