@@ -40,19 +40,18 @@ If older documents say implementation has not started, use the current branch ev
 
 Active branch: `feature/standalone-core`.
 
-The missing `TradeModule` construction before module registration was fixed. The latest Gradle workflow attempt completed as failed but exposed no job steps and its log artifact endpoint returned not found. Therefore it is not a compiler diagnosis, and no successful build, packaged release artifact or clean Paper boot has been verified.
+Batch 0 repository navigation/hygiene and Batch 1 diagnostics safety foundations are complete in source. Batch 1 tests have been added but have not been executed in a verified build. No packaged JAR, clean Paper boot or player acceptance test has been verified.
 
 See [Release Readiness](RELEASE_READINESS.md) for the status matrix and next actions.
 
 ## Development order
 
-1. Restore reliable CI diagnostics and achieve a successful clean build.
-2. Verify bootstrap, module lifecycle, config loading and clean Paper startup.
+1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
+2. Harden profile repositories, schema versioning, atomic writes and restart recovery.
 3. Audit every Nether Star menu click path; hide/disable unavailable features.
-4. Harden profiles, progression, shop/economy, trade escrow, survival, combat and Forge.
-5. Produce a private test candidate for the Owner's separate server.
-6. Expand major systems after the foundation and current player journeys pass.
-7. Prepare public release only after security, compatibility, backup/rollback and explicit approval.
+4. Harden shop/economy, trade escrow, survival, combat and Forge.
+5. Keep build/package and Paper runtime checks as separate release evidence; do not pause source implementation for them.
+6. Produce a private test candidate only after the required evidence is available and the Owner approves.
 
 ## Definition of done
 
@@ -73,8 +72,7 @@ No production or public release action is implied by a development task.
 - Nether Star main-menu entries are now gated by module readiness; incomplete/disabled destinations show Unavailable or Coming Soon.
 - The normal profile explicitly disables Sleeve development and Player Trading.
 - The test archive is intended to be `PlatinumBridge-0.1.0-test.jar`; the internal plugin name remains `Platinum` to preserve its data folder.
-- Follow [Private Test Server Checklist](PRIVATE_TEST_SERVER_CHECKLIST.md) only after a successful CI artifact is available.
-- Latest build runner failure: job assigned no GitHub-hosted runner, executed zero steps and produced no log. This is not a confirmed source compilation result.
+- Follow [Private Test Server Checklist](PRIVATE_TEST_SERVER_CHECKLIST.md) only after a verified build artifact is available.
 
 
 ## Additional hardening completed
@@ -83,7 +81,7 @@ No production or public release action is implied by a development task.
 - Added unit tests for dependency readiness and ID normalization.
 - Auto-Sell Chest break protection is now registered, and the custom chest is protected against explosions, fire and piston movement.
 - The normal config explicitly enables the implemented foundation modules and keeps Sleeves and Trading disabled.
-- Latest workflow still fails before a runner is allocated; there is no successful JAR artifact yet.
+- No successful build artifact or runtime acceptance evidence is recorded yet.
 
 
 - Nether Star interaction now accepts the marked access item in either hand; the main-hand-only restriction has been removed while the event still requires the actual tagged menu item.
@@ -93,4 +91,4 @@ No production or public release action is implied by a development task.
 
 - Upstream documentation review is recorded in [Third-Party Documentation Review](THIRD_PARTY_DOCUMENTATION_REVIEW.md).
 - Jump and weapon-swing stamina costs have been added to the survival source alongside sprint drain. Config defaults are documented in `src/main/resources/config.yml`; helper tests are added but have not been run.
-- Owner preference: continue meaningful source implementation while build infrastructure is unavailable; batch compile/test/fix work into a dedicated verification session. Never label untested code as verified or provide an unbuilt JAR.
+- Owner preference: continue meaningful source implementation independently of hosted build automation; keep verification evidence separate and never label untested code as verified or provide an unbuilt JAR.
