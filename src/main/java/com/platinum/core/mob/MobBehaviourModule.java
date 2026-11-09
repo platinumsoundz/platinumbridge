@@ -48,6 +48,8 @@ public final class MobBehaviourModule implements PlatinumModule {
                 config.getInt("core.mobs.limits.max-special-mobs-near-player", 4)));
         int globalBudget = Math.max(1, Math.min(40,
                 config.getInt("core.mobs.limits.max-ground-hunter-updates-per-pulse", 16)));
+        int scanBudget = Math.max(globalBudget, Math.min(512,
+                config.getInt("core.mobs.limits.max-ground-hunter-scans-per-pulse", 128)));
         double radius = Math.max(8.0D, Math.min(48.0D,
                 config.getDouble("core.mobs.movement.ground-hunter-radius", 24.0D)));
         long cooldown = Math.max(2_000L, config.getLong(
@@ -56,12 +58,15 @@ public final class MobBehaviourModule implements PlatinumModule {
                 "core.mobs.movement.ground-hunter-boost", 0.32D)));
         long now = System.currentTimeMillis();
         int updated = 0;
+        int scanned = 0;
         processedThisPulse.clear();
 
+        outer:
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (!player.isOnline() || player.isDead()) continue;
             int nearPlayer = 0;
             for (var entity : player.getNearbyEntities(radius, radius, radius)) {
+                if (++scanned > scanBudget) break outer;
                 if (!(entity instanceof Monster monster) || !GROUND_HUNTERS.contains(monster.getType())
                         || monster.getTarget() != player || !monster.hasLineOfSight(player)
                         || monster.isDead() || !processedThisPulse.add(monster.getUniqueId())) continue;
@@ -84,7 +89,7 @@ public final class MobBehaviourModule implements PlatinumModule {
                 updated++;
                 if (updated >= globalBudget) break;
             }
-            if (updated >= globalBudget) break;
+            if (updated >= globalBudget || scanned >= scanBudget) break;
         }
     }
 }
