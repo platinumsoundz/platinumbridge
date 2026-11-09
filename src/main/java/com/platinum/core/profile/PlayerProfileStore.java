@@ -19,6 +19,8 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Objects;
+import java.util.logging.Logger;
 
 /**
  * File-backed profile persistence. All methods are synchronous and must be
@@ -26,12 +28,16 @@ import java.util.UUID;
  */
 public final class PlayerProfileStore {
 
-    private final JavaPlugin plugin;
+    private final Logger logger;
     private final Path profileDirectory;
 
     public PlayerProfileStore(JavaPlugin plugin) {
-        this.plugin = plugin;
-        this.profileDirectory = plugin.getDataFolder().toPath().resolve("profiles");
+        this(plugin.getDataFolder().toPath(), plugin.getLogger());
+    }
+
+    PlayerProfileStore(Path dataFolder, Logger logger) {
+        this.logger = Objects.requireNonNull(logger, "logger");
+        this.profileDirectory = Objects.requireNonNull(dataFolder, "dataFolder").resolve("profiles");
     }
 
     public PlayerProfile load(UUID playerId) throws IOException {
@@ -41,7 +47,7 @@ public final class PlayerProfileStore {
         if (!Files.exists(file)) {
             if (Files.isRegularFile(backup)) {
                 file = backup;
-                plugin.getLogger().warning("Primary profile missing; loading last known-good backup for " + playerId);
+                logger.warning("Primary profile missing; loading last known-good backup for " + playerId);
             } else {
                 return new PlayerProfile(playerId);
             }
@@ -57,7 +63,7 @@ public final class PlayerProfileStore {
             try {
                 yaml = new YamlConfiguration();
                 yaml.load(backup.toFile());
-                plugin.getLogger().warning("Loaded the last known-good backup for profile " + playerId
+                logger.warning("Loaded the last known-good backup for profile " + playerId
                         + "; the damaged primary file was preserved for inspection.");
             } catch (InvalidConfigurationException backupFailure) {
                 backupFailure.addSuppressed(exception);
@@ -94,10 +100,10 @@ public final class PlayerProfileStore {
                 if (SleeveIds.isCanonicalSleeve(sleeveId)) {
                     ownedSleeves.add(sleeveId);
                 } else {
-                    plugin.getLogger().warning("Ignoring non-canonical Sleeve ID in profile " + playerId);
+                    logger.warning("Ignoring non-canonical Sleeve ID in profile " + playerId);
                 }
             } catch (IllegalArgumentException invalidId) {
-                plugin.getLogger().warning("Ignoring invalid Sleeve ID in profile " + playerId);
+                logger.warning("Ignoring invalid Sleeve ID in profile " + playerId);
             }
         }
 
@@ -109,10 +115,10 @@ public final class PlayerProfileStore {
                 if (ownedSleeves.contains(parsed)) {
                     equippedSleeve = parsed;
                 } else {
-                    plugin.getLogger().warning("Ignoring equipped Sleeve not owned by profile " + playerId);
+                    logger.warning("Ignoring equipped Sleeve not owned by profile " + playerId);
                 }
             } catch (IllegalArgumentException invalidId) {
-                plugin.getLogger().warning("Ignoring invalid equipped Sleeve ID in profile " + playerId);
+                logger.warning("Ignoring invalid equipped Sleeve ID in profile " + playerId);
             }
         }
 
@@ -125,7 +131,7 @@ public final class PlayerProfileStore {
             try {
                 profile.ownContent(ContentId.parse(storedContentId));
             } catch (IllegalArgumentException invalidId) {
-                plugin.getLogger().warning("Ignoring invalid owned content ID in profile " + playerId);
+                logger.warning("Ignoring invalid owned content ID in profile " + playerId);
             }
         }
         // Schema 0-3 stored skill XP/levels as doubles. Migrate only exact whole-number values.
@@ -137,7 +143,7 @@ public final class PlayerProfileStore {
             if (isSafelyMigratableLegacyCounter(legacy)) {
                 profile.setLongStatistic(key, (long) legacy);
             } else {
-                plugin.getLogger().warning("Ignoring inexact legacy skill counter " + key + " for profile " + playerId);
+                logger.warning("Ignoring inexact legacy skill counter " + key + " for profile " + playerId);
             }
         }
         return profile;
