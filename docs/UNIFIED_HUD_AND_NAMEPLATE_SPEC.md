@@ -139,3 +139,12 @@ Every channel is independently switchable. Disabling the HUD must not affect gam
 - **Boss-bar arbitration now has a source foundation:** owner-scoped requests, priority selection, expiry, explicit owner clearing and restoration of the next valid request are implemented in `UIService`. Existing `bossBar(...)` calls remain compatible through a legacy owner ID.
 - **Still outstanding:** wiring all boss/event systems to distinct owner IDs, event-specific boss-bar lifecycle, rotating sidebar panels, robust cross-plugin scoreboard ownership/teams, party/rank/title player-nameplate formatting, and player-side mob-nameplate preferences.
 - HUD work is source-only and not build/runtime verified. External scoreboard conflicts are intentionally handled conservatively by skipping attachment.
+
+
+## Health displays and combat feedback — 2026-11-09
+
+- Player health is exposed as vanilla heart indicators beneath player names on Platinum-owned scoreboards, with a numeric current/max HP line in the Platinum sidebar.
+- Mob nameplates include current/max HP alongside rank, entity type and level. The owned nameplate is refreshed every 10 ticks so damage and healing are reflected; non-Platinum custom names are not overwritten.
+- Successful Ground Hunter, Agile Skirmisher and Climbing movement bursts send a short, nearby-player action-bar cue. The action bar is intentionally used instead of the boss bar: boss bars remain reserved for boss/event progress and keep their priority arbitration.
+- Player health display is individually toggleable in the Nether Star HUD settings. Server-wide health lines and mob ability cues are independently configurable from the admin Health & Combat Feedback page.
+- This tranche is source-only and not build/runtime verified. Scoreboard interoperability and visual clutter require separate Paper gameplay testing.
