@@ -61,6 +61,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private PlaceholderModule placeholderModule;
     private ShopModule shopModule;
     private SkillProgressionModule skillProgressionModule;
+    private SurvivalModule survivalModule;
 
     @Override
     public void onEnable() {
@@ -120,7 +121,8 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(sleeveModule);
             moduleRegistry.register(placeholderModule);
             moduleRegistry.register(progressionGameplayModule);
-            moduleRegistry.register(new SurvivalModule(playerProfileModule));
+            survivalModule = new SurvivalModule(playerProfileModule, itemModule);
+            moduleRegistry.register(survivalModule);
             moduleRegistry.enableAll();
 
             new com.platinum.events.EventsRegister(this).registerAll();
@@ -256,6 +258,11 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public PlaceholderModule getPlaceholderModule() {
         return placeholderModule;
+    }
+
+    public SurvivalModule getSurvivalModule() {
+        if (survivalModule == null) throw new IllegalStateException("Survival module is not initialized.");
+        return survivalModule;
     }
 
     public ShopModule getShopModule() {
