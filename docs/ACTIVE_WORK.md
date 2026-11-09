@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 2 — player-data precision and persistence hardening
 **Release status:** Not release-ready
-**Latest implementation commit before this handover update:** `662e006856828f816f37f627a6f0ac61efa29991`
+**Latest implementation commit before this handover update:** `39049f6327017690a53a0733a9e4d6a7aa3960c2`
 
 ## Owner rules
 
@@ -64,7 +64,7 @@ Batch 1 source implementation and test additions are committed. The tests have n
 ## Batch 2 — IN PROGRESS
 
 ### Completed in this source slice
-- Added schema 4 exact `long` profile counters alongside existing decimal statistics.
+- Added schema 5 exact `long` profile counters and generic owned-content IDs alongside existing decimal statistics.
 - Skill XP and skill levels now use exact integer counters, avoiding `double` precision loss above 2^53.
 - Existing schema 0–3 skill XP/level statistics are migrated only when they are non-negative, whole-number values that fit safely in a `long`; ambiguous legacy values are warned about and not silently rounded.
 - Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file.
@@ -73,12 +73,15 @@ Batch 1 source implementation and test additions are committed. The tests have n
 - Added focused tests for exact long counters, overflow rejection, nested counter restoration, profile backup-source validation and reward-ledger file validation.
 - Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup.
 - The Nether Star profile now links to progression and skills; skill entries open a detail page, and the route safely reports when the skills module is disabled.
+- Canonical content definitions now support namespaced IDs, kind, schema version, display name, tags, finite numeric attributes, platform asset references and optional behaviour/interaction/progression/reward extension references.
+- Player profiles now persist generic owned content IDs for future creature, vehicle and equipment ownership while preserving the existing Sleeve ownership API.
+- Built-in Platinum items carry both their existing legacy item ID and canonical content ID; legacy IDs can resolve through the compatibility registry.
 
 ### Remaining in Batch 2
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
 2. Add persistence tests for backup recovery, schema migration and failed writes using an isolated temporary plugin data folder.
 3. Add restart/recovery tests for the reward ledger and trace every XP/reward mutation through save, rollback and audit.
-4. Establish shared content/entity ownership and stats contracts before expanding creatures and vehicles.
+4. Extend the shared content/entity contract with typed per-content progression, behaviour and reward data before expanding creatures and vehicles.
 5. Check every player-facing Nether Star destination for working navigation and clear disabled states.
 
 **Verification:** source changes and focused tests are committed; no tests have been executed in a verified build, and no JAR or runtime verification is claimed.
