@@ -185,6 +185,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
+            case RPG_SYSTEMS_WORLD -> handleRpgWorldSettingsClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
@@ -460,6 +461,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int[] RPG_ADVANCED_SLOTS = {
             10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
     };
+    private static final String[] RPG_WORLD_PATHS = {
+            "core.flight.gliders.launch-boosts", "core.flight.gliders.air-dash",
+            "core.flight.weather.wind", "core.flight.weather.thermals",
+            "core.flight.weather.storm-effects", "core.mobs.scaling.by-world",
+            "core.mobs.scaling.by-biome", "core.mobs.scaling.by-depth",
+            "core.mobs.scaling.by-distance", "core.mobs.scaling.by-events",
+            "core.mobs.scaling.by-player-progression"
+    };
+    private static final String[] RPG_WORLD_LABELS = {
+            "Glider Launch Boosts", "Aerial Dash", "Wind Effects", "Thermal Currents",
+            "Storm Effects", "Scale by World", "Scale by Biome", "Scale by Depth",
+            "Scale by Distance", "Scale by Events", "Scale by Player Progression"
+    };
+    private static final int[] RPG_WORLD_SLOTS = {
+            11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+    };
 
     private void openRpgSystems(Player player) {
         if (!player.hasPermission("platinum.admin")) return;
@@ -537,6 +554,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Config gate: " + path, "Click to toggle and save.",
                     "Only implemented mechanics respond; unfinished features remain inactive."));
         }
+        inventory.setItem(24, button(Material.COMPARATOR, ChatColor.GOLD + "Advanced Scaling & Weather",
+                "Configure weather effects and mob scaling sources."));
         inventory.setItem(25, button(Material.ARROW, ChatColor.YELLOW + "Previous: Mob Difficulty"));
         inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
         player.openInventory(inventory);
@@ -546,12 +565,59 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
+        if (slot == 24) { openRpgWorldSettings(player); return; }
         for (int i = 0; i < RPG_ADVANCED_SLOTS.length; i++) {
             if (RPG_ADVANCED_SLOTS[i] != slot) continue;
             String path = RPG_ADVANCED_PATHS[i];
             plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
             plugin.saveConfig();
             openRpgAdvancedSettings(player);
+            return;
+        }
+    }
+
+    private void openRpgWorldSettings(Player player) {
+        if (!player.hasPermission("platinum.admin")) return;
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_WORLD, ChatColor.DARK_RED + "Weather & Scaling Sources");
+        String preset = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
+        inventory.setItem(10, button(Material.DIAMOND, ChatColor.GOLD + "Mob Difficulty: " + preset.toUpperCase(),
+                "Click to cycle: relaxed → standard → challenging → brutal → adaptive."));
+        for (int i = 0; i < RPG_WORLD_PATHS.length; i++) {
+            String path = RPG_WORLD_PATHS[i];
+            boolean active = plugin.getConfig().getBoolean(path, false);
+            inventory.setItem(RPG_WORLD_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + RPG_WORLD_LABELS[i] + ": "
+                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config gate: " + path, "Click to toggle and save.",
+                    "Reserved scaling and weather gates do not activate unfinished mechanics."));
+        }
+        inventory.setItem(25, button(Material.ARROW, ChatColor.YELLOW + "Previous: Flight & Mob Behaviours"));
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleRpgWorldSettingsClick(Player player, int slot) {
+        if (!player.hasPermission("platinum.admin")) { openMain(player); return; }
+        if (slot == 26) { openMain(player); return; }
+        if (slot == 25) { openRpgAdvancedSettings(player); return; }
+        if (slot == 10) {
+            String[] presets = {"relaxed", "standard", "challenging", "brutal", "adaptive"};
+            String current = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
+            int next = 0;
+            for (int i = 0; i < presets.length; i++) {
+                if (presets[i].equalsIgnoreCase(current)) { next = (i + 1) % presets.length; break; }
+            }
+            plugin.getConfig().set("core.mobs.difficulty-preset", presets[next]);
+            plugin.saveConfig();
+            openRpgWorldSettings(player);
+            return;
+        }
+        for (int i = 0; i < RPG_WORLD_SLOTS.length; i++) {
+            if (RPG_WORLD_SLOTS[i] != slot) continue;
+            String path = RPG_WORLD_PATHS[i];
+            plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
+            plugin.saveConfig();
+            openRpgWorldSettings(player);
             return;
         }
     }
@@ -1344,7 +1410,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
