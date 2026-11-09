@@ -9,6 +9,11 @@ import java.util.Map;
  */
 public interface RewardProvider {
 
+    /** Stable diagnostic identifier; implementations may override this. */
+    default String providerId() {
+        return getClass().getName();
+    }
+
     /**
      * Determines if the specific provider should grant rewards for the given trigger.
      * * @param player The player involved in the event.
