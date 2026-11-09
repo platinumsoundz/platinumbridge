@@ -74,6 +74,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleLevelCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "skills".equalsIgnoreCase(args[0])) {
+            handleSkills(sender, args);
+            return true;
+        }
         if (args.length > 0 && "abilities".equalsIgnoreCase(args[0])) {
             handleAbilitiesList(sender, args);
             return true;
@@ -143,6 +147,85 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } catch (RuntimeException failure) {
             sender.sendMessage(ChatColor.RED + "Shop reload failed. Check the server log.");
             plugin.getLogger().warning("[Shop] Reload failed: " + failure.getMessage());
+        }
+    }
+
+    private void handleSkills(CommandSender sender, String[] args) {
+        if (args.length >= 2 && "give".equalsIgnoreCase(args[1])) {
+            if (!sender.hasPermission("platinum.admin")) {
+                sender.sendMessage(ChatColor.RED + "Only admins can award skill XP.");
+                return;
+            }
+            if (args.length != 5) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum skills give <online-player> <skill> <xp>");
+                return;
+            }
+            Player target = Bukkit.getPlayerExact(args[2]);
+            if (target == null) {
+                sender.sendMessage(ChatColor.RED + "That player must be online.");
+                return;
+            }
+            long amount;
+            try {
+                amount = Long.parseLong(args[4]);
+                if (amount < 1 || amount > 1_000_000_000L) throw new NumberFormatException();
+            } catch (NumberFormatException invalid) {
+                sender.sendMessage(ChatColor.RED + "XP must be a whole number between 1 and 1,000,000,000.");
+                return;
+            }
+            try {
+                var profiles = plugin.getPlayerProfileModule().profiles();
+                PlayerProfile profile = profiles.getOrLoad(target.getUniqueId());
+                var change = plugin.getSkillProgressionModule().service().addExperience(profile, args[3], amount);
+                profiles.save(target.getUniqueId());
+                sender.sendMessage(ChatColor.GREEN + "Awarded " + amount + " " + change.after().id()
+                        + " XP to " + target.getName() + " (level " + change.after().level() + ").");
+                if (change.levelChanged()) {
+                    target.sendMessage(ChatColor.GOLD + "Your " + change.after().id()
+                            + " skill reached level " + change.after().level() + "!");
+                }
+            } catch (IllegalArgumentException invalidSkill) {
+                sender.sendMessage(ChatColor.RED + invalidSkill.getMessage());
+            } catch (Exception failure) {
+                sender.sendMessage(ChatColor.RED + "Could not award skill XP. Check the server log.");
+                plugin.getLogger().warning("[Skills] XP award failed: " + failure.getMessage());
+            }
+            return;
+        }
+
+        Player target;
+        if (args.length == 2) {
+            if (!sender.hasPermission("platinum.admin")) {
+                sender.sendMessage(ChatColor.RED + "Only admins can inspect another player's skills.");
+                return;
+            }
+            target = Bukkit.getPlayerExact(args[1]);
+        } else if (sender instanceof Player player) {
+            target = player;
+        } else {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum skills <online-player>");
+            return;
+        }
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            return;
+        }
+        try {
+            PlayerProfile profile = plugin.getPlayerProfileModule().profiles().getOrLoad(target.getUniqueId());
+            var service = plugin.getSkillProgressionModule().service();
+            sender.sendMessage(ChatColor.GOLD + "Platinum Skills • " + target.getName());
+            for (String skill : service.skills()) {
+                var snapshot = service.snapshot(profile, skill);
+                sender.sendMessage(ChatColor.YELLOW + skill + ChatColor.GRAY + " • Level "
+                        + snapshot.level() + " • " + snapshot.experienceIntoLevel() + " XP to next "
+                        + "(" + String.format(java.util.Locale.ROOT, "%.1f", snapshot.percentComplete()) + "%)");
+            }
+            if (sender instanceof Player) {
+                sender.sendMessage(ChatColor.DARK_GRAY + "Use /platinum skills to view your own skills.");
+            }
+        } catch (Exception failure) {
+            sender.sendMessage(ChatColor.RED + "Could not load the skill profile.");
+            plugin.getLogger().warning("[Skills] Profile lookup failed: " + failure.getMessage());
         }
     }
 
