@@ -40,6 +40,15 @@ Package: `com.platinum.core.ability`
 
 The existing movement listeners have not yet been migrated to this service. This is intentional: the new engine is introduced alongside the legacy implementation so behaviour can be ported one mechanic at a time.
 
+### Movement ability migration
+Package: `com.platinum.core.ability`
+
+- Added an opt-in `MovementAbilityModule` that registers double-jump, air-dash and combat-roll with the shared `AbilityService`.
+- The migration uses the existing movement configuration values and AuraSkills agility placeholder, with safe fallback values if the placeholder is unavailable.
+- Sneak input is arbitrated centrally while airborne: sprinting selects combat-roll; otherwise it selects air-dash. This removes the old two-listener overlap when the migration is enabled.
+- `mechanics.ability-engine-movement.enabled` defaults to `false`. With the default, all three legacy handlers remain active. When explicitly enabled, the new module owns those three inputs and the old listeners are skipped; floor-slide, grapple and other mechanics are unchanged.
+- This is a controlled migration slice, not a claim that every movement mechanic has been ported. Wall-run and grapple migration remain future work.
+
 ### Combat engine
 Package: `com.platinum.core.combat`
 
@@ -133,7 +142,7 @@ See [Module Dependency and Startup Map](MODULE_DEPENDENCY_AND_STARTUP_MAP.md) fo
 
 1. Add module diagnostics and typed configuration access.
 2. Build a persistence abstraction and migration/backup support.
-3. Port the existing movement abilities through the new AbilityService, preserving legacy behaviour behind feature switches until verified.
+3. Complete controlled movement migration (including wall-run/grapple decisions), then validate both legacy and AbilityService modes on an isolated Paper test server.
 4. Migrate the Platinum Sword, Grappling Hook and crossbow through the new item/combat services.
 5. Build the central UI/HUD coordinator and replace unsafe fixed-slot menu behaviour.
 6. Add economy/reward transaction ownership and idempotency.
