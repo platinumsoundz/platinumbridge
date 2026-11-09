@@ -283,7 +283,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (plugin.getConfigEngine().reloadValidated()) {
             sender.sendMessage(ChatColor.GREEN + "Configuration parsed and validated. Invalid known values use safe in-memory defaults.");
         } else {
-            sender.sendMessage(ChatColor.RED + "Configuration reload rejected. The active configuration was left unchanged.");
+            sender.sendMessage(ChatColor.RED + "Configuration reload failed. Review the diagnostic report before trying again.");
         }
     }
 
