@@ -1,22 +1,46 @@
-# Platinum Survival system
+# PlatinumBridge — Platinum Survival
 
-Platinum Survival is a first-party module inside the standalone PlatinumBridge plugin. It uses the existing Platinum player-profile store and has no SmartSurvivalRPG or other gameplay-plugin dependency.
+Platinum Survival is a first-party module inside the standalone PlatinumBridge plugin. It uses the existing Platinum player-profile store and stable Platinum item identities. It has no SmartSurvivalRPG or other gameplay-plugin dependency.
 
 ## Implemented foundation
-- Persistent thirst value (0–100), initialized once so a genuinely dehydrated player is not reset on reconnect.
-- Configurable thirst drain, sprint multiplier, heat-biome multiplier and dehydration damage.
-- Persistent body-temperature tracking influenced by hot and cold biome categories.
-- Bleeding condition with configurable injury threshold/chance, periodic damage and severity reduction.
-- Fall-fracture condition with configurable threshold/chance and a movement penalty.
-- Wound infection state and player warnings.
-- Blood Moon windows with announcements and temporary Strength/Speed effects on newly spawned hostile mobs.
-- Acid Rain windows during normal rain, with shelter-sensitive exposure damage.
-- Independent module toggle and configurable event/condition values.
+
+- Persistent thirst (0–100), initialized once and retained across sessions.
+- Configurable hydration drain, sprint multiplier, hot-biome multiplier and dehydration damage.
+- Clean water potion bottles restore configurable hydration.
+- Persistent stamina with sprint drain, passive recovery and sprint interruption at exhaustion.
+- Body-temperature tracking influenced by hot and cold biome categories.
+- Hypothermia and heatstroke threshold effects.
+- Bleeding condition from severe damage, periodic damage and severity reduction.
+- Fall-fracture condition with a movement penalty.
+- Wound infection state and treatment messaging.
+- Food poisoning chance from selected unsafe foods, with nausea and gradual recovery.
+- Blood Moon event windows with warnings and temporary Strength/Speed effects on newly spawned hostile mobs.
+- Acid Rain event windows during normal rain, with announcements, duration, sky exposure and a per-player damage cooldown.
+- Native medical items with stable IDs: bandage, splint, antiseptic, antibiotics and medical kit.
+- Right-click treatment interactions; supplies are consumed only after successful treatment.
+- /platinum survival status displays player survival condition.
+- Admin-only /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit> [amount] issues test supplies.
+- Placeholders include thirst, stamina, temperature, injury/illness indicators and overall survival status.
+
+## Treatment rules
+
+- Bandage clears bleeding.
+- Splint clears fracture severity.
+- Antiseptic reduces infection severity by one stage.
+- Antibiotics clear infection.
+- Medical kit clears bleeding and reduces fracture severity by one stage.
+- Medical supplies do not consume on an inapplicable treatment.
 
 ## Planned expansion
-The architecture and profile keys are reserved for stamina, food poisoning, hypothermia, heatstroke, sprains, concussion and other conditions. The next implementation pass should add native bandages, splints, antiseptic, antibiotics, medical kits, clean/contaminated water, treatment interactions, natural recovery, a survival HUD/status menu, and event-specific visuals and balancing.
 
-Additional world events planned: blizzards, heatwaves, toxic fog/plague, drought, meteor showers and mob migration.
+- Detailed infection stages, food/water contamination, disease outbreaks and fever.
+- Proper shelter quality, exposure calculations and environmental protection equipment.
+- Additional injuries such as sprains, broken-arm penalties and concussion.
+- Natural healing and medical progression.
+- Native recipes, configurable treatment times and medical station blocks.
+- Dedicated survival HUD/menu and event visuals.
+- More world events: blizzard, heatwave, toxic fog/plague, drought, meteor shower and mob migration.
 
 ## Important status
-This is an initial integrated implementation, not full SmartSurvivalRPG parity and not yet release-ready. Medical item treatment, safe-water drinking, advanced illness progression, stamina gameplay, complete temperature effects, event visuals, automated tests and successful Java 25/Paper CI verification remain outstanding. Do not deploy to the live server until the build and clean-server test pass.
+
+This is an integrated development foundation, not full SmartSurvivalRPG parity and not release-ready. The new Java changes still require successful Java 25/Paper compilation, automated tests and clean-server gameplay testing. Do not deploy to the live server until those checks pass.
