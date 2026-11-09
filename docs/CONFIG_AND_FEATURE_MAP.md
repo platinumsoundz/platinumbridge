@@ -1,0 +1,95 @@
+# PlatinumBridge — Configuration and Existing Feature Map
+
+**Status:** Read-only audit; no behaviour changed.  
+**Source baseline:** current source inherited from repository baseline commit `38f0c8e6363a05d4059cf54e0a64cc94f362e72c`.
+
+## 1. Existing configuration ownership
+
+The current `config.yml` contains UI display settings and gameplay mechanics settings. The inspected Java source implements only the mechanics settings listed below. The scoreboard, nametag and bossbar sections are not backed by a central renderer in the inspected source.
+
+| Config key | Default/current value | Current code owner | Observed behaviour | Status |
+|---|---|---|---|---|
+| `scoreboard.enabled` | false | None found | No scoreboard renderer found in Platinum Java source. | Config-only |
+| `scoreboard.update-interval` | 20 | None found | No update task found. | Config-only |
+| `scoreboard.title` | PLATINUMRPG | None found | No renderer found. | Config-only |
+| `scoreboard.pages.*` | stats/skills text | None found | Placeholder strings are configured but not rendered by Platinum source. | Config-only |
+| `nametags.enabled` | false | None found | No nametag renderer found. | Config-only |
+| `bossbar.rotation-interval` | 3000 | None found | No bossbar rotation task found. | Config-only |
+| `bossbar.compass.*` | disabled + display options | None found | No compass/bossbar renderer found. | Config-only |
+| `bossbar.frames[]` | configured messages | None found | No frame display code found. | Config-only |
+| `mechanics.double-jump.enabled` | true | MechanicsManager → BackDashHandler | Uses PlayerToggleFlightEvent to apply an upward velocity. Despite the handler class name, this is a vertical double-jump-style action, not a directional back-dash. | Implemented, naming mismatch |
+| `mechanics.double-jump.base-height` | 0.6 | BackDashHandler | Base upward velocity, with AuraSkills agility contribution. | Implemented |
+| `mechanics.air-dash.enabled` | true | MechanicsManager → AirDashHandler | Sneak-toggle while block below is air applies a forward velocity and configured Y force. | Implemented; overlaps other sneak actions |
+| `mechanics.air-dash.multiplier` | 1.2 | AirDashHandler | Base forward velocity multiplier. | Implemented |
+| `mechanics.air-dash.downward-force` | -0.2 | AirDashHandler | Vertical velocity component. | Implemented |
+| `mechanics.floor-slide.enabled` | true | MechanicsManager → FloorSlideHandler | Sprint + sneak applies a directional velocity. | Implemented; no explicit grounded check |
+| `mechanics.floor-slide.multiplier` | 1.5 | FloorSlideHandler | Base horizontal velocity multiplier. | Implemented |
+| `mechanics.floor-slide.upward-force` | 0.1 | FloorSlideHandler | Vertical velocity component. | Implemented |
+| `mechanics.grapple.enabled` | true | MechanicsManager → GrappleHandler | Fishing rod event checks for an item named “Grappling Hook”, then pulls player toward hook. | Implemented |
+| `mechanics.grapple.multiplier` | 1.5 | GrappleHandler | Pull velocity multiplier. | Implemented |
+| `mechanics.combat-roll.enabled` | true | MechanicsManager → CombatRollHandler | Sneak-toggle while block below is air applies a roll-like movement effect. | Implemented; airborne condition and AirDash overlap need review |
+| `mechanics.combat-roll.multiplier` | 1.2 | CombatRollHandler | Base movement multiplier. | Implemented |
+| `mechanics.attack.enabled` | true | MechanicsManager → AttackHandler | A named “Platinum Sword” modifies damage and applies knockback/sound on a cooldown. | Implemented |
+| `mechanics.attack.sword-multiplier` | 1.5 | AttackHandler | Base damage multiplier, with AuraSkills strength contribution. | Implemented |
+| `mechanics.crossbow-gun.enabled` | true | MechanicsManager → CrossbowGunHandler | On a crossbow shoot event, removes one arrow from the player's inventory if any remain. | Partial; no gun/reload implementation despite unused reload state |
+| `mechanics.step-counter.enabled` | default true in code | MechanicsManager → StepCounterHandler | Tracks horizontal/total movement distance while block below player is not air; data is in memory. | Partial; distance is labelled “steps”, no persistence |
+| `mechanics.wall-run.enabled` | true | None found | No WallRunHandler or wall-run registration found. | Config-only / unimplemented |
+
+## 2. Commands and menu behaviour
+
+| Command / entry point | Declared or invoked | Current observed wiring |
+|---|---|---|
+| `/platinum` | Declared in plugin.yml | No executor assigned in Platinum.onEnable; CommandHandler exists but is not wired. |
+| `/menu` | Declared in plugin.yml | No executor assigned in Platinum.onEnable. |
+| `/bridgereload` | Declared in plugin.yml | BridgeReloadCommand assigned; checks `platinum.admin` and calls BridgeManager.reload(). |
+| `/open_sellgui` | Declared in plugin.yml | BridgeCommand assigned; runs `sellgui all` as the player. |
+| Join/respawn menu item | PlatinumMenu listener | Places a Nether Star in slot 8, potentially replacing the player's existing item. |
+| Menu item right-click | PlatinumMenu listener | Runs `shop_menu` as the player; this differs from the sellgui command path above. |
+
+The command and menu experience needs to be consolidated in the future shared menu/session framework. Preserve the current paths until their intended behaviours and server command dependencies are verified.
+
+## 3. Existing player-facing mechanics: gaps to test
+
+- **Double jump / BackDashHandler:** toggles flight off and applies upward velocity; no explicit restoration of allow-flight was found in this handler. Verify the full player flight lifecycle.
+- **Air dash and combat roll:** both react to sneak toggles while airborne. Without an action priority/state machine, both can execute on the same input.
+- **Floor slide:** reacts to sprint + sneak but has no explicit ground/air state guard.
+- **Grapple:** depends on display-name text rather than a stable item ID/PersistentDataContainer identity.
+- **Attack:** depends on a display name and AuraSkills placeholder lookup; no central weapon/item registry.
+- **Crossbow gun:** the event removes an additional inventory arrow when one exists; verify against vanilla crossbow ammunition consumption to avoid double-consuming arrows.
+- **Step counter:** measures distance moved, not discrete footsteps; counts are lost on restart and map entries are not evicted.
+- **Cooldowns:** several handlers use independent in-memory maps and hard-coded 500 ms or 2,000 ms cooldowns rather than a shared typed settings/cooldown service.
+
+These are audit/test targets, not authorisation to rewrite or remove existing gameplay.
+
+## 4. UI/HUD design implication
+
+The current config suggests a scoreboard, nametag and rotating bossbar experience, but no central UI/HUD implementation exists in the inspected Java source. Future UI work should therefore be a coordinated implementation rather than enabling several unrelated writers at once.
+
+The planned coordinator should own:
+- Sidebar/scoreboard.
+- Action bar.
+- Bossbar.
+- Titles/subtitles.
+- Tab list and nametags.
+- Chat notifications.
+- Holograms/world displays.
+- Menus and inventory UI.
+
+Every module should submit contributions through a shared API with priority, context, expiry, audience and fallback. The coordinator arbitrates one effective output per managed channel. External plugins must be inventoried and migrated one channel at a time with rollback.
+
+## 5. Data and persistence implications
+
+The current code stores:
+- Step totals in StepCounterHandler's UUID map.
+- Elden multiplier, combined skill points, combat state, mining boost and prefixes in static DataCache maps.
+- Mechanic cooldowns and attack state in handler-local maps.
+
+No durable player profile repository or migration layer is present in these inspected classes. The first platform implementation should define UUID profile lifecycle, repositories, cache ownership, persistence, backup/restore and safe migration before relying on these values for economy or progression.
+
+## 6. Next work
+
+1. Verify exact installed plugins and their plugin.yml names from current MineKeep evidence; local JARs alone do not prove installation.
+2. Audit permissions and commands end-to-end.
+3. Build the HUD/UI ownership matrix against actual server plugins and configuration.
+4. Define the first safe vertical slice and the tests needed to preserve current player-facing mechanics.
+5. Obtain a readable baseline Gradle run before changing application code.
