@@ -285,12 +285,16 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPlayerBlockPlace(BlockPlaceEvent event) {
-            rememberNonNaturalBlock(event.getBlockPlaced());
+            if (skillForBrokenBlock(event.getBlockPlaced()) != null) {
+                rememberNonNaturalBlock(event.getBlockPlaced());
+            }
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBlockForm(BlockFormEvent event) {
-            rememberNonNaturalBlock(event.getBlock());
+            if (isMiningMaterial(event.getNewState().getType().name())) {
+                rememberNonNaturalBlock(event.getBlock());
+            }
         }
 
         private void rememberNonNaturalBlock(Block block) {
@@ -380,14 +384,18 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                     || name.contains("SAND") || name.equals("GRAVEL") || name.equals("CLAY")
                     || name.equals("MUD") || name.equals("SOUL_SOIL") || name.equals("SOUL_SAND")
                     || name.equals("SNOW_BLOCK") || name.equals("TERRACOTTA")) return "excavation";
-            if (name.contains("ORE") || name.equals("STONE") || name.equals("DEEPSLATE")
+            if (isMiningMaterial(name)) return "mining";
+            return null;
+        }
+
+        private boolean isMiningMaterial(String name) {
+            return name.contains("ORE") || name.equals("STONE") || name.equals("DEEPSLATE")
                     || name.equals("COBBLED_DEEPSLATE") || name.equals("NETHERRACK")
                     || name.equals("ANCIENT_DEBRIS") || name.equals("BLACKSTONE")
                     || name.equals("BASALT") || name.equals("END_STONE") || name.equals("TUFF")
                     || name.equals("CALCITE") || name.equals("GRANITE") || name.equals("DIORITE")
                     || name.equals("ANDESITE") || name.equals("OBSIDIAN") || name.contains("PRISMARINE")
-                    || name.contains("AMETHYST") || name.contains("DRIPSTONE")) return "mining";
-            return null;
+                    || name.contains("AMETHYST") || name.contains("DRIPSTONE");
         }
 
         @EventHandler(priority = EventPriority.MONITOR)
