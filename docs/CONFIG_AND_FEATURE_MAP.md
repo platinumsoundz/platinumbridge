@@ -1,6 +1,6 @@
 # PlatinumBridge — Configuration and Existing Feature Map
 
-**Status:** Read-only audit; no behaviour changed.  
+**Status:** Original audit baseline with subsequent implementation updates recorded below.  
 **Source baseline:** current source inherited from repository baseline commit `38f0c8e6363a05d4059cf54e0a64cc94f362e72c`.
 
 ## 1. Existing configuration ownership
@@ -125,4 +125,5 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 - Schema 0–3 skill XP/level values are migrated only when they can be represented as a non-negative whole `long` without rounding. Inexact legacy values are not guessed.
 - Profile persistence writes a temporary file, preserves the previous primary as `.yml.bak`, then replaces the primary. A backup failure aborts replacement.
 - When the primary profile is missing or invalid YAML, the loader can read the backup; it does not overwrite the damaged primary during recovery.
+- Before rotating a backup, the save path checks that the existing primary parses and belongs to the same player. An invalid primary cannot replace an existing good backup.
 - This is a local file safety improvement, not a transactional database or an asynchronous storage engine. Player profile access remains main-thread-only.
