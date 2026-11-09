@@ -2,6 +2,9 @@ package com.platinum;
 
 import com.platinum.config.ConfigurationEngine;
 import com.platinum.core.module.ModuleRegistry;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticService;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.core.profile.ProgressionGameplayModule;
@@ -35,6 +38,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.event.Listener;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import java.io.IOException;
 
 /**
  * Standalone Platinum Paper plugin entry point.
@@ -50,6 +54,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private MechanicsManager mechanicsManager;
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
+    private DiagnosticService diagnosticService;
     private PlayerProfileModule playerProfileModule;
     private ProgressionService progressionService;
     private ProgressionUnlockService progressionUnlockService;
@@ -78,6 +83,7 @@ public class Platinum extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         instance = this;
+        diagnosticService = new DiagnosticService(getLogger(), getDataFolder().toPath());
 
         try {
             configEngine = new ConfigurationEngine(this);
@@ -99,7 +105,7 @@ public class Platinum extends JavaPlugin implements Listener {
             progressionUnlockService = new ProgressionUnlockService(this);
 
             // First-party modules own the standalone gameplay services.
-            moduleRegistry = new ModuleRegistry(this);
+            moduleRegistry = new ModuleRegistry(this, diagnosticService);
             playerProfileModule = new PlayerProfileModule();
             abilityModule = new AbilityModule();
             movementAbilityModule = new MovementAbilityModule();
@@ -157,33 +163,82 @@ public class Platinum extends JavaPlugin implements Listener {
             bindCommand("menu", platinumMenu);
             getServer().getPluginManager().registerEvents(platinumCommand, this);
             getServer().getPluginManager().registerEvents(platinumMenu, this);
+            diagnosticService.record(DiagnosticSeverity.INFO, "core", DiagnosticPhase.BOOTSTRAP,
+                    "Standalone Platinum core startup completed.", null);
+            writeDiagnosticReport();
             getLogger().info("Standalone Platinum core enabled; no external plugins are required.");
         } catch (Exception | LinkageError failure) {
-            getLogger().severe("PlatinumBridge failed during startup: " + failure.getMessage());
-            failure.printStackTrace();
+            if (diagnosticService != null) {
+                diagnosticService.record(DiagnosticSeverity.CRITICAL, "core", DiagnosticPhase.BOOTSTRAP,
+                        "Plugin bootstrap aborted; later startup stages could not be checked safely.", failure);
+                writeDiagnosticReport();
+            } else {
+                getLogger().severe("PlatinumBridge failed before diagnostics initialised: "
+                        + failure.getClass().getSimpleName());
+            }
             getServer().getPluginManager().disablePlugin(this);
         }
     }
 
     private void bindCommand(String name, CommandExecutor executor) {
         if (getCommand(name) == null) {
-            getLogger().severe("Command '" + name + "' is missing from plugin.yml.");
+            String message = "Command '" + name + "' is missing from plugin.yml.";
+            getLogger().severe(message);
+            if (diagnosticService != null) {
+                diagnosticService.record(DiagnosticSeverity.ERROR, "commands", DiagnosticPhase.BOOTSTRAP,
+                        message, null);
+            }
             return;
         }
         getCommand(name).setExecutor(executor);
     }
 
+    private void writeDiagnosticReport() {
+        if (diagnosticService == null) {
+            return;
+        }
+        try {
+            java.nio.file.Path report = diagnosticService.writeReport();
+            getLogger().info("Diagnostic report written to " + getDataFolder().toPath().relativize(report));
+        } catch (IOException failure) {
+            getLogger().log(java.util.logging.Level.SEVERE,
+                    "Could not write the PlatinumBridge diagnostic report.", failure);
+        }
+    }
+
     @Override
     public void onDisable() {
         if (moduleRegistry != null) {
-            moduleRegistry.disableAll();
+            try {
+                moduleRegistry.disableAll();
+            } catch (RuntimeException | LinkageError failure) {
+                if (diagnosticService != null) {
+                    diagnosticService.record(DiagnosticSeverity.ERROR, "core", DiagnosticPhase.MODULE_SHUTDOWN,
+                            "Module registry shutdown failed.", failure);
+                }
+            }
         }
         if (mechanicsManager != null) {
-            mechanicsManager.shutdown();
+            try {
+                mechanicsManager.shutdown();
+            } catch (RuntimeException | LinkageError failure) {
+                if (diagnosticService != null) {
+                    diagnosticService.record(DiagnosticSeverity.ERROR, "mechanics", DiagnosticPhase.MODULE_SHUTDOWN,
+                            "Mechanics manager shutdown failed.", failure);
+                }
+            }
         }
         if (configEngine != null) {
-            configEngine.saveConfigurations();
+            try {
+                configEngine.saveConfigurations();
+            } catch (RuntimeException | LinkageError failure) {
+                if (diagnosticService != null) {
+                    diagnosticService.record(DiagnosticSeverity.ERROR, "configuration",
+                            DiagnosticPhase.MODULE_SHUTDOWN, "Configuration save failed during shutdown.", failure);
+                }
+            }
         }
+        writeDiagnosticReport();
         instance = null;
     }
 
@@ -216,6 +271,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ModuleRegistry getModuleRegistry() {
         return moduleRegistry;
+    }
+
+    public DiagnosticService getDiagnosticService() {
+        return diagnosticService;
     }
 
     public ProgressionService getProgressionService() {
