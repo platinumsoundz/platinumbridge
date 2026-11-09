@@ -219,17 +219,23 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         sender.sendMessage(ChatColor.GRAY + "Java: " + System.getProperty("java.version")
                 + " | Runtime: " + System.getProperty("java.vm.name"));
 
-        String[] integrations = {
-                "AuraSkills", "PlaceholderAPI", "Vault", "DeluxeMenus", "EconomyShopGUI",
-                "EliteMobs", "SimpleScore", "ViaVersion"
-        };
-        sender.sendMessage(ChatColor.GOLD + "External integrations");
-        for (String name : integrations) {
-            var installed = Bukkit.getPluginManager().getPlugin(name);
-            sender.sendMessage((installed == null ? ChatColor.RED + "MISSING " : ChatColor.GREEN + "FOUND ")
-                    + ChatColor.GRAY + name
-                    + (installed == null ? "" : " v" + installed.getDescription().getVersion()));
+        sender.sendMessage(ChatColor.GOLD + "Native Platinum modules");
+        var modules = plugin.getModuleRegistry();
+        if (modules == null) {
+            sender.sendMessage(ChatColor.RED + "Module registry: NOT INITIALIZED");
+        } else {
+            for (var module : modules.snapshots()) {
+                ChatColor colour = switch (module.state()) {
+                    case ENABLED -> ChatColor.GREEN;
+                    case DEGRADED, ENABLING, DISABLING -> ChatColor.YELLOW;
+                    case FAILED -> ChatColor.RED;
+                    default -> ChatColor.GRAY;
+                };
+                sender.sendMessage(colour + module.id() + ChatColor.GRAY + " — " + module.state());
+                if (!module.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + module.lastError());
+            }
         }
+
 
         var rewards = plugin.getRewardsManager();
         if (rewards == null) {
@@ -716,8 +722,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         inventory.setItem(10, item(Material.BOOK, ChatColor.AQUA + "Module foundation",
                 "Profiles, abilities, combat, items, UI, audit, economy and admin."));
         inventory.setItem(13, item(Material.GOLD_INGOT, ChatColor.GOLD + "Economy gateway",
-                "Vault provider gateway is available when Vault is installed.",
-                "Legacy balances have not been migrated."));
+                "Native Platinum balances are stored in the plugin data folder.",
+                "Legacy balances are not imported automatically."));
         inventory.setItem(15, item(Material.PLAYER_HEAD, ChatColor.AQUA + "Online players",
                 "Inspect loaded Platinum profiles."));
         inventory.setItem(16, item(Material.SHIELD, ChatColor.GREEN + "Safety",
