@@ -1,5 +1,7 @@
 package com.platinum.core.content;
 
+import com.platinum.core.sleeve.SleeveIds;
+
 import java.util.Map;
 
 /**
@@ -29,5 +31,11 @@ public final class BuiltInContentCatalog {
                 GRAPPLING_HOOK, ContentKind.ITEM, 1, Map.of()
         ));
         legacyIdentities.register(GRAPPLING_HOOK, "utility.grappling_hook");
+
+        // Reserve the five canonical universe content IDs without inventing
+        // names, descriptions, abilities, or visual assets.
+        for (ContentId sleeveId : SleeveIds.all()) {
+            content.register(new ContentDefinition(sleeveId, ContentKind.OTHER, 1, Map.of()));
+        }
     }
 }
