@@ -53,6 +53,16 @@ class PlayerProfileTest {
     }
 
     @Test
+    void persistsMovementDistanceAsAProfileStatisticValue() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+
+        profile.addStatistic("movement.distance", 12.5D);
+        profile.addStatistic("MOVEMENT.DISTANCE", 7.5D);
+
+        assertEquals(20.0D, profile.statistic("movement.distance"), 0.000001D);
+    }
+
+    @Test
     void rejectsInvalidStatistics() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
 
