@@ -291,3 +291,19 @@ Drought and Flood are now named roadmap features. Minecraft water is block-based
 Stabilise shared persistence, item identity, transaction recovery, module readiness, UI and platform services first; then complete current economy/menu foundations; build the shared objective and progression engines; build the encounter/event framework; add survival/environmental events; then quests, jobs, exploration, dungeons, social systems, claims, commerce expansion, pets/mounts and advanced gathering. Detailed dependencies and acceptance rules are in the feature-gap register.
 
 This expansion records intended future scope, not completed implementation. Existing source-only work remains unverified; no build, runtime test, JAR, merge, release or deployment is implied.
+
+
+## First server test preparation — Samsung Galaxy S23+ (2026-11-09)
+
+**Immediate target:** a private, test-only Paper build that can be installed on a disposable server and joined from the S23+ Bedrock client through MineKeep's supported Geyser/Floodgate route.
+
+1. Confirm the actual MineKeep backend software/build and Java runtime against the repository's current Paper API `26.1.2.build.74` / Java 25 declaration.
+2. Restore reliable CI execution and obtain a successful clean test/build, packaged JAR and checksum.
+3. Validate plugin startup, default configuration, Nether Star navigation, profile persistence, economy, survival, HUD and mob systems on a disposable Paper server.
+4. Confirm S23+ Bedrock connection, touch interactions, shared gameplay and reconnect persistence.
+5. Verify Bedrock resource-pack delivery and custom mappings only after the host's proxy-level route is confirmed.
+6. Evaluate Purpur as an additional compatibility target only after the Paper test suite passes.
+
+Paper is the first target because it matches the active source/build direction and keeps the first compatibility matrix narrow. Purpur remains a possible later Paper-derived option; it is not required to enable Bedrock cross-play. No live MineKeep server software switch, plugin install, pack change or deployment is included in this roadmap step.
+
+The detailed mobile test sequence is [docs/S23_BEDROCK_TEST_PLAN.md](docs/S23_BEDROCK_TEST_PLAN.md). Release gates remain documented in [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md).
