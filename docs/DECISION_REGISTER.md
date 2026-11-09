@@ -71,3 +71,17 @@ This register separates confirmed product direction from technical choices that 
 ## E. Change control
 
 For any decision change, record: ID, previous decision, new decision, reason, evidence, affected docs/modules/data, migration impact, approval and date. If a new decision conflicts with an earlier confirmed direction, stop and ask the Owner rather than silently choosing.
+## F. First private test candidate decisions (2026-11-09)
+
+| ID | Decision | Status |
+|---|---|---|
+| D-018 | The immediate milestone is a reliable private test candidate, not completion of every roadmap system. | Confirmed |
+| D-019 | The Nether Star is the primary player control centre; routine player workflows should not require chat commands. | Confirmed |
+| D-020 | Preserve and improve existing menu layouts. Do not replace them with unrelated menu systems. | Confirmed |
+| D-021 | Implemented features should be exposed only after verification; incomplete features must be disabled or visibly marked Coming soon. | Confirmed |
+| D-022 | Public player trading remains disabled until escrow is durable and restart recovery is tested. | Confirmed |
+| D-023 | Forge blueprints remain disabled until transaction crash recovery and menu/permission tests pass. | Confirmed |
+| D-024 | Platinum Sword and Sleeve prototype remain the only approved custom-equipment test scope; no new melee catalogue yet. | Confirmed |
+| D-025 | Owner will test a private candidate on a separate server; do not deploy to MineKeep or ask Owner to set up a local clone/IDE. | Confirmed |
+| D-026 | A private test handover, public release and production deployment are separate approval gates. | Confirmed |
+
