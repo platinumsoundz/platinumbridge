@@ -1,0 +1,116 @@
+package com.platinum.core.ability;
+
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Central ability registry and activation gate.
+ *
+ * All calls are main-thread only because ability predicates and actions
+ * interact with Bukkit player state.
+ */
+public final class AbilityService {
+
+    private final JavaPlugin plugin;
+    private final Map<String, AbilityDefinition> abilities = new LinkedHashMap<>();
+    private final Map<UUID, Map<String, Long>> cooldowns = new LinkedHashMap<>();
+
+    public AbilityService(JavaPlugin plugin) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+    }
+
+    public void register(AbilityDefinition definition) {
+        requirePrimaryThread();
+        Objects.requireNonNull(definition, "definition");
+        if (abilities.putIfAbsent(definition.id(), definition) != null) {
+            throw new IllegalArgumentException("Ability already registered: " + definition.id());
+        }
+    }
+
+    public boolean unregister(String abilityId) {
+        requirePrimaryThread();
+        String id = normalizeId(abilityId);
+        boolean removed = abilities.remove(id) != null;
+        cooldowns.values().forEach(playerCooldowns -> playerCooldowns.remove(id));
+        return removed;
+    }
+
+    public AbilityResult activate(Player player, String abilityId) {
+        requirePrimaryThread();
+        if (player == null || !player.isOnline() || player.isDead()) {
+            return AbilityResult.PLAYER_UNAVAILABLE;
+        }
+
+        AbilityDefinition ability = abilities.get(normalizeId(abilityId));
+        if (ability == null) {
+            return AbilityResult.UNKNOWN_ABILITY;
+        }
+        if (ability.permission() != null && !player.hasPermission(ability.permission())) {
+            return AbilityResult.NO_PERMISSION;
+        }
+
+        long now = System.nanoTime();
+        long expiresAt = cooldowns.getOrDefault(player.getUniqueId(), Collections.emptyMap())
+                .getOrDefault(ability.id(), 0L);
+        if (expiresAt > now) {
+            return AbilityResult.ON_COOLDOWN;
+        }
+
+        try {
+            if (!ability.canUse(player)) {
+                return AbilityResult.REQUIREMENTS_NOT_MET;
+            }
+            ability.execute(player);
+            if (ability.cooldownMillis() > 0) {
+                long duration = ability.cooldownMillis() * 1_000_000L;
+                cooldowns.computeIfAbsent(player.getUniqueId(), ignored -> new LinkedHashMap<>())
+                        .put(ability.id(), now + duration);
+            }
+            return AbilityResult.ACTIVATED;
+        } catch (RuntimeException exception) {
+            plugin.getLogger().severe("Ability '" + ability.id() + "' failed for "
+                    + player.getUniqueId() + ": " + exception.getMessage());
+            return AbilityResult.EXECUTION_FAILED;
+        }
+    }
+
+    public long remainingCooldownMillis(Player player, String abilityId) {
+        requirePrimaryThread();
+        if (player == null) {
+            return 0L;
+        }
+        long expiresAt = cooldowns.getOrDefault(player.getUniqueId(), Collections.emptyMap())
+                .getOrDefault(normalizeId(abilityId), 0L);
+        return Math.max(0L, (expiresAt - System.nanoTime()) / 1_000_000L);
+    }
+
+    public void clearPlayer(UUID playerId) {
+        requirePrimaryThread();
+        cooldowns.remove(playerId);
+    }
+
+    public Map<String, AbilityDefinition> definitions() {
+        requirePrimaryThread();
+        return Collections.unmodifiableMap(new LinkedHashMap<>(abilities));
+    }
+
+    private void requirePrimaryThread() {
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("Abilities must be accessed on the server thread.");
+        }
+    }
+
+    private static String normalizeId(String id) {
+        String normalized = Objects.requireNonNull(id, "id").trim().toLowerCase();
+        if (!normalized.matches("[a-z0-9][a-z0-9._-]*")) {
+            throw new IllegalArgumentException("Invalid ability id: " + id);
+        }
+        return normalized;
+    }
+}
