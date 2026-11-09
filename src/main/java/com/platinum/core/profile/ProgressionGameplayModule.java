@@ -209,7 +209,10 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             long previousExperience = profile.experience();
             int previousLevel = profile.level();
             double previousClaimed = profile.statistic(MOVEMENT_MILESTONE_STATISTIC);
+            long previousAgilityXp = (long) profile.statistic("skills.agility.experience");
+            double previousAgilityLevel = profile.statistic("skills.agility.level");
             java.util.List<String> newlyUnlocked = java.util.List.of();
+            SkillProgressionService.SkillChange agilityChange = null;
             try {
                 ProgressionService.ProgressionChange change =
                         progression.addExperience(profile, movementXp);
