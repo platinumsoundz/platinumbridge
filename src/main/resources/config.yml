@@ -56,6 +56,8 @@ core:
       mobs: true
     combat-feedback:
       mob-abilities: true
+      movement-abilities: true
+      traversal-state: true
     sidebar:
       enabled: true
       show-health: true
