@@ -140,8 +140,10 @@ The current development branch now contains:
 - `PackVersion` for explicit three-part pack versions.
 - `BedrockPackManifest` for Bedrock resource-pack manifest generation with caller-supplied UUIDs and minimum engine version.
 - `BedrockPackManifestWriter` for UTF-8 manifest output using temporary-file replacement.
-- `JavaPackMetadata` for Java `pack.mcmeta` generation using a caller-supplied pack format.
-- Initial JUnit tests for ID validation, registry duplicate handling, optional platform detection, pack versioning, metadata escaping and manifest writing.
+- `JavaPackMetadata` and `JavaPackMetadataWriter` for Java `pack.mcmeta` generation and safe file output using a caller-supplied pack format.
+- Initial JUnit tests for ID validation, registry duplicate handling, optional platform detection, pack versioning, metadata escaping and Java/Bedrock metadata writing.
+
+The latest observed GitHub Actions run associated with this branch was an hourly build/roadmap workflow failure. GitHub returned no step summaries and its log artifact returned `BlobNotFound`, so the failure cannot currently be attributed to compilation, tests or the workflow itself. No successful Gradle build has been confirmed.
 
 The manifest and metadata generators only create metadata files. They do not yet generate textures, models, sounds, item mappings, ZIP/`.mcpack` archives, upload assets or configure MineKeep. Those are subsequent steps. The minimum Bedrock engine version and Java pack format must come from the verified target versions; current test values are examples, not a declaration of the live server/client versions.
 
