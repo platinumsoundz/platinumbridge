@@ -195,6 +195,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case DIAGNOSTIC_DETAIL -> handleDiagnosticDetailClick(player, holder.pageIndex, holder.payload, slot);
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
+                else if (slot == 14) openProgress(player);
+                else if (slot == 16) openSkills(player);
                 else if (slot == BACK_SLOT) openMain(player);
             }
             case PROGRESSION -> {
@@ -203,8 +205,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SURVIVAL -> {
                 if (slot == BACK_SLOT) openMain(player);
             }
-            case SKILLS -> {
-                if (slot == BACK_SLOT) openMain(player);
+            case SKILLS -> handleSkillsClick(player, slot);
+            case SKILL_DETAIL -> {
+                if (slot == BACK_SLOT) openSkills(player);
             }
             case FORGE -> handleForgeClick(player, slot);
             case FORGE_CONFIRM -> handleForgeConfirmationClick(player, holder.pageIndex, slot);
@@ -879,6 +882,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(12, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Loadout",
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None"),
                 "Select to view your Sleeve collection."));
+        inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, ChatColor.GOLD + "Progression",
+                "View your Platinum level and overall XP."));
+        inventory.setItem(16, button(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + "Skills",
+                "View each skill and its individual progression."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
@@ -903,9 +910,49 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
                     progress,
                     snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
-                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level"));
+                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
+                    ChatColor.AQUA + "Click for skill details"));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to your profile."));
+        player.openInventory(inventory);
+    }
+
+    private void handleSkillsClick(Player player, int slot) {
+        if (slot == BACK_SLOT) { openMain(player); return; }
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int index = -1;
+        for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
+        if (index < 0 || !moduleEnabled("skills") || !moduleEnabled("profiles")) return;
+        var skills = plugin.getSkillProgressionModule().service().skills().stream().toList();
+        if (index >= skills.size()) return;
+        openSkillDetail(player, skills.get(index));
+    }
+
+    private void openSkillDetail(Player player, String skillId) {
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null || !moduleEnabled("skills")) {
+            unavailable(player, "Your skill profile is not ready.");
+            return;
+        }
+        var service = plugin.getSkillProgressionModule().service();
+        if (!service.contains(skillId)) {
+            unavailable(player, "That skill is no longer available.");
+            return;
+        }
+        var snapshot = service.snapshot(profile, skillId);
+        Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, 0,
+                ChatColor.DARK_PURPLE + skillId.substring(0, 1).toUpperCase() + skillId.substring(1),
+                MENU_SIZE, skillId);
+        List<String> details = new ArrayList<>();
+        details.add(ChatColor.GRAY + "Current level: " + snapshot.level());
+        details.add(ChatColor.GRAY + "Total skill XP: " + snapshot.totalExperience());
+        details.add(ChatColor.GRAY + progressBar(snapshot.percentComplete()));
+        details.add(snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level reached"
+                : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level");
+        details.add(ChatColor.GRAY + "Skill XP is awarded by supported gameplay actions.");
+        inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
+                ChatColor.GOLD + "Skill Progress", details.toArray(String[]::new)));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to all skills."));
         player.openInventory(inventory);
     }
 
@@ -1583,7 +1630,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, PROFILE, PROGRESSION, SKILLS, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
