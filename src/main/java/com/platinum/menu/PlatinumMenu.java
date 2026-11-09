@@ -393,9 +393,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
-        inventory.setItem(24, button(Material.COMPARATOR, ChatColor.AQUA + "HUD & Display Settings",
-                "Toggle your personal sidebar and player nameplate.",
-                "Movement, flight and mob settings are being built."));
+        inventory.setItem(24, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings" : ChatColor.GRAY + "HUD Settings • Disabled",
+                "Toggle your personal sidebar and player nameplate."));
         if (player.hasPermission("platinum.admin")) {
             inventory.setItem(25, button(Material.REDSTONE_COMPARATOR, ChatColor.GOLD + "RPG Systems Controls",
                     "Configure movement, flight and mob feature gates.",
@@ -410,10 +410,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         String[] paths = {"core.movement.freerunning.enabled", "core.movement.mountaineering.enabled",
                 "core.movement.traversal.enabled", "core.movement.aquatic.enabled",
                 "core.flight.enabled", "core.mobs.enabled", "core.mobs.movement.enabled",
-                "core.hud.nameplates.mobs", "core.hud.boss-bars.arbitration"};
+                "core.hud.nameplates.mobs", "core.hud.boss-bars.arbitration", "core.movement.enabled"};
         String[] labels = {"Freerunning", "Mountaineering", "Advanced Traversal", "Aquatic Movement",
-                "Aerial & Flight", "Mob Profiles", "Mob Special AI", "Mob Nameplates", "Boss Bar Arbitration"};
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 18};
+                "Aerial & Flight", "Mob Profiles", "Mob Special AI", "Mob Nameplates", "Boss Bar Arbitration", "All Player Movement"};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
         for (int i = 0; i < paths.length; i++) {
             boolean active = plugin.getConfig().getBoolean(paths[i], false);
             inventory.setItem(slots[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
@@ -431,8 +431,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         String[] paths = {"core.movement.freerunning.enabled", "core.movement.mountaineering.enabled",
                 "core.movement.traversal.enabled", "core.movement.aquatic.enabled",
                 "core.flight.enabled", "core.mobs.enabled", "core.mobs.movement.enabled",
-                "core.hud.nameplates.mobs", "core.hud.boss-bars.arbitration"};
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 18};
+                "core.hud.nameplates.mobs", "core.hud.boss-bars.arbitration", "core.movement.enabled"};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == slot) {
                 String path = paths[i];
@@ -445,6 +445,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openHudSettings(Player player) {
+        if (!moduleEnabled("hud")) { unavailable(player, "The HUD module is disabled."); return; }
         Inventory inventory = createInventory(MenuPage.HUD_SETTINGS, ChatColor.DARK_AQUA + "HUD & Display Settings");
         var hud = plugin.getHudModule();
         inventory.setItem(11, button(hud.sidebarEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
