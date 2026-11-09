@@ -62,6 +62,8 @@ public final class SurvivalModule implements PlatinumModule {
     private final Random random = new Random();
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
     private final Map<UUID, Long> acidStorms = new HashMap<>();
+    private final Map<UUID, Long> bloodMoonStarts = new HashMap<>();
+    private final Map<UUID, Long> acidStormStarts = new HashMap<>();
     private final Map<UUID, Long> lastDamage = new HashMap<>();
     private final Map<UUID, Long> lastAcidExposure = new HashMap<>();
     private final Map<UUID, Long> lastJumpStaminaCost = new HashMap<>();
@@ -303,18 +305,29 @@ public final class SurvivalModule implements PlatinumModule {
             Long acidEnd = acidStorms.get(world.getUID());
             if (acidEnd != null && now >= acidEnd) {
                 acidStorms.remove(world.getUID());
-                world.getPlayers().forEach(p -> p.sendMessage("§7The acid rain has passed."));
+                acidStormStarts.remove(world.getUID());
+                world.getPlayers().forEach(p -> {
+                    p.sendMessage("§7The acid rain has passed.");
+                    com.platinum.Platinum.getInstance().getUiModule().service()
+                            .clearBossBar(p, "event:acid-rain");
+                });
             }
             Long end = bloodMoons.get(world.getUID());
             if (end != null && now >= end) {
                 bloodMoons.remove(world.getUID());
-                world.getPlayers().forEach(p -> p.sendMessage("§7The blood moon fades."));
+                bloodMoonStarts.remove(world.getUID());
+                world.getPlayers().forEach(p -> {
+                    p.sendMessage("§7The blood moon fades.");
+                    com.platinum.Platinum.getInstance().getUiModule().service()
+                            .clearBossBar(p, "event:blood-moon");
+                });
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)
                     && world.getTime() >= 13_000 && world.getTime() <= 23_000 && !bloodMoons.containsKey(world.getUID())
                     && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.blood-moon-chance-per-check", 0.002)) {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
+                bloodMoonStarts.put(world.getUID(), now);
                 world.getPlayers().forEach(p -> p.sendTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20));
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
@@ -322,10 +335,43 @@ public final class SurvivalModule implements PlatinumModule {
                     && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.acid-rain-chance-per-check", 0.02)) {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
+                acidStormStarts.put(world.getUID(), now);
                 world.getPlayers().forEach(p -> p.sendTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20));
             }
         }
         tickAcidRainPlayers(context, now);
+        if (context.plugin().getConfig().getBoolean("core.hud.boss-bars.show-events", true)) {
+            for (World world : Bukkit.getWorlds()) {
+                Long bloodEnd = bloodMoons.get(world.getUID());
+                Long bloodStart = bloodMoonStarts.get(world.getUID());
+                if (bloodEnd != null && bloodStart != null && bloodEnd > now) {
+                    double progress = (double) (bloodEnd - now) / Math.max(1L, bloodEnd - bloodStart);
+                    for (Player player : world.getPlayers()) {
+                        context.plugin().getUiModule().service().bossBarOwned(player,
+                                "event:blood-moon", "§4☾ BLOOD MOON §c• §fHostiles empowered",
+                                progress, org.bukkit.boss.BarColor.RED, org.bukkit.boss.BarStyle.SEGMENTED_10,
+                                55, 240L);
+                    }
+                }
+                Long acidEnd = acidStorms.get(world.getUID());
+                Long acidStart = acidStormStarts.get(world.getUID());
+                if (acidEnd != null && acidStart != null && acidEnd > now
+                        && world.hasStorm() && !world.isThundering()) {
+                    double progress = (double) (acidEnd - now) / Math.max(1L, acidEnd - acidStart);
+                    for (Player player : world.getPlayers()) {
+                        context.plugin().getUiModule().service().bossBarOwned(player,
+                                "event:acid-rain", "§2☣ ACID RAIN §a• §fFind shelter",
+                                progress, org.bukkit.boss.BarColor.GREEN, org.bukkit.boss.BarStyle.SEGMENTED_10,
+                                60, 240L);
+                    }
+                }
+            }
+        } else {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                context.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
+                context.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+            }
+        }
     }
 
     /** Applies exposure on the event heartbeat, including to stationary players. */
