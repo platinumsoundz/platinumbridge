@@ -1104,3 +1104,58 @@ Do not begin with a broad rewrite or attempt to ship every feature in one releas
 A batch is ready to start only when its dependencies/contracts, acceptance criteria, migration/data impact, test plan, permissions, UI/HUD contribution, performance risks and rollback path are documented.
 
 **No implementation, content activation, live server change, plugin removal, merge or deployment is authorised by this planning addition.**
+
+
+---
+
+## 17. Repository readiness baseline and handover index
+
+This section records a targeted read-only inspection of the planning branch for the purpose of preparing a future project restart. It is not a complete source audit, build verification or permission to change the repository runtime.
+
+### 17.1 Verified repository observations
+
+- Existing plugin entry point: `com.platinum.Platinum`.
+- Existing source includes configuration, commands, event registration, mechanics, menu, placeholder, reward API, integration bridges and managers.
+- Existing movement/ability classes include back-dash, air dash, floor slide, grapple, combat roll, attack/crossbow and step counter.
+- Existing integration bridge classes cover multiple third-party APIs. Their actual runtime compatibility and feature completeness remain to be audited.
+- `build.gradle` currently declares Paper API `1.20.1-R0.1-SNAPSHOT`, Java toolchain/release 21, and compile-only inclusion of all JARs in `libs/`.
+- `pom.xml` contains a separate provided-dependency/repository declaration and does not visibly contain a complete Maven project root in the fetched file. Its validity/reproducibility must be tested; do not assume it is a second supported build.
+- `settings.gradle` names the Gradle project `platinum`.
+- `gradle.properties` contains Forge/mod-era properties for Minecraft 1.20.1 and Forge 47.2.0. Their purpose and whether they are stale must be checked.
+- `plugin.yml` uses `api-version: 1.20` and declares AuraSkills and PlaceholderAPI under hard `depend`, while several other integrations are soft dependencies. This conflicts with the intended optional-adapter architecture and must be resolved after checking every direct class/API reference.
+- `.github/workflows/automated-roadmap-build.yml` is Node-script-oriented, triggers on an hourly schedule plus push/PR/manual events, and does not currently invoke Gradle or run Paper plugin tests. Its schedule and purpose must be reviewed before modifying it.
+- The repository contains a tracked `server/` directory and numerous JARs under `libs/`. Their purpose, provenance, licence, runtime status and source-control suitability are unknown until inventoried.
+- The Java entry point currently constructs and initialises `BridgeManager` before constructing `RewardsManager`, while the bridge manager initialises reward-provider bridges. This matches the previously reported null reward-manager startup defect and should be the first lifecycle regression test. Correct ordering and readiness must be designed and tested; do not patch from assumption alone.
+- The current entry point also registers mechanics and integration handlers directly during startup. Lifecycle cleanup, duplicate registration, partial startup failure and optional API class-loading need a systematic audit.
+- No clean build or staging compatibility result is claimed by this targeted documentation inspection.
+
+### 17.2 Required repository hygiene decisions
+
+Do not automatically delete or rewrite:
+- Either build descriptor.
+- Forge-era Gradle properties.
+- `server/` contents.
+- Any JAR under `libs/`.
+- Existing mechanics, integration classes, menu or placeholder implementations.
+
+For each item, record purpose, provenance, usage, compatibility, licence, owner and proposed keep/refactor/remove action. Any removal or source-control cleanup must be reviewed separately and backed up where relevant.
+
+### 17.3 Project handover documents
+
+The repository root and `docs/` now provide the following navigation structure:
+
+1. Root `README.md` — concise project overview and links.
+2. Root `ROADMAP.md` — phase plan, status and exit gates.
+3. `docs/START_HERE.md` — resumption instructions and exact Phase 0 procedure.
+4. `docs/IMPLEMENTATION_BACKLOG.md` — dependency-ordered work packages and acceptance criteria.
+5. `docs/DECISION_REGISTER.md` — confirmed product decisions, technical open questions and change control.
+6. `docs/PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md` — full product and architecture specification.
+7. `docs/PLATINUMBRIDGE_BLUEPRINT.md` — implementation blueprint and delivery batches.
+
+### 17.4 Ready-to-resume definition
+
+The project is **ready to resume planning and Phase 0 audit**. It is not yet implementation-ready in the sense of having a verified build, selected runtime matrix, completed source/data audit or approved first code patch.
+
+When work resumes, read the handover documents, inspect the current branch and repository state, perform Phase 0 read-only, deliver the Phase 0 report, and wait for the Owner to approve the first implementation batch.
+
+No live MineKeep action, plugin removal, player-data migration, default-branch merge or deployment is authorised by this readiness record.
