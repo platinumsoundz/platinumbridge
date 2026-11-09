@@ -324,3 +324,8 @@ The feature branch has received a first source implementation tranche for moveme
 ### Read-only cross-play diagnostic
 
 A new administrator-only `/platinum platform` command reports the backend software/API version, Java runtime, registered identity providers, the invoking player's resolved platform (when invoked in-game), and whether Geyser/Floodgate plugins are visible to the backend. It explicitly warns that a MineKeep proxy-managed service may not be visible from the Paper backend. This is diagnostic source only and is not yet build/runtime verified.
+
+
+### Latest build attempt — 2026-11-09
+
+The Gradle Paper build workflow was triggered by the platform diagnostics source change (run `42694725053`, commit `38d8385baf62a344ea8eed6ac14751096ec2f8a9`). GitHub reported the job as failed with `runner_id=0`, an empty runner name, zero steps and no artifacts. A retry (attempt 2) failed the same way. This is a GitHub runner allocation/orchestration failure; it provides no Java compiler or test result. No JAR or checksum was produced. The source change therefore remains unbuild-verified.
