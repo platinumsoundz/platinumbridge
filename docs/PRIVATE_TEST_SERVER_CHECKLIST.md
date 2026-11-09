@@ -118,3 +118,9 @@ Do not copy test data into production. A private test candidate does not authori
 - [ ] Confirm pistons cannot move an Auto-Sell Chest.
 - [ ] Confirm only the owner or an administrator can open/reclaim it.
 - [ ] Confirm contents and the custom chest item are returned exactly once when the owner breaks it.
+
+
+### Nether Star access-item binding
+- [ ] Confirm the access star cannot be moved into a chest, shulker, crafting grid, or other container.
+- [ ] Confirm shift-click, cursor drag, creative inventory clicks and hopper movement cannot store or move it.
+- [ ] Confirm it remains usable if the player moves it to the offhand, or can always use `/menu` as a fallback.
