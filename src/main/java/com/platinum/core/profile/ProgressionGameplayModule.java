@@ -15,6 +15,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.entity.Projectile;
+import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -50,6 +53,9 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private long farmingSkillXp;
     private long fishingSkillXp;
     private long fightingSkillXp;
+    private long foragingSkillXp;
+    private long excavationSkillXp;
+    private long archerySkillXp;
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -82,6 +88,9 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         farmingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.farming-harvest-xp", 2L));
         fishingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.fishing-catch-xp", 5L));
         fightingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.fighting-kill-xp", 3L));
+        foragingSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.foraging-block-xp", 1L));
+        excavationSkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.excavation-block-xp", 1L));
+        archerySkillXp = Math.max(0L, plugin.getConfig().getLong("core.skills.rewards.archery-hit-xp", 2L));
         if (!Double.isFinite(movementDistancePerMilestone) || movementDistancePerMilestone <= 0.0D) {
             movementDistancePerMilestone = 0.0D;
             plugin.getLogger().warning("[Progression] Movement XP disabled: milestone distance must be positive.");
