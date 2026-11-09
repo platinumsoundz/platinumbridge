@@ -79,7 +79,9 @@ public final class ModuleRegistry {
             if (!unavailableDependencies.isEmpty()) {
                 entry.state = ModuleState.BLOCKED;
                 entry.lastError = "Required module(s) unavailable: " + String.join(", ", unavailableDependencies);
-                plugin.getLogger().warning("[Modules] Blocked " + id + ": " + entry.lastError);
+                if (diagnostics == null) {
+                    plugin.getLogger().warning("[Modules] Blocked " + id + ": " + entry.lastError);
+                }
                 diagnose(DiagnosticSeverity.WARNING, id, DiagnosticPhase.MODULE_STARTUP,
                         entry.lastError, null);
                 continue;
@@ -95,7 +97,9 @@ public final class ModuleRegistry {
             } catch (Exception | LinkageError failure) {
                 entry.state = ModuleState.FAILED;
                 entry.lastError = safeMessage(failure);
-                plugin.getLogger().severe("[Modules] Failed to enable " + id + ": " + entry.lastError);
+                if (diagnostics == null) {
+                    plugin.getLogger().severe("[Modules] Failed to enable " + id + ": " + entry.lastError);
+                }
                 diagnose(DiagnosticSeverity.ERROR, id, DiagnosticPhase.MODULE_STARTUP,
                         "Module failed to enable: " + entry.lastError, failure);
                 rollback(entry);
@@ -117,8 +121,10 @@ public final class ModuleRegistry {
                     entry.module.disable();
                 } catch (Exception | LinkageError failure) {
                     entry.lastError = safeMessage(failure);
-                    plugin.getLogger().warning("[Modules] Error disabling " + entry.module.id()
-                            + ": " + entry.lastError);
+                    if (diagnostics == null) {
+                        plugin.getLogger().warning("[Modules] Error disabling " + entry.module.id()
+                                + ": " + entry.lastError);
+                    }
                     diagnose(DiagnosticSeverity.WARNING, entry.module.id(), DiagnosticPhase.MODULE_SHUTDOWN,
                             "Module shutdown failed: " + entry.lastError, failure);
                 } finally {
@@ -173,8 +179,10 @@ public final class ModuleRegistry {
             entry.module.disable();
         } catch (Exception | LinkageError cleanupFailure) {
             entry.lastError = safeMessage(cleanupFailure);
-            plugin.getLogger().warning("[Modules] Rollback failed for " + entry.module.id()
-                    + ": " + entry.lastError);
+            if (diagnostics == null) {
+                plugin.getLogger().warning("[Modules] Rollback failed for " + entry.module.id()
+                        + ": " + entry.lastError);
+            }
             diagnose(DiagnosticSeverity.ERROR, entry.module.id(), DiagnosticPhase.RECOVERY,
                     "Module startup rollback failed: " + entry.lastError, cleanupFailure);
         } finally {
