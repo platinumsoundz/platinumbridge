@@ -17,6 +17,9 @@ core:
       enabled: true
     admin:
       enabled: true
+    # The Five Sleeves is a developer-only sandbox, never enabled on survival by default.
+    sleeves:
+      enabled: false
 
 # Platinum Configuration
 scoreboard:
