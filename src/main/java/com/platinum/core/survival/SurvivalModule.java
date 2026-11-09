@@ -23,6 +23,8 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
 import org.bukkit.potion.PotionMeta;
 import org.bukkit.potion.PotionType;
@@ -71,6 +73,9 @@ public final class SurvivalModule implements PlatinumModule {
         this.identities = itemModule.identities();
         this.medicalItems = new MedicalItemFactory(identities);
         if (!context.plugin().getConfig().getBoolean("core.modules.survival.enabled", true)) return;
+        if (context.plugin().getConfig().getBoolean("core.survival.medical-recipes.enabled", true)) {
+            registerMedicalRecipes(context);
+        }
         context.registerListener(new SurvivalListener(context));
         long seconds = Math.max(30L, context.plugin().getConfig().getLong("core.survival.tick-seconds", 60L));
         context.runTaskTimer(() -> tickPlayers(context), seconds * 20L, seconds * 20L);
@@ -78,6 +83,35 @@ public final class SurvivalModule implements PlatinumModule {
         context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
         Bukkit.getOnlinePlayers().forEach(this::initialise);
         context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
+    }
+
+    private void registerMedicalRecipes(ModuleContext context) {
+        var plugin = context.plugin();
+        registerMedicalRecipe(plugin, "bandage", MedicalItemFactory.BANDAGE,
+                new String[]{"WWW", " P "}, Map.of('W', Material.WHITE_WOOL, 'P', Material.PAPER));
+        registerMedicalRecipe(plugin, "splint", MedicalItemFactory.SPLINT,
+                new String[]{"SPS", "SPS"}, Map.of('S', Material.STICK, 'P', Material.PAPER));
+        registerMedicalRecipe(plugin, "antiseptic", MedicalItemFactory.ANTISEPTIC,
+                new String[]{" G ", "HBH", "   "},
+                Map.of('G', Material.GHAST_TEAR, 'H', Material.HONEY_BOTTLE, 'B', Material.GLASS_BOTTLE));
+        registerMedicalRecipe(plugin, "antibiotics", MedicalItemFactory.ANTIBIOTICS,
+                new String[]{" N ", "HGC", "   "},
+                Map.of('N', Material.NETHER_WART, 'H', Material.HONEY_BOTTLE,
+                        'G', Material.GOLDEN_CARROT, 'C', Material.GLASS_BOTTLE));
+        registerMedicalRecipe(plugin, "medical_kit", MedicalItemFactory.MEDICAL_KIT,
+                new String[]{"ISI", "BHB", " P "},
+                Map.of('I', Material.IRON_INGOT, 'S', Material.SHEARS,
+                        'B', Material.WHITE_WOOL, 'H', Material.HONEY_BOTTLE, 'P', Material.PAPER));
+    }
+
+    private void registerMedicalRecipe(com.platinum.Platinum plugin, String keyName, String itemId,
+                                       String[] shape, Map<Character, Material> ingredients) {
+        NamespacedKey key = new NamespacedKey(plugin, "medical_" + keyName);
+        Bukkit.removeRecipe(key);
+        ShapedRecipe recipe = new ShapedRecipe(key, medicalItems.create(itemId));
+        recipe.shape(shape);
+        ingredients.forEach(recipe::setIngredient);
+        Bukkit.addRecipe(recipe);
     }
 
     private void initialise(Player player) {
