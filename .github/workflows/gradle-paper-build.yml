@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - feature/cross-platform-bedrock-foundation
+      - feature/standalone-core
   pull_request:
     branches:
       - docs/platinumbridge-blueprint-2026-11-08
       - docs/fresh-server-gradle-foundation
       - feature/cross-platform-bedrock-foundation
+      - feature/standalone-core
       - master
   workflow_dispatch:
 
