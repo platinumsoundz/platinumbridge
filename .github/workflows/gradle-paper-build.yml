@@ -7,8 +7,6 @@ on:
       - feature/standalone-core
   pull_request:
     branches:
-      - docs/platinumbridge-blueprint-2026-11-08
-      - docs/fresh-server-gradle-foundation
       - feature/cross-platform-bedrock-foundation
       - feature/standalone-core
       - master
@@ -17,24 +15,26 @@ on:
 permissions:
   contents: read
 
+# Do not cancel a useful build merely because another documentation/code commit lands.
 concurrency:
-  group: gradle-paper-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: platinumbridge-paper-build-\${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Compile and test Paper plugin
+    name: Compile, test and package PlatinumBridge
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up Java 25 (MineKeep Paper 26.1.2 baseline)
+      - name: Set up Java 25 (Paper 26.1.2 baseline)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
+          cache: gradle
 
       - name: Show build environment
         run: |
@@ -53,14 +53,47 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon --stacktrace --info clean test build 2>&1 | tee build-ci.log
 
-      - name: Upload build diagnostics, plugin JAR and test reports
+      - name: Verify plugin JAR contents and create checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'PlatinumBridge-*.jar' -print -quit)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -Fxq 'plugin.yml'
+          jar tf "$JAR" | grep -Fxq 'com/platinum/Platinum.class'
+          sha256sum "$JAR" | tee "\${JAR}.sha256"
+          echo "Verified plugin archive: $JAR"
+
+      - name: Publish build summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## PlatinumBridge build"
+            echo ""
+            echo "- Commit: \`\${{ github.sha }}\`"
+            echo "- Gradle result: \`\${{ job.status }}\`"
+            echo "- Runtime target: Java 25 / Paper API 26.1.2"
+            echo ""
+            if [ -f build-ci.log ]; then
+              echo "### Final build diagnostics"
+              echo '~~~text'
+              tail -n 100 build-ci.log
+              echo '~~~'
+            else
+              echo "No Gradle build log was created; inspect checkout/setup runner steps."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload diagnostics, test reports and plugin JAR
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: platinumbridge-${{ github.sha }}
+          name: PlatinumBridge-test-\${{ github.sha }}
           path: |
             build-ci.log
-            build/libs/*.jar
+            build/libs/PlatinumBridge-*.jar
+            build/libs/PlatinumBridge-*.jar.sha256
             build/reports/tests/
             build/test-results/
           if-no-files-found: warn
