@@ -5,11 +5,29 @@ on:
     branches:
       - feature/cross-platform-bedrock-foundation
       - feature/standalone-core
+    paths:
+      - '.github/workflows/gradle-paper-build.yml'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
+      - 'gradle/wrapper/**'
+      - 'pom.xml'
+      - 'src/**'
   pull_request:
     branches:
       - feature/cross-platform-bedrock-foundation
       - feature/standalone-core
       - master
+    paths:
+      - '.github/workflows/gradle-paper-build.yml'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradlew'
+      - 'gradle/wrapper/**'
+      - 'pom.xml'
+      - 'src/**'
   workflow_dispatch:
 
 permissions:
