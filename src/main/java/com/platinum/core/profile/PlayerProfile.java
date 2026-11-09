@@ -21,32 +21,45 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 2;
+    public static final int CURRENT_SCHEMA_VERSION = 3;
 
     private final UUID playerId;
     private long experience;
     private int level;
     private final Set<String> unlockedAbilities;
+    private final Set<String> lockedAbilities;
     private final Map<String, Double> statistics;
     private final Set<ContentId> ownedSleeves;
     private ContentId equippedSleeve;
 
     public PlayerProfile(UUID playerId) {
-        this(playerId, 0L, 1, new LinkedHashSet<>(), new LinkedHashMap<>(), new LinkedHashSet<>(), null);
+        this(playerId, 0L, 1, new LinkedHashSet<>(), new LinkedHashMap<>(), new LinkedHashSet<>(), new LinkedHashSet<>(), null);
     }
 
     public PlayerProfile(UUID playerId, long experience, int level,
                          Set<String> unlockedAbilities, Map<String, Double> statistics) {
-        this(playerId, experience, level, unlockedAbilities, statistics, new LinkedHashSet<>(), null);
+        this(playerId, experience, level, unlockedAbilities, statistics, new LinkedHashSet<>(), new LinkedHashSet<>(), null);
     }
 
     public PlayerProfile(UUID playerId, long experience, int level,
                          Set<String> unlockedAbilities, Map<String, Double> statistics,
                          Set<ContentId> ownedSleeves, ContentId equippedSleeve) {
+        this(playerId, experience, level, unlockedAbilities, statistics,
+                ownedSleeves, new LinkedHashSet<>(), equippedSleeve);
+    }
+
+    public PlayerProfile(UUID playerId, long experience, int level,
+                         Set<String> unlockedAbilities, Map<String, Double> statistics,
+                         Set<ContentId> ownedSleeves, Set<String> lockedAbilities,
+                         ContentId equippedSleeve) {
         this.playerId = Objects.requireNonNull(playerId, "playerId");
         this.experience = Math.max(0L, experience);
         this.level = Math.max(1, level);
         this.unlockedAbilities = new LinkedHashSet<>(unlockedAbilities);
+        this.lockedAbilities = new LinkedHashSet<>();
+        Objects.requireNonNull(lockedAbilities, "lockedAbilities")
+                .forEach(id -> this.lockedAbilities.add(normalizeId(id)));
+        this.lockedAbilities.forEach(this.unlockedAbilities::remove);
         this.statistics = new LinkedHashMap<>(statistics);
         this.ownedSleeves = new LinkedHashSet<>();
         Objects.requireNonNull(ownedSleeves, "ownedSleeves").forEach(this::unlockSleeve);
@@ -80,11 +93,29 @@ public final class PlayerProfile {
     }
 
     public void unlockAbility(String abilityId) {
-        unlockedAbilities.add(normalizeId(abilityId));
+        String id = normalizeId(abilityId);
+        lockedAbilities.remove(id);
+        unlockedAbilities.add(id);
     }
 
+    /** Explicitly locks an ability, including one otherwise granted by progression. */
     public void lockAbility(String abilityId) {
+        String id = normalizeId(abilityId);
+        unlockedAbilities.remove(id);
+        lockedAbilities.add(id);
+    }
+
+    /** Removes a grant without recording an explicit player/staff lock. */
+    public void removeAbilityUnlock(String abilityId) {
         unlockedAbilities.remove(normalizeId(abilityId));
+    }
+
+    public boolean isAbilityLocked(String abilityId) {
+        return lockedAbilities.contains(normalizeId(abilityId));
+    }
+
+    public Set<String> lockedAbilities() {
+        return Collections.unmodifiableSet(lockedAbilities);
     }
 
     public Set<String> unlockedAbilities() {
