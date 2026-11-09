@@ -22,7 +22,7 @@ class SleeveRegistryTest {
         SleeveRegistry registry = new SleeveRegistry();
         SleeveDefinition definition = new SleeveDefinition(
                 SleeveIds.SLEEVE_1, "Canon-approved name", "Approved description",
-                Map.of("movement.speed", 0.1D), Set.of("sleeve.approved_power"));
+                Map.of("movement.speed", 0.1D), Set.of("sleeve.approved_power"), true);
 
         registry.register(definition);
 
@@ -30,12 +30,12 @@ class SleeveRegistryTest {
         assertThrows(IllegalArgumentException.class, () -> registry.register(definition));
         assertThrows(IllegalArgumentException.class, () -> new SleeveDefinition(
                 new com.platinum.core.content.ContentId("the5sleeves", "extra_sleeve"),
-                "Not one of five", "", Map.of(), Set.of()));
+                "Not one of five", "", Map.of(), Set.of(), true));
     }
 
     @Test
     void rejectsNonFinitePassiveModifiers() {
         assertThrows(IllegalArgumentException.class, () -> new SleeveDefinition(
-                SleeveIds.SLEEVE_1, "Test Sleeve", "", Map.of("movement.speed", Double.NaN), Set.of()));
+                SleeveIds.SLEEVE_1, "Test Sleeve", "", Map.of("movement.speed", Double.NaN), Set.of(), true));
     }
 }
