@@ -102,12 +102,15 @@ public final class ForgeTransactionService {
             inventory.setItemInMainHand(held);
             player.updateInventory();
 
-            plugin.getAuditModule().audit().record(
+            boolean audited = plugin.getAuditModule().audit().record(
                     player.getName(), player.getUniqueId(), "forge.upgrade",
                     definition.id(), "SUCCESS",
                     "path=" + definition.pathId() + ", tier=" + definition.fromTier()
                             + "->" + definition.toTier() + ", cost=" + definition.currencyCost()
                             + ", transaction=" + transactionId);
+            if (!audited) {
+                throw new IllegalStateException("Audit queue rejected the Forge transaction record.");
+            }
             return Result.success(definition);
         } catch (RuntimeException failure) {
             inventory.setStorageContents(cloneContents(before));
