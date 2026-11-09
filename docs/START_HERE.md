@@ -36,6 +36,7 @@ It is **not** a standalone game, separate server application or collection of in
 12. [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md) — UUID-keyed data, persistence gaps, current HUD/menu ownership and proposed safe target.
 13. [Integration Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md) — actual third-party API usage, placeholder adapters, reward triggers and lifecycle risks.
 14. [Gameplay Feature and Module Map](GAMEPLAY_FEATURE_AND_MODULE_MAP.md) — current mechanics, command behaviour, correctness risks and future native module boundaries.
+15. [Core Foundation Implementation](CORE_FOUNDATION_IMPLEMENTATION.md) — source modules now implemented for lifecycle, player profiles and ability activation.
 
 Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices. The audit and mapping documents record evidence; they do not themselves authorise implementation.
 
