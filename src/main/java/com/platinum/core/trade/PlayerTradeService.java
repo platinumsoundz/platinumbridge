@@ -121,6 +121,36 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     public record IncomingRequest(UUID requesterId, String requesterName, long expiresAt) { }
 
+    /** Snapshot of live invitations sent by a player. */
+    public List<OutgoingRequest> outgoingRequests(UUID requesterId) {
+        long now = System.currentTimeMillis();
+        List<OutgoingRequest> result = new ArrayList<>();
+        invitations.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= now);
+        for (Map.Entry<UUID, Invitation> entry : invitations.entrySet()) {
+            if (!entry.getValue().requester().equals(requesterId)) continue;
+            Player target = Bukkit.getPlayer(entry.getKey());
+            if (target != null && target.isOnline()) {
+                result.add(new OutgoingRequest(target.getUniqueId(), target.getName(),
+                        entry.getValue().expiresAt()));
+            }
+        }
+        result.sort(java.util.Comparator.comparing(OutgoingRequest::targetName,
+                String.CASE_INSENSITIVE_ORDER));
+        return List.copyOf(result);
+    }
+
+    public boolean cancelRequest(Player requester, UUID targetId) {
+        Invitation invitation = invitations.get(targetId);
+        if (invitation == null || !invitation.requester().equals(requester.getUniqueId())) return false;
+        invitations.remove(targetId, invitation);
+        Player target = Bukkit.getPlayer(targetId);
+        if (target != null) target.sendMessage(ChatColor.GRAY + requester.getName() + " cancelled the trade request.");
+        requester.sendMessage(ChatColor.GRAY + "Trade request to " + (target == null ? "player" : target.getName()) + " cancelled.");
+        return true;
+    }
+
+    public record OutgoingRequest(UUID targetId, String targetName, long expiresAt) { }
+
     public boolean cancel(Player player) {
         TradeSession session = activeTrades.get(player.getUniqueId());
         if (session != null) {
