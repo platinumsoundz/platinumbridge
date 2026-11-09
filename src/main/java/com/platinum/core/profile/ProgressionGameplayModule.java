@@ -358,6 +358,13 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onEnchantItem(EnchantItemEvent event) {
+            if (!event.getEnchantsToAdd().isEmpty()) {
+                awardSkill(event.getEnchanter(), "enchanting", enchantingSkillXp);
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPotionBrew(BrewEvent event) {
             UUID brewerId = brewingOwners.get(blockKey(event.getBlock()));
             if (brewerId == null) return;
