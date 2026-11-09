@@ -54,12 +54,19 @@ public final class CapabilityService {
 
     public synchronized boolean allows(String capabilityId, Predicate<String> permissionCheck) {
         Objects.requireNonNull(permissionCheck, "permissionCheck");
-        Capability capability = capabilities.get(normalise(capabilityId));
+        Capability capability;
+        try {
+            capability = capabilities.get(normalise(capabilityId));
+        } catch (IllegalArgumentException invalidId) {
+            return false;
+        }
         return capability != null && permissionCheck.test(capability.permission());
     }
 
     public synchronized Capability find(String capabilityId) {
-        return capabilityId == null ? null : capabilities.get(normalise(capabilityId));
+        if (capabilityId == null) return null;
+        try { return capabilities.get(normalise(capabilityId)); }
+        catch (IllegalArgumentException invalidId) { return null; }
     }
 
     public synchronized Map<String, Capability> capabilities() {
