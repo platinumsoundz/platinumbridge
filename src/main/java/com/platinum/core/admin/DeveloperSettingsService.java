@@ -1,6 +1,9 @@
 package com.platinum.core.admin;
 
 import com.platinum.core.audit.AuditLogService;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticService;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -24,9 +27,13 @@ public final class DeveloperSettingsService {
     private final Map<String, RegisteredSetting<?>> settings = new HashMap<>();
     private final Map<UUID, PendingChange> confirmations = new HashMap<>();
     private final AuditLogService audit;
+    private final DiagnosticService diagnostics;
 
-    public DeveloperSettingsService(AuditLogService audit) {
+    public DeveloperSettingsService(AuditLogService audit) { this(audit, null); }
+
+    public DeveloperSettingsService(AuditLogService audit, DiagnosticService diagnostics) {
         this.audit = Objects.requireNonNull(audit, "audit");
+        this.diagnostics = diagnostics;
     }
 
     public <T> void register(SettingDefinition<T> definition, Consumer<T> applier) {
@@ -92,15 +99,28 @@ public final class DeveloperSettingsService {
     private <T> ChangeResult apply(CommandSender actor, RegisteredSetting<T> setting, T value) {
         try {
             setting.applier.accept(value);
-            audit.record(actor.getName(), actor instanceof Player player ? player.getUniqueId() : null,
-                    "developer.setting.change", setting.definition.id(), "SUCCESS",
-                    "value=" + value);
-            return ChangeResult.APPLIED;
         } catch (RuntimeException exception) {
-            audit.record(actor.getName(), actor instanceof Player player ? player.getUniqueId() : null,
-                    "developer.setting.change", setting.definition.id(), "FAILED",
-                    exception.getClass().getSimpleName());
+            recordAudit(actor, setting.definition.id(), "FAILED", exception.getClass().getSimpleName());
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "developer-settings",
+                    DiagnosticPhase.RUNTIME, "Registered setting change failed: " + setting.definition.id(), exception);
             return ChangeResult.FAILED;
+        }
+        recordAudit(actor, setting.definition.id(), "SUCCESS", "value=" + value);
+        return ChangeResult.APPLIED;
+    }
+
+    private void recordAudit(CommandSender actor, String settingId, String outcome, String details) {
+        try {
+            boolean accepted = audit.record(actor.getName(),
+                    actor instanceof Player player ? player.getUniqueId() : null,
+                    "developer.setting.change", settingId, outcome, details);
+            if (!accepted && diagnostics != null) diagnostics.record(DiagnosticSeverity.CRITICAL,
+                    "audit", DiagnosticPhase.RUNTIME,
+                    "Developer setting change could not be added to the audit queue: " + settingId, null);
+        } catch (RuntimeException auditFailure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
+                    DiagnosticPhase.RUNTIME, "Developer setting audit integration failed: " + settingId,
+                    auditFailure);
         }
     }
 
