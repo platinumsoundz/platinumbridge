@@ -139,6 +139,23 @@ core:
       elite: false
       champion: false
       boss: false
+      chances:
+        hardened: 15.0
+        veteran: 8.0
+        elite: 3.0
+        champion: 0.5
+      multipliers:
+        common: { health: 1.0, damage: 1.0 }
+        hardened: { health: 1.15, damage: 1.05 }
+        veteran: { health: 1.35, damage: 1.15 }
+        elite: { health: 1.7, damage: 1.3 }
+        champion: { health: 2.2, damage: 1.5 }
+    rank-scaling:
+      enabled: false
+    level-scaling:
+      enabled: false
+      blocks-from-world-spawn-per-level: 500
+      depth-blocks-per-level: 24
     movement:
       enabled: false
       ground-hunter: false
