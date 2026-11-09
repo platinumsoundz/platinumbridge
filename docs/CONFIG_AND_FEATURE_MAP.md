@@ -35,16 +35,21 @@ The current `config.yml` contains UI display settings and gameplay mechanics set
 | `mechanics.step-counter.enabled` | default true in code | MechanicsManager → StepCounterHandler | Tracks horizontal/total movement distance while block below player is not air; data is in memory. | Partial; distance is labelled “steps”, no persistence |
 | `mechanics.wall-run.enabled` | true | None found | No WallRunHandler or wall-run registration found. | Config-only / unimplemented |
 
-## 2. Commands and menu behaviour
+## 2. Commands and permission behaviour
 
-| Command / entry point | Declared or invoked | Current observed wiring |
-|---|---|---|
-| `/platinum` | Declared in plugin.yml | No executor assigned in Platinum.onEnable; CommandHandler exists but is not wired. |
-| `/menu` | Declared in plugin.yml | No executor assigned in Platinum.onEnable. |
-| `/bridgereload` | Declared in plugin.yml | BridgeReloadCommand assigned; checks `platinum.admin` and calls BridgeManager.reload(). |
-| `/open_sellgui` | Declared in plugin.yml | BridgeCommand assigned; runs `sellgui all` as the player. |
-| Join/respawn menu item | PlatinumMenu listener | Places a Nether Star in slot 8, potentially replacing the player's existing item. |
-| Menu item right-click | PlatinumMenu listener | Runs `shop_menu` as the player; this differs from the sellgui command path above. |
+| Command | plugin.yml permission | Code-side check / executor | Current status |
+|---|---|---|---|
+| `/platinum` | `platinum.admin` | No executor assigned in Platinum.onEnable; CommandHandler is a stub and is not wired. | Declared but not operational through inspected bootstrap |
+| `/menu` | None | No executor assigned. | Declared but not operational through inspected bootstrap |
+| `/bridgereload` | `platinum.admin` | BridgeReloadCommand also checks `platinum.admin`; calls BridgeManager.reload(). | Wired; duplicate declaration/code check is consistent |
+| `/open_sellgui` | None | BridgeCommand runs `sellgui all` as the player; no explicit permission check. | Wired; intended access policy needs confirmation |
+
+No explicit `permissions:` registry appears in plugin.yml. The only explicit permission check found in the inspected command source is `platinum.admin` in BridgeReloadCommand. The future admin/developer permission model should be capability-based and must not simply grant broad permissions to all commands.
+
+| Menu entry point | Current behaviour |
+|---|---|
+| Join/respawn menu item | Places a Nether Star in slot 8, potentially replacing the player's existing item. |
+| Menu item right-click | Runs `shop_menu` as the player; this differs from BridgeCommand's `sellgui all` command. |
 
 The command and menu experience needs to be consolidated in the future shared menu/session framework. Preserve the current paths until their intended behaviours and server command dependencies are verified.
 
@@ -89,7 +94,7 @@ No durable player profile repository or migration layer is present in these insp
 ## 6. Next work
 
 1. Verify exact installed plugins and their plugin.yml names from current MineKeep evidence; local JARs alone do not prove installation.
-2. Audit permissions and commands end-to-end.
+2. Complete the permission and command parity map.
 3. Build the HUD/UI ownership matrix against actual server plugins and configuration.
 4. Define the first safe vertical slice and the tests needed to preserve current player-facing mechanics.
 5. Obtain a readable baseline Gradle run before changing application code.
