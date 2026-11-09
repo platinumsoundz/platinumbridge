@@ -1,0 +1,104 @@
+# Titan Economy Marketplace — PlatinumBridge Native Rebuild
+
+## Status and source
+
+This document records the supplied Titan Economy / Platinum Marketplace configuration as a product and UI reference for PlatinumBridge. It is a design reference, not a runtime dependency. PlatinumBridge must implement the marketplace natively and must not require Titan Economy, Vault, DeluxeMenus, or another shop plugin.
+
+Target branch: `feature/standalone-core`.
+
+## Product direction
+
+Rebuild the marketplace as a polished, fully graphical native feature connected to PlatinumBridge's own economy, item identity, inventory, and transaction services. Preserve the original category structure and buy/sell interaction model rather than replacing it with a generic product list.
+
+## Main marketplace
+
+Original title: **Platinum Marketplace**
+
+Original layout: 3 rows (27 slots).
+
+Categories and original icon/slot choices:
+
+| Category ID | Display name | Icon | Slot |
+|---|---|---:|---:|
+| blocks | Building Blocks | GRASS_BLOCK | 10 |
+| food | Farming & Food | COOKED_BEEF | 11 |
+| ores | Minerals & Ores | DIAMOND | 12 |
+| weapons | Weapons & Armor | NETHERITE_SWORD | 13 |
+| redstone | Redstone | REDSTONE | 14 |
+| misc | Magic & Misc | ENDER_PEARL | 15 |
+| nether | Nether & End | NETHERRACK | 16 |
+
+The visual treatment should retain framed separators, coloured category names, concise descriptions, and clear click instructions. Improve navigation with a consistent back button, category breadcrumb, page controls where needed, and a player balance display.
+
+## Category catalogues supplied
+
+The source includes these catalogues and products:
+
+- **Blocks:** grass, dirt, stone, cobblestone, oak/spruce/birch logs, oak planks, sand, glass, white wool, bricks, obsidian, gravel, clay, ice, snow blocks, sea lantern, glowstone, bookshelf, cobbled deepslate, granite, copper block, netherrack, tuff, basalt, calcite and andesite.
+- **Food:** steak, cooked porkchop, cooked chicken, bread, carrot, potato, golden carrot, golden apple, enchanted golden apple, cake, cookie, melon slice, salmon and cod.
+- **Ores:** coal, iron ingot, gold ingot, diamond, emerald, lapis lazuli, quartz, netherite ingot, iron block, gold block and diamond block.
+- **Weapons & armour:** iron sword, iron pickaxe, iron axe, iron shovel, netherite sword, bow, arrow, shield, iron helmet, iron chestplate, iron leggings, iron boots and totem of undying.
+- **Redstone:** redstone dust, redstone torch, repeater, comparator, piston, sticky piston, observer, dispenser, hopper, TNT and slime ball.
+- **Magic & Misc:** XP bottle, ender pearl, saddle, name tag, chest, ender chest, auto-sell chest, zombie/skeleton/spider/creeper spawners, beacon, and white/red/blue dye.
+- **Nether & End:** netherrack, soul sand, magma block, quartz block, end stone, purpur block, end rod and elytra.
+
+The supplied prices are historical design data, not approved final server balance values. Preserve them in a migration/reference catalogue until the owner reviews balance and item availability. Do not silently rebalance or treat the old prices as proven fair.
+
+## Interaction contract
+
+- Left-click a catalogue product to buy.
+- Right-click a catalogue product to sell from the player's inventory.
+- Show the unit buy price and unit sell value clearly.
+- Support sensible quantity selection (single item, stack, custom amount) through a graphical confirmation/quantity screen.
+- Display the player's current Platinum balance.
+- Confirm large or unusual transactions.
+- Prevent double-click duplication, negative/overflow amounts, inventory loss, and selling items the player does not own.
+- Sell only eligible items; never sell custom PlatinumBridge items by material match alone. Use stable item identity and explicit sell policy.
+- Return clear success/failure feedback and write an auditable transaction receipt.
+- Keep all economy changes and item movement transactional, with rollback/recovery handling.
+
+## Special products need real mechanics
+
+Some source entries describe functionality beyond purchasing a vanilla item. These must not be sold as ordinary items with misleading lore.
+
+- **Auto Sell Chest:** requires a native block/item identity, owner binding, storage policy, sellable-item rules, payout schedule, protection, persistence, and removal/recovery handling.
+- **Spawner products:** require native spawner-item identity, allowed entity types, placement validation, ownership/permissions, limits, and safe persistence. The supplied zombie, skeleton, spider and creeper types are the initial reference set.
+- **Beacon dynamic stat buffs:** requires an actual radius/effect service, stacking rules, upkeep/activation behaviour, and integration with native attributes. Do not claim dynamic RPG buffs until implemented.
+- **Ender Chest anywhere:** the source description suggests portable access; vanilla ender chests already exist, but any special portable-access feature must be separately specified and implemented rather than implied by a normal Ender Chest.
+- **XP Bottle:** clarify whether it grants vanilla XP, PlatinumBridge progression XP, or both. Never conflate the two.
+- **Totem of Undying:** retain vanilla mechanics unless a separately specified custom mechanic is approved.
+- **Food:** the old config warns that food restores default Minecraft hunger. PlatinumBridge's thirst/survival mechanics must be considered; food hydration/nutrition effects should be explicitly configured and communicated.
+
+## Native architecture
+
+The implementation should build on the existing native modules:
+
+- Shop catalogue and category definitions loaded from validated YAML.
+- Native EconomyService / NativeEconomyProvider for all money movement.
+- Item identity service for custom products and special blocks.
+- Native menu framework for all graphical pages.
+- Inventory transaction service for safe buying and selling.
+- Audit/receipt service for durable transaction records.
+- Permission and administrative controls for catalogue editing and special products.
+
+No external gameplay plugin API, economy plugin, menu plugin, or placeholder plugin may be required.
+
+## Validation notes from the supplied YAML
+
+The supplied text contains at least two structural/data issues which must be corrected during migration rather than copied blindly:
+
+1. In the food catalogue, the `salmon` entry appears indented beneath the `melon` lore block rather than aligned with the other food item keys.
+2. In the blocks catalogue, `cobbled_deepslate` and `andesite` both use slot 21. The native UI must allocate unique slots and preserve both products.
+
+Other product IDs, material names, item types, and prices must be validated against the target Paper version and the final catalogue schema.
+
+## Acceptance criteria
+
+- Every category opens from the main marketplace menu and returns correctly.
+- Every product displays accurate configured name, material, lore, buy price and sell price.
+- Left-click buy and right-click sell work as described.
+- Quantity selection, inventory capacity, balance checks and transaction receipts work reliably.
+- Special products are hidden/disabled until their real mechanics are implemented.
+- Catalogue reload validates data and reports invalid entries without corrupting the live catalogue.
+- The marketplace is accessible through the existing Platinum Nether Star navigation and remains usable without external plugins.
+- The original visual identity is preserved and improved, not replaced with a plain generic menu.
