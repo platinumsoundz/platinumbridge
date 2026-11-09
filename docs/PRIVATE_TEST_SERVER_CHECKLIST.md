@@ -128,3 +128,6 @@ Do not copy test data into production. A private test candidate does not authori
 
 - [ ] Confirm number-key hotbar swaps and offhand swaps cannot move the key into a container.
 - [ ] Confirm a key already in the offhand is detected on join and does not cause a duplicate.
+
+
+- [ ] Confirm legacy menu keys are normalised to exactly one key per player at join, including duplicates in storage/offhand.
