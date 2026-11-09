@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -96,7 +97,7 @@ public final class PlayerProfile {
     }
 
     private static String normalizeId(String value) {
-        String normalized = Objects.requireNonNull(value, "id").trim().toLowerCase();
+        String normalized = Objects.requireNonNull(value, "id").trim().toLowerCase(Locale.ROOT);
         if (!normalized.matches("[a-z0-9][a-z0-9._-]*")) {
             throw new IllegalArgumentException("Invalid profile key: " + value);
         }
