@@ -88,6 +88,8 @@ core:
       ledge-grab: false
       # First playable movement set. Each ability remains independently switchable.
       combat-roll: true
+      # Wall-running requires sprinting and an adjacent wall while airborne.
+      wall-running: false
     costs:
       double-jump: 5.0
       air-dash: 12.0
@@ -103,6 +105,10 @@ core:
     wall-jump:
       horizontal-force: 0.72
       vertical-force: 0.62
+    wall-run:
+      speed: 0.42
+      stamina-cost: 1.5
+      stamina-interval-ms: 800
     unlocks:
       double-jump: 5
       combat-roll: 10
@@ -181,6 +187,10 @@ core:
       aquatic-hunter: false
       crawler: false
       ceiling-traversal: false
+      crawler-min-range: 2.5
+      crawler-max-range: 13.0
+      crawler-cooldown-ms: 5500
+      crawler-force: 0.42
       ground-hunter-radius: 24.0
       ground-hunter-cooldown-ms: 8000
       ground-hunter-boost: 0.32
