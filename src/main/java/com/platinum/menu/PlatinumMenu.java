@@ -169,7 +169,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROFILE_SLOT -> openProfile(player);
             case PROGRESS_SLOT -> openProgress(player);
             case SURVIVAL_SLOT -> openSurvival(player);
-            case SLEEVE_COLLECTION_SLOT -> openSleeves(player);\n            case FORGE_SLOT -> openForge(player);
+            case SLEEVE_COLLECTION_SLOT -> openSleeves(player);
+            case FORGE_SLOT -> openForge(player);
             case SWORD_SLOT -> givePlatinumSword(player);
             case SLEEVE_TEST_SLOT -> giveSleevePrototype(player);
             default -> { }
