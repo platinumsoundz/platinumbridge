@@ -7,6 +7,8 @@ import com.platinum.core.ability.AbilityModule;
 import com.platinum.core.ability.MovementAbilityModule;
 import com.platinum.core.combat.CombatModule;
 import com.platinum.core.item.ItemModule;
+import com.platinum.core.content.ContentModule;
+import com.platinum.core.platform.PlatformModule;
 import com.platinum.core.ui.UIModule;
 import com.platinum.core.audit.AuditModule;
 import com.platinum.core.economy.EconomyModule;
@@ -42,6 +44,8 @@ public class Platinum extends JavaPlugin implements Listener {
     private MovementAbilityModule movementAbilityModule;
     private CombatModule combatModule;
     private ItemModule itemModule;
+    private ContentModule contentModule;
+    private PlatformModule platformModule;
     private UIModule uiModule;
     private AuditModule auditModule;
     private EconomyModule economyModule;
@@ -73,6 +77,8 @@ public class Platinum extends JavaPlugin implements Listener {
             movementAbilityModule = new MovementAbilityModule();
             combatModule = new CombatModule();
             itemModule = new ItemModule();
+            contentModule = new ContentModule();
+            platformModule = new PlatformModule();
             uiModule = new UIModule();
             auditModule = new AuditModule();
             economyModule = new EconomyModule();
@@ -82,6 +88,8 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(movementAbilityModule);
             moduleRegistry.register(combatModule);
             moduleRegistry.register(itemModule);
+            moduleRegistry.register(contentModule);
+            moduleRegistry.register(platformModule);
             moduleRegistry.register(uiModule);
             moduleRegistry.register(auditModule);
             moduleRegistry.register(economyModule);
@@ -172,6 +180,14 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ItemModule getItemModule() {
         return itemModule;
+    }
+
+    public ContentModule getContentModule() {
+        return contentModule;
+    }
+
+    public PlatformModule getPlatformModule() {
+        return platformModule;
     }
 
     public UIModule getUiModule() {
