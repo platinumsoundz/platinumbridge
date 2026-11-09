@@ -26,10 +26,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Existing Platinum Paper plugin entry point.
+ * Standalone Platinum Paper plugin entry point.
  *
- * The original managers and bridge integrations remain in place while the
- * first-party module foundation is introduced alongside them.
+ * Platinum owns its gameplay modules and persistence. No third-party plugin
+ * is required to load the core plugin.
  */
 public class Platinum extends JavaPlugin implements Listener {
 
@@ -62,8 +62,7 @@ public class Platinum extends JavaPlugin implements Listener {
             configEngine = new ConfigurationEngine(this);
             configEngine.loadConfigurations();
 
-            // Mechanics and rewards must exist before bridge providers can
-            // register or calculate rewards.
+            // Initialise first-party mechanics and the native reward ledger.
             mechanicsManager = new MechanicsManager(this);
             mechanicsManager.init();
 
@@ -78,8 +77,7 @@ public class Platinum extends JavaPlugin implements Listener {
                     getConfig().getInt("core.progression.maximum-level", 1_000_000));
             progressionUnlockService = new ProgressionUnlockService(this);
 
-            // New first-party modules are introduced incrementally. Existing
-            // managers remain active until their replacement modules pass tests.
+            // First-party modules own the standalone gameplay services.
             moduleRegistry = new ModuleRegistry(this);
             playerProfileModule = new PlayerProfileModule();
             abilityModule = new AbilityModule();
