@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 2 — player-data precision and persistence hardening
 **Release status:** Not release-ready
-**Current branch HEAD at handover:** `365bce59058ecd5ed838e40fb946c96f67127093`
+**Current branch HEAD at handover:** `ad0deb7017ddc36118f51f448363895b0d1bb9b0`
 
 ## Owner rules
 
@@ -79,7 +79,7 @@ Batch 1 source implementation and test additions are committed. The tests have n
 4. Establish shared content/entity ownership and stats contracts before expanding creatures and vehicles.
 5. Check every player-facing Nether Star destination for working navigation and clear disabled states.
 
-**Verification:** source changes and tests are committed; tests/build/runtime are not yet verified.
+**Verification:** source changes and focused tests are committed; no tests have been executed in a verified build, and no JAR or runtime verification is claimed.
 
 ## Preserved data and release boundary
 
