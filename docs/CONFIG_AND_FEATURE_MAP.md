@@ -119,14 +119,17 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 
 ## Batch 2 player-data update (source implementation)
 
-- Profile schema is now version 4.
+- Profile schema is now version 5.
 - Decimal statistics remain available for measurements such as distance and fractional values.
-- Exact integer counters use the separate `counters.*` YAML namespace and `PlayerProfile.longStatistic` APIs. Skill XP and skill level values use this path.
+- Exact integer counters use the separate `counters.*` YAML namespace and `PlayerProfile.longStatistic` APIs. Skill XP and skill level values use this path. Generic canonical ownership is stored under `ownership.content`; Sleeve-specific accessors remain compatible.
 - Schema 0–3 skill XP/level values are migrated only when they can be represented as a non-negative whole `long` without rounding. Inexact legacy values are not guessed.
 - Profile persistence writes a temporary file, preserves the previous primary as `.yml.bak`, then replaces the primary. A backup failure aborts replacement.
 - When the primary profile is missing or invalid YAML, the loader can read the backup; it does not overwrite the damaged primary during recovery.
 - Before rotating a backup, the save path checks that the existing primary parses and belongs to the same player. An invalid primary cannot replace an existing good backup.
 - This is a local file safety improvement, not a transactional database or an asynchronous storage engine. Player profile access remains main-thread-only.
+- `ContentDefinition` now carries versioned tags, numeric attributes, display metadata, platform asset references and optional extension references for behaviour, interaction, progression and rewards. These references are contracts only; they do not imply those future engines are implemented.
+- `PlayerProfile.ownedContent` stores canonical IDs for future creatures, vehicles and equipment. Existing Sleeve ownership methods remain supported and mirror into the generic set.
+- Built-in Platinum sword and grappling hook items are stamped with both legacy `item_id` and canonical `content_id`; callers can resolve old item IDs through `LegacyContentIdentityRegistry`.
 
 - Reward transaction ledger validates canonical transaction keys and known states, preserves a backup before replacing a valid primary, and can recover from a missing or invalid primary using its backup. It remains an at-most-once gate; STARTED/FAILED transactions are not replayed automatically.
 - Nether Star profile navigation now links to overall progression and the native skills list. Skill list entries open a read-only detail view; disabled skill modules are handled without calling an unavailable service.
