@@ -15,6 +15,11 @@ core:
     stamina:
       sprint-drain-per-second: 1.0
       recovery-per-second: 2.0
+    recovery:
+      sprain-per-minute: 0.05
+      fracture-per-minute: 0.002
+      broken-arm-per-minute: 0.002
+      concussion-per-minute: 0.03
     temperature:
       hypothermia-threshold: 35.0
       heatstroke-threshold: 39.0
