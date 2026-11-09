@@ -20,6 +20,7 @@ import com.platinum.core.admin.AdminModule;
 import com.platinum.core.sleeve.SleeveModule;
 import com.platinum.core.text.PlaceholderModule;
 import com.platinum.core.shop.ShopModule;
+import com.platinum.core.survival.SurvivalModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -119,6 +120,7 @@ public class Platinum extends JavaPlugin implements Listener {
             moduleRegistry.register(sleeveModule);
             moduleRegistry.register(placeholderModule);
             moduleRegistry.register(progressionGameplayModule);
+            moduleRegistry.register(new SurvivalModule(playerProfileModule));
             moduleRegistry.enableAll();
 
             new com.platinum.events.EventsRegister(this).registerAll();
