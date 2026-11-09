@@ -173,7 +173,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                 plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                 if (!ledger.complete(transactionId)) {
                     rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
-                    newlyUnlocked.forEach(profile::lockAbility);
+                    newlyUnlocked.forEach(profile::removeAbilityUnlock);
                     try {
                         plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                     } catch (IOException rollbackFailure) {
