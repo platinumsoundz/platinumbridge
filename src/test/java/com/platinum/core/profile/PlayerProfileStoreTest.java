@@ -111,6 +111,41 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void migratesRealSchemaFourSkillCountersWithoutRounding() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"), """
+                schema-version: 4
+                player-uuid: %s
+                statistics:
+                  skills:
+                    mining:
+                      experience: 125.0
+                      level: 2.0
+                    fishing:
+                      experience: 9007199254740994.0
+                """.formatted(playerId));
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(125L, restored.longStatistic("skills.mining.experience"));
+        assertEquals(2L, restored.longStatistic("skills.mining.level"));
+        assertEquals(0L, restored.longStatistic("skills.fishing.experience"));
+        assertEquals(9_007_199_254_740_994D,
+                restored.statistic("skills.fishing.experience"));
+    }
+
+    @Test
+    void rejectsNegativeProfileSchemaVersions() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"),
+                "schema-version: -1\nplayer-uuid: " + playerId + "\n");
+        assertThrows(IOException.class, () -> store().load(playerId));
+    }
+
+    @Test
     void refusesProfilesWrittenByAFutureSchema() throws IOException {
         UUID playerId = UUID.randomUUID();
         Path directory = temporaryDirectory.resolve("profiles");
