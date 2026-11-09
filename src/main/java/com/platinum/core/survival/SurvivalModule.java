@@ -32,9 +32,11 @@ public final class SurvivalModule implements PlatinumModule {
     private static final String FRACTURE = "survival.fracture";
     private static final String INFECTION = "survival.infection";
     private static final String TEMPERATURE = "survival.temperature";
+    private static final String INITIALISED = "survival.initialised";
     private final PlayerProfileModule profiles;
     private final Random random = new Random();
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
+    private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> lastDamage = new HashMap<>();
 
     public SurvivalModule(PlayerProfileModule profiles) { this.profiles = profiles; }
@@ -54,8 +56,11 @@ public final class SurvivalModule implements PlatinumModule {
     private void initialise(Player player) {
         try {
             PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
-            if (p.statistic(THIRST) == 0) p.setStatistic(THIRST, 100);
-            if (p.statistic(TEMPERATURE) == 0) p.setStatistic(TEMPERATURE, 37);
+            if (p.statistic(INITIALISED) < 1) {
+                p.setStatistic(THIRST, 100);
+                p.setStatistic(TEMPERATURE, 37);
+                p.setStatistic(INITIALISED, 1);
+            }
         } catch (IOException | RuntimeException ex) {
             player.sendMessage("§cYour survival profile could not be loaded.");
         }
@@ -102,6 +107,11 @@ public final class SurvivalModule implements PlatinumModule {
     private void tickEvents(ModuleContext context) {
         long now = System.currentTimeMillis();
         for (World world : Bukkit.getWorlds()) {
+            Long acidEnd = acidStorms.get(world.getUID());
+            if (acidEnd != null && now >= acidEnd) {
+                acidStorms.remove(world.getUID());
+                world.getPlayers().forEach(p -> p.sendMessage("§7The acid rain has passed."));
+            }
             Long end = bloodMoons.get(world.getUID());
             if (end != null && now >= end) {
                 bloodMoons.remove(world.getUID());
@@ -113,9 +123,11 @@ public final class SurvivalModule implements PlatinumModule {
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
                 world.getPlayers().forEach(p -> p.sendTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20));
             }
-            if (world.hasStorm() && random.nextDouble()
-                    < context.plugin().getConfig().getDouble("core.survival.events.acid-rain-chance-per-check", 0.02)) {
-                world.getPlayers().forEach(p -> p.sendMessage("§2§lACID RAIN §7has begun. Find shelter!"));
+            if (world.hasStorm() && !world.isThundering() && !acidStorms.containsKey(world.getUID())
+                    && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.acid-rain-chance-per-check", 0.02)) {
+                long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
+                acidStorms.put(world.getUID(), now + duration * 60_000L);
+                world.getPlayers().forEach(p -> p.sendTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20));
             }
         }
     }
@@ -168,6 +180,8 @@ public final class SurvivalModule implements PlatinumModule {
 
         @EventHandler public void onMove(org.bukkit.event.player.PlayerMoveEvent e) {
             if (!context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
+                    || !acidStorms.containsKey(e.getPlayer().getWorld().getUID())
+                    || System.currentTimeMillis() >= acidStorms.get(e.getPlayer().getWorld().getUID())
                     || !e.getPlayer().getWorld().hasStorm() || e.getPlayer().getWorld().isThundering()
                     || e.getTo() == null || !e.getTo().getBlock().getType().isAir()
                     || e.getTo().getBlock().getLightFromSky() == 0) return;
