@@ -91,10 +91,14 @@ Package: `com.platinum.command`
 - The Developer page lists registered typed settings and displays an honest empty state until settings are registered.
 - `/platinum confirm` and `/platinum cancel` are developer-permission-gated subcommands for the existing short-lived confirmation workflow.
 - Admin Mode can list online players and inspect loaded Platinum-owned XP, level, unlocked abilities and statistic counts. It does not expose Vault balances or third-party skill values as if Platinum owned them.
-- `/platinum xp <online-player> <add|set> <amount>` supports staff XP adjustments with input bounds, save-to-profile and audit records. It is restricted to online players because offline profile editing needs a separate safe load/save workflow.
+- `/platinum xp <online-player> <add|set> <amount>` supports staff XP adjustments with input bounds, save-to-profile and audit records.
+- `/platinum level <online-player> set <1-1000000>` changes the separately stored Platinum level; it does not silently recalculate XP.
+- `/platinum ability <online-player> <unlock|revoke> <ability-id>` changes a normalized Platinum ability ID in the profile.
+- These edits are restricted to online players because offline profile editing needs a separate safe load/save workflow. Profile mutations are rolled back in memory if their save fails.
+- The online-player inventory now has previous/next pagination controls (36 players per page).
 - The inventory click handler rechecks admin permission while the panel is open.
 - Inventory clicks are cancelled and routed only when the top inventory belongs to this panel; player inventory clicks are not intercepted.
-- This is an initial control surface, not the finished admin GUI. Cash/XP edits, live gameplay controls, paginated diagnostics and settings registration still need implementation.
+- This is an initial control surface, not the finished admin GUI. Cash edits, live gameplay controls, paginated diagnostics and broader settings registration still need implementation.
 
 ### Admin and Developer settings foundation
 Package: `com.platinum.core.admin`
