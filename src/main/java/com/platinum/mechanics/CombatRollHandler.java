@@ -39,9 +39,7 @@ public class CombatRollHandler implements Listener {
     }
 
     private void performRoll(Player player) {
-        String agilityRaw = plugin.getPlaceholderModule().service().resolve(player, "%platinum_skill.agility%");
-        double agilityLevel = 1.0;
-        try { agilityLevel = Double.parseDouble(agilityRaw); } catch (Exception e) { agilityLevel = 1.0; }
+        double agilityLevel = plugin.getSkillLevel(player, "agility", 1.0);
 
         double finalMultiplier = plugin.getConfig().getDouble("mechanics.combat-roll.multiplier", 1.2) + (agilityLevel * 0.02);
 
