@@ -70,6 +70,7 @@ class DiagnosticServiceTest {
 
         assertEquals(2, diagnostics.searchCount("SHOP", null));
         assertEquals(1, diagnostics.searchCount("catalogue", DiagnosticSeverity.ERROR));
+        assertEquals(1, diagnostics.searchCount("critical", null));
         assertEquals(1, diagnostics.search("integrity", null, 0, 1).size());
         assertEquals(1, diagnostics.search("shop", null, 1, 1).size());
         assertTrue(diagnostics.find(diagnostics.search("integrity", null, 0, 1).get(0).id()) != null);
