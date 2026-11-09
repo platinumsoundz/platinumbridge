@@ -22,6 +22,7 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerFishEvent;
@@ -118,6 +119,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     }
 
     private final class GameplayListener implements Listener {
+
+        @EventHandler
+        public void onPlayerQuit(PlayerQuitEvent event) {
+            lastDefenseAward.remove(event.getPlayer().getUniqueId());
+        }
 
         @EventHandler
         public void onPlayerJoin(PlayerJoinEvent event) {
