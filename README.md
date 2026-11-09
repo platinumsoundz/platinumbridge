@@ -81,7 +81,7 @@ python tools/project_index.py --write
 python tools/project_index.py --check
 ```
 
-The Project Navigation Index workflow checks that the committed index is current, then generates and uploads Markdown and machine-readable JSON indexes as GitHub Actions artifacts for review. It lists source packages/types, test files, configuration references, documentation, resources and workflows while deliberately excluding generated build output, IDE state, server runtime files and binary libraries. Secret-like configuration values are redacted. It is a navigation aid, not proof that a class is registered or a feature works.
+The Project Navigation Index workflow checks that the committed index is current, then generates and uploads Markdown and machine-readable JSON indexes as GitHub Actions artifacts for review. It lists source files, test files, configuration keys, documentation, resources and workflows while deliberately excluding generated build output, IDE state, server runtime files and binary libraries. Secret-like configuration values are redacted. It is a navigation aid, not proof that a class is registered or a feature works.
 
 ## Development workflow
 
