@@ -3,6 +3,8 @@ core:
   profiles:
     autosave-seconds: 300
   survival:
+    medical-recipes:
+      enabled: true
     tick-seconds: 60
     thirst:
       drain-per-minute: 0.8
