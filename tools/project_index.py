@@ -64,7 +64,7 @@ def read_config_entries(config_files: list[Path], source_text: dict[Path, str]) 
             if ":" not in line:
                 continue
             key, _, value = line.partition(":")
-            key = key.strip().strip("'""")
+            key = key.strip().strip("'\"")
             if not re.fullmatch(r"[A-Za-z0-9_.-]+", key):
                 continue
             while stack and stack[-1][0] >= indent:
