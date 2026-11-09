@@ -196,8 +196,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         String teamName = "pl_" + player.getUniqueId().toString().replace("-", "").substring(0, 12);
         Team team = board.getTeam(teamName);
         if (team == null) team = board.registerNewTeam(teamName);
-        String prefix = ChatColor.DARK_GRAY + "[" + ChatColor.GOLD + "Lv."
-                + profileLevel(player) + ChatColor.DARK_GRAY + "] " + ChatColor.RESET;
+        String prefix = ChatColor.GOLD + "[Lv" + profileLevel(player) + "] " + ChatColor.RESET;
         if (!prefix.equals(team.getPrefix())) team.setPrefix(prefix);
         if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
     }
