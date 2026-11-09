@@ -38,7 +38,7 @@ public final class SkillProgressionService {
 
     public SkillSnapshot snapshot(PlayerProfile profile, String skillId) {
         String id = requireSkill(skillId);
-        long xp = Math.max(0L, (long) profile.statistic("skills." + id + ".experience"));
+        long xp = profile.longStatistic("skills." + id + ".experience");
         int level = levelForExperience(xp);
         long current = xpRequiredForLevel(level);
         long next = level >= maximumLevel ? Long.MAX_VALUE : xpRequiredForLevel(level + 1);
@@ -53,9 +53,9 @@ public final class SkillProgressionService {
         if (amount < 0L) throw new IllegalArgumentException("Skill XP cannot be negative.");
         SkillSnapshot before = snapshot(profile, skillId);
         long updated = Math.addExact(before.totalExperience(), amount);
-        profile.setStatistic("skills." + before.id() + ".experience", updated);
+        profile.setLongStatistic("skills." + before.id() + ".experience", updated);
         SkillSnapshot after = snapshot(profile, before.id());
-        profile.setStatistic("skills." + before.id() + ".level", after.level());
+        profile.setLongStatistic("skills." + before.id() + ".level", after.level());
         return new SkillChange(before, after, amount);
     }
 
