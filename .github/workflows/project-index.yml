@@ -31,8 +31,9 @@ concurrency:
 
 jobs:
   index:
-    name: Generate project navigation index
-    runs-on: ubuntu-latest
+    name: Validate and generate project navigation index
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -42,15 +43,20 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Generate and validate index
-        run: |
-          python tools/project_index.py --write
-          python tools/project_index.py --check
+      - name: Validate committed index is current
+        run: python tools/project_index.py --check
 
-      - name: Upload project index
+      - name: Generate index for artifact review
+        if: always()
+        run: python tools/project_index.py --write
+
+      - name: Upload generated Markdown and JSON indexes
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: platinumbridge-project-index-${{ github.sha }}
-          path: docs/generated/PROJECT_INDEX.md
+          path: |
+            docs/generated/PROJECT_INDEX.md
+            docs/generated/PROJECT_INDEX.json
           if-no-files-found: error
           retention-days: 14
