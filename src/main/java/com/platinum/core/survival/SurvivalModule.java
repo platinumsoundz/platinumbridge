@@ -1,0 +1,184 @@
+package com.platinum.core.survival;
+
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.PlayerProfileModule;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.World;
+import org.bukkit.block.Biome;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+
+/** First-party hydration, injury, condition and world-event system. */
+public final class SurvivalModule implements PlatinumModule {
+    private static final String THIRST = "survival.thirst";
+    private static final String BLEEDING = "survival.bleeding";
+    private static final String FRACTURE = "survival.fracture";
+    private static final String INFECTION = "survival.infection";
+    private static final String TEMPERATURE = "survival.temperature";
+    private final PlayerProfileModule profiles;
+    private final Random random = new Random();
+    private final Map<UUID, Long> bloodMoons = new HashMap<>();
+    private final Map<UUID, Long> lastDamage = new HashMap<>();
+
+    public SurvivalModule(PlayerProfileModule profiles) { this.profiles = profiles; }
+    @Override public String id() { return "survival"; }
+    @Override public String displayName() { return "Platinum Survival, Health & Events"; }
+
+    @Override public void enable(ModuleContext context) {
+        if (!context.plugin().getConfig().getBoolean("core.modules.survival.enabled", true)) return;
+        context.registerListener(new SurvivalListener(context));
+        long seconds = Math.max(30L, context.plugin().getConfig().getLong("core.survival.tick-seconds", 60L));
+        context.runTaskTimer(() -> tickPlayers(context), seconds * 20L, seconds * 20L);
+        context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
+        Bukkit.getOnlinePlayers().forEach(this::initialise);
+        context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
+    }
+
+    private void initialise(Player player) {
+        try {
+            PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+            if (p.statistic(THIRST) == 0) p.setStatistic(THIRST, 100);
+            if (p.statistic(TEMPERATURE) == 0) p.setStatistic(TEMPERATURE, 37);
+        } catch (IOException | RuntimeException ex) {
+            player.sendMessage("§cYour survival profile could not be loaded.");
+        }
+    }
+
+    private void tickPlayers(ModuleContext context) {
+        var config = context.plugin().getConfig();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
+            try {
+                PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                double drain = Math.max(0, config.getDouble("core.survival.thirst.drain-per-minute", 0.8));
+                if (player.isSprinting()) drain *= config.getDouble("core.survival.thirst.sprint-multiplier", 1.8);
+                if (isHot(player)) drain *= config.getDouble("core.survival.thirst.heat-multiplier", 1.5);
+                double thirst = Math.max(0, Math.min(100, p.statistic(THIRST) - drain));
+                p.setStatistic(THIRST, thirst);
+                if (thirst <= 0 && player.getHealth() > 1) {
+                    player.damage(config.getDouble("core.survival.thirst.dehydration-damage", 1));
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Dehydrated! Find safe drinking water."));
+                } else if (thirst <= 20) {
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"));
+                }
+                double temperature = p.statistic(TEMPERATURE);
+                double target = isHot(player) ? 39 : isCold(player) ? 34 : 37;
+                p.setStatistic(TEMPERATURE, temperature + Math.signum(target - temperature) * Math.min(0.25, Math.abs(target - temperature)));
+                long now = System.currentTimeMillis();
+                if (p.statistic(BLEEDING) > 0 && now - lastDamage.getOrDefault(player.getUniqueId(), 0L) > 10_000) {
+                    player.damage(config.getDouble("core.survival.injuries.bleeding-damage", 1));
+                    p.setStatistic(BLEEDING, Math.max(0, p.statistic(BLEEDING) - 1));
+                    lastDamage.put(player.getUniqueId(), now);
+                }
+                if (p.statistic(FRACTURE) > 0) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 0, true, false, true));
+                }
+                if (p.statistic(INFECTION) > 0) {
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Infection: medical treatment required"));
+                }
+            } catch (IOException | RuntimeException ex) {
+                context.plugin().getLogger().warning("[Survival] Profile update failed: " + ex.getMessage());
+            }
+        }
+    }
+
+    private void tickEvents(ModuleContext context) {
+        long now = System.currentTimeMillis();
+        for (World world : Bukkit.getWorlds()) {
+            Long end = bloodMoons.get(world.getUID());
+            if (end != null && now >= end) {
+                bloodMoons.remove(world.getUID());
+                world.getPlayers().forEach(p -> p.sendMessage("§7The blood moon fades."));
+            }
+            if (world.getTime() >= 13_000 && world.getTime() <= 23_000 && !bloodMoons.containsKey(world.getUID())
+                    && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.blood-moon-chance-per-check", 0.002)) {
+                long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
+                bloodMoons.put(world.getUID(), now + duration * 60_000L);
+                world.getPlayers().forEach(p -> p.sendTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20));
+            }
+            if (world.hasStorm() && random.nextDouble()
+                    < context.plugin().getConfig().getDouble("core.survival.events.acid-rain-chance-per-check", 0.02)) {
+                world.getPlayers().forEach(p -> p.sendMessage("§2§lACID RAIN §7has begun. Find shelter!"));
+            }
+        }
+    }
+
+    private boolean isBloodMoon(World world) {
+        Long end = bloodMoons.get(world.getUID());
+        return end != null && System.currentTimeMillis() < end;
+    }
+    private boolean isHot(Player p) {
+        Biome b = p.getLocation().getBlock().getBiome();
+        return b == Biome.DESERT || b == Biome.BADLANDS || b == Biome.SAVANNA;
+    }
+    private boolean isCold(Player p) {
+        String b = p.getLocation().getBlock().getBiome().name();
+        return b.contains("SNOW") || b.contains("FROZEN") || b.contains("GROVE") || b.contains("PEAK");
+    }
+
+    private final class SurvivalListener implements Listener {
+        private final ModuleContext context;
+        private SurvivalListener(ModuleContext context) { this.context = context; }
+        @EventHandler public void onJoin(PlayerJoinEvent e) { initialise(e.getPlayer()); }
+        @EventHandler public void onQuit(PlayerQuitEvent e) { lastDamage.remove(e.getPlayer().getUniqueId()); }
+
+        @EventHandler public void onDamage(EntityDamageEvent e) {
+            if (!(e.getEntity() instanceof Player player) || player.getGameMode() == GameMode.CREATIVE
+                    || player.getGameMode() == GameMode.SPECTATOR) return;
+            try {
+                PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                double damage = e.getFinalDamage();
+                if (damage >= context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-threshold", 7)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-chance", 0.15)) {
+                    p.setStatistic(BLEEDING, Math.min(5, p.statistic(BLEEDING) + 3));
+                    player.sendMessage("§cYou are bleeding! A bandage is needed.");
+                }
+                if (e.getCause() == EntityDamageEvent.DamageCause.FALL
+                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.fracture-fall-damage", 12)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.fracture-chance", 0.25)) {
+                    p.setStatistic(FRACTURE, Math.min(2, p.statistic(FRACTURE) + 1));
+                    player.sendMessage("§cYou have fractured a limb. A splint is needed.");
+                }
+                if (p.statistic(BLEEDING) > 0 && random.nextDouble()
+                        < context.plugin().getConfig().getDouble("core.survival.injuries.infection-chance-on-wound", 0.02)) {
+                    p.setStatistic(INFECTION, Math.min(3, p.statistic(INFECTION) + 1));
+                    player.sendMessage("§4Your untreated wound has become infected.");
+                }
+            } catch (IOException | RuntimeException ex) {
+                context.plugin().getLogger().warning("[Survival] Injury update failed: " + ex.getMessage());
+            }
+        }
+
+        @EventHandler public void onMove(org.bukkit.event.player.PlayerMoveEvent e) {
+            if (!context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
+                    || !e.getPlayer().getWorld().hasStorm() || e.getPlayer().getWorld().isThundering()
+                    || e.getTo() == null || !e.getTo().getBlock().getType().isAir()
+                    || e.getTo().getBlock().getLightFromSky() == 0) return;
+            Player player = e.getPlayer();
+            if (random.nextDouble() < 0.03) player.damage(context.plugin().getConfig().getDouble("core.survival.events.acid-rain-damage", 1));
+        }
+
+        @EventHandler public void onSpawn(CreatureSpawnEvent e) {
+            if (!(e.getEntity() instanceof Monster mob) || !isBloodMoon(mob.getWorld())) return;
+            mob.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 6000, 0, true, false, true));
+            mob.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 6000, 0, true, false, true));
+        }
+    }
+}
