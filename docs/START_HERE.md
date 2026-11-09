@@ -33,6 +33,7 @@ It is **not** a standalone game, separate server application or collection of in
 9. [Configuration and Existing Feature Map](CONFIG_AND_FEATURE_MAP.md) — actual config coverage and gameplay behaviour.
 10. [Tracked Server Tree Audit](SERVER_TREE_AUDIT.md) — exact tracked server footprint and world/runtime-data risks.
 11. [Current Bootstrap and Lifecycle](CURRENT_BOOTSTRAP_AND_LIFECYCLE.md) — existing startup order and safe lifecycle target.
+12. [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md) — UUID-keyed data, persistence gaps, current HUD/menu ownership and proposed safe target.
 
 Use the specification for product intent and architecture; use the roadmap for phase order; use the backlog for the next concrete work package; use the decision register for constraints and unresolved choices. The audit and mapping documents record evidence; they do not themselves authorise implementation.
 
@@ -58,7 +59,7 @@ Important source findings are recorded in the Phase 0 report and the source regi
 - Record branch, commit, tree and clean/dirty status.
 - Map each source class to commands, permissions, listeners, tasks, mechanics, integrations and user-visible behaviour.
 - Inventory config/resources and identify defaults, generated files and reload semantics.
-- Identify persistent data, caches, file writes and external endpoints.
+- Identify persistent data, caches, file writes and external endpoints. See the [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md) for the first source-level ownership map.
 - Inspect tracked `server/` and decide what is source, test fixture, runtime state or accidental repository content. Make no deletion before approval.
 
 ### Work package 0B: build and dependency baseline
@@ -72,7 +73,7 @@ Important source findings are recorded in the Phase 0 report and the source regi
 ### Work package 0C: architecture mapping
 - Map current code to intended core services and modules.
 - Identify reusable code, bugs, unsafe coupling, duplicate integrations and incomplete features.
-- Map every HUD/UI writer and menu owner, including external plugin output.
+- Map every HUD/UI writer and menu owner, including external plugin output. The source-level map is recorded in the [Player Data and UI Audit](PLAYER_DATA_AND_UI_AUDIT.md); live-server parity remains open.
 - Build a feature-parity matrix from actual installed-plugin evidence, not the `libs/` folder alone.
 - Map existing player data and define migration/rollback needs.
 - Create a service dependency diagram and select the first vertical slice.
