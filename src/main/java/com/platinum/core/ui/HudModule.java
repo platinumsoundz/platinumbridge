@@ -124,8 +124,9 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     private void attach(Player player) {
         if (!enabled || !player.isOnline()
-                || !plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)
-                && !plugin.getConfig().getBoolean("core.hud.nameplates.players", true)) return;
+                || (!plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)
+                && !plugin.getConfig().getBoolean("core.hud.nameplates.players", true)
+                && !plugin.getConfig().getBoolean("core.hud.health.players-below-name", true))) return;
         var manager = Bukkit.getScoreboardManager();
         if (manager == null || player.getScoreboard() != manager.getMainScoreboard()) return;
         Scoreboard mainBoard = manager.getMainScoreboard();
