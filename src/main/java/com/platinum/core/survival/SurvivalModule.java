@@ -195,7 +195,8 @@ public final class SurvivalModule implements PlatinumModule {
                 bloodMoons.remove(world.getUID());
                 world.getPlayers().forEach(p -> p.sendMessage("§7The blood moon fades."));
             }
-            if (world.getTime() >= 13_000 && world.getTime() <= 23_000 && !bloodMoons.containsKey(world.getUID())
+            if (context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)
+                    && world.getTime() >= 13_000 && world.getTime() <= 23_000 && !bloodMoons.containsKey(world.getUID())
                     && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.blood-moon-chance-per-check", 0.002)) {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
