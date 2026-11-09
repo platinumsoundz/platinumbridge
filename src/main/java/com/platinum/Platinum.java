@@ -145,8 +145,14 @@ public class Platinum extends JavaPlugin implements Listener {
             forgeModule = moduleRegistry.registerSafely("forge", ForgeModule::new);
             tradeModule = moduleRegistry.registerSafely("trade", TradeModule::new);
             moduleRegistry.enableAll();
-            runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
-            runtimeHealthMonitor.start();
+            try {
+                runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
+                runtimeHealthMonitor.start();
+            } catch (RuntimeException | LinkageError failure) {
+                runtimeHealthMonitor = null;
+                diagnosticService.record(DiagnosticSeverity.ERROR, "health-monitor", DiagnosticPhase.BOOTSTRAP,
+                        "Periodic health monitoring could not start; independent startup will continue.", failure);
+            }
 
             BootstrapStageRunner.runAll(diagnosticService,
                     new BootstrapStageRunner.Stage("events",
