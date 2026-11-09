@@ -69,3 +69,8 @@ references:
 - New item stacks receive both IDs in persistent metadata.
 - Legacy item IDs can resolve through `LegacyContentIdentityRegistry`.
 - Player profiles persist generic owned content IDs under `ownership.content`, including future creature, vehicle and equipment ownership. Sleeve-specific methods remain compatible.
+
+
+## Player-owned instances
+
+The content registry describes a reusable definition (for example `platinum:storm_wolf` or `platinum:hover_buggy`). A `ContentInstance` represents one individual owned by a player. Each instance has a unique UUID, canonical definition ID, level, exact XP, optional custom name, numeric state attributes and string metadata. Two creatures with the same species ID therefore remain separate individuals with independent state. Player profiles persist these under `ownership.instances`; the registry definition and player instance are separate records. The current profile cap is 1,000 instances per player, with bounded custom data. Creature capture, vehicle spawning, behaviour, combat, garages and storage UIs are not implemented merely by adding this record.
