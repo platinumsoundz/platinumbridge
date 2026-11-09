@@ -9,6 +9,7 @@ core:
       sprint-multiplier: 1.8
       heat-multiplier: 1.5
       dehydration-damage: 1.0
+      water-bottle-hydration: 30.0
     temperature:
       hypothermia-threshold: 35.0
       heatstroke-threshold: 39.0
