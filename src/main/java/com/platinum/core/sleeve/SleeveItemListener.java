@@ -46,8 +46,12 @@ public final class SleeveItemListener implements Listener {
             return;
         }
 
-        event.setCancelled(true);
         Player player = event.getPlayer();
+        // Sleeve prototypes belong to the separate developer sandbox, not ordinary survival play.
+        if (!player.hasPermission("platinum.developer")) {
+            return;
+        }
+        event.setCancelled(true);
         if (!registry.isRegistered(sleeveId.get())) {
             player.sendMessage("§eThis Sleeve is a development prototype and has no canon-approved definition yet.");
             return;
