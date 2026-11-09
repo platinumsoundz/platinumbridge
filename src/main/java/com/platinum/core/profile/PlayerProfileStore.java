@@ -57,14 +57,15 @@ public final class PlayerProfileStore {
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
         }
 
-        // Schema 0 is the initial unversioned format. Schemas 0 and 1 remain
-        // readable; Sleeve fields introduced in schema 2 are optional, so
-        // older profiles load with no owned or equipped Sleeves.
+        // Schema 0 is the initial unversioned format. Schemas 0-2 remain readable;
+        // Sleeve and explicit ability-lock fields are optional in older profiles.
         long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
         int level = Math.max(1, yaml.getInt("progression.level", 1));
 
         Set<String> abilities = new LinkedHashSet<>(
                 yaml.getStringList("progression.unlocked-abilities"));
+        Set<String> lockedAbilities = new LinkedHashSet<>(
+                yaml.getStringList("progression.locked-abilities"));
 
         ConfigurationSection stats = yaml.getConfigurationSection("statistics");
         Map<String, Double> statistics = flattenStatistics(stats);
@@ -99,7 +100,7 @@ public final class PlayerProfileStore {
         }
 
         return new PlayerProfile(playerId, experience, level, abilities, statistics,
-                ownedSleeves, equippedSleeve);
+                ownedSleeves, lockedAbilities, equippedSleeve);
     }
 
 
@@ -136,6 +137,7 @@ public final class PlayerProfileStore {
         yaml.set("progression.experience", profile.experience());
         yaml.set("progression.level", profile.level());
         yaml.set("progression.unlocked-abilities", new java.util.ArrayList<>(profile.unlockedAbilities()));
+        yaml.set("progression.locked-abilities", new java.util.ArrayList<>(profile.lockedAbilities()));
         yaml.set("progression.owned-sleeves", profile.ownedSleeves().stream()
                 .map(ContentId::toString).sorted().toList());
         yaml.set("progression.equipped-sleeve",
