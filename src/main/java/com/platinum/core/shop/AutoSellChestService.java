@@ -166,11 +166,17 @@ public final class AutoSellChestService implements Listener {
             inventory.setItem(slot, null);
         }
         if (soldItems == 0 || payout.signum() <= 0) return;
+        UUID owner = ownerId(chest);
+        if (owner == null) {
+            inventory.setContents(before);
+            plugin.getLogger().warning("[Shop] Auto-Sell Chest has no valid owner; contents restored.");
+            return;
+        }
         String transactionId = "auto-sell:" + UUID.randomUUID();
         EconomyResult result;
         try {
             result = plugin.getEconomyModule().service().deposit(
-                    ownerId(chest), payout, transactionId, "Auto-Sell Chest at " + key(chest.getBlock()));
+                    owner, payout, transactionId, "Auto-Sell Chest at " + key(chest.getBlock()));
         } catch (RuntimeException failure) {
             inventory.setContents(before);
             plugin.getLogger().warning("[Shop] Auto-Sell Chest payout failed; contents restored: " + failure.getMessage());
@@ -190,9 +196,9 @@ public final class AutoSellChestService implements Listener {
         TileState state = (TileState) chest;
         String owner = state.getPersistentDataContainer().get(
                 new NamespacedKey(plugin, "auto_sell_owner"), PersistentDataType.STRING);
-        if (owner == null) return new UUID(0L, 0L);
+        if (owner == null) return null;
         try { return UUID.fromString(owner); }
-        catch (IllegalArgumentException invalid) { return new UUID(0L, 0L); }
+        catch (IllegalArgumentException invalid) { return null; }
     }
 
     private String key(Block block) {
