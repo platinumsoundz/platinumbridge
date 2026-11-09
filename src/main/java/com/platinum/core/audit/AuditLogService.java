@@ -71,11 +71,11 @@ public final class AuditLogService implements AutoCloseable {
     private void flushSafely() {
         try {
             flush();
-        } catch (IOException exception) {
+        } catch (IOException | RuntimeException | LinkageError exception) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Could not flush Platinum audit log; queued records are retained.", exception);
+                    "Could not flush Platinum audit log; queued records are retained where not already persisted.", exception);
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "audit",
-                    DiagnosticPhase.RUNTIME, "Audit flush failed; queued records are retained for retry.", exception);
+                    DiagnosticPhase.RUNTIME, "Audit flush failed; records not yet persisted remain queued for retry.", exception);
         }
     }
 
@@ -144,9 +144,9 @@ public final class AuditLogService implements AutoCloseable {
         flushTask.cancel();
         try {
             flush();
-        } catch (IOException exception) {
+        } catch (IOException | RuntimeException | LinkageError exception) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE,
-                    "Final audit flush failed; " + pending.size() + " record(s) remain queued.", exception);
+                    "Final audit flush failed; " + pending.size() + " record(s) remain queued where not already persisted.", exception);
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
                     DiagnosticPhase.MODULE_SHUTDOWN,
                     "Final audit flush failed; queued records could not be persisted.", exception);
