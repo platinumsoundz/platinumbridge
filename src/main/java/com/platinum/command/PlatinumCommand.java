@@ -61,6 +61,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleAbilityCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "sleeves".equalsIgnoreCase(args[0])) {
+            handleSleeveCommand(sender, args);
+            return true;
+        }
         if (args.length > 0 && "setting".equalsIgnoreCase(args[0])) {
             handleDeveloperSetting(sender, args);
             return true;
@@ -331,6 +335,69 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } catch (Exception failure) {
             sender.sendMessage(ChatColor.RED + "Could not save the level change. Check the server log.");
             plugin.getLogger().severe("Level adjustment failed: " + failure.getMessage());
+        }
+    }
+
+    private void handleSleeveCommand(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("platinum.developer")) {
+            sender.sendMessage(ChatColor.RED + "Sleeve testing requires platinum.developer.");
+            return;
+        }
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Sleeve testing is only available in-game.");
+            return;
+        }
+        if (args.length < 2 || args.length > 3) {
+            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum sleeves <status|give> [01-05]");
+            return;
+        }
+
+        var modules = plugin.getModuleRegistry();
+        if (modules == null || modules.stateOf("sleeves") != com.platinum.core.module.ModuleState.ENABLED) {
+            player.sendMessage(ChatColor.RED + "The Sleeve sandbox is disabled. Enable core.modules.sleeves.enabled on a development server and restart.");
+            return;
+        }
+
+        if ("status".equalsIgnoreCase(args[1])) {
+            try {
+                PlayerProfile profile = plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId());
+                String owned = profile.ownedSleeves().isEmpty() ? "none"
+                        : profile.ownedSleeves().stream().map(Object::toString)
+                        .sorted().collect(java.util.stream.Collectors.joining(", "));
+                String equipped = profile.equippedSleeve().map(Object::toString).orElse("none");
+                player.sendMessage(ChatColor.LIGHT_PURPLE + "Sleeves owned: " + ChatColor.WHITE + owned);
+                player.sendMessage(ChatColor.LIGHT_PURPLE + "Equipped: " + ChatColor.WHITE + equipped);
+            } catch (RuntimeException failure) {
+                player.sendMessage(ChatColor.RED + "Could not load your Sleeve test profile.");
+            }
+            return;
+        }
+
+        if (!"give".equalsIgnoreCase(args[1]) || args.length != 3) {
+            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum sleeves <status|give> [01-05]");
+            return;
+        }
+
+        String number = args[2].trim();
+        if (!number.matches("0[1-5]")) {
+            player.sendMessage(ChatColor.RED + "Choose a prototype number from 01 to 05.");
+            return;
+        }
+        int index = Integer.parseInt(number) - 1;
+        var sleeveId = com.platinum.core.sleeve.SleeveIds.all().get(index);
+        int emptySlot = player.getInventory().firstEmpty();
+        if (emptySlot < 0) {
+            player.sendMessage(ChatColor.RED + "Free an inventory slot before requesting a prototype.");
+            return;
+        }
+        try {
+            player.getInventory().setItem(emptySlot, plugin.getSleeveModule().items().createPrototype(sleeveId));
+            player.sendMessage(ChatColor.GREEN + "Issued developer prototype " + number
+                    + " (" + sleeveId + "). Right-click it to equip.");
+        } catch (RuntimeException failure) {
+            player.sendMessage(ChatColor.RED + "Could not create that Sleeve prototype.");
+            plugin.getLogger().warning("Sleeve prototype issue failed for " + player.getUniqueId()
+                    + ": " + failure.getMessage());
         }
     }
 
