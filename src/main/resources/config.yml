@@ -6,8 +6,8 @@ core:
     maximum-level: 1000000
     # Optional level-gated Platinum ability IDs. Example:
     # ability-unlocks:
-    #   movement.air_dash: 5
-    #   movement.combat_roll: 10
+    #   air_dash: 5
+    #   combat_roll: 10
     ability-unlocks: {}
     rewards:
       # Hostile mob kills earn XP only when not spawned by a mob spawner.
