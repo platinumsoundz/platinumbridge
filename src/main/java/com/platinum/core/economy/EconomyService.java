@@ -14,8 +14,10 @@ import java.util.UUID;
 /**
  * Single transaction gateway for Platinum economy operations.
  *
- * Balance ownership is native to Platinum. Transaction idempotency is currently
- * session-scoped; a durable transaction journal is required before production use.
+ * Balance ownership and transaction idempotency are native to Platinum.
+ * The transactional provider persists transaction IDs with balance changes,
+ * so replay protection survives a normal restart. A separate append-only
+ * journal and recovery tooling remain planned hardening work.
  */
 public final class EconomyService {
 
