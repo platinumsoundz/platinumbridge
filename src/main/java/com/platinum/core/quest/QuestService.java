@@ -588,7 +588,7 @@ public final class QuestService implements Listener {
                 && event.getFrom().getBlockY() == event.getTo().getBlockY()
                 && event.getFrom().getBlockZ() == event.getTo().getBlockZ())) return;
         Player player = event.getPlayer();
-        String biome = event.getTo().getBlock().getBiome().getKeyOrThrow().getKey().toLowerCase(java.util.Locale.ROOT);
+        String biome = event.getTo().getBlock().getBiome().getKey().getKey().toLowerCase(java.util.Locale.ROOT);
         String key = "quests.exploration.biomes." + biome;
         try {
             PlayerProfile profile = profile(player);
