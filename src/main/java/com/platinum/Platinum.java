@@ -39,6 +39,8 @@ import com.platinum.core.spawn.SpawnVillageModule;
 import com.platinum.core.quest.QuestModule;
 import com.platinum.core.community.CommunityModule;
 import com.platinum.core.property.PropertyModule;
+import com.platinum.core.adventure.AdventureModule;
+import com.platinum.core.vehicle.VehicleModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -96,6 +98,8 @@ public class Platinum extends JavaPlugin implements Listener {
     private QuestModule questModule;
     private CommunityModule communityModule;
     private PropertyModule propertyModule;
+    private AdventureModule adventureModule;
+    private VehicleModule vehicleModule;
 
     @Override
     public void onEnable() {
@@ -161,6 +165,8 @@ public class Platinum extends JavaPlugin implements Listener {
             questModule = moduleRegistry.registerSafely("quests", QuestModule::new);
             communityModule = moduleRegistry.registerSafely("community", CommunityModule::new);
             propertyModule = moduleRegistry.registerSafely("properties", PropertyModule::new);
+            adventureModule = moduleRegistry.registerSafely("adventure", AdventureModule::new);
+            vehicleModule = moduleRegistry.registerSafely("vehicles", VehicleModule::new);
             moduleRegistry.enableAll();
             try {
                 runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
