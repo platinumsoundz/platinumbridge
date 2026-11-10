@@ -171,6 +171,17 @@ public final class MobBehaviourModule implements PlatinumModule {
         return true;
     }
 
+    /**
+     * Uses Paper's server-side block collision geometry instead of the deprecated
+     * entity ground flag. A small downward probe recognises slabs and stairs.
+     */
+    private boolean isGrounded(Monster mob) {
+        if (mob == null || mob.isInsideVehicle() || mob.isInWater()
+                || mob.isClimbing() || mob.isGliding()) return false;
+        return mob.getWorld().hasCollisionsIn(
+                mob.getBoundingBox().shift(0.0D, -0.03D, 0.0D));
+    }
+
     private boolean applyCrawler(Monster mob, Player player, long now,
                                  org.bukkit.configuration.file.FileConfiguration config) {
         double distance = mob.getLocation().distance(player.getLocation());
@@ -178,7 +189,7 @@ public final class MobBehaviourModule implements PlatinumModule {
                 "core.mobs.movement.crawler-min-range", 2.5D), 1.5D, 8.0D);
         double maximum = clamp(config.getDouble(
                 "core.mobs.movement.crawler-max-range", 13.0D), minimum + 1.0D, 24.0D);
-        if (distance < minimum || distance > maximum || !mob.isOnGround()
+        if (distance < minimum || distance > maximum || !isGrounded(mob)
                 || mob.isInWater() || !ready(mob, crawlerCooldownKey, now,
                 config.getLong("core.mobs.movement.crawler-cooldown-ms", 5_500L))) return false;
 
@@ -223,7 +234,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         double maximum = clamp(config.getDouble(
                 "core.mobs.movement.skirmisher-max-range", 14.0D), minimum + 1.0D, 24.0D);
         if (distance < minimum || distance > maximum || mob.isInWater()
-                || !mob.isOnGround() || !ready(mob, skirmisherCooldownKey, now,
+                || !isGrounded(mob) || !ready(mob, skirmisherCooldownKey, now,
                 config.getLong("core.mobs.movement.skirmisher-cooldown-ms", 6_000L))) return false;
 
         Vector toward = toward(mob, player);
