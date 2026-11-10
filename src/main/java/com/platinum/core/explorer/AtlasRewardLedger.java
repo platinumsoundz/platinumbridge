@@ -65,7 +65,10 @@ public final class AtlasRewardLedger {
             throw new IOException("Atlas reward ledger contains invalid YAML; original file was preserved.", invalid);
         }
         ConfigurationSection section = yaml.getConfigurationSection("claims");
-        if (section == null) return;
+        if (section == null) {
+            if (yaml.getKeys(false).isEmpty()) return;
+            throw new IOException("Reward ledger has an unexpected structure; original file was preserved.");
+        }
         for (String key : section.getKeys(false)) {
             if (claims.size() >= MAXIMUM_CLAIMS) {
                 logger.warning("[Atlas] Reward ledger reached its claim limit; remaining entries were ignored.");
