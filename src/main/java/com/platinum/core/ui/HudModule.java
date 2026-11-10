@@ -219,13 +219,16 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                         + String.format(java.util.Locale.ROOT, "%.1f°C", profile == null ? 37.0D
                         : profile.statistic("survival.temperature")));
             }
-            if (survival != null && survival.isFeatureEnabled("injuries") && profile != null) {
+            if (survival != null && profile != null) {
                 int conditions = 0;
-                for (String key : List.of("survival.bleeding", "survival.fracture", "survival.infection",
-                        "survival.broken_arm", "survival.sprain", "survival.concussion",
-                        "survival.food_poisoning")) {
-                    if (profile.statistic(key) > 0.0D) conditions++;
+                if (survival.isFeatureEnabled("injuries")) {
+                    for (String key : List.of("survival.bleeding", "survival.fracture", "survival.infection",
+                            "survival.broken_arm", "survival.sprain", "survival.concussion")) {
+                        if (profile.statistic(key) > 0.0D) conditions++;
+                    }
                 }
+                if (survival.isFeatureEnabled("food-illness")
+                        && profile.statistic("survival.food_poisoning") > 0.0D) conditions++;
                 if (conditions > 0) lines.add(ChatColor.GRAY + "Conditions: " + ChatColor.RED + conditions);
             }
         }
