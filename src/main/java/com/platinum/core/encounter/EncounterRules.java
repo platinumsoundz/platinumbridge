@@ -10,7 +10,7 @@ public final class EncounterRules {
     private EncounterRules() { }
 
     /** Only persisted world-event hordes may resume after a restart; boss fights must restart cleanly. */
-    public static boolean mayResume(Type type, State state) {
+    public static boolean mayResume(EncounterDirector.Type type, EncounterDirector.State state) {
         return type == Type.HORDE && state == State.INTERRUPTED;
     }
 
