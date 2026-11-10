@@ -193,7 +193,7 @@ public final class CommunityService implements Listener {
         if(offline.isBanned())return false;
         String source="PlatinumBridge moderation:"+moderator.getUniqueId();
         try{
-            var profileBans = Bukkit.getBanList(BanListType.PROFILE);
+            org.bukkit.BanList<org.bukkit.profile.PlayerProfile> profileBans = Bukkit.getBanList(BanListType.PROFILE);
             var createdBan = profileBans.addBan(offline.getPlayerProfile(), clean, expires, source);
             if (createdBan == null || !source.equals(createdBan.getSource())) {
                 pardonOnlyOurBan(targetName, source);
@@ -214,7 +214,7 @@ public final class CommunityService implements Listener {
     private void pardonOnlyOurBan(String targetName,String expectedSource) {
         try {
             var profileBans = Bukkit.getBanList(BanListType.PROFILE);
-            var entry = profileBans.getBanEntry((Object) Bukkit.getOfflinePlayer(targetName).getPlayerProfile());
+            var entry = profileBans.getBanEntry(Bukkit.getOfflinePlayer(targetName).getPlayerProfile());
             if (entry != null && expectedSource.equals(entry.getSource())) {
                 entry.remove();
             }
@@ -232,7 +232,7 @@ public final class CommunityService implements Listener {
         if(!y.contains(banPath)||!offline.isBanned())return false;
         String expectedSource=y.getString(banPath+".source","");
         var profileBans = Bukkit.getBanList(BanListType.PROFILE);
-        var currentBan = profileBans.getBanEntry((Object) offline.getPlayerProfile());
+        var currentBan = profileBans.getBanEntry(offline.getPlayerProfile());
         if(currentBan==null||expectedSource.isBlank()||!expectedSource.equals(currentBan.getSource()))return false;
         currentBan.remove();y.set(banPath,null);
         recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
