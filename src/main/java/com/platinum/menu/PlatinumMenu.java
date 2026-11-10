@@ -807,7 +807,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         .filter(state -> !state.completed()).count(),
                 "Dungeon lobbies/runs: " + activeDungeonRuns,
                 "World-event contributions advance your Community Spirit quest.",
-                "Dungeon templates and live wave adapters remain gated for staging."));
+                "Crypt and arena wave challenges are available below.",
+                "Runs use safe loaded ground only; no dungeon map is generated or blocks changed."));
         inventory.setItem(41, button(Material.COBWEB, ChatColor.GOLD + "Expedition • Forgotten Crypt",
                 "Three cooperative enemy waves.", "Nearby online party members join automatically.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
