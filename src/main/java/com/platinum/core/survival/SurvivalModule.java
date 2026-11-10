@@ -65,6 +65,12 @@ public final class SurvivalModule implements PlatinumModule {
     private final Random random = new Random();
     private final EventDirectorService eventDirector = new EventDirectorService();
     private EventDirectorStore eventDirectorStore;
+    private NamespacedKey eventMobKey;
+    private final Map<UUID, Long> lastHordeWave = new HashMap<>();
+    private final Map<UUID, EventDirectorService.Status> announcedEventStatuses = new HashMap<>();
+    private static final int MAX_HORDE_MOBS_PER_EVENT = 20;
+    private static final int MAX_HORDE_MOBS_GLOBAL = 50;
+    private static final int HORDE_MOBS_PER_WAVE = 3;
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
     private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> bloodMoonStarts = new HashMap<>();
@@ -168,6 +174,7 @@ public final class SurvivalModule implements PlatinumModule {
         this.moduleContext = context;
         this.identities = itemModule.identities();
         this.eventDirectorStore = new EventDirectorStore(context.plugin().getDataFolder().toPath());
+        this.eventMobKey = new NamespacedKey(context.plugin(), "event-mob-id");
         try {
             if (eventDirectorStore.loadInto(eventDirector)) {
                 context.plugin().getLogger().info("[Survival] Restored event director schedule and participation history.");
@@ -241,6 +248,9 @@ public final class SurvivalModule implements PlatinumModule {
     @Override
     public void disable() {
         saveEventDirectorState();
+        cleanupAllEventMobs();
+        lastHordeWave.clear();
+        announcedEventStatuses.clear();
         if (moduleContext != null) {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 try {
@@ -508,7 +518,7 @@ public final class SurvivalModule implements PlatinumModule {
         long now = System.currentTimeMillis();
         if (context.plugin().getConfig().getBoolean(
                 "core.survival.event-director.enabled", false)) {
-            eventDirector.tick(now);
+            processEventDirector(context, now);
         }
         if (!context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)) {
             bloodMoons.clear();
