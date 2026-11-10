@@ -334,7 +334,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         // Resource bars stay visible on every page; vanilla hearts and hunger remain native.
         var survival = plugin.getSurvivalModule();
         if (survival == null || survival.isFeatureEnabled("thirst")) {
-            lines.add(resourceLine("Water", statValue(profile, "survival.thirst", 100), ChatColor.AQUA));
+            lines.add(resourceLine("Thirst", statValue(profile, "survival.thirst", 100), ChatColor.AQUA));
         }
         if (survival == null || survival.isFeatureEnabled("stamina")) {
             lines.add(resourceLine("Stamina", statValue(profile, "survival.stamina", 100), ChatColor.GREEN));
@@ -415,10 +415,6 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                 } else {
                     lines.add(ChatColor.GRAY + "Conditions: " + ChatColor.GREEN + "None");
                 }
-                lines.add(ChatColor.GRAY + "Hunger: " + ChatColor.WHITE + player.getFoodLevel() + "/20");
-                lines.add(ChatColor.GRAY + "Armour: " + ChatColor.WHITE + String.format(
-                        java.util.Locale.ROOT, "%.0f", player.getAttribute(org.bukkit.attribute.Attribute.ARMOR) == null
-                                ? 0.0D : player.getAttribute(org.bukkit.attribute.Attribute.ARMOR).getValue()));
             }
         }
         lines.add(ChatColor.DARK_PURPLE + "Platinum Survival");
