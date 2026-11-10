@@ -1,4 +1,4 @@
-# PlatinumBridge — Canonical Phased Build Roadmap
+> **Superseded planning note (2026-11-10):** Use [ROADMAP_REBASELINE_2026-11-10.md](ROADMAP_REBASELINE_2026-11-10.md) for the current remaining phases and batches. The plan below is retained as historical planning context; its older verification statements and 'Batch 16 next' status are no longer current. The current build/test checkpoint is [CHECKPOINT_SNAPSHOT_2026-11-10.md](CHECKPOINT_SNAPSHOT_2026-11-10.md).\n\n# PlatinumBridge — Canonical Phased Build Roadmap
 
 **Status:** Batches 0–13 and 15 source implementation scopes are complete for their documented boundaries. Batch 14 (companions and vehicles) is ON HOLD by Owner decision and deferred to a later feature phase. Batch 16 is next. Build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
