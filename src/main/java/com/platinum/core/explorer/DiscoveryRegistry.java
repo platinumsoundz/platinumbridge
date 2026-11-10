@@ -44,8 +44,15 @@ public final class DiscoveryRegistry {
     public synchronized java.util.Optional<DiscoveryRecord> findForPlayer(
             String worldName, String profileId, String discoveryId, UUID playerId) {
         if (playerId == null) return java.util.Optional.empty();
-        return find(worldName, profileId, discoveryId)
-                .filter(record -> record.discoveredBy().equals(playerId));
+        if (isBlank(worldName) || isBlank(profileId) || isBlank(discoveryId)) {
+            return java.util.Optional.empty();
+        }
+        return records.values().stream()
+                .filter(record -> record.worldName().equalsIgnoreCase(worldName.trim())
+                        && record.profileId().equalsIgnoreCase(profileId.trim())
+                        && record.discoveryId().equalsIgnoreCase(discoveryId.trim())
+                        && record.discoveredBy().equals(playerId))
+                .findFirst();
     }
 
     public synchronized List<DiscoveryRecord> recordsFor(String worldName, String profileId) {
