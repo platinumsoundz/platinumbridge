@@ -72,10 +72,8 @@ public final class ProfessionModule implements PlatinumModule {
                 Math.max(0L, config.getLong("core.professions.increment-per-level", 50L)),
                 Math.max(1, Math.min(1000, config.getInt("core.professions.maximum-level", 100))),
                 ProfessionProgressionService.DEFAULT_PROFESSIONS);
-        if (enabled) {
-            context.registerListener(new ProfessionListener());
-            context.registerListener(new GatheringChainService(context));
-        }
+        context.registerListener(new ProfessionListener());
+        context.registerListener(new GatheringChainService(context));
     }
 
     public ProfessionProgressionService service() {
@@ -83,7 +81,7 @@ public final class ProfessionModule implements PlatinumModule {
         return service;
     }
 
-    public boolean enabled() { return enabled; }
+    public boolean enabled() { return plugin.getConfig().getBoolean("core.professions.enabled", true); }
 
     /** Called only after a marketplace transaction has completed successfully. */
     public void recordCommerce(org.bukkit.entity.Player player) {
@@ -91,7 +89,8 @@ public final class ProfessionModule implements PlatinumModule {
     }
 
     private void award(org.bukkit.entity.Player player, String profession, long amount, String linkedSkill) {
-        if (!enabled || player == null || !player.isOnline() || amount <= 0L) return;
+        if (!plugin.getConfig().getBoolean("core.professions.enabled", true)
+                || player == null || !player.isOnline() || amount <= 0L) return;
         long now = System.currentTimeMillis();
         String key = player.getUniqueId() + ":" + profession;
         Long previous = lastAward.get(key);
