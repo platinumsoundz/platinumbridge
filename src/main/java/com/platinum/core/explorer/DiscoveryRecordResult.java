@@ -4,5 +4,6 @@ package com.platinum.core.explorer;
 public enum DiscoveryRecordResult {
     CREATED,
     ALREADY_RECORDED,
-    CAPACITY_REACHED
+    CAPACITY_REACHED,
+    PERSISTENCE_FAILED
 }
