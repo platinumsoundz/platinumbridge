@@ -321,7 +321,8 @@ public final class QuestService implements Listener {
     }
 
     private void advance(Player player,String objective){
-        if(player==null||!player.isOnline() || !QuestObjectiveRules.isSupported(objective))return;
+        if(!plugin.getConfig().getBoolean("core.quests.enabled", true)
+                || player==null||!player.isOnline() || !QuestObjectiveRules.isSupported(objective))return;
         PlayerProfile p;
         try{p=profile(player);}catch(RuntimeException failure){plugin.getLogger().warning("Quest progress could not load player profile.");return;}
         for(Quest q:QUESTS){
