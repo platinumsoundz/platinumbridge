@@ -9,6 +9,38 @@ core:
       large-transaction-threshold: 10000.00
       rapid-transaction-limit: 8
       window-seconds: 60
+  combat:
+    # Player-vs-player combat tag; tag expiry survives reconnect through player profiles.
+    tag-duration-ms: 15000
+    allow-plugin-teleports-while-tagged: true
+    safe-zones:
+      enabled: true
+      notify: true
+      # Empty by default. Add world-space cuboids only after confirming the target world and coordinates.
+      regions: []
+  equipment:
+    armor-set-bonuses:
+      # Vanilla armour already has mitigation; additional set bonuses are deliberately off until balanced.
+      enabled: false
+      full-set-damage-reduction: 0.02
+  professions:
+    enabled: true
+    base-xp-per-level: 100
+    increment-per-level: 50
+    maximum-level: 100
+    action-cooldown-ms: 2000
+    exploration-cooldown-ms: 300000
+    rewards:
+      blacksmith: 2
+      engineer: 2
+      chef: 2
+      alchemist: 2
+      hunter: 2
+      farmer: 2
+      miner: 2
+      fisher: 3
+      explorer: 2
+      forager: 1
   modules:
     profiles:
       enabled: true
@@ -42,6 +74,8 @@ core:
     trade:
       enabled: false
     skills:
+      enabled: true
+    professions:
       enabled: true
     admin:
       enabled: true
