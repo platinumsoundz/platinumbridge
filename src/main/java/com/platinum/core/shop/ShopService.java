@@ -16,6 +16,10 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -455,4 +459,103 @@ public final class ShopService implements Listener {
             return status == Status.SUCCESS;
         }
     }
+}
+
+/** Atomic YAML ledger for paid shop orders and their recoverable item snapshots. */
+final class ShopOrderLedger {
+    private static final int MAX_ORDERS = 100_000;
+    private final java.nio.file.Path file;
+    private final org.bukkit.configuration.file.YamlConfiguration data =
+            new org.bukkit.configuration.file.YamlConfiguration();
+
+    ShopOrderLedger(java.nio.file.Path file) throws java.io.IOException {
+        this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        java.nio.file.Files.createDirectories(this.file.getParent());
+        if (java.nio.file.Files.exists(this.file)) {
+            try {
+                data.load(this.file.toFile());
+            } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+                throw new java.io.IOException("Shop purchase ledger is invalid YAML; refusing to discard orders.", invalid);
+            }
+        }
+    }
+
+    synchronized void create(String id, java.util.UUID owner, String transactionId,
+                             java.math.BigDecimal price, org.bukkit.inventory.ItemStack item) throws java.io.IOException {
+        if (id == null || id.isBlank() || owner == null || transactionId == null
+                || transactionId.isBlank() || price == null || price.signum() <= 0
+                || item == null || item.getType().isAir()) {
+            throw new IllegalArgumentException("Invalid shop order.");
+        }
+        String path = path(id);
+        if (data.contains(path)) throw new IllegalArgumentException("Shop order ID already exists.");
+        org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("orders");
+        if (section != null && section.getKeys(false).size() >= MAX_ORDERS) {
+            throw new java.io.IOException("Shop order ledger reached its safety limit.");
+        }
+        data.set(path + ".id", id);
+        data.set(path + ".owner", owner.toString());
+        data.set(path + ".transaction", transactionId);
+        data.set(path + ".price", price.toPlainString());
+        data.set(path + ".item", item.clone());
+        data.set(path + ".state", State.PREPARED.name());
+        persist();
+    }
+
+    synchronized void setState(String id, State state) throws java.io.IOException {
+        java.util.Objects.requireNonNull(state, "state");
+        String path = path(id);
+        if (!data.contains(path + ".id")) throw new IllegalArgumentException("Unknown shop order.");
+        State previous = State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
+        boolean allowed = switch (previous) {
+            case PREPARED -> state == State.PAID || state == State.CANCELLED;
+            case PAID -> state == State.DELIVERED;
+            case DELIVERED, CANCELLED -> false;
+        };
+        if (!allowed) throw new IllegalStateException("Invalid shop order transition " + previous + " -> " + state + ".");
+        data.set(path + ".state", state.name());
+        persist();
+    }
+
+    synchronized java.util.List<Order> ordersFor(java.util.UUID owner) {
+        java.util.Objects.requireNonNull(owner, "owner");
+        org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("orders");
+        if (section == null) return java.util.List.of();
+        java.util.List<Order> result = new java.util.ArrayList<>();
+        for (String id : section.getKeys(false)) {
+            String path = path(id);
+            if (!owner.toString().equals(data.getString(path + ".owner"))) continue;
+            org.bukkit.inventory.ItemStack item = data.getItemStack(path + ".item");
+            result.add(new Order(id, owner, data.getString(path + ".transaction", ""),
+                    new java.math.BigDecimal(data.getString(path + ".price", "0")),
+                    State.valueOf(data.getString(path + ".state", State.PREPARED.name())),
+                    item == null ? null : item.clone()));
+        }
+        return java.util.List.copyOf(result);
+    }
+
+    private String path(String id) {
+        if (id == null || !id.matches("[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid shop order ID.");
+        return "orders." + id;
+    }
+
+    private void persist() throws java.io.IOException {
+        java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            try {
+                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (java.io.IOException failure) {
+            java.nio.file.Files.deleteIfExists(temporary);
+            throw failure;
+        }
+    }
+
+    enum State { PREPARED, PAID, DELIVERED, CANCELLED }
+    record Order(String id, java.util.UUID owner, String transactionId, java.math.BigDecimal price,
+                 State state, org.bukkit.inventory.ItemStack item) { }
 }
