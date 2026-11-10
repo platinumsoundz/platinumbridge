@@ -70,7 +70,7 @@
 - Event Director and new event types are disabled by default. Zombie Horde, Blizzard, Heatwave and Toxic Fog are the only staff-enableable types. Zombie Horde spawns mobs but does not edit blocks or load chunks; the weather events apply profile effects only. Player XP claims use the shared atomic profile reward transaction. Supply Drop and terrain-event adapters remain unavailable.
 - Added profile-backed survival history counters and status display; added roof/enclosure shelter scoring and conservative Acid Rain exposure checks that do not load neighbouring chunks.
 - Added focused test source for lifecycle, anti-AFK contribution, reward idempotency, persistence/backup, survival history, shelter scoring and configuration bounds. Tests have not been verified as executed.
-- Latest source-triggered Gradle run `42784671942` and Maven run `42784671936` were queued at the last check; earlier runs failed before job steps/logs were exposed. No compiler/test result or artifact is verified.
+- Latest inspected Maven run `42784796513` failed before job steps/logs were exposed (job steps unavailable, no artifact). No compiler/test result or artifact is verified.
 - Batch 12 is **not complete**. Next: add richer event objectives and HUD, implement Supply Drop, contamination/disease and medical stations, then add terrain journal before any drought/flood/meteor edits. See [Batch 12 Progress](BATCH_12_PROGRESS.md).
 
 ## Owner rules
