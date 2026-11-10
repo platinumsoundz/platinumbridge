@@ -524,21 +524,29 @@ final class MarketplaceLedger {
 
     private void mutate(Runnable mutation) throws IOException {
         String snapshot = data.saveToString();
-        mutation.run();
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
         try {
-            Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
+            mutation.run();
+            byte[] bytes = data.saveToString().getBytes(StandardCharsets.UTF_8);
+            try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                    java.nio.file.StandardOpenOption.WRITE)) {
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
+            }
             if (Files.isRegularFile(file)) Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
             try {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
             }
-        } catch (IOException failure) {
+        } catch (IOException | RuntimeException failure) {
             try { data.loadFromString(snapshot); }
             catch (InvalidConfigurationException restoreFailure) { failure.addSuppressed(restoreFailure); }
             Files.deleteIfExists(temporary);
+            if (failure instanceof IOException ioFailure) throw ioFailure;
             throw failure;
         }
     }
