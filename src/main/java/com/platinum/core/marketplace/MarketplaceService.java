@@ -16,7 +16,6 @@ import org.bukkit.persistence.PersistentDataType;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -26,8 +25,6 @@ import java.util.UUID;
 /** Player storefronts, fixed-price listings, offers, settlement and durable mailbox. */
 public final class MarketplaceService implements Listener {
     private static final BigDecimal MAX_PRICE = new BigDecimal("1000000000000.00");
-    private static final UUID FEE_ACCOUNT = UUID.nameUUIDFromBytes(
-            "platinum:economy:marketplace-fees".getBytes(StandardCharsets.UTF_8));
 
     public record ListingView(String id, UUID seller, String sellerName, String category,
                               BigDecimal price, long expiresAt, ItemStack item,
@@ -345,8 +342,9 @@ public final class MarketplaceService implements Listener {
         } catch (IOException | RuntimeException failure) {
             return new PurchaseResult(false, "The listing could not be reserved safely.");
         }
+        // Marketplace fees are destroyed atomically, not accumulated in a spendable system wallet.
         EconomyTransferResult transfer = economy.transfer(buyer, listing.seller(), gross, fee,
-                fee.signum() > 0 ? FEE_ACCOUNT : null, transactionId,
+                null, transactionId,
                 "Marketplace listing " + listing.id());
         if (!transfer.successful() && transfer.status() != EconomyTransferResult.Status.DUPLICATE_TRANSACTION) {
             try { ledger.restoreActive(listing.id()); }
