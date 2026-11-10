@@ -13,6 +13,9 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.permissions.PermissionAttachment;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -32,6 +35,7 @@ import java.util.Map;
 public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private final Platinum plugin;
+    private final Map<java.util.UUID, PermissionAttachment> vipAttachments = new java.util.HashMap<>();
 
     public PlatinumCommand(Platinum plugin) {
         this.plugin = plugin;
@@ -51,12 +55,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(ChatColor.YELLOW + "/platinum progress " + ChatColor.GRAY + "View your progression");
             sender.sendMessage(ChatColor.YELLOW + "/platinum skills " + ChatColor.GRAY + "View your skills");
             sender.sendMessage(ChatColor.YELLOW + "/platinum abilities " + ChatColor.GRAY + "List available abilities");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum vip grant|revoke|list " + ChatColor.GRAY + "Staff-only VIP management");
             sender.sendMessage(ChatColor.YELLOW + "/platinum survival status|water|shelter " + ChatColor.GRAY + "View survival information");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event nearby|claim <id> " + ChatColor.GRAY + "Check nearby events or claim an eligible reward");
             sender.sendMessage(ChatColor.YELLOW + "/platinum market help " + ChatColor.GRAY + "Player marketplace commands");
             sender.sendMessage(ChatColor.YELLOW + "/platinum guildbank help " + ChatColor.GRAY + "Guild bank commands");
             sender.sendMessage(ChatColor.YELLOW + "/platinum trade help " + ChatColor.GRAY + "Player trading status and commands");
             sender.sendMessage(ChatColor.DARK_GRAY + "Staff only: /platinum admin and /platinum moderate help");
+            return true;
+        }
+        if (args.length > 0 && "vip".equalsIgnoreCase(args[0])) {
+            handleVip(sender, args);
             return true;
         }
         if (args.length > 0 && "admin".equalsIgnoreCase(args[0])) {
@@ -1020,6 +1029,84 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 ||plugin.getCapabilityService().allows(sender,capabilityId))return true;
         sender.sendMessage(ChatColor.RED+"You do not have permission for "+capabilityId+".");
         return false;
+    }
+
+    private void handleVip(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.panel")) return;
+        if (args.length == 2 && "list".equalsIgnoreCase(args[1])) {
+            List<String> names = plugin.getConfig().getStringList("core.vip.players");
+            sender.sendMessage(ChatColor.GOLD + "Configured Platinum VIP players:");
+            sender.sendMessage(names.isEmpty() ? ChatColor.GRAY + "No VIP players configured."
+                    : ChatColor.YELLOW + String.join(", ", names));
+            return;
+        }
+        if (args.length != 3 || !(args[1].equalsIgnoreCase("grant")
+                || args[1].equalsIgnoreCase("revoke"))) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum vip grant <player> | revoke <player> | list");
+            return;
+        }
+        String requestedName = args[2].trim();
+        if (!requestedName.matches("[A-Za-z0-9_]{1,16}")) {
+            sender.sendMessage(ChatColor.RED + "Enter a valid Java/Bedrock player name (1–16 letters, numbers or underscores).");
+            return;
+        }
+        List<String> configured = new ArrayList<>(plugin.getConfig().getStringList("core.vip.players"));
+        boolean grant = args[1].equalsIgnoreCase("grant");
+        configured.removeIf(existing -> normaliseVipName(existing).equals(normaliseVipName(requestedName)));
+        if (grant) configured.add(requestedName);
+        plugin.getConfig().set("core.vip.players", configured.stream().distinct().sorted(String.CASE_INSENSITIVE_ORDER).toList());
+        try {
+            plugin.saveConfig();
+        } catch (RuntimeException failure) {
+            sender.sendMessage(ChatColor.RED + "Could not save VIP access. No live permission was changed.");
+            plugin.getLogger().warning("Could not save VIP allow-list: " + failure.getMessage());
+            return;
+        }
+        Player online = Bukkit.getOnlinePlayers().stream()
+                .filter(player -> normaliseVipName(player.getName()).equals(normaliseVipName(requestedName)))
+                .findFirst().orElse(null);
+        if (online != null) {
+            if (grant) applyVipPermission(online);
+            else removeVipPermission(online);
+        }
+        sender.sendMessage(grant
+                ? ChatColor.GREEN + requestedName + " has been granted VIP. It applies on Java and Bedrock names recognised by this server."
+                : ChatColor.YELLOW + requestedName + " has had VIP revoked.");
+    }
+
+    private String normaliseVipName(String name) {
+        String value = name == null ? "" : name.trim();
+        String prefix = plugin.getConfig().getString("core.vip.bedrock-name-prefix", ".");
+        if (prefix != null && !prefix.isEmpty() && value.regionMatches(true, 0, prefix, 0, prefix.length())) {
+            value = value.substring(prefix.length());
+        }
+        return value.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private boolean isConfiguredVip(Player player) {
+        String name = normaliseVipName(player.getName());
+        return plugin.getConfig().getStringList("core.vip.players").stream()
+                .anyMatch(configured -> normaliseVipName(configured).equals(name));
+    }
+
+    private void applyVipPermission(Player player) {
+        if (!isConfiguredVip(player) || vipAttachments.containsKey(player.getUniqueId())) return;
+        vipAttachments.put(player.getUniqueId(), player.addAttachment(plugin, "platinum.vip", true));
+    }
+
+    private void removeVipPermission(Player player) {
+        PermissionAttachment attachment = vipAttachments.remove(player.getUniqueId());
+        if (attachment != null) attachment.remove();
+    }
+
+    @EventHandler
+    public void onVipPlayerJoin(PlayerJoinEvent event) {
+        applyVipPermission(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onVipPlayerQuit(PlayerQuitEvent event) {
+        vipAttachments.remove(event.getPlayer().getUniqueId());
     }
 
     private boolean requireCapability(CommandSender sender, String capabilityId) {
