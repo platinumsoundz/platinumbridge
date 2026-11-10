@@ -503,7 +503,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Byte marker = meta.getPersistentDataContainer().get(menuItemKey, PersistentDataType.BYTE);
         String type = meta.getPersistentDataContainer().get(menuItemValue, PersistentDataType.STRING);
         if (marker != null && marker == (byte) 1 && "main".equals(type)) return true;
-        List<String> lore = meta.getLore();
+        List<Component> lore = meta.lore();
         return lore != null && lore.stream().anyMatch(line ->
                 plainText(line).contains("platinum_menu_item"));
     }
@@ -542,10 +542,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (meta == null) return;
         meta.getPersistentDataContainer().set(menuItemKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(menuItemValue, PersistentDataType.STRING, "main");
-        meta.setDisplayName(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Platinum Menu");
-        meta.setLore(List.of(
-                legacy(NamedTextColor.GRAY, "") + "Right-click to open PlatinumBridge.",
-                legacy(NamedTextColor.DARK_GRAY, "") + "Menu access item"
+        meta.customName(component(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Platinum Menu"));
+        meta.lore(List.of(
+                component(legacy(NamedTextColor.GRAY, "") + "Right-click to open PlatinumBridge."),
+                component(legacy(NamedTextColor.DARK_GRAY, "") + "Menu access item")
         ));
         item.setItemMeta(meta);
     }
@@ -2767,7 +2767,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             throw new IllegalArgumentException("Menu size must be a multiple of 9 between 9 and 54.");
         }
         MenuHolder holder = new MenuHolder(page, pageIndex, payload);
-        Inventory inventory = Bukkit.createInventory(holder, size, title);
+        Inventory inventory = Bukkit.createInventory(holder, size, component(title));
         holder.inventory = inventory;
         return inventory;
     }
@@ -2776,12 +2776,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
-        meta.setDisplayName(title);
-        List<String> lore = new ArrayList<>();
+        meta.customName(component(title));
+        List<Component> lore = new ArrayList<>();
         for (String description : descriptions) {
-            lore.add(description.startsWith("§") ? description : legacy(NamedTextColor.GRAY, "") + description);
+            lore.add(component(description.startsWith("§") ? description : legacy(NamedTextColor.GRAY, "") + description));
         }
-        meta.setLore(lore);
+        meta.lore(lore);
         item.setItemMeta(meta);
         return item;
     }
@@ -3005,14 +3005,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             ItemStack display = listing.item();
             ItemMeta meta = display.getItemMeta();
             if (meta != null) {
-                List<String> lore = meta.hasLore() && meta.getLore() != null
-                        ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-                lore.add(legacy(NamedTextColor.GOLD, "") + "Price: " + listing.price().toPlainString());
-                lore.add(legacy(NamedTextColor.GRAY, "") + "Seller: " + listing.sellerName());
-                lore.add(legacy(NamedTextColor.GRAY, "") + "Category: " + listing.category());
-                lore.add(legacy(NamedTextColor.DARK_GRAY, "") + "Listing: " + listing.id());
-                lore.add(legacy(NamedTextColor.YELLOW, "") + "Click to review purchase");
-                meta.setLore(lore);
+                List<Component> lore = meta.lore() == null
+                        ? new ArrayList<>() : new ArrayList<>(meta.lore());
+                lore.add(component(legacy(NamedTextColor.GOLD, "") + "Price: " + listing.price().toPlainString()));
+                lore.add(component(legacy(NamedTextColor.GRAY, "") + "Seller: " + listing.sellerName()));
+                lore.add(component(legacy(NamedTextColor.GRAY, "") + "Category: " + listing.category()));
+                lore.add(component(legacy(NamedTextColor.DARK_GRAY, "") + "Listing: " + listing.id()));
+                lore.add(component(legacy(NamedTextColor.YELLOW, "") + "Click to review purchase"));
+                meta.lore(lore);
                 display.setItemMeta(meta);
             }
             inventory.setItem(MARKETPLACE_SLOTS[index], display);
@@ -3251,6 +3251,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         String text = value.isEmpty() ? " " : value;
         String serialized = LegacyComponentSerializer.legacySection().serialize(Component.text(text, color));
         return value.isEmpty() ? serialized.substring(0, serialized.length() - 1) : serialized;
+    }
+
+    private static Component component(String legacyText) {
+        return LegacyComponentSerializer.legacySection().deserialize(legacyText == null ? "" : legacyText);
+    }
+
+    private static String plainText(Component value) {
+        return PlainTextComponentSerializer.plainText().serialize(value);
     }
 
     private static String plainText(String value) {
