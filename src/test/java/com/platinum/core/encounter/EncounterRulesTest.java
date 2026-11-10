@@ -4,6 +4,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EncounterRulesTest {
+    @Test void onlyInterruptedHordesMayResumeAfterRestart() {
+        assertTrue(EncounterRules.mayResume(EncounterDirector.Type.HORDE, EncounterDirector.State.INTERRUPTED));
+        assertFalse(EncounterRules.mayResume(EncounterDirector.Type.BOSS, EncounterDirector.State.INTERRUPTED));
+        assertFalse(EncounterRules.mayResume(EncounterDirector.Type.HORDE, EncounterDirector.State.COMPLETED));
+    }
+
     @Test void rejectsInvalidAndCapsDamage() {
         assertEquals(0.0D, EncounterRules.acceptedDamage(Double.NaN));
         assertEquals(0.0D, EncounterRules.acceptedDamage(-1.0D));
