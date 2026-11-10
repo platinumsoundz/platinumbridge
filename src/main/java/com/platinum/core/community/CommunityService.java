@@ -1,6 +1,7 @@
 package com.platinum.core.community;
 
 import io.papermc.paper.ban.BanListType;
+import io.papermc.paper.event.player.AsyncChatEvent;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -16,7 +17,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.Bukkit;
@@ -69,6 +69,10 @@ public final class CommunityService implements Listener {
     private static String plainText(String value) {
         return PlainTextComponentSerializer.plainText().serialize(
                 LegacyComponentSerializer.legacySection().deserialize(value == null ? "" : value));
+    }
+
+    private static String plainText(Component value) {
+        return PlainTextComponentSerializer.plainText().serialize(value == null ? Component.empty() : value);
     }
 
     private void loadActiveMutes(){
@@ -552,12 +556,12 @@ public final class CommunityService implements Listener {
         sender.sendMessage("§eType your message in chat (maximum 300 characters), or type cancel.");
     }
     @EventHandler
-    public void onMailCompose(AsyncPlayerChatEvent event){
+    public void onMailCompose(AsyncChatEvent event){
         UUID sender=event.getPlayer().getUniqueId();
         if(isMuted(sender)){event.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->event.getPlayer().sendMessage("§cYou are muted and cannot send chat messages."));return;}
         PendingModeration moderation=pendingModeration.remove(sender);
         if(moderation!=null){
-            event.setCancelled(true);String reason=event.getMessage()==null?"":event.getMessage().trim();
+            event.setCancelled(true);String reason=plainText(event.message()).trim();
             Bukkit.getScheduler().runTask(plugin,()->{
                 Player moderator=event.getPlayer();
                 if(reason.equalsIgnoreCase("cancel")){moderator.sendMessage("§7Moderation action cancelled.");return;}
@@ -577,7 +581,7 @@ public final class CommunityService implements Listener {
         UUID reportTarget=pendingReports.remove(sender);
         UUID recipient=reportTarget==null?pendingMail.remove(sender):null;
         if(reportTarget==null&&recipient==null)return;
-        event.setCancelled(true);String body=event.getMessage()==null?"":event.getMessage().trim();
+        event.setCancelled(true);String body=plainText(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin,()->{
             if(body.equalsIgnoreCase("cancel")){event.getPlayer().sendMessage("§7Composition cancelled.");return;}
             if(reportTarget!=null){
