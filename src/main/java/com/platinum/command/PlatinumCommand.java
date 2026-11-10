@@ -410,9 +410,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 : bank.withdraw(player.getUniqueId(), amount, transaction);
         player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
                 : ChatColor.RED + "Guild bank transaction failed: " + result.message());
-        if (result.successful()) player.sendMessage(ChatColor.GOLD + "New personal balance: "
-                + result.senderBalanceAfter().toPlainString() + " • Guild bank: "
-                + bank.balance(player.getUniqueId()).toPlainString());
+        if (result.successful()) player.sendMessage(ChatColor.GOLD + "Personal balance: "
+                + plugin.getEconomyModule().service().balance(player.getUniqueId()).toPlainString()
+                + " • Guild bank: " + bank.balance(player.getUniqueId()).toPlainString());
     }
 
     private void handleMarket(CommandSender sender, String[] args) {
