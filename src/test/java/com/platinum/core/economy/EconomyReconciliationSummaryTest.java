@@ -22,7 +22,7 @@ class EconomyReconciliationSummaryTest {
                 EconomyJournal.Entry.transfer("t1", new BigDecimal("4.00"), List.of(
                         new EconomyJournal.AccountChange(account, new BigDecimal("8.75"), new BigDecimal("4.75")),
                         new EconomyJournal.AccountChange(UUID.fromString("00000000-0000-0000-0000-000000000002"),
-                                new BigDecimal("0.00"), new BigDecimal("4.00"))),
+                                new BigDecimal("0.00"), new BigDecimal("4.00")))),
                 EconomyJournal.Entry.transfer("t2", new BigDecimal("2.00"), List.of(
                         new EconomyJournal.AccountChange(account, new BigDecimal("4.75"), new BigDecimal("2.75")),
                         new EconomyJournal.AccountChange(UUID.fromString("00000000-0000-0000-0000-000000000002"),
