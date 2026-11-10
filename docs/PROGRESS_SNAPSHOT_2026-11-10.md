@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-11-10  
 **Repository:** `platinumsoundz/platinumbridge`  
 **Branch:** `feature/standalone-core`  
-**Snapshot base commit:** `7905c952425a41c5d57c7a947eb5f6cdf45a8906` — Batch 12 source completion checkpoint  
+**Snapshot base commit:** `39fdd32aa7c6130443758127c7137c631edc3ba1` — Batch 12 source completion checkpoint  
 **Working rule:** Continue on this branch only. No merge, release, live MineKeep changes, deployment, data migration or legacy-plugin removal without explicit approval.
 
 ## Overall progress
