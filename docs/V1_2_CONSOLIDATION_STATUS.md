@@ -12,7 +12,7 @@
 - Added a protected `/platinum plugins` staff command to inspect that inventory.
 - Added world profile and feature ownership foundations:
   - `legacy` and `platinum` profiles are defined.
-  - Unassigned worlds fall back to `legacy`.
+  - Unassigned worlds fall back to `legacy`; world assignments use stable namespaced world keys rather than display names.
   - No world is automatically assigned to Platinum.
   - Feature ownership is empty by default; no provider is inferred.
 - Added read-only legacy adapter contracts and a ViaVersion metadata observation adapter.

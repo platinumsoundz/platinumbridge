@@ -363,7 +363,7 @@ public class Platinum extends JavaPlugin implements Listener {
         if (player == null || worldProfileContextResolver == null) {
             throw new IllegalStateException("World profile context is not initialized.");
         }
-        return worldProfileContextResolver.resolve(player.getUniqueId(), player.getWorld().getName());
+        return worldProfileContextResolver.resolve(player.getUniqueId(), player.getWorld().getKey().toString());
     }
 
     public FeatureOwnershipService getFeatureOwnershipService() {

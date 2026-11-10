@@ -221,6 +221,7 @@ core:
       enabled: false
   world-profiles:
     # Existing worlds remain legacy-owned unless explicitly assigned.
+    # Assignment keys use namespaced world keys, e.g. minecraft:world.
     # New Platinum-native worlds must be assigned deliberately after staging.
     fallback: legacy
     profiles:
