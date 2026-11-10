@@ -42,7 +42,7 @@ class MobDifficultyRulesTest {
     @Test
     void unknownRankAndPresetFallBackToNeutral() {
         MobDifficultyRules.Multipliers result = MobDifficultyRules.compose(
-                "unrecognised", 1, "unknown", 1.0D, 1.0D, 0.01D, 1.25D);
+                "unrecognised", 1, "unknown", 2.5D, 3.0D, 0.01D, 1.25D);
         assertEquals(1.0D, result.health(), 0.000001D);
         assertEquals(1.0D, result.damage(), 0.000001D);
         assertEquals(1.0D, MobDifficultyRules.presetMultiplier(null), 0.000001D);
