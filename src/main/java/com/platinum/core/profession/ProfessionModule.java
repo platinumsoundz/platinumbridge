@@ -25,6 +25,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
@@ -228,6 +229,11 @@ public final class ProfessionModule implements PlatinumModule {
             } else if (type == InventoryType.SMITHING && event.getRawSlot() == 3) {
                 award(player, "blacksmith", reward("blacksmith", 4L), null);
             }
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onEnchant(EnchantItemEvent event) {
+            award(event.getEnchanter(), "enchanting", reward("enchanting", 3L), "enchanting");
         }
 
         @EventHandler(ignoreCancelled = true)
