@@ -11,6 +11,7 @@ public final class DiscoveryService {
     private final DiscoveryRegistry registry;
     private final DiscoveryStore store;
     private final Logger logger;
+    private boolean dirty;
 
     public DiscoveryService(DiscoveryRegistry registry, DiscoveryStore store, Logger logger) {
         this.registry = Objects.requireNonNull(registry, "registry");
@@ -23,12 +24,15 @@ public final class DiscoveryService {
         DiscoveryRecord record = new DiscoveryRecord(
                 world, profile, discoveryId, playerId, Instant.now());
         DiscoveryRecordResult result = registry.record(record);
-        if (result != DiscoveryRecordResult.CREATED) return result;
+        if (result == DiscoveryRecordResult.CAPACITY_REACHED) return result;
+        if (result == DiscoveryRecordResult.ALREADY_RECORDED && !dirty) return result;
         try {
             store.save(registry.snapshot());
+            dirty = false;
         } catch (IOException failure) {
-            logger.severe("[Atlas] Could not persist first discovery; record remains in memory: "
-                    + failure.getMessage());
+            dirty = true;
+            logger.severe("[Atlas] Could not persist first discovery; record remains in memory and "
+                    + "will be retried on the next discovery: " + failure.getMessage());
             return DiscoveryRecordResult.PERSISTENCE_FAILED;
         }
         return result;
