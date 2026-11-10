@@ -21,8 +21,9 @@ public final class TradeModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         if (!context.plugin().getConfig().getBoolean("core.trade.escrow-verified", false)) {
-            throw new IllegalStateException(
-                    "Player trading is disabled until persistent escrow passes staging restart and duplication acceptance.");
+            context.markBlocked(
+                    "Persistent escrow has not yet passed staging restart and duplication acceptance.");
+            return;
         }
         service = new PlayerTradeService(context.plugin());
         context.registerListener(service);
