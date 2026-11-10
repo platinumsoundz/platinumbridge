@@ -1,6 +1,7 @@
 # Batch 19 — Persistence, economy and legacy coexistence drills
 
 **Status:** source audit started; recovery and runtime drills remain open.  
+**Latest source checkpoint:** `e40540ccb0b74a32e8da9c4bc7380d56d782d2a9`  
 **Branch:** `feature/standalone-core`  
 **Start date:** 2026-11-10
 
