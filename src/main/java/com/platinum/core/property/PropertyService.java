@@ -27,6 +27,7 @@ import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -212,6 +213,8 @@ public final class PropertyService implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onHangingBreak(HangingBreakByEntityEvent event){if(!(event.getRemover() instanceof Player player))return;Claim claim=claimAt(event.getEntity().getLocation());if(claim!=null&&!canBuild(claim,player.getUniqueId()))event.setCancelled(true);}
 
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onEntityChangeBlock(EntityChangeBlockEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
     public void onBlockExplosion(BlockExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
     @EventHandler(ignoreCancelled=true)
