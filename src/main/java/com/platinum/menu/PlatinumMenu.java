@@ -3188,9 +3188,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : legacy(NamedTextColor.RED, "") + result.message());
             } else {
                 var result = shop.purchase(player, product.id());
-                NamedTextColor resultColor = result.status() == com.platinum.core.shop.ShopService.Status.PENDING_DELIVERY
+                String resultColor = result.status() == com.platinum.core.shop.ShopService.Status.PENDING_DELIVERY
                         ? legacy(NamedTextColor.YELLOW, "") : result.successful() ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.RED, "");
-                player.sendMessage(legacy(resultColor, result.message()));
+                player.sendMessage(resultColor + result.message());
             }
             openShopCategory(player, categoryIndex, currentPage);
             return;
