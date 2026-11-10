@@ -885,7 +885,7 @@ public final class SurvivalModule implements PlatinumModule {
                 || !world.getBlockAt(x, y, z).isPassable()) return;
         org.bukkit.Location location = new org.bukkit.Location(world, x + 0.5D, y, z + 0.5D);
         Material[] supplies = {Material.CHEST, Material.WATER_BUCKET, Material.GOLDEN_APPLE};
-        for (int i = 0; i < Math.min(MAX_SUPPLY_DROP_ITEMS, supplies.length); i++) {
+        for (int i = 0; i < boundedSupplyDropItemCount(supplies.length); i++) {
             try {
                 Item dropped = world.dropItem(location, new ItemStack(supplies[i], 1));
                 dropped.setPickupDelay(20);
@@ -908,9 +908,17 @@ public final class SurvivalModule implements PlatinumModule {
             if (item.getPersistentDataContainer().has(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING)) item.remove();
         }
     }
+    static int boundedSupplyDropItemCount(int requested) {
+        return Math.max(0, Math.min(MAX_SUPPLY_DROP_ITEMS, requested));
+    }
+
+    static boolean isSupplyDropExpired(long expiresAtMillis, long nowMillis) {
+        return expiresAtMillis <= nowMillis;
+    }
+
     private void expireSupplyDrop(Item item) {
         Long expires = item.getPersistentDataContainer().get(eventDropExpiryKey, org.bukkit.persistence.PersistentDataType.LONG);
-        if (expires != null && expires <= System.currentTimeMillis()) item.remove();
+        if (expires != null && isSupplyDropExpired(expires, System.currentTimeMillis())) item.remove();
     }
 
     private int spawnHordeWave(EventDirectorService.Snapshot snapshot, long now, ModuleContext context,
