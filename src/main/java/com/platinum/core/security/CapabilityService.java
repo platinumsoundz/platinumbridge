@@ -30,6 +30,7 @@ public final class CapabilityService {
     public static CapabilityService standard() {
         CapabilityService service = new CapabilityService();
         service.register(new Capability("admin.panel", "platinum.admin", "Open Platinum administration."));
+        service.register(new Capability("vip.manage", "platinum.vip.manage", "Grant and revoke Platinum VIP access."));
         service.register(new Capability("admin.health", "platinum.admin", "Inspect runtime health."));
         service.register(new Capability("admin.modules", "platinum.admin", "Inspect module states."));
         service.register(new Capability("admin.platform", "platinum.admin", "Inspect platform compatibility."));
