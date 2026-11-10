@@ -1,5 +1,8 @@
 package com.platinum.core.profile;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+
 import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
@@ -7,7 +10,6 @@ import com.platinum.manager.RewardTransactionLedger;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Block;
 import org.bukkit.Material;
-import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Arrow;
@@ -254,18 +256,20 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                             + transactionId + "; changes were rolled back where possible.");
                     return;
                 }
-                player.sendMessage(ChatColor.GREEN + "+" + movementXp + " Platinum XP"
-                        + ChatColor.GRAY + " • Exploration milestone");
+                player.sendMessage(Component.text("+" + movementXp + " Platinum XP • Exploration milestone",
+                        NamedTextColor.GREEN));
                 notifyUnlocks(player, newlyUnlocked);
                 if (agilityChange != null && agilityChange.levelChanged()) {
-                    player.sendMessage(ChatColor.GREEN + "Agility Level Up! "
-                            + ChatColor.YELLOW + agilityChange.before().level()
-                            + ChatColor.GRAY + " → " + ChatColor.GREEN + agilityChange.after().level());
+                    player.sendMessage(Component.text("Agility Level Up! ", NamedTextColor.GREEN)
+                            .append(Component.text(agilityChange.before().level(), NamedTextColor.YELLOW))
+                            .append(Component.text(" → ", NamedTextColor.GRAY))
+                            .append(Component.text(agilityChange.after().level(), NamedTextColor.GREEN)));
                 }
                 if (change.levelChanged()) {
-                    player.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
-                            + ChatColor.YELLOW + change.previousLevel()
-                            + ChatColor.GRAY + " → " + ChatColor.GREEN + change.level());
+                    player.sendMessage(Component.text("Platinum Level Up! ", NamedTextColor.GOLD)
+                            .append(Component.text(change.previousLevel(), NamedTextColor.YELLOW))
+                            .append(Component.text(" → ", NamedTextColor.GRAY))
+                            .append(Component.text(change.level(), NamedTextColor.GREEN)));
                 }
             } catch (Exception failure) {
                 rollbackMovement(profile, previousExperience, previousLevel, previousClaimed);
@@ -496,18 +500,20 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                     return;
                 }
 
-                killer.sendMessage(ChatColor.GREEN + "+" + mobKillXp + " Platinum XP"
-                        + ChatColor.GRAY + " • Hostile mob defeated");
+                killer.sendMessage(Component.text("+" + mobKillXp + " Platinum XP • Hostile mob defeated",
+                        NamedTextColor.GREEN));
                 notifyUnlocks(killer, newlyUnlocked);
                 if (fightingChange != null && fightingChange.levelChanged()) {
-                    killer.sendMessage(ChatColor.GOLD + "Fighting Level Up! "
-                            + ChatColor.YELLOW + fightingChange.before().level()
-                            + ChatColor.GRAY + " → " + ChatColor.GREEN + fightingChange.after().level());
+                    killer.sendMessage(Component.text("Fighting Level Up! ", NamedTextColor.GOLD)
+                            .append(Component.text(fightingChange.before().level(), NamedTextColor.YELLOW))
+                            .append(Component.text(" → ", NamedTextColor.GRAY))
+                            .append(Component.text(fightingChange.after().level(), NamedTextColor.GREEN)));
                 }
                 if (change.levelChanged()) {
-                    killer.sendMessage(ChatColor.GOLD + "Platinum Level Up! "
-                            + ChatColor.YELLOW + change.previousLevel()
-                            + ChatColor.GRAY + " → " + ChatColor.GREEN + change.level());
+                    killer.sendMessage(Component.text("Platinum Level Up! ", NamedTextColor.GOLD)
+                            .append(Component.text(change.previousLevel(), NamedTextColor.YELLOW))
+                            .append(Component.text(" → ", NamedTextColor.GRAY))
+                            .append(Component.text(change.level(), NamedTextColor.GREEN)));
                 }
             } catch (Exception failure) {
                 rollback(profile, previousExperience, previousLevel, previousKills, previousAwardAt);
@@ -547,10 +553,11 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             SkillProgressionService.SkillChange change = plugin.getSkillProgressionModule()
                     .service().addExperience(profile, skillId, amount);
             if (change.levelChanged()) {
-                player.sendMessage(ChatColor.GOLD + skillId.substring(0, 1).toUpperCase()
-                        + skillId.substring(1) + " Level Up! " + ChatColor.YELLOW
-                        + change.before().level() + ChatColor.GRAY + " → " + ChatColor.GREEN
-                        + change.after().level());
+                player.sendMessage(Component.text(skillId.substring(0, 1).toUpperCase()
+                        + skillId.substring(1) + " Level Up! ", NamedTextColor.GOLD)
+                        .append(Component.text(change.before().level(), NamedTextColor.YELLOW))
+                        .append(Component.text(" → ", NamedTextColor.GRAY))
+                        .append(Component.text(change.after().level(), NamedTextColor.GREEN)));
             }
         } catch (RuntimeException failure) {
             plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP to "
@@ -560,8 +567,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
     private static void notifyUnlocks(Player player, java.util.List<String> abilityIds) {
         for (String abilityId : abilityIds) {
-            player.sendMessage(ChatColor.LIGHT_PURPLE + "Ability unlocked: "
-                    + ChatColor.AQUA + abilityId);
+            player.sendMessage(Component.text("Ability unlocked: ", NamedTextColor.LIGHT_PURPLE)
+                    .append(Component.text(abilityId, NamedTextColor.AQUA)));
         }
     }
 
