@@ -31,6 +31,10 @@ public final class EventDirectorService {
             if (minX > maxX || minY > maxY || minZ > maxZ) {
                 throw new IllegalArgumentException("Region minimum bounds must not exceed maximum bounds.");
             }
+            if (Math.abs((long) minX) > 30_000_000L || Math.abs((long) maxX) > 30_000_000L
+                    || Math.abs((long) minZ) > 30_000_000L || Math.abs((long) maxZ) > 30_000_000L) {
+                throw new IllegalArgumentException("Event region exceeds Minecraft's safe coordinate bounds.");
+            }
             long x = (long) maxX - minX + 1L;
             long y = (long) maxY - minY + 1L;
             long z = (long) maxZ - minZ + 1L;
