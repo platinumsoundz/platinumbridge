@@ -262,3 +262,13 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Latest focused test additions cover economy journal, Auto-Sell transaction identity, shop order/sale ledgers, spawner ownership and trade escrow restart/recipient routing. None have been executed in a verified build.
 - Latest trade hardening commit: `47fb26091ec0eb3c22eeb7255f333183d6083f71`.
 - Current Batch 4 exit work remains: economy/admin reconciliation and suspicious-transaction monitoring; safe compaction/retention for journal and YAML ledgers; full failure-injection tests and Paper restart/dupe/overflow acceptance. No JAR or live deployment.
+
+
+### Batch 4 — economy anomaly monitoring and trade cancellation hardening
+- Added an advisory `EconomyRiskMonitor` for configurable high-value transactions and rapid transaction bursts. Signals are written to the existing audit log as `economy.suspicious.*` with `REVIEW_REQUIRED`; it does not block payments or automatically punish players.
+- Defaults: high-value threshold 10,000.00; 8 transactions within 60 seconds. Both are configurable under `core.economy.monitor`.
+- Monitoring memory is bounded to 20,000 tracked accounts and rapid-burst alerts trigger at the threshold crossing rather than on every subsequent transaction.
+- Added focused unit tests for large-transaction signals, rapid bursts and invalid threshold configuration. Tests are committed, not executed.
+- Hardened trade cancellation: the live session and escrow UI are no longer discarded until the cancellation/return state is durably written. Failed writes keep the escrow session locked and schedule bounded retries while the plugin remains enabled; startup recovery remains the final safety net.
+- Added a failure-injection test proving a failed escrow write rolls back the in-memory offer instead of leaving a phantom transfer.
+- This remains advisory monitoring, not a complete admin reconciliation dashboard. The append-only economy journal and YAML ledgers still need a safe, backup-coordinated retention/compaction design; the journal's 64 MiB limit currently fails closed rather than deleting history.
