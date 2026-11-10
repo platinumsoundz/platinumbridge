@@ -8,10 +8,14 @@ class CapabilityServiceTest {
     @Test
     void standardCapabilitiesMapToExistingPermissionNodes() {
         CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.admin", service.find("admin.panel").permission());
         assertEquals("platinum.admin", service.find("admin.modules").permission());
+        assertEquals("platinum.developer", service.find("developer.tools").permission());
         assertEquals("platinum.developer", service.find("developer.diagnostics").permission());
         assertTrue(service.allows("admin.config", "platinum.admin"::equals));
         assertFalse(service.allows("admin.config", "platinum.developer"::equals));
+        assertFalse(service.allows("admin.panel", "platinum.developer"::equals));
+        assertFalse(service.allows("developer.tools", "platinum.admin"::equals));
     }
 
     @Test
