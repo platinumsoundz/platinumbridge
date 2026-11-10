@@ -103,7 +103,9 @@ public final class EventDirectorService {
             }
             for (Map.Entry<UUID, Map<String, Long>> entry : lastActions.entrySet()) {
                 if (!contributions.containsKey(entry.getKey()) || entry.getValue().size() > MAX_ACTIONS_PER_PLAYER
-                        || entry.getValue().values().stream().anyMatch(value -> value == null || value < 0L)) {
+                        || entry.getValue().entrySet().stream().anyMatch(action ->
+                                action.getKey() == null || !action.getKey().matches("[a-z0-9._-]{1,48}")
+                                        || action.getValue() == null || action.getValue() < 0L)) {
                     throw new IllegalArgumentException("Persisted action history is invalid.");
                 }
             }
@@ -227,7 +229,7 @@ public final class EventDirectorService {
 
     public synchronized boolean pause(UUID eventId, long nowMillis) {
         RuntimeEvent event = require(eventId);
-        if (nowMillis < 0L) return false;
+        if (nowMillis <= 0L) return false;
         tick(nowMillis);
         if (event.status != Status.WARNING && event.status != Status.ACTIVE
                 && event.status != Status.RESOLUTION) return false;
