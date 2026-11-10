@@ -275,6 +275,9 @@ final class MarketplaceLedger {
                 || amount.scale() > 2 || expiresAt <= createdAt) {
             throw new IllegalArgumentException("Invalid marketplace offer.");
         }
+        if (data.contains(offerPath(listingId, offerId))) {
+            throw new IllegalArgumentException("Offer ID already exists.");
+        }
         ConfigurationSection offers = data.getConfigurationSection(listingPath(listingId) + ".offers");
         if (offers != null && offers.getKeys(false).size() >= 10) {
             throw new IOException("Listing has reached its offer limit.");
