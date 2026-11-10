@@ -820,11 +820,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Guild goals share progress from the same objective events; view Community Hub for guild details.",
                 "Crypt and arena wave challenges are available below.",
                 "Runs use safe loaded ground only; no dungeon map is generated or blocks changed."));
-        inventory.setItem(41, button(Material.COBWEB, ChatColor.GOLD + "Expedition • Forgotten Crypt",
-                "Three cooperative enemy waves.", "Nearby online party members join automatically.",
+        boolean cryptEnabled = plugin.getConfig().getBoolean("core.dungeons.enabled", false);
+        boolean arenaEnabled = cryptEnabled && plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false);
+        inventory.setItem(41, button(cryptEnabled ? Material.COBWEB : Material.GRAY_STAINED_GLASS_PANE,
+                (cryptEnabled ? ChatColor.GOLD : ChatColor.GRAY) + "Expedition • Forgotten Crypt",
+                cryptEnabled ? "Three cooperative enemy waves." : "Disabled until disposable staging acceptance.",
+                "Nearby online party members join automatically.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
-        inventory.setItem(42, button(Material.IRON_SWORD, ChatColor.RED + "Arena Trial",
-                "Three cooperative enemy waves with a tougher mix.", "Nearby online party members join automatically.",
+        inventory.setItem(42, button(arenaEnabled ? Material.IRON_SWORD : Material.GRAY_STAINED_GLASS_PANE,
+                (arenaEnabled ? ChatColor.RED : ChatColor.GRAY) + "Arena Trial",
+                arenaEnabled ? "Three cooperative enemy waves with a tougher mix."
+                        : "Disabled until its parent dungeon feature and arena gate are enabled.",
+                "Nearby online party members join automatically.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
         inventory.setItem(43, button(Material.NETHER_STAR, ChatColor.LIGHT_PURPLE + "Achievements",
                 "View your unlocked milestones."));
