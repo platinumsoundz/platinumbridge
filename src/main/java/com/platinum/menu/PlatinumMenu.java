@@ -1667,7 +1667,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String current = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
             plugin.getConfig().set("core.combat.logout-policy",
                     "clear-tag".equalsIgnoreCase(current) ? "keep-tag" : "clear-tag");
-            try { plugin.saveConfig(); }
+            try { saveConfigOrThrow(); }
             catch (RuntimeException failure) {
                 plugin.getConfig().set("core.combat.logout-policy", current);
                 player.sendMessage(legacy(NamedTextColor.RED, "") + "The logout policy could not be saved; the previous value was restored.");
@@ -1686,7 +1686,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void toggleRpgCombatSetting(Player player, String path, boolean fallback) {
         boolean previous = plugin.getConfig().getBoolean(path, fallback);
         plugin.getConfig().set(path, !previous);
-        try { plugin.saveConfig(); }
+        try { saveConfigOrThrow(); }
         catch (RuntimeException failure) {
             plugin.getConfig().set(path, previous);
             player.sendMessage(legacy(NamedTextColor.RED, "") + "The setting could not be saved; the previous value was restored.");
@@ -1741,7 +1741,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             plugin.getConfig().set(path, next);
             try {
-                plugin.saveConfig();
+                saveConfigOrThrow();
                 if (path.equals("core.survival.features.injuries")
                         || path.equals("core.survival.medical-recipes.enabled")) {
                     if (plugin.getSurvivalModule() != null) plugin.getSurvivalModule().refreshMedicalRecipes();
