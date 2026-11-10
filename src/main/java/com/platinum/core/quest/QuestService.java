@@ -40,7 +40,7 @@ public final class QuestService implements Listener {
             new Achievement("first_quest","First Steps","Complete your first village quest.",Material.WRITABLE_BOOK),
             new Achievement("first_friend","Friendly Face","Accept your first friend.",Material.PLAYER_HEAD),
             new Achievement("party_founder","Adventuring Party","Create your first party.",Material.SHIELD),
-            new Achievement("guild_founder","Guild Founder","Create your first guild.",Material.BANNER),
+            new Achievement("guild_founder","Guild Founder","Create your first guild.",Material.WHITE_BANNER),
             new Achievement("property_owner","Homeowner","Claim your first property.",Material.OAK_DOOR),
             new Achievement("decorator","Interior Designer","Place your first piece of furniture.",Material.OAK_STAIRS),
             new Achievement("challenge_first","Challenge Accepted","Complete your first rotating challenge.",Material.NETHER_STAR));
@@ -209,7 +209,7 @@ public final class QuestService implements Listener {
                 () -> persist(player, profile));
     }
     private boolean persist(Player player,PlayerProfile profile){
-        try{profiles.profiles().save(profile);return true;}
+        try{profiles.profiles().save(profile.playerId());return true;}
         catch(java.io.IOException failure){plugin.getLogger().warning("Quest/achievement profile save failed: "+failure.getMessage());return false;}
     }
     private PlayerProfile profile(Player player){
