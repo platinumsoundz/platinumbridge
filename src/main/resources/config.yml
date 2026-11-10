@@ -161,7 +161,8 @@ core:
     adventure:
       enabled: true
     vehicles:
-      enabled: true
+      # Vehicle systems remain on hold until the later roadmap phase.
+      enabled: false
     spawn-village:
       enabled: true
     community:
