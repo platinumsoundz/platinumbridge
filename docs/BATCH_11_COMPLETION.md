@@ -28,12 +28,13 @@
 - Listing escrow removal is saved to player data before activation. Mailbox delivery is saved to player data before the parcel is marked delivered, so a crash cannot close the ledger before the corresponding inventory state is persisted.
 - Mailbox parcels are retryable when inventory space is unavailable. Marketplace receipts are available to buyer and seller.
 - Added Nether Star marketplace browsing and a separate purchase-confirmation screen. Listing, offer, seller-management, mailbox and receipt workflows are available through `/platinum market`.
+- Static menu audit: all 50 declared menu pages have a central click-dispatch case.
 - Added permission-gated `/platinum market analytics` and `/platinum market reconcile` for sales/pricing summaries and pending-settlement recovery.
 - Ledger validation now covers listings, offers, settlement data, parcels and receipts; mutations use rollback, forced temporary-file writes, atomic replacement, a validated backup and a 64 MiB safety bound.
 
 ### Configuration and tests
 - Added typed validation for marketplace enablement, listing limits, offer expiry and fee rate.
-- Added focused test source for atomic transfers, fee burns, journal recovery/idempotency, economy summaries and receipt history.
+- Added focused test source for atomic transfers, fee burns, journal recovery/idempotency, economy summaries and receipt history. Repository checkpoint contains 167 main Java source files and 60 Java test source files.
 - Added marketplace ledger test source for sale settlement/receipt/mailbox creation, offers, cancellation returns, duplicate reservation, simultaneous buyers, backup recovery and delivery idempotency.
 
 ## Scope boundaries and deliberate deferrals
