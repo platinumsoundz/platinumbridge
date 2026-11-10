@@ -55,7 +55,7 @@ public final class ConfigSchema {
             new Rule("core.modules.skills.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.professions.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.combat.tag-duration-ms", Kind.LONG, 1_000, 600_000, 15_000L),
-            new Rule("core.combat.allow-plugin-teleports-while-tagged", Kind.BOOLEAN, 0, 1, true),
+            new Rule("core.combat.allow-plugin-teleports-while-tagged", Kind.BOOLEAN, 0, 1, false),
             new Rule("core.combat.safe-zones.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.combat.safe-zones.notify", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.equipment.armor-set-bonuses.enabled", Kind.BOOLEAN, 0, 1, false),
