@@ -2,7 +2,8 @@
 
 **Status:** core character-build and active-job source slice delivered; full Batch 10 exit criteria remain open  
 **Branch:** `feature/standalone-core`  
-**Date:** 2026-11-10
+**Date:** 2026-11-10  
+**Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 
 ## Delivered in this source slice
 
@@ -30,7 +31,7 @@
 
 The batch is **not marked complete** yet. The following exit requirements need source implementation and integration:
 
-1. Complete interactive acceptance of the new Nether Star build interface, including persistence-failure and menu-permission cases.
+1. Complete interactive acceptance of the Nether Star build interface, including persistence-failure and menu-permission cases.
 2. Finish auditing all eleven skill/profession action loops and test persistent cooldown behavior across restart, plus consistent player feedback.
 3. Connect remaining achievements, titles, collections/bestiary, statistics and privacy controls into one complete profile journey; add focused tests for quest/challenge reward persistence and retry behavior.
 4. Finish HUD coordinator integration: owner-specific boss/event-bar sources, per-player mob display preferences, external scoreboard coexistence and cleanup, plus interactive validation of rotating panels and mob-nameplate restoration.
@@ -39,6 +40,6 @@ The batch is **not marked complete** yet. The following exit requirements need s
 
 ## Verification boundary
 
-The focused tests are committed but have not been executed in a verified Gradle run. Static source review confirms all 46 declared menu pages have central click-dispatch cases; this is not a substitute for compilation or interactive testing. No clean build, verified JAR/checksum, Paper boot, interactive Java/Bedrock acceptance or MineKeep compatibility is claimed. Runner setup failures do not block further source work, but they are not build evidence.
+The focused tests are committed but have not been executed in a verified Gradle run. A previous static source review confirmed 46 declared menu pages had central click-dispatch cases before the latest profession confirmation page was added. Recount and re-audit the current page enum/dispatch coverage; this is not a substitute for compilation or interactive testing. No clean build, verified JAR/checksum, Paper boot, interactive Java/Bedrock acceptance or MineKeep compatibility is claimed. Runner setup failures do not block further source work, but they are not build evidence.
 
 No merge, release, live configuration change, MineKeep deployment, player-data migration or legacy-plugin removal was performed.
