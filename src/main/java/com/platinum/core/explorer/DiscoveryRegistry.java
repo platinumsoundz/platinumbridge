@@ -1,27 +1,19 @@
 package com.platinum.core.explorer;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import org.bukkit.entity.Player;
 
-/**
- * Bounded, idempotent first-discovery registry.
- * Records are isolated by world and profile; duplicate discoveries never
- * create a second reward-trigger opportunity.
- */
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/** Bounded, idempotent first-discovery registry, tracked separately for each player. */
 public final class DiscoveryRegistry {
     public static final int DEFAULT_MAX_RECORDS = 10_000;
 
     private final int maximumRecords;
-    private final Map<String, DiscoveryRecord> records = new LinkedHashMap<>();
+    private final java.util.Map<String, DiscoveryRecord> records = new java.util.LinkedHashMap<>();
 
-    public DiscoveryRegistry() {
-        this(DEFAULT_MAX_RECORDS);
-    }
+    public DiscoveryRegistry() { this(DEFAULT_MAX_RECORDS); }
 
     public DiscoveryRegistry(int maximumRecords) {
         if (maximumRecords < 1) throw new IllegalArgumentException("maximumRecords must be positive.");
@@ -37,41 +29,43 @@ public final class DiscoveryRegistry {
         return DiscoveryRecordResult.CREATED;
     }
 
-    public synchronized Optional<DiscoveryRecord> find(
+    public synchronized java.util.Optional<DiscoveryRecord> find(
             String worldName, String profileId, String discoveryId) {
-        if (isBlank(worldName) || isBlank(profileId) || isBlank(discoveryId)) return Optional.empty();
-        String key = normalise(worldName) + "|" + normalise(profileId) + "|" + normalise(discoveryId);
-        return Optional.ofNullable(records.get(key));
+        if (isBlank(worldName) || isBlank(profileId) || isBlank(discoveryId)) {
+            return java.util.Optional.empty();
+        }
+        return records.values().stream()
+                .filter(record -> record.worldName().equalsIgnoreCase(worldName.trim())
+                        && record.profileId().equalsIgnoreCase(profileId.trim())
+                        && record.discoveryId().equalsIgnoreCase(discoveryId.trim()))
+                .findFirst();
+    }
+
+    public synchronized java.util.Optional<DiscoveryRecord> findForPlayer(
+            String worldName, String profileId, String discoveryId, UUID playerId) {
+        if (playerId == null) return java.util.Optional.empty();
+        return find(worldName, profileId, discoveryId)
+                .filter(record -> record.discoveredBy().equals(playerId));
     }
 
     public synchronized List<DiscoveryRecord> recordsFor(String worldName, String profileId) {
         if (isBlank(worldName) || isBlank(profileId)) return List.of();
-        String world = normalise(worldName);
-        String profile = normalise(profileId);
         return records.values().stream()
-                .filter(record -> normalise(record.worldName()).equals(world)
-                        && normalise(record.profileId()).equals(profile))
+                .filter(record -> record.worldName().equalsIgnoreCase(worldName.trim())
+                        && record.profileId().equalsIgnoreCase(profileId.trim()))
                 .toList();
     }
 
-    /** Returns an immutable snapshot for persistence and administrative reporting. */
-    public synchronized List<DiscoveryRecord> snapshot() {
-        return List.copyOf(records.values());
+    public synchronized List<DiscoveryRecord> recordsForPlayer(UUID playerId) {
+        if (playerId == null) return List.of();
+        return records.values().stream()
+                .filter(record -> record.discoveredBy().equals(playerId))
+                .toList();
     }
 
-    public synchronized int size() {
-        return records.size();
-    }
+    public synchronized int size() { return records.size(); }
+    public int maximumRecords() { return maximumRecords; }
+    public synchronized List<DiscoveryRecord> snapshot() { return List.copyOf(records.values()); }
 
-    public int maximumRecords() {
-        return maximumRecords;
-    }
-
-    private static String normalise(String value) {
-        return value.trim().toLowerCase(Locale.ROOT);
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
-    }
+    private static boolean isBlank(String value) { return value == null || value.isBlank(); }
 }
