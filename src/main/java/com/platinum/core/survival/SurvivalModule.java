@@ -166,7 +166,7 @@ public final class SurvivalModule implements PlatinumModule {
                 if (recorded) {
                     try {
                         ((com.platinum.Platinum) moduleContext.plugin()).getQuestModule()
-                                .service().recordEventParticipation(player, event.plan().id().toString());
+                                .service().recordEventParticipation(player, event.plan().id().toString().replace("-", ""));
                     } catch (RuntimeException ignored) { }
                 }
                 return recorded;
