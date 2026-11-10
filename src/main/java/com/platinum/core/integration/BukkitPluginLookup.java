@@ -21,6 +21,6 @@ public final class BukkitPluginLookup implements PluginLookup {
             return Optional.empty();
         }
         return Optional.of(new PluginMetadata(
-                plugin.getDescription().getVersion(), plugin.isEnabled()));
+                plugin.getPluginMeta().getVersion(), plugin.isEnabled()));
     }
 }
