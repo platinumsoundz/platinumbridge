@@ -274,6 +274,7 @@ public final class SpawnVillageService implements Listener {
         if (!plugin.getCapabilityService().allows(actor, "developer.spawn.edit")) {
             return new Result(false, "Developer permission is required.", 0);
         }
+        if(!editing.contains(actor.getUniqueId()))return new Result(false,"Enter Edit Mode before saving changes.",0);
         Bounds region = bounds();
         if (region == null) return new Result(false, "The spawn-village region is not configured or exceeds the block limit.", 0);
         List<Map<String, Object>> blocks = new ArrayList<>();
@@ -451,6 +452,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result applyLatest(Player actor) {
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if (!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))
             return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();
@@ -492,6 +494,8 @@ public final class SpawnVillageService implements Listener {
         for(UUID actorId:new ArrayList<>(sessionChanges.keySet())){
             List<Change> pending=sessionChanges.get(actorId);
             if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
+            Player player=Bukkit.getPlayer(actorId);
+            if(player!=null&&pending!=null&&!pending.isEmpty())audit(player,"spawn_village.edit.auto_end","edit-session","SUCCESS","plugin shutdown; unsaved changes reverted:"+pending.size());
         }
         editing.clear();undo.clear();redo.clear();sessionChanges.clear();lastActivityNanos.clear();cornerOne.clear();cornerTwo.clear();previewedVersion.clear();
     }
