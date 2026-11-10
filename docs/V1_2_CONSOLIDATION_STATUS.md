@@ -53,3 +53,16 @@ Existing worlds remain legacy-owned by default. A server operator must explicitl
 4. Perform Paper runtime acceptance on staging before any live MineKeep installation.
 
 No MineKeep installation, plugin shutdown, live configuration change, data migration, merge or release is authorised by this consolidation work.
+
+## Fresh-build failure follow-up (2026-11-10)
+
+The first Termux build of the consolidated source exposed compile-time issues that were not covered by the source-only consolidation audit. The following corrections were committed directly to `feature/standalone-core`:
+
+- Removed the two incomplete, unregistered Atlas implementation classes (`AtlasLandmarkListener` and `AtlasScanScheduler`). Atlas/Explorer remains deferred and is not enabled by this build.
+- Replaced unsupported `Biome#getKeyOrThrow()` calls with the supported biome key API and removed enum-name use from water safety classification.
+- Added the missing Adventure legacy serializer constant in mob profiles.
+- Corrected typed Paper profile-ban lookups so temporary-ban rollback and unban use the supported API.
+- Updated plugin inventory discovery to use `Plugin#getPluginMeta()` instead of deprecated plugin descriptions.
+- Updated item display-name access and the staff inventory title to Adventure components.
+
+These are source corrections only. A fresh Termux `clean build` is still required; do not treat v1.2 as build-verified or install it until that succeeds.
