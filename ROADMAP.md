@@ -23,7 +23,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Survival | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain; elapsed-time scaling; independent mechanic toggles; diagnostics isolation; Admin GUI controls | Build/test execution, live balance, save/restart and Java/Bedrock acceptance |
 | Combat/items | Platinum Sword identity and modifier foundation present | Damage tests, item identity migration and combat rules |
 | Forge | Upgrade registry and transaction foundation present; blueprints disabled | Crash-safe transactions, permissions and disabled-state GUI |
-| Player trading | Module registered but disabled; legacy in-memory escrow is fail-closed | Durable escrow/restart recovery and complete two-player behavioural tests |
+| Player trading | Persistent escrow source implemented; module disabled by default pending verification | Build/test execution, restart recovery, two-player delivery and overflow acceptance |
 | 5 Sleeves | Prototype/foundation only; disabled by default | Preserve isolation; no player-facing release until separately approved |
 | Build/runtime | No successful build or clean Paper boot verified | Separate release evidence: clean build, verified artifact and staging boot |
 | Public release | Not ready | All release gates below |
@@ -409,3 +409,9 @@ Marketplace sales now persist a PREPARED sale intent with original item snapshot
 
 ### Batch 4 implementation note — economy snapshot recovery
 Native economy snapshots now rotate a verified primary file into `balances.yml.bak`, validate account UUIDs and balance values, preserve corrupt snapshots separately, and restore from backup without overwriting the last known-good copy. If both copies are invalid, startup fails closed. The append-only journal enforces its 64 MiB bound before accepting another record. Automatic compaction remains disabled until a safe checkpoint/idempotency retention design is proven.
+
+
+### Batch 4 implementation note — persistent two-player trade escrow
+Player trades now have a durable escrow ledger. Offers and original item snapshots are written before source inventory mutation; OPEN sessions are cancelled on restart and items return to their owners; COMMITTED sessions persist recipient mappings before delivery. Item-level escrow/delivery receipts and join-time/periodic recovery prevent an interrupted handoff from being silently lost or duplicated. Returned offers are excluded from later commits. Ledger writes roll back in-memory mutations on failure.
+
+The TradeModule remains disabled by default until automated tests and Paper crash/restart acceptance are complete. No live server enablement is authorised by this source work.
