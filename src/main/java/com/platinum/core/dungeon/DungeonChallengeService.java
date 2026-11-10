@@ -69,8 +69,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             leader.sendMessage(ChatColor.RED + "That activity is not available.");
             return false;
         }
-        if (!plugin.getConfig().getBoolean("core.quests.enabled", true)
-                || !plugin.getModuleRegistry().isEnabled("combat")) {
+        if (!plugin.getConfig().getBoolean("core.quests.enabled", true) || !encounters.available()) {
             leader.sendMessage(ChatColor.RED + "Dungeon encounters are currently unavailable.");
             return false;
         }
@@ -129,6 +128,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 : List.of(EntityType.ZOMBIE, EntityType.SPIDER, EntityType.SKELETON);
         String encounterId = run.id() + ":wave:" + wave;
         Set<UUID> spawned = new LinkedHashSet<>();
+        boolean encounterStarted = false;
         for (int index = 0; index < count; index++) {
             Location location = safeSpawn(anchor.getLocation());
             if (location == null) {
@@ -152,8 +152,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (!encounters.begin(encounterId, monster, EncounterDirector.Type.DUNGEON)) {
                 monster.remove();
                 removeEntities(spawned);
+                if (encounterStarted) encounters.complete(encounterId, EncounterDirector.State.CANCELLED);
                 return false;
             }
+            encounterStarted = true;
             spawned.add(monster.getUniqueId());
         }
         waveEntities.put(run.id(), spawned);
@@ -190,6 +192,18 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonMobDamage(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        String runId = event.getEntity().getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
+        if (runId == null) return;
+        Entity attacker = event.getDamager();
+        if (attacker instanceof org.bukkit.entity.Projectile projectile
+                && projectile.getShooter() instanceof Entity shooter) attacker = shooter;
+        var run = runs.snapshot(runId);
+        if (!(attacker instanceof Player player) || run == null
+                || !run.participants().contains(player.getUniqueId())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public synchronized void onMobDeath(EntityDeathEvent event) {
         Entity entity = event.getEntity();
         String runId = entity.getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
@@ -199,9 +213,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (remaining == null || !remaining.remove(entity.getUniqueId())) return;
         Player killer = entity.getKiller();
         var snapshot = runs.snapshot(runId);
-        if (killer != null && snapshot != null && snapshot.participants().contains(killer.getUniqueId())) {
-            encounters.contribute(runId + ":wave:" + wave, killer.getUniqueId(), 1.0D);
+        if (killer == null || snapshot == null || !snapshot.participants().contains(killer.getUniqueId())) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(snapshot, ChatColor.RED + "A dungeon enemy was defeated by someone outside the expedition. The run was cancelled.");
+            return;
         }
+        encounters.contribute(runId + ":wave:" + wave, killer.getUniqueId(), 1.0D);
         if (!remaining.isEmpty()) return;
         encounters.complete(runId + ":wave:" + wave, EncounterDirector.State.COMPLETED);
         if (!runs.advanceWave(runId, 0L, System.currentTimeMillis())) {
