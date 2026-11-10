@@ -164,13 +164,13 @@ core:
       enabled: true
     spawn-village:
       enabled: true
-    quests:
-      enabled: true
     community:
       enabled: true
-    marketplace:
-      enabled: true
     properties:
+      enabled: true
+    quests:
+      enabled: true
+    marketplace:
       enabled: true
     abilities:
       enabled: true
