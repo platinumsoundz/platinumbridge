@@ -401,6 +401,7 @@ core:
       by-distance: false
       by-events: false
       by-player-progression: false
+      by-party-size: false
       # Event adapters may set this bounded global context factor while an event is active.
       event-multiplier: 1.0
       # Optional per-world and per-biome values; omitted entries use 1.0.
