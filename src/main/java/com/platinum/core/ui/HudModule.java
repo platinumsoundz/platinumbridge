@@ -43,6 +43,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private NamespacedKey sidebarPreferenceKey;
     private NamespacedKey nameplatePreferenceKey;
     private NamespacedKey healthPreferenceKey;
+    private NamespacedKey mobTrackerPreferenceKey;
 
     @Override public String id() { return "hud"; }
 
@@ -60,6 +61,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         sidebarPreferenceKey = new NamespacedKey(plugin, "hud_sidebar_enabled");
         nameplatePreferenceKey = new NamespacedKey(plugin, "hud_nameplates_enabled");
         healthPreferenceKey = new NamespacedKey(plugin, "hud_health_enabled");
+        mobTrackerPreferenceKey = new NamespacedKey(plugin, "hud_mob_tracker_enabled");
         context.registerListener(this);
         if (!enabled) return;
         for (Player player : Bukkit.getOnlinePlayers()) attach(player);
@@ -98,6 +100,18 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     public boolean healthEnabled(Player player) {
         Byte value = player.getPersistentDataContainer().get(healthPreferenceKey, PersistentDataType.BYTE);
         return value == null ? plugin.getConfig().getBoolean("core.hud.health.players-below-name", true) : value == (byte) 1;
+    }
+
+    public boolean mobTrackerEnabled(Player player) {
+        Byte value = player.getPersistentDataContainer().get(mobTrackerPreferenceKey, PersistentDataType.BYTE);
+        return value == null ? plugin.getConfig().getBoolean("core.hud.mob-tracker.enabled", true) : value == (byte) 1;
+    }
+
+    public boolean toggleMobTracker(Player player) {
+        boolean next = !mobTrackerEnabled(player);
+        player.getPersistentDataContainer().set(mobTrackerPreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
+        if (!next) removeOwnedBossBar(player, "mob-tracker");
+        return next;
     }
 
     public boolean toggleHealth(Player player) {
