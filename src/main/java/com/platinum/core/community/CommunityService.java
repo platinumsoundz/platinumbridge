@@ -64,6 +64,13 @@ public final class CommunityService {
         }
         return null;
     }
+    public synchronized List<UUID> pendingPartyInvites(UUID player){
+        List<UUID> result=new ArrayList<>();for(String value:load().getStringList("party-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
+    }
+    public synchronized List<UUID> pendingGuildInvites(UUID player){
+        List<UUID> result=new ArrayList<>();for(String value:load().getStringList("guild-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
+    }
+    public synchronized int partySize(UUID member){UUID leader=partyLeader(member);return leader==null?0:load().getStringList("parties."+leader+".members").size();}
     public synchronized boolean createParty(Player actor){
         YamlConfiguration y=load();if(partyLeader(actor.getUniqueId())!=null)return false;
         String leader=actor.getUniqueId().toString();y.set("parties."+leader+".members",List.of(leader));
@@ -117,6 +124,7 @@ public final class CommunityService {
     }
     public synchronized boolean inviteGuild(Player owner,UUID target){
         UUID id=guildId(owner.getUniqueId());if(id==null||target.equals(owner.getUniqueId())||guildId(target)!=null)return false;
+        if(!owner.getUniqueId().toString().equals(load().getString("guilds."+id+".owner")))return false;
         YamlConfiguration y=load();String path="guild-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
         if(invites.size()>=20||invites.contains(id.toString()))return false;
         invites.add(id.toString());y.set(path,invites);return save(y,owner,"community.guild.invite",target.toString());
