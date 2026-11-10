@@ -38,7 +38,10 @@ public final class DiscoveryStore {
             throw new IOException("Atlas discovery file contains invalid YAML; original file was preserved.", invalid);
         }
         ConfigurationSection section = yaml.getConfigurationSection(ROOT);
-        if (section == null) return List.of();
+        if (section == null) {
+            if (yaml.getKeys(false).isEmpty()) return List.of();
+            throw new IOException("Discovery history has an unexpected structure; original file was preserved.");
+        }
 
         List<DiscoveryRecord> loaded = new ArrayList<>();
         for (String key : section.getKeys(false)) {
