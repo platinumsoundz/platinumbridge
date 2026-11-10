@@ -92,7 +92,7 @@ public final class ModuleContext implements AutoCloseable {
 
     /** Player-scoped native feature guard, including the player's current world. */
     public boolean isPlatinumFeatureEnabled(String featureId, Player player) {
-        if (player == null) return false;
+        if (!(plugin instanceof Platinum) || player == null) return false;
         return worldProfile(player).ownershipFor(featureId)
                 .map(rule -> rule.provider() == com.platinum.core.world.FeatureProvider.PLATINUM)
                 .orElse(false);
