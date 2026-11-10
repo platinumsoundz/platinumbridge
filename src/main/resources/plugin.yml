@@ -5,6 +5,9 @@ api-version: "26.1"
 description: "Standalone Platinum survival and gameplay platform."
 
 permissions:
+  platinum.explorer.scope:
+    description: Use Explorer's Scope with a spyglass when the world feature is enabled.
+    default: true
   platinum.admin:
     description: Access Platinum administration tools.
     default: op
