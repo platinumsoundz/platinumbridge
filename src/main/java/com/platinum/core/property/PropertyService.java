@@ -76,8 +76,10 @@ public final class PropertyService implements Listener {
     public synchronized boolean claim(Player actor){
         if(!plugin.getConfig().getBoolean("core.properties.enabled",true))return false;
         if(current(actor)!=null)return false;
-        try { var spawn=plugin.getSpawnVillageModule().service().bounds(); if(spawn!=null&&spawn.contains(actor.getLocation()))return false; }
-        catch(RuntimeException ignored) { }
+        if(plugin.getConfig().getBoolean("core.modules.spawn-village.enabled",true)&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){
+            try { var spawn=plugin.getSpawnVillageModule().service().bounds(); if(spawn!=null&&spawn.contains(actor.getLocation()))return false; }
+            catch(RuntimeException unavailable) { return false; }
+        }
         YamlConfiguration y=copy();ConfigurationSection claims=y.getConfigurationSection("claims");
         int owned=0;
         if(claims!=null)for(String id:claims.getKeys(false))
@@ -126,6 +128,10 @@ public final class PropertyService implements Listener {
         if(world==null||!y.contains(path+".x"))return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
+        Claim claim=claimAt(target);
+        Block feet=target.getBlock(),head=target.clone().add(0,1,0).getBlock(),floor=target.clone().subtract(0,1,0).getBlock();
+        if(claim==null||!canBuild(claim,actor.getUniqueId())||!world.getWorldBorder().isInside(target)
+                ||!feet.isPassable()||!head.isPassable()||feet.isLiquid()||head.isLiquid()||floor.isPassable()||floor.isLiquid())return false;
         boolean teleported=actor.teleport(target);if(teleported)try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");}catch(RuntimeException ignored){}
         return teleported;
     }
