@@ -107,9 +107,11 @@ public final class QuestService implements Listener {
             if(!challenge.objective().equals(objective))continue;
             String path="challenges."+challenge.id()+".";long period=currentPeriod(challenge.period());
             long oldPeriod=p.longStatistic(path+"period"),oldProgress=p.longStatistic(path+"progress"),oldCompleted=p.longStatistic(path+"completed");
-            if(oldPeriod!=period){p.setLongStatistic(path+"period",period);p.setLongStatistic(path+"progress",0);p.setLongStatistic(path+"completed",0);oldProgress=0;oldCompleted=0;}
-            if(oldCompleted==1)continue;
-            long next=Math.min(challenge.target(),oldProgress+1);
+            long progress=oldPeriod==period?oldProgress:0L,completed=oldPeriod==period?oldCompleted:0L;
+            p.setLongStatistic(path+"period",period);
+            if(oldPeriod!=period){p.setLongStatistic(path+"progress",0);p.setLongStatistic(path+"completed",0);}
+            if(completed==1)continue;
+            long next=Math.min(challenge.target(),progress+1);
             p.setLongStatistic(path+"progress",next);
             if(next>=challenge.target())p.setLongStatistic(path+"completed",1);
             if(!persist(player,p)){
