@@ -76,7 +76,9 @@ public final class EventDirectorService {
     private static final long MAX_RESOLUTION_MILLIS = 60L * 60L * 1_000L;
     private static final long ACTION_COOLDOWN_MILLIS = 2_000L;
     private static final double MAX_PLAYER_CONTRIBUTION = 10_000.0D;
-    private static final int MAX_EVENTS = 64;
+    private static final int MAX_EVENTS = 32;
+    private static final int MAX_PARTICIPANTS = 500;
+    private static final int MAX_ACTIONS_PER_PLAYER = 32;
 
     private static final class RuntimeEvent {
         private final Plan plan;
@@ -101,8 +103,15 @@ public final class EventDirectorService {
     /** Adds a scheduled event after checking capacity and overlapping reservations. */
     public synchronized void schedule(Plan plan) {
         Objects.requireNonNull(plan, "plan");
-        if (events.size() >= MAX_EVENTS) throw new IllegalStateException("Event schedule is full.");
         if (events.containsKey(plan.id())) throw new IllegalArgumentException("Event ID already exists.");
+        if (events.size() >= MAX_EVENTS) {
+            UUID oldestTerminal = events.values().stream()
+                    .filter(event -> isTerminal(event.status))
+                    .min(java.util.Comparator.comparingLong(event -> event.phaseStartedAt))
+                    .map(event -> event.plan.id()).orElse(null);
+            if (oldestTerminal == null) throw new IllegalStateException("Event schedule is full.");
+            events.remove(oldestTerminal);
+        }
         for (RuntimeEvent existing : events.values()) {
             if (isTerminal(existing.status)) continue;
             if (existing.plan.region().overlaps(plan.region())) {
@@ -205,7 +214,10 @@ public final class EventDirectorService {
                 || !actionId.matches("[a-z0-9._-]{1,48}")
                 || !Double.isFinite(amount) || amount <= 0.0D || amount > 100.0D
                 || nowMillis < 0L) return false;
+        if (!event.contributions.containsKey(playerId)
+                && event.contributions.size() >= MAX_PARTICIPANTS) return false;
         Map<String, Long> actions = event.lastActions.computeIfAbsent(playerId, ignored -> new HashMap<>());
+        if (!actions.containsKey(actionId) && actions.size() >= MAX_ACTIONS_PER_PLAYER) return false;
         long previous = actions.getOrDefault(actionId, Long.MIN_VALUE);
         if (previous != Long.MIN_VALUE && nowMillis - previous < ACTION_COOLDOWN_MILLIS) return false;
         double before = event.contributions.getOrDefault(playerId, 0.0D);
