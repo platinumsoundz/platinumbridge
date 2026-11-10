@@ -11,7 +11,6 @@ import com.platinum.core.diagnostics.DiagnosticSeverity;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
-import org.bukkit.block.Biome;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -283,7 +282,7 @@ public final class SurvivalModule implements PlatinumModule {
                 }
                 }
                 if (isFeatureEnabled("temperature")) {
-                double temperature = p.statistic(TEMPERATURE);
+                double temperature = Math.max(20.0D, Math.min(50.0D, p.statistic(TEMPERATURE)));
                 boolean hotEnvironment = isHot(player);
                 boolean coldEnvironment = isCold(player);
                 double target = hotEnvironment
@@ -370,6 +369,25 @@ public final class SurvivalModule implements PlatinumModule {
             return;
         }
         long now = System.currentTimeMillis();
+        if (!context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)) {
+            bloodMoons.clear();
+            bloodMoonStarts.clear();
+            for (World world : Bukkit.getWorlds()) {
+                for (Player player : world.getPlayers()) {
+                    context.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
+                }
+            }
+        }
+        if (!context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)) {
+            acidStorms.clear();
+            acidStormStarts.clear();
+            lastAcidExposure.clear();
+            for (World world : Bukkit.getWorlds()) {
+                for (Player player : world.getPlayers()) {
+                    context.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+                }
+            }
+        }
         for (World world : Bukkit.getWorlds()) {
             Long acidEnd = acidStorms.get(world.getUID());
             if (acidEnd != null && now >= acidEnd) {
@@ -658,7 +676,7 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
-        @EventHandler public void onMedicalUse(PlayerInteractEvent e) {
+        @EventHandler(ignoreCancelled = true) public void onMedicalUse(PlayerInteractEvent e) {
             if (!isFeatureEnabled("injuries")) return;
             Action action = e.getAction();
             if ((action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK)
@@ -782,7 +800,7 @@ public final class SurvivalModule implements PlatinumModule {
 
 
 
-        @EventHandler public void onSpawn(CreatureSpawnEvent e) {
+        @EventHandler(ignoreCancelled = true) public void onSpawn(CreatureSpawnEvent e) {
             if (!isFeatureEnabled("world-events")) return;
             if (!(e.getEntity() instanceof Monster mob) || !isBloodMoon(mob.getWorld())) return;
             mob.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 6000, 0, true, false, true));
