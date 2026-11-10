@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 12 source scope complete; next source package is Batch 13 — Combat, mobs, crafting and encounter director. Batch 12 build/test/JAR/runtime/Java-Bedrock verification remains open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
-**Latest Batch 12 source checkpoint:** `7905c952425a41c5d57c7a947eb5f6cdf45a8906`  
+**Latest Batch 12 source checkpoint:** `39fdd32aa7c6130443758127c7137c631edc3ba1`  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
@@ -68,7 +68,7 @@
 - Survival depth includes profile-backed survival history; roof/enclosure/insulation/heat/water shelter scoring; biome-based source-water risk identification, campfire boiling and food-illness treatment; and owner-bound Medical Stations with timed, cancellable, save-before-consume treatment.
 - Event Director and all new event types remain disabled by default. Drought, Flood and Meteor Shower remain unavailable until a reversible world-change journal, protection/claim checks, loaded-chunk queue, strict edit budget and emergency/restart restoration are implemented and tested.
 - Focused test sources are committed but have not been executed in a verified build.
-- Latest inspected Gradle run `42787511077` and Maven run `42787511206` failed before exposing any job steps (empty step lists); no compiler/test diagnostics or JAR artifact exists.
+- Latest inspected Gradle run `42788090530` and Maven run `42788090967` failed before exposing any job steps (empty step lists); no compiler/test diagnostics or JAR artifact exists.
 - No clean build, JAR/checksum, Paper runtime acceptance, Java/Bedrock acceptance or MineKeep compatibility is claimed. No live server changes were made.
 - Completion record: [BATCH_12_COMPLETION.md](BATCH_12_COMPLETION.md). Next source package: **Batch 13 — Combat, mobs, crafting and encounter director**.
 
