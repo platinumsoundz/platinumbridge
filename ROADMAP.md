@@ -2,9 +2,9 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batches 0–9 source implementation scopes complete; Batch 10 is next. Batch 9 delivered Adventure/Vehicle schema and toggle safety, module/feature readiness diagnostics, spawn-village bounds/teleport/hazard validation, diagnostics access hardening and menu source audit. Build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Overall status:** Batches 0–9 source implementation scopes complete; Batch 10 is in progress. The Batch 10 character-build and active-job source slice is delivered, but the full batch exit criteria remain open. Build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
-**Latest handover:** [Batch 9 Completion](docs/BATCH_9_COMPLETION.md).
+**Latest handover:** [Batch 10 Source Progress](docs/BATCH_10_PROGRESS.md).
 
 ## Product goal
 
@@ -18,7 +18,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 |---|---|---|
 | Standalone plugin/bootstrap | Native modules registered; missing TradeModule construction corrected | Successful build, clean Paper boot, enable/disable smoke test |
 | Player profiles | UUID-keyed profiles; schema 6 exact counters, generic owned-content IDs and unique instances; backup recovery; backup-aware delete/existence; save failures enter diagnostics | Build/test execution, full migration matrix and restart verification |
-| Skills/progression | Native 11-skill catalogue plus 11 profile-backed professions; exact long counters; event-driven awards; Skills and profession progress pages | Runtime balance/anti-exploit checks and autosave recovery verification |
+| Skills/progression | Native 11-skill catalogue plus 11 profile-backed professions; exact long counters; event-driven awards; profile-backed active job selection; character-build tree/specialisation/derived-stat/respec/prestige service added | Complete player build UI, remaining action-loop audit, objective/leaderboard integration, full build/test/runtime verification |ofession progress pages | Runtime balance/anti-exploit checks and autosave recovery verification |
 | Nether Star menu | Central menu; profession progress page; Admin & Developer combat/equipment/profession controls; profile/skills/progression | Runtime click-path, role visibility, Java/Bedrock and inventory-safety verification |
 | Economy/shop | Native economy, catalogue, Auto-Sell Chest and spawner items present | Purchase/sell atomicity, inventory rollback, anti-dupe and GUI acceptance |
 | Survival | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain; elapsed-time scaling; independent mechanic toggles; diagnostics isolation; Admin GUI controls | Build/test execution, live balance, save/restart and Java/Bedrock acceptance |
