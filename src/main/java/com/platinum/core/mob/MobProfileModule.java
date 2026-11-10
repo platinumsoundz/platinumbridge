@@ -190,7 +190,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private MobDifficultyRules.ContextFactors difficultyFactors(Monster monster) {
         var config = plugin.getConfig();
         String worldKey = monster.getWorld().getName().toLowerCase(java.util.Locale.ROOT);
-        String biomeKey = monster.getLocation().getBlock().getBiome().name().toLowerCase(java.util.Locale.ROOT);
+        String biomeKey = monster.getLocation().getBlock().getBiome().getKeyOrThrow().getKey().toUpperCase(java.util.Locale.ROOT).toLowerCase(java.util.Locale.ROOT);
         double world = config.getBoolean("core.mobs.scaling.by-world", false)
                 ? config.getDouble("core.mobs.scaling.world-multipliers." + worldKey, 1.0D) : 1.0D;
         double biome = config.getBoolean("core.mobs.scaling.by-biome", false)
