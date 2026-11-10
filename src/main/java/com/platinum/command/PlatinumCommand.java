@@ -39,6 +39,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     public PlatinumCommand(Platinum plugin) {
         this.plugin = plugin;
+        Bukkit.getOnlinePlayers().forEach(this::applyVipPermission);
     }
 
     @Override
@@ -56,6 +57,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(ChatColor.YELLOW + "/platinum skills " + ChatColor.GRAY + "View your skills");
             sender.sendMessage(ChatColor.YELLOW + "/platinum abilities " + ChatColor.GRAY + "List available abilities");
             sender.sendMessage(ChatColor.YELLOW + "/platinum vip grant|revoke|list " + ChatColor.GRAY + "Staff-only VIP management");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum spawn scan [radius] " + ChatColor.GRAY + "Staff-only nearest-village spawn setup");
             sender.sendMessage(ChatColor.YELLOW + "/platinum survival status|water|shelter " + ChatColor.GRAY + "View survival information");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event nearby|claim <id> " + ChatColor.GRAY + "Check nearby events or claim an eligible reward");
             sender.sendMessage(ChatColor.YELLOW + "/platinum market help " + ChatColor.GRAY + "Player marketplace commands");
