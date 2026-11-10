@@ -29,6 +29,16 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void ordinaryPlayerPermissionsDoNotGrantStaffCapabilities() {
+        CapabilityService service = CapabilityService.standard();
+        assertFalse(service.allows("admin.panel", permission -> false));
+        assertFalse(service.allows("admin.config", permission -> false));
+        assertFalse(service.allows("developer.tools", permission -> false));
+        assertFalse(service.allows("moderator.reports.review", permission -> false));
+        assertFalse(service.allows("moderator.players.kick", permission -> false));
+    }
+
+    @Test
     void vipPermissionDoesNotGrantStaffCapabilities() {
         CapabilityService service = CapabilityService.standard();
         assertFalse(service.allows("admin.panel", "platinum.vip"::equals));
