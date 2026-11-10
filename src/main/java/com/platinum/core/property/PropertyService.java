@@ -177,7 +177,11 @@ public final class PropertyService implements Listener {
 
     private boolean canBuild(Claim claim,UUID player){
         if(claim.owner().equals(player)||claim.members().contains(player))return true;
-        if(claim.guildId()!=null)try{return claim.guildId().equals(plugin.getCommunityModule().service().guildId(player));}catch(RuntimeException ignored){}
+        if(claim.guildId()!=null)try{
+            var community=plugin.getCommunityModule().service();
+            UUID ownerGuild=community.guildId(claim.owner());
+            return claim.guildId().equals(ownerGuild)&&claim.guildId().equals(community.guildId(player));
+        }catch(RuntimeException ignored){}
         return false;
     }
     private void protect(Player player,Block block,org.bukkit.event.Cancellable event){
