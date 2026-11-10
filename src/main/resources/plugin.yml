@@ -14,11 +14,23 @@ permissions:
   platinum.moderator.reports:
     description: Review and resolve player reports without administrator or developer access.
     default: false
+  platinum.moderator.warn:
+    description: Issue and record player warnings.
+    default: false
+  platinum.moderator.mute:
+    description: Apply and remove time-limited chat mutes.
+    default: false
+  platinum.moderator.kick:
+    description: Kick players with a recorded reason.
+    default: false
+  platinum.moderator.tempban:
+    description: Apply and remove time-limited player bans.
+    default: false
 
 commands:
   platinum:
     description: Platinum control panel and command root.
-    usage: /platinum [trade|balance|shop|survival|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
+    usage: /platinum [trade|balance|shop|survival|moderate|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
