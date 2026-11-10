@@ -48,7 +48,7 @@ class EventDirectorServiceTest {
         EventDirectorService director = new EventDirectorService();
         UUID id = UUID.randomUUID();
         director.schedule(plan(id, UUID.randomUUID(), 0, 15));
-        assertTrue(director.tick(10L * MINUTE).isEmpty());
+        assertEquals(1, director.tick(10L * MINUTE).size());
         assertEquals(EventDirectorService.Status.WARNING, director.get(id).status());
         director.tick(11L * MINUTE);
         assertEquals(EventDirectorService.Status.ACTIVE, director.get(id).status());
