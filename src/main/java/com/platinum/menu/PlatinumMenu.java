@@ -40,7 +40,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -1884,9 +1886,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
+    private void saveConfigOrThrow() {
+        File target = new File(plugin.getDataFolder(), "config.yml");
+        try {
+            plugin.getConfig().save(target);
+        } catch (IOException failure) {
+            throw new UncheckedIOException("Could not persist Platinum config.yml", failure);
+        }
+    }
+
     private boolean saveConfigChange(Player player, String setting, Runnable apply, Runnable rollback) {
         ConfigSaveTransaction.Result result = ConfigSaveTransaction.execute(
-                apply, rollback, plugin::saveConfig);
+                apply, rollback, this::saveConfigOrThrow);
         if (result.saved()) return true;
 
         String failureType = result.failure() == null
