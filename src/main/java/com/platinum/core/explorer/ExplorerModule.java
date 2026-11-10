@@ -98,11 +98,16 @@ public final class ExplorerModule implements PlatinumModule {
             try {
                 landmarkCatalog = AtlasLandmarkCatalog.load(
                         context.plugin().getConfig().getConfigurationSection("core.atlas"));
-                context.registerListener(new AtlasLandmarkListener(context, landmarkCatalog, discoveryService, rewardLedger,
-                        Math.max(0L, Math.min(1_000_000L, context.plugin().getConfig()
-                                .getLong("core.atlas.reward-points-per-discovery", 1L)))));
-                context.plugin().getLogger().info("[Atlas] Loaded " + landmarkCatalog.size()
-                        + " configured landmarks; discovery still requires explicit Platinum ownership.");
+                if (discoveryPersistenceReady) {
+                    context.registerListener(new AtlasLandmarkListener(context, landmarkCatalog, discoveryService, rewardLedger,
+                            Math.max(0L, Math.min(1_000_000L, context.plugin().getConfig()
+                                    .getLong("core.atlas.reward-points-per-discovery", 1L)))));
+                    context.plugin().getLogger().info("[Atlas] Loaded " + landmarkCatalog.size()
+                            + " configured landmarks; discovery still requires explicit Platinum ownership.");
+                } else {
+                    context.plugin().getLogger().severe("[Atlas] Landmark discovery listener was not enabled "
+                            + "because discovery history could not be loaded safely.");
+                }
             } catch (RuntimeException invalidCatalog) {
                 if (context.diagnostics() != null) {
                     context.diagnostics().record(DiagnosticSeverity.WARNING, id(),
