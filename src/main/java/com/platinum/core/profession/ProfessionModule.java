@@ -68,7 +68,10 @@ public final class ProfessionModule implements PlatinumModule {
                 Math.max(0L, config.getLong("core.professions.increment-per-level", 50L)),
                 Math.max(1, Math.min(1000, config.getInt("core.professions.maximum-level", 100))),
                 ProfessionProgressionService.DEFAULT_PROFESSIONS);
-        if (enabled) context.registerListener(new ProfessionListener());
+        if (enabled) {
+            context.registerListener(new ProfessionListener());
+            context.registerListener(new GatheringChainService(context));
+        }
     }
 
     public ProfessionProgressionService service() {
