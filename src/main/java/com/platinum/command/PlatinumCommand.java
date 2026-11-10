@@ -1302,7 +1302,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
         } else {
             for (var module : modules.snapshots()) {
-                ChatColor colour = switch (module.state()) {
+                String colour = switch (module.state()) {
                     case ENABLED -> LEGACY_GREEN;
                     case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
                     case FAILED -> LEGACY_RED;
@@ -1357,7 +1357,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         if (sender instanceof Player player) {
             var detected = service.resolve(player.getUniqueId());
-            ChatColor colour = detected == com.platinum.core.platform.ClientPlatform.UNKNOWN
+            String colour = detected == com.platinum.core.platform.ClientPlatform.UNKNOWN
                     ? LEGACY_YELLOW : LEGACY_GREEN;
             sender.sendMessage(LEGACY_GRAY + "Your client platform: " + colour + detected);
         } else {
@@ -1391,7 +1391,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Module health");
         for (var module : registry.snapshots()) {
-            ChatColor colour = switch (module.state()) {
+            String colour = switch (module.state()) {
                 case ENABLED -> LEGACY_GREEN;
                 case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
                 case FAILED -> LEGACY_RED;
@@ -1475,7 +1475,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 + " | Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL)
                 + " | Omitted: " + diagnostics.droppedEntries());
         for (var entry : entries) {
-            ChatColor colour = switch (entry.severity()) {
+            String colour = switch (entry.severity()) {
                 case INFO -> LEGACY_GRAY;
                 case WARNING -> LEGACY_YELLOW;
                 case ERROR, CRITICAL -> LEGACY_RED;
@@ -1907,7 +1907,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
     }
 
+    private boolean requireAdminPanel(Player player) {
+        if (requireCapability(player, "admin.panel")) return true;
+        player.closeInventory();
+        return false;
+    }
+
     private void openMain(Player player) {
+        if (!requireAdminPanel(player)) return;
         Inventory inventory = inventory(27, "PlatinumBridge", "main");
         inventory.setItem(11, item(Material.COMPASS, LEGACY_AQUA + "Admin Mode",
                 "Server overview and administration tools."));
@@ -1919,6 +1926,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void openAdmin(Player player) {
+        if (!requireAdminPanel(player)) return;
         Inventory inventory = inventory(27, "PlatinumBridge • Admin", "admin");
         inventory.setItem(10, item(Material.BOOK, LEGACY_AQUA + "Module foundation",
                 "Profiles, abilities, combat, items, UI, audit, economy and admin."));
@@ -1973,6 +1981,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         event.setCancelled(true);
         if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+        if (java.util.Set.of("main", "admin", "players", "profile").contains(holder.page)
+                && !plugin.getCapabilityService().allows(player, "admin.panel")) {
+            player.closeInventory();
+            player.sendMessage(LEGACY_RED + "You don't have permission to do that.");
+            return;
+        }
+        if ("developer".equals(holder.page)
+                && !plugin.getCapabilityService().allows(player, "developer.tools")) {
+            player.closeInventory();
+            player.sendMessage(LEGACY_RED + "You don't have permission to do that.");
+            return;
+        }
         int slot = event.getRawSlot();
         switch (holder.page) {
             case "main" -> {
