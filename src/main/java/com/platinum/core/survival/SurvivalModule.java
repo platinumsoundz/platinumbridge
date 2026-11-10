@@ -526,6 +526,14 @@ public final class SurvivalModule implements PlatinumModule {
             currentIds.add(id);
             EventDirectorService.Status previous = announcedEventStatuses.put(id, snapshot.status());
             if (previous != snapshot.status()) announceEvent(snapshot, context);
+            String typeKey = snapshot.plan().kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+            if (snapshot.status() != EventDirectorService.Status.COMPLETED
+                    && snapshot.status() != EventDirectorService.Status.CANCELLED
+                    && !context.plugin().getConfig().getBoolean("core.survival.event-types." + typeKey, false)) {
+                eventDirector.cancel(id);
+                cleanupHordeMobs(id);
+                continue;
+            }
             if (snapshot.status() == EventDirectorService.Status.RESOLUTION
                     || snapshot.status() == EventDirectorService.Status.COMPLETED
                     || snapshot.status() == EventDirectorService.Status.CANCELLED) {
@@ -685,6 +693,7 @@ public final class SurvivalModule implements PlatinumModule {
 
     private void tickEvents(ModuleContext context) {
         if (!isFeatureEnabled("world-events")) {
+            cleanupAllEventMobs();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 clearEventBar(player, "event:blood-moon");
                 clearEventBar(player, "event:acid-rain");
@@ -696,6 +705,8 @@ public final class SurvivalModule implements PlatinumModule {
         if (context.plugin().getConfig().getBoolean(
                 "core.survival.event-director.enabled", false)) {
             processEventDirector(context, now);
+        } else {
+            cleanupAllEventMobs();
         }
         if (!context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)) {
             bloodMoons.clear();
