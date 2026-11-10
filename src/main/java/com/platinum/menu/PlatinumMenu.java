@@ -239,6 +239,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case FORGE -> handleForgeClick(player, slot);
             case FORGE_CONFIRM -> handleForgeConfirmationClick(player, holder.pageIndex, slot);
             case SLEEVES -> handleSleeveClick(player, slot);
+            case MARKETPLACE -> handleMarketplaceClick(player, holder.pageIndex, slot);
+            case MARKETPLACE_CONFIRM -> handleMarketplaceConfirm(player, holder.payload, slot);
             case SHOP -> handleShopCategoryClick(player, slot);
             case SHOP_CATEGORY -> handleShopProductClick(player, holder.pageIndex, slot, event.getClick().isRightClick());
         }
@@ -253,6 +255,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
             case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(ChatColor.RED+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
+            case 27 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")) openMarketplace(player, 0); else unavailable(player, "The player marketplace is unavailable."); }
             case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
             case PROFILE_SLOT -> { if (moduleEnabled("profiles")) openProfile(player); else unavailable(player, "Your profile service is unavailable."); }
             case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
@@ -567,6 +570,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(SHOP_SLOT, button(shopReady ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
                 shopReady ? ChatColor.GREEN + "Server Shop" : ChatColor.GRAY + "Server Shop • Coming Soon",
                 shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
+        boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy");
+        inventory.setItem(27, button(marketplaceReady ? Material.AUCTION : Material.GRAY_STAINED_GLASS_PANE,
+                marketplaceReady ? ChatColor.GOLD + "Player Marketplace" : ChatColor.GRAY + "Player Marketplace • Unavailable",
+                marketplaceReady ? "Browse player listings and buy safely through escrow."
+                        : "The marketplace service is unavailable.",
+                "List items with /platinum market list <price> [category] [hours]."));
         inventory.setItem(SKILLS_SLOT, button(skillsReady ? Material.IRON_PICKAXE : Material.GRAY_STAINED_GLASS_PANE,
                 skillsReady ? ChatColor.YELLOW + "Skills" : ChatColor.GRAY + "Skills • Unavailable",
                 skillsReady ? "View your independent Platinum skills." : "Skills require the profile and progression modules."));
@@ -2760,6 +2769,91 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
+    private static final int[] MARKETPLACE_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
+            28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43
+    };
+
+    private void openMarketplace(Player player, int page) {
+        var market = plugin.getMarketplaceModule().service();
+        List<com.platinum.core.marketplace.MarketplaceService.ListingView> listings = market.search("", "", 100);
+        int pageCount = Math.max(1, (listings.size() + MARKETPLACE_SLOTS.length - 1) / MARKETPLACE_SLOTS.length);
+        int safePage = Math.max(0, Math.min(page, pageCount - 1));
+        Inventory inventory = createInventory(MenuPage.MARKETPLACE, safePage,
+                ChatColor.DARK_GREEN + "Player Marketplace • " + (safePage + 1) + "/" + pageCount, 54);
+        int start = safePage * MARKETPLACE_SLOTS.length;
+        for (int index = 0; index < MARKETPLACE_SLOTS.length && start + index < listings.size(); index++) {
+            var listing = listings.get(start + index);
+            ItemStack display = listing.item();
+            ItemMeta meta = display.getItemMeta();
+            if (meta != null) {
+                List<String> lore = meta.hasLore() && meta.getLore() != null
+                        ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+                lore.add(ChatColor.GOLD + "Price: " + listing.price().toPlainString());
+                lore.add(ChatColor.GRAY + "Seller: " + listing.sellerName());
+                lore.add(ChatColor.GRAY + "Category: " + listing.category());
+                lore.add(ChatColor.DARK_GRAY + "Listing: " + listing.id());
+                lore.add(ChatColor.YELLOW + "Click to review purchase");
+                meta.setLore(lore);
+                display.setItemMeta(meta);
+            }
+            inventory.setItem(MARKETPLACE_SLOTS[index], display);
+        }
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous"));
+        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next"));
+        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back to Platinum"));
+        inventory.setItem(4, button(Material.BOOK, ChatColor.GOLD + "Marketplace",
+                "Browse active player listings.",
+                "Purchases reserve the listing and use one atomic economy transfer.",
+                "Items are delivered through your persistent mailbox.",
+                "List an item: /platinum market list <price> [category] [hours]"));
+        player.openInventory(inventory);
+    }
+
+    private void handleMarketplaceClick(Player player, int page, int slot) {
+        if (slot == 49) { openMain(player); return; }
+        if (slot == 45) { openMarketplace(player, Math.max(0, page - 1)); return; }
+        if (slot == 53) { openMarketplace(player, page + 1); return; }
+        for (int index = 0; index < MARKETPLACE_SLOTS.length; index++) {
+            if (MARKETPLACE_SLOTS[index] != slot) continue;
+            List<com.platinum.core.marketplace.MarketplaceService.ListingView> listings =
+                    plugin.getMarketplaceModule().service().search("", "", 100);
+            int itemIndex = page * MARKETPLACE_SLOTS.length + index;
+            if (itemIndex >= listings.size()) return;
+            openMarketplaceConfirm(player, listings.get(itemIndex).id());
+            return;
+        }
+    }
+
+    private void openMarketplaceConfirm(Player player, String listingId) {
+        var listing = plugin.getMarketplaceModule().service().search("", "", 100).stream()
+                .filter(value -> value.id().equals(listingId)).findFirst().orElse(null);
+        if (listing == null) {
+            player.sendMessage(ChatColor.RED + "That listing is no longer available.");
+            openMarketplace(player, 0);
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.MARKETPLACE_CONFIRM, 0,
+                ChatColor.DARK_GREEN + "Confirm Marketplace Purchase", 27, listingId);
+        inventory.setItem(13, button(listing.item().getType(), ChatColor.GOLD + listing.item().getAmount()
+                        + "x " + listing.item().getType(),
+                "Seller: " + listing.sellerName(), "Price: " + listing.price().toPlainString(),
+                "The item will be sent to your mailbox if inventory space is unavailable."));
+        inventory.setItem(11, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Confirm Purchase",
+                "Charge " + listing.price().toPlainString() + " once."));
+        inventory.setItem(15, button(Material.RED_CONCRETE, ChatColor.RED + "Cancel"));
+        player.openInventory(inventory);
+    }
+
+    private void handleMarketplaceConfirm(Player player, String listingId, int slot) {
+        if (slot == 15 || slot == 22) { openMarketplace(player, 0); return; }
+        if (slot != 11 || listingId == null) return;
+        var result = plugin.getMarketplaceModule().service().buyNow(player, listingId);
+        player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
+                : ChatColor.RED + result.message());
+        openMarketplace(player, 0);
+    }
+
     private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
@@ -2935,7 +3029,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
