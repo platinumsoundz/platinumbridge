@@ -10,7 +10,7 @@
 - Added event kinds for Blood Moon, Acid Rain, Zombie Horde, Supply Drop, Blizzard, Heatwave, Toxic Fog, Drought, Flood and Meteor Shower.
 - Added validated plans and bounded world-space regions (maximum 65,536 blocks, maximum 512 × 128 × 512 dimensions and Minecraft coordinate bounds).
 - Added non-overlapping region reservations, preview validation, bounded schedule capacity, warning/active/resolution phases, immediate start, pause/resume and cancel.
-- Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps, participant limits and one-time reward-claim markers.
+- Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps (100 participants/event and 16 action IDs/player), and one-time reward-claim markers.
 - Added event-state export/restore validation. Runtime event service does not edit blocks, load chunks, spawn entities or award rewards.
 
 ### First live event adapter — Zombie Horde
