@@ -29,6 +29,16 @@ core:
       water: 1.0
       arcane: 1.0
       physical: 1.0
+    boss-loot:
+      # Empty tables add no bonus drops. Each entry supports material, amount (1-64), chance (0-1).
+      wither:
+        entries: []
+      ender_dragon:
+        entries: []
+      warden:
+        entries: []
+      elder_guardian:
+        entries: []
   gathering:
     require-sneak: true
     maximum-chain-blocks: 8
@@ -225,6 +235,7 @@ core:
       champion: false
       boss: false
       chances:
+        boss: 0.25
         hardened: 15.0
         veteran: 8.0
         elite: 3.0
@@ -235,6 +246,7 @@ core:
         veteran: { health: 1.35, damage: 1.15 }
         elite: { health: 1.7, damage: 1.3 }
         champion: { health: 2.2, damage: 1.5 }
+        boss: { health: 3.0, damage: 1.75 }
     rank-scaling:
       enabled: false
     level-scaling:
