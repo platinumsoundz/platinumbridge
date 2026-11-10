@@ -947,9 +947,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(21,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 24 Hours","Temporary server ban; enter a reason privately."));
             inventory.setItem(22,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 7 Days","Temporary server ban; enter a reason privately."));
         }
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));playerOpen(moderator,inventory);
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));moderator.openInventory(inventory);
     }
-    private void playerOpen(Player player,Inventory inventory){player.openInventory(inventory);}
     private void handleModerationActionsClick(Player moderator,String payload,int slot){
         if(slot==26){openCommunityPlayers(moderator,"moderate");return;}
         if(payload==null)return;UUID targetId;try{targetId=UUID.fromString(payload);}catch(IllegalArgumentException invalid){openCommunity(moderator);return;}
