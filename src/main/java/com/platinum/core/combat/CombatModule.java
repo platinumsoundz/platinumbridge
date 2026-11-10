@@ -3,6 +3,7 @@ package com.platinum.core.combat;
 import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
+import com.platinum.core.encounter.EncounterDirector;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Projectile;
@@ -16,6 +17,7 @@ import java.util.List;
 /** Applies registered Platinum modifiers at one controlled event point. */
 public final class CombatModule implements PlatinumModule {
     private CombatService service;
+    private EncounterDirector encounters;
 
     @Override public String id() { return "combat"; }
     @Override public List<String> dependencies() { return List.of("profiles"); }
@@ -25,11 +27,13 @@ public final class CombatModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         service = new CombatService(context.plugin());
         if (context.plugin() instanceof Platinum platinum) {
+            encounters = context.track(new EncounterDirector(platinum));
+            context.runTaskTimer(encounters::flush, 20L, 20L);
             service.register(new PlatinumSwordDamageModifier(platinum));
             service.register(new ArmorSetDamageModifier(platinum));
             service.register(new ElementalDamageModifier(platinum));
             context.registerListener(new CombatRulesListener(platinum));
-            context.registerListener(new BossPhaseListener(platinum));
+            context.registerListener(new BossPhaseListener(platinum, encounters));
         }
         context.registerListener(new DamageListener());
     }
@@ -37,6 +41,11 @@ public final class CombatModule implements PlatinumModule {
     public CombatService service() {
         if (service == null) throw new IllegalStateException("Combat module is not enabled.");
         return service;
+    }
+
+    public EncounterDirector encounters() {
+        if (encounters == null) throw new IllegalStateException("Encounter Director is not enabled.");
+        return encounters;
     }
 
     private final class DamageListener implements Listener {
