@@ -1,0 +1,246 @@
+package com.platinum.core.survival;
+
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/** Bounded YAML persistence for event schedules, participation and claims. */
+public final class EventDirectorStore {
+    private static final int SCHEMA = 1;
+    private static final long MAX_FILE_BYTES = 4L * 1024L * 1024L;
+    private static final int MAX_EVENTS = 32;
+    private static final int MAX_PARTICIPANTS = 500;
+    private static final int MAX_ACTIONS_PER_PLAYER = 32;
+    private final Path file;
+    private final Path backup;
+
+    public EventDirectorStore(Path dataFolder) {
+        Path root = dataFolder.toAbsolutePath().normalize();
+        file = root.resolve("events").resolve("director.yml");
+        backup = root.resolve("events").resolve("director.yml.bak");
+    }
+
+    public synchronized void save(EventDirectorService director) throws IOException {
+        List<EventDirectorService.PersistedEvent> events = director.exportState();
+        if (events.size() > MAX_EVENTS) throw new IOException("Event director state exceeds event limit.");
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema", SCHEMA);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (EventDirectorService.PersistedEvent event : events) rows.add(encode(event));
+        yaml.set("events", rows);
+        Files.createDirectories(file.getParent());
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            yaml.save(temporary.toFile());
+            force(temporary);
+            if (Files.size(temporary) > MAX_FILE_BYTES) throw new IOException("Event director file exceeds 4 MiB.");
+            if (Files.exists(file)) {
+                if (Files.size(file) > MAX_FILE_BYTES) throw new IOException("Existing event director file exceeds safety limit.");
+                Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                force(backup);
+            }
+            try {
+                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            force(file);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    /** Loads primary state or falls back to the previous validated backup. */
+    public synchronized boolean loadInto(EventDirectorService director) throws IOException {
+        if (!Files.exists(file) && !Files.exists(backup)) return false;
+        IOException primaryFailure = null;
+        if (Files.exists(file)) {
+            try {
+                director.restoreState(decode(file));
+                return true;
+            } catch (Exception failure) {
+                primaryFailure = new IOException("Primary event director state is invalid.", failure);
+            }
+        }
+        if (Files.exists(backup)) {
+            try {
+                director.restoreState(decode(backup));
+                return true;
+            } catch (Exception backupFailure) {
+                if (primaryFailure != null) primaryFailure.addSuppressed(backupFailure);
+                else primaryFailure = new IOException("Backup event director state is invalid.", backupFailure);
+            }
+        }
+        throw primaryFailure == null ? new IOException("No readable event director state exists.") : primaryFailure;
+    }
+
+    private static Map<String, Object> encode(EventDirectorService.PersistedEvent event) {
+        EventDirectorService.Plan plan = event.plan();
+        Map<String, Object> row = new HashMap<>();
+        row.put("id", plan.id().toString());
+        row.put("kind", plan.kind().name());
+        row.put("world", plan.region().worldId().toString());
+        row.put("min-x", plan.region().minX());
+        row.put("min-y", plan.region().minY());
+        row.put("min-z", plan.region().minZ());
+        row.put("max-x", plan.region().maxX());
+        row.put("max-y", plan.region().maxY());
+        row.put("max-z", plan.region().maxZ());
+        row.put("intensity", plan.intensity());
+        row.put("scheduled-at", plan.scheduledAtMillis());
+        row.put("warning-ms", plan.warningMillis());
+        row.put("active-ms", plan.activeMillis());
+        row.put("resolution-ms", plan.resolutionMillis());
+        row.put("status", event.status().name());
+        row.put("phase-started-at", event.phaseStartedAtMillis());
+        row.put("paused-at", event.pausedAtMillis());
+        row.put("timeline-offset", event.timelineOffsetMillis());
+
+        List<Map<String, Object>> contributions = new ArrayList<>();
+        event.contributions().forEach((player, amount) -> {
+            Map<String, Object> item = new HashMap<>();
+            item.put("player", player.toString());
+            item.put("amount", amount);
+            contributions.add(item);
+        });
+        row.put("contributions", contributions);
+
+        List<Map<String, Object>> histories = new ArrayList<>();
+        event.lastActions().forEach((player, actions) -> {
+            Map<String, Object> history = new HashMap<>();
+            history.put("player", player.toString());
+            List<Map<String, Object>> actionRows = new ArrayList<>();
+            actions.forEach((action, at) -> {
+                Map<String, Object> actionRow = new HashMap<>();
+                actionRow.put("id", action);
+                actionRow.put("at", at);
+                actionRows.add(actionRow);
+            });
+            history.put("actions", actionRows);
+            histories.add(history);
+        });
+        row.put("last-actions", histories);
+        row.put("reward-claims", event.rewardClaims().stream().map(UUID::toString).toList());
+        return row;
+    }
+
+    private static List<EventDirectorService.PersistedEvent> decode(Path source)
+            throws IOException, InvalidConfigurationException {
+        long size = Files.size(source);
+        if (size < 1L || size > MAX_FILE_BYTES) throw new IOException("Event director file size is invalid.");
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.load(source.toFile());
+        if (yaml.getInt("schema", -1) != SCHEMA) throw new IOException("Unsupported event director schema.");
+        List<?> rows = yaml.getList("events");
+        if (rows == null || rows.size() > MAX_EVENTS) throw new IOException("Event list is missing or oversized.");
+        List<EventDirectorService.PersistedEvent> result = new ArrayList<>();
+        for (Object value : rows) {
+            Map<?, ?> row = requireMap(value, "event");
+            UUID id = uuid(row, "id");
+            UUID world = uuid(row, "world");
+            EventDirectorService.Region region = new EventDirectorService.Region(world,
+                    integer(row, "min-x"), integer(row, "min-y"), integer(row, "min-z"),
+                    integer(row, "max-x"), integer(row, "max-y"), integer(row, "max-z"));
+            EventDirectorService.Plan plan = new EventDirectorService.Plan(id,
+                    EventDirectorService.Kind.valueOf(string(row, "kind")), region,
+                    integer(row, "intensity"), number(row, "scheduled-at").longValue(),
+                    number(row, "warning-ms").longValue(), number(row, "active-ms").longValue(),
+                    number(row, "resolution-ms").longValue());
+            EventDirectorService.Status status = EventDirectorService.Status.valueOf(string(row, "status"));
+            long phaseStarted = number(row, "phase-started-at").longValue();
+            long pausedAt = number(row, "paused-at").longValue();
+            long offset = number(row, "timeline-offset").longValue();
+
+            Map<UUID, Double> contributions = new HashMap<>();
+            for (Object item : requireList(row.get("contributions"), "contributions")) {
+                Map<?, ?> entry = requireMap(item, "contribution");
+                UUID player = UUID.fromString(string(entry, "player"));
+                if (contributions.putIfAbsent(player, number(entry, "amount").doubleValue()) != null) {
+                    throw new IOException("Duplicate player contribution.");
+                }
+                if (contributions.size() > MAX_PARTICIPANTS) throw new IOException("Too many event participants.");
+            }
+
+            Map<UUID, Map<String, Long>> lastActions = new HashMap<>();
+            for (Object item : requireList(row.get("last-actions"), "last-actions")) {
+                Map<?, ?> history = requireMap(item, "action history");
+                UUID player = UUID.fromString(string(history, "player"));
+                Map<String, Long> actions = new HashMap<>();
+                for (Object actionValue : requireList(history.get("actions"), "actions")) {
+                    Map<?, ?> action = requireMap(actionValue, "action");
+                    String actionId = string(action, "id");
+                    long at = number(action, "at").longValue();
+                    if (actions.putIfAbsent(actionId, at) != null) throw new IOException("Duplicate event action.");
+                    if (actions.size() > MAX_ACTIONS_PER_PLAYER) throw new IOException("Too many actions per participant.");
+                }
+                if (lastActions.putIfAbsent(player, actions) != null) throw new IOException("Duplicate action history.");
+                if (lastActions.size() > MAX_PARTICIPANTS) throw new IOException("Too many participant histories.");
+            }
+
+            Set<UUID> claims = new HashSet<>();
+            for (Object claim : requireList(row.get("reward-claims"), "reward-claims")) {
+                if (!(claim instanceof String text) || !claims.add(UUID.fromString(text))) {
+                    throw new IOException("Invalid or duplicate reward claim.");
+                }
+            }
+            result.add(new EventDirectorService.PersistedEvent(plan, status, phaseStarted,
+                    pausedAt, offset, contributions, lastActions, claims));
+        }
+        return List.copyOf(result);
+    }
+
+    private static Map<?, ?> requireMap(Object value, String field) throws IOException {
+        if (!(value instanceof Map<?, ?> map)) throw new IOException("Invalid " + field + " record.");
+        return map;
+    }
+
+    private static List<?> requireList(Object value, String field) throws IOException {
+        if (!(value instanceof List<?> list)) throw new IOException("Invalid " + field + " list.");
+        return list;
+    }
+
+    private static String string(Map<?, ?> map, String key) throws IOException {
+        Object value = map.get(key);
+        if (!(value instanceof String text) || text.isBlank()) throw new IOException("Invalid event field: " + key);
+        return text;
+    }
+
+    private static UUID uuid(Map<?, ?> map, String key) throws IOException {
+        try { return UUID.fromString(string(map, key)); }
+        catch (IllegalArgumentException invalid) { throw new IOException("Invalid UUID field: " + key, invalid); }
+    }
+
+    private static Number number(Map<?, ?> map, String key) throws IOException {
+        Object value = map.get(key);
+        if (!(value instanceof Number number)) throw new IOException("Invalid numeric event field: " + key);
+        return number;
+    }
+
+    private static int integer(Map<?, ?> map, String key) throws IOException {
+        Number value = number(map, key);
+        long number = value.longValue();
+        if (number < Integer.MIN_VALUE || number > Integer.MAX_VALUE
+                || value.doubleValue() != (double) number) throw new IOException("Invalid integer event field: " + key);
+        return (int) number;
+    }
+
+    private static void force(Path path) throws IOException {
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+    }
+}
