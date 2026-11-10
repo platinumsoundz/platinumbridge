@@ -9,12 +9,15 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerBedLeaveEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
@@ -58,7 +61,9 @@ public final class QuestService implements Listener {
             new Quest("craft_item","Village Artisan","Craft five items at a crafting table.",Material.CRAFTING_TABLE,5,45),
             new Quest("explore_biome","Far and Wide","Discover three different biomes.",Material.FILLED_MAP,3,70),
             new Quest("complete_dungeon","Dungeon Delver","Complete a cooperative dungeon run.",Material.IRON_SWORD,1,150),
-            new Quest("event_participant","Community Spirit","Contribute to a world event.",Material.CLOCK,1,60));
+            new Quest("event_participant","Community Spirit","Contribute to a world event.",Material.CLOCK,1,60),
+            new Quest("interact_npc","Meet the Locals","Speak with a village resident.",Material.EMERALD,1,25),
+            new Quest("survive_night","A Safe Night","Rest through a night in a bed.",Material.RED_BED,1,35));
     private record AchievementGrant(String id, Achievement achievement, long previousFlag,
                                      long previousTotal, long previousPoints, ContentId cosmetic,
                                      boolean alreadyOwned) { }
@@ -269,6 +274,14 @@ public final class QuestService implements Listener {
         Material type=event.getBlock().getType();
         if(type.name().endsWith("_LOG")||type.name().endsWith("_WOOD")||type.name().endsWith("_STEM"))
             advance(event.getPlayer(),"gather_wood");
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onVillagerInteract(PlayerInteractEntityEvent event) {
+        if (event.getRightClicked() instanceof Villager) advance(event.getPlayer(), "interact_npc");
+    }
+    @EventHandler
+    public void onBedLeave(PlayerBedLeaveEvent event) {
+        advance(event.getPlayer(), "survive_night");
     }
     @EventHandler(ignoreCancelled=true)
     public void onCraft(CraftItemEvent event) {
