@@ -66,6 +66,10 @@ public final class EconomyJournal {
         String line = payload + "|" + sha256(payload) + "\n";
         byte[] bytes = line.getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_LINE_BYTES) throw new IOException("Economy journal record exceeds its size limit.");
+        long currentSize = Files.exists(file) ? Files.size(file) : 0L;
+        if (currentSize > MAX_FILE_BYTES - bytes.length) {
+            throw new IOException("Economy journal reached its 64 MiB safety limit; maintenance is required before more transactions.");
+        }
 
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE,
                 StandardOpenOption.WRITE, StandardOpenOption.APPEND)) {
