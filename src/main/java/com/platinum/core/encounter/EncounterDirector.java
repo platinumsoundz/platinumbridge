@@ -65,14 +65,20 @@ public final class EncounterDirector implements AutoCloseable {
             entity.getPersistentDataContainer().set(encounterKey, PersistentDataType.STRING, id);
             return true;
         }
+        Map<String, MutableEncounter> before = new LinkedHashMap<>(encounters);
         pruneTerminal();
         long active = encounters.values().stream().filter(item -> item.state == State.ACTIVE).count();
-        if (active >= EncounterRules.MAXIMUM_ACTIVE || encounters.size() >= EncounterRules.MAXIMUM_HISTORY) return false;
+        if (active >= EncounterRules.MAXIMUM_ACTIVE || encounters.size() >= EncounterRules.MAXIMUM_HISTORY) {
+            encounters.clear();
+            encounters.putAll(before);
+            return false;
+        }
         long now = System.currentTimeMillis();
         MutableEncounter created = new MutableEncounter(id, type, entity.getUniqueId(), now);
         encounters.put(id, created);
         if (!persist()) {
-            encounters.remove(id);
+            encounters.clear();
+            encounters.putAll(before);
             return false;
         }
         entity.getPersistentDataContainer().set(encounterKey, PersistentDataType.STRING, id);
@@ -116,8 +122,9 @@ public final class EncounterDirector implements AutoCloseable {
     }
 
     public synchronized Map<UUID, Double> contributions(LivingEntity entity) {
+        if (!available) return Map.of();
         MutableEncounter encounter = find(entity);
-        if (encounter == null) return Map.of();
+        if (encounter == null || encounter.state != State.ACTIVE) return Map.of();
         return Map.copyOf(encounter.contributions);
     }
 
