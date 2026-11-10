@@ -644,24 +644,26 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(10, button(bestiaryReady ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
                 bestiaryReady ? ChatColor.LIGHT_PURPLE + "Bestiary • " + adventure.bestiaryDiscoveries(player)
                         : ChatColor.GRAY + "Bestiary • Disabled",
-                bestiaryLore.toArray(String[]::new)));
+                appendLore(bestiaryLore, "Read-only status card; detailed journal UI is a later slice.")));
         List<String> biomeLore = adventure.explorationSummary(player);
         if (biomeLore.isEmpty()) biomeLore = List.of("No biomes discovered yet.");
         boolean explorationReady = ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false);
         inventory.setItem(12, button(explorationReady ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
                 explorationReady ? ChatColor.AQUA + "Exploration • " + adventure.biomeDiscoveries(player)
                         : ChatColor.GRAY + "Exploration • Disabled",
-                biomeLore.toArray(String[]::new)));
+                appendLore(biomeLore, "Read-only status card; detailed map UI is a later slice.")));
         boolean petsReady = ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false);
         inventory.setItem(14, button(petsReady ? Material.BONE : Material.GRAY_STAINED_GLASS_PANE,
                 petsReady ? ChatColor.GREEN + "Companions" : ChatColor.GRAY + "Companions • Disabled",
                 petsReady ? "Registered companions: " + adventure.ownedPetCount(player)
                         : "Tameable companion support is independently configurable.",
-                "Sneak and interact with a registered companion to toggle sit/follow."));
+                "Sneak and interact with a registered companion to toggle sit/follow.",
+                "Read-only status card; companion control happens in the world."));
         boolean activitiesReady = ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false);
         inventory.setItem(16, button(activitiesReady ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
                 activitiesReady ? ChatColor.GOLD + "World Activities" : ChatColor.GRAY + "World Activities • Disabled",
-                activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable."));
+                activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable.",
+                "Read-only status card; activity progress comes from normal gameplay."));
         boolean garageReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
@@ -674,8 +676,30 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
+    private static String[] appendLore(List<String> lines, String note) {
+        List<String> result = new ArrayList<>(lines);
+        result.add(note);
+        return result.toArray(String[]::new);
+    }
+
     private void handleAdventureClick(Player player, int slot) {
         if (slot == 26) { openMain(player); return; }
+        if (slot == 10) {
+            player.sendMessage(ChatColor.GRAY + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
+            return;
+        }
+        if (slot == 12) {
+            player.sendMessage(ChatColor.GRAY + "Exploration is a read-only discovery summary here; detailed map controls are a later UI slice.");
+            return;
+        }
+        if (slot == 14) {
+            player.sendMessage(ChatColor.GRAY + "Companions are managed in the world: sneak and interact with your registered companion to toggle sit/follow.");
+            return;
+        }
+        if (slot == 16) {
+            player.sendMessage(ChatColor.GRAY + "World activity progress is earned through normal gameplay; this card is a read-only status summary.");
+            return;
+        }
         if (slot != 22) return;
         if (!moduleEnabled("vehicles")
                 || !plugin.getConfig().getBoolean("core.vehicles.enabled", false)
