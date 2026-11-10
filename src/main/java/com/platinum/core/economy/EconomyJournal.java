@@ -1,6 +1,8 @@
 package com.platinum.core.economy;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
@@ -16,19 +18,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 /**
  * Append-only, checksummed write-ahead journal for native economy mutations.
+ * Version 1 records are single-account deposits/withdrawals. Version 2 records
+ * move value across two or three accounts atomically, including optional fees.
  *
- * A complete newline-terminated record is durable before a transaction is
- * reported as applied. A torn final line is discarded on recovery; corruption
- * in a complete record fails closed and is never silently skipped.
+ * A complete newline-terminated record is forced before a transaction is
+ * reported as applied. A torn final line is discarded; complete corruption
+ * fails closed and is never silently skipped.
  */
 public final class EconomyJournal {
     private static final int MAX_FILE_BYTES = 64 * 1024 * 1024;
-    private static final int MAX_LINE_BYTES = 4096;
+    private static final int MAX_LINE_BYTES = 8192;
     private static final BigDecimal MAX_BALANCE = new BigDecimal("1000000000000.00");
 
     private final Path file;
@@ -41,19 +43,12 @@ public final class EconomyJournal {
         loadAndRepairTail();
     }
 
-    public synchronized List<Entry> entries() {
-        return List.copyOf(entries.values());
-    }
+    public synchronized List<Entry> entries() { return List.copyOf(entries.values()); }
 
-    /** Constant-time durable idempotency lookup for dependent recovery workflows. */
     public synchronized boolean containsTransaction(String transactionId) {
         return transactionId != null && entries.containsKey(transactionId);
     }
 
-    /**
-     * Appends and forces one transaction record. Returns false only when the
-     * exact same transaction is already present; conflicting reuse is rejected.
-     */
     public synchronized boolean append(Entry entry) throws IOException {
         validate(entry);
         Entry previous = entries.get(entry.transactionId());
@@ -61,7 +56,6 @@ public final class EconomyJournal {
             if (previous.equals(entry)) return false;
             throw new IllegalArgumentException("Transaction ID is already journalled with different details.");
         }
-
         String payload = encodePayload(entry);
         String line = payload + "|" + sha256(payload) + "\n";
         byte[] bytes = line.getBytes(StandardCharsets.UTF_8);
@@ -70,7 +64,6 @@ public final class EconomyJournal {
         if (currentSize > MAX_FILE_BYTES - bytes.length) {
             throw new IOException("Economy journal reached its 64 MiB safety limit; maintenance is required before more transactions.");
         }
-
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE,
                 StandardOpenOption.WRITE, StandardOpenOption.APPEND)) {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
@@ -93,13 +86,10 @@ public final class EconomyJournal {
             if (length <= 0 || length > MAX_LINE_BYTES) {
                 throw new IOException("Economy journal contains an invalid complete record length.");
             }
-            String line = new String(bytes, lineStart, length, StandardCharsets.UTF_8);
-            parseLine(line);
+            parseLine(new String(bytes, lineStart, length, StandardCharsets.UTF_8));
             lineStart = i + 1;
         }
         if (lineStart < bytes.length) {
-            // The last append was interrupted before its terminating newline.
-            // It was never acknowledged as durable, so remove only this tail.
             try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
                 channel.truncate(lineStart);
                 channel.force(true);
@@ -108,31 +98,39 @@ public final class EconomyJournal {
     }
 
     private void parseLine(String line) throws IOException {
-        int checksumSeparator = line.lastIndexOf('|');
-        if (checksumSeparator <= 0) throw new IOException("Economy journal record has no checksum.");
-        String payload = line.substring(0, checksumSeparator);
-        String checksum = line.substring(checksumSeparator + 1);
-        if (!sha256(payload).equals(checksum)) {
+        int separator = line.lastIndexOf('|');
+        if (separator <= 0) throw new IOException("Economy journal record has no checksum.");
+        String payload = line.substring(0, separator);
+        if (!sha256(payload).equals(line.substring(separator + 1))) {
             throw new IOException("Economy journal checksum mismatch; refusing unsafe recovery.");
         }
         String[] fields = payload.split("\\|", -1);
-        if (fields.length != 7 || !"1".equals(fields[0])) {
-            throw new IOException("Unsupported or malformed economy journal record.");
-        }
         try {
-            String transactionId = new String(Base64.getUrlDecoder().decode(fields[1]), StandardCharsets.UTF_8);
-            UUID accountId = UUID.fromString(fields[2]);
-            BigDecimal amount = new BigDecimal(fields[3]);
-            boolean deposit = switch (fields[4]) {
-                case "D" -> true;
-                case "W" -> false;
-                default -> throw new IllegalArgumentException("Invalid transaction direction.");
-            };
-            BigDecimal before = new BigDecimal(fields[5]);
-            BigDecimal after = new BigDecimal(fields[6]);
-            Entry entry = new Entry(transactionId, accountId, amount, deposit, before, after);
+            Entry entry;
+            if (fields.length == 7 && "1".equals(fields[0])) {
+                String id = decodeId(fields[1]);
+                UUID account = UUID.fromString(fields[2]);
+                BigDecimal amount = new BigDecimal(fields[3]);
+                boolean deposit = switch (fields[4]) {
+                    case "D" -> true;
+                    case "W" -> false;
+                    default -> throw new IllegalArgumentException("Invalid transaction direction.");
+                };
+                entry = new Entry(id, account, amount, deposit,
+                        new BigDecimal(fields[5]), new BigDecimal(fields[6]));
+            } else if (fields.length == 5 && "2".equals(fields[0]) && "T".equals(fields[3])) {
+                String id = decodeId(fields[1]);
+                BigDecimal amount = new BigDecimal(fields[2]);
+                List<AccountChange> changes = decodeChanges(fields[4]);
+                if (changes.size() < 2) throw new IllegalArgumentException("Transfer requires at least two accounts.");
+                AccountChange sender = changes.getFirst();
+                entry = new Entry(id, sender.accountId(), amount, false,
+                        sender.balanceBefore(), sender.balanceAfter(), changes);
+            } else {
+                throw new IllegalArgumentException("Unsupported or malformed economy journal record.");
+            }
             validate(entry);
-            Entry previous = entries.putIfAbsent(transactionId, entry);
+            Entry previous = entries.putIfAbsent(entry.transactionId(), entry);
             if (previous != null && !previous.equals(entry)) {
                 throw new IllegalArgumentException("Conflicting transaction ID in journal.");
             }
@@ -144,9 +142,37 @@ public final class EconomyJournal {
     private static String encodePayload(Entry entry) {
         String id = Base64.getUrlEncoder().withoutPadding()
                 .encodeToString(entry.transactionId().getBytes(StandardCharsets.UTF_8));
-        return "1|" + id + "|" + entry.accountId() + "|" + entry.amount().toPlainString()
-                + "|" + (entry.deposit() ? "D" : "W") + "|"
-                + entry.balanceBefore().toPlainString() + "|" + entry.balanceAfter().toPlainString();
+        if (entry.changes().isEmpty()) {
+            return "1|" + id + "|" + entry.accountId() + "|" + entry.amount().toPlainString()
+                    + "|" + (entry.deposit() ? "D" : "W") + "|"
+                    + entry.balanceBefore().toPlainString() + "|" + entry.balanceAfter().toPlainString();
+        }
+        StringBuilder changes = new StringBuilder();
+        for (AccountChange change : entry.changes()) {
+            if (!changes.isEmpty()) changes.append(';');
+            changes.append(change.accountId()).append(',')
+                    .append(change.balanceBefore().toPlainString()).append(',')
+                    .append(change.balanceAfter().toPlainString());
+        }
+        String encodedChanges = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(changes.toString().getBytes(StandardCharsets.UTF_8));
+        return "2|" + id + "|" + entry.amount().toPlainString() + "|T|" + encodedChanges;
+    }
+
+    private static List<AccountChange> decodeChanges(String encoded) {
+        String raw = new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
+        List<AccountChange> changes = new ArrayList<>();
+        for (String part : raw.split(";", -1)) {
+            String[] fields = part.split(",", -1);
+            if (fields.length != 3) throw new IllegalArgumentException("Invalid account change.");
+            changes.add(new AccountChange(UUID.fromString(fields[0]),
+                    new BigDecimal(fields[1]), new BigDecimal(fields[2])));
+        }
+        return List.copyOf(changes);
+    }
+
+    private static String decodeId(String encoded) {
+        return new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
     }
 
     private static void validate(Entry entry) {
@@ -156,16 +182,49 @@ public final class EconomyJournal {
             throw new IllegalArgumentException("Invalid economy journal identity.");
         }
         BigDecimal amount = money(entry.amount(), true);
-        BigDecimal before = money(entry.balanceBefore(), false);
-        BigDecimal after = money(entry.balanceAfter(), false);
-        BigDecimal expected = entry.deposit() ? before.add(amount) : before.subtract(amount);
-        if (!entry.deposit() && before.compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Journal withdrawal would create a negative balance.");
+        if (entry.changes().isEmpty()) {
+            BigDecimal before = money(entry.balanceBefore(), false);
+            BigDecimal after = money(entry.balanceAfter(), false);
+            BigDecimal expected = entry.deposit() ? before.add(amount) : before.subtract(amount);
+            if (!entry.deposit() && before.compareTo(amount) < 0) {
+                throw new IllegalArgumentException("Journal withdrawal would create a negative balance.");
+            }
+            if (before.compareTo(MAX_BALANCE) > 0 || after.compareTo(MAX_BALANCE) > 0
+                    || expected.compareTo(MAX_BALANCE) > 0 || expected.compareTo(after) != 0) {
+                throw new IllegalArgumentException("Journal balance transition is inconsistent or out of range.");
+            }
+            return;
         }
-        if (before.compareTo(MAX_BALANCE) > 0 || after.compareTo(MAX_BALANCE) > 0
-                || expected.compareTo(MAX_BALANCE) > 0 || expected.compareTo(after) != 0) {
-            throw new IllegalArgumentException("Journal balance transition is inconsistent or out of range.");
+        if (entry.deposit() || entry.changes().size() < 2 || entry.changes().size() > 3) {
+            throw new IllegalArgumentException("Invalid atomic transfer record.");
         }
+        AccountChange sender = entry.changes().getFirst();
+        if (!sender.accountId().equals(entry.accountId())
+                || sender.balanceBefore().compareTo(entry.balanceBefore()) != 0
+                || sender.balanceAfter().compareTo(entry.balanceAfter()) != 0) {
+            throw new IllegalArgumentException("Transfer sender snapshot does not match its primary account.");
+        }
+        java.util.Set<UUID> accounts = new java.util.HashSet<>();
+        BigDecimal net = BigDecimal.ZERO.setScale(2);
+        for (int i = 0; i < entry.changes().size(); i++) {
+            AccountChange change = entry.changes().get(i);
+            if (!accounts.add(change.accountId())) throw new IllegalArgumentException("Duplicate account in transfer.");
+            BigDecimal before = money(change.balanceBefore(), false);
+            BigDecimal after = money(change.balanceAfter(), false);
+            if (before.compareTo(MAX_BALANCE) > 0 || after.compareTo(MAX_BALANCE) > 0) {
+                throw new IllegalArgumentException("Transfer account balance is outside the permitted range.");
+            }
+            BigDecimal delta = after.subtract(before);
+            if (i == 0) {
+                if (delta.compareTo(amount.negate()) != 0) {
+                    throw new IllegalArgumentException("Transfer sender debit does not match the amount.");
+                }
+            } else if (delta.signum() <= 0) {
+                throw new IllegalArgumentException("Transfer recipients must receive a positive credit.");
+            }
+            net = net.add(delta);
+        }
+        if (net.signum() != 0) throw new IllegalArgumentException("Atomic transfer does not balance.");
     }
 
     private static BigDecimal money(BigDecimal value, boolean positive) {
@@ -186,6 +245,29 @@ public final class EconomyJournal {
         }
     }
 
+    public record AccountChange(UUID accountId, BigDecimal balanceBefore, BigDecimal balanceAfter) {
+        public AccountChange {
+            Objects.requireNonNull(accountId, "accountId");
+            Objects.requireNonNull(balanceBefore, "balanceBefore");
+            Objects.requireNonNull(balanceAfter, "balanceAfter");
+        }
+    }
+
     public record Entry(String transactionId, UUID accountId, BigDecimal amount,
-                        boolean deposit, BigDecimal balanceBefore, BigDecimal balanceAfter) { }
+                        boolean deposit, BigDecimal balanceBefore, BigDecimal balanceAfter,
+                        List<AccountChange> changes) {
+        public Entry(String transactionId, UUID accountId, BigDecimal amount,
+                     boolean deposit, BigDecimal balanceBefore, BigDecimal balanceAfter) {
+            this(transactionId, accountId, amount, deposit, balanceBefore, balanceAfter, List.of());
+        }
+        public Entry {
+            changes = changes == null ? List.of() : List.copyOf(changes);
+        }
+        public static Entry transfer(String transactionId, BigDecimal amount, List<AccountChange> changes) {
+            if (changes == null || changes.isEmpty()) throw new IllegalArgumentException("Transfer changes are required.");
+            AccountChange sender = changes.getFirst();
+            return new Entry(transactionId, sender.accountId(), amount, false,
+                    sender.balanceBefore(), sender.balanceAfter(), changes);
+        }
+    }
 }
