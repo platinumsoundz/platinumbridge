@@ -22,26 +22,21 @@ import java.util.UUID;
  */
 public final class GatheringChainService implements Listener {
     private final ModuleContext context;
-    private final boolean veinEnabled;
-    private final boolean treeEnabled;
-    private final boolean requireSneak;
-    private final int maximumBlocks;
-    private final int radius;
+    private final org.bukkit.plugin.java.JavaPlugin plugin;
     private final Set<UUID> processing = new HashSet<>();
 
     public GatheringChainService(ModuleContext context) {
         this.context = context;
-        var config = context.plugin().getConfig();
-        veinEnabled = config.getBoolean("core.gathering.safe-vein-mining.enabled", false);
-        treeEnabled = config.getBoolean("core.gathering.tree-felling.enabled", false);
-        requireSneak = config.getBoolean("core.gathering.require-sneak", true);
-        maximumBlocks = Math.max(1, Math.min(16, config.getInt("core.gathering.maximum-chain-blocks", 8)));
-        radius = Math.max(1, Math.min(6, config.getInt("core.gathering.maximum-radius", 4)));
+        this.plugin = context.plugin();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
+        var config = plugin.getConfig();
+        boolean requireSneak = config.getBoolean("core.gathering.require-sneak", true);
+        boolean veinEnabled = config.getBoolean("core.gathering.safe-vein-mining.enabled", false);
+        boolean treeEnabled = config.getBoolean("core.gathering.tree-felling.enabled", false);
         if (processing.contains(player.getUniqueId()) || (requireSneak && !player.isSneaking())) return;
         Material material = event.getBlock().getType();
         boolean vein = veinEnabled && isOre(material);
@@ -60,6 +55,8 @@ public final class GatheringChainService implements Listener {
         UUID playerId = player.getUniqueId();
         if (!processing.add(playerId)) return;
         try {
+            int maximumBlocks = Math.max(1, Math.min(16, plugin.getConfig().getInt("core.gathering.maximum-chain-blocks", 8)));
+            int radius = Math.max(1, Math.min(6, plugin.getConfig().getInt("core.gathering.maximum-radius", 4)));
             Queue<Block> queue = new ArrayDeque<>();
             Set<Long> visited = new HashSet<>();
             enqueueNeighbours(queue, visited, origin);
