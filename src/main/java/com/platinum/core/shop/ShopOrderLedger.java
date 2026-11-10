@@ -46,13 +46,14 @@ final class ShopOrderLedger {
         if (section != null && section.getKeys(false).size() >= MAX_ORDERS) {
             throw new IOException("Shop order ledger reached its safety limit.");
         }
-        data.set(path + ".id", id);
-        data.set(path + ".owner", owner.toString());
-        data.set(path + ".transaction", transactionId);
-        data.set(path + ".price", price.toPlainString());
-        data.set(path + ".item", item.clone());
-        data.set(path + ".state", State.PREPARED.name());
-        persist();
+        mutateAndPersist(() -> {
+            data.set(path + ".id", id);
+            data.set(path + ".owner", owner.toString());
+            data.set(path + ".transaction", transactionId);
+            data.set(path + ".price", price.toPlainString());
+            data.set(path + ".item", item.clone());
+            data.set(path + ".state", State.PREPARED.name());
+        });
     }
 
     synchronized void setState(String id, State state) throws IOException {
@@ -63,8 +64,7 @@ final class ShopOrderLedger {
         if (!allowed(previous, state)) {
             throw new IllegalStateException("Invalid shop order transition " + previous + " -> " + state + ".");
         }
-        data.set(path + ".state", state.name());
-        persist();
+        mutateAndPersist(() -> data.set(path + ".state", state.name()));
     }
 
     synchronized List<Order> ordersFor(UUID owner) {
@@ -97,6 +97,25 @@ final class ShopOrderLedger {
             throw new IllegalArgumentException("Invalid shop order ID.");
         }
         return "orders." + id;
+    }
+
+    /**
+     * Keep the in-memory view aligned with disk. A failed atomic replacement
+     * must not leave a phantom order/state transition visible to later calls.
+     */
+    private void mutateAndPersist(Runnable mutation) throws IOException {
+        String previous = data.saveToString();
+        mutation.run();
+        try {
+            persist();
+        } catch (IOException failure) {
+            try {
+                data.loadFromString(previous);
+            } catch (org.bukkit.configuration.InvalidConfigurationException restoreFailure) {
+                failure.addSuppressed(restoreFailure);
+            }
+            throw failure;
+        }
     }
 
     private void persist() throws IOException {
