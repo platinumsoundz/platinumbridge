@@ -255,8 +255,11 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] Add visible-target inspection service with same-world, line-of-sight and range checks; player targets are never exposed.
 - [x] Add the Explorer module and register it with the native module registry; the services are available but scanning and player-facing activation remain inactive.
 - [x] Author unit tests for idempotency, world/profile isolation, capacity handling and scan-budget enforcement.
-- [ ] Add durable discovery persistence and restart recovery.
-- [ ] Add an incremental scheduler that processes only already-loaded chunks and enforces protection-aware filtering before any scan.
+- [x] Add bounded YAML persistence with atomic replacement, startup recovery and malformed-file preservation.
+- [x] Add an incremental round-robin scheduler that processes only a snapshot of already-loaded chunks; per-tick, per-run and elapsed-time budgets are enforced.
+- [x] Add a fail-closed protection boundary and wire the scheduler to Platinum-profile worlds with explicit `atlas.discovery` ownership only. The default protection gate denies every chunk, and no scan task is started.
+- [ ] Connect a verified WorldGuard/protection adapter and add protected-region boundary tests before enabling scanning.
+- [ ] Add actual structure/landmark discovery extraction and persistent first-discovery rewards.
 - [ ] Add player-facing spyglass interaction, permissions and Java/Bedrock presentation.
 - [ ] Test performance, permissions, Java/Bedrock and protected-region boundaries on a disposable staging server.
 
@@ -287,4 +290,4 @@ This architecture does not:
 
 ## 13. Next action
 
-Batch C source implementation is retained with its clean build/test gate unverified by Owner direction. Batch D now contains a ViaVersion read-only observation proof of concept. Batch F has a registered Explorer module with bounded Atlas discovery records, conservative no-force-load scan budgets, and line-of-sight/range-limited target inspection. These systems are source implementations only: builds, persistence/restart recovery, protection-aware scanning and staging behaviour remain unverified or outstanding. Batch E still requires a disposable dual-world staging proof. The full MineKeep plugin inventory and per-world/global scopes remain unverified. Do not change MineKeep, transfer feature ownership, merge or deploy.
+Batch C source implementation is retained with its clean build/test gate unverified by Owner direction. Batch D now contains a ViaVersion read-only observation proof of concept. Batch F now includes bounded Atlas discovery records, atomic YAML persistence/recovery, a round-robin loaded-chunk scheduler with time and tick budgets, a fail-closed protection boundary, and line-of-sight/range-limited target inspection. Scanning remains inactive: no scheduled task is started and the default protection gate denies all chunks until a verified region-protection adapter is connected. Build/runtime verification remains outstanding. Batch E still requires a disposable dual-world staging proof. The full MineKeep plugin inventory and per-world/global scopes remain unverified. Do not change MineKeep, transfer feature ownership, merge or deploy.
