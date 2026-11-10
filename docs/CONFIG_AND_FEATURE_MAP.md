@@ -220,4 +220,4 @@ No config key should be added as active until its service and safe behaviour exi
 - `core.professions` and `core.modules.professions`: eleven profession tracks, configurable progression curve, per-action/exploration cooldowns and reward values. Profession XP is stored in existing profile long-statistics and shown from the Skills page.
 - `core.mobs.ranks.boss`: native boss-rank generation remains disabled by default; boss rank multipliers/chance are configurable. Boss bonus loot tables are empty by default under `core.combat.boss-loot`.
 
-Configuration presence does not prove a feature is verified. The disabled/neutral defaults and release gates remain authoritative.
+The Admin & Developer Systems Nether Star page exposes live toggles for safe-zone protection, boss phases, elemental affinities, armour bonuses, vein mining, tree felling, profession progression, boss-rank spawns, plugin teleports during tags and the combat logout policy. Safe-zone coordinate entries themselves remain YAML-managed and require a restart to reload.\n\nConfiguration presence does not prove a feature is verified. The disabled/neutral defaults and release gates remain authoritative.
