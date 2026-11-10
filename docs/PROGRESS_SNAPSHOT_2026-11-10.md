@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-11-10  
 **Repository:** `platinumsoundz/platinumbridge`  
 **Branch:** `feature/standalone-core`  
-**Snapshot base commit:** `d7957560a4887c30249af9e9e969a8240bb9b120` — Batch 12 latest source checkpoint at this snapshot  
+**Snapshot base commit:** `2b830290769b7ce190eda44b8340f467cc353c6a` — Batch 12 latest source/test checkpoint at this snapshot  
 **Working rule:** Continue on this branch only. No merge, release, live MineKeep changes, deployment, data migration or legacy-plugin removal without explicit approval.
 
 ## Overall progress
@@ -15,7 +15,7 @@
 - **Phase 4 — Scale and public release:** 0 of 3 batches complete; planned.
 - **Batch 10:** source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.
 - **Batch 11:** economy, guild treasury, player payments and player marketplace source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.  
-- **Batch 12:** Event Director lifecycle/persistence, staff controls, survival history and initial shelter scoring have source slices committed; actual event effects, atomic reward payout, contamination/disease, medical stations and terrain recovery remain.
+- **Batch 12:** Event Director lifecycle/persistence, staff controls, a capped Zombie Horde adapter, atomic profile XP claims, survival history and initial shelter scoring have source slices committed; other event effects, contamination/disease, medical stations and terrain recovery remain.
 
 The 50.0% figure counts completed source batches only. It does not mean the plugin is 50.0% built, tested or ready to install.
 
@@ -54,12 +54,12 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 6. Initial shelter quality scoring covers roof/enclosure; Acid Rain shelter checks use already-loaded neighbouring chunks only.
 7. Focused test source added for event lifecycle, contribution/claims, persistence/backup, survival statistics, shelter quality and config bounds. Tests are not verified as executed.
 
-**Remaining:** event effects and player objectives; reward transaction integration; water/food contamination and disease; medical stations; complete shelter feedback; terrain journal/protection/rollback before any drought/flood/meteor world edits.
+**Remaining:** richer horde objectives/HUD; Supply Drop, Blizzard, Heatwave and Toxic Fog adapters; water/food contamination and disease; medical stations; complete shelter feedback; terrain journal/protection/rollback before any drought/flood/meteor world edits.
 
 ## Verification and release boundary
 
 - Focused tests are committed but **not verified as executed**.
-- Latest inspected Gradle run `42781615102` and Maven run `42781614814` failed before any job steps or logs were exposed; no compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
+- Latest inspected Gradle run `42782885702` and Maven run `42782885526` failed before any job steps or logs were exposed; no compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
 - No successful clean build, verified JAR or checksum is available.
 - No disposable Paper startup/enable-disable/restart acceptance is recorded.
 - No interactive Java/Bedrock acceptance or MineKeep compatibility is claimed.
