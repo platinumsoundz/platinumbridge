@@ -6,6 +6,7 @@ import com.platinum.core.world.WorldProfile;
 import com.platinum.core.world.WorldProfileConfiguration;
 import com.platinum.core.world.WorldProfileRegistry;
 import com.platinum.core.world.WorldProfileContext;
+import com.platinum.core.world.WorldProfileContextResolver;
 import com.platinum.core.world.FeatureOwnershipService;
 import com.platinum.core.world.FeatureProvider;
 import com.platinum.core.world.FeatureOwnershipRegistry;
@@ -74,6 +75,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ConfigurationEngine configEngine;
     private WorldProfileConfiguration worldProfileConfiguration;
     private FeatureOwnershipService featureOwnershipService;
+    private WorldProfileContextResolver worldProfileContextResolver;
     private MechanicsManager mechanicsManager;
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
@@ -134,6 +136,9 @@ public class Platinum extends JavaPlugin implements Listener {
                         invalidWorldProfiles);
             }
             featureOwnershipService = new FeatureOwnershipService(
+                    worldProfileConfiguration.worldProfiles(),
+                    worldProfileConfiguration.featureOwnership());
+            worldProfileContextResolver = new WorldProfileContextResolver(
                     worldProfileConfiguration.worldProfiles(),
                     worldProfileConfiguration.featureOwnership());
 
@@ -409,9 +414,10 @@ public class Platinum extends JavaPlugin implements Listener {
     /** Builds a fresh player/world context; callers must not retain it across world changes. */
     public WorldProfileContext getWorldProfileContext(Player player) {
         if (player == null) throw new IllegalArgumentException("Player is required.");
-        World world = player.getWorld();
-        return new WorldProfileContext(player.getUniqueId(), world.getName(),
-                getWorldProfile(world), getFeatureOwnershipRegistry());
+        if (worldProfileContextResolver == null) {
+            throw new IllegalStateException("World profile context resolver is not initialized.");
+        }
+        return worldProfileContextResolver.resolve(player.getUniqueId(), player.getWorld().getName());
     }
 
     /** Returns the explicit provider rule for a feature, or empty when none is configured. */
