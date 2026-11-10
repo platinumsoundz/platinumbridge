@@ -220,7 +220,7 @@ public final class SpawnVillageService implements Listener {
         if (editing.contains(player.getUniqueId())) {
             List<Change> pending = sessionChanges.get(player.getUniqueId());
             if (pending != null && !pending.isEmpty()) return new Result(false, "Save Changes or Discard this edit session before exiting.", 0);
-            editing.remove(player.getUniqueId()); undo.remove(player.getUniqueId()); redo.remove(player.getUniqueId()); sessionChanges.remove(player.getUniqueId());
+            editing.remove(player.getUniqueId()); undo.remove(player.getUniqueId()); redo.remove(player.getUniqueId()); sessionChanges.remove(player.getUniqueId());lastActivityNanos.remove(player.getUniqueId());
             return new Result(true, "Edit mode exited.", 0);
         }
         Bounds region = bounds();
@@ -499,7 +499,7 @@ public final class SpawnVillageService implements Listener {
         if(versions.isEmpty())return new Result(false,"No earlier blueprint version is available.",0);
         int previous=versions.stream().max(Integer::compareTo).orElse(0);
         yaml.set("latest-version",previous);
-        try{saveAtomic(yaml,blueprintFile);previewedVersion.remove(actor.getUniqueId());
+        try{backupExistingBlueprint();saveAtomic(yaml,blueprintFile);previewedVersion.remove(actor.getUniqueId());
             audit(actor,"spawn_village.blueprint.restore_previous","version:"+previous,"SUCCESS","previous version selected; world unchanged");
             return new Result(true,"Blueprint version "+previous+" selected. Preview it before applying; the world was not changed.",0);
         }catch(IOException failure){return new Result(false,"Previous blueprint version could not be selected.",0);}
@@ -535,7 +535,7 @@ public final class SpawnVillageService implements Listener {
             Files.copy(backupFile.toPath(),temp,StandardCopyOption.REPLACE_EXISTING);
             try{Files.move(temp,blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
             catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
-            audit(actor,"spawn_village.blueprint.restore","blueprints","SUCCESS","restored backup");
+            audit(actor,"spawn_village.blueprint.restore","blueprints","SUCCESS","restored backup; world unchanged");previewedVersion.remove(actor.getUniqueId());
             return new Result(true,"Blueprint file restored from backup. The world was not changed.",0);
         } catch(RuntimeException | IOException failure) { return new Result(false,"Blueprint backup could not be restored.",0); }
     }
@@ -601,6 +601,7 @@ public final class SpawnVillageService implements Listener {
     @EventHandler(priority=EventPriority.MONITOR) public void onQuit(PlayerQuitEvent event) {
         UUID id=event.getPlayer().getUniqueId();cancelApply(id);previewedVersion.remove(id);cornerOne.remove(id);cornerTwo.remove(id);
         List<Change> pending=sessionChanges.get(id);
+        if(pending!=null&&!pending.isEmpty())audit(event.getPlayer(),"spawn_village.edit.auto_end","edit-session","SUCCESS","logout; unsaved changes reverted:"+pending.size());
         if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
         editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);
     }
