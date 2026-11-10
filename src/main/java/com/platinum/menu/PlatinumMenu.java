@@ -1804,6 +1804,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.YELLOW + "Player Nameplates: " + (hud.nameplatesEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
                 "Show your Platinum overall level above your name.",
                 "Click to toggle for your player."));
+        inventory.setItem(17, button(hud.mobTrackerEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
+                ChatColor.YELLOW + "Mob Tracker Bar: " + (hud.mobTrackerEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                "Track the nearest hostile mob with a personal boss bar.",
+                "Includes rank, level and current health.",
+                "This setting affects only your own display."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
@@ -1819,6 +1824,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         } else if (slot == 15) {
             boolean state = plugin.getHudModule().toggleNameplates(player);
             player.sendMessage(ChatColor.GREEN + "Player nameplates " + (state ? "enabled." : "disabled."));
+        } else if (slot == 17) {
+            boolean state = plugin.getHudModule().toggleMobTracker(player);
+            player.sendMessage(ChatColor.GREEN + "Mob tracker bar " + (state ? "enabled." : "disabled."));
         }
         openHudSettings(player);
     }
