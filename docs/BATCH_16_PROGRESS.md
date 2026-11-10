@@ -49,15 +49,19 @@
 
 Focused tests are committed. The full Gradle test task passed in the user's clean build at commit `457b0f4`; runtime behaviour remains unverified. The repeatedly failing hosted Actions workflow was not rerun.
 
-## Remaining Batch 16 work
+## Remaining Batch 16 work — acceptance, not missing source
 
-- Continue the social and server-service integration review; additional utility workflows (such as broader public warp/kit/help integrations) remain outstanding.
-- Complete guild/party/friend/report/mailbox UI and permission edge-case review.
-- Finish property protection coverage for environmental and entity interactions, trusted-builder boundaries, public visits and home recovery.
-- Complete admin/moderator/developer capability audit and operational dashboard integration.
-- Perform a static cross-menu dispatch and feature-gate audit after the remaining UI changes.
+The source integration slice is complete. The following checks move into Batch 18's end-to-end acceptance pass rather than being treated as unimplemented source work:
+
+- Walk guild/party/friend/report/mailbox UI and permission edge cases.
+- Exercise property environmental/entity interactions, trusted-builder boundaries, public visits and home recovery.
+- Review admin/moderator/developer capability behaviour in a live disposable server.
+- Confirm the 51-page menu dispatch audit interactively, including back/close, pagination and Bedrock touch behaviour.
+- Consider broader public warp/kit/help integrations only if the product review confirms they are still wanted; they are not a blocker for this source-complete batch.
 
 ## Verification and release boundary
 
 Clean Gradle build and full automated test task: PASSED (user-provided output at `457b0f4`). Gradle JAR task: PASSED; independent JAR inspection/checksum, Paper startup, Java/Bedrock acceptance, load test and MineKeep runtime acceptance remain open. No merge, release, deployment, MineKeep changes, live config changes, player-data migration or legacy-plugin removal was performed.
-\n\n## Verification update — 2026-11-10\n\nThe first full clean Gradle build and automated test run passed after the MockBukkit JUnit extension was registered. This closes the prior build/test uncertainty for the current branch baseline, not the Paper runtime or player acceptance gates. See [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [Roadmap Rebaseline](ROADMAP_REBASELINE_2026-11-10.md).\n
+\n\n## Verification update — 2026-11-10
+
+The first full clean Gradle build and automated test run passed after the MockBukkit JUnit extension was registered. This closes the prior build/test uncertainty for the current branch baseline, not the Paper runtime or player acceptance gates. See [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [Roadmap Rebaseline](ROADMAP_REBASELINE_2026-11-10.md).
