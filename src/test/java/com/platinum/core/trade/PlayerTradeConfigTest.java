@@ -17,6 +17,7 @@ class PlayerTradeConfigTest {
             YamlConfiguration config = new YamlConfiguration();
             config.loadFromString(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
             assertFalse(config.getBoolean("core.modules.trade.enabled"));
+            assertFalse(config.getBoolean("core.trade.escrow-verified"));
         }
     }
 }
