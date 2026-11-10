@@ -701,6 +701,13 @@ public final class SurvivalModule implements PlatinumModule {
                 cleanupHordeMobs(id);
                 cleanupSupplyDrops(id);
                 lastHordeWave.remove(id);
+                try {
+                    var terminal = snapshot.status() == EventDirectorService.Status.CANCELLED
+                            ? com.platinum.core.encounter.EncounterDirector.State.CANCELLED
+                            : com.platinum.core.encounter.EncounterDirector.State.COMPLETED;
+                    ((com.platinum.Platinum) context.plugin()).getCombatModule().encounters()
+                            .complete("horde:" + id, terminal);
+                } catch (RuntimeException ignored) { }
                 updateEventDirectorHud(snapshot, now);
                 continue;
             }
@@ -1090,6 +1097,13 @@ public final class SurvivalModule implements PlatinumModule {
                         spawn, org.bukkit.entity.EntityType.ZOMBIE);
                 zombie.getPersistentDataContainer().set(eventMobKey,
                         org.bukkit.persistence.PersistentDataType.STRING, eventId.toString());
+                try {
+                    ((com.platinum.Platinum) context.plugin()).getCombatModule().encounters()
+                            .begin("horde:" + eventId, zombie,
+                                    com.platinum.core.encounter.EncounterDirector.Type.HORDE);
+                } catch (RuntimeException unavailable) {
+                    reportFailure("shared horde encounter registration", null, unavailable);
+                }
                 zombie.setRemoveWhenFarAway(true);
                 zombie.setCustomName("§cHorde Zombie");
                 zombie.setCustomNameVisible(false);
@@ -1119,6 +1133,11 @@ public final class SurvivalModule implements PlatinumModule {
                         zombie.remove();
                         continue;
                     }
+                    try {
+                        ((com.platinum.Platinum) moduleContext.plugin()).getCombatModule().encounters()
+                                .begin("horde:" + eventId, zombie,
+                                        com.platinum.core.encounter.EncounterDirector.Type.HORDE);
+                    } catch (RuntimeException ignored) { }
                     counts.merge(eventId, 1, Integer::sum);
                 } catch (IllegalArgumentException invalidOwner) {
                     zombie.remove();
@@ -1928,6 +1947,12 @@ public final class SurvivalModule implements PlatinumModule {
                 String actionId = "horde.kill." + zombie.getUniqueId().toString().replace("-", "");
                 if (recordEventContribution(eventId, killer, actionId, 1.0D)) {
                     killer.sendMessage("§a+1 event contribution for defeating a horde zombie.");
+                }
+                try {
+                    ((com.platinum.Platinum) context.plugin()).getCombatModule().encounters()
+                            .contribute("horde:" + eventId, killer.getUniqueId(), 1.0D);
+                } catch (RuntimeException unavailable) {
+                    reportFailure("shared horde contribution", killer, unavailable);
                 }
             } catch (IllegalArgumentException invalidEventId) {
                 context.plugin().getLogger().warning("[Survival] Ignored horde mob with invalid event ID.");
