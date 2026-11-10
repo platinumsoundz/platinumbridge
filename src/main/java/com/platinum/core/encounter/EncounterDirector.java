@@ -184,14 +184,19 @@ public final class EncounterDirector implements AutoCloseable {
                     if (encounters.size() >= EncounterRules.MAXIMUM_HISTORY) {
                         throw new IOException("Encounter history exceeds its record limit.");
                     }
+                    if (!normalizeId(id).equals(id)) throw new IOException("Non-canonical encounter ID: " + id);
                     ConfigurationSection section = root.getConfigurationSection(id);
                     if (section == null) throw new IOException("Invalid encounter record: " + id);
                     Type type = Type.valueOf(section.getString("type", ""));
                     State state = State.valueOf(section.getString("state", ""));
                     UUID entityId = UUID.fromString(section.getString("entity", ""));
-                    MutableEncounter item = new MutableEncounter(id, type, entityId,
-                            section.getLong("started-at", 0L));
-                    item.updatedAt = section.getLong("updated-at", item.startedAt);
+                    long startedAt = section.getLong("started-at", 0L);
+                    long updatedAt = section.getLong("updated-at", startedAt);
+                    if (startedAt < 0L || updatedAt < startedAt) {
+                        throw new IOException("Invalid encounter timestamps: " + id);
+                    }
+                    MutableEncounter item = new MutableEncounter(id, type, entityId, startedAt);
+                    item.updatedAt = updatedAt;
                     item.state = state == State.ACTIVE ? State.INTERRUPTED : state;
                     ConfigurationSection contributions = section.getConfigurationSection("contributions");
                     if (contributions != null) {
