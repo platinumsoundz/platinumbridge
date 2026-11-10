@@ -146,13 +146,14 @@ public final class QuestService implements Listener {
             if(next>=challenge.target())p.setLongStatistic(path+"completed",1);
             long oldExperience=p.experience();int oldLevel=p.level();
             if(next>=challenge.target())plugin.getProgressionService().addExperience(p,challenge.rewardXp());
+            AchievementGrant achievement=next>=challenge.target()?stageAchievement(p,"challenge_first"):null;
             if(!persist(player,p)){
                 p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);p.setLongStatistic(path+"completed",oldCompleted);
-                p.setExperience(oldExperience);p.setLevel(oldLevel);continue;
+                p.setExperience(oldExperience);p.setLevel(oldLevel);rollbackAchievement(p,achievement);continue;
             }
             if(next>=challenge.target()){
                 player.sendMessage(ChatColor.GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
-                awardAchievement(player,"challenge_first");
+                notifyAchievement(player,achievement);
                 try{plugin.getCommunityModule().service().awardGuildXp(player,5L);}catch(RuntimeException ignored){}
             }
         }
@@ -219,15 +220,16 @@ public final class QuestService implements Listener {
             }
             long oldExperience=p.experience();int oldLevel=p.level();
             if(next>=q.target())plugin.getProgressionService().addExperience(p,q.rewardXp());
+            AchievementGrant achievement=next>=q.target()?stageAchievement(p,"first_quest"):null;
             if(!persist(player,p)){
                 p.setLongStatistic("quests."+q.id()+".progress",current);
                 if(next>=q.target()){p.setLongStatistic("quests."+q.id()+".completed",0);p.setLongStatistic("quests."+q.id()+".accepted",1);}
-                p.setExperience(oldExperience);p.setLevel(oldLevel);
+                p.setExperience(oldExperience);p.setLevel(oldLevel);rollbackAchievement(p,achievement);
                 return;
             }
             if(next>=q.target()){
                 player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" Platinum XP");
-                awardAchievement(player,"first_quest");
+                notifyAchievement(player,achievement);
                 try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
             }else player.sendMessage(ChatColor.GRAY+q.title()+": "+next+"/"+q.target());
         }
