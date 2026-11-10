@@ -55,7 +55,7 @@ Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation
 The former Phase A–G headings are superseded by the canonical four-phase, 24-batch structure in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
 
 - **Phase 1 — Foundation:** Batches 0–8. Source scope complete; build, JAR, Paper runtime and feature verification remain open.
-- **Phase 2 — Ordinary PlatinumSurvival:** Batches 9–16. Close Phase 1 audit findings, deliver the first verified private test JAR, then complete progression, economy, survival events, combat/mobs, companions/vehicles, quests/exploration and social/administration.
+- **Phase 2 — Ordinary PlatinumSurvival:** Batches 9–16. Batches 9–11 have delivered the current progression and economy foundations. Batch 12 continues with survival depth and the world-event director, followed by combat/mobs, companions/vehicles, quests/exploration and social/administration. The first verified private test JAR remains a separate evidence gate and must not be claimed until a clean build and runtime checks pass.
 - **Phase 3 — The 5 Sleeves:** Batches 17–20. Isolated profile/content pack, approved Sleeve mechanics, unique creatures/world content, story and multiplayer acceptance.
 - **Phase 4 — Scale and public release:** Batches 21–23. Performance/security, compatibility/operations/migration, private beta and staged public launch.
 
@@ -413,7 +413,7 @@ Two deliberate deferrals preserve transaction and presentation safety:
 
 The property, community, spawn editor and title GUI workflows still require disposable Paper staging acceptance. The focused Batch 6 tests are committed but not executed in a verified build. No clean build, JAR, runtime verification, merge, release or MineKeep change is claimed. See [Batch 6 Completion](docs/BATCH_6_COMPLETION.md).
 
-**Next work package:** Batch 10 — unified progression, skills/professions and HUD. Batch 9 build/runtime evidence remains a separate release gate.
+**Historical checkpoint:** Batch 10 — unified progression, skills/professions and HUD — was the next package at this earlier review point and is now source-complete. The current next package is Batch 12, as shown above.
 
 
 ## Batch 7 source completion — 2026-11-10
@@ -428,7 +428,7 @@ The Nether Star now exposes Adventure & Bestiary and Garage access. Admin & Deve
 
 **Batch 9 source scope complete:** Adventure/Vehicle typed validation and parent-child toggle safety; module/feature readiness diagnostics; spawn-village world-height, saved-arrival and hazardous-material checks; diagnostics permission/null hardening; 44-page static click-dispatch audit; read-only Adventure status-card click feedback. See [Batch 9 Completion](docs/BATCH_9_COMPLETION.md). Tests remain unexecuted; no verified build, JAR, disposable Paper boot or Java/Bedrock acceptance is claimed.
 
-**Next work package:** Batch 10 — unified progression, skills/professions and HUD. See [Canonical Phased Build Roadmap](docs/PHASED_BUILD_ROADMAP.md).
+**Historical checkpoint:** Batch 10 was next at this earlier review point and is now source-complete. The current next package is Batch 12; see [Canonical Phased Build Roadmap](docs/PHASED_BUILD_ROADMAP.md).
 
 
 ## Batch 8 completion — 2026-11-10
