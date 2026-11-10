@@ -48,6 +48,7 @@
 - Survival history counters and bounds.
 - Shelter quality scoring and bounds.
 - Event Director config fail-closed defaults and limits.
+- Supply Drop item-count cap and expiry-boundary rules.
 
 **Important:** These are committed test sources, not executed test results.
 
@@ -64,7 +65,7 @@
 
 ## Verification boundary
 
-- Latest inspected Maven run `42784796513` failed before job steps/logs were exposed (job steps unavailable, no artifact). No compiler or test result was produced.
+- Latest inspected Gradle run `42786372863` failed before any job steps were exposed (empty step list, no artifact); the paired Maven run `42786372939` also failed. This does not provide compiler or test diagnostics. No compiler or test result was produced.
 - No clean build, executed unit suite, JAR/checksum, Paper boot, event runtime test, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 - Batch 12 is not complete. Batch count remains 12/24 completed source batches (50.0%); Batch 12 is in progress and is not counted as complete.
 - No merge, release, deployment, live MineKeep change, production config change or player-data migration was performed.
