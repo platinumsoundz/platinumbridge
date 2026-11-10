@@ -623,6 +623,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(19,button(Material.SUNFLOWER,ChatColor.GREEN+"Find Friends","Send a request to an online player."));
         inventory.setItem(20,button(Material.IRON_SWORD,ChatColor.GREEN+"Invite to Party","Invite an online player (party leader only)."));
         inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner only)."));
+        inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityClick(Player player,int slot){
@@ -640,6 +641,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==19){openCommunityPlayers(player,"friend");return;}
         if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
         if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
+        if(slot==22){openCommunityPlayers(player,"mail");return;}
     }
     private void openCommunityPlayers(Player player,String action){
         Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,ChatColor.DARK_AQUA+"Choose an Online Player",54,action);
@@ -662,6 +664,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "party"->service.inviteParty(player,target.getUniqueId());
             case "guild"->service.inviteGuild(player,target.getUniqueId());
             case "trust"->plugin.getPropertyModule().service().trust(player,target.getUniqueId());
+            case "mail"->{service.beginMail(player,target.getUniqueId());yield true;}
             default->false;
         };
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
