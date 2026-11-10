@@ -202,9 +202,7 @@ public class RewardsManager {
                     : DistributionResult.COMPLETED;
         } catch (Exception failure) {
             ledger.fail(transactionId);
-            String failureMessage = failure instanceof ProviderExecutionException providerFailure
-                    ? "Provider " + providerFailure.providerId + " failed: " + safeMessage(providerFailure.getCause())
-                    : safeMessage(failure);
+            String failureMessage = safeMessage(failure);
             plugin.getLogger().severe("Reward transaction " + transactionId + " failed after "
                     + succeeded + " provider(s): " + failureMessage);
             audit(player, triggerType, transactionId, "FAILED",
