@@ -280,6 +280,9 @@ public final class PlayerProfileStore {
             Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
             if (Files.isRegularFile(target)) {
                 if (isValidProfileFile(target, profile.playerId())) {
+                    if (Files.exists(backup) && !Files.isRegularFile(backup)) {
+                        throw new IOException("Profile backup path is not a regular file: " + backup);
+                    }
                     Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
                 } else if (!Files.isRegularFile(backup)) {
                     throw new IOException("Refusing to replace an invalid profile without a known-good backup: " + target);
