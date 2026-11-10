@@ -274,18 +274,24 @@ public final class EventDirectorService {
     public synchronized boolean recordContribution(UUID eventId, UUID playerId,
                                                     String actionId, double amount,
                                                     long nowMillis) {
+        return recordContribution(eventId, playerId, actionId, amount, nowMillis, ACTION_COOLDOWN_MILLIS);
+    }
+
+    public synchronized boolean recordContribution(UUID eventId, UUID playerId,
+                                                    String actionId, double amount,
+                                                    long nowMillis, long actionCooldownMillis) {
         RuntimeEvent event = require(eventId);
         Objects.requireNonNull(playerId, "playerId");
         if (event.status != Status.ACTIVE || actionId == null
                 || !actionId.matches("[a-z0-9._-]{1,48}")
                 || !Double.isFinite(amount) || amount <= 0.0D || amount > 100.0D
-                || nowMillis < 0L) return false;
+                || nowMillis < 0L || actionCooldownMillis < 250L || actionCooldownMillis > 60_000L) return false;
         if (!event.contributions.containsKey(playerId)
                 && event.contributions.size() >= MAX_PARTICIPANTS) return false;
         Map<String, Long> actions = event.lastActions.computeIfAbsent(playerId, ignored -> new HashMap<>());
         if (!actions.containsKey(actionId) && actions.size() >= MAX_ACTIONS_PER_PLAYER) return false;
         long previous = actions.getOrDefault(actionId, Long.MIN_VALUE);
-        if (previous != Long.MIN_VALUE && nowMillis - previous < ACTION_COOLDOWN_MILLIS) return false;
+        if (previous != Long.MIN_VALUE && nowMillis - previous < actionCooldownMillis) return false;
         double before = event.contributions.getOrDefault(playerId, 0.0D);
         double accepted = Math.min(amount, MAX_PLAYER_CONTRIBUTION - before);
         if (accepted <= 0.0D) return false;
