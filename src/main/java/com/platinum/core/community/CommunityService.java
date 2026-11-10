@@ -347,7 +347,8 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean inviteGuild(Player owner,UUID target){
         UUID id=guildId(owner.getUniqueId());if(id==null||target.equals(owner.getUniqueId())||guildId(target)!=null)return false;
-        if(!owner.getUniqueId().toString().equals(load().getString("guilds."+id+".owner")))return false;
+        GuildInfo actorRole=guildInfo(owner.getUniqueId());
+        if(actorRole==null||!GuildRoleRules.canInvite(actorRole.role()))return false;
         if(load().getStringList("guilds."+id+".members").size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
         YamlConfiguration y=copy();String path="guild-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
         if(invites.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50)))||invites.contains(id.toString()))return false;
@@ -433,12 +434,14 @@ public final class CommunityService implements Listener {
     }
     public synchronized GuildInfo guildInfo(UUID member){
         UUID id=guildId(member);if(id==null)return null;YamlConfiguration y=load();String path="guilds."+id;
-        String role=y.getString(path+".roles."+member,y.getString(path+".owner","").equals(member.toString())?"owner":"member");
+        String role=GuildRoleRules.normalize(y.getString(path+".roles."+member,
+                y.getString(path+".owner","").equals(member.toString())?"owner":"member"));
         int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));long xp=Math.max(0,y.getLong(path+".xp",0));
         return new GuildInfo(id,y.getString(path+".name","Guild"),level,xp,role,GuildProgression.nextLevelThreshold(level));
     }
     public synchronized boolean toggleGuildOfficer(Player owner,UUID target){
-        UUID id=guildId(owner.getUniqueId());if(id==null||!owner.getUniqueId().toString().equals(load().getString("guilds."+id+".owner")))return false;
+        UUID id=guildId(owner.getUniqueId());GuildInfo actorRole=guildInfo(owner.getUniqueId());
+        if(id==null||actorRole==null||!GuildRoleRules.canManageRanks(actorRole.role()))return false;
         YamlConfiguration y=copy();String membersPath="guilds."+id+".members";
         if(!y.getStringList(membersPath).contains(target.toString())||target.equals(owner.getUniqueId()))return false;
         String rolePath="guilds."+id+".roles."+target;String role=y.getString(rolePath,"member");
