@@ -29,7 +29,8 @@
 - Cross-checked activity and race reward/interval limits against runtime clamps and aligned the typed schema to avoid accepting settings the gameplay code would silently clamp.
 - These source changes are committed. Tests have not been executed because the latest Gradle workflow attempts (including run 42767991967) failed before any job steps were available; no compiler/test result or JAR is claimed.
 - Spawn-village safety follow-up: configured cuboids now reject Y bounds outside the loaded world's height; saved spawn teleport is refused if the current region is missing or the saved destination is outside it. Added pure-rule coverage for inclusive world-height bounds. The editor still leaves the world unchanged until an explicit developer apply action.
-- Remaining Batch 9 work: module/feature readiness visibility, interactive Nether Star click/permission checks, actual build/JAR and disposable Paper startup evidence. Tests remain committed but unexecuted.
+- The Developer Diagnostics menu now shows per-module runtime states (enabled/degraded/failed/blocked/disabled/registered) and separate Adventure/Vehicle gameplay switches, making it clear that a loaded module does not mean its gameplay features are active.
+- Remaining Batch 9 work: interactive Nether Star click/permission checks, actual build/JAR and disposable Paper startup evidence. Tests remain committed but unexecuted.
 
 ## Owner rules
 
