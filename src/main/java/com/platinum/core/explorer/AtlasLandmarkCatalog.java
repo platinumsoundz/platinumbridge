@@ -46,7 +46,7 @@ public final class AtlasLandmarkCatalog {
                 .toList();
     }
 
-    public int size() { return landmarks.size(); }
+    public List<AtlasLandmark> landmarks() { return landmarks; }\n\n    public int size() { return landmarks.size(); }
 
     private static String string(Map<?, ?> entry, String key) {
         Object value = entry.get(key);
