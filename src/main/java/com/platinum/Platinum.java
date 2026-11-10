@@ -6,6 +6,8 @@ import com.platinum.core.world.WorldProfile;
 import com.platinum.core.world.WorldProfileConfiguration;
 import com.platinum.core.world.WorldProfileRegistry;
 import com.platinum.core.world.WorldProfileContext;
+import com.platinum.core.world.FeatureOwnershipService;
+import com.platinum.core.world.FeatureProvider;
 import com.platinum.core.world.FeatureOwnershipRegistry;
 import com.platinum.core.world.FeatureOwnership;
 import org.bukkit.World;
@@ -71,6 +73,7 @@ public class Platinum extends JavaPlugin implements Listener {
 
     private ConfigurationEngine configEngine;
     private WorldProfileConfiguration worldProfileConfiguration;
+    private FeatureOwnershipService featureOwnershipService;
     private MechanicsManager mechanicsManager;
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
@@ -130,6 +133,9 @@ public class Platinum extends JavaPlugin implements Listener {
                         "World profile configuration is invalid; safe legacy fallback applied and no feature provider was selected.",
                         invalidWorldProfiles);
             }
+            featureOwnershipService = new FeatureOwnershipService(
+                    worldProfileConfiguration.worldProfiles(),
+                    worldProfileConfiguration.featureOwnership());
 
             // Keep legacy mechanics and the reward ledger as independent startup
             // stages. A failure in either must not prevent the native module
@@ -371,6 +377,25 @@ public class Platinum extends JavaPlugin implements Listener {
             throw new IllegalStateException("Feature ownership configuration is not initialized.");
         }
         return worldProfileConfiguration.featureOwnership();
+    }
+
+    public FeatureOwnershipService getFeatureOwnershipService() {
+        if (featureOwnershipService == null) {
+            throw new IllegalStateException("Feature ownership service is not initialized.");
+        }
+        return featureOwnershipService;
+    }
+
+    /** Native feature paths must use this fail-closed guard before changing player/world state. */
+    public boolean isPlatinumFeatureEnabled(String featureId, World world) {
+        String worldName = world == null ? null : world.getName();
+        if (worldName == null) return false;
+        return getFeatureOwnershipService().isPlatinumEnabled(featureId, worldName);
+    }
+
+    public boolean isFeatureOwnedBy(String featureId, World world, FeatureProvider provider) {
+        if (world == null) return false;
+        return getFeatureOwnershipService().isOwnedBy(featureId, world.getName(), provider);
     }
 
     /** Resolves the current world context without caching stale player/world state. */
