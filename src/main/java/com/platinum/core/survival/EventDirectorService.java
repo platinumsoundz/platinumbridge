@@ -138,8 +138,8 @@ public final class EventDirectorService {
     private static final long ACTION_COOLDOWN_MILLIS = 2_000L;
     private static final double MAX_PLAYER_CONTRIBUTION = 10_000.0D;
     private static final int MAX_EVENTS = 32;
-    private static final int MAX_PARTICIPANTS = 500;
-    private static final int MAX_ACTIONS_PER_PLAYER = 32;
+    private static final int MAX_PARTICIPANTS = 100;
+    private static final int MAX_ACTIONS_PER_PLAYER = 16;
 
     private static final class RuntimeEvent {
         private final Plan plan;
