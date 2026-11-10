@@ -21,6 +21,8 @@ public record FeatureOwnership(String featureId, FeatureScope scope,
             scopeId = null;
         } else if (scope == FeatureScope.WORLD) {
             scopeId = WorldProfileRegistry.normalizeWorldId(scopeId);
+        } else if (scope == FeatureScope.PLAYER) {
+            scopeId = WorldProfile.normalizePlayerId(scopeId);
         } else {
             scopeId = WorldProfile.normalizeId(scopeId, "scope id");
         }
