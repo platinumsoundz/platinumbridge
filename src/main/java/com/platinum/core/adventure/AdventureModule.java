@@ -6,6 +6,7 @@ import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -75,7 +76,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             previousTamed = profile.longStatistic("adventure.pets.tamed");
             if (previousActive >= limit) {
                 event.setCancelled(true);
-                owner.sendMessage(ChatColor.RED + "Your companion limit is " + limit + ". Release a companion before taming another.");
+                owner.sendMessage(ChatColor.RED + "Your companion limit is " + limit + ". Sneak-interact with a companion while holding shears to release it from your Platinum roster.");
                 return;
             }
             profile.setLongStatistic("adventure.pets.active", previousActive + 1L);
@@ -136,8 +137,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public void onCompanionInteract(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         if (!enabled("pets.enabled") || !player.isSneaking()
-                || !(event.getRightClicked() instanceof Tameable tameable)
-                || !(event.getRightClicked() instanceof Sittable sittable)) return;
+                || !(event.getRightClicked() instanceof Tameable tameable)) return;
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
@@ -146,6 +146,32 @@ public final class AdventureModule implements PlatinumModule, Listener {
             return;
         }
         event.setCancelled(true);
+        boolean holdingShears = player.getInventory().getItemInMainHand().getType() == Material.SHEARS
+                || player.getInventory().getItemInOffHand().getType() == Material.SHEARS;
+        if (holdingShears) {
+            try {
+                PlayerProfile profile = profile(player);
+                long previous = profile.longStatistic("adventure.pets.active");
+                profile.setLongStatistic("adventure.pets.active", Math.max(0L, previous - 1L));
+                try {
+                    save(player, profile);
+                } catch (RuntimeException failure) {
+                    profile.setLongStatistic("adventure.pets.active", previous);
+                    throw failure;
+                }
+                data.remove(petKey);
+                data.remove(petOwnerKey);
+                player.sendMessage(ChatColor.YELLOW + "Companion released from your Platinum roster. Vanilla ownership remains unchanged.");
+            } catch (RuntimeException failure) {
+                player.sendMessage(ChatColor.RED + "The companion could not be released because your profile could not be saved.");
+                plugin.getLogger().warning("Companion release failed: " + failure.getMessage());
+            }
+            return;
+        }
+        if (!(event.getRightClicked() instanceof Sittable sittable)) {
+            player.sendMessage(ChatColor.GRAY + "This companion does not support sit/follow commands.");
+            return;
+        }
         sittable.setSitting(!sittable.isSitting());
         player.sendMessage(sittable.isSitting()
                 ? ChatColor.YELLOW + "Your companion will stay here."
