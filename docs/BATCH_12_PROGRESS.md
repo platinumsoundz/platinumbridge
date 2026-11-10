@@ -13,6 +13,13 @@
 - Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps, participant limits and one-time reward-claim markers.
 - Added event-state export/restore validation. Runtime event service does not edit blocks, load chunks, spawn entities or award rewards.
 
+### First live event adapter — Zombie Horde
+- The first supported event type is Zombie Horde. The director announces warning/active/resolution/completion/cancel phases to players inside the selected region.
+- Active waves spawn only in already-loaded chunks, only while players are inside the opted-in region, with a 20-mob per-event cap, 50-mob global cap and intensity-scaled waves.
+- Event zombies carry a persistent event ID; player kills record in-region contribution. Event cleanup removes tagged mobs at resolution/cancel/complete, and a chunk-load guard removes stale tagged mobs from previously unloaded chunks.
+- Player `/platinum event claim <event-id>` uses the shared atomic profile reward transaction. The profile claim marker and XP are saved together; it remains authoritative if the event-ledger save is interrupted.
+- Other event kinds are declared in the catalogue but cannot be enabled/scheduled through staff commands until their runtime adapters exist.
+
 ### Event persistence and staff controls
 - Added `plugins/Platinum/events/director.yml` persistence with 4 MiB size bound, staged writes, file forcing, atomic replacement and a backup.
 - Invalid primary state falls back to the previous backup; a corrupt primary is not allowed to overwrite a known-good backup on the next save.
@@ -37,8 +44,8 @@
 
 ## Remaining Batch 12 work
 
-1. Integrate player participation actions into real event objectives and connect the reward-claim marker to the shared atomic profile reward transaction.
-2. Implement warning/approach/active/resolution effects and bounded entity/spawn budgets for Horde, Supply Drop, Blizzard, Heatwave and Toxic Fog.
+1. Expand beyond Zombie Horde: implement Supply Drop, Blizzard, Heatwave and Toxic Fog effects with player objectives, budgets and cleanup; keep them unavailable until their adapters are complete.
+2. Add event HUD/boss-bar progress, objective variety and contribution feedback for Zombie Horde; implement bounded warning/active/resolution effects and spawn budgets for the other supported event types.
 3. Add food and water contamination, disease stages, treatment and safe-water identification; current food-poisoning handling remains limited.
 4. Complete shelter material/heat/water scoring and player feedback; current shelter scoring is an initial roof/enclosure measure.
 5. Add medical stations with ownership, treatment timing, cancellation and safe item refund.
@@ -55,4 +62,4 @@
 
 ## Next implementation slice
 
-Connect the event lifecycle to real, non-destructive player-facing event objectives and the shared atomic reward claim service. Keep all new event types disabled by default until their runtime effects and cleanup pass acceptance.
+Extend the first Zombie Horde adapter with event HUD/objectives, then implement the next event type behind the same bounded lifecycle. Keep every unimplemented type disabled until its runtime effects and cleanup pass acceptance.
