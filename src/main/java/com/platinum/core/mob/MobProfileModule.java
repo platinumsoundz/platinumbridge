@@ -70,7 +70,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         }
         if (!data.has(scaledKey, PersistentDataType.BYTE)
                 && plugin.getConfig().getBoolean("core.mobs.rank-scaling.enabled", false)) {
-            applyRankScaling(monster, rank(monster));
+            applyRankScaling(monster, rank(monster), level(monster));
             data.set(scaledKey, PersistentDataType.BYTE, (byte) 1);
         }
     }
@@ -101,11 +101,16 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         return "common";
     }
 
-    private void applyRankScaling(Monster monster, String rank) {
-        double healthMultiplier = Math.max(0.1D, plugin.getConfig().getDouble(
-                "core.mobs.ranks.multipliers." + rank + ".health", 1.0D));
-        double damageMultiplier = Math.max(0.1D, plugin.getConfig().getDouble(
-                "core.mobs.ranks.multipliers." + rank + ".damage", 1.0D));
+    private void applyRankScaling(Monster monster, String rank, int level) {
+        String path = "core.mobs.ranks.multipliers." + rank;
+        MobDifficultyRules.Multipliers multipliers = MobDifficultyRules.compose(
+                rank, level, plugin.getConfig().getString("core.mobs.difficulty-preset", "standard"),
+                plugin.getConfig().getDouble(path + ".health", 1.0D),
+                plugin.getConfig().getDouble(path + ".damage", 1.0D),
+                plugin.getConfig().getDouble("core.mobs.rank-scaling.health-per-level", 0.01D),
+                plugin.getConfig().getDouble("core.mobs.rank-scaling.maximum-level-multiplier", 1.25D));
+        double healthMultiplier = multipliers.health();
+        double damageMultiplier = multipliers.damage();
         var health = monster.getAttribute(Attribute.MAX_HEALTH);
         if (health != null) {
             double maximum = Math.max(1.0D, Math.min(2048.0D, health.getBaseValue() * healthMultiplier));
