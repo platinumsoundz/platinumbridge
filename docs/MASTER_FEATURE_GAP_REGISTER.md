@@ -339,3 +339,16 @@ PlatinumBridge can manipulate blocks through the Paper world API; it does not ne
 - These tools complement, rather than prematurely replace, specialist protection/rollback infrastructure.
 
 All additions are assigned to the reconfigured batches in [Master Roadmap](../ROADMAP.md). External integrations remain optional; the standalone plugin must continue operating if an adapter is unavailable.
+
+### Spawn Village Developer Editor — explicit requirement
+
+The Batch 6 spawn-village scope must include a dedicated Nether Star Developer Centre editor with an explicit **Edit Mode** toggle and **Save Changes** action. Required workflow and safeguards:
+
+- Developer with the dedicated `developer.spawn.edit` capability opens the editor and explicitly enables Edit Mode; ordinary players and moderators cannot enter it by default.
+- While Edit Mode is active, the editor clearly displays the selected world, village footprint, blueprint version and unsaved-change state. The editing area is bounded to the approved spawn-village region.
+- Developers may customise blocks and approved structure details in that region using normal in-world building interactions; the plugin tracks changes against the current saved blueprint and records the editor identity.
+- **Save Changes** validates the footprint, creates a versioned blueprint snapshot and backup, and only then marks the changes saved. It must not silently paste/rebuild the village or overwrite unrelated world blocks.
+- Provide **Undo**, **Redo**, **Preview**, **Discard Unsaved Changes**, **Exit Edit Mode**, **Restore Previous Version** and **Repair From Saved Blueprint** controls where safe and supported.
+- Saving blueprint data and applying/rebuilding the blueprint in the world are separate operations. Any rebuild/restore requires a preview and explicit confirmation, a bounded per-tick block budget, protection checks and safe rollback.
+- Edit Mode automatically ends on logout, permission revocation, world change, timeout or plugin shutdown; unsaved changes are clearly warned about and are not silently committed.
+- Every save/restore/discard action is audited. The feature is independently configurable and remains unavailable if the designated region or protection status cannot be validated.
