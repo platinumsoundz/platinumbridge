@@ -60,3 +60,6 @@
 ## Next
 
 Batch 14 — companions and vehicles. Batch 13 can be treated as source-complete, but not runtime-verified or release-ready.
+
+
+**Source status:** complete. **Verification remains open:** no successful build, executed test suite, JAR, or Paper runtime acceptance is claimed. No deployment, merge, or MineKeep change was made.
