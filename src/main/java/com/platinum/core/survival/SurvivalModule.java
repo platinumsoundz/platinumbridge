@@ -213,7 +213,7 @@ public final class SurvivalModule implements PlatinumModule {
         context.runTaskTimer(() -> tickBleeding(context), 20L, 20L);
         context.runTaskTimer(() -> tickStamina(context), 20L, 20L);
         context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
-        context.runTaskTimer(this::saveEventDirectorState, 6_000L, 6_000L);
+        context.runTaskTimer(this::saveEventDirectorState, 1_200L, 1_200L);
         Bukkit.getOnlinePlayers().forEach(this::initialise);
         context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
     }
