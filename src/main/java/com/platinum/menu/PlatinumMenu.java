@@ -732,14 +732,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
         online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
-        if(index>=online.size())return;Player target=online.get(index);var service=plugin.getCommunityModule().service();
+        if(index>=online.size())return;Player target=online.get(index);
         boolean success=switch(action){
-            case "friend"->service.requestFriend(player,target.getUniqueId());
-            case "party"->service.inviteParty(player,target.getUniqueId());
-            case "guild"->service.inviteGuild(player,target.getUniqueId());
+            case "friend"->plugin.getCommunityModule().service().requestFriend(player,target.getUniqueId());
+            case "party"->plugin.getCommunityModule().service().inviteParty(player,target.getUniqueId());
+            case "guild"->plugin.getCommunityModule().service().inviteGuild(player,target.getUniqueId());
             case "trust"->plugin.getPropertyModule().service().trust(player,target.getUniqueId());
-            case "mail"->{service.beginMail(player,target.getUniqueId());yield true;}
-            case "officer"->service.toggleGuildOfficer(player,target.getUniqueId());
+            case "mail"->{plugin.getCommunityModule().service().beginMail(player,target.getUniqueId());yield true;}
+            case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,target.getUniqueId());
             default->false;
         };
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
@@ -770,7 +770,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else inventory.setItem(4,button(Material.FILLED_MAP,ChatColor.GREEN+claim.name(),
                 "Owner: "+Bukkit.getOfflinePlayer(claim.owner()).getName(),
                 "Trusted builders: "+claim.members().size(),
-                "Guild property: "+(claim.guildId()==null?"No":plugin.getCommunityModule().service().guildNameById(claim.guildId())),
+                "Guild property: "+(claim.guildId()==null?"No":(moduleEnabled("community")?plugin.getCommunityModule().service().guildNameById(claim.guildId()):"Linked guild")),
                 "Chunk: "+claim.chunkX()+", "+claim.chunkZ()));
         inventory.setItem(11,button(Material.GRASS_BLOCK,ChatColor.GREEN+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
         inventory.setItem(13,button(Material.RED_BED,ChatColor.AQUA+"Set Property Home","Save your current location inside your property."));
