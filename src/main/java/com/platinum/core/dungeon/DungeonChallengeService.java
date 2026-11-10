@@ -1,0 +1,334 @@
+package com.platinum.core.dungeon;
+
+import com.platinum.Platinum;
+import com.platinum.core.encounter.EncounterDirector;
+import com.platinum.core.quest.QuestService;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Safe first-party wave challenge adapter. It uses already-loaded terrain,
+ * the shared party roster, the shared Encounter Director and the shared quest
+ * reward path. It never generates a dungeon, changes blocks or force-loads chunks.
+ */
+public final class DungeonChallengeService implements Listener, AutoCloseable {
+    private static final int MAXIMUM_ACTIVE_RUNS = 8;
+    private static final int MAXIMUM_SPAWNED_MOBS = 48;
+    private static final long RUN_TIMEOUT_MILLIS = 900_000L;
+    private static final int SPAWN_RADIUS = 8;
+
+    private final Platinum plugin;
+    private final DungeonRunCoordinator runs;
+    private final QuestService quests;
+    private final EncounterDirector encounters;
+    private final NamespacedKey runKey;
+    private final NamespacedKey waveKey;
+    private final Map<String, Set<UUID>> waveEntities = new LinkedHashMap<>();
+    private boolean closed;
+
+    public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
+        this.plugin = plugin;
+        this.runs = runs;
+        this.quests = quests;
+        this.encounters = plugin.getCombatModule().encounters();
+        this.runKey = new NamespacedKey(plugin, "dungeon_run_id");
+        this.waveKey = new NamespacedKey(plugin, "dungeon_wave");
+        cleanupOrphanedLoadedEntities();
+    }
+
+    public synchronized boolean start(Player leader, String dungeonId) {
+        if (closed || leader == null || !leader.isOnline()) return false;
+        String id = dungeonId == null ? "" : dungeonId.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!id.equals("crypt") && !id.equals("arena")) {
+            leader.sendMessage(ChatColor.RED + "That activity is not available.");
+            return false;
+        }
+        if (!plugin.getConfig().getBoolean("core.quests.enabled", true)
+                || !plugin.getModuleRegistry().isEnabled("combat")) {
+            leader.sendMessage(ChatColor.RED + "Dungeon encounters are currently unavailable.");
+            return false;
+        }
+        if (runs.activeCount() >= MAXIMUM_ACTIVE_RUNS || activeMobCount() >= MAXIMUM_SPAWNED_MOBS) {
+            leader.sendMessage(ChatColor.RED + "The dungeon activity limit has been reached. Try again shortly.");
+            return false;
+        }
+        UUID partyLeader = plugin.getCommunityModule().service().partyLeader(leader.getUniqueId());
+        if (partyLeader != null && !partyLeader.equals(leader.getUniqueId())) {
+            leader.sendMessage(ChatColor.YELLOW + "Only your party leader can start a dungeon run.");
+            return false;
+        }
+        UUID owner = partyLeader == null ? leader.getUniqueId() : partyLeader;
+        List<Player> participants = Bukkit.getOnlinePlayers().stream()
+                .filter(candidate -> candidate.getWorld().equals(leader.getWorld()))
+                .filter(candidate -> candidate.getLocation().distanceSquared(leader.getLocation()) <= 32.0D * 32.0D)
+                .filter(candidate -> candidate.getUniqueId().equals(owner)
+                        || owner.equals(plugin.getCommunityModule().service().partyLeader(candidate.getUniqueId())))
+                .limit(DungeonRunCoordinator.MAXIMUM_PARTICIPANTS).toList();
+        if (participants.stream().noneMatch(candidate -> candidate.getUniqueId().equals(leader.getUniqueId()))) {
+            return false;
+        }
+        String runId = "dungeon-" + UUID.randomUUID().toString().replace("-", "");
+        var run = runs.create(runId, id, owner, 3, System.currentTimeMillis(), RUN_TIMEOUT_MILLIS);
+        if (run == null) {
+            leader.sendMessage(ChatColor.RED + "A new dungeon lobby could not be created.");
+            return false;
+        }
+        for (Player participant : participants) {
+            if (!participant.getUniqueId().equals(owner)) runs.join(runId, participant.getUniqueId(), System.currentTimeMillis());
+        }
+        if (!runs.start(runId, owner, System.currentTimeMillis())) {
+            runs.leave(runId, owner, System.currentTimeMillis());
+            leader.sendMessage(ChatColor.RED + "The dungeon run could not start.");
+            return false;
+        }
+        participants.forEach(player -> player.sendMessage(ChatColor.GOLD + "Dungeon started: "
+                + (id.equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves."));
+        if (!spawnWave(runs.snapshot(runId))) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            leader.sendMessage(ChatColor.RED + "No safe, already-loaded area was available. No world changes were made.");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean spawnWave(DungeonRunCoordinator.Snapshot run) {
+        if (run == null || run.state() != DungeonRunCoordinator.State.ACTIVE) return false;
+        Player anchor = Bukkit.getPlayer(run.leader());
+        if (anchor == null || !anchor.isOnline()) return false;
+        int wave = run.wave() + 1;
+        int count = wave + 2;
+        List<EntityType> types = run.dungeonId().equals("arena")
+                ? List.of(EntityType.ZOMBIE, EntityType.SKELETON, EntityType.HUSK)
+                : List.of(EntityType.ZOMBIE, EntityType.SPIDER, EntityType.SKELETON);
+        String encounterId = run.id() + ":wave:" + wave;
+        Set<UUID> spawned = new LinkedHashSet<>();
+        for (int index = 0; index < count; index++) {
+            Location location = safeSpawn(anchor.getLocation());
+            if (location == null) {
+                removeEntities(spawned);
+                return false;
+            }
+            Entity entity;
+            try {
+                entity = location.getWorld().spawnEntity(location, types.get((wave + index) % types.size()));
+            } catch (RuntimeException failure) {
+                removeEntities(spawned);
+                return false;
+            }
+            if (!(entity instanceof Monster monster)) {
+                entity.remove();
+                removeEntities(spawned);
+                return false;
+            }
+            monster.getPersistentDataContainer().set(runKey, PersistentDataType.STRING, run.id());
+            monster.getPersistentDataContainer().set(waveKey, PersistentDataType.INTEGER, wave);
+            if (!encounters.begin(encounterId, monster, EncounterDirector.Type.DUNGEON)) {
+                monster.remove();
+                removeEntities(spawned);
+                return false;
+            }
+            spawned.add(monster.getUniqueId());
+        }
+        waveEntities.put(run.id(), spawned);
+        return true;
+    }
+
+    private Location safeSpawn(Location centre) {
+        World world = centre.getWorld();
+        if (world == null) return null;
+        for (int attempt = 0; attempt < 24; attempt++) {
+            int x = centre.getBlockX() + ThreadLocalRandom.current().nextInt(-SPAWN_RADIUS, SPAWN_RADIUS + 1);
+            int z = centre.getBlockZ() + ThreadLocalRandom.current().nextInt(-SPAWN_RADIUS, SPAWN_RADIUS + 1);
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+            int y = world.getHighestBlockYAt(x, z) + 1;
+            if (y <= world.getMinHeight() || y + 1 >= world.getMaxHeight()) continue;
+            Block floor = world.getBlockAt(x, y - 1, z);
+            Block feet = world.getBlockAt(x, y, z);
+            Block head = world.getBlockAt(x, y + 1, z);
+            if (!floor.getType().isSolid() || floor.isLiquid()
+                    || !feet.isPassable() || !head.isPassable()
+                    || feet.isLiquid() || head.isLiquid()
+                    || hazardous(floor.getType()) || hazardous(feet.getType()) || hazardous(head.getType())) continue;
+            return new Location(world, x + 0.5D, y, z + 0.5D);
+        }
+        return null;
+    }
+
+    private static boolean hazardous(Material material) {
+        return material == Material.FIRE || material == Material.SOUL_FIRE
+                || material == Material.MAGMA_BLOCK || material == Material.CAMPFIRE
+                || material == Material.SOUL_CAMPFIRE || material == Material.CACTUS
+                || material == Material.SWEET_BERRY_BUSH || material == Material.POWDER_SNOW
+                || material == Material.WITHER_ROSE;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onMobDeath(EntityDeathEvent event) {
+        Entity entity = event.getEntity();
+        String runId = entity.getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
+        Integer wave = entity.getPersistentDataContainer().get(waveKey, PersistentDataType.INTEGER);
+        if (runId == null || wave == null) return;
+        Set<UUID> remaining = waveEntities.get(runId);
+        if (remaining == null || !remaining.remove(entity.getUniqueId())) return;
+        Player killer = entity.getKiller();
+        var snapshot = runs.snapshot(runId);
+        if (killer != null && snapshot != null && snapshot.participants().contains(killer.getUniqueId())) {
+            encounters.contribute(runId + ":wave:" + wave, killer.getUniqueId(), 1.0D);
+        }
+        if (!remaining.isEmpty()) return;
+        encounters.complete(runId + ":wave:" + wave, EncounterDirector.State.COMPLETED);
+        if (!runs.advanceWave(runId, 0L, System.currentTimeMillis())) {
+            cleanupRun(runId);
+            return;
+        }
+        var updated = runs.snapshot(runId);
+        if (updated.state() == DungeonRunCoordinator.State.COMPLETED) {
+            waveEntities.remove(runId);
+            for (UUID participantId : updated.participants()) {
+                Player participant = Bukkit.getPlayer(participantId);
+                if (participant != null && participant.isOnline()) {
+                    quests.recordActivity(participant, "complete_dungeon");
+                    participant.sendMessage(ChatColor.GREEN + "Dungeon cleared! Your quest and challenge progress has been updated.");
+                }
+            }
+        } else if (!spawnWave(updated)) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(updated, ChatColor.RED + "The next wave could not be safely prepared. The run has ended without a reward.");
+        }
+    }
+
+    @EventHandler
+    public synchronized void onPlayerDeath(PlayerDeathEvent event) {
+        UUID playerId = event.getEntity().getUniqueId();
+        for (var run : runs.activeRuns()) {
+            if (!run.participants().contains(playerId)) continue;
+            runs.fail(run.id(), System.currentTimeMillis());
+            cleanupRun(run.id());
+            notifyParticipants(run, ChatColor.RED + "The dungeon run failed after a participant was defeated.");
+        }
+    }
+
+    @EventHandler
+    public synchronized void onQuit(PlayerQuitEvent event) {
+        UUID playerId = event.getPlayer().getUniqueId();
+        for (var run : runs.activeRuns()) {
+            if (!run.participants().contains(playerId)) continue;
+            runs.leave(run.id(), playerId, System.currentTimeMillis());
+            var after = runs.snapshot(run.id());
+            if (after != null && after.state() == DungeonRunCoordinator.State.CANCELLED) {
+                cleanupRun(run.id());
+                notifyParticipants(run, ChatColor.YELLOW + "The dungeon leader disconnected; the run was cancelled.");
+            }
+        }
+    }
+
+    @EventHandler
+    public synchronized void onChunkLoad(ChunkLoadEvent event) {
+        for (Entity entity : event.getChunk().getEntities()) {
+            String runId = entity.getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
+            if (runId != null && !isActive(runId)) entity.remove();
+        }
+    }
+
+    public synchronized void tick() {
+        if (closed) return;
+        long now = System.currentTimeMillis();
+        for (var expired : runs.expire(now)) {
+            cleanupRun(expired.id());
+            notifyParticipants(expired, ChatColor.YELLOW + "The dungeon session timed out and was safely closed.");
+        }
+        for (var run : runs.activeRuns()) {
+            Set<UUID> tracked = waveEntities.get(run.id());
+            if (tracked == null || tracked.isEmpty()) {
+                runs.fail(run.id(), now);
+                cleanupRun(run.id());
+                continue;
+            }
+            for (UUID entityId : new ArrayList<>(tracked)) {
+                Entity entity = Bukkit.getEntity(entityId);
+                if (entity == null || !entity.isValid() || entity.isDead()) {
+                    runs.fail(run.id(), now);
+                    cleanupRun(run.id());
+                    notifyParticipants(run, ChatColor.RED + "A dungeon encounter was interrupted; no reward was issued.");
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean isActive(String runId) {
+        var run = runs.snapshot(runId);
+        return run != null && run.state() == DungeonRunCoordinator.State.ACTIVE;
+    }
+
+    private int activeMobCount() {
+        return waveEntities.values().stream().mapToInt(Set::size).sum();
+    }
+
+    private void notifyParticipants(DungeonRunCoordinator.Snapshot run, String message) {
+        if (run == null) return;
+        for (UUID participantId : run.participants()) {
+            Player participant = Bukkit.getPlayer(participantId);
+            if (participant != null) participant.sendMessage(message);
+        }
+    }
+
+    private void cleanupRun(String runId) {
+        Set<UUID> ids = waveEntities.remove(runId);
+        if (ids != null) removeEntities(ids);
+    }
+
+    private void removeEntities(Set<UUID> ids) {
+        for (UUID id : ids) {
+            Entity entity = Bukkit.getEntity(id);
+            if (entity != null) entity.remove();
+        }
+    }
+
+    private void cleanupOrphanedLoadedEntities() {
+        for (World world : Bukkit.getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                String runId = entity.getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
+                if (runId != null) entity.remove();
+            }
+        }
+    }
+
+    @Override
+    public synchronized void close() {
+        if (closed) return;
+        closed = true;
+        List<String> active = runs.activeRuns().stream().map(DungeonRunCoordinator.Snapshot::id).toList();
+        runs.interruptAll(System.currentTimeMillis());
+        active.forEach(this::cleanupRun);
+        cleanupOrphanedLoadedEntities();
+    }
+}
