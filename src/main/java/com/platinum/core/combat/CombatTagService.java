@@ -21,7 +21,7 @@ public final class CombatTagService {
 
     public long tag(Player player, long nowMillis) {
         if (player == null) throw new IllegalArgumentException("Player is required.");
-        long until = Math.addExact(nowMillis, durationMillis);
+        long until = CombatTagRules.expiry(nowMillis, durationMillis);
         if (expiry.size() > 20_000) expiry.entrySet().removeIf(entry -> entry.getValue() <= nowMillis);
         expiry.merge(player.getUniqueId(), until, Math::max);
         return expiry.get(player.getUniqueId());
@@ -38,12 +38,13 @@ public final class CombatTagService {
     }
 
     public long restore(UUID playerId, long storedUntil, long nowMillis) {
-        if (storedUntil <= nowMillis) {
+        long restored = CombatTagRules.restoredExpiry(storedUntil, nowMillis, durationMillis);
+        if (restored <= 0L) {
             expiry.remove(playerId);
             return 0L;
         }
-        expiry.put(playerId, storedUntil);
-        return storedUntil;
+        expiry.put(playerId, restored);
+        return restored;
     }
 
     public long expiresAt(UUID playerId) {
