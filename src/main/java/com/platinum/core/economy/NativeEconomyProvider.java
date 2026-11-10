@@ -36,11 +36,35 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         Path directory = plugin.getDataFolder().toPath().resolve("economy");
         Files.createDirectories(directory);
         this.file = directory.resolve("balances.yml");
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
         if (Files.exists(file)) {
             try {
                 data.load(file.toFile());
-            } catch (InvalidConfigurationException invalid) {
-                throw new IOException("Native economy balances file is invalid YAML.", invalid);
+                validateSnapshot();
+            } catch (IOException | InvalidConfigurationException invalid) {
+                preserveCorruptSnapshot();
+                if (!Files.exists(backup)) {
+                    throw new IOException("Native economy balances are invalid and no backup exists.", invalid);
+                }
+                try {
+                    data.load(backup.toFile());
+                    validateSnapshot();
+                    writeSnapshot(false);
+                    plugin.getLogger().warning("[Economy] Restored balances from the verified backup; "
+                            + "the damaged primary was preserved for inspection.");
+                } catch (IOException | InvalidConfigurationException backupFailure) {
+                    backupFailure.addSuppressed(invalid);
+                    throw new IOException("Native economy primary and backup snapshots are both invalid.", backupFailure);
+                }
+            }
+        } else if (Files.exists(backup)) {
+            try {
+                data.load(backup.toFile());
+                validateSnapshot();
+                writeSnapshot(false);
+                plugin.getLogger().warning("[Economy] Restored missing balances snapshot from backup.");
+            } catch (IOException | InvalidConfigurationException invalidBackup) {
+                throw new IOException("Native economy backup snapshot is invalid.", invalidBackup);
             }
         }
         this.journal = new EconomyJournal(directory.resolve("transactions.log"));
@@ -201,22 +225,93 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     }
 
     private void persist() {
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
-            Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
-            try {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            }
+            writeSnapshot(true);
         } catch (IOException failure) {
-            try {
-                Files.deleteIfExists(temporary);
-            } catch (IOException cleanupFailure) {
-                failure.addSuppressed(cleanupFailure);
-            }
             throw new IllegalStateException("Could not persist Platinum economy balances.", failure);
+        }
+    }
+
+    private void validateSnapshot() throws IOException {
+        org.bukkit.configuration.ConfigurationSection balances = data.getConfigurationSection("balances");
+        if (balances == null) return;
+        for (String rawId : balances.getKeys(false)) {
+            try {
+                UUID.fromString(rawId);
+                BigDecimal value = new BigDecimal(data.getString("balances." + rawId, ""));
+                BigDecimal normalized = value.setScale(2, RoundingMode.UNNECESSARY);
+                if (normalized.signum() < 0 || normalized.compareTo(MAX_BALANCE) > 0) {
+                    throw new IllegalArgumentException("Balance is outside the permitted range.");
+                }
+            } catch (RuntimeException invalid) {
+                throw new IOException("Invalid stored economy balance for account " + rawId + ".", invalid);
+            }
+        }
+    }
+
+    private void preserveCorruptSnapshot() throws IOException {
+        if (!Files.exists(file)) return;
+        Path corrupt = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
+        Files.copy(file, corrupt, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /**
+     * Rotates only a parseable primary snapshot into .bak. A corrupt primary is
+     * preserved separately and never allowed to overwrite the last good backup.
+     */
+    private void writeSnapshot(boolean rotateBackup) throws IOException {
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
+        if (rotateBackup && Files.exists(file)) {
+            YamlConfiguration previous = new YamlConfiguration();
+            boolean previousValid = true;
+            try {
+                previous.load(file.toFile());
+                validateConfiguration(previous);
+            } catch (IOException | InvalidConfigurationException invalidPrevious) {
+                previousValid = false;
+                preserveCorruptSnapshot();
+                plugin.getLogger().warning("[Economy] Existing balance snapshot was invalid; "
+                        + "preserving it and keeping the previous backup.");
+            }
+            if (previousValid) {
+                Path backupTemporary = backup.resolveSibling(backup.getFileName() + ".tmp");
+                Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                moveReplace(backupTemporary, backup);
+            }
+        }
+
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
+        try {
+            moveReplace(temporary, file);
+        } catch (IOException failure) {
+            Files.deleteIfExists(temporary);
+            throw failure;
+        }
+    }
+
+    private void validateConfiguration(YamlConfiguration configuration) throws IOException {
+        org.bukkit.configuration.ConfigurationSection balances = configuration.getConfigurationSection("balances");
+        if (balances == null) return;
+        for (String rawId : balances.getKeys(false)) {
+            try {
+                UUID.fromString(rawId);
+                BigDecimal value = new BigDecimal(configuration.getString("balances." + rawId, ""));
+                BigDecimal normalized = value.setScale(2, RoundingMode.UNNECESSARY);
+                if (normalized.signum() < 0 || normalized.compareTo(MAX_BALANCE) > 0) {
+                    throw new IllegalArgumentException("Balance is outside the permitted range.");
+                }
+            } catch (RuntimeException invalid) {
+                throw new IOException("Invalid stored economy balance for account " + rawId + ".", invalid);
+            }
+        }
+    }
+
+    private void moveReplace(Path source, Path destination) throws IOException {
+        try {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 }
