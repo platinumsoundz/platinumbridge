@@ -714,7 +714,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityPlayersClick(Player player,String action,int slot){
-        if(slot==49){if("trust".equals(action))openProperty(player,0);else openCommunity(player);return;}
+        if(slot==49){if("trust".equals(action)||"untrust".equals(action))openProperty(player,0);else openCommunity(player);return;}
         int index=slot-9;if(index<0||index>=36)return;
         if("friends".equals(action)){
             List<UUID> friends=plugin.getCommunityModule().service().friends(player.getUniqueId());
@@ -770,7 +770,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else inventory.setItem(4,button(Material.FILLED_MAP,ChatColor.GREEN+claim.name(),
                 "Owner: "+Bukkit.getOfflinePlayer(claim.owner()).getName(),
                 "Trusted builders: "+claim.members().size(),
-                "Guild property: "+(claim.guildId()==null?"No":plugin.getCommunityModule().service().guildName(claim.owner())),
+                "Guild property: "+(claim.guildId()==null?"No":plugin.getCommunityModule().service().guildNameById(claim.guildId())),
                 "Chunk: "+claim.chunkX()+", "+claim.chunkZ()));
         inventory.setItem(11,button(Material.GRASS_BLOCK,ChatColor.GREEN+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
         inventory.setItem(13,button(Material.RED_BED,ChatColor.AQUA+"Set Property Home","Save your current location inside your property."));
