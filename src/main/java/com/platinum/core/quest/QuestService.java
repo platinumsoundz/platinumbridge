@@ -124,9 +124,10 @@ public final class QuestService implements Listener {
         if(achievement==null)return;PlayerProfile p;
         try{p=profile(player);}catch(RuntimeException failure){return;}
         String key="achievements."+id;if(p.longStatistic(key)==1)return;
-        long total=p.longStatistic("achievements.total");p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);
-        if(!persist(player,p)){p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);return;}
-        player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title());
+        long total=p.longStatistic("achievements.total"),points=p.longStatistic("achievements.points");
+        p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);p.setLongStatistic("achievements.points",points+10L);
+        if(!persist(player,p)){p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);p.setLongStatistic("achievements.points",points);return;}
+        player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title()+" (+10 points)");
     }
     private boolean persist(Player player,PlayerProfile profile){
         try{profiles.profiles().save(profile);return true;}
