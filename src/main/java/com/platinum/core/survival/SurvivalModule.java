@@ -1495,7 +1495,7 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     private boolean isHot(Player player) {
-        String biome = player.getLocation().getBlock().getBiome().getKeyOrThrow().getKey().toUpperCase(java.util.Locale.ROOT);
+        String biome = player.getLocation().getBlock().getBiome().getKey().getKey().toUpperCase(java.util.Locale.ROOT);
         return biome.contains("DESERT") || biome.contains("BADLANDS") || biome.contains("SAVANNA")
                 || biome.contains("NETHER") || biome.contains("BASALT")
                 || biome.contains("CRIMSON_FOREST") || biome.contains("WARPED_FOREST");
