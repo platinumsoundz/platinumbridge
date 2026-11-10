@@ -195,7 +195,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 ? 1.0D + Math.min(0.25D, (depth / 64.0D) * 0.02D) : 1.0D;
         double event = 1.0D;
         if (config.getBoolean("core.mobs.scaling.by-events", false)) {
-            event = config.getDouble("core.mobs.scaling.event-multiplier", 1.0D);
+            double eventFallback = config.getDouble("core.mobs.scaling.event-multiplier", 1.0D);
             try {
                 var platinum = (Platinum) plugin;
                 for (var active : platinum.getSurvivalModule().eventDirector().snapshots()) {
@@ -208,7 +208,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                             || location.getBlockZ() < region.minZ() || location.getBlockZ() > region.maxZ()) continue;
                     String eventKey = active.plan().kind().name().toLowerCase(java.util.Locale.ROOT)
                             .replace('_', '-');
-                    event = config.getDouble("core.mobs.scaling.event-multipliers." + eventKey, event);
+                    event = config.getDouble("core.mobs.scaling.event-multipliers." + eventKey, eventFallback);
                     break;
                 }
             } catch (RuntimeException ignored) {
