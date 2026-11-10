@@ -38,6 +38,10 @@
 - Exposed the history through `/platinum survival status`.
 - Added shelter quality scoring from roof coverage and enclosure. Acid Rain exposure now recognises a solid roof directly above the player; it checks only already-loaded nearby chunks and treats unavailable neighbouring chunk data conservatively.
 
+### Event HUD and medical follow-up
+- Added a regional, owner-scoped Event Director boss bar for warning/active/paused/resolution phases. It displays event type, phase, remaining active-time progress and the player's contribution; it is cleared when the player leaves the region or event systems are disabled.
+- Added Activated Charcoal as a tagged medical supply and recipe; it clears food poisoning through the same save-before-consume treatment transaction and rollback path as other medical items.
+
 ### Focused test source added
 - Event lifecycle, region overlap/preview, phase transitions, pause/resume, contribution cooldown, duplicate reward claims and unsafe bounds.
 - Event persistence round-trip, paused-state recovery, invalid-primary backup fallback and empty-store handling.
@@ -50,10 +54,10 @@
 ## Remaining Batch 12 work
 
 1. Add a richer Supply Drop landing/claim objective, visible HUD progress and explicit restart recovery status. Current item adapter deliberately avoids forced chunk loads and duplicate respawn.
-2. Add event HUD/boss-bar progress and richer objective variety/contribution feedback across the four active adapters; implement bounded effects and cleanup for remaining event types.
-3. Add food and water contamination, disease stages, treatment and safe-water identification; current food-poisoning handling remains limited.
+2. Add richer objective variety and contribution feedback across active adapters; the regional boss-bar HUD is now wired, but needs Paper and Bedrock runtime review.
+3. Add food and water contamination, disease stages and safe-water identification; infection progression and food-poisoning recovery/treatment exist, but contamination sources and safe-water identification remain missing.
 4. Complete shelter material/heat/water scoring and player feedback; current shelter scoring is an initial roof/enclosure measure.
-5. Add medical stations with ownership, treatment timing, cancellation and safe item refund.
+5. Add medical stations with ownership, treatment timing, cancellation and safe item refund; portable tagged medical supplies are implemented, not stations.
 6. Implement drought/flood/meteor only after a world-change journal, protection/claim checks, chunk-safe queue, emergency restore and restart recovery exist. Until then these remain non-destructive placeholders and must not edit terrain.
 7. Add event schedule/history UI and clearer player warning/status presentation; staff commands are currently the control path.
 8. Add runtime acceptance for event lifecycle, pause/restart recovery, reward idempotency, Java/Bedrock HUD and chunk/region safety.
