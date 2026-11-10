@@ -40,7 +40,7 @@
 
 ## Scope boundaries and deliberate deferrals
 
-- Fixed-price listings plus buyer offers provide the first sell-order/bid workflow; a separate reserved-funds global buy-order book is not included in this batch.
+- Fixed-price listings plus buyer offers provide the first sell-order/bid workflow. Offers do not reserve or escrow buyer funds; the buyer balance is checked again when the seller accepts. A separate reserved-funds global buy-order book is not included in this batch.
 - Physical in-world stalls with stock blocks/signage and chunk/claim lifecycle are not included; the current marketplace is a durable player listing board.
 - Seasonal/supply-demand price modifiers are intentionally deferred until real market activity can be observed and bounded safely.
 - General player-to-player item trade remains separately gated by its own escrow acceptance switch; this batch adds cash payments and marketplace item settlement, not permission to enable the trade module.
