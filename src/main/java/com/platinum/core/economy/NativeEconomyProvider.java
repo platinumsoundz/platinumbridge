@@ -350,6 +350,16 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             data.set(path + ".changes." + change.accountId() + ".before", change.balanceBefore().toPlainString());
             data.set(path + ".changes." + change.accountId() + ".after", change.balanceAfter().toPlainString());
         }
+        if (!entry.changes().isEmpty()) {
+            data.set(path + ".recipient", entry.changes().get(1).accountId().toString());
+            BigDecimal credited = entry.changes().get(1).balanceAfter()
+                    .subtract(entry.changes().get(1).balanceBefore());
+            BigDecimal fee = entry.amount().subtract(credited);
+            data.set(path + ".fee", fee.toPlainString());
+            if (entry.changes().size() == 3) {
+                data.set(path + ".fee_account", entry.changes().get(2).accountId().toString());
+            }
+        }
     }
 
     private String transactionPath(String transactionId) {
