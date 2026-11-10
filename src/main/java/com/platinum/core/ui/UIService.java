@@ -117,7 +117,7 @@ public final class UIService implements AutoCloseable {
             if (playerEntries.isEmpty()) entries.remove(player.getUniqueId());
         }
         if (channel == UIChannel.ACTION_BAR) player.sendActionBar(Component.empty());
-        else if (channel == UIChannel.TITLE) player.clearTitle();
+        else if (channel == UIChannel.TITLE) player.resetTitle();
     }
 
     public void clearPlayer(UUID playerId) {
