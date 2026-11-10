@@ -48,10 +48,17 @@ class WorldProfileConfigurationTest {
     }
 
     @Test
-    void usesSafeDefaultsWhenProfileDefinitionsAreMissing() {
+    void usesSafeDefaultsWhenProfileDefinitionsAreMissing() throws Exception {
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.set("core.world-profiles.fallback", "legacy");
-        yaml.set("core.feature-ownership.skills.server", "LEGACY");
+        yaml.loadFromString("""
+                core:
+                  world-profiles:
+                    fallback: legacy
+                    profiles: {}
+                  feature-ownership:
+                    skills:
+                      server: LEGACY
+                """);
 
         WorldProfileConfiguration config = WorldProfileConfiguration.load(yaml);
 
