@@ -9,6 +9,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
@@ -330,9 +332,45 @@ public final class QuestService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onVillagerInteract(PlayerInteractEntityEvent event) {
-        if (!(event.getRightClicked() instanceof Villager)) return;
-        advance(event.getPlayer(), "interact_npc");
-        startGuideDialogue(event.getPlayer());
+        if (!(event.getRightClicked() instanceof Villager) || event.getHand() != EquipmentSlot.HAND) return;
+        Player player = event.getPlayer();
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (held.getType() == Material.BREAD && profile(player).longStatistic("quests.deliver_item.accepted") == 1L) {
+            if (deliverBread(player, held)) event.setCancelled(true);
+        }
+        advance(player, "interact_npc");
+        startGuideDialogue(player);
+    }
+    private boolean deliverBread(Player player, ItemStack held) {
+        if (held.getAmount() < 3) {
+            player.sendMessage(ChatColor.YELLOW + "The village delivery requires three bread.");
+            return false;
+        }
+        PlayerProfile profile;
+        try { profile = profile(player); }
+        catch (RuntimeException failure) { return false; }
+        if (profile.longStatistic("quests.deliver_item.completed") == 1L
+                || profile.longStatistic("quests.deliver_item.accepted") != 1L) return false;
+        int previousAmount = held.getAmount();
+        long previousProgress = profile.longStatistic("quests.deliver_item.progress");
+        long previousAccepted = profile.longStatistic("quests.deliver_item.accepted");
+        if (previousAmount == 3) player.getInventory().setItemInMainHand(null);
+        else held.setAmount(previousAmount - 3);
+        profile.setLongStatistic("quests.deliver_item.progress", 1L);
+        profile.setLongStatistic("quests.deliver_item.accepted", 0L);
+        var reward = commitReward(player, profile, "quests.deliver_item.completed", 45L, "first_quest");
+        if (!reward.committed()) {
+            player.getInventory().setItemInMainHand(new ItemStack(Material.BREAD, previousAmount));
+            profile.setLongStatistic("quests.deliver_item.progress", previousProgress);
+            profile.setLongStatistic("quests.deliver_item.accepted", previousAccepted);
+            player.sendMessage(ChatColor.RED + "The delivery could not be saved. Your bread has been returned.");
+            return false;
+        }
+        player.sendMessage(ChatColor.GREEN + "Village delivery complete! +45 Platinum XP.");
+        notifyAchievement(player, reward.stagedValue());
+        try { plugin.getCommunityModule().service().awardGuildXp(player, 10L); }
+        catch (RuntimeException ignored) { }
+        return true;
     }
     private void startGuideDialogue(Player player) {
         if (dialogueSessions.size() >= MAXIMUM_DIALOGUE_SESSIONS) {
