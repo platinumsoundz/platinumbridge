@@ -37,7 +37,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 
 Batch 9 has closed the source-side configuration, readiness, spawn-safety and menu-audit findings. The details and evidence boundary are recorded in [Batch 9 Completion](BATCH_9_COMPLETION.md).
 
-1. **Build and JAR remain unverified.** The latest inspected Gradle workflow attempt failed before any job steps were available and produced no artifact. This is runner infrastructure failure, not a compiler result. Continue source work independently; do not claim a clean build or issue an unverified JAR.
+1. **Build and JAR remain unverified.** The latest inspected Gradle workflow attempt (run 42767991967) failed before any job steps were available and produced no artifact. This is runner infrastructure failure, not a compiler result. Continue source work independently; do not claim a clean build or issue an unverified JAR.
 2. **Adventure/Vehicle configuration coverage is closed in source.** Typed validation, bounded values, safe disabled defaults, parent/child policy and focused tests are committed. Tests remain unexecuted.
 3. **Module and feature readiness are now distinct in diagnostics.** Module lifecycle state and Adventure/Vehicle gameplay switches are shown separately; Admin controls cannot enable child switches while their parent is off.
 4. **Live host compatibility remains unconfirmed.** The repository targets Java 25 and Paper API 26.1.2; confirm the actual MineKeep backend/proxy version before installation.
