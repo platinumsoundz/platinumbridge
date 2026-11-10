@@ -1,6 +1,6 @@
 # Batch 12 — Survival Depth and World-Event Director Progress
 
-**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed.  
+**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `b4909c38cd8208b1f41e32a93cdba55a7aeb22c6`.  
 **Branch:** `feature/standalone-core`  
 **Updated:** 2026-11-10
 
