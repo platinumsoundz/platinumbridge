@@ -84,12 +84,18 @@ public final class SurvivalModule implements PlatinumModule {
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "items"); }
     @Override public String displayName() { return "Platinum Survival, Health & Events"; }
 
+    public boolean isFeatureEnabled(String feature) {
+        if (moduleContext == null || feature == null || !feature.matches("[a-z-]+")) return false;
+        return moduleContext.plugin().getConfig().getBoolean("core.survival.features." + feature, true);
+    }
+
     @Override public void enable(ModuleContext context) {
         this.moduleContext = context;
         this.identities = itemModule.identities();
         this.medicalItems = new MedicalItemFactory(identities);
         if (!context.plugin().getConfig().getBoolean("core.modules.survival.enabled", true)) return;
-        if (context.plugin().getConfig().getBoolean("core.survival.medical-recipes.enabled", true)) {
+        if (isFeatureEnabled("injuries")
+                && context.plugin().getConfig().getBoolean("core.survival.medical-recipes.enabled", true)) {
             registerMedicalRecipes(context);
         }
         context.registerListener(new SurvivalListener(context));
@@ -177,6 +183,7 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     public boolean hasStamina(Player player, double required) {
+        if (!isFeatureEnabled("stamina")) return true;
         if (player == null || !player.isOnline() || !Double.isFinite(required) || required < 0.0D) return false;
         if (required == 0.0D) return true;
         try {
@@ -188,6 +195,7 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     public boolean consumeStamina(Player player, String action, double cost) {
+        if (!isFeatureEnabled("stamina")) return true;
         if (player == null || !player.isOnline() || !Double.isFinite(cost) || cost < 0.0D) return false;
         if (cost == 0.0D) return true;
         try {
@@ -211,7 +219,7 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     private void drainActionStamina(Player player, String action, double configuredCost) {
-        if (configuredCost <= 0.0D || !Double.isFinite(configuredCost)) return;
+        if (!isFeatureEnabled("stamina") || configuredCost <= 0.0D || !Double.isFinite(configuredCost)) return;
         try {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
             double before = profile.statistic(STAMINA);
@@ -231,6 +239,7 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     private void tickStamina(ModuleContext context) {
+        if (!isFeatureEnabled("stamina")) return;
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             try {
@@ -259,6 +268,7 @@ public final class SurvivalModule implements PlatinumModule {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                if (isFeatureEnabled("thirst")) {
                 double drainPerMinute = Math.max(0.0D, config.getDouble("core.survival.thirst.drain-per-minute", 0.8D));
                 if (player.isSprinting()) drainPerMinute *= config.getDouble("core.survival.thirst.sprint-multiplier", 1.8D);
                 if (isHot(player)) drainPerMinute *= config.getDouble("core.survival.thirst.heat-multiplier", 1.5D);
@@ -271,6 +281,8 @@ public final class SurvivalModule implements PlatinumModule {
                 } else if (thirst <= 20) {
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"));
                 }
+                }
+                if (isFeatureEnabled("temperature")) {
                 double temperature = p.statistic(TEMPERATURE);
                 boolean hotEnvironment = isHot(player);
                 boolean coldEnvironment = isCold(player);
@@ -291,10 +303,12 @@ public final class SurvivalModule implements PlatinumModule {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Heatstroke: cool down and hydrate!"));
                 }
-                if (p.statistic(FOOD_POISONING) > 0) {
+                }
+                if (isFeatureEnabled("food-illness") && p.statistic(FOOD_POISONING) > 0) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
                     p.setStatistic(FOOD_POISONING, Math.max(0, p.statistic(FOOD_POISONING) - 0.1));
                 }
+                if (isFeatureEnabled("injuries")) {
                 // Serious injuries recover slowly only while the player is genuinely at rest.
                 if (!player.isSprinting() && player.getVelocity().lengthSquared() < 0.0025D) {
                     double sprainRecovery = Math.max(0.0D,
@@ -339,6 +353,7 @@ public final class SurvivalModule implements PlatinumModule {
                         player.sendMessage("§4Your infection has worsened. Find antibiotics immediately.");
                     }
                 }
+                }
             } catch (IOException | RuntimeException ex) {
                 reportFailure("player survival update", player, ex);
             }
@@ -346,6 +361,14 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     private void tickEvents(ModuleContext context) {
+        if (!isFeatureEnabled("world-events")) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                context.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
+                context.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+            }
+            bloodMoons.clear(); acidStorms.clear(); bloodMoonStarts.clear(); acidStormStarts.clear();
+            return;
+        }
         long now = System.currentTimeMillis();
         for (World world : Bukkit.getWorlds()) {
             Long acidEnd = acidStorms.get(world.getUID());
@@ -425,7 +448,7 @@ public final class SurvivalModule implements PlatinumModule {
     /** Applies exposure on the event heartbeat, including to stationary players. */
     private void tickAcidRainPlayers(ModuleContext context, long now) {
         var config = context.plugin().getConfig();
-        if (!config.getBoolean("core.survival.events.acid-rain-enabled", true)) return;
+        if (!isFeatureEnabled("world-events") || !config.getBoolean("core.survival.events.acid-rain-enabled", true)) return;
         long intervalMillis = Math.max(1L, config.getLong(
                 "core.survival.events.acid-rain-damage-interval-seconds", 10L)) * 1_000L;
         double damage = Math.max(0.0D, config.getDouble("core.survival.events.acid-rain-damage", 1.0D));
@@ -470,11 +493,15 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     public boolean isBloodMoonActive(World world) {
+        if (!isFeatureEnabled("world-events") || !moduleContext.plugin().getConfig()
+                .getBoolean("core.survival.events.blood-moon-enabled", true)) return false;
         Long end = bloodMoons.get(world.getUID());
         return end != null && System.currentTimeMillis() < end;
     }
 
     public boolean isAcidRainActive(World world) {
+        if (!isFeatureEnabled("world-events") || !moduleContext.plugin().getConfig()
+                .getBoolean("core.survival.events.acid-rain-enabled", true)) return false;
         Long end = acidStorms.get(world.getUID());
         return end != null && System.currentTimeMillis() < end && world.hasStorm() && !world.isThundering();
     }
@@ -598,6 +625,7 @@ public final class SurvivalModule implements PlatinumModule {
         }
 
         @EventHandler(ignoreCancelled = true) public void onFood(PlayerItemConsumeEvent e) {
+            if (!isFeatureEnabled("food-illness")) return;
             Material food = e.getItem().getType();
             double chance = switch (food) {
                 case ROTTEN_FLESH -> 0.40D;
@@ -617,6 +645,7 @@ public final class SurvivalModule implements PlatinumModule {
         }
 
         @EventHandler(ignoreCancelled = true) public void onDrink(PlayerItemConsumeEvent e) {
+            if (!isFeatureEnabled("thirst")) return;
             if (e.getItem().getType() != Material.POTION
                     || !(e.getItem().getItemMeta() instanceof PotionMeta meta)
                     || meta.getBasePotionType() != PotionType.WATER) return;
@@ -630,6 +659,7 @@ public final class SurvivalModule implements PlatinumModule {
         }
 
         @EventHandler public void onMedicalUse(PlayerInteractEvent e) {
+            if (!isFeatureEnabled("injuries")) return;
             Action action = e.getAction();
             if ((action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK)
                     || e.getHand() != EquipmentSlot.HAND) return;
@@ -704,6 +734,7 @@ public final class SurvivalModule implements PlatinumModule {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onDamage(EntityDamageEvent e) {
+            if (!isFeatureEnabled("injuries")) return;
             if (!(e.getEntity() instanceof Player player) || player.getGameMode() == GameMode.CREATIVE
                     || player.getGameMode() == GameMode.SPECTATOR) return;
             try {
@@ -752,6 +783,7 @@ public final class SurvivalModule implements PlatinumModule {
 
 
         @EventHandler public void onSpawn(CreatureSpawnEvent e) {
+            if (!isFeatureEnabled("world-events")) return;
             if (!(e.getEntity() instanceof Monster mob) || !isBloodMoon(mob.getWorld())) return;
             mob.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 6000, 0, true, false, true));
             mob.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 6000, 0, true, false, true));
