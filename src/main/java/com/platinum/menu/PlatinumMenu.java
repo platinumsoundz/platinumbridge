@@ -612,7 +612,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openRpgSystems(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "Movement & Flight Controls");
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "Admin & Developer Systems");
         for (int i = 0; i < RPG_SETTING_PATHS.length; i++) {
             String path = RPG_SETTING_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
