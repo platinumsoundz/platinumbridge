@@ -121,6 +121,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleSurvival(sender, args);
             return true;
         }
+        if (args.length > 0 && "spawn".equalsIgnoreCase(args[0])) {
+            handleSpawn(sender, args);
+            return true;
+        }
         if (args.length > 0 && "event".equalsIgnoreCase(args[0])) {
             handleEventDirector(sender, args);
             return true;
@@ -274,6 +278,37 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             default -> {moderator.sendMessage(ChatColor.RED+"Unknown moderation action. Use /platinum moderate help.");return;}
         }
         if(!success)moderator.sendMessage(ChatColor.RED+"Moderation action was not completed. Check permissions, target, reason length and duration.");
+    }
+
+    private void handleSpawn(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "developer.spawn.edit")) return;
+        if (args.length < 2 || args.length > 3 || !"scan".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum spawn scan [radius-in-chunks]");
+            return;
+        }
+        int radius = plugin.getConfig().getInt("core.spawn-village.scan-radius-chunks", 512);
+        if (args.length == 3) {
+            try {
+                radius = Integer.parseInt(args[2]);
+                if (radius < 16 || radius > 1024) throw new NumberFormatException();
+            } catch (NumberFormatException invalid) {
+                sender.sendMessage(ChatColor.RED + "Radius must be between 16 and 1024 chunks.");
+                return;
+            }
+        }
+        if (Bukkit.getWorlds().isEmpty() || plugin.getSpawnVillageModule() == null) {
+            sender.sendMessage(ChatColor.RED + "No world or Spawn Village service is available.");
+            return;
+        }
+        var world = Bukkit.getWorlds().get(0);
+        try {
+            var result = plugin.getSpawnVillageModule().service()
+                    .scanNearestVillageAndSetSpawn(world, radius);
+            sender.sendMessage((result.success() ? ChatColor.GREEN : ChatColor.RED) + result.message());
+        } catch (RuntimeException failure) {
+            sender.sendMessage(ChatColor.RED + "Village scanning failed safely; existing spawn settings were kept.");
+            plugin.getLogger().warning("[SpawnVillage] Nearest-village scan failed: " + failure.getMessage());
+        }
     }
 
     private void handleSurvival(CommandSender sender, String[] args) {
