@@ -9,7 +9,7 @@ public final class PropertyModule implements PlatinumModule {
     private PropertyService service;
     @Override public String id(){return "properties";}
     @Override public String displayName(){return "Player Properties";}
-    @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles","audit");}
+    @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles","audit","spawn-village");}
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();service=new PropertyService(plugin);
         if(plugin.getConfig().getBoolean("core.properties.enabled",true))context.registerListener(service);
