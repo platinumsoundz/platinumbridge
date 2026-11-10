@@ -16,11 +16,16 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.temporal.WeekFields;
 
 /** Profile-backed starter quest board with event-driven objectives and automatic rewards. */
 public final class QuestService implements Listener {
     public record Quest(String id,String title,String description,Material icon,long target,int rewardXp) { }
     public record Achievement(String id,String title,String description,Material icon) { }
+    public record Challenge(String id,String title,String description,String objective,String period,long target,int rewardXp,Material icon) { }
+    public record ChallengeState(Challenge challenge,long progress,boolean completed) { }
     public record AchievementState(Achievement achievement,boolean unlocked) { }
     public record QuestState(Quest quest,long progress,boolean accepted,boolean completed) {
         public long remaining(){return Math.max(0,quest.target()-progress);}
@@ -31,7 +36,12 @@ public final class QuestService implements Listener {
             new Achievement("party_founder","Adventuring Party","Create your first party.",Material.SHIELD),
             new Achievement("guild_founder","Guild Founder","Create your first guild.",Material.BANNER),
             new Achievement("property_owner","Homeowner","Claim your first property.",Material.OAK_DOOR),
-            new Achievement("decorator","Interior Designer","Place your first piece of furniture.",Material.OAK_STAIRS));
+            new Achievement("decorator","Interior Designer","Place your first piece of furniture.",Material.OAK_STAIRS),
+            new Achievement("challenge_first","Challenge Accepted","Complete your first rotating challenge.",Material.NETHER_STAR));
+    private static final List<Challenge> CHALLENGES=List.of(
+            new Challenge("daily_wood","Daily Supplies","Gather ten logs today.","gather_wood","daily",10,40,Material.OAK_LOG),
+            new Challenge("weekly_hunter","Weekly Protector","Defeat twenty hostile monsters this week.","monster_hunter","weekly",20,120,Material.IRON_SWORD),
+            new Challenge("monthly_angler","Monthly Catch","Catch thirty fish this month.","angler","monthly",30,250,Material.FISHING_ROD));
     private static final List<Quest> QUESTS=List.of(
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
             new Quest("monster_hunter","Village Protector","Defeat three hostile monsters.",Material.IRON_SWORD,3,50),
@@ -67,6 +77,52 @@ public final class QuestService implements Listener {
     public List<AchievementState> achievements(Player player){
         PlayerProfile p=profile(player);return ACHIEVEMENTS.stream().map(a->new AchievementState(a,p.longStatistic("achievements."+a.id())==1)).toList();
     }
+    public List<ChallengeState> challengeStates(Player player){
+        PlayerProfile p=profile(player);List<ChallengeState> states=new java.util.ArrayList<>();
+        for(Challenge challenge:CHALLENGES){
+            long period=currentPeriod(challenge.period());String path="challenges."+challenge.id()+".";
+            long stored=p.longStatistic(path+"period"),progress=p.longStatistic(path+"progress"),completed=p.longStatistic(path+"completed");
+            if(stored!=period){
+                p.setLongStatistic(path+"period",period);p.setLongStatistic(path+"progress",0);p.setLongStatistic(path+"completed",0);
+                if(!persist(player,p)){p.setLongStatistic(path+"period",stored);p.setLongStatistic(path+"progress",progress);p.setLongStatistic(path+"completed",completed);}
+                else{progress=0;completed=0;}
+            }
+            states.add(new ChallengeState(challenge,progress,completed==1));
+        }
+        return List.copyOf(states);
+    }
+    private long currentPeriod(String period){
+        LocalDate date=LocalDate.now(ZoneOffset.UTC);
+        return switch(period){
+            case "daily"->date.toEpochDay();
+            case "weekly"->(long)WeekFields.ISO.weekBasedYear().getFrom(date)*100L+WeekFields.ISO.weekOfWeekBasedYear().getFrom(date);
+            case "monthly"->(long)date.getYear()*100L+date.getMonthValue();
+            default->0L;
+        };
+    }
+    private void advanceChallenges(Player player,String objective){
+        PlayerProfile p;
+        try{p=profile(player);}catch(RuntimeException failure){return;}
+        for(Challenge challenge:CHALLENGES){
+            if(!challenge.objective().equals(objective))continue;
+            String path="challenges."+challenge.id()+".";long period=currentPeriod(challenge.period());
+            long oldPeriod=p.longStatistic(path+"period"),oldProgress=p.longStatistic(path+"progress"),oldCompleted=p.longStatistic(path+"completed");
+            if(oldPeriod!=period){p.setLongStatistic(path+"period",period);p.setLongStatistic(path+"progress",0);p.setLongStatistic(path+"completed",0);oldProgress=0;oldCompleted=0;}
+            if(oldCompleted==1)continue;
+            long next=Math.min(challenge.target(),oldProgress+1);
+            p.setLongStatistic(path+"progress",next);
+            if(next>=challenge.target())p.setLongStatistic(path+"completed",1);
+            if(!persist(player,p)){
+                p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);p.setLongStatistic(path+"completed",oldCompleted);continue;
+            }
+            if(next>=challenge.target()){
+                player.giveExp(challenge.rewardXp());
+                player.sendMessage(ChatColor.GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" XP");
+                awardAchievement(player,"challenge_first");
+            }
+        }
+    }
+
     public void awardAchievement(Player player,String id){
         Achievement achievement=ACHIEVEMENTS.stream().filter(a->a.id().equals(id)).findFirst().orElse(null);
         if(achievement==null)return;PlayerProfile p;
@@ -111,6 +167,7 @@ public final class QuestService implements Listener {
                 awardAchievement(player,"first_quest");
             }else player.sendMessage(ChatColor.GRAY+q.title()+": "+next+"/"+q.target());
         }
+        advanceChallenges(player,objective);
     }
     @EventHandler(ignoreCancelled=true)
     public void onBreak(BlockBreakEvent event){
