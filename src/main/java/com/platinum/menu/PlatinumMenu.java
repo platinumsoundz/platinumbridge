@@ -833,7 +833,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openQuestBoard(player);
             return;
         }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20};
         var states = plugin.getQuestModule().service().states(player);
         for (int i = 0; i < slots.length && i < states.size(); i++) {
             if (slot != slots[i]) continue;
