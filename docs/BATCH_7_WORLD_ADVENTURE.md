@@ -20,7 +20,7 @@
 - Added an opt-in rotating Wildlife Survey activity targeting a bounded catalogue of vanilla hostile species.
 - Activity duration, interval, kill target and vanilla XP reward are configurable and clamped.
 - Per-player progress and completion are saved under a unique activity token. Progress and completion counters roll back in memory if the profile save fails.
-- Activity tracking is independent of the bestiary switch; disabling bestiary does not silently disable wildlife activities.
+- Spawner-farmed monsters are excluded from both bestiary and Wildlife Survey progress. Activity tracking is independent of the bestiary switch; disabling bestiary does not silently disable wildlife activities.
 - Biome exploration and timed wildlife hunts provide the first exploration/ecology loop without introducing uncontrolled natural spawning or block/world edits.
 
 ### Vehicle garage and checkpoint racing
