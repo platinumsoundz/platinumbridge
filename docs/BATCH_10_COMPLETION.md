@@ -30,6 +30,6 @@ Batch 10 unifies the player progression journey, native skills/professions, clai
 - Test Java and Bedrock clients and verify actual target server compatibility.
 - No JAR, Paper runtime acceptance or MineKeep compatibility is claimed.
 
-Latest Maven Paper Build run `42774513849` and Gradle Paper plugin build run `42774513774` failed before job steps/logs were available; the Maven run produced no artifact. Treat this as runner/setup failure, not proof of a code failure or success.
+Latest Maven Paper Build run `42774993687` and Gradle Paper plugin build run `42774993764` failed before job steps/logs were available; the Maven run produced no artifact. Treat this as runner/setup failure, not proof of a code failure or success.
 
 No merge, release, live config change, deployment, data migration or legacy-plugin removal was performed.
