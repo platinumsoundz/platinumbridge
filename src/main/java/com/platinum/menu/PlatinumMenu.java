@@ -724,6 +724,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if("friends".equals(action))choices.addAll(plugin.getCommunityModule().service().friends(player.getUniqueId()));
         else if("untrust".equals(action))choices.addAll(plugin.getPropertyModule().service().trusted(player));
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
+        else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
         else{
             List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
             online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
@@ -733,14 +734,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
                 "friends".equals(action)?ChatColor.DARK_AQUA+"Your Friends":
                         "untrust".equals(action)?ChatColor.DARK_AQUA+"Trusted Builders":
-                        "officer".equals(action)?ChatColor.GOLD+"Guild Members • Officer Ranks":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
+                        "officer".equals(action)?ChatColor.GOLD+"Guild Members • Officer Ranks":
+                        "visit".equals(action)?ChatColor.GREEN+"Public Properties":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
-                            "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:Material.PLAYER_HEAD,
-                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:ChatColor.AQUA)+(name==null?id.toString():name),
+                            "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:Material.PLAYER_HEAD,
+                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:"visit".equals(action)?ChatColor.GREEN:ChatColor.AQUA)+(name==null?id.toString():name),
                     "friends".equals(action)?"Click to remove this friend.":
-                            "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":"Click to "+action+" with this player."));
+                            "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":
+                            "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":"Click to "+action+" with this player."));
         }
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
@@ -772,10 +775,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "mail"->{plugin.getCommunityModule().service().beginMail(player,targetId);yield true;}
             case "report"->{plugin.getCommunityModule().service().beginReport(player,targetId);yield true;}
             case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,targetId);
+            case "visit"->plugin.getPropertyModule().service().visitPublicProperty(player,targetId);
             default->false;
         };
+        if("visit".equals(action)){if(success)player.closeInventory();else player.sendMessage(ChatColor.RED+"That property is no longer public or its home is unsafe.");return;}
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
-        if(success&&!action.equals("mail")&&!action.equals("report"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
+        if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
     }
 
@@ -803,6 +808,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else inventory.setItem(4,button(Material.FILLED_MAP,ChatColor.GREEN+claim.name(),
                 "Owner: "+Bukkit.getOfflinePlayer(claim.owner()).getName(),
                 "Trusted builders: "+claim.members().size(),
+                "Public visits: "+(service.publicVisits(claim)?"ON":"OFF"),
                 "Guild property: "+(claim.guildId()==null?"No":(moduleEnabled("community")?plugin.getCommunityModule().service().guildNameById(claim.guildId()):"Linked guild")),
                 "Chunk: "+claim.chunkX()+", "+claim.chunkZ()));
         inventory.setItem(11,button(Material.GRASS_BLOCK,ChatColor.GREEN+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
@@ -811,6 +817,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(17,button(Material.PLAYER_HEAD,ChatColor.GREEN+"Trust an Online Player","Give a visitor build permissions on your property."));
         inventory.setItem(18,button(Material.BARRIER,ChatColor.RED+"Remove Trusted Builder","Choose a current trusted builder to revoke access."));
         inventory.setItem(19,button(Material.OAK_STAIRS,ChatColor.GOLD+"Furniture Catalogue","Place decorative furniture using matching items from your inventory."));
+        if(claim!=null&&claim.owner().equals(player.getUniqueId())){
+            inventory.setItem(20,button(service.publicVisits(claim)?Material.LIME_DYE:Material.GRAY_DYE,
+                    ChatColor.AQUA+"Public Visits: "+(service.publicVisits(claim)?"ON":"OFF"),
+                    "Allow or prevent visitors from teleporting to your saved property home."));
+            inventory.setItem(21,button(Material.COMPASS,ChatColor.GREEN+"Visit Public Properties","Browse online players who have opted in to public visits."));
+        }
         inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
                 confirm==1?ChatColor.RED+"Confirm Unclaim":ChatColor.RED+"Unclaim Property",
                 "This removes the claim protection; it does not delete blocks.",
@@ -845,6 +857,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==17){openCommunityPlayers(player,"trust");return;}
         if(slot==18){openCommunityPlayers(player,"untrust");return;}
         if(slot==19){openPropertyFurniture(player);return;}
+        if(slot==20){boolean ok=service.togglePublicVisits(player);player.sendMessage(ok?ChatColor.GREEN+"Public visit setting updated.":ChatColor.RED+"Only the property owner can change public visits.");openProperty(player,0);return;}
+        if(slot==21){openCommunityPlayers(player,"visit");return;}
         if(slot==22){
             if(confirm==0){openProperty(player,1);return;}
             boolean ok=service.unclaim(player);player.sendMessage(ok?ChatColor.YELLOW+"Property unclaimed.":ChatColor.RED+"Only the owner can unclaim this property.");openProperty(player,0);
