@@ -11,9 +11,6 @@ permissions:
   platinum.developer:
     description: Access validated Platinum developer tools.
     default: op
-  platinum.spawn-village:
-    description: Edit and apply protected spawn-village blueprints.
-    default: op
 
 commands:
   platinum:
