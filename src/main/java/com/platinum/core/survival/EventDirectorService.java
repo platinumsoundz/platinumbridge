@@ -349,6 +349,10 @@ public final class EventDirectorService {
         return events.values().stream().map(EventDirectorService::snapshot).toList();
     }
 
+    public synchronized boolean hasNonTerminalEvents() {
+        return events.values().stream().anyMatch(event -> !isTerminal(event.status));
+    }
+
     private static Snapshot snapshot(RuntimeEvent event) {
         return new Snapshot(event.plan, event.status, event.phaseStartedAt, event.pausedAt,
                 event.total, event.contributions.size(), event.rewardClaims.size());
