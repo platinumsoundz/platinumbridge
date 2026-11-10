@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Phase 1 (Batches 0–8) source scope complete; Phase 1 verification open; Phase 2 plan is Batches 9–16
+**Current work:** Batch 9 in progress — Adventure/Vehicle typed config validation and tests committed; build/JAR/runtime verification still open
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -18,6 +18,15 @@
 - Batch 9 closes the initial audit findings and creates the first real private test candidate: add ConfigSchema coverage for Adventure/Vehicle switches; distinguish module-loaded from feature-enabled readiness; audit every Nether Star click path; verify safe defaults; and obtain a real build/JAR plus disposable Paper boot.
 - The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
+
+## Batch 9 — IN PROGRESS (configuration safety slice)
+
+- Added typed validation for Adventure and Vehicle master/sub-feature switches.
+- Added bounded validation for pet limits, biome discovery caps, wildlife activity interval/duration/target/reward and racing rewards.
+- Kept all Adventure and Vehicle gameplay defaults off; clarified that `core.modules.*.enabled` controls service/module loading while `core.adventure.*` and `core.vehicles.*` control gameplay.
+- Added focused tests for malformed config values, safe in-memory fallbacks and disabled defaults.
+- These source changes are committed. Tests have not been executed because the latest Gradle workflow attempt failed before any job steps were available; no compiler/test result or JAR is claimed.
+- Remaining Batch 9 work: module/feature readiness visibility, full Nether Star click-path audit, safe spawn-village configuration checks, actual build/JAR and disposable Paper startup evidence.
 
 ## Owner rules
 
