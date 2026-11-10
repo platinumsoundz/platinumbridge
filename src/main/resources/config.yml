@@ -68,6 +68,13 @@ core:
   trade:
     # Set true only after persistent escrow passes staging restart/dupe acceptance.
     escrow-verified: false
+  marketplace:
+    enabled: true
+    maximum-listings-per-player: 10
+    # Listing duration is chosen per listing and bounded to 1–720 hours.
+    offer-expiry-minutes: 120
+    # Percentage of the gross sale credited to the system fee account (0–0.20).
+    fee-percent: 0.05
   economy:
     monitor:
       # Advisory signals only; no transaction is automatically blocked or punished.
@@ -152,6 +159,8 @@ core:
     quests:
       enabled: true
     community:
+      enabled: true
+    marketplace:
       enabled: true
     properties:
       enabled: true
