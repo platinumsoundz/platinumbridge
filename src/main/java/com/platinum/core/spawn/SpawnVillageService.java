@@ -212,7 +212,8 @@ public final class SpawnVillageService implements Listener {
     public Result setServerSpawn(Player actor){
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();if(region==null||!region.contains(actor.getLocation()))return new Result(false,"Stand inside the configured spawn-village region first.",0);
-        Location l=actor.getLocation();String path="core.spawn-village.spawn-location.";
+        Location l=actor.getLocation();if(!safeSpawnLocation(l))return new Result(false,"Choose a safe arrival point with solid ground and two clear blocks above it.",0);
+        String path="core.spawn-village.spawn-location.";
         Map<String,Object> previous=new HashMap<>();
         for(String key:List.of("world","x","y","z","yaw","pitch"))previous.put(key,plugin.getConfig().get(path+key));
         plugin.getConfig().set(path+"world",l.getWorld().getName());plugin.getConfig().set(path+"x",l.getX());
@@ -230,8 +231,15 @@ public final class SpawnVillageService implements Listener {
         Location target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
                 plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
                 (float)plugin.getConfig().getDouble(path+"pitch"));
-        if(!target.getBlock().isPassable()||!target.clone().add(0,1,0).getBlock().isPassable())return false;
+        if(!safeSpawnLocation(target))return false;
         return player.teleport(target);
+    }
+
+    private boolean safeSpawnLocation(Location location){
+        if(location==null||location.getWorld()==null||!location.getWorld().getWorldBorder().isInside(location))return false;
+        Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
+        return feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()
+                &&!floor.isPassable()&&!floor.isLiquid();
     }
 
     public Result giveRegionWand(Player actor){
