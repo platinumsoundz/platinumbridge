@@ -218,9 +218,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         if (normalizedFee.signum() < 0 || normalizedFee.compareTo(normalized) >= 0) {
             throw new IllegalArgumentException("Transfer fee must be zero or less than the transfer amount.");
         }
-        if (normalizedFee.signum() > 0 && (feeAccount == null
-                || feeAccount.equals(sender) || feeAccount.equals(recipient))) {
-            throw new IllegalArgumentException("A distinct fee account is required for a positive fee.");
+        if (normalizedFee.signum() > 0 && feeAccount != null
+                && (feeAccount.equals(sender) || feeAccount.equals(recipient))) {
+            throw new IllegalArgumentException("A fee account must be separate from both transfer accounts.");
         }
         String path = transactionPath(transactionId);
         if (data.contains(path + ".id")) {
@@ -230,8 +230,9 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                     && recipient.toString().equals(data.getString(path + ".recipient"))
                     && normalized.toPlainString().equals(data.getString(path + ".amount"))
                     && normalizedFee.toPlainString().equals(data.getString(path + ".fee"))
-                    && (normalizedFee.signum() == 0
-                        || feeAccount.toString().equals(data.getString(path + ".fee_account")));
+                    && (feeAccount == null
+                        ? !data.contains(path + ".fee_account")
+                        : feeAccount.toString().equals(data.getString(path + ".fee_account")));
             if (!same) throw new IllegalArgumentException("Transfer ID was already used with different details.");
             return new EconomyTransferOutcome(EconomyTransferOutcome.Status.DUPLICATE,
                     balance(sender), balance(recipient),
@@ -255,7 +256,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         changes.add(new EconomyJournal.AccountChange(sender, senderBefore, senderAfter));
         changes.add(new EconomyJournal.AccountChange(recipient, recipientBefore, recipientAfter));
         BigDecimal feeAfter = BigDecimal.ZERO.setScale(2);
-        if (normalizedFee.signum() > 0) {
+        if (normalizedFee.signum() > 0 && feeAccount != null) {
             BigDecimal feeBefore = balance(feeAccount);
             feeAfter = feeBefore.add(normalizedFee);
             if (feeAfter.compareTo(MAX_BALANCE) > 0) {
@@ -275,7 +276,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         data.set(txPath + ".type", "transfer");
         data.set(txPath + ".recipient", recipient.toString());
         data.set(txPath + ".fee", normalizedFee.toPlainString());
-        if (normalizedFee.signum() > 0) data.set(txPath + ".fee_account", feeAccount.toString());
+        if (normalizedFee.signum() > 0 && feeAccount != null) data.set(txPath + ".fee_account", feeAccount.toString());
         try {
             persist();
         } catch (RuntimeException snapshotFailure) {
