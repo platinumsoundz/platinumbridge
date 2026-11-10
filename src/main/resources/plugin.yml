@@ -11,6 +11,15 @@ permissions:
   platinum.developer:
     description: Access validated Platinum developer tools.
     default: op
+  platinum.moderator:
+    description: Platinum Moderator role; grants only the listed moderation capabilities.
+    default: false
+    children:
+      platinum.moderator.reports: true
+      platinum.moderator.warn: true
+      platinum.moderator.mute: true
+      platinum.moderator.kick: true
+      platinum.moderator.tempban: true
   platinum.moderator.reports:
     description: Review and resolve player reports without administrator or developer access.
     default: false
