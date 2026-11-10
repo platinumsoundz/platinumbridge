@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batches 0–11 source implementation scopes complete (12/24 = 50.0% by batch count only). Batch 11 is source-complete; build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Overall status:** Batches 0–12 source implementation scopes complete (13/24 = 54.2% by batch count only). Batch 12 is source-complete; build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
 **Latest handover:** [Batch 11 Completion](docs/BATCH_11_COMPLETION.md).
 
