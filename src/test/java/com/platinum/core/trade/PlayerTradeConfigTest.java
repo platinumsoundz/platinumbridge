@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTradeConfigTest {
     @Test
-    void nativePlayerTradingIsDisabledByDefaultUntilReleaseVerification() throws IOException {
+    void nativePlayerTradingIsDisabledByDefaultUntilReleaseVerification() throws Exception {
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertNotNull(stream, "config.yml must be present on the test classpath");
             YamlConfiguration config = new YamlConfiguration();
