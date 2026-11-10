@@ -521,6 +521,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     private void recoverPending(Player player) {
         if (player == null || !player.isOnline()) return;
+        clearResolvedTradeDeliveryMarkers(player);
+        clearResolvedTradeEscrowMarkers(player);
         cleanupCommittedSourceItems(player);
         for (TradeEscrowLedger.Offer offer : escrow.pendingFor(player.getUniqueId())) {
             if (hasDeliveryMarker(player, offer.id())) {
@@ -531,7 +533,6 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
                     && offer.owner().equals(player.getUniqueId())) {
                 ItemStack escrowed = findEscrowMarker(player, offer.id());
                 if (escrowed != null) {
-                    removeItemMarker(player, escrowed, escrowKey);
                     markTradeDelivered(offer.id(), player);
                     continue;
                 }
@@ -559,7 +560,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             if (offer.state() != TradeEscrowLedger.OfferState.DELIVERY_PENDING) continue;
             ItemStack marked = findEscrowMarker(owner, offer.id());
             if (marked != null) {
-                removeItem(owner, marked);
+                removeItem(owner, escrowKey, offer.id());
                 continue;
             }
             ItemStack source = owner.getInventory().getItem(offer.sourceSlot());
@@ -592,49 +593,77 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         return false;
     }
 
-    private void removeItemMarker(Player player, ItemStack item, NamespacedKey key) {
-        var meta = item.getItemMeta();
-        meta.getPersistentDataContainer().remove(key);
-        item.setItemMeta(meta);
-        for (int slot = 0; slot < player.getInventory().getContents().length; slot++) {
-            if (player.getInventory().getItem(slot) == item) {
-                player.getInventory().setItem(slot, item);
-                return;
+    private void clearResolvedTradeDeliveryMarkers(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            String offerId = item.getItemMeta().getPersistentDataContainer()
+                    .get(deliveryKey, PersistentDataType.STRING);
+            if (offerId == null) continue;
+            try {
+                if (escrow.state(offerId) == TradeEscrowLedger.OfferState.DELIVERED) {
+                    removeItemMarker(player, deliveryKey, offerId);
+                }
+            } catch (RuntimeException invalid) {
+                plugin.getLogger().warning("[Trade] Ignoring malformed trade delivery receipt.");
             }
         }
     }
 
-    private void removeItem(Player player, ItemStack item) {
-        for (int slot = 0; slot < player.getInventory().getContents().length; slot++) {
-            if (player.getInventory().getItem(slot) == item) {
-                player.getInventory().setItem(slot, null);
-                return;
+    private void clearResolvedTradeEscrowMarkers(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            String offerId = item.getItemMeta().getPersistentDataContainer()
+                    .get(escrowKey, PersistentDataType.STRING);
+            if (offerId == null) continue;
+            try {
+                TradeEscrowLedger.Offer offer = escrow.offer(offerId);
+                if (offer.state() != TradeEscrowLedger.OfferState.DELIVERED) continue;
+                if (offer.recipient().equals(offer.owner())) {
+                    removeItemMarker(player, escrowKey, offerId);
+                } else {
+                    removeItem(player, escrowKey, offerId);
+                }
+            } catch (RuntimeException invalid) {
+                plugin.getLogger().warning("[Trade] Ignoring malformed escrow receipt.");
             }
+        }
+    }
+
+    private void removeItemMarker(Player player, NamespacedKey key, String offerId) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack item = contents[slot];
+            if (item == null || !item.hasItemMeta()) continue;
+            var meta = item.getItemMeta();
+            String marker = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            if (!offerId.equals(marker)) continue;
+            meta.getPersistentDataContainer().remove(key);
+            item.setItemMeta(meta);
+            player.getInventory().setItem(slot, item);
+        }
+    }
+
+    private void removeItem(Player player, NamespacedKey key, String offerId) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack item = contents[slot];
+            if (item == null || !item.hasItemMeta()) continue;
+            String marker = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            if (offerId.equals(marker)) player.getInventory().setItem(slot, null);
         }
     }
 
     private void markTradeDelivered(String offerId, Player player) {
         try {
             escrow.markDelivered(offerId);
-            ItemStack marked = findDeliveryItem(player, offerId);
-            if (marked != null) removeItemMarker(player, marked, deliveryKey);
-            ItemStack source = findEscrowMarker(player, offerId);
-            if (source != null) removeItemMarker(player, source, escrowKey);
+            removeItemMarker(player, deliveryKey, offerId);
+            removeItemMarker(player, escrowKey, offerId);
         } catch (IOException failure) {
             plugin.getLogger().severe("[Trade] Could not persist delivery receipt " + offerId
                     + "; its item marker remains for retry.");
         }
     }
 
-    private ItemStack findDeliveryItem(Player player, String offerId) {
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (item == null || !item.hasItemMeta()) continue;
-            String marker = item.getItemMeta().getPersistentDataContainer()
-                    .get(deliveryKey, PersistentDataType.STRING);
-            if (offerId.equals(marker)) return item;
-        }
-        return null;
-    }
 
     @Override
     public void close() {
@@ -840,6 +869,18 @@ final class TradeEscrowLedger {
             }
         }
         return java.util.List.copyOf(result);
+    }
+
+    synchronized Offer offer(String offerId) {
+        String path = findOfferPath(offerId);
+        String[] parts = path.split("\\.");
+        String sessionId = parts[1];
+        OfferState state = OfferState.valueOf(data.getString(path + ".state"));
+        return readOffer(sessionId, offerId, path, state);
+    }
+
+    synchronized OfferState state(String offerId) {
+        return offer(offerId).state();
     }
 
     synchronized void markDelivered(String offerId) throws java.io.IOException {
