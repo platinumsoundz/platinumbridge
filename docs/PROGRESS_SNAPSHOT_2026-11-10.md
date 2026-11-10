@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-11-10  
 **Repository:** `platinumsoundz/platinumbridge`  
 **Branch:** `feature/standalone-core`  
-**Snapshot base commit:** `2b830290769b7ce190eda44b8340f467cc353c6a` — Batch 12 latest source/test checkpoint at this snapshot  
+**Snapshot base commit:** `b4909c38cd8208b1f41e32a93cdba55a7aeb22c6` — Batch 12 latest source checkpoint at this snapshot  
 **Working rule:** Continue on this branch only. No merge, release, live MineKeep changes, deployment, data migration or legacy-plugin removal without explicit approval.
 
 ## Overall progress
@@ -59,7 +59,7 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 ## Verification and release boundary
 
 - Focused tests are committed but **not verified as executed**.
-- Latest inspected Gradle run `42782885702` and Maven run `42782885526` failed before any job steps or logs were exposed; no compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
+- Latest inspected Gradle run `42783057682` and Maven run `42783057738` failed before any job steps or logs were exposed; no compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
 - No successful clean build, verified JAR or checksum is available.
 - No disposable Paper startup/enable-disable/restart acceptance is recorded.
 - No interactive Java/Bedrock acceptance or MineKeep compatibility is claimed.
