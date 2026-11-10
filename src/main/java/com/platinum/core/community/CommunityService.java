@@ -1,5 +1,10 @@
 package com.platinum.core.community;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+
 import com.platinum.Platinum;
 import com.platinum.core.quest.ChallengePeriods;
 import java.time.LocalDate;
@@ -14,7 +19,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.BanList;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -61,6 +65,11 @@ public final class CommunityService implements Listener {
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
         this.moderationFile=new File(dir,"moderation.yml");loadActiveMutes();
     }
+    private static String plainText(String value) {
+        return PlainTextComponentSerializer.plainText().serialize(
+                LegacyComponentSerializer.legacySection().deserialize(value == null ? "" : value));
+    }
+
     private void loadActiveMutes(){
         YamlConfiguration y=YamlConfiguration.loadConfiguration(moderationFile);
         ConfigurationSection section=y.getConfigurationSection("mutes");if(section==null)return;
@@ -71,7 +80,7 @@ public final class CommunityService implements Listener {
         }catch(IllegalArgumentException ignored){}
     }
     private String cleanModerationReason(String reason){
-        String clean=reason==null?"":ChatColor.stripColor(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
+        String clean=reason==null?"":plainText(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
         return clean.length()>=10&&clean.length()<=300?clean:null;
     }
     private boolean saveModeration(YamlConfiguration y){
@@ -126,8 +135,9 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"WARN",target.getUniqueId().toString(),clean,0L);
         if(!saveModeration(y))return false;
         audit(moderator,"moderation.warn",target.getUniqueId().toString(),"SUCCESS",clean);
-        target.sendMessage(ChatColor.RED+"You have received a staff warning: "+ChatColor.WHITE+clean);
-        moderator.sendMessage(ChatColor.GREEN+"Warning recorded for "+target.getName()+".");return true;
+        target.sendMessage(Component.text("You have received a staff warning: ", NamedTextColor.RED)
+                    .append(Component.text(clean, NamedTextColor.WHITE)));
+        moderator.sendMessage(Component.text("Warning recorded for "+target.getName()+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean mute(Player moderator,Player target,long minutes,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
@@ -140,8 +150,8 @@ public final class CommunityService implements Listener {
         recordModeration(y,moderator,"MUTE",target.getUniqueId().toString(),clean,until);
         if(!saveModeration(y))return false;
         activeMutes.put(target.getUniqueId(),until);audit(moderator,"moderation.mute",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
-        target.sendMessage(ChatColor.RED+"You are muted for "+minutes+" minute(s). Reason: "+clean);
-        moderator.sendMessage(ChatColor.GREEN+"Chat mute applied to "+target.getName()+".");return true;
+        target.sendMessage(Component.text("You are muted for "+minutes+" minute(s). Reason: "+clean, NamedTextColor.RED));
+        moderator.sendMessage(Component.text("Chat mute applied to "+target.getName()+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean unmute(Player moderator,String targetName){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
@@ -151,8 +161,8 @@ public final class CommunityService implements Listener {
         if(!y.contains("mutes."+id)&&!activeMutes.containsKey(id))return false;
         y.set("mutes."+id,null);recordModeration(y,moderator,"UNMUTE",id.toString(),"Mute removed by staff.",0L);
         if(!saveModeration(y))return false;activeMutes.remove(id);
-        Player target=Bukkit.getPlayer(id);if(target!=null)target.sendMessage(ChatColor.GREEN+"Your chat mute has been removed.");
-        audit(moderator,"moderation.unmute",id.toString(),"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+"Chat mute removed for "+targetName+".");return true;
+        Player target=Bukkit.getPlayer(id);if(target!=null)target.sendMessage(Component.text("Your chat mute has been removed.", NamedTextColor.GREEN));
+        audit(moderator,"moderation.unmute",id.toString(),"SUCCESS","");moderator.sendMessage(Component.text("Chat mute removed for "+targetName+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean kick(Player moderator,Player target,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
@@ -162,8 +172,8 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"KICK",target.getUniqueId().toString(),clean,0L);
         if(!saveModeration(y))return false;
         audit(moderator,"moderation.kick",target.getUniqueId().toString(),"SUCCESS",clean);
-        target.kickPlayer(ChatColor.RED+"You were kicked by staff. Reason: "+clean);
-        moderator.sendMessage(ChatColor.GREEN+"Kick recorded for "+target.getName()+".");return true;
+        target.kick(Component.text("You were kicked by staff. Reason: " + clean, NamedTextColor.RED));
+        moderator.sendMessage(Component.text("Kick recorded for "+target.getName()+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean tempBan(Player moderator,String targetName,long hours,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
@@ -193,8 +203,8 @@ public final class CommunityService implements Listener {
         recordModeration(y,moderator,"TEMPBAN",target.getUniqueId().toString(),clean,until);
         if(!saveModeration(y)){pardonOnlyOurBan(targetName,source);return false;}
         audit(moderator,"moderation.tempban",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
-        target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
-        moderator.sendMessage(ChatColor.GREEN+targetName+" has been temporarily banned.");return true;
+        target.kick(Component.text("Temporarily banned. Reason: " + clean, NamedTextColor.RED));
+        moderator.sendMessage(Component.text(targetName+" has been temporarily banned.", NamedTextColor.GREEN));return true;
     }
     private void pardonOnlyOurBan(String targetName,String expectedSource) {
         try {
@@ -220,7 +230,7 @@ public final class CommunityService implements Listener {
         Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);y.set(banPath,null);
         recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
-        audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+targetName+" has been unbanned.");return true;
+        audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(Component.text(targetName+" has been unbanned.", NamedTextColor.GREEN));return true;
     }
     public synchronized List<ModerationEntry> moderationHistory(int limit){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return List.of();
@@ -252,7 +262,7 @@ public final class CommunityService implements Listener {
         pendingMail.remove(moderator.getUniqueId());pendingReports.remove(moderator.getUniqueId());
         pendingModeration.put(moderator.getUniqueId(),new PendingModeration(action.toUpperCase(java.util.Locale.ROOT),targetId,duration));
         moderator.closeInventory();
-        moderator.sendMessage(ChatColor.YELLOW+"Enter a factual reason (10–300 characters) in chat, or type cancel.");
+        moderator.sendMessage(Component.text("Enter a factual reason (10–300 characters) in chat, or type cancel.", NamedTextColor.YELLOW));
         return true;
     }
 
@@ -360,7 +370,7 @@ public final class CommunityService implements Listener {
         return null;
     }
     public synchronized boolean createGuild(Player actor,String name){
-        String cleanName=name==null?"":ChatColor.stripColor(name).replaceAll("[\\p{Cntrl}]"," ").trim();
+        String cleanName=name==null?"":plainText(name).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(guildId(actor.getUniqueId())!=null||cleanName.isBlank()||cleanName.length()>24)return false;
         YamlConfiguration y=copy();String id=UUID.randomUUID().toString();
         y.set("guilds."+id+".name",cleanName);y.set("guilds."+id+".owner",actor.getUniqueId().toString());
@@ -443,7 +453,7 @@ public final class CommunityService implements Listener {
             if(next>=challenge.target()){
                 for(UUID memberId:guildMembers(member.getUniqueId())){
                     Player online=Bukkit.getPlayer(memberId);
-                    if(online!=null)online.sendMessage(ChatColor.GOLD+"Guild challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Guild XP");
+                    if(online!=null)online.sendMessage(Component.text("Guild challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Guild XP", NamedTextColor.GOLD));
                 }
             }
             return;
@@ -493,7 +503,7 @@ public final class CommunityService implements Listener {
         reporter.sendMessage("§eType a factual report reason in chat (10–300 characters), or type cancel.");
     }
     public synchronized boolean submitReport(Player reporter,UUID target,String reason){
-        String cleanReason=reason==null?"":ChatColor.stripColor(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
+        String cleanReason=reason==null?"":plainText(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)||target==null
                 ||reporter.getUniqueId().equals(target)||cleanReason.length()<10||cleanReason.length()>300)return false;
         YamlConfiguration y=copy();List<Map<?,?>> old=y.getMapList("reports");
@@ -617,8 +627,8 @@ public final class CommunityService implements Listener {
         requests.add(new PendingTeleport(requester.getUniqueId(),now>Long.MAX_VALUE-TELEPORT_REQUEST_LIFETIME_MS
                 ?Long.MAX_VALUE:now+TELEPORT_REQUEST_LIFETIME_MS));
         lastTeleportRequestNanos.put(requester.getUniqueId(),nowNanos);
-        target.sendMessage(ChatColor.YELLOW+requester.getName()+" has requested to teleport to you. Open Community Hub to accept or decline.");
-        requester.sendMessage(ChatColor.GREEN+"Teleport request sent to "+target.getName()+". It expires in 60 seconds.");
+        target.sendMessage(Component.text(requester.getName()+" has requested to teleport to you. Open Community Hub to accept or decline.", NamedTextColor.YELLOW));
+        requester.sendMessage(Component.text("Teleport request sent to "+target.getName()+". It expires in 60 seconds.", NamedTextColor.GREEN));
         return true;
     }
 
@@ -638,8 +648,8 @@ public final class CommunityService implements Listener {
         if(!moved)return false;
         requests.remove(request);
         if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());
-        requester.sendMessage(ChatColor.GREEN+"Teleport request accepted by "+target.getName()+".");
-        target.sendMessage(ChatColor.GREEN+requester.getName()+" has arrived.");
+        requester.sendMessage(Component.text("Teleport request accepted by "+target.getName()+".", NamedTextColor.GREEN));
+        target.sendMessage(Component.text(requester.getName()+" has arrived.", NamedTextColor.GREEN));
         return true;
     }
 
@@ -649,7 +659,7 @@ public final class CommunityService implements Listener {
         if(requests==null)return false;
         boolean removed=requests.removeIf(request->request.requester().equals(requesterId));
         if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());
-        if(removed){Player requester=Bukkit.getPlayer(requesterId);if(requester!=null)requester.sendMessage(ChatColor.RED+"Your teleport request was declined.");}
+        if(removed){Player requester=Bukkit.getPlayer(requesterId);if(requester!=null)requester.sendMessage(Component.text("Your teleport request was declined.", NamedTextColor.RED));}
         return removed;
     }
 
@@ -677,8 +687,8 @@ public final class CommunityService implements Listener {
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(!plugin.getConfig().getBoolean("core.community.enabled",true)||actor==null||recipient==null
                 ||actor.getUniqueId().equals(recipient)||subject==null||body==null)return false;
-        String cleanSubject=ChatColor.stripColor(subject).replaceAll("[\\p{Cntrl}]"," ").trim();
-        String cleanBody=ChatColor.stripColor(body).replaceAll("[\\p{Cntrl}]"," ").trim();
+        String cleanSubject=plainText(subject).replaceAll("[\\p{Cntrl}]"," ").trim();
+        String cleanBody=plainText(body).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(cleanSubject.isBlank()||cleanSubject.length()>60||cleanBody.isBlank()||cleanBody.length()>300)return false;
         YamlConfiguration y=copy();String path="mail."+recipient;List<Map<?,?>> old=y.getMapList(path);
         if(old.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-mailbox-size",50))))return false;
