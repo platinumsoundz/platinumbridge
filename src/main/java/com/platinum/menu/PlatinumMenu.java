@@ -8,7 +8,10 @@ import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
 import com.platinum.core.sleeve.SleeveIds;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
@@ -130,7 +133,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     public void onDrop(PlayerDropItemEvent event) {
         if (isMenuItem(event.getItemDrop().getItemStack())) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(ChatColor.GRAY + "Your Platinum Menu key cannot be dropped.");
+            event.getPlayer().sendMessage(legacy(NamedTextColor.GRAY, "") + "Your Platinum Menu key cannot be dropped.");
         }
     }
 
@@ -254,7 +257,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 18 -> { if (moduleEnabled("quests")) openQuestBoard(player); else unavailable(player, "The quest board is unavailable."); }
             case 19 -> { if (moduleEnabled("community")) openCommunity(player); else unavailable(player, "Community services are unavailable."); }
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
-            case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(ChatColor.RED+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
+            case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(legacy(NamedTextColor.RED, "")+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
             case 27 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
                     && plugin.getConfig().getBoolean("core.marketplace.enabled", true)) openMarketplace(player, 0);
@@ -286,12 +289,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (plugin.getCapabilityService().allows(player, "developer.tools") && moduleEnabled("items") && moduleEnabled("combat")) {
                     givePlatinumSword(player);
                 } else {
-                    player.sendMessage(ChatColor.YELLOW + "Platinum Sword test grants are unavailable.");
+                    player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Platinum Sword test grants are unavailable.");
                 }
             }
             case SLEEVE_TEST_SLOT -> {
                 if (plugin.getCapabilityService().allows(player, "developer.tools") && sleevesEnabled()) giveSleevePrototype(player);
-                else player.sendMessage(ChatColor.YELLOW + "Sleeve prototype grants are disabled on this server profile.");
+                else player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Sleeve prototype grants are disabled on this server profile.");
             }
             default -> { }
         }
@@ -303,12 +306,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openDiagnostics(Player player, int page, String query) {
         if (!plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
-            player.sendMessage(ChatColor.RED + "Developer Mode requires platinum.developer.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Developer Mode requires platinum.developer.");
             return;
         }
         var diagnostics = plugin.getDiagnosticService();
         if (diagnostics == null) {
-            player.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Diagnostic service is unavailable.");
             return;
         }
         String safeQuery = query == null ? "" : query.trim();
@@ -316,9 +319,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int pageCount = Math.max(1, (total + 35) / 36);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
         Inventory inventory = createInventory(MenuPage.DIAGNOSTICS, safePage,
-                ChatColor.DARK_RED + "System Diagnostics • " + (safePage + 1) + "/" + pageCount,
+                legacy(NamedTextColor.DARK_RED, "") + "System Diagnostics • " + (safePage + 1) + "/" + pageCount,
                 54, safeQuery);
-        inventory.setItem(4, button(Material.REDSTONE, ChatColor.GOLD + "Diagnostic overview",
+        inventory.setItem(4, button(Material.REDSTONE, legacy(NamedTextColor.GOLD, "") + "Diagnostic overview",
                 "Conditions: " + total,
                 "Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING),
                 "Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR),
@@ -342,9 +345,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             if (modules.size() > 12) moduleLore.add("+" + (modules.size() - 12) + " more modules");
         }
-        inventory.setItem(2, button(Material.COMPASS, ChatColor.AQUA + "Module readiness",
+        inventory.setItem(2, button(Material.COMPASS, legacy(NamedTextColor.AQUA, "") + "Module readiness",
                 moduleLore.toArray(new String[0])));
-        inventory.setItem(6, button(Material.REDSTONE_TORCH, ChatColor.LIGHT_PURPLE + "Gameplay feature gates",
+        inventory.setItem(6, button(Material.REDSTONE_TORCH, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Gameplay feature gates",
                 "Adventure module: " + readinessState("adventure"),
                 "Adventure gameplay: " + onOff("core.adventure.enabled"),
                 "Bestiary / Pets: " + onOff("core.adventure.bestiary.enabled") + " / " + onOff("core.adventure.pets.enabled"),
@@ -365,17 +368,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             };
             String message = entry.message().length() > 90
                     ? entry.message().substring(0, 87) + "..." : entry.message();
-            inventory.setItem(index + 9, button(material, ChatColor.WHITE + entry.id(),
-                    ChatColor.GRAY.toString() + entry.severity() + " • " + entry.system(),
+            inventory.setItem(index + 9, button(material, legacy(NamedTextColor.WHITE, "") + entry.id(),
+                    legacy(NamedTextColor.GRAY, "").toString() + entry.severity() + " • " + entry.system(),
                     "Phase: " + entry.phase(), "Occurrences: " + entry.occurrences(),
-                    message, entry.recovered() ? ChatColor.GREEN + "Recovery recorded"
-                            : ChatColor.YELLOW + "Click for details"));
+                    message, entry.recovered() ? legacy(NamedTextColor.GREEN, "") + "Recovery recorded"
+                            : legacy(NamedTextColor.YELLOW, "") + "Click for details"));
         }
         if (entries.isEmpty()) inventory.setItem(22, button(Material.LIME_DYE,
-                ChatColor.GREEN + "No matching diagnostics", "No conditions match this search."));
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
-        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back to Platinum menu"));
-        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
+                legacy(NamedTextColor.GREEN, "") + "No matching diagnostics", "No conditions match this search."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Platinum menu"));
+        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
         player.openInventory(inventory);
     }
 
@@ -397,7 +400,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var diagnostics = plugin.getDiagnosticService();
         if (diagnostics == null) {
             player.closeInventory();
-            player.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Diagnostic service is unavailable.");
             return;
         }
         if (slot == 49) { openMain(player); return; }
@@ -420,26 +423,26 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var diagnostics = plugin.getDiagnosticService();
         if (diagnostics == null) {
             player.closeInventory();
-            player.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Diagnostic service is unavailable.");
             return;
         }
         var entry = diagnostics.find(id);
         if (entry == null) { openDiagnostics(player, page, query); return; }
         Inventory inventory = createInventory(MenuPage.DIAGNOSTIC_DETAIL, page,
-                ChatColor.DARK_RED + "Diagnostic • " + entry.id(), 54, id + "\n" + (query == null ? "" : query));
+                legacy(NamedTextColor.DARK_RED, "") + "Diagnostic • " + entry.id(), 54, id + "\n" + (query == null ? "" : query));
         inventory.setItem(4, button(entry.severity() == com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL
                         ? Material.REDSTONE_BLOCK : Material.REDSTONE,
-                ChatColor.RED.toString() + entry.severity() + " • " + entry.id(),
+                legacy(NamedTextColor.RED, "").toString() + entry.severity() + " • " + entry.id(),
                 "System: " + entry.system(), "Phase: " + entry.phase(),
                 "Occurrences: " + entry.occurrences()));
-        inventory.setItem(20, button(Material.BOOK, ChatColor.WHITE + "Failure details",
+        inventory.setItem(20, button(Material.BOOK, legacy(NamedTextColor.WHITE, "") + "Failure details",
                 entry.message(), "Exception: " + (entry.exceptionType().isBlank() ? "none" : entry.exceptionType())));
-        inventory.setItem(22, button(Material.CLOCK, ChatColor.YELLOW + "Timeline",
+        inventory.setItem(22, button(Material.CLOCK, legacy(NamedTextColor.YELLOW, "") + "Timeline",
                 "First seen: " + entry.firstSeen(), "Last seen: " + entry.lastSeen()));
         inventory.setItem(24, button(entry.recovered() ? Material.LIME_DYE : Material.GRAY_DYE,
-                entry.recovered() ? ChatColor.GREEN + "Recovery recorded" : ChatColor.YELLOW + "Not marked recovered",
+                entry.recovered() ? legacy(NamedTextColor.GREEN, "") + "Recovery recorded" : legacy(NamedTextColor.YELLOW, "") + "Not marked recovered",
                 entry.recovered() ? entry.recoveryMessage() : "Resolve the cause, then record recovery."));
-        inventory.setItem(49, button(Material.ARROW, ChatColor.YELLOW + "Back to diagnostics"));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back to diagnostics"));
         player.openInventory(inventory);
     }
 
@@ -474,7 +477,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void giveAccessItem(Player player) {
         if (!player.isOnline() || hasMenuItem(player)) return;
         if (player.getInventory().firstEmpty() < 0) {
-            player.sendMessage(ChatColor.LIGHT_PURPLE
+            player.sendMessage(legacy(NamedTextColor.LIGHT_PURPLE, "")
                     + "Your Platinum Menu is ready. Use /menu to open it (your inventory was full).");
             return;
         }
@@ -502,7 +505,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (marker != null && marker == (byte) 1 && "main".equals(type)) return true;
         List<String> lore = meta.getLore();
         return lore != null && lore.stream().anyMatch(line ->
-                ChatColor.stripColor(line).contains("platinum_menu_item"));
+                plainText(line).contains("platinum_menu_item"));
     }
 
     private void upgradeLegacyMenuItems(Player player) {
@@ -539,16 +542,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (meta == null) return;
         meta.getPersistentDataContainer().set(menuItemKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(menuItemValue, PersistentDataType.STRING, "main");
-        meta.setDisplayName(ChatColor.LIGHT_PURPLE + "Platinum Menu");
+        meta.setDisplayName(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Platinum Menu");
         meta.setLore(List.of(
-                ChatColor.GRAY + "Right-click to open PlatinumBridge.",
-                ChatColor.DARK_GRAY + "Menu access item"
+                legacy(NamedTextColor.GRAY, "") + "Right-click to open PlatinumBridge.",
+                legacy(NamedTextColor.DARK_GRAY, "") + "Menu access item"
         ));
         item.setItemMeta(meta);
     }
 
     private void openMain(Player player) {
-        Inventory inventory = createInventory(MenuPage.MAIN, ChatColor.DARK_PURPLE + "PlatinumBridge");
+        Inventory inventory = createInventory(MenuPage.MAIN, legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge");
         boolean tradingEnabled = tradingEnabled();
         boolean shopReady = moduleEnabled("shop") && moduleEnabled("economy");
         boolean skillsReady = moduleEnabled("skills") && moduleEnabled("profiles");
@@ -563,90 +566,90 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         ? (incomingTrades > 0 ? Material.WRITABLE_BOOK : Material.BOOK)
                         : Material.GRAY_STAINED_GLASS_PANE,
                 tradingEnabled
-                        ? (incomingTrades > 0 ? ChatColor.GOLD + "Trade Requests • " + incomingTrades
-                        : ChatColor.YELLOW + "Trade Requests")
-                        : ChatColor.GRAY + "Trade Requests • Coming Soon",
+                        ? (incomingTrades > 0 ? legacy(NamedTextColor.GOLD, "") + "Trade Requests • " + incomingTrades
+                        : legacy(NamedTextColor.YELLOW, "") + "Trade Requests")
+                        : legacy(NamedTextColor.GRAY, "") + "Trade Requests • Coming Soon",
                 tradingEnabled ? "Review incoming player trade invitations."
                         : "Durable escrow and restart recovery are being completed.",
                 tradingEnabled ? "Accept or decline without using chat commands."
                         : "Player trading is not available in this test build."));
         inventory.setItem(SHOP_SLOT, button(shopReady ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                shopReady ? ChatColor.GREEN + "Server Shop" : ChatColor.GRAY + "Server Shop • Coming Soon",
+                shopReady ? legacy(NamedTextColor.GREEN, "") + "Server Shop" : legacy(NamedTextColor.GRAY, "") + "Server Shop • Coming Soon",
                 shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
         boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy")
                 && plugin.getConfig().getBoolean("core.marketplace.enabled", true);
         inventory.setItem(27, button(marketplaceReady ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
-                marketplaceReady ? ChatColor.GOLD + "Player Marketplace" : ChatColor.GRAY + "Player Marketplace • Unavailable",
+                marketplaceReady ? legacy(NamedTextColor.GOLD, "") + "Player Marketplace" : legacy(NamedTextColor.GRAY, "") + "Player Marketplace • Unavailable",
                 marketplaceReady ? "Browse player listings and buy safely through escrow."
                         : "The marketplace service is unavailable.",
                 "List items with /platinum market list <price> [category] [hours]."));
         inventory.setItem(SKILLS_SLOT, button(skillsReady ? Material.IRON_PICKAXE : Material.GRAY_STAINED_GLASS_PANE,
-                skillsReady ? ChatColor.YELLOW + "Skills" : ChatColor.GRAY + "Skills • Unavailable",
+                skillsReady ? legacy(NamedTextColor.YELLOW, "") + "Skills" : legacy(NamedTextColor.GRAY, "") + "Skills • Unavailable",
                 skillsReady ? "View your independent Platinum skills." : "Skills require the profile and progression modules."));
         inventory.setItem(PROFILE_SLOT, button(profileReady ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                profileReady ? ChatColor.AQUA + "My Profile" : ChatColor.GRAY + "My Profile • Unavailable",
+                profileReady ? legacy(NamedTextColor.AQUA, "") + "My Profile" : legacy(NamedTextColor.GRAY, "") + "My Profile • Unavailable",
                 profileReady ? "Your Platinum profile and Sleeve loadout." : "The player profile service is unavailable."));
         inventory.setItem(PROGRESS_SLOT, button(profileReady ? Material.EXPERIENCE_BOTTLE : Material.GRAY_STAINED_GLASS_PANE,
-                profileReady ? ChatColor.GOLD + "Progression" : ChatColor.GRAY + "Progression • Unavailable",
+                profileReady ? legacy(NamedTextColor.GOLD, "") + "Progression" : legacy(NamedTextColor.GRAY, "") + "Progression • Unavailable",
                 profileReady ? "Your Platinum level and XP progress." : "The player profile service is unavailable."));
         inventory.setItem(SURVIVAL_SLOT, button(survivalReady ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
-                survivalReady ? ChatColor.AQUA + "Survival & Health" : ChatColor.GRAY + "Survival • Unavailable",
+                survivalReady ? legacy(NamedTextColor.AQUA, "") + "Survival & Health" : legacy(NamedTextColor.GRAY, "") + "Survival • Unavailable",
                 survivalReady ? "Hydration, stamina, injuries and conditions." : "Survival services are unavailable."));
         inventory.setItem(SLEEVE_COLLECTION_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
-                sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Collection" : ChatColor.GRAY + "Sleeve Collection • Coming Soon",
+                sleevesReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Collection" : legacy(NamedTextColor.GRAY, "") + "Sleeve Collection • Coming Soon",
                 sleevesReady ? "View owned and equipped Sleeve prototypes." : "The Sleeve development module is disabled on this server profile."));
         inventory.setItem(FORGE_SLOT, button(forgeReady ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
-                forgeReady ? ChatColor.GOLD + "Platinum Forge" : ChatColor.GRAY + "Platinum Forge • Unavailable",
+                forgeReady ? legacy(NamedTextColor.GOLD, "") + "Platinum Forge" : legacy(NamedTextColor.GRAY, "") + "Platinum Forge • Unavailable",
                 forgeReady ? "View equipment upgrade paths and requirements." : "The Forge module is unavailable."));
         inventory.setItem(TRADE_SLOT, button(tradingEnabled ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading • Coming Soon",
+                tradingEnabled ? legacy(NamedTextColor.GREEN, "") + "Player Trading" : legacy(NamedTextColor.GRAY, "") + "Player Trading • Coming Soon",
                 tradingEnabled ? "Browse online players and send secure trade requests."
                         : "Durable escrow and restart recovery are being completed."));
         if (plugin.getCapabilityService().allows(player, "developer.tools")) {
             inventory.setItem(SWORD_SLOT, button(swordReady ? Material.DIAMOND_SWORD : Material.GRAY_STAINED_GLASS_PANE,
-                    swordReady ? ChatColor.GOLD + "Platinum Sword Test" : ChatColor.GRAY + "Platinum Sword • Unavailable",
+                    swordReady ? legacy(NamedTextColor.GOLD, "") + "Platinum Sword Test" : legacy(NamedTextColor.GRAY, "") + "Platinum Sword • Unavailable",
                     swordReady ? "Developer test item." : "Item identity or combat service is unavailable."));
             inventory.setItem(SLEEVE_TEST_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
-                    sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Prototype Test" : ChatColor.GRAY + "Sleeve Prototype • Disabled",
+                    sleevesReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Prototype Test" : legacy(NamedTextColor.GRAY, "") + "Sleeve Prototype • Disabled",
                     sleevesReady ? "Developer test item; neutral prototype only." : "Enable the Sleeve module on a dedicated development profile first."));
         } else {
             inventory.setItem(SWORD_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
-                    ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
+                    legacy(NamedTextColor.DARK_GRAY, "") + "Developer Items", "Unavailable."));
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
-                    ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
+                    legacy(NamedTextColor.DARK_GRAY, "") + "Developer Items", "Unavailable."));
         }
-        inventory.setItem(17, button(Material.BOOK, ChatColor.YELLOW + "Player Handbook", "Getting started, quests, skills, community, property and hub services."));
+        inventory.setItem(17, button(Material.BOOK, legacy(NamedTextColor.YELLOW, "") + "Player Handbook", "Getting started, quests, skills, community, property and hub services."));
         inventory.setItem(20, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("adventure") ? ChatColor.AQUA + "Adventure & Bestiary" : ChatColor.GRAY + "Adventure • Unavailable",
+                moduleEnabled("adventure") ? legacy(NamedTextColor.AQUA, "") + "Adventure & Bestiary" : legacy(NamedTextColor.GRAY, "") + "Adventure • Unavailable",
                 "Explore biomes, discover creatures, manage companions and visit the garage."));
         inventory.setItem(18, button(moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
+                moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? legacy(NamedTextColor.GREEN, "") + "Quest Board" : legacy(NamedTextColor.GRAY, "") + "Quest Board • Unavailable",
                 "Starter quests, objectives and rewards."));
         inventory.setItem(19, button(moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",
+                moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? legacy(NamedTextColor.AQUA, "") + "Community" : legacy(NamedTextColor.GRAY, "") + "Community • Unavailable",
                 "Friends, parties, guilds and mailbox."));
         boolean spawnReady=moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true);
-        inventory.setItem(22, button(spawnReady?Material.COMPASS:Material.GRAY_STAINED_GLASS_PANE, spawnReady?ChatColor.GREEN+"Return to Spawn":ChatColor.GRAY+"Return to Spawn • Unavailable", "Teleport to the configured Platinum Survival hub."));
+        inventory.setItem(22, button(spawnReady?Material.COMPASS:Material.GRAY_STAINED_GLASS_PANE, spawnReady?legacy(NamedTextColor.GREEN, "")+"Return to Spawn":legacy(NamedTextColor.GRAY, "")+"Return to Spawn • Unavailable", "Teleport to the configured Platinum Survival hub."));
         inventory.setItem(21, button(moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",
+                moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? legacy(NamedTextColor.GOLD, "") + "My Property" : legacy(NamedTextColor.GRAY, "") + "Properties • Unavailable",
                 "Claim land, set your home and manage trusted visitors."));
         inventory.setItem(23, button(moduleEnabled("movement-abilities")
                         && plugin.getConfig().getBoolean("core.movement.enabled", true)
                         && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
                         ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.GREEN + "Movement & Freerunning",
+                legacy(NamedTextColor.GREEN, "") + "Movement & Freerunning",
                 "View your Agility-gated movement abilities and unlock levels."));
         inventory.setItem(24, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings" : ChatColor.GRAY + "HUD Settings • Disabled",
+                moduleEnabled("hud") ? legacy(NamedTextColor.AQUA, "") + "HUD & Display Settings" : legacy(NamedTextColor.GRAY, "") + "HUD Settings • Disabled",
                 "Toggle your personal sidebar and player nameplate."));
         if (plugin.getCapabilityService().allows(player, "developer.tools")
                 || plugin.getCapabilityService().allows(player, "admin.panel")) {
-            inventory.setItem(25, button(Material.COMPARATOR, ChatColor.GOLD + "Developer Centre",
+            inventory.setItem(25, button(Material.COMPARATOR, legacy(NamedTextColor.GOLD, "") + "Developer Centre",
                     "Spawn Village editor, versioned blueprints and administration tools."));
         }
         if (plugin.getCapabilityService().allows(player, "developer.tools")) {
             inventory.setItem(26, button(Material.REPEATER,
-                    ChatColor.LIGHT_PURPLE + "System Diagnostics",
+                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "System Diagnostics",
                     "Review collected errors, warnings and recovery status.",
                     "Latest conditions are grouped by system."));
         }
@@ -654,44 +657,44 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openAdventure(Player player) {
-        Inventory inventory = createInventory(MenuPage.ADVENTURE, ChatColor.DARK_GREEN + "Adventure & Bestiary");
+        Inventory inventory = createInventory(MenuPage.ADVENTURE, legacy(NamedTextColor.DARK_GREEN, "") + "Adventure & Bestiary");
         boolean ready = moduleEnabled("adventure") && plugin.getConfig().getBoolean("core.adventure.enabled", false);
         var adventure = plugin.getAdventureModule();
         List<String> bestiaryLore = adventure.bestiarySummary(player);
         if (bestiaryLore.isEmpty()) bestiaryLore = List.of("No creature discoveries yet.");
         boolean bestiaryReady = ready && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false);
         inventory.setItem(10, button(bestiaryReady ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                bestiaryReady ? ChatColor.LIGHT_PURPLE + "Bestiary • " + adventure.bestiaryDiscoveries(player)
-                        : ChatColor.GRAY + "Bestiary • Disabled",
+                bestiaryReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Bestiary • " + adventure.bestiaryDiscoveries(player)
+                        : legacy(NamedTextColor.GRAY, "") + "Bestiary • Disabled",
                 appendLore(bestiaryLore, "Read-only status card; detailed journal UI is a later slice.")));
         List<String> biomeLore = adventure.explorationSummary(player);
         if (biomeLore.isEmpty()) biomeLore = List.of("No biomes discovered yet.");
         boolean explorationReady = ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false);
         inventory.setItem(12, button(explorationReady ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
-                explorationReady ? ChatColor.AQUA + "Exploration • " + adventure.biomeDiscoveries(player)
-                        : ChatColor.GRAY + "Exploration • Disabled",
+                explorationReady ? legacy(NamedTextColor.AQUA, "") + "Exploration • " + adventure.biomeDiscoveries(player)
+                        : legacy(NamedTextColor.GRAY, "") + "Exploration • Disabled",
                 appendLore(biomeLore, "Read-only status card; detailed map UI is a later slice.")));
         boolean petsReady = ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false);
         inventory.setItem(14, button(petsReady ? Material.BONE : Material.GRAY_STAINED_GLASS_PANE,
-                petsReady ? ChatColor.GREEN + "Companions" : ChatColor.GRAY + "Companions • Disabled",
+                petsReady ? legacy(NamedTextColor.GREEN, "") + "Companions" : legacy(NamedTextColor.GRAY, "") + "Companions • Disabled",
                 petsReady ? "Registered companions: " + adventure.ownedPetCount(player)
                         : "Tameable companion support is independently configurable.",
                 "Sneak and interact with a registered companion to toggle sit/follow.",
                 "Read-only status card; companion control happens in the world."));
         boolean activitiesReady = ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false);
         inventory.setItem(16, button(activitiesReady ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
-                activitiesReady ? ChatColor.GOLD + "World Activities" : ChatColor.GRAY + "World Activities • Disabled",
+                activitiesReady ? legacy(NamedTextColor.GOLD, "") + "World Activities" : legacy(NamedTextColor.GRAY, "") + "World Activities • Disabled",
                 activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable.",
                 "Read-only status card; activity progress comes from normal gameplay."));
         boolean garageReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
         inventory.setItem(22, button(garageReady ? Material.MINECART : Material.GRAY_STAINED_GLASS_PANE,
-                garageReady ? ChatColor.GOLD + "Vehicle Garage" : ChatColor.GRAY + "Vehicle Garage • Coming Soon",
+                garageReady ? legacy(NamedTextColor.GOLD, "") + "Vehicle Garage" : legacy(NamedTextColor.GRAY, "") + "Vehicle Garage • Coming Soon",
                 garageReady ? "Claim or deploy your profile-owned starter minecart."
                         : "Vehicle deployment remains disabled until staging acceptance.",
                 "Vehicles deploy only on existing clear rails."));
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -704,19 +707,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleAdventureClick(Player player, int slot) {
         if (slot == 26) { openMain(player); return; }
         if (slot == 10) {
-            player.sendMessage(ChatColor.GRAY + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
+            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
             return;
         }
         if (slot == 12) {
-            player.sendMessage(ChatColor.GRAY + "Exploration is a read-only discovery summary here; detailed map controls are a later UI slice.");
+            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Exploration is a read-only discovery summary here; detailed map controls are a later UI slice.");
             return;
         }
         if (slot == 14) {
-            player.sendMessage(ChatColor.GRAY + "Companions are managed in the world: sneak and interact with your registered companion to toggle sit/follow.");
+            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Companions are managed in the world: sneak and interact with your registered companion to toggle sit/follow.");
             return;
         }
         if (slot == 16) {
-            player.sendMessage(ChatColor.GRAY + "World activity progress is earned through normal gameplay; this card is a read-only status summary.");
+            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "World activity progress is earned through normal gameplay; this card is a read-only status summary.");
             return;
         }
         if (slot != 22) return;
@@ -732,29 +735,29 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openHandbook(Player player){
-        Inventory inventory=createInventory(MenuPage.HANDBOOK,ChatColor.DARK_AQUA+"Platinum Player Handbook");
-        inventory.setItem(10,button(Material.COMPASS,ChatColor.GREEN+"Getting Started",
+        Inventory inventory=createInventory(MenuPage.HANDBOOK,legacy(NamedTextColor.DARK_AQUA, "")+"Platinum Player Handbook");
+        inventory.setItem(10,button(Material.COMPASS,legacy(NamedTextColor.GREEN, "")+"Getting Started",
                 "Use Return to Spawn to reach the hub.",
                 "Open the Quest Board and accept a starter task.",
                 "When village service NPCs are installed, right-click them to open their menus."));
-        inventory.setItem(12,button(Material.WRITABLE_BOOK,ChatColor.GOLD+"Quests & Achievements",
+        inventory.setItem(12,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.GOLD, "")+"Quests & Achievements",
                 "Gather five logs, defeat three hostile monsters or catch two fish.",
                 "Accepted objectives progress from normal gameplay events.",
                 "Completed quests award vanilla XP."));
-        inventory.setItem(14,button(Material.EXPERIENCE_BOTTLE,ChatColor.AQUA+"Skills & Professions",
+        inventory.setItem(14,button(Material.EXPERIENCE_BOTTLE,legacy(NamedTextColor.AQUA, "")+"Skills & Professions",
                 "Skills and professions progress through gameplay.",
                 "Open Skills to inspect your levels and profession progress."));
-        inventory.setItem(16,button(Material.PLAYER_HEAD,ChatColor.LIGHT_PURPLE+"Friends & Guilds",
+        inventory.setItem(16,button(Material.PLAYER_HEAD,legacy(NamedTextColor.LIGHT_PURPLE, "")+"Friends & Guilds",
                 "Send friend requests, create a party or guild, invite players and use mail.",
                 "Mail recipient is selected in the menu; the message itself is typed in chat."));
-        inventory.setItem(20,button(Material.OAK_DOOR,ChatColor.YELLOW+"Property & Housing",
+        inventory.setItem(20,button(Material.OAK_DOOR,legacy(NamedTextColor.YELLOW, "")+"Property & Housing",
                 "Claim the chunk you stand in (one by default).",
                 "Set a home, trust builders, place furniture and use vanilla storage/farming.",
                 "Unclaiming removes protection, not the blocks."));
-        inventory.setItem(22,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GREEN+"Village Services",
+        inventory.setItem(22,button(Material.VILLAGER_SPAWN_EGG,legacy(NamedTextColor.GREEN, "")+"Village Services",
                 "The Guide opens quests, Market opens the Shop, Blacksmith opens Forge.",
                 "The Stable is a placeholder for future mounts and vehicles."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
     public void openQuestBoard(Player player) {
@@ -763,7 +766,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         Inventory inventory = createInventory(MenuPage.QUESTS, 0,
-                ChatColor.GOLD + "Activity Board • Quests & Challenges", 54);
+                legacy(NamedTextColor.GOLD, "") + "Activity Board • Quests & Challenges", 54);
         var service = plugin.getQuestModule().service();
         long activeQuests = 0L;
         long completedQuests = 0L;
@@ -776,12 +779,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             for (int i = 0; i < states.size() && i < slots.length; i++) {
                 var state = states.get(i);
                 var quest = state.quest();
-                String status = state.completed() ? ChatColor.GREEN + "COMPLETED"
-                        : state.accepted() ? ChatColor.YELLOW + "IN PROGRESS"
-                        : state.available() ? ChatColor.GRAY + "NOT ACCEPTED"
-                        : ChatColor.RED + "LOCKED • PREREQUISITE";
+                String status = state.completed() ? legacy(NamedTextColor.GREEN, "") + "COMPLETED"
+                        : state.accepted() ? legacy(NamedTextColor.YELLOW, "") + "IN PROGRESS"
+                        : state.available() ? legacy(NamedTextColor.GRAY, "") + "NOT ACCEPTED"
+                        : legacy(NamedTextColor.RED, "") + "LOCKED • PREREQUISITE";
                 inventory.setItem(slots[i], button(state.completed() ? Material.LIME_DYE : quest.icon(),
-                        ChatColor.GOLD + quest.title(), quest.description(),
+                        legacy(NamedTextColor.GOLD, "") + quest.title(), quest.description(),
                         "Progress: " + state.progress() + "/" + quest.target(),
                         "Reward: " + quest.rewardXp() + " Platinum XP", status,
                         state.completed() ? "Already completed"
@@ -790,7 +793,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                                 : "Complete first: " + String.join(", ", service.prerequisites(quest.id()))));
             }
         } catch (RuntimeException failure) {
-            player.sendMessage(ChatColor.RED + "Your quest data could not be loaded.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your quest data could not be loaded.");
         }
         try {
             var challenges = service.challengeStates(player);
@@ -800,13 +803,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 var state = challenges.get(i);
                 var challenge = state.challenge();
                 inventory.setItem(challengeSlots[i], button(state.completed() ? Material.LIME_DYE : challenge.icon(),
-                        ChatColor.AQUA + challenge.title(), challenge.description(),
+                        legacy(NamedTextColor.AQUA, "") + challenge.title(), challenge.description(),
                         "Progress: " + state.progress() + "/" + challenge.target(),
                         "Reward: " + challenge.rewardXp() + " Platinum XP",
                         state.completed() ? "COMPLETED" : "ACTIVE"));
             }
         } catch (RuntimeException failure) {
-            player.sendMessage(ChatColor.RED + "Challenge data could not be loaded.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Challenge data could not be loaded.");
         }
         int activeDungeonRuns = plugin.getQuestModule().dungeonRuns().activeCount();
         String activeProfession = "No active job selected";
@@ -818,7 +821,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 activeProfession = job + " • Level " + profession.level();
             }
         } catch (Exception ignored) { }
-        inventory.setItem(40, button(Material.COMPASS, ChatColor.LIGHT_PURPLE + "Activity Overview",
+        inventory.setItem(40, button(Material.COMPASS, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Activity Overview",
                 "Active job: " + activeProfession,
                 "Active quests: " + activeQuests, "Completed quests: " + completedQuests,
                 "Active rotating challenges: " + activeChallenges,
@@ -830,19 +833,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         boolean cryptEnabled = plugin.getConfig().getBoolean("core.dungeons.enabled", false);
         boolean arenaEnabled = cryptEnabled && plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false);
         inventory.setItem(41, button(cryptEnabled ? Material.COBWEB : Material.GRAY_STAINED_GLASS_PANE,
-                (cryptEnabled ? ChatColor.GOLD : ChatColor.GRAY) + "Expedition • Forgotten Crypt",
+                (cryptEnabled ? legacy(NamedTextColor.GOLD, "") : legacy(NamedTextColor.GRAY, "")) + "Expedition • Forgotten Crypt",
                 cryptEnabled ? "Three cooperative enemy waves." : "Disabled until disposable staging acceptance.",
                 "Nearby online party members join automatically.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
         inventory.setItem(42, button(arenaEnabled ? Material.IRON_SWORD : Material.GRAY_STAINED_GLASS_PANE,
-                (arenaEnabled ? ChatColor.RED : ChatColor.GRAY) + "Arena Trial",
+                (arenaEnabled ? legacy(NamedTextColor.RED, "") : legacy(NamedTextColor.GRAY, "")) + "Arena Trial",
                 arenaEnabled ? "Three cooperative enemy waves with an alternate enemy mix."
                         : "Disabled until its parent dungeon feature and arena gate are enabled.",
                 "Nearby online party members join automatically.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
-        inventory.setItem(43, button(Material.NETHER_STAR, ChatColor.LIGHT_PURPLE + "Achievements",
+        inventory.setItem(43, button(Material.NETHER_STAR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Achievements",
                 "View your unlocked milestones."));
-        inventory.setItem(49, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -853,7 +856,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             try {
                 plugin.getQuestModule().dungeonService().start(player, slot == 41 ? "crypt" : "arena");
             } catch (RuntimeException failure) {
-                player.sendMessage(ChatColor.RED + "Dungeon services are unavailable.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Dungeon services are unavailable.");
             }
             openQuestBoard(player);
             return;
@@ -865,7 +868,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             var state = states.get(i);
             if (state.completed()) return;
             if (!state.available()) {
-                player.sendMessage(ChatColor.RED + "Complete these first: "
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Complete these first: "
                         + String.join(", ", plugin.getQuestModule().service().prerequisites(state.quest().id())));
                 return;
             }
@@ -877,36 +880,36 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openAchievements(Player player){
-        Inventory inventory=createInventory(MenuPage.ACHIEVEMENTS,ChatColor.DARK_PURPLE+"Achievements");
+        Inventory inventory=createInventory(MenuPage.ACHIEVEMENTS,legacy(NamedTextColor.DARK_PURPLE, "")+"Achievements");
         var questService=plugin.getQuestModule().service();var states=questService.achievements(player);int[] slots={10,11,12,13,14,15,16};
-        inventory.setItem(4,button(Material.NETHER_STAR,ChatColor.GOLD+"Achievement Points: "+questService.achievementPoints(player),
+        inventory.setItem(4,button(Material.NETHER_STAR,legacy(NamedTextColor.GOLD, "")+"Achievement Points: "+questService.achievementPoints(player),
                 "Each unlocked achievement awards 10 points.","Unlocks are saved to your Platinum profile."));
         for(int i=0;i<states.size()&&i<slots.length;i++){
             var state=states.get(i);var a=state.achievement();
             inventory.setItem(slots[i],button(state.unlocked()?Material.LIME_DYE:a.icon(),
-                    (state.unlocked()?ChatColor.GREEN:ChatColor.GRAY)+a.title(),a.description(),
+                    (state.unlocked()?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.GRAY, ""))+a.title(),a.description(),
                     state.unlocked()?"UNLOCKED":"LOCKED",
                     state.unlocked()?"Reward: title and cosmetic collection emblem":"Reward: title and cosmetic collection emblem"));
         }
-        inventory.setItem(22,button(Material.NAME_TAG,ChatColor.AQUA+"Title Collection","Choose an achievement title you have unlocked."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        inventory.setItem(22,button(Material.NAME_TAG,legacy(NamedTextColor.AQUA, "")+"Title Collection","Choose an achievement title you have unlocked."));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
     private void openTitles(Player player){
-        Inventory inventory=createInventory(MenuPage.TITLES,ChatColor.DARK_AQUA+"Title Collection");
+        Inventory inventory=createInventory(MenuPage.TITLES,legacy(NamedTextColor.DARK_AQUA, "")+"Title Collection");
         var service=plugin.getQuestModule().service();var states=service.titleStates(player);
         int[] slots={10,11,12,13,14,15,16};
-        inventory.setItem(4,button(Material.NAME_TAG,ChatColor.GOLD+"Unlocked Cosmetics: "+service.unlockedCosmetics(player).size(),
+        inventory.setItem(4,button(Material.NAME_TAG,legacy(NamedTextColor.GOLD, "")+"Unlocked Cosmetics: "+service.unlockedCosmetics(player).size(),
                 "Achievement emblems are stored in your profile collection.",
                 "Visual cosmetic rendering will be connected to the resource-pack layer."));
         for(int i=0;i<states.size()&&i<slots.length;i++){
             var state=states.get(i);
             inventory.setItem(slots[i],button(state.selected()?Material.ENCHANTED_BOOK:state.unlocked()?Material.WRITABLE_BOOK:Material.GRAY_DYE,
-                    (state.selected()?ChatColor.GOLD:state.unlocked()?ChatColor.GREEN:ChatColor.GRAY)+state.name(),
+                    (state.selected()?legacy(NamedTextColor.GOLD, ""):state.unlocked()?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.GRAY, ""))+state.name(),
                     state.unlocked()?(state.selected()?"Currently selected":"Click to select this title"):"Unlock by completing its achievement.",
                     state.selected()?"SELECTED":state.unlocked()?"UNLOCKED":"LOCKED"));
         }
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
         player.openInventory(inventory);
     }
 
@@ -916,7 +919,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for(int i=0;i<slots.length&&i<states.size();i++)if(slot==slots[i]){
             var state=states.get(i);
             if(state.unlocked())plugin.getQuestModule().service().selectTitle(player,state.id());
-            else player.sendMessage(ChatColor.RED+"Complete the matching achievement to unlock this title.");
+            else player.sendMessage(legacy(NamedTextColor.RED, "")+"Complete the matching achievement to unlock this title.");
             openTitles(player);return;
         }
     }
@@ -924,52 +927,52 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     public void openCommunity(Player player){
         if(!moduleEnabled("community")||!plugin.getConfig().getBoolean("core.community.enabled",true)){unavailable(player,"Community services are unavailable.");return;}
         var service=plugin.getCommunityModule().service();
-        Inventory inventory=createInventory(MenuPage.COMMUNITY,ChatColor.DARK_AQUA+"Community Hub");
+        Inventory inventory=createInventory(MenuPage.COMMUNITY,legacy(NamedTextColor.DARK_AQUA, "")+"Community Hub");
         var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
         List<UUID> teleportRequests=service.pendingTeleportRequests(player.getUniqueId());
-        inventory.setItem(9,button(Material.ENDER_PEARL,ChatColor.GREEN+"Request Teleport","Choose an online player and request permission to teleport to them."));
+        inventory.setItem(9,button(Material.ENDER_PEARL,legacy(NamedTextColor.GREEN, "")+"Request Teleport","Choose an online player and request permission to teleport to them."));
         if(!teleportRequests.isEmpty()){
             String firstName=Bukkit.getOfflinePlayer(teleportRequests.get(0)).getName();
-            inventory.setItem(11,button(Material.LIME_DYE,ChatColor.GREEN+"Accept Teleport Request",
+            inventory.setItem(11,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"Accept Teleport Request",
                     "From: "+(firstName==null?teleportRequests.get(0):firstName),
                     "Pending requests: "+teleportRequests.size(),
                     "Accepts the oldest unexpired request."));
-            inventory.setItem(13,button(Material.RED_DYE,ChatColor.RED+"Decline Teleport Request",
+            inventory.setItem(13,button(Material.RED_DYE,legacy(NamedTextColor.RED, "")+"Decline Teleport Request",
                     "From: "+(firstName==null?teleportRequests.get(0):firstName),
                     "Declines the oldest unexpired request."));
         }
-        inventory.setItem(10,button(Material.PLAYER_HEAD,ChatColor.AQUA+"Friends • "+service.friends(player.getUniqueId()).size(),
+        inventory.setItem(10,button(Material.PLAYER_HEAD,legacy(NamedTextColor.AQUA, "")+"Friends • "+service.friends(player.getUniqueId()).size(),
                 "Pending requests: "+service.pendingFriendRequests(player.getUniqueId()).size(),
                 "Click to accept the first request or browse online players."));
-        inventory.setItem(12,button(Material.SHIELD,ChatColor.GREEN+"Party",
+        inventory.setItem(12,button(Material.SHIELD,legacy(NamedTextColor.GREEN, "")+"Party",
                 leader==null?"Not in a party":"Party leader: "+Bukkit.getOfflinePlayer(leader).getName(),
                 "Members: "+service.partySize(player.getUniqueId()),
                 "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
                 "Click to create/leave; use the player list to invite."));
         var guildInfo=service.guildInfo(player.getUniqueId());
-        inventory.setItem(14,button(Material.WHITE_BANNER,ChatColor.GOLD+"Guild",
+        inventory.setItem(14,button(Material.WHITE_BANNER,legacy(NamedTextColor.GOLD, "")+"Guild",
                 guildInfo==null?"Not in a guild":"Guild: "+guildInfo.name()+" • Level "+guildInfo.level(),
                 guildInfo==null?"Pending invites: "+service.pendingGuildInvites(player.getUniqueId()).size():
                         "Rank: "+guildInfo.role()+" • Guild XP: "+guildInfo.xp()+"/"+guildInfo.nextLevelXp(),
                 "Click to create, join or leave a guild."));
-        if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(23,button(Material.GOLDEN_HELMET,ChatColor.GOLD+"Manage Guild Ranks","Choose an online guild member to promote/demote as Officer."));
-        if(guildInfo!=null)inventory.setItem(8,button(Material.GOLD_INGOT,ChatColor.GOLD+"Guild Bank","Shared guild treasury.",
+        if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(23,button(Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Manage Guild Ranks","Choose an online guild member to promote/demote as Officer."));
+        if(guildInfo!=null)inventory.setItem(8,button(Material.GOLD_INGOT,legacy(NamedTextColor.GOLD, "")+"Guild Bank","Shared guild treasury.",
                 "Deposit funds as any guild member.",
                 "Withdraw funds as owner or officer."));
         int unread=(int)service.inbox(player.getUniqueId()).stream().filter(m->!m.read()).count();
-        inventory.setItem(16,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Mailbox • "+unread+" unread",
+        inventory.setItem(16,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.YELLOW, "")+"Mailbox • "+unread+" unread",
                 "Open your private mailbox."));
-        if(guildInfo!=null)inventory.setItem(17,button(Material.NETHER_STAR,ChatColor.GOLD+"Guild Challenges","Shared daily and weekly goals. All members contribute and receive Guild XP on completion."));
-        inventory.setItem(19,button(Material.SUNFLOWER,ChatColor.GREEN+"Find Friends","Send a request to an online player."));
-        inventory.setItem(20,button(Material.IRON_SWORD,ChatColor.GREEN+"Invite to Party","Invite an online player (party leader only)."));
+        if(guildInfo!=null)inventory.setItem(17,button(Material.NETHER_STAR,legacy(NamedTextColor.GOLD, "")+"Guild Challenges","Shared daily and weekly goals. All members contribute and receive Guild XP on completion."));
+        inventory.setItem(19,button(Material.SUNFLOWER,legacy(NamedTextColor.GREEN, "")+"Find Friends","Send a request to an online player."));
+        inventory.setItem(20,button(Material.IRON_SWORD,legacy(NamedTextColor.GREEN, "")+"Invite to Party","Invite an online player (party leader only)."));
         if(guildInfo!=null&&com.platinum.core.community.GuildRoleRules.canInvite(guildInfo.role()))
-            inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner or officer)."));
-        inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
-        if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,ChatColor.RED+"Report a Player","Choose a player and submit a private report for staff review."));
-        if(canReviewReports(player))inventory.setItem(25,button(Material.WRITABLE_BOOK,ChatColor.DARK_RED+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
-        if(canUseModerationActions(player))inventory.setItem(15,button(Material.IRON_SWORD,ChatColor.RED+"Moderator Actions","Warn, mute, kick or temporarily ban an online player. Reasons are entered privately."));
-        if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,ChatColor.GOLD+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+            inventory.setItem(21,button(Material.GOLDEN_HELMET,legacy(NamedTextColor.GREEN, "")+"Invite to Guild","Invite an online player (guild owner or officer)."));
+        inventory.setItem(22,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.YELLOW, "")+"Send Mail","Choose an online player, then type a short message in chat."));
+        if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,legacy(NamedTextColor.RED, "")+"Report a Player","Choose a player and submit a private report for staff review."));
+        if(canReviewReports(player))inventory.setItem(25,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.DARK_RED, "")+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
+        if(canUseModerationActions(player))inventory.setItem(15,button(Material.IRON_SWORD,legacy(NamedTextColor.RED, "")+"Moderator Actions","Warn, mute, kick or temporarily ban an online player. Reasons are entered privately."));
+        if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,legacy(NamedTextColor.GOLD, "")+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void openGuildBank(Player player) {
         if(!moduleEnabled("community")||!moduleEnabled("economy")){unavailable(player,"Guild banking is unavailable.");return;}
@@ -978,8 +981,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(guild==null){openCommunity(player);return;}
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
         java.math.BigDecimal balance=bank.balance(player.getUniqueId());
-        Inventory inventory=createInventory(MenuPage.GUILD_BANK,0,ChatColor.GOLD+"Guild Bank",54);
-        inventory.setItem(4,button(Material.GOLD_BLOCK,ChatColor.GOLD+guild.name()+" Treasury",
+        Inventory inventory=createInventory(MenuPage.GUILD_BANK,0,legacy(NamedTextColor.GOLD, "")+"Guild Bank",54);
+        inventory.setItem(4,button(Material.GOLD_BLOCK,legacy(NamedTextColor.GOLD, "")+guild.name()+" Treasury",
                 "Available balance: "+(balance==null?"Unavailable":balance.toPlainString()+" Platinum"),
                 "Your guild rank: "+guild.role(),
                 "Deposits are available to all guild members.",
@@ -988,13 +991,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int[] depositSlots={20,22,24},withdrawSlots={29,31,33};
         for(int i=0;i<amounts.length;i++){
             String amount=amounts[i];
-            inventory.setItem(depositSlots[i],button(Material.LIME_DYE,ChatColor.GREEN+"Deposit "+amount,
+            inventory.setItem(depositSlots[i],button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"Deposit "+amount,
                     "Move "+amount+" Platinum from your wallet to the guild treasury."));
             if(com.platinum.core.community.GuildRoleRules.canWithdraw(guild.role()))
-                inventory.setItem(withdrawSlots[i],button(Material.GOLD_NUGGET,ChatColor.YELLOW+"Withdraw "+amount,
+                inventory.setItem(withdrawSlots[i],button(Material.GOLD_NUGGET,legacy(NamedTextColor.YELLOW, "")+"Withdraw "+amount,
                         "Move "+amount+" Platinum from the guild treasury to your wallet."));
         }
-        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
         player.openInventory(inventory);
     }
 
@@ -1008,34 +1011,34 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(index<0)return;
         var community=plugin.getCommunityModule().service();
         var guild=community.guildInfo(player.getUniqueId());
-        if(guild==null){player.sendMessage(ChatColor.RED+"You must belong to a guild.");openCommunity(player);return;}
+        if(guild==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"You must belong to a guild.");openCommunity(player);return;}
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
         var result=deposit
                 ?bank.deposit(player.getUniqueId(),new java.math.BigDecimal(amounts[index]),java.util.UUID.randomUUID().toString())
                 :bank.withdraw(player.getUniqueId(),new java.math.BigDecimal(amounts[index]),java.util.UUID.randomUUID().toString());
         player.sendMessage(result.successful()
-                ?ChatColor.GREEN+(deposit?"Deposited ":"Withdrew ")+amounts[index]+" Platinum."
-                :ChatColor.RED+"Guild bank transaction failed: "+result.message());
+                ?legacy(NamedTextColor.GREEN, "")+(deposit?"Deposited ":"Withdrew ")+amounts[index]+" Platinum."
+                :legacy(NamedTextColor.RED, "")+"Guild bank transaction failed: "+result.message());
         openGuildBank(player);
     }
 
     private void openGuildChallenges(Player player){
         var service=plugin.getCommunityModule().service();var guild=service.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
-        Inventory inventory=createInventory(MenuPage.GUILD_CHALLENGES,0,ChatColor.DARK_PURPLE+"Guild Challenges",54);
-        inventory.setItem(4,button(Material.WHITE_BANNER,ChatColor.GOLD+guild.name()+" • Level "+guild.level(),
+        Inventory inventory=createInventory(MenuPage.GUILD_CHALLENGES,0,legacy(NamedTextColor.DARK_PURPLE, "")+"Guild Challenges",54);
+        inventory.setItem(4,button(Material.WHITE_BANNER,legacy(NamedTextColor.GOLD, "")+guild.name()+" • Level "+guild.level(),
                 "Shared Guild XP: "+guild.xp()+"/"+guild.nextLevelXp()));
         var states=service.guildChallengeStates(player);
         int[] slots={20,24};
         for(int i=0;i<states.size()&&i<slots.length;i++){
             var state=states.get(i);var challenge=state.challenge();
             inventory.setItem(slots[i],button(state.completed()?Material.LIME_DYE:Material.NETHER_STAR,
-                    ChatColor.AQUA+challenge.title(),challenge.description(),
+                    legacy(NamedTextColor.AQUA, "")+challenge.title(),challenge.description(),
                     "Shared progress: "+state.progress()+"/"+challenge.target(),
                     "Completion reward: "+challenge.rewardXp()+" Guild XP",
                     state.completed()?"COMPLETED":"ACTIVE"));
         }
-        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
     private void handleCommunityClick(Player player,int slot){
@@ -1045,23 +1048,23 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==9){openCommunityPlayers(player,"teleport");return;}
         if(slot==11||slot==13){
             var requests=service.pendingTeleportRequests(player.getUniqueId());
-            if(requests.isEmpty()){player.sendMessage(ChatColor.GRAY+"No teleport requests are waiting.");}
+            if(requests.isEmpty()){player.sendMessage(legacy(NamedTextColor.GRAY, "")+"No teleport requests are waiting.");}
             else {
                 UUID requester=requests.get(0);
                 boolean changed=slot==11?service.acceptTeleport(player,requester):service.declineTeleport(player,requester);
-                player.sendMessage(changed?ChatColor.GREEN+(slot==11?"Teleport accepted.":"Teleport request declined."):
-                        ChatColor.RED+"That request expired or the destination is not currently safe.");
+                player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+(slot==11?"Teleport accepted.":"Teleport request declined."):
+                        legacy(NamedTextColor.RED, "")+"That request expired or the destination is not currently safe.");
             }
             openCommunity(player);return;
         }
         if(slot==10){
             var requests=service.pendingFriendRequests(player.getUniqueId());
-            if(!requests.isEmpty()){if(service.acceptFriend(player,requests.get(0)))player.sendMessage(ChatColor.GREEN+"Friend request accepted.");openCommunity(player);}
+            if(!requests.isEmpty()){if(service.acceptFriend(player,requests.get(0)))player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Friend request accepted.");openCommunity(player);}
             else openCommunityPlayers(player,"friends");
             return;
         }
-        if(slot==12){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the party.");}else if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
-        if(slot==14){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the guild.");}else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");else service.leaveGuild(player);openCommunity(player);return;}
+        if(slot==12){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Joined the party.");}else if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
+        if(slot==14){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Joined the guild.");}else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");else service.leaveGuild(player);openCommunity(player);return;}
         if(slot==16){openCommunityMail(player);return;}
         if(slot==17){openGuildChallenges(player);return;}
         if(slot==19){openCommunityPlayers(player,"friend");return;}
@@ -1089,27 +1092,27 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         String payload=action+"|"+String.join(",",choices.stream().map(UUID::toString).toList());
         Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
-                "friends".equals(action)?ChatColor.DARK_AQUA+"Your Friends":
-                        "untrust".equals(action)?ChatColor.DARK_AQUA+"Trusted Builders":
-                        "officer".equals(action)?ChatColor.GOLD+"Guild Members • Officer Ranks":
-                        "visit".equals(action)?ChatColor.GREEN+"Public Properties":
-                        "moderate".equals(action)?ChatColor.DARK_RED+"Choose Player to Moderate":
-                        "teleport".equals(action)?ChatColor.GREEN+"Request a Teleport":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
+                "friends".equals(action)?legacy(NamedTextColor.DARK_AQUA, "")+"Your Friends":
+                        "untrust".equals(action)?legacy(NamedTextColor.DARK_AQUA, "")+"Trusted Builders":
+                        "officer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Guild Members • Officer Ranks":
+                        "visit".equals(action)?legacy(NamedTextColor.GREEN, "")+"Public Properties":
+                        "moderate".equals(action)?legacy(NamedTextColor.DARK_RED, "")+"Choose Player to Moderate":
+                        "teleport".equals(action)?legacy(NamedTextColor.GREEN, "")+"Request a Teleport":legacy(NamedTextColor.DARK_AQUA, "")+"Choose an Online Player",54,payload);
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
                             "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:"teleport".equals(action)?Material.ENDER_PEARL:Material.PLAYER_HEAD,
-                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:"visit".equals(action)?ChatColor.GREEN:"moderate".equals(action)?ChatColor.RED:"teleport".equals(action)?ChatColor.GREEN:ChatColor.AQUA)+(name==null?id.toString():name),
+                    ("untrust".equals(action)?legacy(NamedTextColor.RED, ""):"officer".equals(action)?legacy(NamedTextColor.GOLD, ""):"visit".equals(action)?legacy(NamedTextColor.GREEN, ""):"moderate".equals(action)?legacy(NamedTextColor.RED, ""):"teleport".equals(action)?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.AQUA, ""))+(name==null?id.toString():name),
                     "friends".equals(action)?"Click to remove this friend.":
                             "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":
                             "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
                             "moderate".equals(action)?"Choose a reasoned staff action for this player.":
                             "teleport".equals(action)?"Request consent to teleport to this player.":"Click to "+action+" with this player."));
         }
-        if(choices.isEmpty())inventory.setItem(22,button(Material.BARRIER,ChatColor.GRAY+
+        if(choices.isEmpty())inventory.setItem(22,button(Material.BARRIER,legacy(NamedTextColor.GRAY, "")+
                 ("visit".equals(action)?"No Public Homes Available":"No Matching Players Online"),
                 "There are no eligible online players for this list right now."));
-        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityPlayersClick(Player player,String payload,int slot){
         String[] parts=payload==null?new String[0]:payload.split("\\|",2);
@@ -1121,16 +1124,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(index>=choices.size())return;UUID targetId=choices.get(index);
         if("friends".equals(action)){
             boolean removed=plugin.getCommunityModule().service().removeFriend(player,targetId);
-            player.sendMessage(removed?ChatColor.YELLOW+"Friend removed.":ChatColor.RED+"Friend could not be removed.");
+            player.sendMessage(removed?legacy(NamedTextColor.YELLOW, "")+"Friend removed.":legacy(NamedTextColor.RED, "")+"Friend could not be removed.");
             openCommunityPlayers(player,"friends");return;
         }
         if("untrust".equals(action)){
             boolean removed=plugin.getPropertyModule().service().untrust(player,targetId);
-            player.sendMessage(removed?ChatColor.YELLOW+"Property access revoked.":ChatColor.RED+"Could not revoke property access.");
+            player.sendMessage(removed?legacy(NamedTextColor.YELLOW, "")+"Property access revoked.":legacy(NamedTextColor.RED, "")+"Could not revoke property access.");
             openProperty(player,0);return;
         }
         Player target=Bukkit.getPlayer(targetId);
-        if(target==null){player.sendMessage(ChatColor.RED+"That player is no longer online. Refresh the list and try again.");if("visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
+        if(target==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"That player is no longer online. Refresh the list and try again.");if("visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
         if("moderate".equals(action)){openModerationActions(player,target);return;}
         boolean success=switch(action){
             case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
@@ -1144,13 +1147,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "teleport"->plugin.getCommunityModule().service().requestTeleport(player,target);
             default->false;
         };
-        if("visit".equals(action)){if(success)player.closeInventory();else player.sendMessage(ChatColor.RED+"That visit is unavailable: the home may be unsafe or you may be combat tagged.");return;}
+        if("visit".equals(action)){if(success)player.closeInventory();else player.sendMessage(legacy(NamedTextColor.RED, "")+"That visit is unavailable: the home may be unsafe or you may be combat tagged.");return;}
         if("teleport".equals(action)){
-            if(!success)player.sendMessage(ChatColor.RED+"Teleport request unavailable: check combat status, cooldown and pending-request limits.");
+            if(!success)player.sendMessage(legacy(NamedTextColor.RED, "")+"Teleport request unavailable: check combat status, cooldown and pending-request limits.");
             openCommunity(player);return;
         }
-        player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
-        if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
+        player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Request saved for "+target.getName()+".":legacy(NamedTextColor.RED, "")+"That action is unavailable (check ownership, membership and limits).");
+        if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit"))target.sendMessage(legacy(NamedTextColor.YELLOW, "")+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
     }
 
@@ -1159,7 +1162,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
         int pageCount=com.platinum.core.community.MailboxPageRules.pageCount(messages.size());
         int safePage=com.platinum.core.community.MailboxPageRules.clampPage(page,messages.size());
-        Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,safePage,ChatColor.DARK_AQUA+"Mailbox",54);
+        Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,safePage,legacy(NamedTextColor.DARK_AQUA, "")+"Mailbox",54);
         for(int i=0;i<36;i++){
             int messageIndex=com.platinum.core.community.MailboxPageRules.messageIndex(safePage,i,messages.size());
             if(messageIndex<0)break;
@@ -1168,12 +1171,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             try { String cachedName=Bukkit.getOfflinePlayer(java.util.UUID.fromString(mail.from())).getName();if(cachedName!=null)sender=cachedName; }
             catch(IllegalArgumentException ignored) { }
             inventory.setItem(9+i,button(mail.read()?Material.BOOK:Material.WRITABLE_BOOK,
-                    ChatColor.YELLOW+mail.subject(),"From: "+sender,mail.body(),"Click to mark read."));
+                    legacy(NamedTextColor.YELLOW, "")+mail.subject(),"From: "+sender,mail.body(),"Click to mark read."));
         }
-        if(safePage>0)inventory.setItem(48,button(Material.ARROW,ChatColor.YELLOW+"Newer messages"));
-        inventory.setItem(49,button(Material.BARRIER,ChatColor.YELLOW+"Back"));
-        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,ChatColor.YELLOW+"Older messages"));
-        inventory.setItem(4,button(Material.PAPER,ChatColor.AQUA+"Page "+(safePage+1)+"/"+pageCount,
+        if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Newer messages"));
+        inventory.setItem(49,button(Material.BARRIER,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Older messages"));
+        inventory.setItem(4,button(Material.PAPER,legacy(NamedTextColor.AQUA, "")+"Page "+(safePage+1)+"/"+pageCount,
                 messages.size()+" messages in your mailbox."));
         player.openInventory(inventory);
     }
@@ -1191,41 +1194,41 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     public void openProperty(Player player,int confirm){
         if(!moduleEnabled("properties")||!plugin.getConfig().getBoolean("core.properties.enabled",true)){unavailable(player,"Property services are unavailable.");return;}
         var service=plugin.getPropertyModule().service();var claim=service.current(player);
-        Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,ChatColor.DARK_GREEN+"My Property");
-        if(claim==null)inventory.setItem(4,button(Material.MAP,ChatColor.YELLOW+"No claimed property",
+        Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,legacy(NamedTextColor.DARK_GREEN, "")+"My Property");
+        if(claim==null)inventory.setItem(4,button(Material.MAP,legacy(NamedTextColor.YELLOW, "")+"No claimed property",
                 "Claim the chunk you are standing in. One claim per player by default."));
-        else inventory.setItem(4,button(Material.FILLED_MAP,ChatColor.GREEN+claim.name(),
+        else inventory.setItem(4,button(Material.FILLED_MAP,legacy(NamedTextColor.GREEN, "")+claim.name(),
                 "Owner: "+Bukkit.getOfflinePlayer(claim.owner()).getName(),
                 "Trusted builders: "+claim.members().size(),
                 "Public visits: "+(service.publicVisits(claim)?"ON":"OFF"),
                 "Guild property: "+(claim.guildId()==null?"No":(moduleEnabled("community")?plugin.getCommunityModule().service().guildNameById(claim.guildId()):"Linked guild")),
                 "Chunk: "+claim.chunkX()+", "+claim.chunkZ()));
-        inventory.setItem(11,button(Material.GRASS_BLOCK,ChatColor.GREEN+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
-        inventory.setItem(13,button(Material.RED_BED,ChatColor.AQUA+"Set Property Home","Save your current location inside your property."));
-        inventory.setItem(15,button(Material.ENDER_PEARL,ChatColor.AQUA+"Go Home","Teleport to your saved property home."));
-        inventory.setItem(17,button(Material.PLAYER_HEAD,ChatColor.GREEN+"Trust an Online Player","Give a visitor build permissions on your property."));
-        inventory.setItem(18,button(Material.BARRIER,ChatColor.RED+"Remove Trusted Builder","Choose a current trusted builder to revoke access."));
-        inventory.setItem(19,button(Material.OAK_STAIRS,ChatColor.GOLD+"Furniture Catalogue","Place decorative furniture using matching items from your inventory."));
+        inventory.setItem(11,button(Material.GRASS_BLOCK,legacy(NamedTextColor.GREEN, "")+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
+        inventory.setItem(13,button(Material.RED_BED,legacy(NamedTextColor.AQUA, "")+"Set Property Home","Save your current location inside your property."));
+        inventory.setItem(15,button(Material.ENDER_PEARL,legacy(NamedTextColor.AQUA, "")+"Go Home","Teleport to your saved property home."));
+        inventory.setItem(17,button(Material.PLAYER_HEAD,legacy(NamedTextColor.GREEN, "")+"Trust an Online Player","Give a visitor build permissions on your property."));
+        inventory.setItem(18,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Remove Trusted Builder","Choose a current trusted builder to revoke access."));
+        inventory.setItem(19,button(Material.OAK_STAIRS,legacy(NamedTextColor.GOLD, "")+"Furniture Catalogue","Place decorative furniture using matching items from your inventory."));
         if(claim!=null&&claim.owner().equals(player.getUniqueId())){
             inventory.setItem(20,button(service.publicVisits(claim)?Material.LIME_DYE:Material.GRAY_DYE,
-                    ChatColor.AQUA+"Public Visits: "+(service.publicVisits(claim)?"ON":"OFF"),
+                    legacy(NamedTextColor.AQUA, "")+"Public Visits: "+(service.publicVisits(claim)?"ON":"OFF"),
                     "Allow or prevent visitors from teleporting to your saved property home."));
         }
-        inventory.setItem(21,button(Material.COMPASS,ChatColor.GREEN+"Visit Public Properties","Browse online players who have opted in to public visits."));
+        inventory.setItem(21,button(Material.COMPASS,legacy(NamedTextColor.GREEN, "")+"Visit Public Properties","Browse online players who have opted in to public visits."));
         inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
-                confirm==1?ChatColor.RED+"Confirm Unclaim":ChatColor.RED+"Unclaim Property",
+                confirm==1?legacy(NamedTextColor.RED, "")+"Confirm Unclaim":legacy(NamedTextColor.RED, "")+"Unclaim Property",
                 "This removes the claim protection; it does not delete blocks.",
                 "Remove all furniture first to avoid leaving unprotected displays.",
                 confirm==1?"Click again to confirm.":"Click once to review, then confirm."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void openPropertyFurniture(Player player){
-        Inventory inventory=createInventory(MenuPage.PROPERTY_FURNITURE,ChatColor.DARK_GREEN+"Property Furniture");
-        inventory.setItem(10,button(Material.OAK_STAIRS,ChatColor.GREEN+"Wooden Chair","Consumes one Oak Stairs item.","Aim at a block inside your property and click."));
-        inventory.setItem(12,button(Material.OAK_SLAB,ChatColor.GREEN+"Wooden Table","Consumes one Oak Slab item.","Aim at a block inside your property and click."));
-        inventory.setItem(14,button(Material.LANTERN,ChatColor.GREEN+"Lantern","Consumes one Lantern item.","Aim at a block inside your property and click."));
-        inventory.setItem(16,button(Material.BARRIER,ChatColor.RED+"Remove Nearby Furniture","Sneak close to a piece of Platinum furniture and click."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        Inventory inventory=createInventory(MenuPage.PROPERTY_FURNITURE,legacy(NamedTextColor.DARK_GREEN, "")+"Property Furniture");
+        inventory.setItem(10,button(Material.OAK_STAIRS,legacy(NamedTextColor.GREEN, "")+"Wooden Chair","Consumes one Oak Stairs item.","Aim at a block inside your property and click."));
+        inventory.setItem(12,button(Material.OAK_SLAB,legacy(NamedTextColor.GREEN, "")+"Wooden Table","Consumes one Oak Slab item.","Aim at a block inside your property and click."));
+        inventory.setItem(14,button(Material.LANTERN,legacy(NamedTextColor.GREEN, "")+"Lantern","Consumes one Lantern item.","Aim at a block inside your property and click."));
+        inventory.setItem(16,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Remove Nearby Furniture","Sneak close to a piece of Platinum furniture and click."));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void handlePropertyFurnitureClick(Player player,int slot){
         if(slot==26){openProperty(player,0);return;}
@@ -1234,24 +1237,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if(slot==12)success=service.placeFurniture(player,"table");
         else if(slot==14)success=service.placeFurniture(player,"lamp");
         else if(slot==16)success=service.removeNearestFurniture(player);
-        player.sendMessage(success?ChatColor.GREEN+"Property furniture updated.":ChatColor.RED+"Could not place/remove furniture. Check your property permissions, target block and inventory.");
+        player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Property furniture updated.":legacy(NamedTextColor.RED, "")+"Could not place/remove furniture. Check your property permissions, target block and inventory.");
         openPropertyFurniture(player);
     }
 
     private void handlePropertyClick(Player player,int confirm,int slot){
         var service=plugin.getPropertyModule().service();
         if(slot==26){openMain(player);return;}
-        if(slot==11){boolean ok=service.claim(player);player.sendMessage(ok?ChatColor.GREEN+"Chunk claimed.":ChatColor.RED+"Cannot claim this chunk (already claimed or claim limit reached).");openProperty(player,0);return;}
-        if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?ChatColor.GREEN+"Property home saved.":ChatColor.RED+"Stand inside your property to set its home.");openProperty(player,0);return;}
-        if(slot==15){player.sendMessage(service.teleportHome(player)?ChatColor.GREEN+"Welcome home.":ChatColor.RED+"No safe property home is available, or you are combat tagged.");return;}
+        if(slot==11){boolean ok=service.claim(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Chunk claimed.":legacy(NamedTextColor.RED, "")+"Cannot claim this chunk (already claimed or claim limit reached).");openProperty(player,0);return;}
+        if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Property home saved.":legacy(NamedTextColor.RED, "")+"Stand inside your property to set its home.");openProperty(player,0);return;}
+        if(slot==15){player.sendMessage(service.teleportHome(player)?legacy(NamedTextColor.GREEN, "")+"Welcome home.":legacy(NamedTextColor.RED, "")+"No safe property home is available, or you are combat tagged.");return;}
         if(slot==17){openCommunityPlayers(player,"trust");return;}
         if(slot==18){openCommunityPlayers(player,"untrust");return;}
         if(slot==19){openPropertyFurniture(player);return;}
-        if(slot==20){boolean ok=service.togglePublicVisits(player);player.sendMessage(ok?ChatColor.GREEN+"Public visit setting updated.":ChatColor.RED+"Only the property owner can change public visits.");openProperty(player,0);return;}
+        if(slot==20){boolean ok=service.togglePublicVisits(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Public visit setting updated.":legacy(NamedTextColor.RED, "")+"Only the property owner can change public visits.");openProperty(player,0);return;}
         if(slot==21){openCommunityPlayers(player,"visit");return;}
         if(slot==22){
             if(confirm==0){openProperty(player,1);return;}
-            boolean ok=service.unclaim(player);player.sendMessage(ok?ChatColor.YELLOW+"Property unclaimed.":ChatColor.RED+"Only the owner can unclaim this property.");openProperty(player,0);
+            boolean ok=service.unclaim(player);player.sendMessage(ok?legacy(NamedTextColor.YELLOW, "")+"Property unclaimed.":legacy(NamedTextColor.RED, "")+"Only the owner can unclaim this property.");openProperty(player,0);
         }
     }
 
@@ -1259,29 +1262,29 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(player==null||role==null)return;
         switch(role){
             case "quest_board" -> openQuestBoard(player);
-            case "market" -> {if(moduleEnabled("shop")&&moduleEnabled("economy"))openShop(player);else player.sendMessage(ChatColor.YELLOW+"The village market is not available yet.");}
-            case "blacksmith" -> {if(moduleEnabled("forge"))openForge(player);else player.sendMessage(ChatColor.YELLOW+"The blacksmith is not available yet.");}
+            case "market" -> {if(moduleEnabled("shop")&&moduleEnabled("economy"))openShop(player);else player.sendMessage(legacy(NamedTextColor.YELLOW, "")+"The village market is not available yet.");}
+            case "blacksmith" -> {if(moduleEnabled("forge"))openForge(player);else player.sendMessage(legacy(NamedTextColor.YELLOW, "")+"The blacksmith is not available yet.");}
             case "adventurers_guild" -> openCommunity(player);
-            case "stable" -> player.sendMessage(ChatColor.YELLOW+"The stable is reserved for the upcoming mount and vehicle systems.");
-            default -> player.sendMessage(ChatColor.GRAY+"This village character has no service assigned.");
+            case "stable" -> player.sendMessage(legacy(NamedTextColor.YELLOW, "")+"The stable is reserved for the upcoming mount and vehicle systems.");
+            default -> player.sendMessage(legacy(NamedTextColor.GRAY, "")+"This village character has no service assigned.");
         }
     }
 
     private void openDeveloperCentre(Player player){
         if(!plugin.getCapabilityService().allows(player,"developer.tools")
-                && !plugin.getCapabilityService().allows(player,"admin.panel")){player.sendMessage(ChatColor.RED+"Developer permission required.");return;}
-        Inventory inventory=createInventory(MenuPage.DEVELOPER_CENTRE,ChatColor.DARK_PURPLE+"Developer Centre");
+                && !plugin.getCapabilityService().allows(player,"admin.panel")){player.sendMessage(legacy(NamedTextColor.RED, "")+"Developer permission required.");return;}
+        Inventory inventory=createInventory(MenuPage.DEVELOPER_CENTRE,legacy(NamedTextColor.DARK_PURPLE, "")+"Developer Centre");
         if(plugin.getCapabilityService().allows(player,"developer.spawn.edit")&&moduleEnabled("spawn-village")
                 &&plugin.getConfig().getBoolean("core.spawn-village.enabled",true))
-            inventory.setItem(10,button(Material.VILLAGER_SPAWN_EGG,ChatColor.LIGHT_PURPLE+"Spawn Village Editor","Edit Mode, versioned blueprints, preview and safe apply."));
+            inventory.setItem(10,button(Material.VILLAGER_SPAWN_EGG,legacy(NamedTextColor.LIGHT_PURPLE, "")+"Spawn Village Editor","Edit Mode, versioned blueprints, preview and safe apply."));
         if(plugin.getCapabilityService().allows(player,"admin.panel"))
-            inventory.setItem(12,button(Material.COMPARATOR,ChatColor.GOLD+"Admin & RPG Systems","Open feature and server controls."));
+            inventory.setItem(12,button(Material.COMPARATOR,legacy(NamedTextColor.GOLD, "")+"Admin & RPG Systems","Open feature and server controls."));
         if(plugin.getCapabilityService().allows(player,"developer.diagnostics"))
-            inventory.setItem(14,button(Material.REDSTONE,ChatColor.RED+"Diagnostics","Review warnings, errors and recovery status."));
+            inventory.setItem(14,button(Material.REDSTONE,legacy(NamedTextColor.RED, "")+"Diagnostics","Review warnings, errors and recovery status."));
         if(canReviewReports(player)&&moduleEnabled("community")
                 &&plugin.getConfig().getBoolean("core.community.reports.enabled",true))
-            inventory.setItem(16,button(Material.PAPER,ChatColor.RED+"Player Reports","Review and resolve private player reports."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+            inventory.setItem(16,button(Material.PAPER,legacy(NamedTextColor.RED, "")+"Player Reports","Review and resolve private player reports."));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void handleDeveloperCentreClick(Player player,int slot){
         if(!plugin.getCapabilityService().allows(player,"developer.tools")
@@ -1313,22 +1316,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
     private void openModerationActions(Player moderator,Player target){
         if(!canUseModerationActions(moderator)||target==null){openCommunity(moderator);return;}
-        Inventory inventory=createInventory(MenuPage.MODERATION_ACTIONS,0,ChatColor.DARK_RED+"Moderate • "+target.getName(),27,target.getUniqueId().toString());
+        Inventory inventory=createInventory(MenuPage.MODERATION_ACTIONS,0,legacy(NamedTextColor.DARK_RED, "")+"Moderate • "+target.getName(),27,target.getUniqueId().toString());
         if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.warn"))
-            inventory.setItem(10,button(Material.PAPER,ChatColor.YELLOW+"Warn","Record a reasoned warning. Reason is entered privately."));
+            inventory.setItem(10,button(Material.PAPER,legacy(NamedTextColor.YELLOW, "")+"Warn","Record a reasoned warning. Reason is entered privately."));
         if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.mute")){
-            inventory.setItem(11,button(Material.CLOCK,ChatColor.GOLD+"Mute 10 Minutes","Chat only; enter a reason privately."));
-            inventory.setItem(12,button(Material.CLOCK,ChatColor.GOLD+"Mute 1 Hour","Chat only; enter a reason privately."));
-            inventory.setItem(13,button(Material.CLOCK,ChatColor.GOLD+"Mute 24 Hours","Chat only; enter a reason privately."));
+            inventory.setItem(11,button(Material.CLOCK,legacy(NamedTextColor.GOLD, "")+"Mute 10 Minutes","Chat only; enter a reason privately."));
+            inventory.setItem(12,button(Material.CLOCK,legacy(NamedTextColor.GOLD, "")+"Mute 1 Hour","Chat only; enter a reason privately."));
+            inventory.setItem(13,button(Material.CLOCK,legacy(NamedTextColor.GOLD, "")+"Mute 24 Hours","Chat only; enter a reason privately."));
         }
         if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.kick"))
-            inventory.setItem(15,button(Material.IRON_BOOTS,ChatColor.RED+"Kick","Remove from the server with a recorded reason."));
+            inventory.setItem(15,button(Material.IRON_BOOTS,legacy(NamedTextColor.RED, "")+"Kick","Remove from the server with a recorded reason."));
         if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")){
-            inventory.setItem(20,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 1 Hour","Temporary server ban; enter a reason privately."));
-            inventory.setItem(21,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 24 Hours","Temporary server ban; enter a reason privately."));
-            inventory.setItem(22,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 7 Days","Temporary server ban; enter a reason privately."));
+            inventory.setItem(20,button(Material.REDSTONE_BLOCK,legacy(NamedTextColor.DARK_RED, "")+"Tempban 1 Hour","Temporary server ban; enter a reason privately."));
+            inventory.setItem(21,button(Material.REDSTONE_BLOCK,legacy(NamedTextColor.DARK_RED, "")+"Tempban 24 Hours","Temporary server ban; enter a reason privately."));
+            inventory.setItem(22,button(Material.REDSTONE_BLOCK,legacy(NamedTextColor.DARK_RED, "")+"Tempban 7 Days","Temporary server ban; enter a reason privately."));
         }
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));moderator.openInventory(inventory);
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));moderator.openInventory(inventory);
     }
     private void handleModerationActionsClick(Player moderator,String payload,int slot){
         if(slot==26){openCommunityPlayers(moderator,"moderate");return;}
@@ -1346,39 +1349,39 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             default->{return;}
         }
         boolean started=plugin.getCommunityModule().service().beginModeration(moderator,targetId,action,duration);
-        if(!started)moderator.sendMessage(ChatColor.RED+"This action is unavailable for that player or you lack its permission.");
+        if(!started)moderator.sendMessage(legacy(NamedTextColor.RED, "")+"This action is unavailable for that player or you lack its permission.");
     }
 
     private void openModerationHistory(Player player){
         if(!canViewModerationHistory(player)||!moduleEnabled("community")){openCommunity(player);return;}
         var entries=plugin.getCommunityModule().service().moderationHistory(36);
-        Inventory inventory=createInventory(MenuPage.MODERATION_HISTORY,0,ChatColor.DARK_RED+"Staff Activity History",54);
+        Inventory inventory=createInventory(MenuPage.MODERATION_HISTORY,0,legacy(NamedTextColor.DARK_RED, "")+"Staff Activity History",54);
         for(int i=0;i<entries.size();i++){
             var entry=entries.get(i);Material icon=switch(entry.action()){
                 case "WARN"->Material.PAPER;case "MUTE"->Material.BARRIER;case "UNMUTE"->Material.LIME_DYE;
                 case "KICK"->Material.IRON_BOOTS;case "TEMPBAN"->Material.REDSTONE_BLOCK;case "UNBAN"->Material.GREEN_DYE;default->Material.BOOK;};
             String expiry=entry.expiresAt()>0?"Expires: "+java.time.Instant.ofEpochMilli(entry.expiresAt()):"No expiry";
-            inventory.setItem(9+i,button(icon,ChatColor.RED+entry.action()+" • "+offlineName(entry.target()),
+            inventory.setItem(9+i,button(icon,legacy(NamedTextColor.RED, "")+entry.action()+" • "+offlineName(entry.target()),
                     "Staff: "+offlineName(entry.actor()),entry.reason(),
                     "Recorded: "+java.time.Instant.ofEpochMilli(entry.createdAt()),expiry));
         }
-        if(entries.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,ChatColor.GREEN+"No Moderation Actions Recorded"));
-        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        if(entries.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"No Moderation Actions Recorded"));
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
     private void openReports(Player player){
         if(!canReviewReports(player)||!moduleEnabled("community")){openMain(player);return;}
         var reports=plugin.getCommunityModule().service().openReports();
         List<String> ids=new ArrayList<>();for(var report:reports)ids.add(report.id());
-        Inventory inventory=createInventory(MenuPage.REPORTS,0,ChatColor.DARK_RED+"Open Player Reports",54,String.join(",",ids));
+        Inventory inventory=createInventory(MenuPage.REPORTS,0,legacy(NamedTextColor.DARK_RED, "")+"Open Player Reports",54,String.join(",",ids));
         for(int i=0;i<Math.min(36,reports.size());i++){
             var report=reports.get(i);String reporter=offlineName(report.reporter()),target=offlineName(report.target());
-            inventory.setItem(9+i,button(Material.PAPER,ChatColor.RED+target+" • "+reporter,
+            inventory.setItem(9+i,button(Material.PAPER,legacy(NamedTextColor.RED, "")+target+" • "+reporter,
                     report.reason(),"Submitted: "+java.time.Instant.ofEpochMilli(report.createdAt()),
                     "Click to mark reviewed/resolved."));
         }
-        if(reports.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,ChatColor.GREEN+"No Open Reports"));
-        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        if(reports.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"No Open Reports"));
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private String offlineName(String raw){
         try{String name=Bukkit.getOfflinePlayer(UUID.fromString(raw)).getName();return name==null?raw.substring(0,Math.min(8,raw.length())):name;}
@@ -1391,46 +1394,46 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         List<String> ids=payload.isBlank()?List.of():List.of(payload.split(","));
         if(index>=ids.size())return;
         boolean resolved=plugin.getCommunityModule().service().resolveReport(player,ids.get(index));
-        player.sendMessage(resolved?ChatColor.GREEN+"Report marked reviewed.":ChatColor.RED+"Report could not be resolved.");
+        player.sendMessage(resolved?legacy(NamedTextColor.GREEN, "")+"Report marked reviewed.":legacy(NamedTextColor.RED, "")+"Report could not be resolved.");
         openReports(player);
     }
 
     private void openSpawnVillage(Player player,int confirm){
         if(!moduleEnabled("spawn-village")||!plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){unavailable(player,"Spawn-village tools are disabled.");return;}
-        if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){player.sendMessage(ChatColor.RED+"Spawn-village editing is developer-only.");return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){player.sendMessage(legacy(NamedTextColor.RED, "")+"Spawn-village editing is developer-only.");return;}
         var service=plugin.getSpawnVillageModule().service();var region=service.bounds();
-        Inventory inventory=createInventory(MenuPage.SPAWN_VILLAGE,confirm,ChatColor.DARK_GREEN+"Spawn Village Builder",54);
-        inventory.setItem(4,button(Material.MAP,ChatColor.GOLD+"Blueprint v"+service.latestVersion(),
+        Inventory inventory=createInventory(MenuPage.SPAWN_VILLAGE,confirm,legacy(NamedTextColor.DARK_GREEN, "")+"Spawn Village Builder",54);
+        inventory.setItem(4,button(Material.MAP,legacy(NamedTextColor.GOLD, "")+"Blueprint v"+service.latestVersion(),
                 "Region: "+service.regionSummary(),
                 "Saved blocks: "+service.latestBlockCount(),
                 "Unsaved edit changes: "+service.pendingChanges(player.getUniqueId()),
                 "Region: "+(region==null?"NOT CONFIGURED":region.world().getName()+" ("+region.volume()+" blocks)"),
                 "Saving a blueprint never changes the world.",
                 "Applying is a separate, confirmed action and fills air only."));
-        inventory.setItem(7,button(Material.COMPASS,ChatColor.GREEN+"Set Server Spawn Here","Stand at the exact hub arrival point inside the configured region."));
-        inventory.setItem(8,button(Material.MAP,ChatColor.AQUA+"Save Selected Region","After selecting two corners with the wand, save the cuboid here."));
-        inventory.setItem(9,button(Material.GOLDEN_HOE,ChatColor.LIGHT_PURPLE+"Get Region Selection Wand","Left-click Corner 1, right-click Corner 2, then Save Selected Region."));
+        inventory.setItem(7,button(Material.COMPASS,legacy(NamedTextColor.GREEN, "")+"Set Server Spawn Here","Stand at the exact hub arrival point inside the configured region."));
+        inventory.setItem(8,button(Material.MAP,legacy(NamedTextColor.AQUA, "")+"Save Selected Region","After selecting two corners with the wand, save the cuboid here."));
+        inventory.setItem(9,button(Material.GOLDEN_HOE,legacy(NamedTextColor.LIGHT_PURPLE, "")+"Get Region Selection Wand","Left-click Corner 1, right-click Corner 2, then Save Selected Region."));
         inventory.setItem(10,button(service.isEditing(player.getUniqueId())?Material.LIME_DYE:Material.GRAY_DYE,
-                ChatColor.YELLOW+"Edit Mode: "+(service.isEditing(player.getUniqueId())?"ON":"OFF"),
+                legacy(NamedTextColor.YELLOW, "")+"Edit Mode: "+(service.isEditing(player.getUniqueId())?"ON":"OFF"),
                 "Only developers can edit inside the configured cuboid.",
                 "Save Changes or Discard before exiting."));
-        inventory.setItem(11,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GREEN+"Generate Starter Village",
+        inventory.setItem(11,button(Material.VILLAGER_SPAWN_EGG,legacy(NamedTextColor.GREEN, "")+"Generate Starter Village",
                 "Create a blueprint with a plaza, fountain, welcome centre, market, blacksmith, adventurers' guild and stable."));
-        inventory.setItem(12,button(Material.WRITABLE_BOOK,ChatColor.GREEN+"Save Changes","Capture the configured region as a new version."));
-        inventory.setItem(13,button(Material.SPYGLASS,ChatColor.AQUA+"Preview Blueprint","Show a particle preview (up to 512 markers)."));
+        inventory.setItem(12,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.GREEN, "")+"Save Changes","Capture the configured region as a new version."));
+        inventory.setItem(13,button(Material.SPYGLASS,legacy(NamedTextColor.AQUA, "")+"Preview Blueprint","Show a particle preview (up to 512 markers)."));
         inventory.setItem(14,button(confirm==1?Material.RED_CONCRETE:Material.COMMAND_BLOCK,
-                confirm==1?ChatColor.RED+"CONFIRM APPLY":ChatColor.GOLD+"Apply Saved Blueprint",
+                confirm==1?legacy(NamedTextColor.RED, "")+"CONFIRM APPLY":legacy(NamedTextColor.GOLD, "")+"Apply Saved Blueprint",
                 "Separate from Save Changes.",
                 "Only fills air; occupied blocks and player builds are skipped.",
                 confirm==1?"Click again to apply this version.":"Click once to review, then confirm."));
-        inventory.setItem(15,button(Material.ARROW,ChatColor.YELLOW+"Undo Last Edit"));
-        inventory.setItem(16,button(Material.SPECTRAL_ARROW,ChatColor.YELLOW+"Redo Last Edit"));
-        inventory.setItem(17,button(Material.BARRIER,ChatColor.RED+"Discard Edit Session","Reverse edits made since the last Save Changes."));
-        inventory.setItem(18,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GOLD+"Place Village NPCs","Place the quest guide, market trader, blacksmith, guild guide and stable keeper."));
-        inventory.setItem(19,button(Material.CHEST,ChatColor.AQUA+"Backup Blueprint","Copy the current blueprint file to a backup."));
-        inventory.setItem(20,button(Material.ENDER_CHEST,ChatColor.AQUA+"Restore Blueprint Backup","Restore the saved blueprint file; world blocks are untouched."));
-        inventory.setItem(21,button(Material.CLOCK,ChatColor.AQUA+"Restore Previous Version","Select the previous saved version; preview and apply it separately."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        inventory.setItem(15,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Undo Last Edit"));
+        inventory.setItem(16,button(Material.SPECTRAL_ARROW,legacy(NamedTextColor.YELLOW, "")+"Redo Last Edit"));
+        inventory.setItem(17,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Discard Edit Session","Reverse edits made since the last Save Changes."));
+        inventory.setItem(18,button(Material.VILLAGER_SPAWN_EGG,legacy(NamedTextColor.GOLD, "")+"Place Village NPCs","Place the quest guide, market trader, blacksmith, guild guide and stable keeper."));
+        inventory.setItem(19,button(Material.CHEST,legacy(NamedTextColor.AQUA, "")+"Backup Blueprint","Copy the current blueprint file to a backup."));
+        inventory.setItem(20,button(Material.ENDER_CHEST,legacy(NamedTextColor.AQUA, "")+"Restore Blueprint Backup","Restore the saved blueprint file; world blocks are untouched."));
+        inventory.setItem(21,button(Material.CLOCK,legacy(NamedTextColor.AQUA, "")+"Restore Previous Version","Select the previous saved version; preview and apply it separately."));
+        inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void handleSpawnVillageClick(Player player,int confirm,int slot){
         if(!moduleEnabled("spawn-village")||!plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){openMain(player);return;}
@@ -1453,7 +1456,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if(slot==19)result=service.backup(player);
         else if(slot==20)result=service.restoreBackup(player);
         else if(slot==21)result=service.restorePreviousVersion(player);
-        if(result!=null)player.sendMessage((result.success()?ChatColor.GREEN:ChatColor.RED)+result.message());
+        if(result!=null)player.sendMessage((result.success()?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.RED, ""))+result.message());
         openSpawnVillage(player,0);
     }
 
@@ -1536,27 +1539,27 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openRpgSystems(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, ChatColor.DARK_RED + "Admin & Developer Systems");
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS, legacy(NamedTextColor.DARK_RED, "") + "Admin & Developer Systems");
         for (int i = 0; i < RPG_SETTING_PATHS.length; i++) {
             String path = RPG_SETTING_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
             inventory.setItem(RPG_SETTING_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + RPG_SETTING_LABELS[i] + ": "
-                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    legacy(NamedTextColor.YELLOW, "") + RPG_SETTING_LABELS[i] + ": "
+                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config gate: " + path, "Click to toggle and save.",
                     "Only implemented mechanics respond to these switches."));
         }
-        inventory.setItem(7, button(Material.SHIELD, ChatColor.GOLD + "Combat, Equipment & Professions",
+        inventory.setItem(7, button(Material.SHIELD, legacy(NamedTextColor.GOLD, "") + "Combat, Equipment & Professions",
                 "Configure combat tags, boss encounters, gathering and profession progression."));
-        inventory.setItem(8, button(Material.CAMPFIRE, ChatColor.GREEN + "Survival & Environment",
+        inventory.setItem(8, button(Material.CAMPFIRE, legacy(NamedTextColor.GREEN, "") + "Survival & Environment",
                 "Configure thirst, stamina, temperature, injuries and world events."));
-        inventory.setItem(9, button(Material.HEART_OF_THE_SEA, ChatColor.AQUA + "Health & Combat Feedback",
+        inventory.setItem(9, button(Material.HEART_OF_THE_SEA, legacy(NamedTextColor.AQUA, "") + "Health & Combat Feedback",
                 "Configure player/mob HP displays and ability notices."));
-        if (plugin.getCapabilityService().allows(player, "developer.spawn.edit") && moduleEnabled("spawn-village")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, ChatColor.LIGHT_PURPLE + "Spawn Village Developer Centre",
+        if (plugin.getCapabilityService().allows(player, "developer.spawn.edit") && moduleEnabled("spawn-village")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Spawn Village Developer Centre",
                 "Edit the configured spawn village and manage versioned blueprints."));
-        inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
+        inventory.setItem(25, button(Material.ZOMBIE_HEAD, legacy(NamedTextColor.GOLD, "") + "Mob Difficulty & AI",
                 "Configure mob ranks, levels and special behaviours."));
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -1598,30 +1601,30 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openRpgCombatSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_COMBAT,
-                ChatColor.DARK_RED + "Combat, Equipment & Professions");
+                legacy(NamedTextColor.DARK_RED, "") + "Combat, Equipment & Professions");
         for (int i = 0; i < RPG_COMBAT_PATHS.length; i++) {
             String path = RPG_COMBAT_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
             inventory.setItem(RPG_COMBAT_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + RPG_COMBAT_LABELS[i] + ": "
-                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    legacy(NamedTextColor.YELLOW, "") + RPG_COMBAT_LABELS[i] + ": "
+                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config gate: " + path, "Click to toggle and save.",
                     "These feature switches apply live."));
         }
         boolean pluginTeleports = plugin.getConfig().getBoolean(
                 "core.combat.allow-plugin-teleports-while-tagged", false);
         inventory.setItem(20, button(pluginTeleports ? Material.LIME_DYE : Material.GRAY_DYE,
-                ChatColor.YELLOW + "Plugin Teleports While Tagged: "
-                        + (pluginTeleports ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                legacy(NamedTextColor.YELLOW, "") + "Plugin Teleports While Tagged: "
+                        + (pluginTeleports ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                 "Allow trusted plugin teleports to bypass combat-tag restrictions."));
         String logoutPolicy = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
         inventory.setItem(22, button("clear-tag".equalsIgnoreCase(logoutPolicy)
                         ? Material.RED_DYE : Material.YELLOW_DYE,
-                ChatColor.YELLOW + "Logout Policy: " + logoutPolicy,
+                legacy(NamedTextColor.YELLOW, "") + "Logout Policy: " + logoutPolicy,
                 "Click to switch between keep-tag and clear-tag.",
                 "keep-tag retains the remaining timer after reconnect.",
                 "clear-tag removes the timer when the player disconnects."));
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -1639,7 +1642,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             try { plugin.saveConfig(); }
             catch (RuntimeException failure) {
                 plugin.getConfig().set("core.combat.logout-policy", current);
-                player.sendMessage(ChatColor.RED + "The logout policy could not be saved; the previous value was restored.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "The logout policy could not be saved; the previous value was restored.");
             }
             openRpgCombatSettings(player);
             return;
@@ -1658,7 +1661,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         try { plugin.saveConfig(); }
         catch (RuntimeException failure) {
             plugin.getConfig().set(path, previous);
-            player.sendMessage(ChatColor.RED + "The setting could not be saved; the previous value was restored.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "The setting could not be saved; the previous value was restored.");
         }
         openRpgCombatSettings(player);
     }
@@ -1666,18 +1669,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openRpgSurvivalSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
         Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_SURVIVAL,
-                ChatColor.DARK_GREEN + "Survival & Environment Controls");
+                legacy(NamedTextColor.DARK_GREEN, "") + "Survival & Environment Controls");
         for (int i = 0; i < RPG_SURVIVAL_PATHS.length; i++) {
             String path = RPG_SURVIVAL_PATHS[i];
             boolean fallback = path.equals("core.survival.event-director.enabled") ? false : true;
             boolean active = plugin.getConfig().getBoolean(path, fallback);
             inventory.setItem(RPG_SURVIVAL_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + RPG_SURVIVAL_LABELS[i] + ": "
-                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    legacy(NamedTextColor.YELLOW, "") + RPG_SURVIVAL_LABELS[i] + ": "
+                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config: " + path, "Click to toggle and save.",
                     "Changes apply live; recipe changes are reconciled immediately."));
         }
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back",
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to Admin & Developer systems."));
         player.openInventory(inventory);
     }
@@ -1693,19 +1696,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             boolean next = !previous;
             if (path.equals("core.survival.event-director.enabled") && next
                     && !plugin.getConfig().getBoolean("core.survival.features.world-events", true)) {
-                player.sendMessage(ChatColor.RED + "Enable the parent World Events feature first.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Enable the parent World Events feature first.");
                 return;
             }
             if (path.equals("core.survival.event-director.enabled") && !next
                     && plugin.getSurvivalModule() != null
                     && plugin.getSurvivalModule().eventDirector().hasNonTerminalEvents()) {
-                player.sendMessage(ChatColor.RED + "Cancel or complete all scheduled events before disabling the Event Director.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Cancel or complete all scheduled events before disabling the Event Director.");
                 return;
             }
             if (path.equals("core.survival.features.world-events") && !next
                     && plugin.getSurvivalModule() != null
                     && plugin.getSurvivalModule().eventDirector().hasNonTerminalEvents()) {
-                player.sendMessage(ChatColor.RED + "Cancel or complete scheduled events before disabling World Events.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Cancel or complete scheduled events before disabling World Events.");
                 return;
             }
             plugin.getConfig().set(path, next);
@@ -1726,7 +1729,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                                 + rollbackFailure.getMessage());
                     }
                 }
-                player.sendMessage(ChatColor.RED + "The survival setting could not be saved. The previous value was restored.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "The survival setting could not be saved. The previous value was restored.");
                 return;
             }
             openRpgSurvivalSettings(player);
@@ -1736,7 +1739,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openRpgHudSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_HUD, ChatColor.DARK_RED + "Health & Combat Feedback");
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_HUD, legacy(NamedTextColor.DARK_RED, "") + "Health & Combat Feedback");
         String[] paths = {"core.hud.health.players-below-name", "core.hud.sidebar.show-health",
                 "core.hud.health.mobs", "core.hud.combat-feedback.mob-abilities",
                 "core.hud.combat-feedback.movement-abilities", "core.hud.combat-feedback.traversal-state"};
@@ -1747,10 +1750,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < paths.length; i++) {
             boolean active = plugin.getConfig().getBoolean(paths[i], true);
             inventory.setItem(slots[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + labels[i] + ": " + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    legacy(NamedTextColor.YELLOW, "") + labels[i] + ": " + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config: " + paths[i], "Click to toggle and save."));
         }
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -1773,19 +1776,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openRpgMobSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_MOBS, ChatColor.DARK_RED + "Mob Difficulty & Ranks");
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_MOBS, legacy(NamedTextColor.DARK_RED, "") + "Mob Difficulty & Ranks");
         for (int i = 0; i < RPG_MOB_PATHS.length; i++) {
             String path = RPG_MOB_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
             inventory.setItem(RPG_MOB_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + RPG_MOB_LABELS[i] + ": "
-                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    legacy(NamedTextColor.YELLOW, "") + RPG_MOB_LABELS[i] + ": "
+                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config gate: " + path, "Click to toggle and save.",
                     "Mob rank and level data is implemented; special AI is not."));
         }
-        inventory.setItem(25, button(Material.FEATHER, ChatColor.GOLD + "Flight & Mob Behaviours",
+        inventory.setItem(25, button(Material.FEATHER, legacy(NamedTextColor.GOLD, "") + "Flight & Mob Behaviours",
                 "Configure individual aerial and AI feature gates."));
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -1806,20 +1809,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openRpgAdvancedSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_ADVANCED, ChatColor.DARK_RED + "Flight & Mob Behaviours");
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_ADVANCED, legacy(NamedTextColor.DARK_RED, "") + "Flight & Mob Behaviours");
         for (int i = 0; i < RPG_ADVANCED_PATHS.length; i++) {
             String path = RPG_ADVANCED_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
             inventory.setItem(RPG_ADVANCED_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + RPG_ADVANCED_LABELS[i] + ": "
-                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    legacy(NamedTextColor.YELLOW, "") + RPG_ADVANCED_LABELS[i] + ": "
+                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config gate: " + path, "Click to toggle and save.",
                     "Only implemented mechanics respond; unfinished features remain inactive."));
         }
-        inventory.setItem(24, button(Material.COMPARATOR, ChatColor.GOLD + "Advanced Scaling & Weather",
+        inventory.setItem(24, button(Material.COMPARATOR, legacy(NamedTextColor.GOLD, "") + "Advanced Scaling & Weather",
                 "Configure weather effects and mob scaling sources."));
-        inventory.setItem(25, button(Material.ARROW, ChatColor.YELLOW + "Previous: Mob Difficulty"));
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(25, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous: Mob Difficulty"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -1847,24 +1850,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openRpgWorldSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_WORLD, ChatColor.DARK_RED + "Weather & Scaling Sources");
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_WORLD, legacy(NamedTextColor.DARK_RED, "") + "Weather & Scaling Sources");
         String preset = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
-        inventory.setItem(10, button(Material.DIAMOND, ChatColor.GOLD + "Mob Difficulty: " + preset.toUpperCase(),
+        inventory.setItem(10, button(Material.DIAMOND, legacy(NamedTextColor.GOLD, "") + "Mob Difficulty: " + preset.toUpperCase(),
                 "Click to cycle: relaxed → standard → challenging → brutal → adaptive.",
                 "Preset selection is saved; preset modifiers are not implemented yet."));
         for (int i = 0; i < RPG_WORLD_PATHS.length; i++) {
             String path = RPG_WORLD_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
             inventory.setItem(RPG_WORLD_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + RPG_WORLD_LABELS[i] + ": "
-                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    legacy(NamedTextColor.YELLOW, "") + RPG_WORLD_LABELS[i] + ": "
+                            + (active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                     "Config gate: " + path, "Click to toggle and save.",
                     "Reserved scaling and weather gates do not activate unfinished mechanics."));
         }
-        inventory.setItem(22, button(Material.COMPASS, ChatColor.AQUA + "Adventure & Vehicles",
+        inventory.setItem(22, button(Material.COMPASS, legacy(NamedTextColor.AQUA, "") + "Adventure & Vehicles",
                 "Configure the native bestiary, companions, exploration, activities, garage and racing."));
-        inventory.setItem(25, button(Material.ARROW, ChatColor.YELLOW + "Previous: Flight & Mob Behaviours"));
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(25, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous: Flight & Mob Behaviours"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -1910,21 +1913,21 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openAdventureSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
-        Inventory inventory = createInventory(MenuPage.ADVENTURE_SETTINGS, ChatColor.DARK_GREEN + "Adventure & Vehicle Controls");
+        Inventory inventory = createInventory(MenuPage.ADVENTURE_SETTINGS, legacy(NamedTextColor.DARK_GREEN, "") + "Adventure & Vehicle Controls");
         for (int i = 0; i < ADVENTURE_SETTING_PATHS.length; i++) {
             String path = ADVENTURE_SETTING_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
             boolean blocked = FeatureTogglePolicy.isBlocked(plugin.getConfig(), path);
-            String state = blocked ? ChatColor.RED + "BLOCKED (master OFF)"
-                    : active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF";
+            String state = blocked ? legacy(NamedTextColor.RED, "") + "BLOCKED (master OFF)"
+                    : active ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF";
             inventory.setItem(ADVENTURE_SETTING_SLOTS[i], button(
                     active && !blocked ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + ADVENTURE_SETTING_LABELS[i] + ": " + state,
+                    legacy(NamedTextColor.YELLOW, "") + ADVENTURE_SETTING_LABELS[i] + ": " + state,
                     "Config gate: " + path,
                     blocked ? "Enable the parent system before enabling this feature." : "Click to toggle and save.",
                     "All new features remain disabled by default until staging acceptance."));
         }
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
 
@@ -1936,7 +1939,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String path = ADVENTURE_SETTING_PATHS[i];
             String requiredParent = FeatureTogglePolicy.requiredParent(path);
             if (requiredParent != null && !plugin.getConfig().getBoolean(requiredParent, false)) {
-                player.sendMessage(ChatColor.RED + "Enable the parent system before enabling this feature.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Enable the parent system before enabling this feature.");
                 openAdventureSettings(player);
                 return;
             }
@@ -1958,7 +1961,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 for (int childIndex = 0; childIndex < children.size(); childIndex++) {
                     plugin.getConfig().set(children.get(childIndex), previousChildren[childIndex]);
                 }
-                player.sendMessage(ChatColor.RED + "The setting could not be saved; the previous values were restored.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "The setting could not be saved; the previous values were restored.");
                 plugin.getLogger().warning("Adventure setting save failed for " + path + ": " + failure.getMessage());
             }
             openAdventureSettings(player);
@@ -1978,9 +1981,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             unavailable(player, "Your progression profile is not ready.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.MOVEMENT, ChatColor.DARK_GREEN + "Movement & Freerunning");
+        Inventory inventory = createInventory(MenuPage.MOVEMENT, legacy(NamedTextColor.DARK_GREEN, "") + "Movement & Freerunning");
         int agility = (int) Math.max(1, Math.round(plugin.getSkillLevel(player, "agility", 1.0D)));
-        inventory.setItem(4, button(Material.FEATHER, ChatColor.AQUA + "Movement Progression",
+        inventory.setItem(4, button(Material.FEATHER, legacy(NamedTextColor.AQUA, "") + "Movement Progression",
                 "Platinum Level: " + profile.level(), "Agility Level: " + agility,
                 "Abilities consume stamina and have individual cooldowns."));
         String[] ids = {"double_jump", "combat_roll", "floor_slide", "air_dash", "wall_jump"};
@@ -1994,40 +1997,40 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             int overall = plugin.getConfig().getInt("core.progression.ability-unlocks." + id, 1);
             int agilityRequired = plugin.getConfig().getInt("core.movement.unlocks." + id.replace('_', '-'), 1);
             boolean unlocked = profile.hasAbility(id);
-            String status = !enabled ? ChatColor.GRAY + "Disabled by server"
-                    : profile.level() < overall ? ChatColor.RED + "Platinum Lv. " + overall + " required"
-                    : agility < agilityRequired ? ChatColor.YELLOW + "Agility Lv. " + agilityRequired + " required"
-                    : !unlocked ? ChatColor.YELLOW + "Unlock pending profile sync" : ChatColor.GREEN + "UNLOCKED";
+            String status = !enabled ? legacy(NamedTextColor.GRAY, "") + "Disabled by server"
+                    : profile.level() < overall ? legacy(NamedTextColor.RED, "") + "Platinum Lv. " + overall + " required"
+                    : agility < agilityRequired ? legacy(NamedTextColor.YELLOW, "") + "Agility Lv. " + agilityRequired + " required"
+                    : !unlocked ? legacy(NamedTextColor.YELLOW, "") + "Unlock pending profile sync" : legacy(NamedTextColor.GREEN, "") + "UNLOCKED";
             inventory.setItem(slots[i], button(enabled && unlocked ? icons[i] : Material.GRAY_DYE,
-                    ChatColor.YELLOW + labels[i] + " • " + status,
+                    legacy(NamedTextColor.YELLOW, "") + labels[i] + " • " + status,
                     "Platinum level: " + overall, "Agility level: " + agilityRequired,
                     "Use your normal jump/sneak controls in-game."));
         }
-        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private void openHudSettings(Player player) {
         if (!moduleEnabled("hud")) { unavailable(player, "The HUD module is disabled."); return; }
-        Inventory inventory = createInventory(MenuPage.HUD_SETTINGS, ChatColor.DARK_AQUA + "HUD & Display Settings");
+        Inventory inventory = createInventory(MenuPage.HUD_SETTINGS, legacy(NamedTextColor.DARK_AQUA, "") + "HUD & Display Settings");
         var hud = plugin.getHudModule();
         inventory.setItem(11, button(hud.sidebarEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                ChatColor.YELLOW + "Sidebar: " + (hud.sidebarEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                legacy(NamedTextColor.YELLOW, "") + "Sidebar: " + (hud.sidebarEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                 "Cash, level, XP, Agility, thirst and stamina.",
                 "Click to toggle for your player."));
         inventory.setItem(13, button(hud.healthEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                ChatColor.YELLOW + "Player Health Display: " + (hud.healthEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                legacy(NamedTextColor.YELLOW, "") + "Player Health Display: " + (hud.healthEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                 "Show other players' health beneath their names.", "Also adds your current/max HP to your sidebar."));
         inventory.setItem(15, button(hud.nameplatesEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                ChatColor.YELLOW + "Player Nameplates: " + (hud.nameplatesEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                legacy(NamedTextColor.YELLOW, "") + "Player Nameplates: " + (hud.nameplatesEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                 "Show your Platinum overall level above your name.",
                 "Click to toggle for your player."));
         inventory.setItem(17, button(hud.mobTrackerEnabled(player) ? Material.LIME_DYE : Material.GRAY_DYE,
-                ChatColor.YELLOW + "Mob Tracker Bar: " + (hud.mobTrackerEnabled(player) ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                legacy(NamedTextColor.YELLOW, "") + "Mob Tracker Bar: " + (hud.mobTrackerEnabled(player) ? legacy(NamedTextColor.GREEN, "") + "ON" : legacy(NamedTextColor.RED, "") + "OFF"),
                 "Track the nearest hostile mob with a personal boss bar.",
                 "Includes rank, level and current health.",
                 "This setting affects only your own display."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
@@ -2035,16 +2038,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == BACK_SLOT) { openMain(player); return; }
         if (slot == 11) {
             boolean state = plugin.getHudModule().toggleSidebar(player);
-            player.sendMessage(ChatColor.GREEN + "Platinum sidebar " + (state ? "enabled." : "disabled."));
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Platinum sidebar " + (state ? "enabled." : "disabled."));
         } else if (slot == 13) {
             boolean state = plugin.getHudModule().toggleHealth(player);
-            player.sendMessage(ChatColor.GREEN + "Player health display " + (state ? "enabled." : "disabled."));
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Player health display " + (state ? "enabled." : "disabled."));
         } else if (slot == 15) {
             boolean state = plugin.getHudModule().toggleNameplates(player);
-            player.sendMessage(ChatColor.GREEN + "Player nameplates " + (state ? "enabled." : "disabled."));
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Player nameplates " + (state ? "enabled." : "disabled."));
         } else if (slot == 17) {
             boolean state = plugin.getHudModule().toggleMobTracker(player);
-            player.sendMessage(ChatColor.GREEN + "Mob tracker bar " + (state ? "enabled." : "disabled."));
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Mob tracker bar " + (state ? "enabled." : "disabled."));
         }
         openHudSettings(player);
     }
@@ -2052,26 +2055,26 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openLeaderboards(Player player, int selectedMetric) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
-            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
         var metrics = com.platinum.core.profile.LeaderboardService.Metric.values();
         int selected = Math.max(0, Math.min(metrics.length - 1, selectedMetric));
         var metric = metrics[selected];
         Inventory inventory = createInventory(MenuPage.LEADERBOARDS, selected,
-                ChatColor.DARK_AQUA + "Platinum Leaderboards");
+                legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Leaderboards");
         boolean hidden = com.platinum.core.profile.LeaderboardService.hidden(profile);
         inventory.setItem(4, button(hidden ? Material.GRAY_DYE : Material.LIME_DYE,
-                ChatColor.YELLOW + "Leaderboard visibility: " + (hidden ? ChatColor.RED + "HIDDEN" : ChatColor.GREEN + "VISIBLE"),
+                legacy(NamedTextColor.YELLOW, "") + "Leaderboard visibility: " + (hidden ? legacy(NamedTextColor.RED, "") + "HIDDEN" : legacy(NamedTextColor.GREEN, "") + "VISIBLE"),
                 "Your preference is saved to your profile.",
                 "Click to " + (hidden ? "appear on" : "hide from") + " all Platinum leaderboards."));
         Material[] icons = {Material.EXPERIENCE_BOTTLE, Material.NETHER_STAR, Material.ENCHANTED_BOOK, Material.ANVIL};
         for (int i = 0; i < metrics.length; i++) {
             inventory.setItem(10 + i, button(i == selected ? Material.LIME_STAINED_GLASS_PANE : icons[i],
-                    (i == selected ? ChatColor.GREEN : ChatColor.AQUA) + metrics[i].displayName(),
+                    (i == selected ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.AQUA, "")) + metrics[i].displayName(),
                     i == selected ? "Currently viewing" : "Click to view this ranking."));
         }
-        inventory.setItem(15, button(Material.BOOK, ChatColor.GOLD + metric.displayName(),
+        inventory.setItem(15, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + metric.displayName(),
                 "Live shared standings from currently loaded players.",
                 "Offline player records are not scanned by this live board."));
         var entries = com.platinum.core.profile.LeaderboardService.top(
@@ -2083,14 +2086,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             Player ranked = Bukkit.getPlayer(entry.playerId());
             String name = ranked == null ? entry.playerId().toString().substring(0, 8) : ranked.getName();
             inventory.setItem(resultSlots[i], button(i == 0 ? Material.GOLD_INGOT : i == 1 ? Material.IRON_INGOT : Material.PAPER,
-                    ChatColor.YELLOW + "#" + (i + 1) + " " + name,
-                    ChatColor.GRAY + "Score: " + ChatColor.WHITE + entry.value()));
+                    legacy(NamedTextColor.YELLOW, "") + "#" + (i + 1) + " " + name,
+                    legacy(NamedTextColor.GRAY, "") + "Score: " + legacy(NamedTextColor.WHITE, "") + entry.value()));
         }
         if (entries.isEmpty()) {
-            inventory.setItem(22, button(Material.BARRIER, ChatColor.RED + "No visible players yet",
+            inventory.setItem(22, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "No visible players yet",
                     "Players must be online and have leaderboard visibility enabled."));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to your profile."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your profile."));
         player.openInventory(inventory);
     }
 
@@ -2103,10 +2106,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             com.platinum.core.profile.LeaderboardService.setHidden(profile, !previous);
             try {
                 plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-                player.sendMessage(ChatColor.GREEN + "Leaderboard visibility " + (previous ? "enabled." : "hidden."));
+                player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Leaderboard visibility " + (previous ? "enabled." : "hidden."));
             } catch (java.io.IOException failure) {
                 com.platinum.core.profile.LeaderboardService.setHidden(profile, previous);
-                player.sendMessage(ChatColor.RED + "Could not save your privacy setting. No change was made.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Could not save your privacy setting. No change was made.");
             }
             openLeaderboards(player, selectedMetric);
             return;
@@ -2117,11 +2120,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openProfile(Player player) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
-            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.PROFILE, ChatColor.DARK_AQUA + "My Platinum Profile");
-        inventory.setItem(4, button(Material.PLAYER_HEAD, ChatColor.AQUA + player.getName(),
+        Inventory inventory = createInventory(MenuPage.PROFILE, legacy(NamedTextColor.DARK_AQUA, "") + "My Platinum Profile");
+        inventory.setItem(4, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + player.getName(),
                 "Platinum Level: " + profile.level(),
                 "Total Platinum XP: " + profile.experience(),
                 "Owned Sleeves: " + profile.ownedSleeves().size(),
@@ -2129,19 +2132,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Unique owned content instances: " + profile.contentInstances().size(),
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None")));
         inventory.setItem(10, button(moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_DYE,
-                ChatColor.LIGHT_PURPLE + "Character Build", "Skill tree, specialisation and derived attributes."));
-        inventory.setItem(12, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Loadout",
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Character Build", "Skill tree, specialisation and derived attributes."));
+        inventory.setItem(12, button(Material.PAPER, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Loadout",
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None"),
                 "Select to view your Sleeve collection."));
-        inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, ChatColor.GOLD + "Progression",
+        inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, legacy(NamedTextColor.GOLD, "") + "Progression",
                 "View your Platinum level and overall XP."));
         inventory.setItem(16, button(moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_DYE,
-                ChatColor.LIGHT_PURPLE + "Skills" + (moduleEnabled("skills") ? "" : " • Unavailable"),
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Skills" + (moduleEnabled("skills") ? "" : " • Unavailable"),
                 "View each skill and its individual progression."));
-        inventory.setItem(18, button(Material.GOLD_INGOT, ChatColor.GOLD + "Leaderboards",
+        inventory.setItem(18, button(Material.GOLD_INGOT, legacy(NamedTextColor.GOLD, "") + "Leaderboards",
                 "Shared live rankings for Platinum XP, achievements, skills and professions.",
                 "Includes currently loaded players; your privacy choice is respected."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
@@ -2154,13 +2157,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your Platinum profile is not loaded yet."); return; }
         var service = plugin.getCharacterBuildModule().service();
-        Inventory inventory = createInventory(MenuPage.CHARACTER_BUILD, ChatColor.DARK_PURPLE + "Character Build");
-        inventory.setItem(4, button(Material.NETHER_STAR, ChatColor.LIGHT_PURPLE + "Your Build",
-                ChatColor.GRAY + "Available points: " + service.availablePoints(profile),
-                ChatColor.GRAY + "Spent points: " + service.spentPoints(profile),
-                ChatColor.GRAY + "Specialisation: " + (service.specialisation(profile).isEmpty()
+        Inventory inventory = createInventory(MenuPage.CHARACTER_BUILD, legacy(NamedTextColor.DARK_PURPLE, "") + "Character Build");
+        inventory.setItem(4, button(Material.NETHER_STAR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Your Build",
+                legacy(NamedTextColor.GRAY, "") + "Available points: " + service.availablePoints(profile),
+                legacy(NamedTextColor.GRAY, "") + "Spent points: " + service.spentPoints(profile),
+                legacy(NamedTextColor.GRAY, "") + "Specialisation: " + (service.specialisation(profile).isEmpty()
                         ? "Unselected" : service.specialisation(profile)),
-                ChatColor.GRAY + "Prestige: " + profile.longStatistic("build.prestige")));
+                legacy(NamedTextColor.GRAY, "") + "Prestige: " + profile.longStatistic("build.prestige")));
         int[] slots = {10, 11, 12, 13, 14, 15};
         int index = 0;
         for (var node : service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
@@ -2168,35 +2171,35 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             boolean unlocked = service.isUnlocked(profile, node.id());
             boolean canUnlock = service.canUnlock(profile, node.id());
             List<String> lore = new ArrayList<>();
-            lore.add(ChatColor.GRAY + "Cost: " + node.cost() + " build point");
-            if (node.prerequisite() != null) lore.add(ChatColor.GRAY + "Requires: " + node.prerequisite());
-            node.attributes().forEach((key, value) -> lore.add(ChatColor.GRAY + key + ": +" + value));
-            lore.add(unlocked ? ChatColor.GREEN + "Unlocked"
-                    : canUnlock ? ChatColor.YELLOW + "Click to unlock"
-                    : ChatColor.RED + "Locked / insufficient points");
+            lore.add(legacy(NamedTextColor.GRAY, "") + "Cost: " + node.cost() + " build point");
+            if (node.prerequisite() != null) lore.add(legacy(NamedTextColor.GRAY, "") + "Requires: " + node.prerequisite());
+            node.attributes().forEach((key, value) -> lore.add(legacy(NamedTextColor.GRAY, "") + key + ": +" + value));
+            lore.add(unlocked ? legacy(NamedTextColor.GREEN, "") + "Unlocked"
+                    : canUnlock ? legacy(NamedTextColor.YELLOW, "") + "Click to unlock"
+                    : legacy(NamedTextColor.RED, "") + "Locked / insufficient points");
             inventory.setItem(slots[index++], button(unlocked ? Material.ENCHANTED_BOOK
                     : canUnlock ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                    ChatColor.GOLD + node.id().replace('_', ' '), lore.toArray(String[]::new)));
+                    legacy(NamedTextColor.GOLD, "") + node.id().replace('_', ' '), lore.toArray(String[]::new)));
         }
-        inventory.setItem(19, button(Material.SHIELD, ChatColor.GREEN + "Vanguard",
+        inventory.setItem(19, button(Material.SHIELD, legacy(NamedTextColor.GREEN, "") + "Vanguard",
                 "Health +4", "Defence +0.03", service.specialisation(profile).equals("vanguard")
                         ? "Currently selected" : "Click to select"));
-        inventory.setItem(20, button(Material.FEATHER, ChatColor.AQUA + "Scout",
+        inventory.setItem(20, button(Material.FEATHER, legacy(NamedTextColor.AQUA, "") + "Scout",
                 "Stamina +15", "Damage +0.02", service.specialisation(profile).equals("scout")
                         ? "Currently selected" : "Click to select"));
-        inventory.setItem(21, button(Material.ANVIL, ChatColor.GOLD + "Artisan",
+        inventory.setItem(21, button(Material.ANVIL, legacy(NamedTextColor.GOLD, "") + "Artisan",
                 "Gathering yield +0.05", "Mining speed +0.03",
                 service.specialisation(profile).equals("artisan") ? "Currently selected" : "Click to select"));
         var attributes = service.derivedAttributes(profile);
-        inventory.setItem(23, button(Material.COMPARATOR, ChatColor.LIGHT_PURPLE + "Derived Attributes",
+        inventory.setItem(23, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Derived Attributes",
                 "Health: " + attributes.value("health"), "Stamina: " + attributes.value("stamina"),
                 "Mining speed: " + attributes.value("mining_speed"),
                 "Gathering yield: " + attributes.value("gathering_yield"),
                 "Damage: " + attributes.value("damage"), "Defence: " + attributes.value("defence")));
-        inventory.setItem(25, button(Material.BARRIER, ChatColor.RED + "Respec Build",
+        inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Respec Build",
                 "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
                 "Requires a separate confirmation."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to your profile."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your profile."));
         player.openInventory(inventory);
     }
 
@@ -2215,25 +2218,25 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 var before = service.snapshot(profile);
                 var result = service.unlock(profile, nodes.get(index).id());
                 player.sendMessage(result == com.platinum.core.profile.CharacterBuildService.PurchaseResult.UNLOCKED
-                        ? ChatColor.GREEN + "Build node unlocked."
-                        : ChatColor.YELLOW + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
+                        ? legacy(NamedTextColor.GREEN, "") + "Build node unlocked."
+                        : legacy(NamedTextColor.YELLOW, "") + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
                 saveBuildProfile(player, profile, before);
             }
         } else if (slot >= 19 && slot <= 21) {
             String id = slot == 19 ? "vanguard" : slot == 20 ? "scout" : "artisan";
             var before = service.snapshot(profile);
             if (service.selectSpecialisation(profile, id)) {
-                player.sendMessage(ChatColor.GREEN + "Specialisation selected: " + id + ".");
+                player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Specialisation selected: " + id + ".");
                 saveBuildProfile(player, profile, before);
-            } else player.sendMessage(ChatColor.YELLOW + "Your specialisation is already locked. Use a confirmed respec to change it.");
+            } else player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Your specialisation is already locked. Use a confirmed respec to change it.");
         } else if (slot == 25) {
             Inventory confirm = createInventory(MenuPage.CHARACTER_BUILD_RESPEC_CONFIRM,
-                    ChatColor.DARK_RED + "Confirm Build Respec");
-            confirm.setItem(11, button(Material.RED_CONCRETE, ChatColor.RED + "Confirm Respec",
+                    legacy(NamedTextColor.DARK_RED, "") + "Confirm Build Respec");
+            confirm.setItem(11, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Respec",
                     "Reset skill-tree choices and specialisation."));
-            confirm.setItem(15, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Cancel",
+            confirm.setItem(15, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel",
                     "Keep your current build."));
-            confirm.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+            confirm.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
             player.openInventory(confirm);
             return;
         } else { openCharacterBuild(player); return; }
@@ -2250,7 +2253,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var result = service.respec(profile, true);
         if (result == com.platinum.core.profile.CharacterBuildService.RespecResult.RESET) {
             saveBuildProfile(player, profile, before);
-            player.sendMessage(ChatColor.GREEN + "Your build has been reset. Platinum XP, inventory and manual unlocks are untouched.");
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Your build has been reset. Platinum XP, inventory and manual unlocks are untouched.");
         }
         openCharacterBuild(player);
     }
@@ -2261,7 +2264,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
         } catch (java.io.IOException failure) {
             plugin.getCharacterBuildModule().service().restore(profile, before);
-            player.sendMessage(ChatColor.RED + "Your build change could not be saved; the unsaved change was rolled back.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your build change could not be saved; the unsaved change was rolled back.");
             plugin.getLogger().warning("[CharacterBuild] Profile save failed for " + player.getUniqueId()
                     + ": " + failure.getMessage());
         }
@@ -2278,10 +2281,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
-            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.SKILLS, returnToProfile ? 1 : 0, ChatColor.DARK_AQUA + "Platinum Skills");
+        Inventory inventory = createInventory(MenuPage.SKILLS, returnToProfile ? 1 : 0, legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Skills");
         var service = plugin.getSkillProgressionModule().service();
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = 0;
@@ -2290,19 +2293,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             var snapshot = service.snapshot(profile, skill);
             String progress = progressBar(snapshot.percentComplete());
             inventory.setItem(slots[index++], button(Material.EXPERIENCE_BOTTLE,
-                    ChatColor.GOLD + skill.substring(0, 1).toUpperCase() + skill.substring(1),
-                    ChatColor.GRAY + "Level " + snapshot.level(),
-                    ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
+                    legacy(NamedTextColor.GOLD, "") + skill.substring(0, 1).toUpperCase() + skill.substring(1),
+                    legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
+                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
                     progress,
-                    snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
-                            : ChatColor.YELLOW.toString() + snapshot.experienceRemaining() + " XP to next level",
-                    ChatColor.AQUA + "Click for skill details"));
+                    snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
+                            : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
+                    legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
         }
         boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled();
         inventory.setItem(24, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
-                professionsReady ? ChatColor.GREEN + "Professions" : ChatColor.GRAY + "Professions • Unavailable",
+                professionsReady ? legacy(NamedTextColor.GREEN, "") + "Professions" : legacy(NamedTextColor.GRAY, "") + "Professions • Unavailable",
                 "Gathering, crafting and specialist progression."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
@@ -2331,18 +2334,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         var snapshot = service.snapshot(profile, skillId);
         Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, returnToProfile ? 1 : 0,
-                ChatColor.DARK_PURPLE + skillId.substring(0, 1).toUpperCase() + skillId.substring(1),
+                legacy(NamedTextColor.DARK_PURPLE, "") + skillId.substring(0, 1).toUpperCase() + skillId.substring(1),
                 MENU_SIZE, skillId);
         List<String> details = new ArrayList<>();
-        details.add(ChatColor.GRAY + "Current level: " + snapshot.level());
-        details.add(ChatColor.GRAY + "Total skill XP: " + snapshot.totalExperience());
-        details.add(ChatColor.GRAY + progressBar(snapshot.percentComplete()));
-        details.add(snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level reached"
-                : ChatColor.YELLOW.toString() + snapshot.experienceRemaining() + " XP to next level");
-        details.add(ChatColor.GRAY + "Skill XP is awarded by supported gameplay actions.");
+        details.add(legacy(NamedTextColor.GRAY, "") + "Current level: " + snapshot.level());
+        details.add(legacy(NamedTextColor.GRAY, "") + "Total skill XP: " + snapshot.totalExperience());
+        details.add(legacy(NamedTextColor.GRAY, "") + progressBar(snapshot.percentComplete()));
+        details.add(snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level reached"
+                : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level");
+        details.add(legacy(NamedTextColor.GRAY, "") + "Skill XP is awarded by supported gameplay actions.");
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
-                ChatColor.GOLD + "Skill Progress", details.toArray(String[]::new)));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to all skills."));
+                legacy(NamedTextColor.GOLD, "") + "Skill Progress", details.toArray(String[]::new)));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to all skills."));
         player.openInventory(inventory);
     }
 
@@ -2353,11 +2356,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
-            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
         var service = plugin.getProfessionModule().service();
-        Inventory inventory = createInventory(MenuPage.PROFESSIONS, ChatColor.DARK_GREEN + "Professions");
+        Inventory inventory = createInventory(MenuPage.PROFESSIONS, legacy(NamedTextColor.DARK_GREEN, "") + "Professions");
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = 0;
         for (String profession : service.professions().stream().sorted().toList()) {
@@ -2366,21 +2369,21 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String activeJob = service.activeJob(profile);
             boolean active = profession.equals(activeJob);
             inventory.setItem(slots[index++], button(active ? Material.GOLDEN_CARROT : Material.EXPERIENCE_BOTTLE,
-                    (active ? ChatColor.GREEN : ChatColor.GOLD)
+                    (active ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.GOLD, ""))
                             + profession.substring(0, 1).toUpperCase() + profession.substring(1),
-                    active ? ChatColor.GREEN + "Selected active job" : ChatColor.YELLOW + "Click to select as your active job",
-                    ChatColor.GRAY + "Level " + snapshot.level(),
-                    ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
+                    active ? legacy(NamedTextColor.GREEN, "") + "Selected active job" : legacy(NamedTextColor.YELLOW, "") + "Click to select as your active job",
+                    legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
+                    legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
                     progressBar(snapshot.percentComplete()),
-                    snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
-                            : ChatColor.YELLOW.toString() + snapshot.experienceRemaining() + " XP to next level",
-                    ChatColor.GRAY + "Active job earns a 25% XP bonus (minimum +1)."));
+                    snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
+                            : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
+                    legacy(NamedTextColor.GRAY, "") + "Active job earns a 25% XP bonus (minimum +1)."));
         }
-        inventory.setItem(25, button(Material.BARRIER, ChatColor.RED + "Clear Active Job",
+        inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Clear Active Job",
                 service.activeJob(profile).isEmpty() ? "No active job is selected."
                         : "Current: " + service.activeJob(profile),
                 "Requires confirmation; profession XP is kept."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to your skills."));
         player.openInventory(inventory);
     }
@@ -2389,11 +2392,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == BACK_SLOT) { openSkills(player); return; }
         if (slot == 25) {
             Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM,
-                    ChatColor.DARK_RED + "Clear Active Job?");
-            confirm.setItem(11, button(Material.RED_CONCRETE, ChatColor.RED + "Confirm Clear",
+                    legacy(NamedTextColor.DARK_RED, "") + "Clear Active Job?");
+            confirm.setItem(11, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Clear",
                     "Remove active job selection; keep all profession XP."));
-            confirm.setItem(15, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Cancel"));
-            confirm.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+            confirm.setItem(15, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel"));
+            confirm.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
             player.openInventory(confirm);
             return;
         }
@@ -2410,17 +2413,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (plugin.getProfessionModule().service().selectActiveJob(profile, selected)) {
             try {
                 plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-                player.sendMessage(ChatColor.GREEN + "Active job selected: " + selected + ".");
+                player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Active job selected: " + selected + ".");
             } catch (java.io.IOException failure) {
                 if (previousActiveJob.isEmpty()) {
                     plugin.getProfessionModule().service().clearActiveJob(profile, true);
                 }
-                player.sendMessage(ChatColor.RED + "Could not save your active job. Please try again.");
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Could not save your active job. Please try again.");
                 plugin.getLogger().warning("[Professions] Could not save active job for "
                         + player.getUniqueId() + ": " + failure.getMessage());
             }
         } else {
-            player.sendMessage(ChatColor.YELLOW + "Your active job is already set. Use a confirmed respec to change your build.");
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Your active job is already set. Use a confirmed respec to change your build.");
         }
         openProfessions(player);
     }
@@ -2436,10 +2439,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!service.clearActiveJob(profile, true)) { openProfessions(player); return; }
         try {
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-            player.sendMessage(ChatColor.GREEN + "Active job cleared. Your profession XP is unchanged.");
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Active job cleared. Your profession XP is unchanged.");
         } catch (java.io.IOException failure) {
             service.selectActiveJob(profile, previous);
-            player.sendMessage(ChatColor.RED + "Could not save that change; your previous active job was restored.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Could not save that change; your previous active job was restored.");
             plugin.getLogger().warning("[Professions] Could not save active job reset for "
                     + player.getUniqueId() + ": " + failure.getMessage());
         }
@@ -2449,30 +2452,30 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int[] FORGE_UPGRADE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25};
 
     private void openForge(Player player) {
-        Inventory inventory = createInventory(MenuPage.FORGE, ChatColor.DARK_PURPLE + "Platinum Forge");
+        Inventory inventory = createInventory(MenuPage.FORGE, legacy(NamedTextColor.DARK_PURPLE, "") + "Platinum Forge");
         var forge = plugin.getForgeModule();
         int index = 0;
         for (var upgrade : forge.registry().all()) {
             if (index >= FORGE_UPGRADE_SLOTS.length) break;
             List<String> lore = new ArrayList<>();
-            lore.add(ChatColor.GRAY + upgrade.category().name() + " • " + upgrade.rarity().name());
-            lore.add(ChatColor.GRAY + "Skill: " + (upgrade.requiredSkill().isBlank()
+            lore.add(legacy(NamedTextColor.GRAY, "") + upgrade.category().name() + " • " + upgrade.rarity().name());
+            lore.add(legacy(NamedTextColor.GRAY, "") + "Skill: " + (upgrade.requiredSkill().isBlank()
                     ? "None" : upgrade.requiredSkill() + " " + upgrade.requiredSkillLevel()));
-            lore.add(ChatColor.GRAY + "Currency: " + upgrade.currencyCost().toPlainString());
+            lore.add(legacy(NamedTextColor.GRAY, "") + "Currency: " + upgrade.currencyCost().toPlainString());
             upgrade.ingredients().forEach((material, amount) ->
-                    lore.add(ChatColor.GRAY.toString() + amount + "x " + material));
+                    lore.add(legacy(NamedTextColor.GRAY, "").toString() + amount + "x " + material));
             lore.add(upgrade.enabled() && forge.enabled()
-                    ? ChatColor.GREEN + "Click to review this upgrade"
-                    : ChatColor.YELLOW + "Blueprint • Not yet enabled");
+                    ? legacy(NamedTextColor.GREEN, "") + "Click to review this upgrade"
+                    : legacy(NamedTextColor.YELLOW, "") + "Blueprint • Not yet enabled");
             inventory.setItem(FORGE_UPGRADE_SLOTS[index++], button(
                     upgrade.enabled() && forge.enabled() ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
-                    ChatColor.GOLD + upgrade.displayName(), lore.toArray(String[]::new)));
+                    legacy(NamedTextColor.GOLD, "") + upgrade.displayName(), lore.toArray(String[]::new)));
         }
         if (index == 0) {
-            inventory.setItem(13, button(Material.BARRIER, ChatColor.GRAY + "No upgrade paths configured",
+            inventory.setItem(13, button(Material.BARRIER, legacy(NamedTextColor.GRAY, "") + "No upgrade paths configured",
                     "Forge blueprints will appear here."));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
@@ -2489,7 +2492,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if (slots[index] != slot) continue;
             var upgrade = upgrades.get(index);
             if (!plugin.getForgeModule().enabled() || !upgrade.enabled()) {
-                player.sendMessage(ChatColor.YELLOW + "That Forge blueprint is not enabled yet.");
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "That Forge blueprint is not enabled yet.");
                 openForge(player);
                 return;
             }
@@ -2501,24 +2504,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openForgeConfirmation(Player player, int upgradeIndex,
                                         com.platinum.core.forge.ForgeUpgradeDefinition upgrade) {
         Inventory inventory = createInventory(MenuPage.FORGE_CONFIRM, upgradeIndex,
-                ChatColor.DARK_PURPLE + "Confirm Forge Upgrade");
+                legacy(NamedTextColor.DARK_PURPLE, "") + "Confirm Forge Upgrade");
         List<String> details = new ArrayList<>();
-        details.add(ChatColor.GRAY + upgrade.displayName());
-        details.add(ChatColor.GRAY + "Path: " + upgrade.pathId());
-        details.add(ChatColor.GRAY + "Tier: " + upgrade.fromTier() + " → " + upgrade.toTier());
-        details.add(ChatColor.GRAY + "Currency: " + upgrade.currencyCost().toPlainString());
-        details.add(ChatColor.GRAY + "Platinum XP: " + upgrade.experienceCost());
+        details.add(legacy(NamedTextColor.GRAY, "") + upgrade.displayName());
+        details.add(legacy(NamedTextColor.GRAY, "") + "Path: " + upgrade.pathId());
+        details.add(legacy(NamedTextColor.GRAY, "") + "Tier: " + upgrade.fromTier() + " → " + upgrade.toTier());
+        details.add(legacy(NamedTextColor.GRAY, "") + "Currency: " + upgrade.currencyCost().toPlainString());
+        details.add(legacy(NamedTextColor.GRAY, "") + "Platinum XP: " + upgrade.experienceCost());
         upgrade.ingredients().forEach((material, amount) ->
-                details.add(ChatColor.GRAY.toString() + amount + "x " + material));
+                details.add(legacy(NamedTextColor.GRAY, "").toString() + amount + "x " + material));
         if (!upgrade.requiredSkill().isBlank()) {
-            details.add(ChatColor.GRAY + "Required skill: " + upgrade.requiredSkill()
+            details.add(legacy(NamedTextColor.GRAY, "") + "Required skill: " + upgrade.requiredSkill()
                     + " level " + upgrade.requiredSkillLevel());
         }
-        inventory.setItem(13, button(Material.SMITHING_TABLE, ChatColor.GOLD + upgrade.displayName(),
+        inventory.setItem(13, button(Material.SMITHING_TABLE, legacy(NamedTextColor.GOLD, "") + upgrade.displayName(),
                 details.toArray(String[]::new)));
-        inventory.setItem(11, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Confirm Upgrade",
+        inventory.setItem(11, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Confirm Upgrade",
                 "Consume the listed materials and currency."));
-        inventory.setItem(15, button(Material.RED_CONCRETE, ChatColor.RED + "Cancel",
+        inventory.setItem(15, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Cancel",
                 "Return to the Forge without spending anything."));
         player.openInventory(inventory);
     }
@@ -2532,24 +2535,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         List<com.platinum.core.forge.ForgeUpgradeDefinition> upgrades =
                 plugin.getForgeModule().registry().all().stream().toList();
         if (upgradeIndex < 0 || upgradeIndex >= upgrades.size()) {
-            player.sendMessage(ChatColor.RED + "That Forge selection is no longer available.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "That Forge selection is no longer available.");
             openForge(player);
             return;
         }
         var upgrade = upgrades.get(upgradeIndex);
         var result = plugin.getForgeModule().transactions().upgrade(player, upgrade);
-        player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
-                : ChatColor.RED + result.message());
+        player.sendMessage(result.successful() ? legacy(NamedTextColor.GREEN, "") + result.message()
+                : legacy(NamedTextColor.RED, "") + result.message());
         openForge(player);
     }
 
     private void openSurvival(Player player) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
-            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.SURVIVAL, ChatColor.DARK_GREEN + "Platinum Survival");
+        Inventory inventory = createInventory(MenuPage.SURVIVAL, legacy(NamedTextColor.DARK_GREEN, "") + "Platinum Survival");
         var survival = plugin.getSurvivalModule();
         boolean thirstEnabled = survival == null || survival.isFeatureEnabled("thirst");
         boolean staminaEnabled = survival == null || survival.isFeatureEnabled("stamina");
@@ -2558,56 +2561,56 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         boolean foodIllnessEnabled = survival == null || survival.isFeatureEnabled("food-illness");
         boolean eventsEnabled = survival == null || survival.isFeatureEnabled("world-events");
         inventory.setItem(10, button(thirstEnabled ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.AQUA + "Hydration",
-                thirstEnabled ? ChatColor.GRAY + "Thirst: " + Math.round(profile.statistic("survival.thirst")) + "%"
-                        : ChatColor.RED + "Disabled by server configuration.",
-                ChatColor.GRAY + "Drink clean water to recover."));
+                legacy(NamedTextColor.AQUA, "") + "Hydration",
+                thirstEnabled ? legacy(NamedTextColor.GRAY, "") + "Thirst: " + Math.round(profile.statistic("survival.thirst")) + "%"
+                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
+                legacy(NamedTextColor.GRAY, "") + "Drink clean water to recover."));
         inventory.setItem(12, button(staminaEnabled ? Material.SUGAR : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.YELLOW + "Stamina",
-                staminaEnabled ? ChatColor.GRAY + "Stamina: " + Math.round(profile.statistic("survival.stamina")) + "%"
-                        : ChatColor.RED + "Disabled by server configuration.",
-                ChatColor.GRAY + "Sprinting consumes stamina."));
+                legacy(NamedTextColor.YELLOW, "") + "Stamina",
+                staminaEnabled ? legacy(NamedTextColor.GRAY, "") + "Stamina: " + Math.round(profile.statistic("survival.stamina")) + "%"
+                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
+                legacy(NamedTextColor.GRAY, "") + "Sprinting consumes stamina."));
         inventory.setItem(14, button(temperatureEnabled ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.GOLD + "Body Temperature",
-                temperatureEnabled ? ChatColor.GRAY + "Temperature: " + String.format(java.util.Locale.ROOT, "%.1f°C", profile.statistic("survival.temperature"))
-                        : ChatColor.RED + "Disabled by server configuration.",
-                ChatColor.GRAY + "Seek shelter from extreme conditions."));
+                legacy(NamedTextColor.GOLD, "") + "Body Temperature",
+                temperatureEnabled ? legacy(NamedTextColor.GRAY, "") + "Temperature: " + String.format(java.util.Locale.ROOT, "%.1f°C", profile.statistic("survival.temperature"))
+                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
+                legacy(NamedTextColor.GRAY, "") + "Seek shelter from extreme conditions."));
         List<String> injuryLore = new ArrayList<>();
         if (injuriesEnabled) {
-            injuryLore.add(ChatColor.GRAY + "Bleeding: " + condition(profile, "survival.bleeding"));
-            injuryLore.add(ChatColor.GRAY + "Broken leg: " + condition(profile, "survival.fracture"));
-            injuryLore.add(ChatColor.GRAY + "Broken arm: " + condition(profile, "survival.broken_arm"));
-            injuryLore.add(ChatColor.GRAY + "Sprain: " + condition(profile, "survival.sprain"));
-            injuryLore.add(ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection"));
-            injuryLore.add(ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion"));
+            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Bleeding: " + condition(profile, "survival.bleeding"));
+            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Broken leg: " + condition(profile, "survival.fracture"));
+            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Broken arm: " + condition(profile, "survival.broken_arm"));
+            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Sprain: " + condition(profile, "survival.sprain"));
+            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Infection: " + condition(profile, "survival.infection"));
+            injuryLore.add(legacy(NamedTextColor.GRAY, "") + "Concussion: " + condition(profile, "survival.concussion"));
         } else {
-            injuryLore.add(ChatColor.RED + "Disabled by server configuration.");
+            injuryLore.add(legacy(NamedTextColor.RED, "") + "Disabled by server configuration.");
         }
         inventory.setItem(16, button(injuriesEnabled ? Material.RED_DYE : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.RED + "Injuries & Conditions", injuryLore.toArray(String[]::new)));
+                legacy(NamedTextColor.RED, "") + "Injuries & Conditions", injuryLore.toArray(String[]::new)));
         boolean bloodMoon = survival != null && survival.isBloodMoonActive(player.getWorld());
         boolean acidRain = survival != null && survival.isAcidRainActive(player.getWorld());
         inventory.setItem(18, button(foodIllnessEnabled ? Material.ROTTEN_FLESH : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.DARK_GREEN + "Food Illness",
-                foodIllnessEnabled ? ChatColor.GRAY + "Status: " + condition(profile, "survival.food_poisoning")
-                        : ChatColor.RED + "Disabled by server configuration.",
-                ChatColor.GRAY + "Unsafe food can cause temporary illness."));
+                legacy(NamedTextColor.DARK_GREEN, "") + "Food Illness",
+                foodIllnessEnabled ? legacy(NamedTextColor.GRAY, "") + "Status: " + condition(profile, "survival.food_poisoning")
+                        : legacy(NamedTextColor.RED, "") + "Disabled by server configuration.",
+                legacy(NamedTextColor.GRAY, "") + "Unsafe food can cause temporary illness."));
         inventory.setItem(19, button(eventsEnabled ? Material.REDSTONE_TORCH : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.DARK_RED + "Blood Moon",
-                !eventsEnabled ? ChatColor.RED + "Disabled by server configuration."
-                        : bloodMoon ? ChatColor.RED + "ACTIVE • Hostile mobs are empowered"
-                        : ChatColor.GRAY + "Inactive • Watch the night sky."));
+                legacy(NamedTextColor.DARK_RED, "") + "Blood Moon",
+                !eventsEnabled ? legacy(NamedTextColor.RED, "") + "Disabled by server configuration."
+                        : bloodMoon ? legacy(NamedTextColor.RED, "") + "ACTIVE • Hostile mobs are empowered"
+                        : legacy(NamedTextColor.GRAY, "") + "Inactive • Watch the night sky."));
         inventory.setItem(21, button(eventsEnabled ? Material.WATER_BUCKET : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.GREEN + "Acid Rain",
-                !eventsEnabled ? ChatColor.RED + "Disabled by server configuration."
-                        : acidRain ? ChatColor.RED + "ACTIVE • Take shelter immediately"
-                        : ChatColor.GRAY + "Inactive • Shelter protects you during storms."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+                legacy(NamedTextColor.GREEN, "") + "Acid Rain",
+                !eventsEnabled ? legacy(NamedTextColor.RED, "") + "Disabled by server configuration."
+                        : acidRain ? legacy(NamedTextColor.RED, "") + "ACTIVE • Take shelter immediately"
+                        : legacy(NamedTextColor.GRAY, "") + "Inactive • Shelter protects you during storms."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private String condition(PlayerProfile profile, String key) {
-        return profile.statistic(key) > 0.0D ? ChatColor.RED + "Active" : ChatColor.GREEN + "Clear";
+        return profile.statistic(key) > 0.0D ? legacy(NamedTextColor.RED, "") + "Active" : legacy(NamedTextColor.GREEN, "") + "Clear";
     }
 
     private void openProgress(Player player) {
@@ -2617,36 +2620,36 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openProgress(Player player, boolean returnToProfile) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
-            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
         var snapshot = plugin.getProgressionService().snapshot(profile);
-        Inventory inventory = createInventory(MenuPage.PROGRESSION, returnToProfile ? 1 : 0, ChatColor.GOLD + "Platinum Progression");
+        Inventory inventory = createInventory(MenuPage.PROGRESSION, returnToProfile ? 1 : 0, legacy(NamedTextColor.GOLD, "") + "Platinum Progression");
         String bar = progressBar(snapshot.percentComplete());
         List<String> lore = new ArrayList<>();
-        lore.add(ChatColor.GRAY + "Level " + snapshot.level());
-        lore.add(ChatColor.GRAY + "Total XP: " + snapshot.totalExperience());
-        lore.add(ChatColor.GRAY + bar);
+        lore.add(legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level());
+        lore.add(legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience());
+        lore.add(legacy(NamedTextColor.GRAY, "") + bar);
         if (snapshot.maximumLevelReached()) {
-            lore.add(ChatColor.GREEN + "Maximum level reached.");
+            lore.add(legacy(NamedTextColor.GREEN, "") + "Maximum level reached.");
         } else {
-            lore.add(ChatColor.YELLOW.toString() + snapshot.experienceIntoLevel() + " / "
+            lore.add(legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceIntoLevel() + " / "
                     + (snapshot.experienceIntoLevel() + snapshot.experienceRemaining()) + " XP");
-            lore.add(ChatColor.GRAY.toString() + snapshot.experienceRemaining() + " XP to next level");
+            lore.add(legacy(NamedTextColor.GRAY, "").toString() + snapshot.experienceRemaining() + " XP to next level");
         }
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
-                ChatColor.GOLD + "Your Progress", lore.toArray(String[]::new)));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
+                legacy(NamedTextColor.GOLD, "") + "Your Progress", lore.toArray(String[]::new)));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private void openSleeves(Player player) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
-            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
             return;
         }
-        Inventory inventory = createInventory(MenuPage.SLEEVES, ChatColor.DARK_PURPLE + "Sleeve Collection");
+        Inventory inventory = createInventory(MenuPage.SLEEVES, legacy(NamedTextColor.DARK_PURPLE, "") + "Sleeve Collection");
         boolean enabled = plugin.getModuleRegistry() != null
                 && plugin.getModuleRegistry().stateOf("sleeves") == ModuleState.ENABLED;
         for (int i = 0; i < SleeveIds.all().size(); i++) {
@@ -2656,39 +2659,39 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             Material material = equipped ? Material.ENCHANTED_BOOK : owned ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE;
             String status = equipped ? "Equipped" : owned ? "Owned • click to equip" : "Not owned";
             List<String> lore = new ArrayList<>();
-            lore.add(ChatColor.GRAY + status);
-            lore.add(ChatColor.DARK_GRAY + id.toString());
-            if (!enabled) lore.add(ChatColor.RED + "Sleeve module is disabled.");
-            else if (!owned) lore.add(ChatColor.GRAY + "Developer test prototypes only.");
+            lore.add(legacy(NamedTextColor.GRAY, "") + status);
+            lore.add(legacy(NamedTextColor.DARK_GRAY, "") + id.toString());
+            if (!enabled) lore.add(legacy(NamedTextColor.RED, "") + "Sleeve module is disabled.");
+            else if (!owned) lore.add(legacy(NamedTextColor.GRAY, "") + "Developer test prototypes only.");
             inventory.setItem(SLEEVE_SLOTS[i], button(material,
-                    ChatColor.LIGHT_PURPLE + "Sleeve Prototype " + String.format("%02d", i + 1),
+                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Prototype " + String.format("%02d", i + 1),
                     lore.toArray(String[]::new)));
         }
-        inventory.setItem(UNEQUIP_SLOT, button(Material.BARRIER, ChatColor.RED + "Unequip Sleeve",
+        inventory.setItem(UNEQUIP_SLOT, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Unequip Sleeve",
                 "Remove your currently equipped Sleeve."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private void equipOwnedSleeve(Player player, ContentId sleeveId) {
         if (!sleevesEnabled()) {
-            player.sendMessage(ChatColor.RED + "The Sleeve development module is disabled.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "The Sleeve development module is disabled.");
             return;
         }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !profile.hasSleeve(sleeveId)) {
-            player.sendMessage(ChatColor.RED + "You do not own that Sleeve prototype.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "You do not own that Sleeve prototype.");
             return;
         }
         Optional<ContentId> previous = profile.equippedSleeve();
         try {
             plugin.getSleeveModule().loadouts().equip(profile, sleeveId);
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-            player.sendMessage(ChatColor.LIGHT_PURPLE + "Sleeve equipped: " + sleeveId);
+            player.sendMessage(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve equipped: " + sleeveId);
             openSleeves(player);
         } catch (IOException | RuntimeException failure) {
             restoreSleeve(profile, previous);
-            player.sendMessage(ChatColor.RED + "Sleeve loadout could not be saved. Your previous loadout was restored.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Sleeve loadout could not be saved. Your previous loadout was restored.");
             plugin.getLogger().warning("Could not save Sleeve loadout for " + player.getUniqueId()
                     + ": " + failure.getMessage());
         }
@@ -2696,24 +2699,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void unequipSleeve(Player player) {
         if (!sleevesEnabled()) {
-            player.sendMessage(ChatColor.RED + "The Sleeve development module is disabled.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "The Sleeve development module is disabled.");
             return;
         }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) return;
         Optional<ContentId> previous = profile.equippedSleeve();
         if (previous.isEmpty()) {
-            player.sendMessage(ChatColor.GRAY + "You do not have a Sleeve equipped.");
+            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "You do not have a Sleeve equipped.");
             return;
         }
         try {
             plugin.getSleeveModule().loadouts().unequip(profile);
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-            player.sendMessage(ChatColor.GRAY + "Sleeve unequipped.");
+            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Sleeve unequipped.");
             openSleeves(player);
         } catch (IOException | RuntimeException failure) {
             restoreSleeve(profile, previous);
-            player.sendMessage(ChatColor.RED + "Sleeve loadout could not be saved. Your previous loadout was restored.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Sleeve loadout could not be saved. Your previous loadout was restored.");
         }
     }
 
@@ -2733,7 +2736,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void unavailable(Player player, String reason) {
-        player.sendMessage(ChatColor.YELLOW + reason);
+        player.sendMessage(legacy(NamedTextColor.YELLOW, "") + reason);
         openMain(player);
     }
 
@@ -2770,7 +2773,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         meta.setDisplayName(title);
         List<String> lore = new ArrayList<>();
         for (String description : descriptions) {
-            lore.add(description.startsWith("§") ? description : ChatColor.GRAY + description);
+            lore.add(description.startsWith("§") ? description : legacy(NamedTextColor.GRAY, "") + description);
         }
         meta.setLore(lore);
         item.setItemMeta(meta);
@@ -2779,8 +2782,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private String progressBar(double percent) {
         int filled = (int) Math.round(Math.max(0.0D, Math.min(100.0D, percent)) / 10.0D);
-        return ChatColor.GREEN + "■".repeat(filled) + ChatColor.DARK_GRAY + "■".repeat(10 - filled)
-                + ChatColor.WHITE + " " + Math.round(percent) + "%";
+        return legacy(NamedTextColor.GREEN, "") + "■".repeat(filled) + legacy(NamedTextColor.DARK_GRAY, "") + "■".repeat(10 - filled)
+                + legacy(NamedTextColor.WHITE, "") + " " + Math.round(percent) + "%";
     }
 
     // Preserve the original 54-slot Platinum shop layout while keeping navigation
@@ -2807,25 +2810,25 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openTradePlayers(Player viewer, int page) {
         if (plugin.getModuleRegistry().stateOf("trade") != ModuleState.ENABLED) {
-            viewer.sendMessage(ChatColor.RED + "Player trading is currently disabled.");
+            viewer.sendMessage(legacy(NamedTextColor.RED, "") + "Player trading is currently disabled.");
             return;
         }
         List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
         online.removeIf(candidate -> candidate.getUniqueId().equals(viewer.getUniqueId()));
         online.sort(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER));
         int safePage = Math.max(0, page);
-        Inventory inventory = createInventory(MenuPage.TRADE_PLAYERS, safePage, ChatColor.DARK_PURPLE + "Trade with a Player", 54);
+        Inventory inventory = createInventory(MenuPage.TRADE_PLAYERS, safePage, legacy(NamedTextColor.DARK_PURPLE, "") + "Trade with a Player", 54);
         int start = safePage * 36;
         for (int index = start; index < Math.min(online.size(), start + 36); index++) {
             Player target = online.get(index);
-            inventory.setItem(index - start, button(Material.PLAYER_HEAD, ChatColor.AQUA + target.getName(), "Send a secure item-trade request."));
+            inventory.setItem(index - start, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + target.getName(), "Send a secure item-trade request."));
         }
-        if (online.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE, ChatColor.GRAY + "No other players online", "Another player must be online to trade."));
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
-        if (start + 36 < online.size()) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
-        inventory.setItem(47, button(Material.WRITABLE_BOOK, ChatColor.GOLD + "My Sent Requests",
+        if (online.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE, legacy(NamedTextColor.GRAY, "") + "No other players online", "Another player must be online to trade."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
+        if (start + 36 < online.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
+        inventory.setItem(47, button(Material.WRITABLE_BOOK, legacy(NamedTextColor.GOLD, "") + "My Sent Requests",
                 "Review or cancel invitations you have sent."));
-        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         viewer.openInventory(inventory);
     }
 
@@ -2837,20 +2840,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot < 0 || slot >= 36) return;
         ItemStack selected = viewer.getOpenInventory().getTopInventory().getItem(slot);
         if (selected == null || !selected.hasItemMeta() || !selected.getItemMeta().hasDisplayName()) return;
-        String targetName = ChatColor.stripColor(selected.getItemMeta().getDisplayName());
+        String targetName = plainText(selected.getItemMeta().getDisplayName());
         Player target = Bukkit.getPlayerExact(targetName);
         if (target == null || target.getUniqueId().equals(viewer.getUniqueId())) {
-            viewer.sendMessage(ChatColor.RED + "That player is no longer available.");
+            viewer.sendMessage(legacy(NamedTextColor.RED, "") + "That player is no longer available.");
             openTradePlayers(viewer, page);
             return;
         }
         if (plugin.getTradeModule().service().request(viewer, target)) viewer.closeInventory();
-        else viewer.sendMessage(ChatColor.RED + "A trade could not be started. One of you may already be trading.");
+        else viewer.sendMessage(legacy(NamedTextColor.RED, "") + "A trade could not be started. One of you may already be trading.");
     }
 
     private void openTradeRequests(Player player, int page) {
         if (plugin.getModuleRegistry().stateOf("trade") != ModuleState.ENABLED) {
-            player.sendMessage(ChatColor.RED + "Player trading is currently disabled.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Player trading is currently disabled.");
             openMain(player);
             return;
         }
@@ -2859,23 +2862,23 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 service.incomingRequests(player.getUniqueId());
         int safePage = Math.max(0, page);
         Inventory inventory = createInventory(MenuPage.TRADE_REQUESTS, safePage,
-                ChatColor.DARK_PURPLE + "Incoming Trade Requests", 54);
+                legacy(NamedTextColor.DARK_PURPLE, "") + "Incoming Trade Requests", 54);
         int start = safePage * 36;
         for (int index = start; index < Math.min(requests.size(), start + 36); index++) {
             var request = requests.get(index);
             long seconds = Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L);
             inventory.setItem(index - start, button(Material.PLAYER_HEAD,
-                    ChatColor.AQUA + request.requesterName(),
+                    legacy(NamedTextColor.AQUA, "") + request.requesterName(),
                     "Wants to trade items with you.",
-                    ChatColor.YELLOW + "Expires in " + seconds + " seconds",
+                    legacy(NamedTextColor.YELLOW, "") + "Expires in " + seconds + " seconds",
                     "Click to accept or decline."));
         }
         if (requests.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE,
-                ChatColor.GRAY + "No incoming requests",
+                legacy(NamedTextColor.GRAY, "") + "No incoming requests",
                 "New invitations will appear here."));
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
-        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
-        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
+        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
@@ -2901,22 +2904,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 service.outgoingRequests(player.getUniqueId());
         int safePage = Math.max(0, page);
         Inventory inventory = createInventory(MenuPage.TRADE_SENT_REQUESTS, safePage,
-                ChatColor.DARK_PURPLE + "My Sent Trade Requests", 54);
+                legacy(NamedTextColor.DARK_PURPLE, "") + "My Sent Trade Requests", 54);
         int start = safePage * 36;
         for (int index = start; index < Math.min(requests.size(), start + 36); index++) {
             var request = requests.get(index);
             long seconds = Math.max(0L, (request.expiresAt() - System.currentTimeMillis() + 999L) / 1000L);
             inventory.setItem(index - start, button(Material.PLAYER_HEAD,
-                    ChatColor.AQUA + request.targetName(),
+                    legacy(NamedTextColor.AQUA, "") + request.targetName(),
                     "Invitation is awaiting a response.",
-                    ChatColor.YELLOW + "Expires in " + seconds + " seconds",
+                    legacy(NamedTextColor.YELLOW, "") + "Expires in " + seconds + " seconds",
                     "Click to cancel this request."));
         }
         if (requests.isEmpty()) inventory.setItem(22, button(Material.GRAY_DYE,
-                ChatColor.GRAY + "No sent requests", "Invitations you send will appear here."));
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous page"));
-        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
-        inventory.setItem(49, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to player trading."));
+                legacy(NamedTextColor.GRAY, "") + "No sent requests", "Invitations you send will appear here."));
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
+        if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to player trading."));
         player.openInventory(inventory);
     }
 
@@ -2934,24 +2937,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         var request = requests.get(index);
         if (plugin.getTradeModule().service().cancelRequest(player, request.targetId())) {
-            player.sendMessage(ChatColor.GREEN + "Trade invitation cancelled.");
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Trade invitation cancelled.");
         } else {
-            player.sendMessage(ChatColor.YELLOW + "That invitation is no longer pending.");
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "That invitation is no longer pending.");
         }
         openSentTradeRequests(player, page);
     }
 
     private void openTradeRequestDecision(Player player, UUID requesterId, String requesterName) {
         Inventory inventory = createInventory(MenuPage.TRADE_REQUEST_DECISION, 0,
-                ChatColor.DARK_PURPLE + "Trade Invitation", 27, requesterId.toString());
-        inventory.setItem(13, button(Material.PLAYER_HEAD, ChatColor.AQUA + requesterName,
+                legacy(NamedTextColor.DARK_PURPLE, "") + "Trade Invitation", 27, requesterId.toString());
+        inventory.setItem(13, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + requesterName,
                 "This player wants to trade items.",
                 "No items move until both players confirm the trade."));
-        inventory.setItem(11, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Accept Trade",
+        inventory.setItem(11, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Accept Trade",
                 "Open the shared trade window."));
-        inventory.setItem(15, button(Material.RED_CONCRETE, ChatColor.RED + "Decline",
+        inventory.setItem(15, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Decline",
                 "Decline this invitation."));
-        inventory.setItem(22, button(Material.ARROW, ChatColor.YELLOW + "Back",
+        inventory.setItem(22, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to incoming requests."));
         player.openInventory(inventory);
     }
@@ -2963,7 +2966,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         try {
             requesterId = UUID.fromString(payload);
         } catch (RuntimeException invalid) {
-            player.sendMessage(ChatColor.RED + "That trade invitation is no longer valid.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "That trade invitation is no longer valid.");
             openTradeRequests(player, 0);
             return;
         }
@@ -2971,7 +2974,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         boolean successful = slot == 11
                 ? service.accept(player, requesterId) : service.deny(player, requesterId);
         if (!successful) {
-            player.sendMessage(ChatColor.RED + "That invitation expired or is no longer available.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "That invitation expired or is no longer available.");
             openTradeRequests(player, 0);
         } else if (slot == 15) {
             openTradeRequests(player, 0);
@@ -2989,7 +2992,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int pageCount = Math.max(1, (listings.size() + MARKETPLACE_SLOTS.length - 1) / MARKETPLACE_SLOTS.length);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
         Inventory inventory = createInventory(MenuPage.MARKETPLACE, safePage,
-                ChatColor.DARK_GREEN + "Player Marketplace • " + (safePage + 1) + "/" + pageCount, 54);
+                legacy(NamedTextColor.DARK_GREEN, "") + "Player Marketplace • " + (safePage + 1) + "/" + pageCount, 54);
         int start = safePage * MARKETPLACE_SLOTS.length;
         for (int index = 0; index < MARKETPLACE_SLOTS.length && start + index < listings.size(); index++) {
             var listing = listings.get(start + index);
@@ -2998,20 +3001,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if (meta != null) {
                 List<String> lore = meta.hasLore() && meta.getLore() != null
                         ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-                lore.add(ChatColor.GOLD + "Price: " + listing.price().toPlainString());
-                lore.add(ChatColor.GRAY + "Seller: " + listing.sellerName());
-                lore.add(ChatColor.GRAY + "Category: " + listing.category());
-                lore.add(ChatColor.DARK_GRAY + "Listing: " + listing.id());
-                lore.add(ChatColor.YELLOW + "Click to review purchase");
+                lore.add(legacy(NamedTextColor.GOLD, "") + "Price: " + listing.price().toPlainString());
+                lore.add(legacy(NamedTextColor.GRAY, "") + "Seller: " + listing.sellerName());
+                lore.add(legacy(NamedTextColor.GRAY, "") + "Category: " + listing.category());
+                lore.add(legacy(NamedTextColor.DARK_GRAY, "") + "Listing: " + listing.id());
+                lore.add(legacy(NamedTextColor.YELLOW, "") + "Click to review purchase");
                 meta.setLore(lore);
                 display.setItemMeta(meta);
             }
             inventory.setItem(MARKETPLACE_SLOTS[index], display);
         }
-        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, ChatColor.YELLOW + "Previous"));
-        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next"));
-        inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back to Platinum"));
-        inventory.setItem(4, button(Material.BOOK, ChatColor.GOLD + "Marketplace",
+        if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
+        if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Platinum"));
+        inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Marketplace",
                 "Browse active player listings.",
                 "Purchases reserve the listing and use one atomic economy transfer.",
                 "Items are delivered through your persistent mailbox.",
@@ -3038,19 +3041,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var listing = plugin.getMarketplaceModule().service().search("", "", 100).stream()
                 .filter(value -> value.id().equals(listingId)).findFirst().orElse(null);
         if (listing == null) {
-            player.sendMessage(ChatColor.RED + "That listing is no longer available.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "That listing is no longer available.");
             openMarketplace(player, 0);
             return;
         }
         Inventory inventory = createInventory(MenuPage.MARKETPLACE_CONFIRM, 0,
-                ChatColor.DARK_GREEN + "Confirm Marketplace Purchase", 27, listingId);
-        inventory.setItem(13, button(listing.item().getType(), ChatColor.GOLD.toString() + listing.item().getAmount()
+                legacy(NamedTextColor.DARK_GREEN, "") + "Confirm Marketplace Purchase", 27, listingId);
+        inventory.setItem(13, button(listing.item().getType(), legacy(NamedTextColor.GOLD, "").toString() + listing.item().getAmount()
                         + "x " + listing.item().getType(),
                 "Seller: " + listing.sellerName(), "Price: " + listing.price().toPlainString(),
                 "The item will be sent to your mailbox if inventory space is unavailable."));
-        inventory.setItem(11, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Confirm Purchase",
+        inventory.setItem(11, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Confirm Purchase",
                 "Charge " + listing.price().toPlainString() + " once."));
-        inventory.setItem(15, button(Material.RED_CONCRETE, ChatColor.RED + "Cancel"));
+        inventory.setItem(15, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Cancel"));
         player.openInventory(inventory);
     }
 
@@ -3058,8 +3061,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 15 || slot == 22) { openMarketplace(player, 0); return; }
         if (slot != 11 || listingId == null) return;
         var result = plugin.getMarketplaceModule().service().buyNow(player, listingId);
-        player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
-                : ChatColor.RED + result.message());
+        player.sendMessage(result.successful() ? legacy(NamedTextColor.GREEN, "") + result.message()
+                : legacy(NamedTextColor.RED, "") + result.message());
         openMarketplace(player, 0);
     }
 
@@ -3067,7 +3070,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
         List<String> categories = shop.categories();
-        Inventory inventory = createInventory(MenuPage.SHOP, 0, ChatColor.DARK_GREEN + "Platinum Marketplace", 54);
+        Inventory inventory = createInventory(MenuPage.SHOP, 0, legacy(NamedTextColor.DARK_GREEN, "") + "Platinum Marketplace", 54);
         Material[] icons = {Material.GRASS_BLOCK, Material.COOKED_BEEF, Material.DIAMOND,
                 Material.IRON_SWORD, Material.REDSTONE, Material.ENDER_PEARL, Material.NETHERRACK,
                 Material.SPAWNER};
@@ -3075,15 +3078,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String category = categories.get(index);
             inventory.setItem(MARKET_CATEGORY_SLOTS[index], button(
                     index < icons.length ? icons[index] : Material.CHEST,
-                    ChatColor.GREEN + marketCategoryName(category),
-                    ChatColor.GRAY.toString() + shop.products(category).size() + " products",
-                    ChatColor.YELLOW + "Click to browse"));
+                    legacy(NamedTextColor.GREEN, "") + marketCategoryName(category),
+                    legacy(NamedTextColor.GRAY, "").toString() + shop.products(category).size() + " products",
+                    legacy(NamedTextColor.YELLOW, "") + "Click to browse"));
         }
         if (categories.isEmpty()) {
-            inventory.setItem(13, button(Material.BARREL, ChatColor.GREEN + "Marketplace Catalogue",
+            inventory.setItem(13, button(Material.BARREL, legacy(NamedTextColor.GREEN, "") + "Marketplace Catalogue",
                     "No products are configured yet."));
         }
-        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Back",
+        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
@@ -3130,25 +3133,25 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int pageCount = Math.max(1, (products.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
         Inventory inventory = createInventory(MenuPage.SHOP_CATEGORY, categoryIndex * 1000 + safePage,
-                ChatColor.DARK_GREEN + marketCategoryName(category) + " • " + (safePage + 1) + "/" + pageCount, 54);
+                legacy(NamedTextColor.DARK_GREEN, "") + marketCategoryName(category) + " • " + (safePage + 1) + "/" + pageCount, 54);
         int start = safePage * MARKET_PRODUCT_SLOTS.length;
         for (int index = 0; index < MARKET_PRODUCT_SLOTS.length && start + index < products.size(); index++) {
             var product = products.get(start + index);
             inventory.setItem(MARKET_PRODUCT_SLOTS[index], button(product.material(),
-                    ChatColor.GREEN + product.name(),
-                    ChatColor.GRAY + "Buy: " + product.price().toPlainString(),
+                    legacy(NamedTextColor.GREEN, "") + product.name(),
+                    legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString(),
                     product.sellPrice().signum() > 0
-                            ? ChatColor.GRAY + "Sell: " + product.sellPrice().toPlainString()
-                            : ChatColor.DARK_GRAY + "Selling disabled",
-                    ChatColor.YELLOW + "Left-click: buy",
-                    ChatColor.YELLOW + "Right-click: sell",
-                    ChatColor.DARK_GRAY + "Bundle: " + product.amount()));
+                            ? legacy(NamedTextColor.GRAY, "") + "Sell: " + product.sellPrice().toPlainString()
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Selling disabled",
+                    legacy(NamedTextColor.YELLOW, "") + "Left-click: buy",
+                    legacy(NamedTextColor.YELLOW, "") + "Right-click: sell",
+                    legacy(NamedTextColor.DARK_GRAY, "") + "Bundle: " + product.amount()));
         }
         if (safePage > 0) inventory.setItem(MARKET_PREVIOUS_SLOT,
-                button(Material.ARROW, ChatColor.YELLOW + "Previous Page"));
+                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
         if (safePage + 1 < pageCount) inventory.setItem(MARKET_NEXT_SLOT,
-                button(Material.ARROW, ChatColor.YELLOW + "Next Page"));
-        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, ChatColor.YELLOW + "Categories"));
+                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next Page"));
+        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Categories"));
         player.openInventory(inventory);
     }
 
@@ -3181,13 +3184,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             var product = products.get(productIndex);
             if (sell) {
                 var result = shop.sell(player, product.id());
-                player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
-                        : ChatColor.RED + result.message());
+                player.sendMessage(result.successful() ? legacy(NamedTextColor.GREEN, "") + result.message()
+                        : legacy(NamedTextColor.RED, "") + result.message());
             } else {
                 var result = shop.purchase(player, product.id());
-                ChatColor resultColor = result.status() == com.platinum.core.shop.ShopService.Status.PENDING_DELIVERY
-                        ? ChatColor.YELLOW : result.successful() ? ChatColor.GREEN : ChatColor.RED;
-                player.sendMessage(resultColor + result.message());
+                NamedTextColor resultColor = result.status() == com.platinum.core.shop.ShopService.Status.PENDING_DELIVERY
+                        ? legacy(NamedTextColor.YELLOW, "") : result.successful() ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.RED, "");
+                player.sendMessage(legacy(resultColor, result.message()));
             }
             openShopCategory(player, categoryIndex, currentPage);
             return;
@@ -3205,23 +3208,23 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void givePlatinumSword(Player player) {
         if (!plugin.getCapabilityService().allows(player, "developer.tools")) {
-            player.sendMessage(ChatColor.RED + "Test items are restricted to Platinum developers.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Test items are restricted to Platinum developers.");
             return;
         }
         try {
             giveSafely(player, plugin.getItemModule().factory().createPlatinumSword(), "Platinum Sword");
         } catch (RuntimeException unavailable) {
-            player.sendMessage(ChatColor.RED + "The Platinum Sword item module is unavailable.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "The Platinum Sword item module is unavailable.");
         }
     }
 
     private void giveSleevePrototype(Player player) {
         if (!plugin.getCapabilityService().allows(player, "developer.tools")) {
-            player.sendMessage(ChatColor.RED + "Test items are restricted to Platinum developers.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Test items are restricted to Platinum developers.");
             return;
         }
         if (!sleevesEnabled()) {
-            player.sendMessage(ChatColor.RED + "Enable core.modules.sleeves.enabled to use Sleeve test prototypes.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Enable core.modules.sleeves.enabled to use Sleeve test prototypes.");
             return;
         }
         giveSafely(player, plugin.getSleeveModule().items()
@@ -3230,12 +3233,21 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void giveSafely(Player player, ItemStack item, String label) {
         if (player.getInventory().firstEmpty() < 0) {
-            player.sendMessage(ChatColor.RED + "Your inventory is full. Make room before claiming this test item.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your inventory is full. Make room before claiming this test item.");
             return;
         }
         player.getInventory().addItem(item);
-        player.sendMessage(ChatColor.GREEN + label + " added to your inventory.");
+        player.sendMessage(legacy(NamedTextColor.GREEN, "") + label + " added to your inventory.");
         player.closeInventory();
+    }
+
+    private static String legacy(NamedTextColor color, String value) {
+        return LegacyComponentSerializer.legacySection().serialize(Component.text(value, color));
+    }
+
+    private static String plainText(String value) {
+        return PlainTextComponentSerializer.plainText().serialize(
+                LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
     private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
