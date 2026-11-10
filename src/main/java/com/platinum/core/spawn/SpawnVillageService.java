@@ -186,7 +186,8 @@ public final class SpawnVillageService implements Listener {
         int maxX = plugin.getConfig().getInt("core.spawn-village.region.max-x", -1);
         int maxY = plugin.getConfig().getInt("core.spawn-village.region.max-y", -1);
         int maxZ = plugin.getConfig().getInt("core.spawn-village.region.max-z", -1);
-        if (maxX < minX || maxY < minY || maxZ < minZ) return null;
+        if (maxX < minX || maxY < minY || maxZ < minZ
+                || !SpawnVillageRegionRules.withinWorldHeight(minY,maxY,world.getMinHeight(),world.getMaxHeight())) return null;
         int configuredLimit = Math.max(64, Math.min(MAX_BLUEPRINT_BLOCKS,
                 plugin.getConfig().getInt("core.spawn-village.maximum-blueprint-blocks", MAX_BLUEPRINT_BLOCKS)));
         if (!SpawnVillageRegionRules.withinLimit(minX,minY,minZ,maxX,maxY,maxZ,configuredLimit)) return null;
@@ -234,10 +235,11 @@ public final class SpawnVillageService implements Listener {
         if(!enabled())return false;
         String path="core.spawn-village.spawn-location.";World world=Bukkit.getWorld(plugin.getConfig().getString(path+"world",""));
         if(world==null||!plugin.getConfig().contains(path+"x"))return false;
+        Bounds region=bounds();if(region==null)return false;
         Location target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
                 plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
                 (float)plugin.getConfig().getDouble(path+"pitch"));
-        if(!safeSpawnLocation(target))return false;
+        if(!region.contains(target)||!safeSpawnLocation(target))return false;
         return player.teleport(target);
     }
 
