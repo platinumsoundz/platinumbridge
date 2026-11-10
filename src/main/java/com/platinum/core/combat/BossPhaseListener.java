@@ -2,6 +2,8 @@ package com.platinum.core.combat;
 
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.encounter.EncounterDirector;
+import com.platinum.manager.RewardTransactionLedger;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -20,8 +22,6 @@ import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -31,11 +31,11 @@ public final class BossPhaseListener implements Listener {
     private final Platinum plugin;
     private final NamespacedKey phaseKey;
     private final NamespacedKey rankKey;
-    private final Map<UUID, Map<UUID, Double>> contributions = new HashMap<>();
-    private final Map<UUID, Long> lastTelegraph = new HashMap<>();
+    private final EncounterDirector encounters;
 
-    public BossPhaseListener(Platinum plugin) {
+    public BossPhaseListener(Platinum plugin, EncounterDirector encounters) {
         this.plugin = plugin;
+        this.encounters = encounters;
         this.phaseKey = new NamespacedKey(plugin, "boss_phase");
         this.rankKey = new NamespacedKey(plugin, "mob_rank");
     }
@@ -44,6 +44,7 @@ public final class BossPhaseListener implements Listener {
     public void onBossDamage(EntityDamageEvent event) {
         if (!plugin.getConfig().getBoolean("core.combat.boss-phases.enabled", true)
                 || !(event.getEntity() instanceof LivingEntity boss) || !isBoss(boss)) return;
+        encounters.begin(boss, encounterType(boss));
         var maxHealth = boss.getAttribute(Attribute.MAX_HEALTH);
         if (maxHealth == null || maxHealth.getValue() <= 0.0D) return;
         double projected = Math.max(0.0D, boss.getHealth() - event.getFinalDamage());
@@ -66,55 +67,85 @@ public final class BossPhaseListener implements Listener {
         if (!(event.getEntity() instanceof LivingEntity boss) || !isBoss(boss)
                 || event.getFinalDamage() <= 0.0D) return;
         Player attacker = playerDamager(event.getDamager());
-        if (attacker == null) return;
-        if (contributions.size() > 20_000) contributions.clear();
-        Map<UUID, Double> ledger = contributions.computeIfAbsent(boss.getUniqueId(), ignored -> new LinkedHashMap<>());
-        if (ledger.size() >= 100 && !ledger.containsKey(attacker.getUniqueId())) return;
-        ledger.merge(attacker.getUniqueId(), event.getFinalDamage(), Double::sum);
+        if (attacker == null || !encounters.begin(boss, encounterType(boss))) return;
+        encounters.contribute(boss, attacker.getUniqueId(), event.getFinalDamage());
     }
 
     @EventHandler(ignoreCancelled = true)
     public void telegraphTargetAcquired(EntityTargetLivingEntityEvent event) {
         if (!(event.getEntity() instanceof LivingEntity boss) || !isBoss(boss)
-                || !(event.getTarget() instanceof Player target)) return;
+                || !(event.getTarget() instanceof Player target)
+                || !encounters.begin(boss, encounterType(boss))) return;
         long now = System.currentTimeMillis();
-        Long previous = lastTelegraph.get(boss.getUniqueId());
-        if (previous != null && now - previous < 8_000L) return;
-        if (lastTelegraph.size() > 20_000) lastTelegraph.clear();
-        lastTelegraph.put(boss.getUniqueId(), now);
+        if (!encounters.telegraphReady(boss, target.getUniqueId(), now, 8_000L)) return;
         target.sendTitle("§4" + bossName(boss), "§eThe boss is focusing on you — prepare to dodge!", 2, 25, 5);
     }
 
     @EventHandler
     public void onBossDeath(EntityDeathEvent event) {
         if (!(event.getEntity() instanceof LivingEntity boss) || !isBoss(boss)) return;
-        awardContributors(boss);
+        Map<UUID, Double> contributions = encounters.contributions(boss);
+        awardContributors(boss, contributions);
         rollBonusLoot(boss, event);
-        contributions.remove(boss.getUniqueId());
-        lastTelegraph.remove(boss.getUniqueId());
+        encounters.complete(boss, EncounterDirector.State.COMPLETED);
     }
 
-    private void awardContributors(LivingEntity boss) {
-        Map<UUID, Double> ledger = contributions.get(boss.getUniqueId());
-        if (ledger == null || ledger.isEmpty()) return;
-        double total = ledger.values().stream().mapToDouble(Double::doubleValue).sum();
+    private void awardContributors(LivingEntity boss, Map<UUID, Double> contributions) {
+        if (contributions == null || contributions.isEmpty()
+                || plugin.getRewardsManager() == null) return;
+        double total = contributions.values().stream().mapToDouble(Double::doubleValue).sum();
         if (!Double.isFinite(total) || total <= 0.0D) return;
-        for (Map.Entry<UUID, Double> entry : ledger.entrySet()) {
+        for (Map.Entry<UUID, Double> entry : contributions.entrySet()) {
             Player player = plugin.getServer().getPlayer(entry.getKey());
             if (player == null || !player.isOnline()) continue;
+            String transactionId = "encounter:" + boss.getUniqueId() + ":" + entry.getKey() + ":fighting";
+            RewardTransactionLedger rewards = plugin.getRewardsManager().ledger();
+            RewardTransactionLedger.BeginResult begin = rewards.begin(transactionId);
+            if (begin != RewardTransactionLedger.BeginResult.STARTED) continue;
+            PlayerProfile profile = null;
+            long previousXp = 0L;
+            long previousLevel = 0L;
             try {
-                PlayerProfile profile = plugin.getPlayerProfileModule().profiles().get(entry.getKey()).orElse(null);
+                profile = plugin.getPlayerProfileModule().profiles().get(entry.getKey()).orElse(null);
                 var skills = plugin.getSkillProgressionModule().service();
-                if (profile == null || !skills.contains("fighting")) continue;
+                if (profile == null || !skills.contains("fighting")) {
+                    rewards.fail(transactionId);
+                    continue;
+                }
+                previousXp = profile.longStatistic("skills.fighting.experience");
+                previousLevel = profile.longStatistic("skills.fighting.level");
                 long xp = BossPhaseRules.contributionExperience(entry.getValue(), total);
-                if (xp <= 0L) continue;
+                if (xp <= 0L) {
+                    rewards.complete(transactionId);
+                    continue;
+                }
                 skills.addExperience(profile, "fighting", xp);
+                plugin.getPlayerProfileModule().profiles().save(entry.getKey());
+                if (!rewards.complete(transactionId)) {
+                    throw new IllegalStateException("Reward ledger could not complete encounter contribution.");
+                }
                 player.sendMessage("§6Boss contribution: §e+" + xp + " Fighting XP§6.");
-            } catch (RuntimeException failure) {
-                plugin.getLogger().warning("[Combat] Could not award boss contribution to "
+            } catch (Exception failure) {
+                if (profile != null) {
+                    profile.setLongStatistic("skills.fighting.experience", previousXp);
+                    profile.setLongStatistic("skills.fighting.level", previousLevel);
+                    try { plugin.getPlayerProfileModule().profiles().save(entry.getKey()); }
+                    catch (java.io.IOException rollbackFailure) {
+                        plugin.getLogger().severe("[Combat] Encounter XP rollback could not be saved for "
+                                + entry.getKey() + ": " + rollbackFailure.getMessage());
+                    }
+                }
+                rewards.fail(transactionId);
+                plugin.getLogger().warning("[Combat] Could not award encounter contribution to "
                         + entry.getKey() + ": " + failure.getMessage());
             }
         }
+    }
+
+    private EncounterDirector.Type encounterType(LivingEntity boss) {
+        String rank = boss.getPersistentDataContainer().get(rankKey, PersistentDataType.STRING);
+        return rank != null && rank.equalsIgnoreCase("boss")
+                ? EncounterDirector.Type.BOSS : EncounterDirector.Type.MINI_BOSS;
     }
 
     private void rollBonusLoot(LivingEntity boss, EntityDeathEvent event) {
