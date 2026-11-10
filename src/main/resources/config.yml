@@ -12,6 +12,7 @@ core:
       max-y: -1
       max-z: -1
     maximum-blueprint-blocks: 32768
+    apply-blocks-per-tick: 100
   quests:
     enabled: true
   community:
