@@ -168,21 +168,32 @@ public final class CommunityService implements Listener {
             var nameBans = Bukkit.getBanList(BanList.Type.NAME);
             var createdBan = nameBans.addBan(targetName, clean, expires, source);
             if (createdBan == null || !source.equals(createdBan.getSource())) {
-                nameBans.pardon(targetName);
+                pardonOnlyOurBan(targetName, source);
                 return false;
             }
         } catch (RuntimeException failure) {
-            if (offline.isBanned()) Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);
+            pardonOnlyOurBan(targetName, source);
             return false;
         }
         YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
         y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".source",source);y.set(banPath+".reason",clean);
         recordModeration(y,moderator,"TEMPBAN",target.getUniqueId().toString(),clean,until);
-        if(!saveModeration(y)){Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);return false;}
+        if(!saveModeration(y)){pardonOnlyOurBan(targetName,source);return false;}
         audit(moderator,"moderation.tempban",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
         target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
         moderator.sendMessage(ChatColor.GREEN+targetName+" has been temporarily banned.");return true;
     }
+    private void pardonOnlyOurBan(String targetName,String expectedSource) {
+        try {
+            var entry=Bukkit.getBanList(BanList.Type.NAME).getBanEntry(targetName);
+            if(entry!=null&&expectedSource.equals(entry.getSource())) {
+                Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);
+            }
+        } catch(RuntimeException failure) {
+            plugin.getLogger().warning("Could not safely roll back a temporary ban for "+targetName+": "+failure.getMessage());
+        }
+    }
+
     public synchronized boolean unban(Player moderator,String targetName){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||!canModerate(moderator,"moderator.players.tempban")
