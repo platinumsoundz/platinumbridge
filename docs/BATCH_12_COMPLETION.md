@@ -1,10 +1,8 @@
 # Batch 12 — Survival Depth and World-Event Director
 
-<badge>Source scope complete</badge>
-
 **Completed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Source implementation checkpoint:** `e570c69d69b424c0182245d34608b66842394492`  
+**Source implementation checkpoint:** `7905c952425a41c5d57c7a947eb5f6cdf45a8906`  
 **Verification:** OPEN — no successful clean build, executed test suite, verified JAR or runtime acceptance is claimed.
 
 ## Delivered source scope
