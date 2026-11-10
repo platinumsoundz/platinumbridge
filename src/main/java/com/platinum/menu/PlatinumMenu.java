@@ -255,7 +255,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
             case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(ChatColor.RED+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
-            case 27 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")) openMarketplace(player, 0); else unavailable(player, "The player marketplace is unavailable."); }
+            case 27 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
+                    && plugin.getConfig().getBoolean("core.marketplace.enabled", true)) openMarketplace(player, 0);
+                else unavailable(player, "The player marketplace is unavailable."); }
             case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
             case PROFILE_SLOT -> { if (moduleEnabled("profiles")) openProfile(player); else unavailable(player, "Your profile service is unavailable."); }
             case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
@@ -570,7 +572,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(SHOP_SLOT, button(shopReady ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
                 shopReady ? ChatColor.GREEN + "Server Shop" : ChatColor.GRAY + "Server Shop • Coming Soon",
                 shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
-        boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy");
+        boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy")
+                && plugin.getConfig().getBoolean("core.marketplace.enabled", true);
         inventory.setItem(27, button(marketplaceReady ? Material.AUCTION : Material.GRAY_STAINED_GLASS_PANE,
                 marketplaceReady ? ChatColor.GOLD + "Player Marketplace" : ChatColor.GRAY + "Player Marketplace • Unavailable",
                 marketplaceReady ? "Browse player listings and buy safely through escrow."
