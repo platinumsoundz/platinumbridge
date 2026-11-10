@@ -1517,6 +1517,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 player.sendMessage(ChatColor.RED + "Cancel or complete all scheduled events before disabling the Event Director.");
                 return;
             }
+            if (path.equals("core.survival.features.world-events") && !next
+                    && plugin.getSurvivalModule() != null
+                    && plugin.getSurvivalModule().eventDirector().hasNonTerminalEvents()) {
+                player.sendMessage(ChatColor.RED + "Cancel or complete scheduled events before disabling World Events.");
+                return;
+            }
             plugin.getConfig().set(path, next);
             try {
                 plugin.saveConfig();
