@@ -1597,6 +1597,7 @@ public final class SurvivalModule implements PlatinumModule {
         @EventHandler public void onJoin(PlayerJoinEvent e) { initialise(e.getPlayer()); }
         @EventHandler public void onQuit(PlayerQuitEvent e) {
             UUID id = e.getPlayer().getUniqueId();
+            cancelMedicalStationTreatment(id, "Treatment cancelled because you left the server.");
             lastDamage.remove(id);
             lastAcidExposure.remove(id);
             lastJumpStaminaCost.remove(id);
@@ -1829,6 +1830,59 @@ public final class SurvivalModule implements PlatinumModule {
             if (!event.getPlayer().getUniqueId().toString().equals(owner)) {
                 event.setCancelled(true);
                 event.getPlayer().sendMessage("§cOnly the station owner can remove this station.");
+            }
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        public void onDamage(EntityDamageEvent e) {
+            if (!(e.getEntity() instanceof Player player)) return;
+            if (e.getFinalDamage() > 0.0D) {
+                cancelMedicalStationTreatment(player.getUniqueId(), "Treatment cancelled because you were hurt.");
+            }
+            if (!isFeatureEnabled("injuries") || player.getGameMode() == GameMode.CREATIVE
+                    || player.getGameMode() == GameMode.SPECTATOR) return;
+            try {
+                PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                double damage = e.getFinalDamage();
+                if (damage >= context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-threshold", 7)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-chance", 0.15)) {
+                    double previousBleeding = p.statistic(BLEEDING);
+                    p.setStatistic(BLEEDING, Math.min(5, previousBleeding + 3));
+                    if (previousBleeding <= 0.0D) lastDamage.put(player.getUniqueId(), System.currentTimeMillis());
+                    player.sendMessage("§cYou are bleeding! A bandage is needed.");
+                }
+                if (e.getCause() == EntityDamageEvent.DamageCause.FALL
+                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.fracture-fall-damage", 12)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.fracture-chance", 0.25)) {
+                    p.setStatistic(FRACTURE, Math.min(2, p.statistic(FRACTURE) + 1));
+                    player.sendMessage("§cYou have fractured a limb. A splint is needed.");
+                }
+                if (e.getCause() == EntityDamageEvent.DamageCause.FALL
+                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.sprain-fall-damage", 6.0)
+                        && p.statistic(FRACTURE) <= 0 && random.nextDouble()
+                        < context.plugin().getConfig().getDouble("core.survival.injuries.sprain-chance", 0.20)) {
+                    p.setStatistic(SPRAIN, 1);
+                    player.sendMessage("§eYou have sprained an ankle. Rest or use a splint.");
+                }
+                if (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.arm-fracture-damage", 9.0)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.arm-fracture-chance", 0.08)) {
+                    p.setStatistic(BROKEN_ARM, 1);
+                    player.sendMessage("§cYour arm is fractured. A splint is needed.");
+                }
+                if (damage >= context.plugin().getConfig().getDouble("core.survival.injuries.concussion-damage", 14.0)
+                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.concussion-chance", 0.08)) {
+                    p.setStatistic(CONCUSSION, 1);
+                    player.sendMessage("§cYou have suffered a concussion. Seek medical attention.");
+                }
+                if (p.statistic(BLEEDING) > 0 && random.nextDouble()
+                        < context.plugin().getConfig().getDouble("core.survival.injuries.infection-chance-on-wound", 0.02)) {
+                    p.setStatistic(INFECTION, Math.min(3, p.statistic(INFECTION) + 1));
+                    p.setStatistic(INFECTION_MINUTES, 0);
+                    player.sendMessage("§4Your untreated wound has become infected.");
+                }
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("injury update", player, failure);
             }
         }
 
