@@ -255,6 +255,32 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     }
 
     @Override
+    public synchronized boolean hasProcessedTransfer(UUID sender, UUID recipient, BigDecimal amount,
+                                                       BigDecimal fee, UUID feeAccount, String transactionId) {
+        if (sender == null || recipient == null || sender.equals(recipient)
+                || transactionId == null || transactionId.isBlank()) return false;
+        try {
+            BigDecimal normalized = normalize(amount);
+            BigDecimal normalizedFee = fee == null ? BigDecimal.ZERO.setScale(2)
+                    : fee.setScale(2, RoundingMode.UNNECESSARY);
+            String path = transactionPath(transactionId);
+            return data.contains(path + ".id")
+                    && transactionId.equals(data.getString(path + ".id"))
+                    && "transfer".equals(data.getString(path + ".type"))
+                    && sender.toString().equals(data.getString(path + ".account"))
+                    && recipient.toString().equals(data.getString(path + ".recipient"))
+                    && normalized.toPlainString().equals(data.getString(path + ".amount"))
+                    && normalizedFee.toPlainString().equals(data.getString(path + ".fee"))
+                    && (normalizedFee.signum() == 0
+                        || (feeAccount == null
+                            ? !data.contains(path + ".fee_account")
+                            : feeAccount.toString().equals(data.getString(path + ".fee_account"))));
+        } catch (RuntimeException invalid) {
+            return false;
+        }
+    }
+
+    @Override
     public synchronized EconomyTransferOutcome transfer(UUID sender, UUID recipient, BigDecimal amount,
                                                           BigDecimal fee, UUID feeAccount, String transactionId) {
         Objects.requireNonNull(sender, "sender");
