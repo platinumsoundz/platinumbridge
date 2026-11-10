@@ -97,11 +97,7 @@ public final class CommunityService implements Listener {
     }
     private boolean saveModeration(YamlConfiguration y){
         try{
-            Files.createDirectories(moderationFile.toPath().getParent());
-            ModerationStore.rotateBackup(moderationFile);
-            Path temp=moderationFile.toPath().resolveSibling(moderationFile.getName()+".tmp");y.save(temp.toFile());
-            try{Files.move(temp,moderationFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
-            catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,moderationFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+            ModerationStore.save(moderationFile, y);
             return true;
         }catch(IOException failure){plugin.getLogger().severe("Moderation data save failed: "+failure.getMessage());return false;}
     }
