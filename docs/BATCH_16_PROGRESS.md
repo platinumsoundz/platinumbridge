@@ -3,7 +3,7 @@
 **Status:** IN PROGRESS — first integration slice committed; source review and remaining feature work continue.  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
-**Latest source checkpoint:** `183debf928a9cc3ad81634f34ce83d5046f61e3f`  
+**Latest source checkpoint:** `fda9b2de1e141abe01adb6015c5d7d292e5b7a0f`  
 **Batch 14:** ON HOLD by Owner decision. Do not start companions or vehicles.
 
 ## Delivered in the first slice
@@ -16,10 +16,12 @@
 - Added focused tests for guild role rights.
 
 ### Mailbox and community
+- Added consent-based player teleport requests through the Community Hub. Requests expire after 60 seconds, have a 15-second requester cooldown and a five-request per-target cap; accept/decline controls operate on the oldest pending request.
+- Both players must be online and outside combat tags. Acceptance checks the destination is in an already-loaded chunk, inside the world border, has safe feet/head/floor blocks and is not hazardous. Requests are in-memory only and are cleared when either player disconnects.
 - Mail content now rejects null/self recipients, checks the community feature gate, strips colour/control codes and enforces subject/body limits before durable save.
 - Mailbox now shows newest messages first and supports pagination across the full configured mailbox capacity rather than exposing only the first 36 messages.
 - Mail sender display resolves cached player names where possible.
-- Added focused tests for mailbox page boundaries and newest-first index mapping.
+- Added focused tests for mailbox page boundaries/newest-first index mapping and teleport request eligibility, cooldown, capacity and expiry.
 
 ### Moderation and permissions
 - Corrected moderator target checks so kick and temporary-ban actions use the acting moderator's permission context.
@@ -39,6 +41,7 @@
 
 - `GuildRoleRulesTest`
 - `MailboxPageRulesTest`
+- `TeleportRequestRulesTest`
 - `ModerationTargetRulesTest`
 - `ClaimProtectionRulesTest`
 
@@ -46,7 +49,7 @@ Tests are committed but **have not been executed**. The repeatedly failing hoste
 
 ## Remaining Batch 16 work
 
-- Continue the social and server-service integration review; teleport requests and additional utility workflows remain outstanding.
+- Continue the social and server-service integration review; additional utility workflows (such as broader public warp/kit/help integrations) remain outstanding.
 - Complete guild/party/friend/report/mailbox UI and permission edge-case review.
 - Finish property protection coverage for environmental and entity interactions, trusted-builder boundaries, public visits and home recovery.
 - Complete admin/moderator/developer capability audit and operational dashboard integration.
