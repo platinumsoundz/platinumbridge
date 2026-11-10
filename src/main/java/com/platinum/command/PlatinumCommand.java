@@ -383,6 +383,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.YELLOW + "/platinum guildbank withdraw <amount> (owner/officer)");
             return;
         }
+        if (plugin.getModuleRegistry().stateOf("marketplace")
+                != com.platinum.core.module.ModuleState.ENABLED) {
+            player.sendMessage(ChatColor.RED + "Guild bank services are currently unavailable.");
+            return;
+        }
         var bank = plugin.getMarketplaceModule().guildBank();
         if ("balance".equalsIgnoreCase(args[1]) && args.length == 2) {
             java.math.BigDecimal balance = bank.balance(player.getUniqueId());
@@ -416,8 +421,28 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleMarket(CommandSender sender, String[] args) {
+        if (args.length >= 2 && "reconcile".equalsIgnoreCase(args[1])) {
+            if (!requireCapability(sender, "admin.config")) return;
+            try {
+                var result = plugin.getMarketplaceModule().service().reconcilePending();
+                sender.sendMessage(ChatColor.GOLD + "Marketplace reconciliation");
+                sender.sendMessage(ChatColor.WHITE + "Pending before: " + result.pendingBefore()
+                        + " • still pending: " + result.pendingAfter());
+                sender.sendMessage(ChatColor.GREEN + "Completed: " + result.completed()
+                        + " • returned to active: " + result.restored());
+            } catch (RuntimeException failure) {
+                sender.sendMessage(ChatColor.RED + "Marketplace reconciliation failed. Check diagnostics.");
+                plugin.getLogger().warning("[Marketplace] Staff reconciliation failed: " + failure.getMessage());
+            }
+            return;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage("The player marketplace is only available in-game.");
+            return;
+        }
+        if (plugin.getModuleRegistry().stateOf("marketplace")
+                != com.platinum.core.module.ModuleState.ENABLED) {
+            player.sendMessage(ChatColor.RED + "The marketplace service is currently unavailable.");
             return;
         }
         var market = plugin.getMarketplaceModule().service();
@@ -428,6 +453,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.YELLOW + "/platinum market buy <listing-id> | offer <listing-id> <amount>");
             player.sendMessage(ChatColor.YELLOW + "/platinum market my | offers | accept|decline <listing-id> <offer-id>");
             player.sendMessage(ChatColor.YELLOW + "/platinum market cancel <listing-id> | mailbox | receipts");
+            player.sendMessage(ChatColor.YELLOW + "Staff: /platinum market reconcile");
             return;
         }
         switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
