@@ -41,10 +41,11 @@ class LeaderboardServiceTest {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setLongStatistic("skills.mining.level", 12L);
         profile.setLongStatistic("skills.fishing.level", 8L);
+        profile.setLongStatistic("skills.defense.level", 5L);
         profile.setLongStatistic("professions.miner.level", 6L);
         profile.setLongStatistic("professions.fisher.level", 4L);
 
-        assertEquals(20L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.SKILLS, 1).get(0).value());
-        assertEquals(10L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.PROFESSIONS, 1).get(0).value());
+        assertEquals(33L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.SKILLS, 1).get(0).value());
+        assertEquals(19L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.PROFESSIONS, 1).get(0).value());
     }
 }
