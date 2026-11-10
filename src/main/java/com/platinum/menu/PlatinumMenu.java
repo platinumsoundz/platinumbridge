@@ -1144,7 +1144,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "teleport"->plugin.getCommunityModule().service().requestTeleport(player,target);
             default->false;
         };
-        if("visit".equals(action)){if(success)player.closeInventory();else player.sendMessage(ChatColor.RED+"That property is no longer public or its home is unsafe.");return;}
+        if("visit".equals(action)){if(success)player.closeInventory();else player.sendMessage(ChatColor.RED+"That visit is unavailable: the home may be unsafe or you may be combat tagged.");return;}
         if("teleport".equals(action)){
             if(!success)player.sendMessage(ChatColor.RED+"Teleport request unavailable: check combat status, cooldown and pending-request limits.");
             openCommunity(player);return;
@@ -1243,7 +1243,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==26){openMain(player);return;}
         if(slot==11){boolean ok=service.claim(player);player.sendMessage(ok?ChatColor.GREEN+"Chunk claimed.":ChatColor.RED+"Cannot claim this chunk (already claimed or claim limit reached).");openProperty(player,0);return;}
         if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?ChatColor.GREEN+"Property home saved.":ChatColor.RED+"Stand inside your property to set its home.");openProperty(player,0);return;}
-        if(slot==15){player.sendMessage(service.teleportHome(player)?ChatColor.GREEN+"Welcome home.":ChatColor.RED+"No valid property home is saved.");return;}
+        if(slot==15){player.sendMessage(service.teleportHome(player)?ChatColor.GREEN+"Welcome home.":ChatColor.RED+"No safe property home is available, or you are combat tagged.");return;}
         if(slot==17){openCommunityPlayers(player,"trust");return;}
         if(slot==18){openCommunityPlayers(player,"untrust");return;}
         if(slot==19){openPropertyFurniture(player);return;}
