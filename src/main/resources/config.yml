@@ -1,5 +1,33 @@
 # PlatinumBridge Core Modules
 core:
+  adventure:
+    # New world/adventure systems remain opt-in until staging acceptance.
+    enabled: false
+    bestiary:
+      enabled: false
+    pets:
+      enabled: false
+      maximum-per-player: 3
+    exploration:
+      enabled: false
+      maximum-biomes: 256
+    activities:
+      enabled: false
+      interval-minutes: 60
+      duration-minutes: 20
+      kills-to-complete: 10
+      reward-xp: 50
+  vehicles:
+    enabled: false
+    garage:
+      enabled: false
+    racing:
+      enabled: false
+      # Place these marker blocks beside/under a rail course in this order.
+      start-marker: GOLD_BLOCK
+      checkpoint-marker: EMERALD_BLOCK
+      finish-marker: DIAMOND_BLOCK
+      reward-xp: 25
   spawn-village:
     enabled: true
     # Leave unset until a dedicated staging world and cuboid have been chosen.
