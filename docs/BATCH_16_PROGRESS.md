@@ -3,7 +3,7 @@
 **Status:** IN PROGRESS — first integration slice committed; source review and remaining feature work continue.  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
-**Latest source checkpoint:** `fda9b2de1e141abe01adb6015c5d7d292e5b7a0f`  
+**Latest source checkpoint:** `1d38f14d167e3f957152f20d6cb9c345b1fa8040`  
 **Batch 14:** ON HOLD by Owner decision. Do not start companions or vehicles.
 
 ## Delivered in the first slice
@@ -27,7 +27,7 @@
 - Corrected moderator target checks so kick and temporary-ban actions use the acting moderator's permission context.
 - Moderators cannot take peer-level actions against operators, administrators, developers or other moderators; the admin-panel override remains explicit.
 - Temporary-ban rollback only pardons a ban when its recorded source matches the exact moderation action, avoiding removal of an unrelated ban.
-- Added focused tests for staff hierarchy and moderation override rules.
+- Added focused tests for staff hierarchy, moderation override rules and the teleport-request feature-gate schema.
 - Existing VIP/player access remains separate from admin/developer capabilities; the plugin permission defaults keep admin/developer op-only and moderator capabilities separately assigned.
 
 ### Property protection and integration
@@ -42,6 +42,7 @@
 - `GuildRoleRulesTest`
 - `MailboxPageRulesTest`
 - `TeleportRequestRulesTest`
+- `ConfigSchemaTest` teleport-request gate case
 - `ModerationTargetRulesTest`
 - `ClaimProtectionRulesTest`
 
