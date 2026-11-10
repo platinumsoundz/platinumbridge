@@ -13,8 +13,10 @@ dependencies {
     // Profile persistence tests exercise Bukkit's YAML configuration implementation.
     testImplementation "io.papermc.paper:paper-api:26.1.2.build.74-stable"
 
-    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation platform('org.junit:junit-bom:6.1.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    // Mock Paper's server registries for tests that use Material, Biome and ItemStack.
+    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v26.1.2:4.115.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
