@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 3 — survival, RPG and environment systems (next)
 **Release status:** Not release-ready
-**Batch 2 final source commit:** `0973c7f68e8f03d6f6f8adac829856404e6e7447`
+**Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`
 
 ## Owner rules
 
