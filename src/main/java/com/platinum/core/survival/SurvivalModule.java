@@ -1502,7 +1502,7 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     private boolean isCold(Player player) {
-        String biome = player.getLocation().getBlock().getBiome().getKeyOrThrow().getKey().toUpperCase(java.util.Locale.ROOT);
+        String biome = player.getLocation().getBlock().getBiome().getKey().getKey().toUpperCase(java.util.Locale.ROOT);
         return biome.contains("SNOW") || biome.contains("FROZEN") || biome.contains("GROVE")
                 || biome.contains("PEAK") || biome.contains("ICE") || biome.contains("TAIGA")
                 || biome.contains("COLD_OCEAN");
