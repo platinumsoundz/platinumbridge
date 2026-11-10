@@ -173,10 +173,16 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             }
             monster.getPersistentDataContainer().set(runKey, PersistentDataType.STRING, run.id());
             monster.getPersistentDataContainer().set(waveKey, PersistentDataType.INTEGER, wave);
-            if (!encounters.begin(encounterId, monster, EncounterDirector.Type.DUNGEON)) {
+            boolean encounterSaved;
+            try { encounterSaved = encounters.begin(encounterId, monster, EncounterDirector.Type.DUNGEON); }
+            catch (RuntimeException failure) { encounterSaved = false; }
+            if (!encounterSaved) {
                 monster.remove();
                 removeEntities(spawned);
-                if (encounterStarted) encounters.complete(encounterId, EncounterDirector.State.CANCELLED);
+                if (encounterStarted) {
+                    try { encounters.complete(encounterId, EncounterDirector.State.CANCELLED); }
+                    catch (RuntimeException ignored) { }
+                }
                 return false;
             }
             encounterStarted = true;
@@ -336,14 +342,20 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             notifyParticipants(snapshot, ChatColor.RED + "A dungeon enemy was defeated by someone outside the expedition. The run was cancelled.");
             return;
         }
-        if (!encounters.contribute(runId + ":wave:" + wave, killer.getUniqueId(), 1.0D)) {
+        boolean contributionSaved;
+        try { contributionSaved = encounters.contribute(runId + ":wave:" + wave, killer.getUniqueId(), 1.0D); }
+        catch (RuntimeException failure) { contributionSaved = false; }
+        if (!contributionSaved) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
             notifyParticipants(snapshot, ChatColor.RED + "Encounter records could not be saved. The run ended without a reward.");
             return;
         }
         if (!remaining.isEmpty()) return;
-        if (!encounters.complete(runId + ":wave:" + wave, EncounterDirector.State.COMPLETED)) {
+        boolean encounterCompleted;
+        try { encounterCompleted = encounters.complete(runId + ":wave:" + wave, EncounterDirector.State.COMPLETED); }
+        catch (RuntimeException failure) { encounterCompleted = false; }
+        if (!encounterCompleted) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
             notifyParticipants(snapshot, ChatColor.RED + "Encounter completion could not be saved. The run ended without a reward.");
@@ -451,7 +463,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private void cleanupRun(String runId) {
         var run = runs.snapshot(runId);
         if (run != null && run.state() != DungeonRunCoordinator.State.COMPLETED) {
-            encounters.complete(runId + ":wave:" + (run.wave() + 1), EncounterDirector.State.CANCELLED);
+            try { encounters.complete(runId + ":wave:" + (run.wave() + 1), EncounterDirector.State.CANCELLED); }
+            catch (RuntimeException failure) {
+                plugin.getLogger().warning("Interrupted dungeon encounter could not be closed: " + failure.getMessage());
+            }
         }
         Set<UUID> ids = waveEntities.remove(runId);
         if (ids != null) removeEntities(ids);
