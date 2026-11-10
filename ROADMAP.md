@@ -389,3 +389,9 @@ Auto-Sell Chest payout now uses a stable idempotency key based on chest location
 
 ### Batch 4 implementation note — shop purchase delivery
 Shop purchases now write a durable PREPARED order before debit, reconcile PREPARED orders against the native economy journal, persist PAID state before delivery, and attach a temporary PDC order receipt to the delivered item. On player join, pending paid orders are delivered or receipt-reconciled; an inventory-full order remains pending rather than losing the purchase. The ledger uses atomic YAML replacement and strict state transitions. Paper crash/restart acceptance remains outstanding.
+
+
+### Batch 4 checkpoint — current status
+The native economy write-ahead journal, Auto-Sell Chest idempotent payout retry, and recoverable shop purchase delivery are now implemented in source. The purchase ledger stores the item snapshot and order state, reconciles an interrupted charge against the native economy journal, and uses an item receipt to prevent duplicate delivery. The Auto-Sell Chest pays before clearing and reuses the same transaction identity for an unchanged retry.
+
+**Batch 4 is not complete yet.** Marketplace sale crash recovery, spawner destruction/anti-farm protections, and durable two-player escrow remain required. Public player trading stays disabled until escrow recovery is implemented. Tests are added but not run; no build/runtime verification is claimed.
