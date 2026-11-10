@@ -53,6 +53,18 @@ class AtlasWaypointStoreTest {
     }
 
     @Test
+    void waypointLookupIsPlayerScopedAndCaseInsensitive() throws Exception {
+        UUID owner = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        store.add(new AtlasWaypoint("world", "platinum", owner, "home",
+                1, 64, 2, 0, 0, Instant.EPOCH));
+
+        assertTrue(store.find("WORLD", "PLATINUM", owner, "HOME").isPresent());
+        assertTrue(store.find("world", "platinum", other, "home").isEmpty());
+    }
+
+    @Test
     void rejectsUnsafeNamesAndNonFiniteCoordinates() {
         assertThrows(IllegalArgumentException.class, () ->
                 AtlasWaypoint.normalizeName("My Home"));
