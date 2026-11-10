@@ -4,6 +4,9 @@ import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -33,6 +36,7 @@ import java.util.UUID;
 public final class HudModule implements com.platinum.core.module.PlatinumModule, Listener {
     private final Map<UUID, Scoreboard> ownedBoards = new HashMap<>();
     private final Map<UUID, String> lastFrames = new HashMap<>();
+    private final Map<UUID, Map<String, BossBar>> ownedBossBars = new HashMap<>();
     private Platinum plugin;
     private BukkitTask refreshTask;
     private boolean enabled;
@@ -76,6 +80,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         }
         ownedBoards.remove(id);
         lastFrames.remove(id);
+        removeAllBossBars(event.getPlayer());
     }
 
     public boolean isEnabled() { return enabled; }
@@ -126,6 +131,67 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
             }
         }
         return next;
+    }
+
+    /**
+     * Creates or updates a boss bar owned by a named module for one viewer.
+     * Owner IDs are isolated so one feature cannot remove another feature's bar.
+     * All calls must be made on the server thread.
+     */
+    public boolean showOwnedBossBar(Player player, String ownerId, String title,
+                                    BarColor color, BarStyle style, double progress) {
+        if (!enabled || player == null || !player.isOnline() || ownerId == null
+                || !ownerId.matches("[a-z0-9][a-z0-9_-]{0,31}")
+                || title == null || color == null || style == null
+                || !Double.isFinite(progress)) return false;
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("HUD boss bars must be updated on the server thread.");
+        }
+        Map<String, BossBar> bars = ownedBossBars.computeIfAbsent(player.getUniqueId(), ignored -> new HashMap<>());
+        BossBar bar = bars.get(ownerId);
+        if (bar == null) {
+            if (bars.size() >= 8) return false;
+            bar = Bukkit.createBossBar(title, color, style);
+            bars.put(ownerId, bar);
+            bar.addPlayer(player);
+        } else {
+            bar.setTitle(title);
+            bar.setColor(color);
+            bar.setStyle(style);
+            if (!bar.getPlayers().contains(player)) bar.addPlayer(player);
+        }
+        bar.setProgress(Math.max(0.0D, Math.min(1.0D, progress)));
+        bar.setVisible(true);
+        return true;
+    }
+
+    public void removeOwnedBossBar(Player player, String ownerId) {
+        if (player == null || ownerId == null) return;
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("HUD boss bars must be updated on the server thread.");
+        }
+        Map<String, BossBar> bars = ownedBossBars.get(player.getUniqueId());
+        if (bars == null) return;
+        BossBar removed = bars.remove(ownerId);
+        if (removed != null) removed.removeAll();
+        if (bars.isEmpty()) ownedBossBars.remove(player.getUniqueId());
+    }
+
+    public void removeOwnedBossBars(String ownerId) {
+        if (ownerId == null) return;
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("HUD boss bars must be updated on the server thread.");
+        }
+        for (Map<String, BossBar> bars : ownedBossBars.values()) {
+            BossBar removed = bars.remove(ownerId);
+            if (removed != null) removed.removeAll();
+        }
+        ownedBossBars.entrySet().removeIf(entry -> entry.getValue().isEmpty());
+    }
+
+    private void removeAllBossBars(Player player) {
+        Map<String, BossBar> bars = ownedBossBars.remove(player.getUniqueId());
+        if (bars != null) bars.values().forEach(BossBar::removeAll);
     }
 
     private void attach(Player player) {
@@ -319,5 +385,9 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         }
         ownedBoards.clear();
         lastFrames.clear();
+        for (Map<String, BossBar> bars : ownedBossBars.values()) {
+            bars.values().forEach(BossBar::removeAll);
+        }
+        ownedBossBars.clear();
     }
 }
