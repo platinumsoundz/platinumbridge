@@ -13,7 +13,7 @@
 - Biome discovery is recorded once per player and persisted to the shared profile. A bounded cap prevents unlimited discovery keys.
 - Vanilla tameable companions are registered with a persistent Platinum owner marker when tamed by a player.
 - Companion ownership is checked on interaction. Sneak + interact toggles sit/follow for entities that implement Bukkit's `Sittable` interface.
-- Companion capacity is configurable and bounded (1–10, default 3). The companion count is derived from loaded, tagged entities, not a second duplicate pet inventory.
+- Companion capacity is configurable and bounded (1–10, default 3). Active companion counts are profile-backed, so unloaded chunks do not let players bypass the cap. Death decrements the active count; sneak + interact while holding shears releases a companion from the Platinum roster without changing its vanilla tame owner.
 - Existing native mob rank/level/nameplate and movement-profile systems are reused; no second mob difficulty engine was introduced.
 
 ### World ecology and dynamic activities
@@ -69,7 +69,7 @@ These are not hidden behind working-looking controls; current pages identify the
 1. Run clean Gradle build and full test suite; classify source failures separately from unavailable runner capacity.
 2. Boot a disposable Paper 26.1.2 server and test module enable/disable and shutdown cleanup.
 3. Test bestiary species counters, first-discovery behaviour, biome caps, profile save failures and restart persistence.
-4. Test pet taming cap, ownership protection, sit/follow toggles, chunk unload/reload, death and owner logout.
+4. Test pet taming cap, ownership protection, sit/follow toggles, shears release, chunk unload/reload, death and owner logout.
 5. Test starter vehicle claim/save rollback, rail-only deployment, clear-space validation, owner-only entry/damage/destruction, cross-world duplicate prevention and disconnect cleanup.
 6. Build a disposable marker course and test start/checkpoint/finish ordering, false finishes, repeat starts, best-time persistence and save-failure reward behaviour.
 7. Test all switches through the admin GUI and config reload/restart; verify disabled features remain inert.
