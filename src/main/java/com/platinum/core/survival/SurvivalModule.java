@@ -9,6 +9,7 @@ import com.platinum.core.item.ItemModule;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.World;
 import org.bukkit.entity.Monster;
@@ -73,6 +74,7 @@ public final class SurvivalModule implements PlatinumModule {
     private ItemIdentityService identities;
     private MedicalItemFactory medicalItems;
     private final Random random = new Random();
+    private int serverTipIndex;
     private final EventDirectorService eventDirector = new EventDirectorService();
     private EventDirectorStore eventDirectorStore;
     private NamespacedKey eventMobKey;
@@ -280,6 +282,10 @@ public final class SurvivalModule implements PlatinumModule {
         context.runTaskTimer(() -> tickStamina(context), 20L, 20L);
         context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
         context.runTaskTimer(this::saveEventDirectorState, 1_200L, 1_200L);
+        long tipIntervalMinutes = Math.max(1L, Math.min(60L,
+                context.plugin().getConfig().getLong("core.survival.server-tips.interval-minutes", 5L)));
+        long tipIntervalTicks = tipIntervalMinutes * 1_200L;
+        context.runTaskTimer(() -> sendServerTips(context), tipIntervalTicks, tipIntervalTicks);
         Bukkit.getOnlinePlayers().forEach(this::initialise);
         context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
     }
@@ -550,6 +556,46 @@ public final class SurvivalModule implements PlatinumModule {
                 }
             } catch (IOException | RuntimeException ex) {
                 reportFailure("stamina update", player, ex);
+            }
+        }
+    }
+
+    private void sendServerTips(ModuleContext context) {
+        var config = context.plugin().getConfig();
+        if (!config.getBoolean("core.survival.server-tips.enabled", true)) return;
+        List<String> tips = List.of(
+                "Drink clean water regularly. Water from some biomes may be unsafe.",
+                "Keep bandages, splints and medicine ready before exploring dangerous areas.",
+                "Sprinting drains stamina. Pause briefly to recover before your next fight.",
+                "Seek shelter during acid rain and prepare before a Blood Moon.",
+                "Check your Quest Board for objectives that reward normal gameplay.",
+                "Use the Server Shop for supplies and the Player Marketplace to trade with others.",
+                "Keep food, tools and armour stocked before travelling far from safety."
+        );
+        String rotatingTip = tips.get(Math.floorMod(serverTipIndex, tips.size()));
+        serverTipIndex = (serverTipIndex + 1) % tips.size();
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
+            try {
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                String message = rotatingTip;
+                if (isFeatureEnabled("thirst") && profile.statistic(THIRST) <= 30.0D) {
+                    message = "Hydration reminder: your thirst is low. Find and drink clean water.";
+                } else if (player.getHealth() <= 8.0D) {
+                    message = "Healing reminder: your health is low. Recover before taking another fight.";
+                } else if (isFeatureEnabled("injuries")
+                        && (profile.statistic(BLEEDING) > 0.0D
+                        || profile.statistic(FRACTURE) > 0.0D
+                        || profile.statistic(INFECTION) > 0.0D
+                        || profile.statistic(BROKEN_ARM) > 0.0D
+                        || profile.statistic(SPRAIN) > 0.0D
+                        || profile.statistic(CONCUSSION) > 0.0D)) {
+                    message = "Medical reminder: you have an active condition. Check Survival & Health and use the correct treatment.";
+                }
+                player.sendMessage(ChatColor.DARK_AQUA + "[Platinum Tip] " + ChatColor.GRAY + message);
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("server tip profile lookup", player, failure);
             }
         }
     }
