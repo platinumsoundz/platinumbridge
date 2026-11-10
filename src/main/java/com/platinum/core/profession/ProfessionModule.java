@@ -87,22 +87,31 @@ public final class ProfessionModule implements PlatinumModule {
     private void award(org.bukkit.entity.Player player, String profession, long amount, String linkedSkill) {
         if (!plugin.getConfig().getBoolean("core.professions.enabled", true)
                 || player == null || !player.isOnline() || amount <= 0L) return;
-        long now = System.currentTimeMillis();
-        String key = player.getUniqueId() + ":" + profession;
-        Long previous = lastAward.get(key);
-        long actionCooldown = "merchant".equals(profession) ? Math.max(cooldownMillis, 30_000L) : cooldownMillis;
-        if (previous != null && now - previous < actionCooldown) return;
-        if (lastAward.size() > 20_000) lastAward.clear();
-        lastAward.put(key, now);
         PlayerProfile profile = profiles.profiles().get(player.getUniqueId()).orElse(null);
         if (profile == null) return;
+        long now = System.currentTimeMillis();
+        String key = player.getUniqueId() + ":" + profession;
+        long profileLastAward = Math.max(0L,
+                profile.longStatistic("professions." + profession + ".last-award-at"));
+        Long memoryLastAward = lastAward.get(key);
+        long previousAwardAt = Math.max(profileLastAward, memoryLastAward == null ? 0L : memoryLastAward);
+        long actionCooldown = "merchant".equals(profession) ? Math.max(cooldownMillis, 30_000L) : cooldownMillis;
+        if (previousAwardAt > 0L && now - previousAwardAt < actionCooldown) return;
+        if (lastAward.size() > 20_000) lastAward.clear();
+
         long previousProfessionXp = profile.longStatistic("professions." + profession + ".experience");
         long previousProfessionLevel = profile.longStatistic("professions." + profession + ".level");
+        long previousSkillXp = linkedSkill == null ? 0L
+                : profile.longStatistic("skills." + linkedSkill + ".experience");
+        long previousSkillLevel = linkedSkill == null ? 0L
+                : profile.longStatistic("skills." + linkedSkill + ".level");
         try {
             ProfessionProgressionService.Change change = service.award(profile, profession, amount);
             if (linkedSkill != null && skills.service().contains(linkedSkill)) {
                 skills.service().addExperience(profile, linkedSkill, amount);
             }
+            profile.setLongStatistic("professions." + profession + ".last-award-at", now);
+            lastAward.put(key, now);
             if (change.levelChanged()) {
                 player.sendMessage("§6Profession level up! §e" + title(profession)
                         + " §7is now level §a" + change.after().level() + "§7.");
@@ -110,6 +119,11 @@ public final class ProfessionModule implements PlatinumModule {
         } catch (ArithmeticException | IllegalArgumentException failure) {
             profile.setLongStatistic("professions." + profession + ".experience", previousProfessionXp);
             profile.setLongStatistic("professions." + profession + ".level", previousProfessionLevel);
+            profile.setLongStatistic("professions." + profession + ".last-award-at", profileLastAward);
+            if (linkedSkill != null) {
+                profile.setLongStatistic("skills." + linkedSkill + ".experience", previousSkillXp);
+                profile.setLongStatistic("skills." + linkedSkill + ".level", previousSkillLevel);
+            }
             plugin.getLogger().warning("[Professions] Rolled back invalid reward for " + profession + ": "
                     + failure.getMessage());
         }
