@@ -50,8 +50,14 @@ public final class EventDirectorStore {
             if (Files.size(temporary) > MAX_FILE_BYTES) throw new IOException("Event director file exceeds 4 MiB.");
             if (Files.exists(file)) {
                 if (Files.size(file) > MAX_FILE_BYTES) throw new IOException("Existing event director file exceeds safety limit.");
-                Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-                force(backup);
+                // Never overwrite a known-good backup with a corrupt primary file.
+                try {
+                    decode(file);
+                    Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                    force(backup);
+                } catch (Exception invalidPreviousState) {
+                    // The in-memory state is authoritative after recovery; retain the prior backup.
+                }
             }
             try {
                 Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
