@@ -608,7 +608,10 @@ public final class SurvivalModule implements PlatinumModule {
             }
             default -> { return; }
         }
-        for (Player player : playersInEventRegion(world, snapshot.plan().region())) {
+        Set<UUID> participants = eventDirector.participantIds(snapshot.plan().id());
+        for (Player player : world.getPlayers()) {
+            if (!participants.contains(player.getUniqueId())
+                    && !playersInEventRegion(world, snapshot.plan().region()).contains(player)) continue;
             player.sendTitle(title, subtitle, 10, 60, 10);
             player.sendMessage(message);
         }
