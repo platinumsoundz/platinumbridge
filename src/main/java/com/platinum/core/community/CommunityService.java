@@ -24,6 +24,7 @@ public final class CommunityService implements Listener {
     public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
     private final Platinum plugin;
     private final File file;
+    private YamlConfiguration cache;
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
@@ -40,7 +41,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean requestFriend(Player actor,UUID target){
         if(target.equals(actor.getUniqueId())||friends(actor.getUniqueId()).contains(target))return false;
-        YamlConfiguration y=load();String path="friend-requests."+target;
+        YamlConfiguration y=copy();String path="friend-requests."+target;
         List<String> requests=new ArrayList<>(y.getStringList(path));
         if(requests.contains(actor.getUniqueId().toString()))return false;
         if(requests.size()>=50)return false;
@@ -194,7 +195,8 @@ public final class CommunityService implements Listener {
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private static void addUnique(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));if(!list.contains(value))list.add(value);y.set(path,list);}
     private static void removeValue(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));list.remove(value);y.set(path,list);}
-    private YamlConfiguration load(){return YamlConfiguration.loadConfiguration(file);}
+    private synchronized YamlConfiguration load(){if(cache==null)cache=YamlConfiguration.loadConfiguration(file);return cache;}
+    private synchronized YamlConfiguration copy(){YamlConfiguration result=new YamlConfiguration();try{result.loadFromString(load().saveToString());}catch(org.bukkit.configuration.InvalidConfigurationException impossible){throw new IllegalStateException("Cached community data became invalid.",impossible);}return result;}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
             Files.createDirectories(file.toPath().getParent());
@@ -205,6 +207,7 @@ public final class CommunityService implements Listener {
             catch(java.nio.file.AtomicMoveNotSupportedException ignored){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
             try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,"SUCCESS","");}
             catch(RuntimeException ignored){}
+            cache=y;
             return true;
         }catch(IOException failure){plugin.getLogger().severe("Community data save failed: "+failure.getMessage());return false;}
     }
