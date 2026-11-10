@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batches 0–11 source implementation scopes are complete; Batch 12 is in progress. See [Batch 12 Progress](BATCH_12_PROGRESS.md). Build, test, runtime and feature verification remain open.
+**Status:** Batches 0–12 source implementation scopes are complete. Batch 13 is next. Build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–11 source-complete; Batch 12 in progress |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–12 source-complete; verification gates remain open |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -97,13 +97,16 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Verification remains open:** latest Gradle/Maven workflow attempts failed before job steps/logs were exposed and produced no artifact. No clean build, JAR/checksum, disposable Paper boot, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 
 ### Batch 12 — Survival depth and world-event director
-**Status: IN PROGRESS — first source slices committed; no build/test/runtime acceptance claimed. See [Batch 12 Progress](BATCH_12_PROGRESS.md).**
+**Status: SOURCE COMPLETE — build/test/runtime acceptance not verified. See [Batch 12 Progress](BATCH_12_PROGRESS.md) and [Batch 12 Completion](BATCH_12_COMPLETION.md).**
 
-- **Delivered so far:** bounded Event Director lifecycle for ten declared event kinds; region reservation/preview/schedule/start/pause/resume/cancel; warning/active/resolution phases; capped anti-AFK participation and one-time reward claim markers; validated state export/restore; atomic backed-up YAML persistence; staff command controls and Nether Star master toggle. Zombie Horde, Blizzard and Heatwave are the first runtime adapters: Zombie Horde has region warnings, loaded-chunk-only capped waves, persistent mob tags, in-region kill contribution and cleanup including later chunk loads; Blizzard applies regional cooling with lit-campfire mitigation/objectives; Heatwave applies regional temperature/thirst pressure with water-bottle objectives. Player XP claims use the shared atomic profile reward transaction.
-- **Survival foundations:** profile-backed survival time/exposure/treatment/illness/hydration counters and `/platinum survival status` history; roof/enclosure shelter scoring connected to Acid Rain shelter checks.
-- **Still to build:** richer event objectives and HUD, Supply Drop, contamination/disease, medical stations, full shelter scoring/feedback, and survival recovery improvements.
-- For drought/flood/meteor and other terrain-affecting events, use bounded region edits, original-state journals, protection checks, chunk-safe queues, emergency restore and restart recovery; **no terrain-changing event adapter is currently enabled or implemented**.
-- New Event Director and event-type switches default off. **Exit:** all enabled events can be scheduled, previewed, started/stopped and recovered without damaging player builds or overwhelming the server. Only Zombie Horde is currently enableable; terrain-changing events remain gated behind the future world-change journal.
+- **Event Director:** ten declared event kinds, bounded/non-overlapping regions, preview/schedule/start/pause/resume/cancel, phase lifecycle, capped anti-AFK contributions, one-time rewards, validated state restore and atomic backed-up YAML persistence. Staff commands and Nether Star master toggle; player nearby/status/claim commands.
+- **Five source adapters:** Zombie Horde (loaded-chunk-only capped waves, tagged mobs, in-region kill contribution and cleanup); Blizzard (regional cooling/campfire counterplay); Heatwave (temperature/thirst pressure and water objective); Toxic Fog (intensity-scaled infection, roof mitigation and milk countermeasure); Supply Drop (bounded tagged items, region-restricted pickup, expiry and restart duplicate protection).
+- **Event HUD:** regional owner-scoped boss bar shows type, phase, remaining active time and contribution.
+- **Survival depth:** profile-backed survival history; shelter scoring for roof, enclosure, insulation, heat and nearby water with player feedback; biome-based natural water risk tagging, safe-water identification and campfire boiling; food illness/infection progression and Activated Charcoal; owner-bound Medical Stations with five-second cancellable treatment and save-before-consume supply handling.
+- **Safety boundary:** Event Director and new event types remain off by default. Drought, Flood and Meteor Shower remain unavailable until reversible world-change journalling, protection/claim checks, loaded-chunk queues, strict per-tick budgets and emergency/restart restoration exist. No terrain-changing event adapter is enabled.
+- **Verification remains open:** focused test sources are committed but unexecuted; latest Gradle/Maven runs failed before job steps were exposed. No clean build, JAR/checksum, Paper boot, Java/Bedrock acceptance or MineKeep compatibility is claimed.
+- **Exit:** source scope delivered; acceptance and release verification remain separate gates.
+
 
 ### Batch 13 — Combat, mobs, crafting and encounter director
 - Complete deterministic mob difficulty composition across world, biome, depth, event, player and party scaling with strict caps.
