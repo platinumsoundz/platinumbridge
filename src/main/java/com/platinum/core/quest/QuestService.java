@@ -285,7 +285,8 @@ public final class QuestService implements Listener {
     }
     /** Public adapter point for dungeon, event, delivery and future activity modules. */
     public void recordActivity(Player player, String objective) {
-        if (!QuestObjectiveRules.isSupported(objective)) return;
+        if (!plugin.getConfig().getBoolean("core.quests.enabled", true)
+                || !QuestObjectiveRules.isSupported(objective)) return;
         advance(player, QuestObjectiveRules.normalize(objective));
     }
 
