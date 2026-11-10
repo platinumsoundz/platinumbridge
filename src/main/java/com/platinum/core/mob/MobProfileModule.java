@@ -86,7 +86,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private String rollRank() {
         double roll = ThreadLocalRandom.current().nextDouble(100.0D);
         double cursor = 0.0D;
-        String[] ranks = {"champion", "elite", "veteran", "hardened"};
+        String[] ranks = {"boss", "champion", "elite", "veteran", "hardened"};
         for (String rank : ranks) {
             if (!plugin.getConfig().getBoolean("core.mobs.ranks." + rank, false)) continue;
             cursor += Math.max(0.0D, plugin.getConfig().getDouble(
