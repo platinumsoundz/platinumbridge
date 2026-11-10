@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batches 0–10 source implementation scopes are complete. Batch 10 source completion is recorded in [Batch 10 Completion](BATCH_10_COMPLETION.md); build, test, runtime and feature verification remain open.
+**Status:** Batches 0–11 source implementation scopes are complete. Batch 11 source completion is recorded in [Batch 11 Completion](BATCH_11_COMPLETION.md); build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–10 source scopes complete |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–11 source scopes complete |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -82,6 +82,19 @@ The priority is a complete, stable ordinary survival experience before expanding
 - Add economy analytics: money creation/destruction, market volume, pricing, suspicious patterns and auditable staff tools.
 - Add currency sinks and anti-scam protections; avoid unbounded inflation, item duplication and market manipulation.
 - **Exit:** every money/item movement is idempotent, journalled, recoverable and tested across disconnect, full inventory, restart and simultaneous purchases.
+
+### Batch 11 — Complete economy and player marketplace
+**Status: SOURCE COMPLETE — build, test execution, JAR, Paper runtime and Java/Bedrock acceptance remain open. See [Batch 11 Completion](BATCH_11_COMPLETION.md).**
+
+- Native economy now supports checksummed atomic multi-account transfers, optional fee-account credits or atomic fee destruction, idempotent transaction IDs and restart reconciliation across every affected account.
+- Player receipts/history are exposed from the immutable journal. Staff economy analytics report deposits, withdrawals, transfers, transfer volume and fees destroyed; advisory risk signals continue through audit.
+- Added /platinum pay, guild-bank deposits/withdrawals through one atomic transfer, owner/officer withdrawal checks and a zero-balance requirement before final guild disband.
+- Player marketplace source includes durable item listings, search/category filters, buy-now, buyer offers, seller accept/decline, expiry, fee destruction, sale receipts, mailbox delivery, recovery and capacity limits.
+- Nether Star marketplace browse/confirm UI and /platinum market player workflows are connected. Staff /platinum market analytics|reconcile provides read-only sales/pricing summaries and pending-settlement recovery.
+- Item removal and mailbox delivery save player data before the corresponding ledger transition; marketplace ledger mutations are rollback-safe, forced to disk, atomically replaced, backed up and size-bounded.
+- Focused test source covers journal transfers/fee burns/history, analytics, listing settlement, buyer offers, cancellation returns, duplicate/simultaneous reservations, backup recovery and mailbox idempotency. Tests are committed but have not been verified as executed.
+- **Deliberate boundaries:** physical in-world stalls and a separate reserved-funds global buy-order book are deferred; fixed-price listings and buyer offers provide the first sell/bid workflow. Seasonal/supply-demand price modifiers are deferred until safe market data exists. General item trading remains separately disabled pending its own escrow acceptance.
+- **Verification remains open:** latest Gradle/Maven workflow attempts failed before job steps/logs were exposed and produced no artifact. No clean build, JAR/checksum, disposable Paper boot, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 
 ### Batch 12 — Survival depth and world-event director
 - Expand injuries, medical treatment, food/water contamination, disease, shelter quality, medical stations and survival statistics.
