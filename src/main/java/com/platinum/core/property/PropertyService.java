@@ -24,6 +24,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
@@ -277,6 +278,15 @@ public final class PropertyService implements Listener {
     public void onEntityChangeBlock(EntityChangeBlockEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
     public void onBlockExplosion(BlockExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onIgnite(BlockIgniteEvent event){
+        Claim claim=claimAt(event.getBlock().getLocation());
+        if(claim==null)return;
+        Player igniter=event.getPlayer();
+        boolean identified=igniter!=null;
+        boolean trusted=identified&&canBuild(claim,igniter.getUniqueId());
+        if(!ClaimProtectionRules.mayIgnite(identified,trusted))event.setCancelled(true);
+    }
     @EventHandler(ignoreCancelled=true)
     public void onBurn(BlockBurnEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
