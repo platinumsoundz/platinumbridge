@@ -253,6 +253,7 @@ core:
       swing-cooldown-ms: 400
       recovery-per-second: 2.0
     recovery:
+      food-poisoning-per-minute: 0.1
       sprain-per-minute: 0.05
       fracture-per-minute: 0.002
       broken-arm-per-minute: 0.002
