@@ -43,6 +43,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleBalance(sender, args);
             return true;
         }
+        if (args.length > 0 && "economy".equalsIgnoreCase(args[0])) {
+            handleEconomyReconciliation(sender, args);
+            return true;
+        }
         if (args.length > 0 && "money".equalsIgnoreCase(args[0])) {
             handleMoney(sender, args);
             return true;
@@ -303,6 +307,37 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     "Could not audit a denied capability request: " + capabilityId, auditFailure);
         }
         return false;
+    }
+
+    /** Read-only staff report; this command never edits balances or journal records. */
+    private void handleEconomyReconciliation(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.config")) return;
+        if (args.length != 2 || !"reconcile".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum economy reconcile");
+            return;
+        }
+        try {
+            var summary = plugin.getEconomyModule().service().journalSummary();
+            sender.sendMessage(ChatColor.GOLD + "Platinum Economy • Journal Reconciliation");
+            sender.sendMessage(ChatColor.WHITE + "Journal transactions: " + summary.transactionCount());
+            sender.sendMessage(ChatColor.GREEN + "Deposits: " + summary.depositCount()
+                    + " • Total: " + summary.depositTotal().toPlainString());
+            sender.sendMessage(ChatColor.YELLOW + "Withdrawals: " + summary.withdrawalCount()
+                    + " • Total: " + summary.withdrawalTotal().toPlainString());
+            sender.sendMessage(ChatColor.GRAY + "Net journal movement: "
+                    + summary.depositTotal().subtract(summary.withdrawalTotal()).toPlainString());
+            sender.sendMessage(ChatColor.GRAY + "Read-only summary; no balances or ledger records were changed.");
+            if (plugin.getAuditModule() != null) {
+                boolean recorded = plugin.getAuditModule().audit().record(sender.getName(),
+                        sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "economy.reconciliation.view", "native-journal", "SUCCESS",
+                        "transactions=" + summary.transactionCount());
+                if (!recorded) plugin.getLogger().warning("Audit queue rejected economy reconciliation view.");
+            }
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(ChatColor.RED + "Economy reconciliation is unavailable. Check diagnostics.");
+            plugin.getLogger().warning("[Economy] Reconciliation report failed: " + unavailable.getMessage());
+        }
     }
 
     private void handleShopCommand(CommandSender sender, String[] args) {
