@@ -3,7 +3,7 @@
 **Status:** SOURCE COMPLETE — scoped first-party activity engine and wave-challenge delivery. Build, test and runtime verification remain open.  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
-**Latest source checkpoint:** `b33b1fcce0886af8a981e99a3951cff98ddf2744`  
+**Latest source checkpoint:** `519591fb22500acb9b2d2b9368bab1e97f7ac6f8`  
 **Next source batch:** Batch 16. Batch 14 remains ON HOLD.
 
 ## Delivered
