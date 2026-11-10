@@ -149,10 +149,12 @@ public class RewardsManager {
             rewardContext.put("calculated_value", rewardValue);
             rewardContext.put("reward_transaction_id", transactionId);
 
+            List<String> providerFailures = new ArrayList<>();
             for (RewardProvider provider : List.copyOf(providers)) {
                 ProviderDiagnostics stats = providerDiagnostics.computeIfAbsent(provider,
                         ignored -> new ProviderDiagnostics());
                 stats.invocations++;
+                String providerId = safeProviderId(provider);
                 try {
                     if (!provider.shouldReward(player, triggerType)) {
                         stats.lastOutcome = "SKIPPED";
@@ -170,8 +172,22 @@ public class RewardsManager {
                     stats.failures++;
                     stats.lastOutcome = "FAILED";
                     stats.lastError = safeMessage(providerFailure);
-                    throw new ProviderExecutionException(provider.providerId(), providerFailure);
+                    providerFailures.add(providerId + ": " + safeMessage(providerFailure));
+                    // Providers are independent. Record this failure, then give
+                    // the remaining providers their chance to process the reward.
                 }
+            }
+
+            if (!providerFailures.isEmpty()) {
+                boolean markedFailed = ledger.fail(transactionId);
+                String failureSummary = String.join(" | ", providerFailures);
+                plugin.getLogger().severe("Reward transaction " + transactionId + " had "
+                        + providerFailures.size() + " provider failure(s); "
+                        + succeeded + " provider(s) completed. " + failureSummary);
+                audit(player, triggerType, transactionId, "PARTIAL_FAILURE",
+                        "Completed providers: " + succeeded + "; eligible providers: " + eligible
+                                + "; ledger marked failed: " + markedFailed + "; " + failureSummary);
+                return DistributionResult.FAILED;
             }
 
             if (!ledger.complete(transactionId)) {
@@ -205,15 +221,18 @@ public class RewardsManager {
         String message = failure == null ? "Unknown error" : failure.getMessage();
         if (message == null || message.isBlank()) message = failure == null
                 ? "Unknown error" : failure.getClass().getSimpleName();
+        message = message.replaceAll("(?i)(password|passwd|token|secret|api[_-]?key|authorization)(\\\\s*[:=]\\\\s*)([^\\\\s,;]+)",
+                "$1$2[REDACTED]");
         return message.length() > 240 ? message.substring(0, 240) : message;
     }
 
-    private static final class ProviderExecutionException extends Exception {
-        private final String providerId;
-
-        private ProviderExecutionException(String providerId, Throwable cause) {
-            super(cause);
-            this.providerId = providerId;
+    private static String safeProviderId(RewardProvider provider) {
+        try {
+            String id = provider.providerId();
+            if (id == null || id.isBlank()) return provider.getClass().getName();
+            return id.length() > 100 ? id.substring(0, 100) : id;
+        } catch (RuntimeException failure) {
+            return provider.getClass().getName() + " (providerId unavailable)";
         }
     }
 
