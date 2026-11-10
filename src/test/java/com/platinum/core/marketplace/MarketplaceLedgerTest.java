@@ -97,6 +97,44 @@ class MarketplaceLedgerTest {
     }
 
     @Test
+    void simultaneousBuyersCanReserveOnlyOneListing() throws Exception {
+        UUID seller = UUID.randomUUID(), buyerOne = UUID.randomUUID(), buyerTwo = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.GOLD_INGOT));
+        ledger.activate(id);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var first = pool.submit(() -> {
+                start.await();
+                try {
+                    ledger.beginSettlement(id, buyerOne, new BigDecimal("10.00"), new BigDecimal("0.50"),
+                            "marketplace:settle:" + id, null);
+                    return true;
+                } catch (IllegalStateException | java.io.IOException rejected) {
+                    return false;
+                }
+            });
+            var second = pool.submit(() -> {
+                start.await();
+                try {
+                    ledger.beginSettlement(id, buyerTwo, new BigDecimal("10.00"), new BigDecimal("0.50"),
+                            "marketplace:settle:" + id, null);
+                    return true;
+                } catch (IllegalStateException | java.io.IOException rejected) {
+                    return false;
+                }
+            });
+            start.countDown();
+            assertEquals(1, (first.get() ? 1 : 0) + (second.get() ? 1 : 0));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
     void corruptPrimaryRecoversLastKnownGoodBackup() throws Exception {
         UUID seller = UUID.randomUUID();
         String id = UUID.randomUUID().toString();
