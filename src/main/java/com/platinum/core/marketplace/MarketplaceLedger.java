@@ -68,6 +68,7 @@ final class MarketplaceLedger {
                 try {
                     data.load(backup.toFile());
                     validate();
+                    restoreBackup(backup);
                 } catch (IOException | InvalidConfigurationException | RuntimeException backupFailure) {
                     backupFailure.addSuppressed(invalid);
                     throw new IOException("Marketplace primary and backup ledgers are invalid.", backupFailure);
@@ -77,9 +78,22 @@ final class MarketplaceLedger {
             try {
                 data.load(backup.toFile());
                 validate();
+                restoreBackup(backup);
             } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
                 throw new IOException("Marketplace backup ledger is invalid.", invalid);
             }
+        }
+    }
+
+    private void restoreBackup(Path backup) throws IOException {
+        Path temporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
+        Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
+        try {
+            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporary);
         }
     }
 
