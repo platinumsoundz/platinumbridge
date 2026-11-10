@@ -328,6 +328,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (moduleEnabled("hud")) openHudSettings(player);
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
+            case 30 -> {
+                if (moduleEnabled("professions") && plugin.getProfessionModule().enabled() && moduleEnabled("profiles"))
+                    openProfessions(player);
+                else unavailable(player, "Jobs and professions are currently unavailable.");
+            }
             case 29 -> openVipEnderChest(player);
             case 32 -> {
                 if (plugin.getCapabilityService().allows(player, "developer.tools")
@@ -706,6 +711,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : ChatColor.GRAY + "HUD Settings • Disabled",
                 "Toggle your personal sidebar and player nameplate."));
         boolean vipChestEnabled = plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true);
+        inventory.setItem(30, button(moduleEnabled("professions")
+                        && plugin.getProfessionModule().enabled() && profileReady
+                        ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("professions") && plugin.getProfessionModule().enabled() && profileReady
+                        ? ChatColor.GREEN + "Jobs & Professions" : ChatColor.GRAY + "Jobs • Unavailable",
+                "Choose one active job and view its level and XP progress.",
+                "Your selected job earns a 25% profession XP bonus."));
         inventory.setItem(29, button(vipChestEnabled && player.hasPermission("platinum.vip")
                         ? Material.ENDER_CHEST : Material.GRAY_STAINED_GLASS_PANE,
                 vipChestEnabled && player.hasPermission("platinum.vip")
