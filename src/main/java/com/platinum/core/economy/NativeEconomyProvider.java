@@ -301,12 +301,10 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                     throw new IOException("Economy snapshot conflicts with journal transaction "
                             + entry.transactionId() + "; refusing to guess a balance.");
                 }
-                for (EconomyJournal.AccountChange change : entry.changes()) {
-                    if (balance(change.accountId()).compareTo(change.balanceAfter()) != 0) {
-                        throw new IOException("Economy snapshot conflicts with atomic transfer account "
-                                + change.accountId() + " for transaction " + entry.transactionId() + ".");
-                    }
-                }
+                // A present transaction record may be historical: later valid journal
+                // entries can have advanced one or more of these account balances.
+                // The journal identity/details prove this entry was snapshotted; only
+                // absent entries are reconciled against their recorded before-balances.
                 continue;
             }
 
