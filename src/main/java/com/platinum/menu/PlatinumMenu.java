@@ -773,7 +773,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(!plugin.getCapabilityService().allows(player,"developer.tools")
                 && !plugin.getCapabilityService().allows(player,"admin.panel")){player.sendMessage(ChatColor.RED+"Developer permission required.");return;}
         Inventory inventory=createInventory(MenuPage.DEVELOPER_CENTRE,ChatColor.DARK_PURPLE+"Developer Centre");
-        if(plugin.getCapabilityService().allows(player,"developer.spawn-village"))
+        if(plugin.getCapabilityService().allows(player,"developer.spawn.edit"))
             inventory.setItem(10,button(Material.VILLAGER_SPAWN_EGG,ChatColor.LIGHT_PURPLE+"Spawn Village Editor","Edit Mode, versioned blueprints, preview and safe apply."));
         if(plugin.getCapabilityService().allows(player,"admin.panel"))
             inventory.setItem(12,button(Material.COMPARATOR,ChatColor.GOLD+"Admin & RPG Systems","Open feature and server controls."));
@@ -790,7 +790,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==14&&plugin.getCapabilityService().allows(player,"developer.diagnostics")){openDiagnostics(player,0,"");}
     }
     private void openSpawnVillage(Player player,int confirm){
-        if(!plugin.getCapabilityService().allows(player,"developer.spawn-village")){player.sendMessage(ChatColor.RED+"Spawn-village editing is developer-only.");return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){player.sendMessage(ChatColor.RED+"Spawn-village editing is developer-only.");return;}
         var service=plugin.getSpawnVillageModule().service();var region=service.bounds();
         Inventory inventory=createInventory(MenuPage.SPAWN_VILLAGE,confirm,ChatColor.DARK_GREEN+"Spawn Village Builder",54);
         inventory.setItem(4,button(Material.MAP,ChatColor.GOLD+"Blueprint v"+service.latestVersion(),
@@ -823,7 +823,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleSpawnVillageClick(Player player,int confirm,int slot){
-        if(!plugin.getCapabilityService().allows(player,"developer.spawn-village")){openMain(player);return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){openMain(player);return;}
         var service=plugin.getSpawnVillageModule().service();
         if(slot==26){openDeveloperCentre(player);return;}
         com.platinum.core.spawn.SpawnVillageService.Result result=null;
@@ -938,7 +938,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Configure thirst, stamina, temperature, injuries and world events."));
         inventory.setItem(9, button(Material.HEART_OF_THE_SEA, ChatColor.AQUA + "Health & Combat Feedback",
                 "Configure player/mob HP displays and ability notices."));
-        if (plugin.getCapabilityService().allows(player, "developer.spawn-village")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, ChatColor.LIGHT_PURPLE + "Spawn Village Developer Centre",
+        if (plugin.getCapabilityService().allows(player, "developer.spawn.edit")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, ChatColor.LIGHT_PURPLE + "Spawn Village Developer Centre",
                 "Edit the configured spawn village and manage versioned blueprints."));
         inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
                 "Configure mob ranks, levels and special behaviours."));
