@@ -820,6 +820,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(18,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GOLD+"Place Village NPCs","Place the quest guide, market trader, blacksmith, guild guide and stable keeper."));
         inventory.setItem(19,button(Material.CHEST,ChatColor.AQUA+"Backup Blueprint","Copy the current blueprint file to a backup."));
         inventory.setItem(20,button(Material.ENDER_CHEST,ChatColor.AQUA+"Restore Blueprint Backup","Restore the saved blueprint file; world blocks are untouched."));
+        inventory.setItem(21,button(Material.CLOCK,ChatColor.AQUA+"Restore Previous Version","Select the previous saved version; preview and apply it separately."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleSpawnVillageClick(Player player,int confirm,int slot){
@@ -840,6 +841,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if(slot==18)result=service.spawnVillageNpcs(player);
         else if(slot==19)result=service.backup(player);
         else if(slot==20)result=service.restoreBackup(player);
+        else if(slot==21)result=service.restorePreviousVersion(player);
         if(result!=null)player.sendMessage((result.success()?ChatColor.GREEN:ChatColor.RED)+result.message());
         openSpawnVillage(player,0);
     }
