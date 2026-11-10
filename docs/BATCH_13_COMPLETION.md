@@ -4,7 +4,7 @@
 **Verification:** OPEN — no verified build, executed test suite, JAR or Paper runtime acceptance  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10
-**Latest source checkpoint:** `7b43706b5d75f7cada0e16d2d2afb9677d539cf9`
+**Latest source checkpoint:** `f0da92e4858a27f9846604aa6559420d4477e405`
 
 Batch 13 delivers the source implementation for the ordinary PlatinumSurvival combat/mob/crafting milestone:
 
@@ -17,7 +17,7 @@ Batch 13 delivers the source implementation for the ordinary PlatinumSurvival co
 
 New optional mob behaviours and horde event gameplay remain disabled by default. The shared Encounter Director exposes future dungeon/arena/wave types without claiming those future gameplay adapters are already built.
 
-Focused test sources were added or extended for pure rules. They remain unexecuted. The source-complete label is not a claim that the plugin compiles, starts, or behaves correctly on MineKeep/Paper. The user has asked to skip the failing hosted test workflow; no further test reruns are required to continue source development.
+Focused test sources were added or extended for pure rules, including the restart-resume policy and contextual difficulty bounds. They remain unexecuted. The source-complete label is not a claim that the plugin compiles, starts, or behaves correctly on MineKeep/Paper. The user has asked to skip the failing hosted test workflow; no further test reruns are required to continue source development.
 
 **Not performed:** merge, release, deployment, MineKeep changes, live configuration changes, player-data migration or legacy-plugin removal.
 
