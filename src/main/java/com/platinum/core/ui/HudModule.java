@@ -410,8 +410,11 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                     if (survival.isFeatureEnabled("food-illness")) {
                         addCondition(conditions, profile, "survival.food_poisoning", "Food illness");
                     }
+                    String conditionSummary = conditions.isEmpty() ? "None"
+                            : String.join(", ", conditions.subList(0, Math.min(2, conditions.size())))
+                            + (conditions.size() > 2 ? " +" + (conditions.size() - 2) : "");
                     lines.add(ChatColor.GRAY + "Conditions: " + (conditions.isEmpty()
-                            ? ChatColor.GREEN + "None" : ChatColor.RED + String.join(", ", conditions)));
+                            ? ChatColor.GREEN + conditionSummary : ChatColor.RED + conditionSummary));
                 } else {
                     lines.add(ChatColor.GRAY + "Conditions: " + ChatColor.GREEN + "None");
                 }
@@ -451,9 +454,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         int value = (int) Math.max(0, Math.min(100, Math.round(rawValue)));
         int filled = (int) Math.round(value / 10.0D);
         StringBuilder bar = new StringBuilder();
-        for (int i = 0; i < 10; i++) {
-            bar.append(i < filled ? color + "■" : ChatColor.DARK_GRAY + "■");
-        }
+        bar.append(color).append("■".repeat(filled));
+        bar.append(ChatColor.DARK_GRAY).append("■".repeat(10 - filled));
         ChatColor valueColor = value <= 20 ? ChatColor.RED : value <= 45 ? ChatColor.YELLOW : color;
         return color + label + ": " + bar + " " + valueColor + value + "%";
     }
