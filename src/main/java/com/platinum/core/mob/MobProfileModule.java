@@ -76,16 +76,20 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     }
 
     private int calculateLevel(Monster monster) {
-        int base = Math.max(1, plugin.getConfig().getInt("core.mobs.default-level", 1));
-        int maximum = Math.max(base, plugin.getConfig().getInt("core.mobs.max-level", 30));
+        int base = Math.max(1, Math.min(100,
+                plugin.getConfig().getInt("core.mobs.default-level", 1)));
+        int maximum = Math.max(base, Math.min(100,
+                plugin.getConfig().getInt("core.mobs.max-level", 30)));
         if (!plugin.getConfig().getBoolean("core.mobs.level-scaling.enabled", false)) return base;
-        int blocksPerLevel = Math.max(1, plugin.getConfig().getInt(
-                "core.mobs.level-scaling.blocks-from-world-spawn-per-level", 500));
+        int blocksPerLevel = plugin.getConfig().getInt(
+                "core.mobs.level-scaling.blocks-from-world-spawn-per-level", 500);
+        int depthBlocksPerLevel = plugin.getConfig().getInt(
+                "core.mobs.level-scaling.depth-blocks-per-level", 24);
         double distance = monster.getLocation().distance(monster.getWorld().getSpawnLocation());
-        int bonus = (int) Math.floor(distance / blocksPerLevel);
-        int depthBonus = Math.max(0, (monster.getWorld().getSeaLevel() - monster.getLocation().getBlockY())
-                / Math.max(1, plugin.getConfig().getInt("core.mobs.level-scaling.depth-blocks-per-level", 24)));
-        return Math.max(1, Math.min(maximum, base + bonus + depthBonus));
+        long depthBelowSeaLevel = Math.max(0L,
+                (long) monster.getWorld().getSeaLevel() - monster.getLocation().getBlockY());
+        return MobDifficultyRules.calculateLevel(base, maximum, distance, blocksPerLevel,
+                depthBelowSeaLevel, depthBlocksPerLevel);
     }
 
     private String rollRank() {
