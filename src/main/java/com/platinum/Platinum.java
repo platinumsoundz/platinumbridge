@@ -444,4 +444,14 @@ public class Platinum extends JavaPlugin implements Listener {
         if (propertyModule == null) throw new IllegalStateException("Property module is not initialized.");
         return propertyModule;
     }
+
+    public AdventureModule getAdventureModule() {
+        if (adventureModule == null) throw new IllegalStateException("Adventure module is not initialized.");
+        return adventureModule;
+    }
+
+    public VehicleModule getVehicleModule() {
+        if (vehicleModule == null) throw new IllegalStateException("Vehicle module is not initialized.");
+        return vehicleModule;
+    }
 }
