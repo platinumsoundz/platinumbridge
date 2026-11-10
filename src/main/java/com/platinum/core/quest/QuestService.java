@@ -52,6 +52,9 @@ public final class QuestService implements Listener {
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
             new Quest("monster_hunter","Village Protector","Defeat three hostile monsters.",Material.IRON_SWORD,3,50),
             new Quest("angler","Fresh Catch","Catch two fish for the village market.",Material.FISHING_ROD,2,35));
+    private record AchievementGrant(String id, Achievement achievement, long previousFlag,
+                                     long previousTotal, long previousPoints, ContentId cosmetic,
+                                     boolean alreadyOwned) { }
     private final Platinum plugin;
     private final PlayerProfileModule profiles;
     public QuestService(Platinum plugin,PlayerProfileModule profiles){this.plugin=plugin;this.profiles=profiles;}
@@ -159,21 +162,36 @@ public final class QuestService implements Listener {
     public long achievementPoints(Player player){
         try{return profile(player).longStatistic("achievements.points");}catch(RuntimeException failure){return 0L;}
     }
-    public void awardAchievement(Player player,String id){
+    private AchievementGrant stageAchievement(PlayerProfile profile,String id){
         Achievement achievement=ACHIEVEMENTS.stream().filter(a->a.id().equals(id)).findFirst().orElse(null);
-        if(achievement==null)return;PlayerProfile p;
+        if(achievement==null)return null;
+        String key="achievements."+id;long previousFlag=profile.longStatistic(key);
+        if(previousFlag==1)return null;
+        long total=profile.longStatistic("achievements.total"),points=profile.longStatistic("achievements.points");
+        ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);boolean alreadyOwned=profile.ownsContent(cosmetic);
+        profile.setLongStatistic(key,1);profile.setLongStatistic("achievements.total",total+1);
+        profile.setLongStatistic("achievements.points",points+10L);profile.ownContent(cosmetic);
+        return new AchievementGrant(id,achievement,previousFlag,total,points,cosmetic,alreadyOwned);
+    }
+    private void rollbackAchievement(PlayerProfile profile,AchievementGrant grant){
+        if(grant==null)return;
+        profile.setLongStatistic("achievements."+grant.id(),grant.previousFlag());
+        profile.setLongStatistic("achievements.total",grant.previousTotal());
+        profile.setLongStatistic("achievements.points",grant.previousPoints());
+        if(!grant.alreadyOwned())profile.releaseContent(grant.cosmetic());
+    }
+    private void notifyAchievement(Player player,AchievementGrant grant){
+        if(grant==null)return;
+        player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+grant.achievement().title()+" (+10 points)");
+        player.sendMessage(ChatColor.AQUA+"Cosmetic collection unlocked: "+grant.id().replace("_"," ")+" emblem.");
+    }
+    public void awardAchievement(Player player,String id){
+        PlayerProfile p;
         try{p=profile(player);}catch(RuntimeException failure){return;}
-        String key="achievements."+id;if(p.longStatistic(key)==1)return;
-        long total=p.longStatistic("achievements.total"),points=p.longStatistic("achievements.points");
-        p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);p.setLongStatistic("achievements.points",points+10L);
-        ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);boolean alreadyOwned=p.ownsContent(cosmetic);p.ownContent(cosmetic);
-        if(!persist(player,p)){
-            p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);p.setLongStatistic("achievements.points",points);
-            if(!alreadyOwned)p.releaseContent(cosmetic);
-            return;
-        }
-        player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title()+" (+10 points)");
-        player.sendMessage(ChatColor.AQUA+"Cosmetic collection unlocked: "+id.replace("_"," ")+" emblem.");
+        AchievementGrant grant=stageAchievement(p,id);
+        if(grant==null)return;
+        if(!persist(player,p)){rollbackAchievement(p,grant);return;}
+        notifyAchievement(player,grant);
     }
     private boolean persist(Player player,PlayerProfile profile){
         try{profiles.profiles().save(profile);return true;}
