@@ -20,6 +20,7 @@ public final class ExplorerModule implements PlatinumModule {
     private DiscoveryStore discoveryStore;
     private DiscoveryService discoveryService;
     private AtlasScanScheduler<org.bukkit.Chunk> scanScheduler;
+    private AtlasLandmarkCatalog landmarkCatalog;
 
     @Override
     public String id() {
@@ -63,6 +64,26 @@ public final class ExplorerModule implements PlatinumModule {
                 chunk -> { /* No scanner is activated until a verified protection adapter exists. */ },
                 scanBudget, System::nanoTime, context.plugin().getLogger());
         scopeService = new ExplorerScopeService();
+        landmarkCatalog = AtlasLandmarkCatalog.load(null);
+        if (context.plugin().getConfig().getBoolean("core.atlas.landmarks.enabled", false)) {
+            try {
+                landmarkCatalog = AtlasLandmarkCatalog.load(
+                        context.plugin().getConfig().getConfigurationSection("core.atlas"));
+                context.registerListener(new AtlasLandmarkListener(context, landmarkCatalog, discoveryService));
+                context.plugin().getLogger().info("[Atlas] Loaded " + landmarkCatalog.size()
+                        + " configured landmarks; discovery still requires explicit Platinum ownership.");
+            } catch (RuntimeException invalidCatalog) {
+                if (context.diagnostics() != null) {
+                    context.diagnostics().record(DiagnosticSeverity.WARNING, id(),
+                            DiagnosticPhase.VALIDATION,
+                            "Atlas landmark catalogue is invalid; proximity discovery remains disabled.",
+                            invalidCatalog);
+                } else {
+                    context.plugin().getLogger().warning("[Atlas] Landmark catalogue invalid: "
+                            + invalidCatalog.getMessage());
+                }
+            }
+        }
         if (context.plugin().getConfig().getBoolean("core.explorer.scope.enabled", false)) {
             double range = context.plugin().getConfig().getDouble("core.explorer.scope.maximum-range", 24.0);
             long cooldown = context.plugin().getConfig().getLong("core.explorer.scope.cooldown-ms", 1200L);
@@ -93,6 +114,11 @@ public final class ExplorerModule implements PlatinumModule {
     public AtlasScanScheduler<org.bukkit.Chunk> scanScheduler() {
         if (scanScheduler == null) throw new IllegalStateException("Explorer module is not enabled.");
         return scanScheduler;
+    }
+
+    public AtlasLandmarkCatalog landmarkCatalog() {
+        if (landmarkCatalog == null) throw new IllegalStateException("Explorer module is not enabled.");
+        return landmarkCatalog;
     }
 
     public ExplorerScopeService scopeService() {
