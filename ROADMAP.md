@@ -400,4 +400,8 @@ The native economy write-ahead journal, Auto-Sell Chest idempotent payout retry,
 ### Batch 4 latest implementation update
 The shop purchase recovery listener is wired into module lifecycle; pending paid deliveries are visually distinguished in the Nether Star Marketplace. Delivery receipts are retained until the order ledger confirms DELIVERED. Native Platinum spawners are protected from entity/block explosions, fire and piston movement, with fail-closed owner checks.
 
-**Still outstanding:** crash-safe marketplace sales, durable two-player escrow (or removal of all reachable trade UI while disabled), snapshot backup/reconciliation, safe journal retention/compaction and Paper restart acceptance. Batch 4 remains in progress.
+**Still outstanding:** durable two-player escrow (trade remains disabled and unreachable through the Nether Star menu), economy snapshot backup/reconciliation, safe journal and shop-ledger retention/compaction, and Paper crash/restart acceptance. Batch 4 remains in progress.
+
+
+### Batch 4 implementation note — marketplace sale recovery
+Marketplace sales now persist a PREPARED sale intent with original item snapshots and source slots before tagging inventory stacks and crediting the wallet. A stable transaction ID and temporary PDC receipts allow join/Marketplace recovery to distinguish committed sales from interrupted uncommitted intents and avoid removing sold quantities twice. Partial-stack reconciliation retains markers until the sale reaches a durable COMPLETE state. Per-owner pending indexes keep recovery focused on outstanding orders/sales rather than scanning all historical records. This remains source-level logic until Paper crash/restart acceptance is performed.
