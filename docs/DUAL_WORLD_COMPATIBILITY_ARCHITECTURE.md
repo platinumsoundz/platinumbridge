@@ -1,6 +1,6 @@
 # Dual-world and gradual legacy compatibility architecture
 
-**Status:** Architecture proposal — source/runtime changes not yet authorised by this document  
+**Status:** Architecture foundation implementation in progress — runtime gameplay ownership remains unchanged  
 **Branch:** `architecture/dual-world-legacy-compatibility`  
 **Base:** `feature/standalone-core`  
 **Owner decisions incorporated:** dual-world strategy; gradual legacy-plugin replacement; read-only/change-by-change approval.
