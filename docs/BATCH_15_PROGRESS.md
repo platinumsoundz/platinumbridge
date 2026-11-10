@@ -3,6 +3,7 @@
 **Status:** SOURCE COMPLETE — scoped first-party activity engine and wave-challenge delivery. Build, test and runtime verification remain open.  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
+**Latest source checkpoint:** `b2e7c3b0c861b7230ddb8f1d0eebdd3899349f15`  
 **Next source batch:** Batch 16. Batch 14 remains ON HOLD.
 
 ## Delivered
@@ -11,9 +12,9 @@
 - Extended the profile-backed quest catalogue to cover gathering, hostile kills, fishing, mining, crafting, biome discovery, villager interaction, sleeping through a night, archaeology-site investigation, buried-treasure discovery, mailbox delivery, world-event contribution and dungeon completion.
 - Objective identifiers are allowlisted and progress increments/targets are bounded against negative values and overflow.
 - Added a discovery chain: biome exploration → archaeology → buried treasure → dungeon completion. The Activity Board displays locked prerequisites and acceptance is enforced server-side.
-- Saved biome, archaeology-site and buried-treasure discovery counts are carried forward when the matching quest is accepted, so discoveries made before acceptance are not lost.
+- Saved biome, archaeology-site, buried-treasure and unique event-participation counts are carried forward when the matching quest is accepted, so earlier discoveries/participation are not lost.
 - Added daily, weekly and monthly personal contracts for gathering, hunting, fishing, mining, exploration, crafting, events, archaeology, treasure discovery and mailbox delivery.
-- Mail delivery advances the courier objective only after the mailbox message is durably saved. World-event contributions advance the event objective through the Event Director contribution path.
+- Mail delivery advances the courier objective only after the mailbox message is durably saved. World-event participation advances once per unique event/player after a successful Event Director contribution; it is not incremented for every action inside one event.
 
 ### NPC dialogue and story foundations
 - Added a validated branching dialogue graph with bounded node/choice counts, safe identifiers, prerequisite flags and fail-closed handling for invalid targets.
