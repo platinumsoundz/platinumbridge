@@ -66,22 +66,22 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Native currency and balances | Partially implemented | BigDecimal-based provider exists; durable ledger and recovery verification still required. |
+| Native currency and balances | Source implemented; verification open | BigDecimal balances, checksummed append-only journal, atomic multi-account transfers, idempotency and restart reconciliation; build/runtime proof remains open. |
 | Native shop/catalogue | Partially implemented | Catalogue exists; complete purchase/sell, quantity, confirmation, stock/conditions and staff editing. |
-| Transaction receipts/history | Planned | Searchable player history and staff audit trail; immutable transaction identifiers. |
-| Atomic item/money transactions | Partially implemented | Shared transaction engine with idempotency, inventory snapshots, rollback and crash recovery. |
-| Player-to-player transfers | Planned | Confirmation, limits, fees if configured, audit and anti-scam protections. |
-| Auction House | Planned | Listings, search, filters, expiry, fees, bid/buy-now policy, settlement and relisting recovery. |
-| Player-owned shops/stalls | Planned | Owner stock, pricing, permissions, signage/UI and chunk/claim lifecycle. |
-| Buy/sell orders | Planned | Escrowed funds/items, matching, expiry and atomic settlement. |
-| Mailbox / item delivery | Planned | Durable item/currency parcels, capacity, expiry, sender records and recovery. |
+| Transaction receipts/history | Source implemented | Player history reads immutable journal receipts; staff audit records and read-only reconciliation/analytics are available. Build/runtime proof remains open. |
+| Atomic item/money transactions | Partially implemented | Marketplace listing settlement, fee burn, mailbox delivery and native transfers are journalled/idempotent; general item trade escrow remains separately gated. |
+| Player-to-player transfers | Source implemented | `/platinum pay` uses one atomic journalled transfer, validates amount and target, and records audit/risk signals; interactive/runtime acceptance remains open. |
+| Auction House | First source vertical slice | Player listings, item escrow, search/category filters, buyer offers, buy-now, expiry, fee burn, settlement recovery, receipts and mailbox delivery. Runtime acceptance remains open. |
+| Player-owned shops/stalls | Partially implemented | Seller listing board and Nether Star marketplace browsing are present; physical stalls, stock blocks/signage and claim/chunk lifecycle remain future work. |
+| Buy/sell orders | Partially implemented | Fixed-price sell listings and buyer offers/bids are supported; a separate reserved-funds global buy-order book is deferred. |
+| Mailbox / item delivery | Partially implemented | Marketplace item parcels have durable receipts, capacity bounds, player-data save-before-close and restart retry; general currency parcels/expiry remain future work. |
 | Trading | Partially implemented | Invitation and in-memory escrow UI/service; remains disabled until durable escrow and atomic currency transfer. |
 | Discounts / seasonal pricing | Planned | Rule-based, bounded pricing modifiers with clear player display and staff controls. |
 | Supply/demand pricing | Deferred / decision required | Optional controlled economy simulation; avoid volatile prices and manipulation. |
 | Banks / savings / interest | Deferred / decision required | Only if a clear gameplay purpose exists; avoid inflation and exploit loops. |
-| Currency sinks | Planned | Repair, services, claims upkeep, crafting and other balanced optional sinks. |
+| Currency sinks | Partially implemented | Marketplace fees are atomically destroyed by the transfer journal; additional gameplay sinks remain planned. |
 | Bounties / contracts | Planned | Reward escrow, target eligibility, anti-boosting, expiry and dispute/audit handling. |
-| Economic analytics | Planned | Money creation/destruction, transaction volume, market prices and exploit alerts. |
+| Economic analytics | Source implemented | Staff reports cover deposits, withdrawals, transfers, fee destruction, market sales volume and ask-price ranges; suspicious transaction signals are advisory audit entries. |
 
 ## 4. Survival, environment and world events
 
