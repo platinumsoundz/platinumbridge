@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-11-10  
 **Repository:** `platinumsoundz/platinumbridge`  
 **Branch:** `feature/standalone-core`  
-**Snapshot base commit:** `5f59168008f5cacdaa9737460e615bebf57c8910` — Batch 12 latest source checkpoint at this snapshot  
+**Snapshot base commit:** `0468c262edba94da184a3a3f20796a2899f897d7` — Batch 12 latest source checkpoint at this snapshot  
 **Working rule:** Continue on this branch only. No merge, release, live MineKeep changes, deployment, data migration or legacy-plugin removal without explicit approval.
 
 ## Overall progress
@@ -15,7 +15,7 @@
 - **Phase 4 — Scale and public release:** 0 of 3 batches complete; planned.
 - **Batch 10:** source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.
 - **Batch 11:** economy, guild treasury, player payments and player marketplace source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.  
-- **Batch 12:** Event Director lifecycle/persistence, staff controls, a capped Zombie Horde adapter, atomic profile XP claims, survival history and initial shelter scoring have source slices committed; other event effects, contamination/disease, medical stations and terrain recovery remain.
+- **Batch 12:** Event Director lifecycle/persistence, staff controls, capped Zombie Horde, Blizzard, Heatwave and Toxic Fog adapters, atomic profile XP claims, survival history and initial shelter scoring have source slices committed; Supply Drop, contamination/disease, medical stations and terrain recovery remain.
 
 The 50.0% figure counts completed source batches only. It does not mean the plugin is 50.0% built, tested or ready to install.
 
@@ -52,14 +52,15 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 4. Staff `/platinum event` commands and a Nether Star Event Director master toggle are present. New event types and the Event Director default off.
 5. Profile-backed survival counters record survival time, dehydration, temperature stress, infection, injury time, medical treatments, food illness and hydration restored. `/platinum survival status` displays the history.
 6. Initial shelter quality scoring covers roof/enclosure; Acid Rain shelter checks use already-loaded neighbouring chunks only.
-7. Focused test source added for event lifecycle, contribution/claims, persistence/backup, survival statistics, shelter quality and config bounds. Tests are not verified as executed.
+7. Toxic Fog adapter applies bounded infection pressure; solid-roof shelter mitigates exposure, and milk reduces infection/earns contribution. Staff scheduling is enabled only for the four implemented event adapters.
+8. Focused test source added for event lifecycle, contribution/claims, persistence/backup, survival statistics, shelter quality, Toxic Fog exposure scaling and config bounds. Tests are not verified as executed.
 
-**Remaining:** richer horde objectives/HUD; Supply Drop, Blizzard, Heatwave and Toxic Fog adapters; water/food contamination and disease; medical stations; complete shelter feedback; terrain journal/protection/rollback before any drought/flood/meteor world edits.
+**Remaining:** richer event objectives/HUD; Supply Drop; water/food contamination and disease; medical stations; complete shelter feedback; terrain journal/protection/rollback before any drought/flood/meteor world edits.
 
 ## Verification and release boundary
 
 - Focused tests are committed but **not verified as executed**.
-- Latest inspected Gradle run `42783995402` and Maven run `42783995943` failed before any job steps or logs were exposed; no compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
+- Latest source-triggered Gradle run `42784671942` and Maven run `42784671936` were queued at the last check; earlier runs failed before any job steps or logs were exposed. No compiler/test result or artifact is verified. Treat this as runner/setup failure, not evidence of a source failure.
 - No successful clean build, verified JAR or checksum is available.
 - No disposable Paper startup/enable-disable/restart acceptance is recorded.
 - No interactive Java/Bedrock acceptance or MineKeep compatibility is claimed.
