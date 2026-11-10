@@ -11,18 +11,24 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.util.List;
+import java.io.IOException;
 
 /** Player proximity trigger for explicitly configured, per-player Atlas landmarks. */
 public final class AtlasLandmarkListener implements Listener {
     private final ModuleContext context;
     private final AtlasLandmarkCatalog catalog;
     private final DiscoveryService discoveries;
+    private final AtlasRewardLedger rewards;
+    private final long rewardPoints;
 
     public AtlasLandmarkListener(ModuleContext context, AtlasLandmarkCatalog catalog,
-                                 DiscoveryService discoveries) {
+                                 DiscoveryService discoveries, AtlasRewardLedger rewards,
+                                 long rewardPoints) {
         this.context = context;
         this.catalog = catalog;
         this.discoveries = discoveries;
+        this.rewards = rewards;
+        this.rewardPoints = Math.max(0L, Math.min(1_000_000L, rewardPoints));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -57,6 +63,22 @@ public final class AtlasLandmarkListener implements Listener {
                         + ", but your discovery could not be saved yet. Stay nearby and it will retry.");
             } else if (result == DiscoveryRecordResult.CAPACITY_REACHED) {
                 player.sendMessage(ChatColor.RED + "Your Atlas discovery journal is full. Please contact staff.");
+            }
+            if (rewards != null && rewardPoints > 0L
+                    && result != DiscoveryRecordResult.PERSISTENCE_FAILED
+                    && result != DiscoveryRecordResult.CAPACITY_REACHED) {
+                try {
+                    AtlasRewardLedger.ClaimResult reward = rewards.claim(
+                            profile.worldName(), profile.profile().id(), player.getUniqueId(),
+                            landmark.discoveryId(), rewardPoints);
+                    if (reward == AtlasRewardLedger.ClaimResult.AWARDED) {
+                        player.sendMessage(ChatColor.GOLD + "+" + rewardPoints
+                                + " Atlas point" + (rewardPoints == 1 ? "" : "s"));
+                    }
+                } catch (IOException failure) {
+                    player.sendMessage(ChatColor.RED
+                            + "Your Atlas reward could not be saved yet. Stay near the landmark and it will retry.");
+                }
             }
         }
     }
