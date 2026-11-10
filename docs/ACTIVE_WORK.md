@@ -3,6 +3,7 @@
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 11 source scope complete; Batch 12 is next. Build/test/JAR/runtime/Java-Bedrock verification remains open
+**Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
@@ -33,7 +34,7 @@
 - The Developer Diagnostics menu now shows per-module runtime states (enabled/degraded/failed/blocked/disabled/registered) and separate Adventure/Vehicle gameplay switches, making it clear that a loaded module does not mean its gameplay features are active.
 - Static source audit: all 44 declared menu pages have a central click-dispatch case. Diagnostics detail pages recheck capability on entry/click and handle an unavailable diagnostic service; Adventure cards explain their read-only status when clicked. This is not interactive runtime acceptance.
 - Focused tests are committed but unexecuted. No verified clean Gradle build, JAR/checksum, disposable Paper boot, Java/Bedrock acceptance or MineKeep compatibility is claimed.
-- Batch 9 source completion record: [BATCH_9_COMPLETION.md](BATCH_9_COMPLETION.md). Next source batch: Batch 11 — complete economy and player marketplace.
+- Batch 9 source completion record: [BATCH_9_COMPLETION.md](BATCH_9_COMPLETION.md). Next source batch: Batch 12 — survival depth and the world-event director.
 
 ## Batch 10 — SOURCE COMPLETE (verification open)
 
@@ -54,7 +55,7 @@
 - Added player marketplace listings, search/category filters, buy-now, buyer offers, seller offer management, expiry, fee burn, settlement recovery, receipts and persistent item mailbox.
 - Added Nether Star marketplace browse/confirm UI; player commands for listings, offers, mailbox and receipts; staff analytics and settlement reconciliation.
 - Listing item removal is saved before activation; mailbox items are saved before their parcel is marked delivered. Marketplace ledger writes are rollback-safe, forced to disk, atomically replaced and backed up. File and record counts are bounded.
-- Focused test source covers journal transfers/fee burns/receipt history, summary analytics, listing settlement, offers, cancellations, duplicate and simultaneous reservations, backup recovery and mailbox delivery idempotency. Test execution is not verified.
+- Focused test source covers journal transfers/fee burns/receipt history, summary analytics, listing settlement, offers, cancellations, duplicate offer IDs, duplicate and simultaneous reservations, backup recovery and mailbox delivery idempotency. Test execution is not verified.
 - Scope boundaries: physical in-world stalls and a separate reserved-funds global buy-order book are deferred; fixed-price listings and buyer offers provide the initial sell/bid workflow. Seasonal/supply-demand pricing is deferred. General item trading remains separately gated.
 - Completion record: [Batch 11 Completion](BATCH_11_COMPLETION.md).
 - Latest hosted build runs failed before steps/logs were available and produced no artifact. No verified clean build, JAR/checksum, Paper startup, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
