@@ -1,6 +1,8 @@
 package com.platinum.core.profile;
 
 import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -30,7 +32,13 @@ public final class PlayerProfileService {
         if (existing != null) {
             return existing;
         }
-        PlayerProfile profile = store.load(playerId);
+        PlayerProfile profile;
+        try {
+            profile = store.load(playerId);
+        } catch (IOException failure) {
+            reportStorageFailure("load", playerId, failure);
+            throw failure;
+        }
         loaded.put(playerId, profile);
         return profile;
     }
@@ -54,7 +62,12 @@ public final class PlayerProfileService {
         requirePrimaryThread();
         PlayerProfile profile = loaded.get(playerId);
         if (profile != null) {
-            store.save(profile);
+            try {
+                store.save(profile);
+            } catch (IOException failure) {
+                reportStorageFailure("save", playerId, failure);
+                throw failure;
+            }
         }
     }
 
@@ -62,7 +75,7 @@ public final class PlayerProfileService {
         requirePrimaryThread();
         PlayerProfile profile = loaded.get(playerId);
         if (profile != null) {
-            store.save(profile);
+            save(playerId);
             loaded.remove(playerId);
         }
     }
@@ -71,11 +84,22 @@ public final class PlayerProfileService {
         requirePrimaryThread();
         for (PlayerProfile profile : loaded.values()) {
             try {
-                store.save(profile);
+                save(profile.playerId());
             } catch (IOException exception) {
                 plugin.getLogger().severe("Could not save player profile " + profile.playerId()
                         + ": " + exception.getMessage());
             }
+        }
+    }
+
+    private void reportStorageFailure(String operation, UUID playerId, IOException failure) {
+        String message = "Player profile " + operation + " failed for " + playerId
+                + "; the profile remains loaded where applicable and will be retried.";
+        plugin.getLogger().severe(message + ": " + failure.getMessage());
+        if (plugin instanceof com.platinum.Platinum platinum
+                && platinum.getDiagnosticService() != null) {
+            platinum.getDiagnosticService().record(DiagnosticSeverity.ERROR, "profiles",
+                    DiagnosticPhase.RUNTIME, message, failure);
         }
     }
 
