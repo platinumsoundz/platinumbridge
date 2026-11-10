@@ -984,13 +984,13 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     private boolean requireModerationCapability(CommandSender sender,String capabilityId){
         if(plugin.getCapabilityService().allows(sender,"admin.panel")
                 ||plugin.getCapabilityService().allows(sender,capabilityId))return true;
-        sender.sendMessage(ChatColor.RED+"You do not have permission for "+capabilityId+".");
+        sender.sendMessage(ChatColor.RED + "You don't have permission to do that.");
         return false;
     }
 
     private boolean requireCapability(CommandSender sender, String capabilityId) {
         if (plugin.getCapabilityService().allows(sender, capabilityId)) return true;
-        sender.sendMessage(ChatColor.RED + "You do not have permission for " + capabilityId + ".");
+        sender.sendMessage(ChatColor.RED + "You don't have permission to do that.");
         try {
             if (plugin.getAuditModule() != null) {
                 plugin.getAuditModule().audit().record(sender.getName(),
