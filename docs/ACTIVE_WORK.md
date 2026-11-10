@@ -2,13 +2,22 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 8 source hardening and release-preparation scope complete; private candidate verification remains outstanding
-**Release status:** Not release-ready
+**Current work:** Phase 1 (Batches 0–8) source scope complete; Phase 1 verification open; Phase 2 plan is Batches 9–16
+**Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
 **Batch 4 first source slice commit:** `21bee6610d0d9d3dedf533582b3afd81976c5260`  
 **Batch 4 recovery-log correction:** `9930454d7c61f3a4be655741931a4ee040af85a5`  
 **Batch 5 source completion commit:** `16ba2811ac7cc6709d1c1edfabf0b66e4cdf265d`
+
+## Canonical phases and latest audit — 2026-11-10
+
+- The four-phase, 24-batch plan is now documented in [PHASED_BUILD_ROADMAP.md](PHASED_BUILD_ROADMAP.md); [ROADMAP.md](../ROADMAP.md) links to it as the canonical delivery plan.
+- Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
+- The latest inspected Gradle workflow run (42765727337, source commit 5f557d2) ended before any job steps and retained no artifact. Treat this as runner infrastructure noise, not a compiler result; continue source work but do not claim build success.
+- Batch 9 closes the initial audit findings and creates the first real private test candidate: add ConfigSchema coverage for Adventure/Vehicle switches; distinguish module-loaded from feature-enabled readiness; audit every Nether Star click path; verify safe defaults; and obtain a real build/JAR plus disposable Paper boot.
+- The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23.
+- Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
 
 ## Owner rules
 
