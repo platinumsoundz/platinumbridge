@@ -1,6 +1,6 @@
 # Batch 12 — Survival Depth and World-Event Director Progress
 
-**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `627463790f40a8e53c7ed8c5471862c9fa4dbccc`.  
+**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `0a3eba207eb627a04d44060fc3be62cc0b71a1e9`.  
 **Branch:** `feature/standalone-core`  
 **Updated:** 2026-11-10
 
@@ -10,7 +10,7 @@
 - Added event kinds for Blood Moon, Acid Rain, Zombie Horde, Supply Drop, Blizzard, Heatwave, Toxic Fog, Drought, Flood and Meteor Shower.
 - Added validated plans and bounded world-space regions (maximum 65,536 blocks, maximum 512 × 128 × 512 dimensions and Minecraft coordinate bounds).
 - Added non-overlapping region reservations, preview validation, bounded schedule capacity, warning/active/resolution phases, immediate start, pause/resume and cancel.
-- Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps (100 participants/event and 16 action IDs/player), and one-time reward-claim markers.
+- Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps (100 participants/event and 16 action IDs/player), and one-time reward-claim markers. Completed event rewards are retained for seven days before history can be evicted.
 - Added event-state export/restore validation. Runtime event service does not edit blocks, load chunks, spawn entities or award rewards.
 
 ### First live event adapter — Zombie Horde
