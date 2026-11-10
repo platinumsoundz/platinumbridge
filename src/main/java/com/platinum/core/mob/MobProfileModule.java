@@ -70,6 +70,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     public void onSpawn(CreatureSpawnEvent event) {
         if (!(event.getEntity() instanceof Monster monster)
                 || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
+        // Preserve named/custom entities owned by other plugins. Existing Platinum-tagged
+        // entities remain eligible for refresh and profile migration.
+        if (monster.getCustomName() != null
+                && !monster.getPersistentDataContainer().has(nameplateKey, PersistentDataType.STRING)) return;
 
         if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.NATURAL
                 && plugin.getConfig().getBoolean("core.mobs.spawn-pressure.enabled", false)) {
@@ -306,6 +310,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         for (var world : plugin.getServer().getWorlds()) {
             for (var entity : world.getEntities()) {
                 if (!(entity instanceof Monster monster)) continue;
+                if (monster.getCustomName() != null
+                        && !monster.getPersistentDataContainer().has(nameplateKey, PersistentDataType.STRING)) continue;
                 if (profilesEnabled) ensureProfile(monster);
                 if (visible) updateNameplate(monster);
                 else clearOwnedNameplate(monster);
