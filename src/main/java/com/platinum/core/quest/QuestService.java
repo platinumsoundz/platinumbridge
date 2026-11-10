@@ -156,7 +156,8 @@ public final class QuestService implements Listener {
         try{p=profile(player);}catch(RuntimeException failure){return;}
         String key="achievements."+id;if(p.longStatistic(key)==1)return;
         long total=p.longStatistic("achievements.total"),points=p.longStatistic("achievements.points");
-        p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);p.setLongStatistic("achievements.points",points+10L);\n        ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);p.ownContent(cosmetic);
+        p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);p.setLongStatistic("achievements.points",points+10L);
+        ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);p.ownContent(cosmetic);
         if(!persist(player,p)){p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);p.setLongStatistic("achievements.points",points);return;}
         player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title()+" (+10 points)");
     }
