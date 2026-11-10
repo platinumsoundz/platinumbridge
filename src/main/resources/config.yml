@@ -6,7 +6,7 @@ core:
   economy:
     monitor:
       # Advisory signals only; no transaction is automatically blocked or punished.
-      large-transaction-threshold: "10000.00"
+      large-transaction-threshold: 10000.00
       rapid-transaction-limit: 8
       window-seconds: 60
   modules:
