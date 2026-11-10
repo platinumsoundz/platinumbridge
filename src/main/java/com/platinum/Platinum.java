@@ -35,6 +35,10 @@ import com.platinum.core.survival.SurvivalModule;
 import com.platinum.core.forge.ForgeModule;
 import com.platinum.core.trade.TradeModule;
 import com.platinum.core.profession.ProfessionModule;
+import com.platinum.core.spawn.SpawnVillageModule;
+import com.platinum.core.quest.QuestModule;
+import com.platinum.core.community.CommunityModule;
+import com.platinum.core.property.PropertyModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -87,6 +91,10 @@ public class Platinum extends JavaPlugin implements Listener {
     private ForgeModule forgeModule;
     private TradeModule tradeModule;
     private ProfessionModule professionModule;
+    private SpawnVillageModule spawnVillageModule;
+    private QuestModule questModule;
+    private CommunityModule communityModule;
+    private PropertyModule propertyModule;
 
     @Override
     public void onEnable() {
@@ -148,6 +156,10 @@ public class Platinum extends JavaPlugin implements Listener {
                     "aerial-traversal", AerialTraversalModule::new);
             forgeModule = moduleRegistry.registerSafely("forge", ForgeModule::new);
             tradeModule = moduleRegistry.registerSafely("trade", TradeModule::new);
+            spawnVillageModule = moduleRegistry.registerSafely("spawn-village", SpawnVillageModule::new);
+            questModule = moduleRegistry.registerSafely("quests", QuestModule::new);
+            communityModule = moduleRegistry.registerSafely("community", CommunityModule::new);
+            propertyModule = moduleRegistry.registerSafely("properties", PropertyModule::new);
             moduleRegistry.enableAll();
             try {
                 runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
@@ -402,5 +414,25 @@ public class Platinum extends JavaPlugin implements Listener {
     public ProfessionModule getProfessionModule() {
         if (professionModule == null) throw new IllegalStateException("Profession module is not initialized.");
         return professionModule;
+    }
+
+    public SpawnVillageModule getSpawnVillageModule() {
+        if (spawnVillageModule == null) throw new IllegalStateException("Spawn-village module is not initialized.");
+        return spawnVillageModule;
+    }
+
+    public QuestModule getQuestModule() {
+        if (questModule == null) throw new IllegalStateException("Quest module is not initialized.");
+        return questModule;
+    }
+
+    public CommunityModule getCommunityModule() {
+        if (communityModule == null) throw new IllegalStateException("Community module is not initialized.");
+        return communityModule;
+    }
+
+    public PropertyModule getPropertyModule() {
+        if (propertyModule == null) throw new IllegalStateException("Property module is not initialized.");
+        return propertyModule;
     }
 }
