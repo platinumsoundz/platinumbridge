@@ -24,8 +24,10 @@
 - Added typed validation for Adventure and Vehicle master/sub-feature switches.
 - Added bounded validation for pet limits, biome discovery caps, wildlife activity interval/duration/target/reward and racing rewards.
 - Kept all Adventure and Vehicle gameplay defaults off; clarified that `core.modules.*.enabled` controls service/module loading while `core.adventure.*` and `core.vehicles.*` control gameplay.
-- Added focused tests for malformed config values, safe in-memory fallbacks and disabled defaults.
-- These source changes are committed. Tests have not been executed because the latest Gradle workflow attempt failed before any job steps were available; no compiler/test result or JAR is claimed.
+- Added focused tests for malformed config values, safe in-memory fallbacks, disabled defaults and parent/child feature-toggle policy.
+- Added a shared feature-toggle policy used by the Admin menu: child features cannot be enabled while their parent is off; changing a parent clears all child toggles first; failed saves restore the previous parent and child values. Player Adventure menu labels now reflect each individual feature's actual readiness.
+- Cross-checked activity and race reward/interval limits against runtime clamps and aligned the typed schema to avoid accepting settings the gameplay code would silently clamp.
+- These source changes are committed. Tests have not been executed because the latest Gradle workflow attempts (including run 42767732893) failed before any job steps were available; no compiler/test result or JAR is claimed.
 - Remaining Batch 9 work: module/feature readiness visibility, full Nether Star click-path audit, safe spawn-village configuration checks, actual build/JAR and disposable Paper startup evidence.
 
 ## Owner rules
