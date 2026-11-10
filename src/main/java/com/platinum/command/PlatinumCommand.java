@@ -487,7 +487,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             if (kind != com.platinum.core.survival.EventDirectorService.Kind.ZOMBIE_HORDE
                     && kind != com.platinum.core.survival.EventDirectorService.Kind.BLIZZARD
                     && kind != com.platinum.core.survival.EventDirectorService.Kind.HEATWAVE
-                    && kind != com.platinum.core.survival.EventDirectorService.Kind.TOXIC_FOG) {
+                    && kind != com.platinum.core.survival.EventDirectorService.Kind.TOXIC_FOG
+                    && kind != com.platinum.core.survival.EventDirectorService.Kind.SUPPLY_DROP) {
                 sender.sendMessage(ChatColor.RED + "That event type is planned but has no runtime adapter yet.");
                 return;
             }
