@@ -190,8 +190,9 @@ public final class CommunityService implements Listener {
         return save(y,member,"community.guild.progress",id.toString());
     }
     public synchronized String guildName(UUID member){
-        UUID id=guildId(member);return id==null?null:load().getString("guilds."+id+".name");
+        UUID id=guildId(member);return id==null?null:guildNameById(id);
     }
+    public synchronized String guildNameById(UUID id){return id==null?null:load().getString("guilds."+id+".name");}
     public void beginMail(Player sender,UUID recipient){
         if(sender==null||recipient==null||sender.getUniqueId().equals(recipient))return;
         pendingMail.put(sender.getUniqueId(),recipient);
