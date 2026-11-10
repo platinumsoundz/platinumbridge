@@ -1,12 +1,16 @@
 package com.platinum.core.quest;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import io.papermc.paper.event.player.AsyncChatEvent;
+
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.content.ContentId;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -24,7 +28,6 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
 
 import java.util.List;
 import java.util.Map;
@@ -110,6 +113,16 @@ public final class QuestService implements Listener {
         private final Set<String> flags = new LinkedHashSet<>();
     }
     private final Map<UUID, DialogueSession> dialogueSessions = new ConcurrentHashMap<>();
+    private static final String LEGACY_GOLD = "§6";
+    private static final String LEGACY_GREEN = "§a";
+    private static final String LEGACY_GRAY = "§7";
+    private static final String LEGACY_YELLOW = "§e";
+    private static final String LEGACY_RESET = "§r";
+    private static final String LEGACY_LIGHT_PURPLE = "§d";
+    private static final String LEGACY_AQUA = "§b";
+    private static final String LEGACY_WHITE = "§f";
+    private static final String LEGACY_RED = "§c";
+
     private final Platinum plugin;
     private final PlayerProfileModule profiles;
     public QuestService(Platinum plugin,PlayerProfileModule profiles){this.plugin=plugin;this.profiles=profiles;}
@@ -138,7 +151,7 @@ public final class QuestService implements Listener {
                 p.setLongStatistic(progressKey,previousProgress);
                 return false;
             }
-            player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" Platinum XP");
+            player.sendMessage(LEGACY_GOLD+"Quest complete: "+q.title()+"! "+LEGACY_GREEN+"+"+q.rewardXp()+" Platinum XP");
             notifyAchievement(player,reward.stagedValue());
             try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
             return true;
@@ -148,8 +161,8 @@ public final class QuestService implements Listener {
             p.setLongStatistic(progressKey,previousProgress);
             return false;
         }
-        player.sendMessage(ChatColor.GREEN+"Quest accepted: "+q.title());
-        if(carried>previousProgress)player.sendMessage(ChatColor.GRAY+"Previously recorded discoveries carried forward: "+carried+"/"+q.target());
+        player.sendMessage(LEGACY_GREEN+"Quest accepted: "+q.title());
+        if(carried>previousProgress)player.sendMessage(LEGACY_GRAY+"Previously recorded discoveries carried forward: "+carried+"/"+q.target());
         return true;
     }
     private long historicalProgress(PlayerProfile profile,String questId) {
@@ -169,7 +182,7 @@ public final class QuestService implements Listener {
         long oldAccepted=p.longStatistic("quests."+id+".accepted"),oldProgress=p.longStatistic("quests."+id+".progress");
         p.setLongStatistic("quests."+id+".accepted",0);p.setLongStatistic("quests."+id+".progress",0);
         if(!persist(player,p)){p.setLongStatistic("quests."+id+".accepted",oldAccepted);p.setLongStatistic("quests."+id+".progress",oldProgress);return false;}
-        player.sendMessage(ChatColor.YELLOW+"Quest abandoned: "+q.title());return true;
+        player.sendMessage(LEGACY_YELLOW+"Quest abandoned: "+q.title());return true;
     }
     private Quest find(String id){return QUESTS.stream().filter(q->q.id().equals(id)).findFirst().orElse(null);}
     private boolean prerequisitesMet(PlayerProfile profile,String questId) {
@@ -199,12 +212,14 @@ public final class QuestService implements Listener {
         }
         if(!persist(player,p)){previous.forEach(p::setLongStatistic);return false;}
         applySelectedTitle(player,p);
-        player.sendMessage(clearing?ChatColor.GRAY+"Title cleared.":ChatColor.GOLD+"Selected title: "+TITLES.get(id));return true;
+        player.sendMessage(clearing?LEGACY_GRAY+"Title cleared.":LEGACY_GOLD+"Selected title: "+TITLES.get(id));return true;
     }
     private void applySelectedTitle(Player player,PlayerProfile profile){
         String selected=TITLES.entrySet().stream().filter(entry -> profile.longStatistic("titles.selected."+entry.getKey())==1)
                 .map(java.util.Map.Entry::getValue).findFirst().orElse(null);
-        player.setDisplayName(selected==null?player.getName():ChatColor.GOLD+"["+selected+"] "+ChatColor.RESET+player.getName());
+        player.displayName(selected == null ? Component.text(player.getName())
+                : Component.text("[" + selected + "] ", NamedTextColor.GOLD)
+                .append(Component.text(player.getName(), NamedTextColor.WHITE)));
     }
     public List<ContentId> unlockedCosmetics(Player player){
         PlayerProfile p=profile(player);
@@ -254,7 +269,7 @@ public final class QuestService implements Listener {
             }
             AchievementGrant achievement=reward==null?null:reward.stagedValue();
             if(next>=challenge.target()){
-                player.sendMessage(ChatColor.GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
+                player.sendMessage(LEGACY_GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
                 notifyAchievement(player,achievement);
                 try{plugin.getCommunityModule().service().awardGuildXp(player,5L);}catch(RuntimeException ignored){}
             }
@@ -286,8 +301,8 @@ public final class QuestService implements Listener {
     }
     private void notifyAchievement(Player player,AchievementGrant grant){
         if(grant==null)return;
-        player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+grant.achievement().title()+" (+10 points)");
-        player.sendMessage(ChatColor.AQUA+"Cosmetic collection unlocked: "+grant.id().replace("_"," ")+" emblem.");
+        player.sendMessage(LEGACY_LIGHT_PURPLE+"Achievement unlocked: "+grant.achievement().title()+" (+10 points)");
+        player.sendMessage(LEGACY_AQUA+"Cosmetic collection unlocked: "+grant.id().replace("_"," ")+" emblem.");
     }
     public void awardAchievement(Player player,String id){
         PlayerProfile p;
@@ -376,10 +391,10 @@ public final class QuestService implements Listener {
             }
             AchievementGrant achievement=reward==null?null:reward.stagedValue();
             if(next>=q.target()){
-                player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" Platinum XP");
+                player.sendMessage(LEGACY_GOLD+"Quest complete: "+q.title()+"! "+LEGACY_GREEN+"+"+q.rewardXp()+" Platinum XP");
                 notifyAchievement(player,achievement);
                 try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
-            }else player.sendMessage(ChatColor.GRAY+q.title()+": "+next+"/"+q.target());
+            }else player.sendMessage(LEGACY_GRAY+q.title()+": "+next+"/"+q.target());
         }
         advanceChallenges(player,objective);
     }
@@ -401,7 +416,7 @@ public final class QuestService implements Listener {
             dialogueSessions.entrySet().removeIf(entry -> System.currentTimeMillis() >= entry.getValue().expiresAt);
         }
         if (dialogueSessions.size() >= MAXIMUM_DIALOGUE_SESSIONS) {
-            player.sendMessage(ChatColor.GRAY + "The village guide is busy. Try again shortly.");
+            player.sendMessage(LEGACY_GRAY + "The village guide is busy. Try again shortly.");
             return;
         }
         DialogueSession session = new DialogueSession();
@@ -413,8 +428,8 @@ public final class QuestService implements Listener {
     private void renderDialogue(Player player, DialogueSession session) {
         DialogueGraph.Node node = GUIDE_DIALOGUE.start();
         // The active node is resolved only through the validated conversation graph.
-        player.sendMessage(ChatColor.GOLD + "— Village Guide —");
-        player.sendMessage(ChatColor.YELLOW + (session.nodeId.equals("welcome")
+        player.sendMessage(LEGACY_GOLD + "— Village Guide —");
+        player.sendMessage(LEGACY_YELLOW + (session.nodeId.equals("welcome")
                 ? node.text() : dialogueText(session.nodeId)));
         DialogueGraph.Node current = dialogueNode(session.nodeId);
         if (current == null || current.choices().isEmpty()) {
@@ -422,10 +437,10 @@ public final class QuestService implements Listener {
             return;
         }
         for (int index = 0; index < current.choices().size(); index++) {
-            player.sendMessage(ChatColor.AQUA + Integer.toString(index + 1) + ". "
-                    + ChatColor.WHITE + current.choices().get(index).label());
+            player.sendMessage(LEGACY_AQUA + Integer.toString(index + 1) + ". "
+                    + LEGACY_WHITE + current.choices().get(index).label());
         }
-        player.sendMessage(ChatColor.GRAY + "Reply with a number, or type cancel. Other chat continues normally.");
+        player.sendMessage(LEGACY_GRAY + "Reply with a number, or type cancel. Other chat continues normally.");
     }
     private DialogueGraph.Node dialogueNode(String id) {
         if (id.equals("welcome")) return GUIDE_DIALOGUE.start();
@@ -438,16 +453,17 @@ public final class QuestService implements Listener {
         return node == null ? "The conversation has ended." : node.text();
     }
     @EventHandler
-    public void onDialogueChat(AsyncPlayerChatEvent event) {
+    public void onDialogueChat(AsyncChatEvent event) {
         if (event.isCancelled()) return;
-        UUID playerId = event.getPlayer().getUniqueId();
+        Player senderPlayer = event.getPlayer();
+        UUID playerId = senderPlayer.getUniqueId();
         DialogueSession session = dialogueSessions.get(playerId);
         if (session == null) return;
-        String message = event.getMessage() == null ? "" : event.getMessage().trim();
+        String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         if (message.equalsIgnoreCase("cancel")) {
             dialogueSessions.remove(playerId, session);
             event.setCancelled(true);
-            Bukkit.getScheduler().runTask(plugin, () -> event.getPlayer().sendMessage(ChatColor.GRAY + "Conversation ended."));
+            Bukkit.getScheduler().runTask(plugin, () -> senderPlayer.sendMessage(LEGACY_GRAY + "Conversation ended."));
             return;
         }
         if (!message.matches("[1-6]")) {
@@ -457,30 +473,30 @@ public final class QuestService implements Listener {
         event.setCancelled(true);
         dialogueSessions.remove(playerId, session);
         int choiceIndex = Integer.parseInt(message) - 1;
-        Bukkit.getScheduler().runTask(plugin, () -> advanceDialogue(event.getPlayer(), session, choiceIndex));
+        Bukkit.getScheduler().runTask(plugin, () -> advanceDialogue(senderPlayer, session, choiceIndex));
     }
     private void advanceDialogue(Player player, DialogueSession session, int choiceIndex) {
         if (!player.isOnline() || System.currentTimeMillis() >= session.expiresAt) {
-            player.sendMessage(ChatColor.GRAY + "The conversation has expired.");
+            player.sendMessage(LEGACY_GRAY + "The conversation has expired.");
             return;
         }
         DialogueGraph.Node current = dialogueNode(session.nodeId);
         if (current == null || choiceIndex < 0 || choiceIndex >= current.choices().size()) {
             dialogueSessions.put(player.getUniqueId(), session);
-            player.sendMessage(ChatColor.RED + "Choose one of the listed options.");
+            player.sendMessage(LEGACY_RED + "Choose one of the listed options.");
             return;
         }
         DialogueGraph.Choice choice = current.choices().get(choiceIndex);
         DialogueGraph.Transition transition = GUIDE_DIALOGUE.choose(session.nodeId, choice.id(), session.flags);
         if (transition == null) {
             dialogueSessions.put(player.getUniqueId(), session);
-            player.sendMessage(ChatColor.RED + "That conversation choice is unavailable.");
+            player.sendMessage(LEGACY_RED + "That conversation choice is unavailable.");
             return;
         }
         session.flags.clear();
         session.flags.addAll(transition.flags());
         if (transition.ended()) {
-            player.sendMessage(ChatColor.GRAY + "Village Guide: Safe travels.");
+            player.sendMessage(LEGACY_GRAY + "Village Guide: Safe travels.");
             return;
         }
         session.nodeId = transition.node().id();
@@ -572,7 +588,7 @@ public final class QuestService implements Listener {
                 && event.getFrom().getBlockY() == event.getTo().getBlockY()
                 && event.getFrom().getBlockZ() == event.getTo().getBlockZ())) return;
         Player player = event.getPlayer();
-        String biome = event.getTo().getBlock().getBiome().name().toLowerCase(java.util.Locale.ROOT);
+        String biome = event.getTo().getBlock().getBiome().getKeyOrThrow().getKey().toLowerCase(java.util.Locale.ROOT);
         String key = "quests.exploration.biomes." + biome;
         try {
             PlayerProfile profile = profile(player);
@@ -612,8 +628,8 @@ public final class QuestService implements Listener {
             if(p.longStatistic("journey.onboarded")==0){
                 p.setLongStatistic("journey.onboarded",1);
                 if(!persist(event.getPlayer(),p)){p.setLongStatistic("journey.onboarded",0);return;}
-                event.getPlayer().sendMessage(ChatColor.GOLD+"Welcome to Platinum Survival!");
-                event.getPlayer().sendMessage(ChatColor.GRAY+"Open your Nether Star menu and start with the Player Handbook or Quest Board.");
+                event.getPlayer().sendMessage(LEGACY_GOLD+"Welcome to Platinum Survival!");
+                event.getPlayer().sendMessage(LEGACY_GRAY+"Open your Nether Star menu and start with the Player Handbook or Quest Board.");
                 try { plugin.getSpawnVillageModule().service().teleportToSpawn(event.getPlayer()); }
                 catch (RuntimeException ignored) { }
             }
