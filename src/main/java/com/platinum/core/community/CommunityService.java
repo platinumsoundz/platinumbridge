@@ -557,13 +557,14 @@ public final class CommunityService implements Listener {
     }
     @EventHandler
     public void onMailCompose(AsyncChatEvent event){
-        UUID sender=event.getPlayer().getUniqueId();
-        if(isMuted(sender)){event.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->event.getPlayer().sendMessage("§cYou are muted and cannot send chat messages."));return;}
+        Player senderPlayer = event.getPlayer();
+        UUID sender = senderPlayer.getUniqueId();
+        if(isMuted(sender)){event.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->senderPlayer.sendMessage("§cYou are muted and cannot send chat messages."));return;}
         PendingModeration moderation=pendingModeration.remove(sender);
         if(moderation!=null){
             event.setCancelled(true);String reason=plainText(event.message()).trim();
             Bukkit.getScheduler().runTask(plugin,()->{
-                Player moderator=event.getPlayer();
+                Player moderator=senderPlayer;
                 if(reason.equalsIgnoreCase("cancel")){moderator.sendMessage("§7Moderation action cancelled.");return;}
                 Player target=Bukkit.getPlayer(moderation.target());
                 if(target==null){moderator.sendMessage("§cTarget is no longer online; no action was taken.");return;}
@@ -583,14 +584,14 @@ public final class CommunityService implements Listener {
         if(reportTarget==null&&recipient==null)return;
         event.setCancelled(true);String body=plainText(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin,()->{
-            if(body.equalsIgnoreCase("cancel")){event.getPlayer().sendMessage("§7Composition cancelled.");return;}
+            if(body.equalsIgnoreCase("cancel")){senderPlayer.sendMessage("§7Composition cancelled.");return;}
             if(reportTarget!=null){
-                boolean saved=submitReport(event.getPlayer(),reportTarget,body);
-                event.getPlayer().sendMessage(saved?"§aReport submitted privately to staff.":"§cReport could not be saved; use 10–300 characters and try again.");
+                boolean saved=submitReport(senderPlayer,reportTarget,body);
+                senderPlayer.sendMessage(saved?"§aReport submitted privately to staff.":"§cReport could not be saved; use 10–300 characters and try again.");
                 return;
             }
-            boolean sent=sendMail(event.getPlayer(),recipient,"Message from "+event.getPlayer().getName(),body);
-            event.getPlayer().sendMessage(sent?"§aMail sent.":"§cMail could not be sent; check the length and recipient mailbox.");
+            boolean sent=sendMail(senderPlayer,recipient,"Message from "+senderPlayer.getName(),body);
+            senderPlayer.sendMessage(sent?"§aMail sent.":"§cMail could not be sent; check the length and recipient mailbox.");
             Player target=Bukkit.getPlayer(recipient);if(sent&&target!=null)target.sendMessage("§eYou have new mail. Open Nether Star → Community → Mailbox.");
         });
     }
