@@ -207,4 +207,17 @@ class ConfigSchemaTest {
         assertTrue(ConfigSchema.validate(config).isEmpty());
     }
 
+
+    @Test
+    void dungeonAndArenaFeatureGatesFailClosed() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.dungeons.enabled", "yes");
+        config.set("core.dungeons.arena.enabled", "enabled");
+
+        var issues = ConfigSchema.validate(config);
+
+        assertEquals(2, issues.size());
+        assertFalse(config.getBoolean("core.dungeons.enabled"));
+        assertFalse(config.getBoolean("core.dungeons.arena.enabled"));
+    }
 }
