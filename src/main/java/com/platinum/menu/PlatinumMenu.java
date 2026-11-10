@@ -194,6 +194,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROPERTY_FURNITURE -> handlePropertyFurnitureClick(player, slot);
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
             case REPORTS -> handleReportsClick(player, holder.payload, slot);
+            case MODERATION_HISTORY -> { if(slot==49)openCommunity(player); }
             case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
@@ -672,6 +673,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
         if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,ChatColor.RED+"Report a Player","Choose a player and submit a private report for staff review."));
         if(plugin.getCapabilityService().allows(player,"moderator.reports.review"))inventory.setItem(25,button(Material.WRITABLE_BOOK,ChatColor.DARK_RED+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
+        if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,ChatColor.GOLD+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityClick(Player player,int slot){
@@ -692,6 +694,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==22){openCommunityPlayers(player,"mail");return;}
         if(slot==24&&plugin.getConfig().getBoolean("core.community.reports.enabled",true)){openCommunityPlayers(player,"report");return;}
         if(slot==25&&plugin.getCapabilityService().allows(player,"moderator.reports.review")){openReports(player);return;}
+        if(slot==18&&canViewModerationHistory(player)){openModerationHistory(player);return;}
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
     private void openCommunityPlayers(Player player,String action){
@@ -863,6 +866,31 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==14&&plugin.getCapabilityService().allows(player,"developer.diagnostics")){openDiagnostics(player,0,"");}
         if(slot==16&&plugin.getCapabilityService().allows(player,"moderator.reports.review")&&moduleEnabled("community"))openReports(player);
     }
+    private boolean canViewModerationHistory(Player player){
+        return plugin.getCapabilityService().allows(player,"admin.panel")
+                ||plugin.getCapabilityService().allows(player,"moderator.reports.review")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.warn")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.mute")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.kick")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.tempban");
+    }
+    private void openModerationHistory(Player player){
+        if(!canViewModerationHistory(player)||!moduleEnabled("community")){openCommunity(player);return;}
+        var entries=plugin.getCommunityModule().service().moderationHistory(36);
+        Inventory inventory=createInventory(MenuPage.MODERATION_HISTORY,0,ChatColor.DARK_RED+"Staff Activity History",54);
+        for(int i=0;i<entries.size();i++){
+            var entry=entries.get(i);Material icon=switch(entry.action()){
+                case "WARN"->Material.PAPER;case "MUTE"->Material.BARRIER;case "UNMUTE"->Material.LIME_DYE;
+                case "KICK"->Material.IRON_BOOTS;case "TEMPBAN"->Material.REDSTONE_BLOCK;case "UNBAN"->Material.GREEN_DYE;default->Material.BOOK;};
+            String expiry=entry.expiresAt()>0?"Expires: "+java.time.Instant.ofEpochMilli(entry.expiresAt()):"No expiry";
+            inventory.setItem(9+i,button(icon,ChatColor.RED+entry.action()+" • "+offlineName(entry.target()),
+                    "Staff: "+offlineName(entry.actor()),entry.reason(),
+                    "Recorded: "+java.time.Instant.ofEpochMilli(entry.createdAt()),expiry));
+        }
+        if(entries.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,ChatColor.GREEN+"No Moderation Actions Recorded"));
+        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+
     private void openReports(Player player){
         if(!plugin.getCapabilityService().allows(player,"moderator.reports.review")||!moduleEnabled("community")){openMain(player);return;}
         var reports=plugin.getCommunityModule().service().openReports();
@@ -2290,7 +2318,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
