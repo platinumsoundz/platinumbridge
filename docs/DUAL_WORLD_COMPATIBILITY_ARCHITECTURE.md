@@ -224,6 +224,7 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [ ] Run clean build and tests for the exact architecture branch.
 - [x] Load validated profiles during plugin startup; old config files without the new keys receive safe legacy defaults.
 - [x] Expose current world profile and explicit ownership lookup to native code without caching stale world context.
+- [x] Add an immutable per-player world context snapshot; callers request a fresh snapshot after world changes.
 - [x] Add read-only `/platinum world` status for players and console.
 - [x] No automatic provider switching.
 
