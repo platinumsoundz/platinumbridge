@@ -124,8 +124,6 @@ class ConfigSchemaTest {
         assertFalse(config.getBoolean("core.vehicles.enabled"));
         assertFalse(config.getBoolean("core.vehicles.garage.enabled"));
         assertFalse(config.getBoolean("core.vehicles.racing.enabled"));
-        assertFalse(config.getBoolean("core.vehicles.garage.enabled"));
-        assertFalse(config.getBoolean("core.vehicles.racing.enabled"));
         assertEquals(25L, config.getLong("core.vehicles.racing.reward-xp"));
     }
 
