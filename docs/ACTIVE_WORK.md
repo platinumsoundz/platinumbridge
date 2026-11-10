@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 10 in progress — character-build UI, persistent profession cooldowns, rotating HUD panels and atomic quest/challenge profile-XP rewards are in source; full batch exit criteria and build/JAR/runtime/Java-Bedrock verification remain open
+**Current work:** Batch 10 source scope complete; Batch 11 is next. Build/test/JAR/runtime/Java-Bedrock verification remains open
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
@@ -15,7 +15,7 @@
 
 - The four-phase, 24-batch plan is now documented in [PHASED_BUILD_ROADMAP.md](PHASED_BUILD_ROADMAP.md); [ROADMAP.md](../ROADMAP.md) links to it as the canonical delivery plan.
 - Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
-- The latest inspected Gradle workflow run (42767991967) ended before any job steps and retained no artifact. Treat this as runner infrastructure noise, not a compiler result; continue source work but do not claim build success.
+- Latest Maven and Gradle workflow runs (42774513849 and 42774513774) failed before job steps/logs were available; no artifact was produced. Treat this as runner/setup failure, not a compiler result.
 - Batch 9 source scope is complete: Adventure/Vehicle typed config and parent-child toggle safety; module-vs-feature readiness diagnostics; spawn-village bounds, saved-destination and hazard checks; diagnostics permission/null hardening; static 44-page dispatch audit; Adventure status-card click feedback. A real build/JAR and disposable Paper boot remain open release gates.
 - The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
@@ -33,16 +33,18 @@
 - The Developer Diagnostics menu now shows per-module runtime states (enabled/degraded/failed/blocked/disabled/registered) and separate Adventure/Vehicle gameplay switches, making it clear that a loaded module does not mean its gameplay features are active.
 - Static source audit: all 44 declared menu pages have a central click-dispatch case. Diagnostics detail pages recheck capability on entry/click and handle an unavailable diagnostic service; Adventure cards explain their read-only status when clicked. This is not interactive runtime acceptance.
 - Focused tests are committed but unexecuted. No verified clean Gradle build, JAR/checksum, disposable Paper boot, Java/Bedrock acceptance or MineKeep compatibility is claimed.
-- Batch 9 source completion record: [BATCH_9_COMPLETION.md](BATCH_9_COMPLETION.md). Next source batch: Batch 10 — unified progression, skills/professions and HUD.
+- Batch 9 source completion record: [BATCH_9_COMPLETION.md](BATCH_9_COMPLETION.md). Next source batch: Batch 11 — complete economy and player marketplace.
 
-## Batch 10 — IN PROGRESS
+## Batch 10 — SOURCE COMPLETE (verification open)
 
-- Added the profile-backed CharacterBuildService/CharacterBuildModule, skill-tree prerequisite and point rules, one-time specialisations, derived attribute snapshots, confirmed non-destructive respec and prestige milestones.
-- Added active profession selection with a matching-action XP bonus and Nether Star selection UI; failed profile saves roll back a newly selected job.
-- Added typed validation for build points-per-level and focused unit tests, including a snapshot rollback regression. Profession cooldown timestamps now persist in profile statistics with linked skill/profession rollback; prestige is idempotent per max-level milestone. HUD sidebar now rotates Player/Survival panels, and mob nameplates restore for loaded entities after startup. Quest and rotating challenge rewards now credit Platinum profile XP and first-completion achievement/cosmetic unlocks atomically with their claim, rolling all changes back on save failure.
-- Handover: [Batch 10 Source Progress](BATCH_10_PROGRESS.md).
-- Remaining Batch 10 exit work: interactive acceptance of the build UI; audit all eleven skill/profession action loops; complete profile/achievement/title/collection/statistics/privacy integration; finish HUD boss/event ownership, mob preferences and scoreboard cleanup; leaderboards and idempotent objective rewards; focused quest/challenge persistence tests.
-- Tests remain unexecuted; no build/JAR/runtime acceptance is claimed. Batch 10 is not yet marked complete.
+- Character build tree, specialisations, derived attributes, confirmed non-destructive respec, prestige idempotency and save-failure rollback are implemented and exposed through the Nether Star profile.
+- Active profession selection/bonus/reset, persisted cooldown timestamps and linked skill/profession rollback are implemented. Static audit covers all eleven skills and all eleven professions.
+- Quest and daily/weekly/monthly challenge rewards now use a shared idempotent profile claim transaction: claim marker, Platinum XP/level and first-completion achievement/cosmetic state save together or roll back together.
+- Profile journey includes achievements, titles, cosmetic collection, player statistics and privacy-aware live-session leaderboards (overall XP, achievement points, combined skill levels and combined profession levels). Leaderboards currently include loaded profiles only.
+- HUD now includes rotating Player/Survival panels, conservative scoreboard ownership/cleanup, owner-scoped boss bars, priority-arbitrated action bars and a per-player nearest-hostile Mob Tracker Bar preference. Mob rank/level nameplates restore for loaded entities after startup; standard entity custom names remain world-visible.
+- Static menu audit: 48/48 declared pages have central dispatch cases. Focused tests were added for leaderboard ranking/privacy, atomic reward claims/rollback/overflow and profile persistence of cooldown/privacy settings.
+- Completion record: [Batch 10 Completion](BATCH_10_COMPLETION.md).
+- Verification remains open: tests have not been verified as executed; latest Maven/Gradle runs failed before steps/logs were available and no artifact was produced. No clean build, JAR/checksum, Paper runtime acceptance, Java/Bedrock device acceptance or MineKeep compatibility is claimed.
 
 ## Owner rules
 
