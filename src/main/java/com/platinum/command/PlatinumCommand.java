@@ -1701,8 +1701,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 String equipped = profile.equippedSleeve().map(Object::toString).orElse("none");
                 player.sendMessage(ChatColor.LIGHT_PURPLE + "Sleeves owned: " + ChatColor.WHITE + owned);
                 player.sendMessage(ChatColor.LIGHT_PURPLE + "Equipped: " + ChatColor.WHITE + equipped);
-            } catch (RuntimeException failure) {
+            } catch (java.io.IOException | RuntimeException failure) {
                 player.sendMessage(ChatColor.RED + "Could not load your Sleeve test profile.");
+                plugin.getLogger().warning("Sleeve test profile load failed for " + player.getUniqueId()
+                        + ": " + failure.getMessage());
             }
             return;
         }
