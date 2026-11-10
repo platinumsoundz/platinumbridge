@@ -9,7 +9,7 @@
 ### Mob identity and difficulty
 
 - Deterministic, bounded rank/level difficulty composition with safe fallbacks and hard health/damage caps.
-- Optional world, biome, depth, event, nearest-player progression, party-size and per-mob-type multipliers. Each factor is independently gated; the defaults remain neutral/off.
+- Optional world, biome, depth, active regional event, nearest-player progression, party-size and per-mob-type multipliers. Each factor is independently gated; the defaults remain neutral/off.
 - Stable hostile archetypes and UUID-derived elite templates.
 - Optional elite telegraph messages, cooldown-limited status-effect abilities, bounded pack assignment/target sharing and natural-spawn pressure limits.
 - Existing custom-named entities owned by other plugins are left untouched by the Platinum profile/nameplate pass.
@@ -21,13 +21,13 @@
 - Boss and mini-boss phases, target telegraphs and damage contribution tracking now use the shared ledger.
 - Existing zombie-horde event mobs join one shared encounter ID; kills add contribution and event shutdown completes/cancels the shared encounter.
 - Contributions are capped per hit and per participant count. The ledger has bounded history/file size, atomic replacement, backup preservation and fail-closed recovery.
-- Active encounters are marked interrupted on clean shutdown or recovery after an unclean restart; they are not silently replayed.
+- Active encounters are marked interrupted on clean shutdown or recovery after an unclean restart. A persisted zombie-horde encounter may resume only when its Event Director event is still active; boss/mini-boss fights are not resumed.
 - Boss Fighting XP claims use the durable reward transaction ledger and can load/save offline participants. Repeated death/reward callbacks cannot pay the same participant twice.
 - Dungeon, arena and wave encounter types are available through the shared API; their gameplay adapters are future content, not claimed as delivered here.
 
 ### Combat safety and progression
 
-- Combat modifier output is normalized after every stage and capped at 2,048 damage; invalid modifier output falls back to the previous valid value.
+- Entity-attack and environmental damage both pass through the ordered combat modifier pipeline (entity attacks are processed only once). Output is normalized after every stage and capped at 2,048 damage; invalid modifier output falls back to the previous valid value.
 - Configured safe zones block entity-originated damage to players inside them, including hostile-mob attacks, and block player attacks initiated from inside a safe zone.
 - PvP combat tags restore across reconnects, are persisted with throttled disk writes, and are cleared/persisted on death or the configured logout policy.
 - Recovered combat-tag timestamps are clamped to the configured maximum duration, preventing corrupt profile data from creating permanent tags.
