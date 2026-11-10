@@ -11,8 +11,14 @@ public final class ShelterQuality {
     private static void validateCounts(int solidRoofBlocks, int totalRoofBlocks,
                                        int solidWallBlocks, int totalWallBlocks,
                                        int insulatingBlocks, int heatSources) {
-        validateCounts(solidRoofBlocks, totalRoofBlocks, solidWallBlocks, totalWallBlocks,
-                insulatingBlocks, heatSources);
+        if (totalRoofBlocks < 1 || totalRoofBlocks > 256
+                || totalWallBlocks < 1 || totalWallBlocks > 256
+                || solidRoofBlocks < 0 || solidRoofBlocks > totalRoofBlocks
+                || solidWallBlocks < 0 || solidWallBlocks > totalWallBlocks
+                || insulatingBlocks < 0 || insulatingBlocks > 256
+                || heatSources < 0 || heatSources > 16) {
+            throw new IllegalArgumentException("Shelter block counts are outside valid bounds.");
+        }
     }
 
     public static Assessment assess(int solidRoofBlocks, int totalRoofBlocks,
