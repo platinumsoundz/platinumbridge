@@ -38,9 +38,9 @@ public final class CombatRulesListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void protectSafeZones(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player target)) return;
+        Player target = event.getEntity() instanceof Player player ? player : null;
         Player attacker = playerDamager(event.getDamager());
-        boolean targetProtected = isSafe(target.getLocation());
+        boolean targetProtected = target != null && isSafe(target.getLocation());
         boolean attackerProtected = attacker != null && isSafe(attacker.getLocation());
         if (targetProtected || attackerProtected) {
             event.setCancelled(true);
