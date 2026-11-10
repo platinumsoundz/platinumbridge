@@ -105,7 +105,9 @@ public final class CommunityService implements Listener {
         if(target==null)return true;
         boolean protectedStaff=ModerationTargetRules.isProtectedStaff(target.isOp(),
                 target.hasPermission("platinum.admin"),target.hasPermission("platinum.developer"),
-                target.hasPermission("platinum.moderator"));
+                target.hasPermission("platinum.moderator")||target.hasPermission("platinum.moderator.reports")
+                        ||target.hasPermission("platinum.moderator.warn")||target.hasPermission("platinum.moderator.mute")
+                        ||target.hasPermission("platinum.moderator.kick")||target.hasPermission("platinum.moderator.tempban"));
         return !ModerationTargetRules.mayAct(plugin.getCapabilityService().allows(moderator,"admin.panel"),protectedStaff);
     }
     public synchronized boolean warn(Player moderator,Player target,String reason){
