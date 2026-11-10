@@ -1949,7 +1949,7 @@ public final class SurvivalModule implements PlatinumModule {
                     killer.sendMessage("§a+1 event contribution for defeating a horde zombie.");
                 }
                 try {
-                    ((com.platinum.Platinum) context.plugin()).getCombatModule().encounters()
+                    ((com.platinum.Platinum) moduleContext.plugin()).getCombatModule().encounters()
                             .contribute("horde:" + eventId, killer.getUniqueId(), 1.0D);
                 } catch (RuntimeException unavailable) {
                     reportFailure("shared horde contribution", killer, unavailable);
