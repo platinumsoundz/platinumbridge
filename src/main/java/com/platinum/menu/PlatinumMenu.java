@@ -246,7 +246,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (moduleEnabled("hud")) openHudSettings(player);
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
-            case 25 -> { if (plugin.getCapabilityService().allows(player, "developer.tools")\n                    || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCentre(player); }
+            case 25 -> { if (plugin.getCapabilityService().allows(player, "developer.tools")
+                    || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCentre(player); }
             case 26 -> { if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, ""); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
@@ -859,7 +860,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Configure thirst, stamina, temperature, injuries and world events."));
         inventory.setItem(9, button(Material.HEART_OF_THE_SEA, ChatColor.AQUA + "Health & Combat Feedback",
                 "Configure player/mob HP displays and ability notices."));
-        if (plugin.getCapabilityService().allows(player, "developer.spawn-village")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, ChatColor.LIGHT_PURPLE + "Spawn Village Developer Centre",\n                "Edit the configured spawn village and manage versioned blueprints."));\n        inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
+        if (plugin.getCapabilityService().allows(player, "developer.spawn-village")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, ChatColor.LIGHT_PURPLE + "Spawn Village Developer Centre",
+                "Edit the configured spawn village and manage versioned blueprints."));
+        inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
                 "Configure mob ranks, levels and special behaviours."));
         inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
         player.openInventory(inventory);
