@@ -491,7 +491,7 @@ The property, community, spawn editor and title GUI workflows still require disp
 
 ## Batch 7 source completion — 2026-11-10
 
-Batch 7's first playable world/adventure vertical slice is implemented on `feature/standalone-core`. It adds profile-backed hostile-creature bestiary discoveries, biome exploration, registered vanilla tameable companions with owner checks and a configurable cap, rotating Wildlife Survey activities, a profile-owned rail-bound starter minecart garage, and start/checkpoint/finish racing with persistent results and save-before-reward handling.
+Batch 7's first playable world/adventure vertical slice is implemented on `feature/standalone-core`. It adds profile-backed hostile-creature bestiary discoveries, biome exploration, registered vanilla tameable companions with owner checks, a profile-backed cap across chunk unloads and shears-based roster release, rotating Wildlife Survey activities, a profile-owned rail-bound starter minecart garage, and start/checkpoint/finish racing with persistent results and save-before-reward handling.
 
 The Nether Star now exposes Adventure & Bestiary and Garage access. Admin & Developer → RPG Systems → Weather & Scaling Sources → Adventure & Vehicles exposes the master and individual feature switches. All new Batch 7 features default OFF pending staging acceptance.
 
