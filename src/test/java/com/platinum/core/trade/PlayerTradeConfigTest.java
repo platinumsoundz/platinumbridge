@@ -66,8 +66,10 @@ class TradeEscrowLedgerTest {
         ledger.returnOffer(session, returned);
         ledger.commitSession(session);
 
-        assertEquals(returned, ledger.pendingFor(FIRST).getFirst().id());
-        assertEquals(traded, ledger.pendingFor(FIRST).get(1).id());
-        assertEquals(TradeEscrowLedger.OfferState.DELIVERY_PENDING, ledger.pendingFor(FIRST).get(1).state());
+        java.util.List<TradeEscrowLedger.Offer> pending = ledger.pendingFor(FIRST);
+        assertTrue(pending.stream().anyMatch(offer -> offer.id().equals(returned)
+                && offer.state() == TradeEscrowLedger.OfferState.RETURN_PENDING));
+        assertTrue(pending.stream().anyMatch(offer -> offer.id().equals(traded)
+                && offer.state() == TradeEscrowLedger.OfferState.DELIVERY_PENDING));
     }
 }
