@@ -196,6 +196,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case REPORTS -> handleReportsClick(player, holder.payload, slot);
             case MODERATION_HISTORY -> { if(slot==49)openCommunity(player); }
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
+            case MODERATION_ACTIONS -> handleModerationActionsClick(player,holder.payload,slot);
             case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
@@ -675,6 +676,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
         if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,ChatColor.RED+"Report a Player","Choose a player and submit a private report for staff review."));
         if(canReviewReports(player))inventory.setItem(25,button(Material.WRITABLE_BOOK,ChatColor.DARK_RED+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
+        if(canUseModerationActions(player))inventory.setItem(15,button(Material.IRON_SWORD,ChatColor.RED+"Moderator Actions","Warn, mute, kick or temporarily ban an online player. Reasons are entered privately."));
         if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,ChatColor.GOLD+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
@@ -717,6 +719,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==24&&plugin.getConfig().getBoolean("core.community.reports.enabled",true)){openCommunityPlayers(player,"report");return;}
         if(slot==25&&canReviewReports(player)){openReports(player);return;}
         if(slot==18&&canViewModerationHistory(player)){openModerationHistory(player);return;}
+        if(slot==15&&canUseModerationActions(player)){openCommunityPlayers(player,"moderate");return;}
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
     private void openCommunityPlayers(Player player,String action){
@@ -725,6 +728,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if("untrust".equals(action))choices.addAll(plugin.getPropertyModule().service().trusted(player));
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
+        else if("moderate".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId()))choices.add(online.getUniqueId());}
         else{
             List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
             online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
@@ -735,15 +739,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "friends".equals(action)?ChatColor.DARK_AQUA+"Your Friends":
                         "untrust".equals(action)?ChatColor.DARK_AQUA+"Trusted Builders":
                         "officer".equals(action)?ChatColor.GOLD+"Guild Members • Officer Ranks":
-                        "visit".equals(action)?ChatColor.GREEN+"Public Properties":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
+                        "visit".equals(action)?ChatColor.GREEN+"Public Properties":
+                        "moderate".equals(action)?ChatColor.DARK_RED+"Choose Player to Moderate":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
-                            "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:Material.PLAYER_HEAD,
-                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:"visit".equals(action)?ChatColor.GREEN:ChatColor.AQUA)+(name==null?id.toString():name),
+                            "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:Material.PLAYER_HEAD,
+                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:"visit".equals(action)?ChatColor.GREEN:"moderate".equals(action)?ChatColor.RED:ChatColor.AQUA)+(name==null?id.toString():name),
                     "friends".equals(action)?"Click to remove this friend.":
                             "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":
-                            "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":"Click to "+action+" with this player."));
+                            "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
+                            "moderate".equals(action)?"Choose a reasoned staff action for this player.":"Click to "+action+" with this player."));
         }
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
@@ -767,6 +773,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         Player target=Bukkit.getPlayer(targetId);
         if(target==null){player.sendMessage(ChatColor.RED+"That player is no longer online. Refresh the list and try again.");if("visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
+        if("moderate".equals(action)){openModerationActions(player,target);return;}
         boolean success=switch(action){
             case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
             case "party"->plugin.getCommunityModule().service().inviteParty(player,targetId);
@@ -914,6 +921,52 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ||plugin.getCapabilityService().allows(player,"moderator.players.kick")
                 ||plugin.getCapabilityService().allows(player,"moderator.players.tempban");
     }
+    private boolean canUseModerationActions(Player player){
+        return plugin.getCapabilityService().allows(player,"admin.panel")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.warn")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.mute")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.kick")
+                ||plugin.getCapabilityService().allows(player,"moderator.players.tempban");
+    }
+    private void openModerationActions(Player moderator,Player target){
+        if(!canUseModerationActions(moderator)||target==null){openCommunity(moderator);return;}
+        Inventory inventory=createInventory(MenuPage.MODERATION_ACTIONS,0,ChatColor.DARK_RED+"Moderate • "+target.getName(),27,target.getUniqueId().toString());
+        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.warn"))
+            inventory.setItem(10,button(Material.PAPER,ChatColor.YELLOW+"Warn","Record a reasoned warning. Reason is entered privately."));
+        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.mute")){
+            inventory.setItem(11,button(Material.CLOCK,ChatColor.GOLD+"Mute 10 Minutes","Chat only; enter a reason privately."));
+            inventory.setItem(12,button(Material.CLOCK,ChatColor.GOLD+"Mute 1 Hour","Chat only; enter a reason privately."));
+            inventory.setItem(13,button(Material.CLOCK,ChatColor.GOLD+"Mute 24 Hours","Chat only; enter a reason privately."));
+        }
+        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.kick"))
+            inventory.setItem(15,button(Material.IRON_BOOTS,ChatColor.RED+"Kick","Remove from the server with a recorded reason."));
+        if(plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")){
+            inventory.setItem(20,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 1 Hour","Temporary server ban; enter a reason privately."));
+            inventory.setItem(21,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 24 Hours","Temporary server ban; enter a reason privately."));
+            inventory.setItem(22,button(Material.REDSTONE_BLOCK,ChatColor.DARK_RED+"Tempban 7 Days","Temporary server ban; enter a reason privately."));
+        }
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));playerOpen(moderator,inventory);
+    }
+    private void playerOpen(Player player,Inventory inventory){player.openInventory(inventory);}
+    private void handleModerationActionsClick(Player moderator,String payload,int slot){
+        if(slot==26){openCommunityPlayers(moderator,"moderate");return;}
+        if(payload==null)return;UUID targetId;try{targetId=UUID.fromString(payload);}catch(IllegalArgumentException invalid){openCommunity(moderator);return;}
+        String action=null;long duration=0L;
+        switch(slot){
+            case 10->action="warn";
+            case 11->{action="mute";duration=10;}
+            case 12->{action="mute";duration=60;}
+            case 13->{action="mute";duration=1440;}
+            case 15->action="kick";
+            case 20->{action="tempban";duration=1;}
+            case 21->{action="tempban";duration=24;}
+            case 22->{action="tempban";duration=168;}
+            default->{return;}
+        }
+        boolean started=plugin.getCommunityModule().service().beginModeration(moderator,targetId,action,duration);
+        if(!started)moderator.sendMessage(ChatColor.RED+"This action is unavailable for that player or you lack its permission.");
+    }
+
     private void openModerationHistory(Player player){
         if(!canViewModerationHistory(player)||!moduleEnabled("community")){openCommunity(player);return;}
         var entries=plugin.getCommunityModule().service().moderationHistory(36);
@@ -2358,7 +2411,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
