@@ -57,7 +57,7 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 | Prestige / mastery | Planned | Optional long-term progression after caps, with transparent rewards and no destructive reset. |
 | Achievements / milestones | Planned | One-time and progressive records with safe, idempotent rewards. |
 | Titles / ranks / cosmetics | Planned | Earned display identity, unlocks, permissions and profile presentation. |
-| Collections / bestiary | Planned | Discovered mobs, items, biomes, locations, fish, materials and bosses. |
+| Collections / bestiary | Partially implemented | Batch 7 records hostile species kill/discovery counts and biome discoveries; item/fish/location/boss collections and full collection UI remain planned. |
 | Leaderboards | Planned | Overall level, skills, wealth, bosses, events and other opt-in/statistically sound rankings. |
 | Daily / weekly challenges | Planned | Rotating objectives using the shared objective engine; configurable reset windows and anti-repeat rules. |
 | Character profile page | Partially implemented | Expand into a clear summary of level, skills, attributes, titles, achievements, play records and preferences. |
@@ -106,6 +106,7 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 | Contamination / disease | Planned | Food/water contamination, outbreaks, fever, immunity/recovery; balanced and clearly communicated. |
 | Event Director | Planned | Staff preview/start/stop/schedule, world/region selection, intensity, phase, participation and audit. |
 | Event rewards/history | Planned | Contribution-aware, anti-AFK, idempotent rewards and event records. |
+| Wildlife Survey activity | Partially implemented | Batch 7 adds an opt-in rotating hostile-species hunt with per-player profile progress and save-before-XP completion; a full Event Director and broader activities remain planned. |
 
 ### Drought and flood safety contract
 
@@ -200,7 +201,7 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Tameable companions | Planned | Ownership, naming, recall, persistence, limits and death/recovery policy. |
+| Tameable companions | Partially implemented | Batch 7 tags vanilla tamed companions with owner identity, enforces a configurable cap and adds sit/follow interaction; recall, durable stables and death/recovery policy remain planned. |
 | Pet levels / loyalty | Planned | Earned progression, bounded bonuses and clear feedback. |
 | Pet passive bonuses | Planned | Balanced, opt-in effects that do not stack without limits. |
 | Companion active abilities | Planned | Cooldowns, stamina/resource cost, target validation and Bedrock-safe controls. |
@@ -208,7 +209,17 @@ Water is represented by individual world blocks; there is no universal adjustabl
 | Stables / pet storage | Planned | Durable storage, capacity, retrieval and duplicate prevention. |
 | Pet cosmetics / names | Planned | Safe customisation, moderation and resource-pack fallback. |
 | Mount equipment / stamina | Planned | Optional equipment and progression with fair movement caps. |
-| Nether Star pet controls | Planned | Accessible summon, dismiss, follow, stay and ability actions. |
+| Nether Star pet controls | Partially implemented | Batch 7 exposes companion count/status and sneak-interact sit/follow; summon/dismiss, stable retrieval and ability controls remain planned. |
+
+### Batch 7 vehicle and ecology first slice
+
+| Feature | Status | Scope / acceptance direction |
+|---|---|---|
+| Starter vehicle garage | Partially implemented | Profile-owned starter minecart only; rail-only deployment, owner marker and duplicate prevention. Cars/boats/aircraft, fuel, repair, cargo and upgrades remain planned. |
+| Checkpoint racing | Partially implemented | Configurable start/checkpoint/finish markers and profile-backed completion/best time; course editor, multiplayer heats and leaderboards remain planned. |
+| Biome exploration | Partially implemented | First-visit biome counters and a bounded discovery cap; landmarks, archaeology, map completion and regional exploration rewards remain planned. |
+| Full ecology / migration | Planned | Habitat populations, migration, seasons and resource regeneration with strict entity/world budgets. |
+| Authored custom creatures | Planned | Custom spawn tables, authored models/animations, genetics, breeding, loyalty and tactical companion abilities. |
 
 ## 10. Land, protection and world ownership
 
