@@ -727,7 +727,7 @@ public final class SurvivalModule implements PlatinumModule {
             try {
                 PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
                 boolean sheltered = isUnderSolidRoof(player);
-                double exposure = sheltered ? 0.002D : 0.025D * intensity;
+                double exposure = toxicFogInfectionPerPulse(snapshot.plan().intensity(), sheltered);
                 profile.setStatistic(INFECTION,
                         Math.max(0.0D, Math.min(100.0D, profile.statistic(INFECTION) + exposure)));
                 if (!sheltered) {
@@ -738,6 +738,11 @@ public final class SurvivalModule implements PlatinumModule {
                 reportFailure("toxic fog survival effect", player, failure);
             }
         }
+    }
+
+    static double toxicFogInfectionPerPulse(int intensity, boolean sheltered) {
+        if (intensity < 1 || intensity > 5) throw new IllegalArgumentException("Intensity must be 1–5.");
+        return sheltered ? 0.002D : 0.025D * intensity;
     }
 
     private boolean isUnderSolidRoof(Player player) {
