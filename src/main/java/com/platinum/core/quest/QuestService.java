@@ -98,7 +98,13 @@ public final class QuestService implements Listener {
             String key="titles.selected."+titleId;previous.put(key,p.longStatistic(key));p.setLongStatistic(key,titleId.equals(id)?1:0);
         }
         if(!persist(player,p)){previous.forEach(p::setLongStatistic);return false;}
+        applySelectedTitle(player,p);
         player.sendMessage(ChatColor.GOLD+"Selected title: "+TITLES.get(id));return true;
+    }
+    private void applySelectedTitle(Player player,PlayerProfile profile){
+        String selected=TITLES.entrySet().stream().filter(entry -> profile.longStatistic("titles.selected."+entry.getKey())==1)
+                .map(java.util.Map.Entry::getValue).findFirst().orElse(null);
+        player.setDisplayName(selected==null?player.getName():ChatColor.GOLD+"["+selected+"] "+ChatColor.RESET+player.getName());
     }
     public List<ContentId> unlockedCosmetics(Player player){
         PlayerProfile p=profile(player);
@@ -218,6 +224,7 @@ public final class QuestService implements Listener {
     public void onJoin(PlayerJoinEvent event){
         try{
             PlayerProfile p=profile(event.getPlayer());
+            applySelectedTitle(event.getPlayer(),p);
             if(p.longStatistic("journey.onboarded")==0){
                 p.setLongStatistic("journey.onboarded",1);
                 if(!persist(event.getPlayer(),p)){p.setLongStatistic("journey.onboarded",0);return;}
