@@ -17,9 +17,13 @@ class DiscoveryRegistryTest {
     void recordsFirstDiscoveryOnlyOnceCaseInsensitively() {
         DiscoveryRegistry registry = new DiscoveryRegistry();
         assertEquals(DiscoveryRecordResult.CREATED, registry.record(record("World", "Platinum", "Village-A")));
-        assertEquals(DiscoveryRecordResult.ALREADY_RECORDED,
-                registry.record(record("world", "platinum", "village-a")));
+        DiscoveryRecord samePlayer = new DiscoveryRecord("world", "platinum", "village-a",
+                registry.snapshot().get(0).discoveredBy(), Instant.parse("2026-11-10T12:01:00Z"));
+        assertEquals(DiscoveryRecordResult.ALREADY_RECORDED, registry.record(samePlayer));
         assertEquals(1, registry.size());
+        assertEquals(DiscoveryRecordResult.CREATED,
+                registry.record(record("world", "platinum", "village-a")));
+        assertEquals(2, registry.size());
     }
 
     @Test
