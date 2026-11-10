@@ -34,7 +34,7 @@ Changes committed:
 
 These are defensive fixes and improve error visibility. They do **not** establish the original menu failure's root cause or prove that the menu renders correctly.
 
-### 3. Static menu source audit
+### 3. Initial static menu source audit
 
 Rechecked the current `PlatinumMenu.java` after the defensive changes:
 - **51/51** declared `MenuPage` values appear in the central click-dispatch switch.
@@ -44,9 +44,9 @@ Rechecked the current `PlatinumMenu.java` after the defensive changes:
 
 This is a static source scan. It does not prove each page uses the correct inventory size, that dynamic slot arrays are safe in every state, that clicks behave correctly, or that the GUI renders on a real client.
 
-### 3. Fresh static menu re-audit
+### 4. Fresh static menu re-audit
 
-Re-ran a brace-aware source scan against the current branch head `f1e1945cc497a18c45c3b83042cb8b95d241deec`:
+Re-ran a brace-aware source scan against source head `f1e1945cc497a18c45c3b83042cb8b95d241deec` (subsequent commits in this pass only updated documentation):
 - **51/51** `MenuPage` values have a central click-dispatch case.
 - **51/51** declared pages have at least one `createInventory(MenuPage...)` construction path.
 - **214** literal `setItem` calls were found; literal slot values range from 2 to 53, with none outside the global 54-slot maximum.
@@ -54,7 +54,7 @@ Re-ran a brace-aware source scan against the current branch head `f1e1945cc497a1
 
 This remains a static source check. It does not validate dynamic slot calculations, actual page-specific inventory sizing, runtime rendering or click outcomes.
 
-### 4. Current plugin benchmark
+### 5. Current plugin benchmark
 
 Added [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md), comparing the design and source foundations against current upstream documentation for:
 - Paper
@@ -77,7 +77,7 @@ Added [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](PLATINUMBRIDGE_CUR
 
 The comparison recommends native ownership for Platinum gameplay, but retaining mature specialist infrastructure until replacements pass explicit tests and migration review.
 
-### 5. Repository and architecture observations
+### 6. Repository and architecture observations
 
 - Recursive Git tree at the review point: **1,055 entries**.
 - The tree includes a historical \`server/\` snapshot and reference binaries under \`libs/\`. The Gradle build does not declare \`libs/\` as a dependency and does not package those JARs.
