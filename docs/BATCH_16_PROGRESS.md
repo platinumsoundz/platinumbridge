@@ -1,9 +1,9 @@
 # Batch 16 — Social, Land, Services, Administration and Integration
 
-**Status:** IN PROGRESS — first integration slice committed; source review and remaining feature work continue.  
+**Status:** SOURCE COMPLETE — integration source and focused tests are committed; the current clean Gradle build and full test task passed. Paper runtime and feature acceptance remain open.  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
-**Latest source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`  
+**Latest source checkpoint:** `457b0f4e92a26a366ed5f310a6590d8a10585e2d` (verified build/test baseline)  
 **Batch 14:** ON HOLD by Owner decision. Do not start companions or vehicles.
 
 ## Delivered in the first slice
@@ -47,7 +47,7 @@
 - `ModerationTargetRulesTest`
 - `ClaimProtectionRulesTest`
 
-Tests are committed but **have not been executed**. The repeatedly failing hosted Actions workflow was not rerun.
+Focused tests are committed. The full Gradle test task passed in the user's clean build at commit `457b0f4`; runtime behaviour remains unverified. The repeatedly failing hosted Actions workflow was not rerun.
 
 ## Remaining Batch 16 work
 
@@ -59,4 +59,5 @@ Tests are committed but **have not been executed**. The repeatedly failing hoste
 
 ## Verification and release boundary
 
-No clean Gradle build, executed test suite, verified JAR/checksum, Paper startup, Java/Bedrock acceptance, load test or MineKeep runtime acceptance is claimed. No merge, release, deployment, MineKeep changes, live config changes, player-data migration or legacy-plugin removal was performed.
+Clean Gradle build and full automated test task: PASSED (user-provided output at `457b0f4`). Gradle JAR task: PASSED; independent JAR inspection/checksum, Paper startup, Java/Bedrock acceptance, load test and MineKeep runtime acceptance remain open. No merge, release, deployment, MineKeep changes, live config changes, player-data migration or legacy-plugin removal was performed.
+\n\n## Verification update — 2026-11-10\n\nThe first full clean Gradle build and automated test run passed after the MockBukkit JUnit extension was registered. This closes the prior build/test uncertainty for the current branch baseline, not the Paper runtime or player acceptance gates. See [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [Roadmap Rebaseline](ROADMAP_REBASELINE_2026-11-10.md).\n
