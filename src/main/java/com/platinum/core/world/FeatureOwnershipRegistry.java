@@ -10,8 +10,8 @@ import java.util.Optional;
 /**
  * Read-only feature-provider registry.
  *
- * Resolution is most-specific-first: WORLD, PROFILE, then SERVER. If no
- * assignment exists, the result is empty; callers must not guess a provider.
+ * Resolution is most-specific-first: WORLD, PLAYER/EVENT, PROFILE, then SERVER.
+ * If no assignment exists, the result is empty; callers must not guess a provider.
  */
 public final class FeatureOwnershipRegistry {
 
@@ -30,12 +30,34 @@ public final class FeatureOwnershipRegistry {
     }
 
     public Optional<FeatureOwnership> resolve(String featureId, String worldId, String profileId) {
+        return resolveScoped(featureId, worldId, null, null, profileId);
+    }
+
+    public Optional<FeatureOwnership> resolveForPlayer(String featureId, String worldId,
+                                                       String playerId, String profileId) {
+        String player = WorldProfile.normalizeId(playerId, "player scope id");
+        return resolveScoped(featureId, worldId, FeatureScope.PLAYER, player, profileId);
+    }
+
+    public Optional<FeatureOwnership> resolveForEvent(String featureId, String worldId,
+                                                      String eventId, String profileId) {
+        String event = WorldProfile.normalizeId(eventId, "event scope id");
+        return resolveScoped(featureId, worldId, FeatureScope.EVENT, event, profileId);
+    }
+
+    private Optional<FeatureOwnership> resolveScoped(String featureId, String worldId,
+                                                     FeatureScope specialScope, String specialId,
+                                                     String profileId) {
         String feature = WorldProfile.normalizeId(featureId, "feature id");
         String world = WorldProfileRegistry.normalizeWorldId(worldId);
         String profile = WorldProfile.normalizeId(profileId, "profile id");
 
         FeatureOwnership exactWorld = ownership.get(key(feature, FeatureScope.WORLD, world));
         if (exactWorld != null) return Optional.of(exactWorld);
+        if (specialScope != null) {
+            FeatureOwnership scoped = ownership.get(key(feature, specialScope, specialId));
+            if (scoped != null) return Optional.of(scoped);
+        }
         return resolveForProfile(feature, profile);
     }
 
