@@ -13,6 +13,7 @@ import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.HashSet;
@@ -60,6 +61,33 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
         ensureProfile(monster);
         updateNameplate(monster);
+    }
+
+    @EventHandler
+    public void onPlayerRespawn(PlayerRespawnEvent event) {
+        // Re-send nearby entity metadata after the client has completed its respawn transition.
+        plugin.getServer().getScheduler().runTaskLater(plugin,
+                () -> refreshNearbyNameplates(event.getPlayer()), 2L);
+    }
+
+    private int mobNameplateDistance() {
+        return Math.max(4, Math.min(64,
+                plugin.getConfig().getInt("core.hud.nameplates.mob-visible-distance", 12)));
+    }
+
+    private void refreshNearbyNameplates(org.bukkit.entity.Player viewer) {
+        if (viewer == null || !viewer.isOnline()
+                || !plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
+                || !plugin.getConfig().getBoolean("core.hud.health.mobs", true)) return;
+        int distance = mobNameplateDistance();
+        int scanned = 0;
+        for (var entity : viewer.getNearbyEntities(distance, distance, distance)) {
+            if (++scanned > 128) break;
+            if (!(entity instanceof Monster monster) || !monster.isValid() || monster.isDead()) continue;
+            if (plugin.getConfig().getBoolean("core.mobs.enabled", false)) ensureProfile(monster);
+            updateNameplate(monster);
+        }
     }
 
     private void ensureProfile(Monster monster) {
@@ -161,9 +189,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         Set<UUID> seen = new HashSet<>();
         int scanned = 0;
         int updated = 0;
+        double viewDistance = mobNameplateDistance();
         outer:
         for (var viewer : plugin.getServer().getOnlinePlayers()) {
-            for (var entity : viewer.getNearbyEntities(32.0D, 32.0D, 32.0D)) {
+            for (var entity : viewer.getNearbyEntities(viewDistance, viewDistance, viewDistance)) {
                 if (++scanned > 256 || updated >= 64) break outer;
                 if (!(entity instanceof Monster monster) || !monster.isValid()
                         || monster.isDead() || !seen.add(monster.getUniqueId())) continue;
@@ -196,9 +225,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 continue;
             }
             Monster nearest = null;
-            double nearestDistance = 24.0D * 24.0D;
+            double viewDistance = mobNameplateDistance();
+            double nearestDistance = viewDistance * viewDistance;
             int scanned = 0;
-            for (var entity : viewer.getNearbyEntities(24.0D, 16.0D, 24.0D)) {
+            for (var entity : viewer.getNearbyEntities(viewDistance, Math.max(8.0D, viewDistance), viewDistance)) {
                 if (++scanned > 96) break;
                 if (!(entity instanceof Monster monster) || !monster.isValid() || monster.isDead()) continue;
                 double distance = viewer.getLocation().distanceSquared(monster.getLocation());
