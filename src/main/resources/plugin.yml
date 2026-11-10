@@ -48,7 +48,7 @@ commands:
     usage: /platinum [pay|guildbank|market|trade|balance|economy|shop|survival|event|moderate|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
   atlas:
     description: View your personal World Atlas journal.
-    usage: /atlas
+    usage: /atlas [list|waypoint <add|list|remove> [name]]
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
