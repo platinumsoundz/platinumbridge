@@ -32,6 +32,18 @@ class DiscoveryStoreTest {
     }
 
     @Test
+    void refusesToLoadMalformedYamlWithoutTreatingItAsAnEmptyHistory() throws Exception {
+        Path atlasDirectory = temporaryDirectory.resolve("atlas");
+        java.nio.file.Files.createDirectories(atlasDirectory);
+        Path file = atlasDirectory.resolve("discoveries.yml");
+        java.nio.file.Files.writeString(file, "discoveries: [\n  - broken\n");
+        DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
+
+        assertThrows(java.io.IOException.class, () -> store.load(100));
+        assertTrue(java.nio.file.Files.exists(file));
+    }
+
+    @Test
     void saveRejectsSnapshotsBeyondCapacity() {
         DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
         List<DiscoveryRecord> records = java.util.stream.IntStream.range(0,
