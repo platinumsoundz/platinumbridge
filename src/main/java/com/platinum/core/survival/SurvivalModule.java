@@ -693,7 +693,14 @@ public final class SurvivalModule implements PlatinumModule {
                         org.bukkit.persistence.PersistentDataType.STRING);
                 if (owner == null) continue;
                 try {
-                    counts.merge(UUID.fromString(owner), 1, Integer::sum);
+                    UUID eventId = UUID.fromString(owner);
+                    EventDirectorService.Snapshot event = eventDirector.get(eventId);
+                    if (event.status() != EventDirectorService.Status.ACTIVE
+                            || event.plan().kind() != EventDirectorService.Kind.ZOMBIE_HORDE) {
+                        zombie.remove();
+                        continue;
+                    }
+                    counts.merge(eventId, 1, Integer::sum);
                 } catch (IllegalArgumentException invalidOwner) {
                     zombie.remove();
                 }
