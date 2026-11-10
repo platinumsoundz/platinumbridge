@@ -608,6 +608,21 @@ public final class SurvivalModule implements PlatinumModule {
         if (world == null) return;
         List<Player> participants = playersInEventRegion(world, snapshot.plan().region());
         if (participants.isEmpty()) return;
+        for (org.bukkit.entity.Zombie existing : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
+            String owner = existing.getPersistentDataContainer().get(eventMobKey,
+                    org.bukkit.persistence.PersistentDataType.STRING);
+            if (!eventId.toString().equals(owner)
+                    || !(existing.getTarget() instanceof Player target)) continue;
+            var targetLocation = target.getLocation();
+            EventDirectorService.Region activeRegion = snapshot.plan().region();
+            boolean targetInside = targetLocation.getBlockX() >= activeRegion.minX()
+                    && targetLocation.getBlockX() <= activeRegion.maxX()
+                    && targetLocation.getBlockY() >= activeRegion.minY()
+                    && targetLocation.getBlockY() <= activeRegion.maxY()
+                    && targetLocation.getBlockZ() >= activeRegion.minZ()
+                    && targetLocation.getBlockZ() <= activeRegion.maxZ();
+            if (!targetInside) existing.setTarget(null);
+        }
         int current = countHordeMobs(world, eventId);
         int global = countAllHordeMobs();
         int available = Math.min(MAX_HORDE_MOBS_PER_EVENT - current,
@@ -1255,7 +1270,15 @@ public final class SurvivalModule implements PlatinumModule {
                 try {
                     EventDirectorService.Snapshot owner = eventDirector.get(UUID.fromString(eventIdText));
                     String typeKey = owner.plan().kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
-                    keep = owner.status() == EventDirectorService.Status.ACTIVE
+                    var mobLocation = zombie.getLocation();
+                    EventDirectorService.Region region = owner.plan().region();
+                    boolean insideRegion = mobLocation.getBlockX() >= region.minX()
+                            && mobLocation.getBlockX() <= region.maxX()
+                            && mobLocation.getBlockY() >= region.minY()
+                            && mobLocation.getBlockY() <= region.maxY()
+                            && mobLocation.getBlockZ() >= region.minZ()
+                            && mobLocation.getBlockZ() <= region.maxZ();
+                    keep = insideRegion && owner.status() == EventDirectorService.Status.ACTIVE
                             && owner.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE
                             && moduleContext.plugin().getConfig().getBoolean(
                                     "core.survival.event-director.enabled", false)
