@@ -1,6 +1,6 @@
 # Batch 12 — Survival Depth and World-Event Director Progress
 
-**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `3008c944a4d97f628ee6d3dfb2605de8ed988c16`.  
+**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `627463790f40a8e53c7ed8c5471862c9fa4dbccc`.  
 **Branch:** `feature/standalone-core`  
 **Updated:** 2026-11-10
 
@@ -16,7 +16,7 @@
 ### First live event adapter — Zombie Horde
 - The first supported event type is Zombie Horde. The director announces warning/active/resolution/completion/cancel phases to players inside the selected region.
 - Active waves spawn only in already-loaded chunks, only while players are inside the opted-in region, with a 20-mob per-event cap, 50-mob global cap and intensity-scaled waves.
-- Event zombies carry a persistent event ID; player kills record in-region contribution. Event cleanup removes tagged mobs at resolution/cancel/complete, and a chunk-load guard removes stale tagged mobs from previously unloaded chunks.
+- Event zombies carry a persistent event ID; player kills record in-region contribution. Mobs cannot target players outside the selected region. Event cleanup removes tagged mobs at pause/resolution/cancel/complete, and a chunk-load guard removes stale or out-of-region tagged mobs from previously unloaded chunks.
 - Player `/platinum event claim <event-id>` uses the shared atomic profile reward transaction. The profile claim marker and XP are saved together; it remains authoritative if the event-ledger save is interrupted.
 - Other event kinds are declared in the catalogue but cannot be enabled/scheduled through staff commands until their runtime adapters exist.
 
@@ -29,7 +29,7 @@
 - Event Director and new event types default off. The service is non-destructive; no terrain-editing event adapter is enabled.
 
 ### Survival depth foundations
-- Added profile-backed survival history counters for total survival time, dehydration, temperature stress, infection, injury time, medical treatments, food-illness episodes and hydration restored.
+- Added profile-backed survival history counters for total survival time, dehydration, temperature stress, infection, injury time, medical treatments, food-illness episodes, hydration restored and events survived.
 - Exposed the history through `/platinum survival status`.
 - Added shelter quality scoring from roof coverage and enclosure. Acid Rain exposure now recognises a solid roof directly above the player; it checks only already-loaded nearby chunks and treats unavailable neighbouring chunk data conservatively.
 
