@@ -195,3 +195,14 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - The shop module registers the delivery recovery listener. Purchase flow has a distinct PENDING_DELIVERY result.
 - Added strict order-state transitions and a 100,000-order safety ceiling. Ledger corruption fails module startup rather than discarding purchase history.
 - This is source-level recovery logic; actual Paper inventory/world save crash testing is still outstanding.
+
+
+### Batch 4 — current implementation checkpoint
+- Native economy: checksummed append-only write-ahead journal, forced durable commits, duplicate identity checks, torn-tail repair and conservative startup reconciliation. Journal lookup is exposed to dependent recovery workflows.
+- Shop purchases: persistent PREPARED/PAID/DELIVERED/CANCELLED order ledger with serialized item snapshot, economy journal reconciliation, temporary item receipt marker and join-time retry for paid deliveries. Inventory-full orders remain pending rather than being silently refunded or discarded.
+- Auto-Sell Chests: deterministic location/sequence/content transaction IDs; payout before stock clear; duplicate committed retries finish the clear without a second credit.
+- Spawners: existing native owner-tagged whitelist and reclaim path retained; explosion/piston protection and anti-farm acceptance remain to be finished.
+- Player trading: module remains unregistered and `core.modules.trade.enabled: false`; existing in-memory escrow is explicitly not safe for public use. Durable two-player escrow is still a Batch 4 exit requirement.
+- Marketplace sales still need durable sale-intent/recovery handling; current in-memory inventory restoration alone is not sufficient for crash safety.
+- Tests added for journal, Auto-Sell identity and shop order ledger state/persistence. None are claimed as executed.
+- No verified build, JAR, Paper runtime, Java/Bedrock acceptance, or live-server modification.
