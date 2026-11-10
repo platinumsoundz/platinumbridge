@@ -212,6 +212,9 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     public void removeOwnedActionBar(Player player, String ownerId) {
         if (player == null || ownerId == null) return;
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("HUD action bars must be updated on the server thread.");
+        }
         ActionBarClaim current = actionBarClaims.get(player.getUniqueId());
         if (current != null && current.ownerId().equals(ownerId)) {
             actionBarClaims.remove(player.getUniqueId());
@@ -221,6 +224,9 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     public void removeOwnedActionBars(String ownerId) {
         if (ownerId == null) return;
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("HUD action bars must be updated on the server thread.");
+        }
         for (var entry : new java.util.ArrayList<>(actionBarClaims.entrySet())) {
             if (entry.getValue().ownerId().equals(ownerId)) {
                 actionBarClaims.remove(entry.getKey());
