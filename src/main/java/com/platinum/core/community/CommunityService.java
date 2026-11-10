@@ -199,9 +199,9 @@ public final class CommunityService implements Listener {
     public void beginReport(Player reporter,UUID target){
         if(reporter==null||target==null||reporter.getUniqueId().equals(target))return;
         if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)){reporter.sendMessage("§cPlayer reports are unavailable.");return;}
-        long last=lastReportNanos.getOrDefault(reporter.getUniqueId(),0L);
-        if(System.nanoTime()-last<30_000_000_000L){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
-        pendingReports.put(reporter.getUniqueId(),target);
+        Long last=lastReportNanos.get(reporter.getUniqueId());
+        if(last!=null&&System.nanoTime()-last<30_000_000_000L){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
+        pendingMail.remove(reporter.getUniqueId());pendingReports.put(reporter.getUniqueId(),target);
         reporter.sendMessage("§eType a factual report reason in chat (10–300 characters), or type cancel.");
     }
     public synchronized boolean submitReport(Player reporter,UUID target,String reason){
@@ -222,11 +222,11 @@ public final class CommunityService implements Listener {
         List<Report> reports=new ArrayList<>();
         for(Map<?,?> row:load().getMapList("reports")){
             if(!"OPEN".equalsIgnoreCase(String.valueOf(row.get("status"))))continue;
+            Object created=row.get("created-at"),reviewer=row.get("reviewed-by"),reviewed=row.get("reviewed-at");
             reports.add(new Report(String.valueOf(row.get("id")),String.valueOf(row.get("reporter")),
                     String.valueOf(row.get("target")),String.valueOf(row.get("reason")),
-                    row.get("created-at") instanceof Number n?n.longValue():0L,"OPEN",
-                    String.valueOf(row.getOrDefault("reviewed-by","")),
-                    row.get("reviewed-at") instanceof Number n?n.longValue():0L));
+                    created instanceof Number createdAt?createdAt.longValue():0L,"OPEN",
+                    reviewer==null?"":String.valueOf(reviewer),reviewed instanceof Number reviewedAt?reviewedAt.longValue():0L));
         }
         return List.copyOf(reports);
     }
@@ -242,7 +242,7 @@ public final class CommunityService implements Listener {
 
     public void beginMail(Player sender,UUID recipient){
         if(sender==null||recipient==null||sender.getUniqueId().equals(recipient))return;
-        pendingMail.put(sender.getUniqueId(),recipient);
+        pendingReports.remove(sender.getUniqueId());pendingMail.put(sender.getUniqueId(),recipient);
         sender.sendMessage("§eType your message in chat (maximum 300 characters), or type cancel.");
     }
     @EventHandler
