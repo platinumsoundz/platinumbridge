@@ -112,7 +112,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         event.setCancelled(true);
-        openMain(event.getPlayer());
+        openPlayerMenu(event.getPlayer());
     }
 
     @EventHandler
