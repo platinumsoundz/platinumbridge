@@ -1,0 +1,197 @@
+package com.platinum.core.profession;
+
+import com.platinum.Platinum;
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.PlayerProfileModule;
+import com.platinum.core.profile.SkillProgressionModule;
+import com.platinum.core.profile.SkillProgressionService;
+import org.bukkit.Material;
+import org.bukkit.Tag;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Monster;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Native profession event bridge. Rewards are profile-backed, bounded and
+ * anti-farm throttled; it never creates currency or consumes player items.
+ */
+public final class ProfessionModule implements PlatinumModule {
+    private final Platinum plugin;
+    private final PlayerProfileModule profiles;
+    private final SkillProgressionModule skills;
+    private ProfessionProgressionService service;
+    private final Map<String, Long> lastAward = new HashMap<>();
+    private final Map<UUID, Long> lastExploration = new HashMap<>();
+    private long cooldownMillis = 2_000L;
+    private long explorationCooldownMillis = 300_000L;
+    private boolean enabled;
+
+    public ProfessionModule(Platinum plugin, PlayerProfileModule profiles, SkillProgressionModule skills) {
+        this.plugin = plugin;
+        this.profiles = profiles;
+        this.skills = skills;
+    }
+
+    @Override public String id() { return "professions"; }
+    @Override public String displayName() { return "Gathering & Professions"; }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "skills"); }
+
+    @Override
+    public void enable(ModuleContext context) {
+        var config = context.plugin().getConfig();
+        enabled = config.getBoolean("core.professions.enabled", true);
+        cooldownMillis = Math.max(250L, Math.min(60_000L,
+                config.getLong("core.professions.action-cooldown-ms", 2_000L)));
+        explorationCooldownMillis = Math.max(30_000L, Math.min(3_600_000L,
+                config.getLong("core.professions.exploration-cooldown-ms", 300_000L)));
+        service = new ProfessionProgressionService(
+                Math.max(1L, config.getLong("core.professions.base-xp-per-level", 100L)),
+                Math.max(0L, config.getLong("core.professions.increment-per-level", 50L)),
+                Math.max(1, Math.min(1000, config.getInt("core.professions.maximum-level", 100))),
+                ProfessionProgressionService.DEFAULT_PROFESSIONS);
+        if (enabled) context.registerListener(new ProfessionListener());
+    }
+
+    public ProfessionProgressionService service() {
+        if (service == null) throw new IllegalStateException("Profession module is not enabled.");
+        return service;
+    }
+
+    public boolean enabled() { return enabled; }
+
+    private void award(org.bukkit.entity.Player player, String profession, long amount, String linkedSkill) {
+        if (!enabled || player == null || !player.isOnline() || amount <= 0L) return;
+        long now = System.currentTimeMillis();
+        String key = player.getUniqueId() + ":" + profession;
+        Long previous = lastAward.get(key);
+        if (previous != null && now - previous < cooldownMillis) return;
+        if (lastAward.size() > 20_000) lastAward.clear();
+        lastAward.put(key, now);
+        PlayerProfile profile = profiles.profiles().get(player.getUniqueId()).orElse(null);
+        if (profile == null) return;
+        try {
+            ProfessionProgressionService.Change change = service.award(profile, profession, amount);
+            if (linkedSkill != null && skills.service().contains(linkedSkill)) {
+                skills.service().addExperience(profile, linkedSkill, amount);
+            }
+            if (change.levelChanged()) {
+                player.sendMessage("§6Profession level up! §e" + title(profession)
+                        + " §7is now level §a" + change.after().level() + "§7.");
+            }
+        } catch (ArithmeticException | IllegalArgumentException failure) {
+            plugin.getLogger().warning("[Professions] Ignored invalid reward for " + profession + ": "
+                    + failure.getMessage());
+        }
+    }
+
+    private static String title(String id) {
+        return id.substring(0, 1).toUpperCase(Locale.ROOT) + id.substring(1);
+    }
+
+    private static boolean matureCrop(Block block) {
+        if (!(block.getBlockData() instanceof Ageable ageable)) return false;
+        return ageable.getAge() >= ageable.getMaximumAge();
+    }
+
+    private static boolean isOre(Material material) {
+        String name = material.name();
+        return name.endsWith("_ORE") || name.equals("ANCIENT_DEBRIS")
+                || name.equals("RAW_IRON_BLOCK") || name.equals("RAW_GOLD_BLOCK")
+                || name.equals("RAW_COPPER_BLOCK");
+    }
+
+    private static boolean isFood(Material material) {
+        return material.isEdible();
+    }
+
+    private static String craftProfession(ItemStack result) {
+        Material type = result.getType();
+        String name = type.name();
+        if (name.endsWith("_SWORD") || name.endsWith("_PICKAXE") || name.endsWith("_AXE")
+                || name.endsWith("_SHOVEL") || name.endsWith("_HOE") || name.endsWith("_HELMET")
+                || name.endsWith("_CHESTPLATE") || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS")) {
+            return "blacksmith";
+        }
+        if (name.contains("REDSTONE") || name.contains("PISTON") || name.contains("HOPPER")
+                || name.contains("RAIL") || name.contains("DISPENSER") || name.contains("DROPPER")) {
+            return "engineer";
+        }
+        if (name.contains("POTION") || name.contains("TIPPED_ARROW")) return "alchemist";
+        if (isFood(type)) return "chef";
+        return null;
+    }
+
+    private final class ProfessionListener implements Listener {
+        @EventHandler(ignoreCancelled = true)
+        public void onBlockBreak(BlockBreakEvent event) {
+            Material type = event.getBlock().getType();
+            if (isOre(type)) award(event.getPlayer(), "miner", 2L, "mining");
+            else if (Tag.LOGS.isTagged(type) || Tag.LEAVES.isTagged(type)) {
+                award(event.getPlayer(), "forager", 1L, "foraging");
+            } else if (matureCrop(event.getBlock())) {
+                award(event.getPlayer(), "farmer", 2L, "farming");
+            }
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onFish(PlayerFishEvent event) {
+            if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
+                award(event.getPlayer(), "fisher", 3L, "fishing");
+            }
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onMobDeath(EntityDeathEvent event) {
+            if (event.getEntity() instanceof Monster && event.getEntity().getKiller() != null) {
+                award(event.getEntity().getKiller(), "hunter", 2L, "fighting");
+            }
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onCraft(CraftItemEvent event) {
+            if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player player)) return;
+            String profession = craftProfession(event.getRecipe().getResult());
+            if (profession != null) award(player, profession, 2L, null);
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onExplore(PlayerMoveEvent event) {
+            if (event.getTo() == null || event.getFrom().getWorld() == null
+                    || !event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
+            if (event.getFrom().getChunk().getX() == event.getTo().getChunk().getX()
+                    && event.getFrom().getChunk().getZ() == event.getTo().getChunk().getZ()) return;
+            long now = System.currentTimeMillis();
+            UUID id = event.getPlayer().getUniqueId();
+            Long previous = lastExploration.get(id);
+            if (previous != null && now - previous < explorationCooldownMillis) return;
+            if (lastExploration.size() > 20_000) lastExploration.clear();
+            lastExploration.put(id, now);
+            award(event.getPlayer(), "explorer", 2L, null);
+        }
+
+        @EventHandler
+        public void onQuit(PlayerQuitEvent event) {
+            UUID id = event.getPlayer().getUniqueId();
+            lastExploration.remove(id);
+            lastAward.keySet().removeIf(key -> key.startsWith(id.toString() + ":"));
+        }
+    }
+}
