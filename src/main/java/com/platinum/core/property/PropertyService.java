@@ -81,7 +81,7 @@ public final class PropertyService implements Listener {
         y.set(path+".members",List.of());
         try { var guild=plugin.getCommunityModule().service().guildId(actor.getUniqueId()); if(guild!=null)y.set(path+".guild-id",guild.toString()); } catch(RuntimeException ignored) { }
         y.set(path+".public-visit",true);y.set(path+".created-at",System.currentTimeMillis());
-        return save(y,actor,"property.claim",key);
+        boolean saved=save(y,actor,"property.claim",key);if(saved)achievement(actor,"property_owner");return saved;
     }
     public synchronized boolean unclaim(Player actor){
         Claim claim=current(actor);if(claim==null||!claim.owner().equals(actor.getUniqueId()))return false;
@@ -136,7 +136,7 @@ public final class PropertyService implements Listener {
         display.setBlock(material.createBlockData());display.setPersistent(true);display.setInvulnerable(true);
         display.getPersistentDataContainer().set(furnitureKey,PersistentDataType.STRING,style.toLowerCase(java.util.Locale.ROOT));
         display.getPersistentDataContainer().set(furnitureOwnerKey,PersistentDataType.STRING,actor.getUniqueId().toString());
-        return true;
+        achievement(actor,"decorator");return true;
     }
     public synchronized boolean removeNearestFurniture(Player actor){
         for(org.bukkit.entity.Entity entity:actor.getNearbyEntities(3,3,3)){
@@ -197,7 +197,7 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
-    private boolean save(YamlConfiguration y,Player actor,String action,String target){
+    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}\n    private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
             Files.createDirectories(file.toPath().getParent());Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
             y.save(temp.toFile());
