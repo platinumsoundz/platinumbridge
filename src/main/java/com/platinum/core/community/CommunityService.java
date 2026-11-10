@@ -140,9 +140,10 @@ public final class CommunityService implements Listener {
                 ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank())return false;
         var offline=Bukkit.getOfflinePlayer(targetName);if(!offline.isBanned())return false;
-        offline.setBanned(false);audit(moderator,"moderation.unban",targetName,"SUCCESS","");return true;
+        offline.setBanned(false);audit(moderator,"moderation.unban",targetName,"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+targetName+" has been unbanned.");return true;
     }
     public boolean isMuted(UUID player){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return false;
         Long until=activeMutes.get(player);if(until==null)return false;
         if(until>System.currentTimeMillis())return true;
         activeMutes.remove(player,until);return false;
