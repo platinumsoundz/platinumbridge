@@ -612,7 +612,7 @@ public final class CommunityService implements Listener {
                 plugin.getConfig().getBoolean("core.community.teleport-requests.enabled",true),
                 requester.getUniqueId().equals(target.getUniqueId()),requester.isOnline()&&target.isOnline(),
                 isCombatTagged(requester)||isCombatTagged(target),cooldownActive,requests.size(),duplicate);
-        if(!allowed)return false;
+        if(!allowed){if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
         long now=System.currentTimeMillis();
         requests.add(new PendingTeleport(requester.getUniqueId(),now>Long.MAX_VALUE-TELEPORT_REQUEST_LIFETIME_MS
                 ?Long.MAX_VALUE:now+TELEPORT_REQUEST_LIFETIME_MS));
