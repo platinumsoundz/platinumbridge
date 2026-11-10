@@ -431,3 +431,7 @@ Remaining source/release work: economy reconciliation and suspicious-transaction
 A configurable advisory monitor now records large transactions and rapid account transaction bursts to the audit log for staff review. It never blocks a committed transaction or automatically punishes an account. Trade cancellation now keeps escrow locked until the return state is durably saved and retries failed writes a bounded number of times.
 
 Open work remains: admin reconciliation views/tools, backup-coordinated journal and ledger retention/compaction, and full failure-injection plus Paper restart/dupe/overflow acceptance. The journal currently enforces a 64 MiB hard limit and stops safely rather than silently deleting transaction history.
+
+
+### Latest Batch 4 checkpoint
+The economy risk-monitor thresholds and trade escrow verification gate are now covered by typed config validation and focused unit tests. A trade ledger write-failure test covers in-memory rollback. These tests remain unexecuted; source-level inspection is not a substitute for build/runtime verification.
