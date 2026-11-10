@@ -301,8 +301,17 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=copy();UUID leader=partyLeader(actor.getUniqueId());if(leader==null)return false;
         String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
         members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
-        if(members.isEmpty())y.set(path,null);
-        else {
+        if(members.isEmpty()){
+            try {
+                java.math.BigDecimal bankBalance = plugin.getEconomyModule().service()
+                        .balance(GuildBankService.accountId(id));
+                if (bankBalance != null && bankBalance.signum() > 0) return false;
+            } catch (RuntimeException unavailable) {
+                // Never disband a guild when its treasury balance cannot be verified.
+                return false;
+            }
+            y.set(path,null);
+        } else {
             if(leader.equals(actor.getUniqueId())){
                 String next=members.remove(0);y.set(path+".members",members);
                 List<String> remaining=new ArrayList<>(members);remaining.add(next);y.set("parties."+next+".members",remaining);y.set(path,null);
