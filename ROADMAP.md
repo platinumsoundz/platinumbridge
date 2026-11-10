@@ -443,3 +443,16 @@ Batch 4's source implementation is now complete for the planned native economy, 
 **Retention policy:** no automatic compaction or deletion of journal/ledger history. The 64 MiB economy journal limit fails closed. This preserves replay/idempotency evidence until a coordinated checkpoint and backup-restore protocol can be proven safe; operators must back up and perform controlled maintenance before the limit is reached.
 
 **Status distinction:** Batch 4 source implementation is complete; build/test/runtime acceptance remains pending. Tests are committed but unexecuted. Private Paper staging still needs crash/restart, overflow, disconnect, recovery and duplication acceptance. Trade remains disabled by default and must not be enabled until those checks pass. No JAR or live MineKeep deployment is claimed or authorised.
+
+
+## Batch 5 implementation checkpoint — 2026-11-10
+
+**Status: source implementation complete; build and runtime verification pending.**
+
+The Batch 5 combat/equipment/crafting/gathering/profession tranche is now connected to the active branch: PvP combat tags and configurable safe-zone cuboids; neutral-by-default elemental damage affinities; optional full armour-set mitigation; Platinum Sword Fighting mastery; persistent boss phase transitions, target warnings, contribution XP and configurable bonus loot; native boss-rank recognition; bounded optional vein mining/tree felling; and eleven profile-backed professions surfaced from the Nether Star Skills page.
+
+Professions receive configurable XP from relevant block gathering, mature crops, fishing, hostile kills, crafting, furnace extraction/refining, anvil repair, smithing, potion use, exploration and completed Marketplace transactions. Cooldowns and bounded reward amounts limit simple farming. The existing Forge remains the upgrade station; vanilla anvil/grindstone repair remains available. No new melee weapon catalogue is introduced.
+
+**Deliberate safe defaults:** safe-zone coordinates are empty until configured; vein mining, tree felling and armour bonuses are disabled; boss-rank spawning is disabled; boss loot tables are empty; elemental multipliers are neutral. Combat logout defaults to retaining the remaining tag until expiry, with an optional clear-on-logout setting; no death/item-loss penalty is applied.
+
+Focused tests have been added but not executed. There is no verified clean Gradle build, Paper staging acceptance, Java/Bedrock runtime proof or JAR. Batch 5 source implementation is not a release-readiness claim. Production and MineKeep remain untouched.
