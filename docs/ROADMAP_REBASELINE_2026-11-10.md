@@ -80,10 +80,14 @@ The user-provided Gradle result is the evidence for build/test success. The repo
 | Batch | Focus | Scope and exit conditions |
 |---|---|---|
 | **26 — Performance and capacity** | Measure before scaling | Profile tick time, memory, disk I/O, entity/task/scan budgets and hot paths; load-test realistic player counts; optimise measured bottlenecks. The 100–300 player ambition remains a target until demonstrated on suitable hardware. |
-| **27 — Operations, security and recovery** | Operate safely | Permission/security review, audit retention, backup automation, restore rehearsals, observability, config validation, incident procedures, update/rollback process and data-retention rules. |
+| **27 — Operations, security and recovery** | Operate safely | Permission/security review, audit retention, backup automation, restore rehearsals, observability, config validation, incident procedures, update/rollback process and data-retention rules. Include an in-plugin PlatinumBridge Server Control Centre for permission-gated, read-only health/status views and explicitly bounded plugin-owned maintenance actions. It must not pretend to provide Linux/container shell access, arbitrary host file access, host service installation or unrestricted remote command execution. Any optional outbound SmartHub/Termalin-style connection requires a separate host/network feasibility and security review; no such connector is assumed available on MineKeep. |
 | **28 — Staged migration and release decision** | Controlled rollout | Staged private cohort, feature-by-feature ownership transfer, player-data migration rehearsal, compatibility sign-off, rollback rehearsal, release notes and explicit Owner go/no-go. No automatic legacy removal. |
 
 **Phase exit:** release is considered only after all evidence gates and Owner approval. Passing source/build tests alone never makes the plugin production-ready.
+
+### Server Control Centre boundary
+
+The Control Centre is a future Batch 27 operations feature, not a way to escape MineKeep's container restrictions. It may expose Paper/plugin facts and safely manage PlatinumBridge-owned settings/data through documented APIs. It must be read-only by default, require explicit staff capabilities for every action, audit changes, use bounded allowlists, and preserve rollback. A Minecraft plugin cannot grant itself the host operating-system permissions that MineKeep has not provided; uploading a JAR or config file does not install a Linux service or turn the Minecraft console into a shell.
 
 ## Cross-batch acceptance rules
 
