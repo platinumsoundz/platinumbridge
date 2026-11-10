@@ -119,6 +119,36 @@ public final class PropertyService implements Listener {
         YamlConfiguration y=copy();String path="claims."+claim.key()+".members";List<String> members=new ArrayList<>(y.getStringList(path));
         if(!members.remove(target.toString()))return false;y.set(path,members);return save(y,owner,"property.untrust",target.toString());
     }
+    public synchronized boolean publicVisits(Claim claim){
+        return claim!=null&&load().getBoolean("claims."+claim.key()+".public-visit",true);
+    }
+    public synchronized boolean togglePublicVisits(Player owner){
+        Claim claim=current(owner);if(claim==null||!claim.owner().equals(owner.getUniqueId()))return false;
+        YamlConfiguration y=copy();String path="claims."+claim.key()+".public-visit";
+        boolean enabled=!y.getBoolean(path,true);y.set(path,enabled);
+        return save(y,owner,"property.public_visits",claim.key());
+    }
+    public synchronized boolean hasPublicHome(UUID owner){
+        if(owner==null)return false;YamlConfiguration y=load();String path="homes."+owner;
+        World world=Bukkit.getWorld(y.getString(path+".world",""));if(world==null||!y.contains(path+".x"))return false;
+        Location location=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"));
+        Claim claim=claimAt(location);
+        return claim!=null&&claim.owner().equals(owner)&&publicVisits(claim);
+    }
+    public synchronized boolean visitPublicProperty(Player visitor,UUID owner){
+        if(visitor==null||owner==null||visitor.getUniqueId().equals(owner)||!hasPublicHome(owner))return false;
+        YamlConfiguration y=load();String path="homes."+owner;World world=Bukkit.getWorld(y.getString(path+".world",""));
+        if(world==null)return false;
+        Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
+                (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
+        Block feet=target.getBlock(),head=target.clone().add(0,1,0).getBlock(),floor=target.clone().subtract(0,1,0).getBlock();
+        if(!world.getWorldBorder().isInside(target)||!feet.isPassable()||!head.isPassable()
+                ||feet.isLiquid()||head.isLiquid()||floor.isPassable()||floor.isLiquid())return false;
+        boolean moved=visitor.teleport(target);
+        if(moved)audit(visitor,"property.public_visit",owner.toString(),"SUCCESS","read-only visitor teleport");
+        return moved;
+    }
+
     public synchronized boolean setHome(Player actor){
         Claim claim=current(actor);if(claim==null||!canBuild(claim,actor.getUniqueId()))return false;
         Location l=actor.getLocation();YamlConfiguration y=copy();String path="homes."+actor.getUniqueId();
