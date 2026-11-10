@@ -35,7 +35,7 @@ public final class FeatureOwnershipRegistry {
 
     public Optional<FeatureOwnership> resolveForPlayer(String featureId, String worldId,
                                                        String playerId, String profileId) {
-        String player = WorldProfile.normalizeId(playerId, "player scope id");
+        String player = WorldProfile.normalizePlayerId(playerId);
         return resolveScoped(featureId, worldId, FeatureScope.PLAYER, player, profileId);
     }
 
