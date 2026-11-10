@@ -227,6 +227,14 @@ core:
   profiles:
     autosave-seconds: 300
   survival:
+    # Each major survival mechanic can be disabled independently without disabling the rest.
+    features:
+      thirst: true
+      stamina: true
+      temperature: true
+      injuries: true
+      food-illness: true
+      world-events: true
     medical-recipes:
       enabled: true
     # Simulation runs every 10 seconds; per-minute rates are scaled to elapsed time.
