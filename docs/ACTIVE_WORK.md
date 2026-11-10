@@ -348,9 +348,9 @@ Next stage is verification and defect correction, not production activation. Kee
 **Production boundary:** no merge, release, deployment, MineKeep file change, config change or live data change has been performed or authorised. Keep all newly configurable systems on their safe defaults until the Owner has reviewed a verified private test candidate.
 
 
-## Batch 6 continuation checkpoint — 2026-11-10
+## Batch 6 pre-close checkpoint (superseded) — 2026-11-10
 
-**Status: in progress; source work is being hardened, not declared complete.**
+**Status: superseded by the Batch 6 completion entry below.**
 
 Additional Batch 6 work now committed on `feature/standalone-core`:
 
@@ -364,7 +364,7 @@ Additional Batch 6 work now committed on `feature/standalone-core`:
 
 **Moderator workflow extension:** the separate `platinum.moderator.warn`, `mute`, `kick`, `tempban` and `reports` permissions now provide a least-privilege staff layer. `/platinum moderate` supports reason-recorded warnings, persistent timed chat mutes (up to 7 days), kicks, Paper profile temporary bans (up to 30 days), and removal of mutes or bans created by this moderation system. Moderators cannot sanction operators, administrators or developers; administrators retain override access. Reports, recent staff actions and warn/mute/kick/tempban selection are available in Nether Star Community pages. Moderators select a target and action in the GUI, then enter the reason privately in chat; `/platinum moderate` remains a staff shortcut. Granting `platinum.moderator` assigns the moderator role and its child capabilities; individual nodes can also be assigned separately. Staff permissions are assigned by the server permission system; Platinum does not auto-promote players.
 
-**Remaining Batch 6 scope:** guild bank, title unlocks/selections and cosmetic achievement rewards, and end-to-end property/GUI acceptance still need implementation or explicit deferral. The guild bank is deliberately held until the economy supports one atomic two-account transfer; chaining separate withdraw/deposit calls could strand funds after a crash. No clean build, runtime test, JAR or live MineKeep change is claimed.
+**Remaining Batch 6 scope at this earlier checkpoint:** the guild bank and GUI acceptance were still open. Title unlocks/selections and cosmetic ownership were implemented in the later completion commits. The guild bank remains deliberately deferred until a durable atomic two-account transfer and recovery tests exist.
 
 
 ## Batch 6 source completion — 2026-11-10
@@ -381,3 +381,24 @@ The spawn-village editor, property claims/protection/homes/furniture, quests/cha
 See [Batch 6 Completion](BATCH_6_COMPLETION.md) for the full implementation inventory, evidence labels and acceptance checklist.
 
 **Next source batch:** Batch 7 — world/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities. Build/test execution, Paper runtime acceptance, JAR creation, merge/release and MineKeep changes remain separate and are not authorised by Batch 6 completion.
+
+
+## Batch 7 source completion — 2026-11-10
+
+**Status: first playable world/adventure vertical slice complete; verification pending.**
+
+Implemented on `feature/standalone-core`:
+- Native Adventure module: hostile creature bestiary, first-discovery tracking, biome exploration, registered vanilla tameable companions with owner checks, configurable companion cap and sneak-interact sit/follow control.
+- Rotating Wildlife Survey activity with bounded target catalogue, duration/interval/goal clamps, profile-backed per-player progress and save-before-reward completion.
+- Native Vehicle module: profile-owned starter minecart, rail-only deployment, clear-space check, persistent owner marker, owner-only entry/damage/destruction and duplicate prevention across loaded worlds.
+- Marker-based racing: gold start → emerald checkpoint → diamond finish, persistent completion/best-time counters and save-before-XP reward. Pure checkpoint-order rules have three focused tests committed.
+- Nether Star Adventure & Bestiary page, Garage action and Admin & Developer Adventure/Vehicle toggles.
+- All Batch 7 feature switches default OFF. No world blocks are generated or changed.
+
+**Explicit future expansion:** authored custom creature models/spawn tables, pet storage/recall/loyalty/abilities, full habitat ecology/migration/seasons, invasions/meteor/world-boss director, custom free-driving vehicles/physics/fuel/repair/upgrades, course editor and race leaderboards remain in the master feature-gap register. Current vehicle is a rail-bound minecart, not a car.
+
+See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation inventory, boundaries and staging acceptance.
+
+**Verification remains outstanding:** clean Gradle build, full tests, disposable Paper 26.1.2 boot, Java/Bedrock acceptance and a verified JAR. No merge, release, production config change or MineKeep deployment was made.
+
+**Next work package:** Batch 8 — integration hardening and disposable staging acceptance. Keep release and live-server operations separate and Owner-approved.
