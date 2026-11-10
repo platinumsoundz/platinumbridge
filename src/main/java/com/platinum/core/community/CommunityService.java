@@ -133,6 +133,7 @@ public final class CommunityService implements Listener {
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         long now=System.currentTimeMillis(),duration=hours*3_600_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
         Date expires=new Date(until);var offline=Bukkit.getOfflinePlayer(targetName);
+        if(offline.isBanned())return false;
         offline.ban(clean,expires,moderator.getName());
         YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
         y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".reason",clean);
