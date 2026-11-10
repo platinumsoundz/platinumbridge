@@ -9,6 +9,11 @@ public final class EncounterRules {
 
     private EncounterRules() { }
 
+    /** Only persisted world-event hordes may resume after a restart; boss fights must restart cleanly. */
+    public static boolean mayResume(Type type, State state) {
+        return type == Type.HORDE && state == State.INTERRUPTED;
+    }
+
     public static double acceptedDamage(double damage) {
         if (!Double.isFinite(damage) || damage <= 0.0D) return 0.0D;
         return Math.min(MAXIMUM_DAMAGE_PER_HIT, damage);
