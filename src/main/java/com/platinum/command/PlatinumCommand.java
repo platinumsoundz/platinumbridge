@@ -221,22 +221,24 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (sender instanceof Player && !requireCapability(sender, "developer.diagnostics")) return;
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_GOLD + "PlatinumBridge Debug (read-only)");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum debug");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum debug menu");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum debug modules");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum debug health");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum debug test menu");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum debug test commands");
-            sender.sendMessage(LEGACY_GRAY + "Console can run these checks without joining the server.");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug                 - short overview");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug core             - core and command checks");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug modules [page]   - module states, 10 per page");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug integrations [page] - installed plugins, 10 per page");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug errors [page]    - recorded conditions, 10 per page");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug storage          - data-folder/report checks");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug all [page]       - full read-only summary, 10 lines per page");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug test <menu|commands>");
+            sender.sendMessage(LEGACY_GRAY + "Console use is supported. These checks do not repair or change anything.");
+            sender.sendMessage(LEGACY_GRAY + "Only detected/recorded issues can be listed; this is not a guarantee that every bug is found.");
             return;
         }
+
         String section = args[1].toLowerCase(java.util.Locale.ROOT);
         if ("test".equals(section)) {
             if (args.length != 3) {
                 sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum debug test <menu|commands>");
-                return;
-            }
-            if ("menu".equalsIgnoreCase(args[2])) {
+            } else if ("menu".equalsIgnoreCase(args[2])) {
                 debugMenu(sender, true);
             } else if ("commands".equalsIgnoreCase(args[2])) {
                 debugCommands(sender);
@@ -245,28 +247,201 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             return;
         }
-        switch (section) {
-            case "menu" -> debugMenu(sender, false);
-            case "modules" -> debugModules(sender);
-            case "health" -> debugHealth(sender);
-            default -> {
-                sender.sendMessage(LEGACY_GOLD + "PlatinumBridge Debug Summary");
-                debugCommands(sender);
-                debugMenu(sender, false);
-                var registry = plugin.getModuleRegistry();
-                if (registry == null) {
-                    sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
-                } else {
-                    long failed = registry.snapshots().stream().filter(m ->
-                            m.state() == com.platinum.core.module.ModuleState.FAILED).count();
-                    long blocked = registry.snapshots().stream().filter(m ->
-                            m.state() == com.platinum.core.module.ModuleState.BLOCKED).count();
-                    sender.sendMessage(LEGACY_GRAY + "Modules: " + registry.snapshots().size()
-                            + " registered | " + failed + " failed | " + blocked + " blocked");
-                }
-                sender.sendMessage(LEGACY_GRAY + "Use /platinum debug help for individual checks.");
+
+        int page = 1;
+        if (args.length >= 3) {
+            try {
+                page = Integer.parseInt(args[2]);
+                if (page < 1) throw new NumberFormatException();
+            } catch (NumberFormatException invalid) {
+                sender.sendMessage(LEGACY_RED + "Page must be a whole number starting at 1.");
+                return;
             }
         }
+        switch (section) {
+            case "core", "health" -> debugPage(sender, "Core systems", debugCoreLines(), page, 10);
+            case "menu" -> debugMenu(sender, false);
+            case "commands" -> debugCommands(sender);
+            case "modules" -> debugPage(sender, "Gameplay modules", debugModuleLines(), page, 10);
+            case "integrations" -> debugPage(sender, "Installed plugin integrations", debugIntegrationLines(), page, 10);
+            case "errors", "diagnostics" -> debugPage(sender, "Recorded diagnostics", debugErrorLines(), page, 10);
+            case "storage" -> debugPage(sender, "Storage checks", debugStorageLines(), page, 10);
+            case "all" -> debugPage(sender, "Full read-only diagnostics", debugAllLines(), page, 10);
+            default -> debugPage(sender, "Debug overview", debugOverviewLines(), 1, 10);
+        }
+    }
+
+    private void debugPage(CommandSender sender, String title, List<String> lines, int page, int pageSize) {
+        int totalPages = Math.max(1, (lines.size() + pageSize - 1) / pageSize);
+        if (page > totalPages) {
+            sender.sendMessage(LEGACY_YELLOW + "Page " + page + " does not exist. Available pages: 1-" + totalPages + ".");
+            return;
+        }
+        sender.sendMessage(LEGACY_GOLD + "=== " + title + " | Page " + page + "/" + totalPages + " ===");
+        int from = (page - 1) * pageSize;
+        int to = Math.min(lines.size(), from + pageSize);
+        for (int index = from; index < to; index++) sender.sendMessage(lines.get(index));
+        if (totalPages > 1) {
+            sender.sendMessage(LEGACY_GRAY + "Next: /platinum debug "
+                    + (title.equals("Gameplay modules") ? "modules"
+                    : title.equals("Installed plugin integrations") ? "integrations"
+                    : title.equals("Recorded diagnostics") ? "errors"
+                    : title.equals("Storage checks") ? "storage" : "all")
+                    + " " + Math.min(totalPages, page + 1)
+                    + " | Previous: " + Math.max(1, page - 1));
+        }
+        sender.sendMessage(LEGACY_DARK_GRAY + "Read-only checks; no repairs, reloads or configuration changes performed.");
+    }
+
+    private List<String> debugOverviewLines() {
+        List<String> lines = new ArrayList<>();
+        lines.addAll(debugCoreLines());
+        var registry = plugin.getModuleRegistry();
+        if (registry == null) {
+            lines.add(LEGACY_RED + "Modules: NOT AVAILABLE (registry missing)");
+        } else {
+            var modules = registry.snapshots();
+            long failed = modules.stream().filter(m -> m.state() == com.platinum.core.module.ModuleState.FAILED).count();
+            long blocked = modules.stream().filter(m -> m.state() == com.platinum.core.module.ModuleState.BLOCKED).count();
+            long degraded = modules.stream().filter(m -> m.state() == com.platinum.core.module.ModuleState.DEGRADED).count();
+            lines.add((failed + blocked + degraded == 0 ? LEGACY_GREEN : LEGACY_YELLOW)
+                    + "Modules: " + modules.size() + " registered | " + failed + " failed | "
+                    + blocked + " blocked | " + degraded + " degraded");
+        }
+        var diagnostics = plugin.getDiagnosticService();
+        if (diagnostics == null) {
+            lines.add(LEGACY_RED + "Diagnostics collector: NOT AVAILABLE");
+        } else {
+            lines.add((diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR)
+                    + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL) == 0
+                    ? LEGACY_GREEN : LEGACY_RED)
+                    + "Recorded conditions: " + diagnostics.entries().size()
+                    + " | errors " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR)
+                    + " | critical " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL)
+                    + " | warnings " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING));
+        }
+        lines.add(LEGACY_GRAY + "Use /platinum debug all 1 for the complete paginated check list.");
+        return lines;
+    }
+
+    private List<String> debugCoreLines() {
+        List<String> lines = new ArrayList<>();
+        boolean enabled = plugin.isEnabled();
+        lines.add((enabled ? LEGACY_GREEN : LEGACY_RED) + "Plugin lifecycle: " + (enabled ? "ENABLED" : "DISABLED"));
+        lines.add(LEGACY_GRAY + "Server: " + Bukkit.getName() + " | API: " + Bukkit.getBukkitVersion());
+        lines.add(LEGACY_GRAY + "Java runtime: " + System.getProperty("java.version"));
+        org.bukkit.command.PluginCommand root = plugin.getCommand("platinum");
+        org.bukkit.command.PluginCommand menuCommand = plugin.getCommand("menu");
+        lines.add((root != null && root.getExecutor() != null ? LEGACY_GREEN : LEGACY_RED)
+                + "/platinum command: " + (root != null && root.getExecutor() != null ? "REGISTERED" : "MISSING"));
+        lines.add((menuCommand != null && menuCommand.getExecutor() != null ? LEGACY_GREEN : LEGACY_RED)
+                + "/menu command: " + (menuCommand != null && menuCommand.getExecutor() != null ? "REGISTERED" : "MISSING"));
+        lines.add((plugin.getPlatinumMenu() != null ? LEGACY_GREEN : LEGACY_RED)
+                + "Menu service: " + (plugin.getPlatinumMenu() != null ? "INITIALIZED" : "MISSING"));
+        lines.add(LEGACY_GRAY + "Player GUI rendering: NOT TESTED by console diagnostics");
+        return lines;
+    }
+
+    private List<String> debugModuleLines() {
+        List<String> lines = new ArrayList<>();
+        var registry = plugin.getModuleRegistry();
+        if (registry == null) {
+            lines.add(LEGACY_RED + "Module registry: NOT INITIALIZED");
+            return lines;
+        }
+        for (var module : registry.snapshots()) {
+            String colour = switch (module.state()) {
+                case ENABLED -> LEGACY_GREEN;
+                case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
+                case FAILED -> LEGACY_RED;
+                default -> LEGACY_GRAY;
+            };
+            lines.add(colour + module.id() + LEGACY_GRAY + " — " + module.state()
+                    + (module.lastError().isBlank() ? "" : LEGACY_RED + " | " + module.lastError()));
+        }
+        if (lines.isEmpty()) lines.add(LEGACY_GRAY + "No modules are registered.");
+        return lines;
+    }
+
+    private List<String> debugIntegrationLines() {
+        List<String> lines = new ArrayList<>();
+        org.bukkit.plugin.Plugin[] installed = Bukkit.getPluginManager().getPlugins();
+        lines.add(LEGACY_GRAY + "Installed plugins: " + installed.length
+                + " (presence/enabled state only; compatibility is not automatically proven)");
+        for (org.bukkit.plugin.Plugin external : installed) {
+            if (external == plugin) continue;
+            lines.add((external.isEnabled() ? LEGACY_GREEN : LEGACY_YELLOW)
+                    + external.getName() + " " + external.getDescription().getVersion()
+                    + (external.isEnabled() ? " | ENABLED" : " | DISABLED"));
+        }
+        if (installed.length <= 1) lines.add(LEGACY_GRAY + "No other plugins were found.");
+        return lines;
+    }
+
+    private List<String> debugErrorLines() {
+        List<String> lines = new ArrayList<>();
+        var diagnostics = plugin.getDiagnosticService();
+        if (diagnostics == null) {
+            lines.add(LEGACY_RED + "Diagnostics collector: NOT INITIALIZED");
+            return lines;
+        }
+        long info = diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.INFO);
+        long warnings = diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING);
+        long errors = diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR);
+        long critical = diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL);
+        lines.add(LEGACY_GRAY + "Recorded unique conditions: " + diagnostics.entries().size()
+                + " | INFO " + info + " | WARNING " + warnings + " | ERROR " + errors + " | CRITICAL " + critical);
+        lines.add(LEGACY_GRAY + "Collector limit: " + com.platinum.core.diagnostics.DiagnosticService.MAX_ENTRIES
+                + " | dropped: " + diagnostics.droppedEntries());
+        var entries = diagnostics.search("", null, 0, com.platinum.core.diagnostics.DiagnosticService.MAX_ENTRIES);
+        if (entries.isEmpty()) {
+            lines.add(LEGACY_GREEN + "No conditions have been recorded in this plugin run.");
+        } else {
+            for (var entry : entries) {
+                String colour = switch (entry.severity()) {
+                    case INFO -> LEGACY_GRAY;
+                    case WARNING -> LEGACY_YELLOW;
+                    case ERROR, CRITICAL -> LEGACY_RED;
+                };
+                lines.add(colour + entry.id() + " [" + entry.severity() + "] "
+                        + entry.system() + " / " + entry.phase() + " | x" + entry.occurrences()
+                        + (entry.recovered() ? " | RECOVERED" : "")
+                        + " | " + entry.message());
+            }
+        }
+        lines.add(LEGACY_GRAY + "This lists recorded conditions only; it cannot reveal every undetected bug.");
+        return lines;
+    }
+
+    private List<String> debugStorageLines() {
+        List<String> lines = new ArrayList<>();
+        java.nio.file.Path folder = plugin.getDataFolder().toPath();
+        boolean exists = java.nio.file.Files.isDirectory(folder);
+        boolean writable = exists && java.nio.file.Files.isWritable(folder);
+        lines.add((exists ? LEGACY_GREEN : LEGACY_RED) + "Plugin data folder exists: " + exists);
+        lines.add((writable ? LEGACY_GREEN : LEGACY_RED) + "Plugin data folder reports writable: " + writable);
+        java.nio.file.Path report = folder.resolve("diagnostics").resolve("latest-report.txt");
+        lines.add((java.nio.file.Files.isRegularFile(report) ? LEGACY_GREEN : LEGACY_YELLOW)
+                + "Latest diagnostic report: "
+                + (java.nio.file.Files.isRegularFile(report) ? "PRESENT" : "NOT PRESENT"));
+        lines.add(LEGACY_GRAY + "Deep read/write and save/reload probes: NOT RUN (no files are changed by this check).");
+        return lines;
+    }
+
+    private List<String> debugAllLines() {
+        List<String> lines = new ArrayList<>();
+        lines.add(LEGACY_AQUA + "[1] CORE");
+        lines.addAll(debugCoreLines());
+        lines.add(LEGACY_AQUA + "[2] MODULES");
+        lines.addAll(debugModuleLines());
+        lines.add(LEGACY_AQUA + "[3] INTEGRATIONS");
+        lines.addAll(debugIntegrationLines());
+        lines.add(LEGACY_AQUA + "[4] RECORDED ERRORS");
+        lines.addAll(debugErrorLines());
+        lines.add(LEGACY_AQUA + "[5] STORAGE");
+        lines.addAll(debugStorageLines());
+        lines.add(LEGACY_YELLOW + "Live gameplay, permissions per player, GUI rendering and performance stress: NOT TESTED here.");
+        return lines;
     }
 
     private void debugMenu(CommandSender sender, boolean test) {
@@ -288,48 +463,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_RED + "Menu cannot be considered ready. Check startup logs for menu construction or command binding failures.");
         }
         sender.sendMessage(LEGACY_DARK_GRAY + "Read-only: no inventory opened and no player data changed.");
-    }
-
-    private void debugModules(CommandSender sender) {
-        var registry = plugin.getModuleRegistry();
-        sender.sendMessage(LEGACY_GOLD + "Platinum module states");
-        if (registry == null) {
-            sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
-            return;
-        }
-        for (var module : registry.snapshots()) {
-            String colour = switch (module.state()) {
-                case ENABLED -> LEGACY_GREEN;
-                case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
-                case FAILED -> LEGACY_RED;
-                default -> LEGACY_GRAY;
-            };
-            sender.sendMessage(colour + module.id() + LEGACY_GRAY + " — " + module.state());
-            if (!module.lastError().isBlank()) sender.sendMessage(LEGACY_RED + "  " + module.lastError());
-        }
-    }
-
-    private void debugHealth(CommandSender sender) {
-        sender.sendMessage(LEGACY_GOLD + "Platinum runtime health (read-only)");
-        sender.sendMessage(LEGACY_GRAY + "Server: " + Bukkit.getName()
-                + " | Minecraft/API: " + Bukkit.getBukkitVersion());
-        sender.sendMessage(LEGACY_GRAY + "Java: " + System.getProperty("java.version"));
-        sender.sendMessage((plugin.isEnabled() ? LEGACY_GREEN : LEGACY_RED)
-                + "Plugin enabled: " + plugin.isEnabled());
-        sender.sendMessage((plugin.getPlatinumMenu() != null ? LEGACY_GREEN : LEGACY_RED)
-                + "Menu service: " + (plugin.getPlatinumMenu() != null ? "INITIALIZED" : "MISSING"));
-        var registry = plugin.getModuleRegistry();
-        if (registry == null) {
-            sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
-        } else {
-            long failed = registry.snapshots().stream().filter(m ->
-                    m.state() == com.platinum.core.module.ModuleState.FAILED).count();
-            long blocked = registry.snapshots().stream().filter(m ->
-                    m.state() == com.platinum.core.module.ModuleState.BLOCKED).count();
-            sender.sendMessage(LEGACY_GRAY + "Modules: " + registry.snapshots().size()
-                    + " registered | " + failed + " failed | " + blocked + " blocked");
-        }
-        sender.sendMessage(LEGACY_DARK_GRAY + "No reloads, repairs or configuration changes performed.");
     }
 
     private void debugCommands(CommandSender sender) {
