@@ -156,6 +156,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public boolean isEditing(UUID playerId) { return editing.contains(playerId); }
+    public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
     public Result giveRegionWand(Player actor){
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))return new Result(false,"Developer permission is required.",0);
         ItemStack wand=new ItemStack(Material.GOLDEN_HOE);ItemMeta meta=wand.getItemMeta();
