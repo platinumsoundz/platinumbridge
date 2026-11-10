@@ -473,26 +473,30 @@ public final class SurvivalModule implements PlatinumModule {
         if (damage <= 0.0D) return;
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
-            Long end = acidStorms.get(player.getWorld().getUID());
-            if (end == null || now >= end || !isExposedToAcidRain(player)) continue;
-            UUID id = player.getUniqueId();
-            if (now - lastAcidExposure.getOrDefault(id, 0L) < intervalMillis) continue;
-            double protectionPerPiece = Math.max(0.0D, Math.min(0.25D,
-                    config.getDouble("core.survival.events.acid-rain-leather-protection-per-piece", 0.15D)));
-            int leatherPieces = 0;
-            for (ItemStack armour : player.getInventory().getArmorContents()) {
-                if (armour != null && switch (armour.getType()) {
-                    case LEATHER_HELMET, LEATHER_CHESTPLATE, LEATHER_LEGGINGS, LEATHER_BOOTS -> true;
-                    default -> false;
-                }) leatherPieces++;
+            try {
+                if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
+                Long end = acidStorms.get(player.getWorld().getUID());
+                if (end == null || now >= end || !isExposedToAcidRain(player)) continue;
+                UUID id = player.getUniqueId();
+                if (now - lastAcidExposure.getOrDefault(id, 0L) < intervalMillis) continue;
+                double protectionPerPiece = Math.max(0.0D, Math.min(0.25D,
+                        config.getDouble("core.survival.events.acid-rain-leather-protection-per-piece", 0.15D)));
+                int leatherPieces = 0;
+                for (ItemStack armour : player.getInventory().getArmorContents()) {
+                    if (armour != null && switch (armour.getType()) {
+                        case LEATHER_HELMET, LEATHER_CHESTPLATE, LEATHER_LEGGINGS, LEATHER_BOOTS -> true;
+                        default -> false;
+                    }) leatherPieces++;
+                }
+                double protectedDamage = damage * Math.max(0.0D, 1.0D - protectionPerPiece * leatherPieces);
+                if (protectedDamage <= 0.0D) continue;
+                player.damage(protectedDamage);
+                lastAcidExposure.put(id, now);
+                player.sendActionBar(net.kyori.adventure.text.Component.text(
+                        "Acid rain is burning your skin! Find shelter."));
+            } catch (RuntimeException failure) {
+                reportFailure("acid rain exposure", player, failure);
             }
-            double protectedDamage = damage * Math.max(0.0D, 1.0D - protectionPerPiece * leatherPieces);
-            if (protectedDamage <= 0.0D) continue;
-            player.damage(protectedDamage);
-            lastAcidExposure.put(id, now);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
-                    "Acid rain is burning your skin! Find shelter."));
         }
     }
 
