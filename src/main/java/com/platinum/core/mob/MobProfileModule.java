@@ -36,6 +36,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
     private long mobTrackerPulse;
 
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("hud", "ui"); }
+
     @Override public String id() { return "mob-profiles"; }
     @Override public String displayName() { return "Mob Profiles and Rank Foundation"; }
 
