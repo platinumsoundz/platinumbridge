@@ -698,6 +698,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         List<UUID> choices=new ArrayList<>();
         if("friends".equals(action))choices.addAll(plugin.getCommunityModule().service().friends(player.getUniqueId()));
         else if("untrust".equals(action))choices.addAll(plugin.getPropertyModule().service().trusted(player));
+        else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else{
             List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
             online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
@@ -706,14 +707,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         String payload=action+"|"+String.join(",",choices.stream().map(UUID::toString).toList());
         Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
                 "friends".equals(action)?ChatColor.DARK_AQUA+"Your Friends":
-                        "untrust".equals(action)?ChatColor.DARK_AQUA+"Trusted Builders":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
+                        "untrust".equals(action)?ChatColor.DARK_AQUA+"Trusted Builders":
+                        "officer".equals(action)?ChatColor.GOLD+"Guild Members • Officer Ranks":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
-                            "untrust".equals(action)?Material.BARRIER:Material.PLAYER_HEAD,
-                    ("untrust".equals(action)?ChatColor.RED:ChatColor.AQUA)+(name==null?id.toString():name),
+                            "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:Material.PLAYER_HEAD,
+                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:ChatColor.AQUA)+(name==null?id.toString():name),
                     "friends".equals(action)?"Click to remove this friend.":
-                            "untrust".equals(action)?"Click to revoke property build access.":"Click to "+action+" with this player."));
+                            "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":"Click to "+action+" with this player."));
         }
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
