@@ -26,7 +26,7 @@ class FeatureOwnershipRegistryTest {
         assertEquals(FeatureProvider.PLATINUM,
                 registry.resolve("economy", "new_world", "platinum").orElseThrow().provider());
         assertEquals(FeatureProvider.DISABLED,
-                registry.resolve("economy", "special_test_world", "platinum").orElseThrow().provider());
+                registry.resolve("economy", "special test world", "platinum").orElseThrow().provider());
     }
 
     @Test
