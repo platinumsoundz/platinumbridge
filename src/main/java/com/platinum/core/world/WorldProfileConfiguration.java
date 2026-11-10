@@ -35,7 +35,10 @@ public record WorldProfileConfiguration(WorldProfileRegistry worldProfiles,
 
         ConfigurationSection definitions = profileSection.getConfigurationSection("profiles");
         if (definitions == null || definitions.getKeys(false).isEmpty()) {
-            throw new IllegalArgumentException("At least one world profile must be defined.");
+            // Older server installations may retain a partial section from an earlier
+            // configuration version. Empty definitions are not a reason to disable the
+            // entire plugin: keep worlds legacy-owned until profiles are configured.
+            return safeDefaults(core);
         }
 
         List<WorldProfile> profiles = new ArrayList<>();
@@ -71,13 +74,20 @@ public record WorldProfileConfiguration(WorldProfileRegistry worldProfiles,
     }
 
     public static WorldProfileConfiguration safeDefaults() {
+        return safeDefaults(null);
+    }
+
+    private static WorldProfileConfiguration safeDefaults(ConfigurationSection core) {
         WorldProfileRegistry profiles = new WorldProfileRegistry(
                 List.of(
                         new WorldProfile("legacy", WorldProfile.Kind.LEGACY),
                         new WorldProfile("platinum", WorldProfile.Kind.PLATINUM)),
                 Map.of(),
                 "legacy");
-        return new WorldProfileConfiguration(profiles, new FeatureOwnershipRegistry(List.of()));
+        List<FeatureOwnership> ownership = core == null
+                ? List.of()
+                : parseOwnership(core.getConfigurationSection("feature-ownership"));
+        return new WorldProfileConfiguration(profiles, new FeatureOwnershipRegistry(ownership));
     }
 
     private static List<FeatureOwnership> parseOwnership(ConfigurationSection root) {
