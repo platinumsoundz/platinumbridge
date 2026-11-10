@@ -11,6 +11,7 @@ import com.platinum.core.diagnostics.BootstrapStageRunner;
 import com.platinum.core.security.CapabilityService;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
+import com.platinum.core.profile.CharacterBuildModule;
 import com.platinum.core.profile.ProgressionGameplayModule;
 import com.platinum.core.profile.ProgressionUnlockService;
 import com.platinum.core.profile.SkillProgressionModule;
@@ -89,6 +90,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private PlaceholderModule placeholderModule;
     private ShopModule shopModule;
     private SkillProgressionModule skillProgressionModule;
+    private CharacterBuildModule characterBuildModule;
     private SurvivalModule survivalModule;
     private ForgeModule forgeModule;
     private TradeModule tradeModule;
@@ -154,6 +156,8 @@ public class Platinum extends JavaPlugin implements Listener {
             shopModule = moduleRegistry.registerSafely("shop", ShopModule::new);
             skillProgressionModule = moduleRegistry.registerSafely(
                     "skills", () -> new SkillProgressionModule(this));
+            characterBuildModule = moduleRegistry.registerSafely("character-build",
+                    () -> new CharacterBuildModule(this));
             professionModule = moduleRegistry.registerSafely("professions",
                     () -> new ProfessionModule(this, playerProfileModule, skillProgressionModule));
             hudModule = moduleRegistry.registerSafely("hud", HudModule::new);
@@ -429,6 +433,10 @@ public class Platinum extends JavaPlugin implements Listener {
     }
 
     public PlatinumMenu getPlatinumMenu() { return platinumMenu; }
+
+    public CharacterBuildModule getCharacterBuildModule() {
+        return characterBuildModule;
+    }
 
     public ProfessionModule getProfessionModule() {
         if (professionModule == null) throw new IllegalStateException("Profession module is not initialized.");
