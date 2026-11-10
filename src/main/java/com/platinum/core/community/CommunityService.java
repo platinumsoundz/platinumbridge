@@ -74,10 +74,13 @@ public final class CommunityService implements Listener {
         row.put("target",target);row.put("reason",reason);row.put("created-at",System.currentTimeMillis());row.put("expires-at",expiresAt);
         rows.add(row);if(rows.size()>1000)rows= new ArrayList<>(rows.subList(rows.size()-1000,rows.size()));y.set("actions",rows);
     }
+    private boolean protectedStaffTarget(Player target){
+        return target==null||target.isOp()||target.hasPermission("platinum.admin")||target.hasPermission("platinum.developer");
+    }
     public synchronized boolean warn(Player moderator,Player target,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||!plugin.getCapabilityService().allows(moderator,"moderator.players.warn")
-                ||target==null||moderator.getUniqueId().equals(target.getUniqueId()))return false;
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(target))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"WARN",target.getUniqueId().toString(),clean,0L);
         if(!saveModeration(y))return false;
@@ -88,7 +91,7 @@ public final class CommunityService implements Listener {
     public synchronized boolean mute(Player moderator,Player target,long minutes,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||!plugin.getCapabilityService().allows(moderator,"moderator.players.mute")
-                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||minutes<1||minutes>10080)return false;
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(target)||minutes<1||minutes>10080)return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         long now=System.currentTimeMillis(),duration=minutes*60_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
         YamlConfiguration y=moderationCopy();String path="mutes."+target.getUniqueId();
@@ -113,7 +116,7 @@ public final class CommunityService implements Listener {
     public synchronized boolean kick(Player moderator,Player target,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||!plugin.getCapabilityService().allows(moderator,"moderator.players.kick")
-                ||target==null||moderator.getUniqueId().equals(target.getUniqueId()))return false;
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(target))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"KICK",target.getUniqueId().toString(),clean,0L);
         if(!saveModeration(y))return false;
@@ -125,22 +128,31 @@ public final class CommunityService implements Listener {
                 ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank()||hours<1||hours>720
                 ||targetName.equalsIgnoreCase(moderator.getName()))return false;
+        Player target=Bukkit.getPlayerExact(targetName);
+        if(protectedStaffTarget(target)||target==null)return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         long now=System.currentTimeMillis(),duration=hours*3_600_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
         Date expires=new Date(until);var offline=Bukkit.getOfflinePlayer(targetName);
         offline.ban(clean,expires,moderator.getName());
-        YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"TEMPBAN",targetName,clean,until);
+        YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
+        y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".reason",clean);
+        recordModeration(y,moderator,"TEMPBAN",target.getUniqueId().toString(),clean,until);
         if(!saveModeration(y)){offline.setBanned(false);return false;}
-        audit(moderator,"moderation.tempban",targetName,"SUCCESS","until:"+until+"; "+clean);
-        Player target=Bukkit.getPlayerExact(targetName);if(target!=null)target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
+        audit(moderator,"moderation.tempban",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
+        target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
         moderator.sendMessage(ChatColor.GREEN+targetName+" has been temporarily banned.");return true;
     }
     public synchronized boolean unban(Player moderator,String targetName){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank())return false;
-        var offline=Bukkit.getOfflinePlayer(targetName);if(!offline.isBanned())return false;
-        offline.setBanned(false);audit(moderator,"moderation.unban",targetName,"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+targetName+" has been unbanned.");return true;
+        var offline=Bukkit.getOfflinePlayer(targetName);UUID id=offline.getUniqueId();
+        YamlConfiguration y=moderationCopy();String banPath="bans."+id;
+        if(!y.contains(banPath)||!offline.isBanned())return false;
+        offline.setBanned(false);y.set(banPath,null);
+        recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
+        if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
+        audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+targetName+" has been unbanned.");return true;
     }
     public boolean isMuted(UUID player){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return false;
