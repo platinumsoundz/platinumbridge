@@ -5,7 +5,7 @@
 **Current work:** Batch 4 — economy, shops, trading and durable transactions (next)
 **Release status:** Not release-ready
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
-**Batch 3 final source commit:** `5b90179584f7e41289e78b32e245f7ac2c38375e`
+**Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`
 
 ## Owner rules
 
@@ -106,7 +106,7 @@ Batch 1 source implementation and test additions are committed. The tests have n
 
 ### Survival, RPG and environment integration
 - Existing thirst, stamina, body temperature, injury/condition, medical item, Blood Moon and Acid Rain foundations are now driven by elapsed-time-safe simulation calculations. The simulation interval is configurable from 5–300 seconds (10-second default); per-minute rates are scaled consistently rather than assuming each scheduler run represents one minute.
-- Infection exposure and stage progression preserve elapsed time across configured stage boundaries; periodic infection damage uses interval crossing instead of floating-point modulo. Food-poisoning recovery, injury recovery, temperature changes, dehydration damage and thirst drain are time-scaled. Bleeding has its own configurable damage interval.
+- Infection exposure and stage progression preserve elapsed time across configured stage boundaries; periodic infection damage uses interval crossing instead of floating-point modulo. Food-poisoning recovery, injury recovery, temperature changes, dehydration damage and thirst drain are time-scaled. Bleeding has its own one-second scheduler and configurable damage interval.
 - Added independent switches for thirst, stamina, temperature, injuries, food illness and world events. Blood Moon, Acid Rain and medical recipes retain separate switches.
 - Added 9 focused test cases: 7 survival simulation math cases and 2 survival configuration validation cases. Tests are committed but not executed in a verified build.
 - Added typed configuration validation for survival rates, thresholds, probabilities, intervals, durations, protection values and feature switches. Invalid known values use safe in-memory fallbacks; no silent YAML rewrite.
