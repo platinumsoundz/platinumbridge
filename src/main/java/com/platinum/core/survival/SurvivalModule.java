@@ -590,7 +590,9 @@ public final class SurvivalModule implements PlatinumModule {
                     || snapshot.status() == EventDirectorService.Status.RESOLUTION
                     || snapshot.status() == EventDirectorService.Status.COMPLETED
                     || snapshot.status() == EventDirectorService.Status.CANCELLED) {
-                if (previous != snapshot.status()) { cleanupHordeMobs(id); cleanupSupplyDrops(id); }
+                // Also clean restored entities when the first observed state is already terminal/paused.
+                cleanupHordeMobs(id);
+                cleanupSupplyDrops(id);
                 lastHordeWave.remove(id);
                 continue;
             }
