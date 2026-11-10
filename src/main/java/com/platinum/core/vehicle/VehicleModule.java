@@ -44,6 +44,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
     private NamespacedKey ownerKey;
 
     private record RaceState(long startedAt, boolean checkpointPassed) { }
+    private record MarkerHit(Marker marker, String identity) { }
 
     @Override public String id() { return "vehicles"; }
     @Override public String displayName() { return "Vehicle Garage and Racing"; }
@@ -65,17 +66,21 @@ public final class VehicleModule implements PlatinumModule, Listener {
 
     public boolean claimStarterVehicle(Player player) {
         if (!enabled("garage.enabled")) return false;
+        PlayerProfile profile = null;
+        boolean newlyGranted = false;
         try {
-            PlayerProfile profile = profile(player);
+            profile = profile(player);
             if (profile.ownsContent(STARTER_VEHICLE)) {
                 player.sendMessage(ChatColor.YELLOW + "Your starter minecart is already in your garage.");
                 return true;
             }
             profile.ownContent(STARTER_VEHICLE);
+            newlyGranted = true;
             save(player, profile);
             player.sendMessage(ChatColor.GREEN + "Starter minecart added to your garage.");
             return true;
         } catch (RuntimeException failure) {
+            if (profile != null && newlyGranted) profile.releaseContent(STARTER_VEHICLE);
             player.sendMessage(ChatColor.RED + "Your garage could not be saved. No vehicle was granted.");
             plugin.getLogger().warning("Starter vehicle ownership could not be saved: " + failure.getMessage());
             return false;
@@ -170,16 +175,14 @@ public final class VehicleModule implements PlatinumModule, Listener {
             lastMarkers.remove(player.getUniqueId());
             return;
         }
-        Marker marker = markerNear(event.getTo());
-        if (marker == null) {
+        MarkerHit hit = markerNear(event.getTo());
+        if (hit == null) {
             lastMarkers.remove(player.getUniqueId());
             return;
         }
-        String markerIdentity = marker.name() + ":" + event.getTo().getWorld().getUID() + ":"
-                + event.getTo().getBlockX() + ":" + event.getTo().getBlockY() + ":" + event.getTo().getBlockZ();
-        if (markerIdentity.equals(lastMarkers.put(player.getUniqueId(), markerIdentity))) return;
+        if (hit.identity().equals(lastMarkers.put(player.getUniqueId(), hit.identity()))) return;
         long now = System.currentTimeMillis();
-        switch (marker) {
+        switch (hit.marker()) {
             case START -> {
                 races.put(player.getUniqueId(), new RaceState(now, false));
                 player.sendMessage(ChatColor.GOLD + "Platinum Race started! Pass the emerald checkpoint, then reach the finish.");
@@ -204,31 +207,41 @@ public final class VehicleModule implements PlatinumModule, Listener {
         }
         long elapsed = Math.max(1L, now - state.startedAt());
         races.remove(player.getUniqueId());
+        PlayerProfile profile = null;
+        long oldCompleted = 0L, oldBest = 0L;
         try {
-            PlayerProfile profile = profile(player);
+            profile = profile(player);
+            oldCompleted = profile.longStatistic("adventure.racing.completed");
+            oldBest = profile.longStatistic("adventure.racing.best-ms");
             profile.addLongStatistic("adventure.racing.completed", 1L);
-            long best = profile.longStatistic("adventure.racing.best-ms");
-            if (best == 0L || elapsed < best) profile.setLongStatistic("adventure.racing.best-ms", elapsed);
+            if (oldBest == 0L || elapsed < oldBest) profile.setLongStatistic("adventure.racing.best-ms", elapsed);
             save(player, profile);
             int reward = clamp(plugin.getConfig().getInt("core.vehicles.racing.reward-xp", 25), 1, 250);
             player.giveExp(reward);
             player.sendMessage(ChatColor.GOLD + "Race complete in " + formatTime(elapsed) + "! +" + reward + " XP");
         } catch (RuntimeException failure) {
+            if (profile != null) {
+                profile.setLongStatistic("adventure.racing.completed", oldCompleted);
+                profile.setLongStatistic("adventure.racing.best-ms", oldBest);
+            }
             plugin.getLogger().warning("Race result could not be saved: " + failure.getMessage());
             player.sendMessage(ChatColor.RED + "Race completed, but your result could not be saved. Please tell staff.");
         }
     }
 
-    private Marker markerNear(Location location) {
+    private MarkerHit markerNear(Location location) {
         Material start = material("core.vehicles.racing.start-marker", Material.GOLD_BLOCK);
         Material checkpoint = material("core.vehicles.racing.checkpoint-marker", Material.EMERALD_BLOCK);
         Material finish = material("core.vehicles.racing.finish-marker", Material.DIAMOND_BLOCK);
         int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            Material found = location.getWorld().getBlockAt(x + dx, y + dy, z + dz).getType();
-            if (found == start) return Marker.START;
-            if (found == checkpoint) return Marker.CHECKPOINT;
-            if (found == finish) return Marker.FINISH;
+            Block block = location.getWorld().getBlockAt(x + dx, y + dy, z + dz);
+            Material found = block.getType();
+            Marker marker = found == start ? Marker.START
+                    : found == checkpoint ? Marker.CHECKPOINT
+                    : found == finish ? Marker.FINISH : null;
+            if (marker != null) return new MarkerHit(marker, marker.name() + ":" + block.getWorld().getUID()
+                    + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ());
         }
         return null;
     }
