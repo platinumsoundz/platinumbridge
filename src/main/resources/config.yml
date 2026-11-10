@@ -10,6 +10,11 @@ core:
       platinum:
         kind: PLATINUM
     assignments: {}
+  atlas:
+    landmarks:
+      # Explicit landmark entries only; no automatic world scan is enabled.
+      enabled: false
+      landmarks: []
   explorer:
     scope:
       # Requires explicit explorer.scope ownership by Platinum before the item can inspect anything.
