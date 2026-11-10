@@ -185,6 +185,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
             case QUESTS -> handleQuestClick(player, slot);
+            case ACHIEVEMENTS -> { if(slot==26)openQuestBoard(player); }
             case COMMUNITY -> handleCommunityClick(player, slot);
             case COMMUNITY_PLAYERS -> handleCommunityPlayersClick(player, holder.payload, slot);
             case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
@@ -572,10 +573,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         state.completed()?"Already completed":state.accepted()?"Click to abandon":"Click to accept"));
             }
         }catch(RuntimeException failure){player.sendMessage(ChatColor.RED+"Your quest data could not be loaded.");}
+        inventory.setItem(22,button(Material.NETHER_STAR,ChatColor.LIGHT_PURPLE+"Achievements","View your unlocked milestones."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleQuestClick(Player player,int slot){
         if(slot==26){openMain(player);return;}
+        if(slot==22){openAchievements(player);return;}
         int[] slots={11,13,15};var states=plugin.getQuestModule().service().states(player);
         for(int i=0;i<slots.length&&i<states.size();i++)if(slot==slots[i]){
             var state=states.get(i);if(state.completed())return;
@@ -583,6 +586,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             else plugin.getQuestModule().service().accept(player,state.quest().id());
             openQuestBoard(player);return;
         }
+    }
+
+    private void openAchievements(Player player){
+        Inventory inventory=createInventory(MenuPage.ACHIEVEMENTS,ChatColor.DARK_PURPLE+"Achievements");
+        var states=plugin.getQuestModule().service().achievements(player);int[] slots={10,12,14,16,20,22};
+        for(int i=0;i<states.size()&&i<slots.length;i++){
+            var state=states.get(i);var a=state.achievement();
+            inventory.setItem(slots[i],button(state.unlocked()?Material.LIME_DYE:a.icon(),
+                    (state.unlocked()?ChatColor.GREEN:ChatColor.GRAY)+a.title(),a.description(),
+                    state.unlocked()?"UNLOCKED":"LOCKED"));
+        }
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
 
     public void openCommunity(Player player){
@@ -2139,7 +2154,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, QUESTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
