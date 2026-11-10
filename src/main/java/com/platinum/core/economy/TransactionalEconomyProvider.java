@@ -18,4 +18,10 @@ public interface TransactionalEconomyProvider extends EconomyProvider {
                                              BigDecimal fee, UUID feeAccount, String transactionId) {
         throw new UnsupportedOperationException("This economy provider does not support atomic transfers.");
     }
+
+    /** Confirms that a durable transaction ID represents these exact transfer details. */
+    default boolean hasProcessedTransfer(UUID sender, UUID recipient, BigDecimal amount,
+                                         BigDecimal fee, UUID feeAccount, String transactionId) {
+        return false;
+    }
 }
