@@ -1,6 +1,7 @@
 package com.platinum.core.property;
 
 import com.platinum.Platinum;
+import com.platinum.core.spawn.SpawnVillageSafetyRules;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -138,14 +139,24 @@ public final class PropertyService implements Listener {
         boolean enabled=!y.getBoolean(path,false);y.set(path,enabled);
         return save(y,owner,"property.public_visits",claim.key());
     }
+    private boolean safeHome(Location location) {
+        if(location==null||location.getWorld()==null)return false;
+        World world=location.getWorld();
+        if(!world.isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4)||!world.getWorldBorder().isInside(location))return false;
+        Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
+        return feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()
+                &&!floor.isPassable()&&!floor.isLiquid()
+                &&!SpawnVillageSafetyRules.isHazardous(feet.getType())
+                &&!SpawnVillageSafetyRules.isHazardous(head.getType())
+                &&!SpawnVillageSafetyRules.isHazardous(floor.getType());
+    }
+
     public synchronized boolean hasPublicHome(UUID owner){
         if(owner==null)return false;YamlConfiguration y=load();String path="homes."+owner;
         World world=Bukkit.getWorld(y.getString(path+".world",""));if(world==null||!y.contains(path+".x"))return false;
         Location location=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"));
-        if(!world.isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4))return false;
-        Claim claim=claimAt(location);Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
-        return claim!=null&&claim.owner().equals(owner)&&publicVisits(claim)&&world.getWorldBorder().isInside(location)
-                &&feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()&&!floor.isPassable()&&!floor.isLiquid();
+        Claim claim=claimAt(location);
+        return claim!=null&&claim.owner().equals(owner)&&publicVisits(claim)&&safeHome(location);
     }
     public synchronized boolean visitPublicProperty(Player visitor,UUID owner){
         if(visitor==null||owner==null||visitor.getUniqueId().equals(owner)||!hasPublicHome(owner))return false;
@@ -153,10 +164,7 @@ public final class PropertyService implements Listener {
         if(world==null)return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
-        if(!world.isChunkLoaded(target.getBlockX()>>4,target.getBlockZ()>>4))return false;
-        Block feet=target.getBlock(),head=target.clone().add(0,1,0).getBlock(),floor=target.clone().subtract(0,1,0).getBlock();
-        if(!world.getWorldBorder().isInside(target)||!feet.isPassable()||!head.isPassable()
-                ||feet.isLiquid()||head.isLiquid()||floor.isPassable()||floor.isLiquid())return false;
+        if(!safeHome(target))return false;
         boolean moved=visitor.teleport(target);
         if(moved)audit(visitor,"property.public_visit",owner.toString(),"SUCCESS","read-only visitor teleport");
         return moved;
@@ -164,7 +172,8 @@ public final class PropertyService implements Listener {
 
     public synchronized boolean setHome(Player actor){
         Claim claim=current(actor);if(claim==null||!canBuild(claim,actor.getUniqueId()))return false;
-        Location l=actor.getLocation();YamlConfiguration y=copy();String path="homes."+actor.getUniqueId();
+        Location l=actor.getLocation();
+        if(!safeHome(l))return false;YamlConfiguration y=copy();String path="homes."+actor.getUniqueId();
         y.set(path+".world",l.getWorld().getName());y.set(path+".x",l.getX());y.set(path+".y",l.getY());y.set(path+".z",l.getZ());
         y.set(path+".yaw",l.getYaw());y.set(path+".pitch",l.getPitch());
         return save(y,actor,"property.home.set",claim.key());
@@ -174,11 +183,8 @@ public final class PropertyService implements Listener {
         if(world==null||!y.contains(path+".x"))return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
-        if(!world.isChunkLoaded(target.getBlockX()>>4,target.getBlockZ()>>4))return false;
         Claim claim=claimAt(target);
-        Block feet=target.getBlock(),head=target.clone().add(0,1,0).getBlock(),floor=target.clone().subtract(0,1,0).getBlock();
-        if(claim==null||!canBuild(claim,actor.getUniqueId())||!world.getWorldBorder().isInside(target)
-                ||!feet.isPassable()||!head.isPassable()||feet.isLiquid()||head.isLiquid()||floor.isPassable()||floor.isLiquid())return false;
+        if(claim==null||!canBuild(claim,actor.getUniqueId())||!safeHome(target))return false;
         boolean teleported=actor.teleport(target);if(teleported)try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");}catch(RuntimeException ignored){}
         return teleported;
     }
