@@ -13,7 +13,7 @@ public final class QuestModule implements PlatinumModule {
     private DungeonChallengeService dungeonService;
     @Override public String id(){return "quests";}
     @Override public String displayName(){return "Quests and Onboarding";}
-    @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles", "combat", "community");}
+    @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles", "combat", "community", "properties");}
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new QuestService(plugin,plugin.getPlayerProfileModule());
