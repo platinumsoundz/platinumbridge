@@ -118,10 +118,16 @@ public final class SpawnVillageService implements Listener {
                     org.bukkit.block.data.BlockData desired=Bukkit.createBlockData(data);
                     if(desired.getMaterial().isAir()){skipped++;continue;}
                     String before=block.getBlockData().getAsString();
+                    if(!region.world().isChunkLoaded(x>>4,z>>4)||!region.world().getWorldBorder().isInside(block.getLocation())){skipped++;continue;}
+                    int spawnRadius=Bukkit.getSpawnRadius();Location worldSpawn=region.world().getSpawnLocation();
+                    boolean inVanillaSpawnProtection=spawnRadius>0&&!actor.isOp()
+                            &&Math.abs(x-worldSpawn.getBlockX())<=spawnRadius
+                            &&Math.abs(z-worldSpawn.getBlockZ())<=spawnRadius;
+                    boolean vanillaCanBuild=!inVanillaSpawnProtection;
                     ApplyPlacement marker=new ApplyPlacement(actor.getUniqueId(),region.world().getUID(),x,y,z);
                     applyingPlacements.add(marker);
                     try{
-                        BlockCanBuildEvent buildEvent=new BlockCanBuildEvent(block,actor,desired,true,EquipmentSlot.HAND);
+                        BlockCanBuildEvent buildEvent=new BlockCanBuildEvent(block,actor,desired,vanillaCanBuild,EquipmentSlot.HAND);
                         Bukkit.getPluginManager().callEvent(buildEvent);
                         if(!buildEvent.isBuildable()){skipped++;continue;}
                         BlockPlaceEvent placeEvent=new BlockPlaceEvent(block,block.getState(),block.getRelative(BlockFace.DOWN),
