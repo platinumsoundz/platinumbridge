@@ -75,8 +75,13 @@ public final class GuardedEventRegistrar {
             Class<? extends Event> eventType =
                     (Class<? extends Event>) method.getParameterTypes()[0];
             HandlerFailureTracker tracker = new HandlerFailureTracker(DEFAULT_FAILURE_THRESHOLD);
-            EventExecutor executor = (ignored, event) -> invokeSafely(
-                    listener, method, event, tracker, diagnostics, system);
+            EventExecutor executor = (ignored, event) -> {
+                // Bukkit/Paper event subclasses can share a HandlerList with a parent event.
+                // Match Bukkit's normal listener behaviour: a handler must only receive
+                // instances of the exact event class (or one of its subclasses).
+                if (!isCompatibleEvent(eventType, event)) return;
+                invokeSafely(listener, method, event, tracker, diagnostics, system);
+            };
 
             try {
                 manager.registerEvent(eventType, listener, annotation.priority(), executor,
@@ -94,6 +99,10 @@ public final class GuardedEventRegistrar {
                 "Guarded event registration completed: " + registered + " of "
                         + handlers.size() + " handler(s) registered.", null);
         return registered;
+    }
+
+    static boolean isCompatibleEvent(Class<? extends Event> eventType, Event event) {
+        return eventType != null && event != null && eventType.isInstance(event);
     }
 
     private static void invokeSafely(Listener listener, Method method, Event event,
