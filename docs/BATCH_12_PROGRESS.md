@@ -13,16 +13,17 @@
 - Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps (100 participants/event and 16 action IDs/player), and one-time reward-claim markers. Completed event rewards are retained for seven days before history can be evicted.
 - Added event-state export/restore validation. Runtime event service does not edit blocks, load chunks, spawn entities or award rewards.
 
-### Runtime event adapters — Zombie Horde, Blizzard, Heatwave and Toxic Fog
-- The four supported event types are Zombie Horde, Blizzard, Heatwave and Toxic Fog. The director announces warning/active/resolution/completion/cancel phases to players inside the selected region.
+### Runtime event adapters — Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop
+- The five supported event types are Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop. The director announces warning/active/resolution/completion/cancel phases to players inside the selected region.
 - Active waves spawn only in already-loaded chunks, only while players are inside the opted-in region, with a 20-mob per-event cap, 50-mob global cap and intensity-scaled waves.
 - Event zombies carry a persistent event ID; player kills record in-region contribution. Mobs cannot target players outside the selected region. Event cleanup removes tagged mobs at pause/resolution/cancel/complete, and a chunk-load guard removes stale or out-of-region tagged mobs from previously unloaded chunks.
 - Player `/platinum event claim <event-id>` uses the shared atomic profile reward transaction. The profile claim marker and XP are saved together; it remains authoritative if the event-ledger save is interrupted.
 - **Blizzard:** regional body-temperature cooling; a nearby lit campfire reduces the cooling rate. Right-clicking a lit campfire inside the active region earns contribution, with a 60-second action cooldown.
 - **Heatwave:** regional body-temperature and thirst pressure. Drinking a water bottle inside the active region earns contribution, with a 60-second action cooldown.
 - **Toxic Fog:** regional custom-infection pressure scaled by event intensity; a solid roof directly above the player greatly reduces exposure. Milk consumed inside the event region reduces infection and can earn contribution with a 60-second anti-farm cooldown.
+- **Supply Drop:** a single bounded activation creates at most three tagged item entities at the region centre, and only if that chunk is already loaded. Items carry a persistent event ID and ten-minute expiry; pickups are restricted to players inside the active region and award contribution. Items are cleaned on pause, resolution, completion, cancellation, disabled feature state and stale chunk reload. Restored active events are marked as already attempted to avoid duplicate drops after restart; an unloaded/missing drop is not recreated automatically.
 - Player commands `/platinum event nearby`, `/platinum event status <id>` and `/platinum event claim <id>` show local events, contribution and claim eligibility. Completion announcements include the full event ID.
-- Other event kinds (Supply Drop, Drought, Flood and Meteor Shower, plus the legacy Blood Moon/Acid Rain labels) remain declared but cannot be enabled/scheduled through staff commands until their runtime adapters exist.
+- Drought, Flood and Meteor Shower, plus the legacy Blood Moon/Acid Rain labels, remain declared but cannot be enabled/scheduled through staff commands until their runtime adapters exist.
 
 ### Event persistence and staff controls
 - Added `plugins/Platinum/events/director.yml` persistence with 4 MiB size bound, staged writes, file forcing, atomic replacement and a backup.
@@ -48,7 +49,7 @@
 
 ## Remaining Batch 12 work
 
-1. Implement Supply Drop with bounded drop entities/items, objective tracking, expiry, cleanup and restart-safe recovery.
+1. Add a richer Supply Drop landing/claim objective, visible HUD progress and explicit restart recovery status. Current item adapter deliberately avoids forced chunk loads and duplicate respawn.
 2. Add event HUD/boss-bar progress and richer objective variety/contribution feedback across the four active adapters; implement bounded effects and cleanup for remaining event types.
 3. Add food and water contamination, disease stages, treatment and safe-water identification; current food-poisoning handling remains limited.
 4. Complete shelter material/heat/water scoring and player feedback; current shelter scoring is an initial roof/enclosure measure.
