@@ -484,7 +484,27 @@ public final class CommunityService implements Listener {
     @EventHandler
     public void onMailCompose(AsyncPlayerChatEvent event){
         UUID sender=event.getPlayer().getUniqueId();
-        if(isMuted(sender)){event.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->event.getPlayer().sendMessage("§cYou are muted and cannot send chat messages."));return;}UUID reportTarget=pendingReports.remove(sender);
+        if(isMuted(sender)){event.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->event.getPlayer().sendMessage("§cYou are muted and cannot send chat messages."));return;}
+        PendingModeration moderation=pendingModeration.remove(sender);
+        if(moderation!=null){
+            event.setCancelled(true);String reason=event.getMessage()==null?"":event.getMessage().trim();
+            Bukkit.getScheduler().runTask(plugin,()->{
+                Player moderator=event.getPlayer();
+                if(reason.equalsIgnoreCase("cancel")){moderator.sendMessage("§7Moderation action cancelled.");return;}
+                Player target=Bukkit.getPlayer(moderation.target());
+                if(target==null){moderator.sendMessage("§cTarget is no longer online; no action was taken.");return;}
+                boolean success=switch(moderation.action()){
+                    case "WARN"->warn(moderator,target,reason);
+                    case "MUTE"->mute(moderator,target,moderation.duration(),reason);
+                    case "KICK"->kick(moderator,target,reason);
+                    case "TEMPBAN"->tempBan(moderator,target.getName(),moderation.duration(),reason);
+                    default->false;
+                };
+                if(!success)moderator.sendMessage("§cModeration action failed. Check reason length, permissions and target status.");
+            });
+            return;
+        }
+        UUID reportTarget=pendingReports.remove(sender);
         UUID recipient=reportTarget==null?pendingMail.remove(sender):null;
         if(reportTarget==null&&recipient==null)return;
         event.setCancelled(true);String body=event.getMessage()==null?"":event.getMessage().trim();
