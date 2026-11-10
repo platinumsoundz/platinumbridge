@@ -402,6 +402,9 @@ core:
       by-events: false
       by-player-progression: false
       by-party-size: false
+      by-mob-type: false
+      # Per-type values are optional and ignored unless by-mob-type is enabled.
+      mob-type-multipliers: {}
       # Event adapters may set this bounded global context factor while an event is active.
       event-multiplier: 1.0
       # Optional per-world and per-biome values; omitted entries use 1.0.
