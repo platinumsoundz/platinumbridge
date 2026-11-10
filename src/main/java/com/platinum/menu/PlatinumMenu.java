@@ -228,6 +228,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
             case PROFESSIONS -> handleProfessionsClick(player, slot);
+            case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, slot);
             case SKILL_DETAIL -> {
                 if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1);
             }
@@ -2079,6 +2080,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
                     ChatColor.GRAY + "Active job earns a 25% XP bonus (minimum +1)."));
         }
+        inventory.setItem(25, button(Material.BARRIER, ChatColor.RED + "Clear Active Job",
+                service.activeJob(profile).isEmpty() ? "No active job is selected."
+                        : "Current: " + service.activeJob(profile),
+                "Requires confirmation; profession XP is kept."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
                 "Return to your skills."));
         player.openInventory(inventory);
@@ -2086,6 +2091,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleProfessionsClick(Player player, int slot) {
         if (slot == BACK_SLOT) { openSkills(player); return; }
+        if (slot == 25) {
+            Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM,
+                    ChatColor.DARK_RED + "Clear Active Job?");
+            confirm.setItem(11, button(Material.RED_CONCRETE, ChatColor.RED + "Confirm Clear",
+                    "Remove active job selection; keep all profession XP."));
+            confirm.setItem(15, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Cancel"));
+            confirm.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+            player.openInventory(confirm);
+            return;
+        }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
@@ -2110,6 +2125,27 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
         } else {
             player.sendMessage(ChatColor.YELLOW + "Your active job is already set. Use a confirmed respec to change your build.");
+        }
+        openProfessions(player);
+    }
+
+    private void handleProfessionJobConfirmClick(Player player, int slot) {
+        if (slot == 15 || slot == BACK_SLOT) { openProfessions(player); return; }
+        if (slot != 11 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) { unavailable(player, "Your profession profile is not ready."); return; }
+        var service = plugin.getProfessionModule().service();
+        String previous = service.activeJob(profile);
+        if (previous.isEmpty()) { openProfessions(player); return; }
+        if (!service.clearActiveJob(profile, true)) { openProfessions(player); return; }
+        try {
+            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+            player.sendMessage(ChatColor.GREEN + "Active job cleared. Your profession XP is unchanged.");
+        } catch (java.io.IOException failure) {
+            service.selectActiveJob(profile, previous);
+            player.sendMessage(ChatColor.RED + "Could not save that change; your previous active job was restored.");
+            plugin.getLogger().warning("[Professions] Could not save active job reset for "
+                    + player.getUniqueId() + ": " + failure.getMessage());
         }
         openProfessions(player);
     }
@@ -2821,7 +2857,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
