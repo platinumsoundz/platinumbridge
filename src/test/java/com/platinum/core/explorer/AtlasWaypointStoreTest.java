@@ -14,6 +14,19 @@ class AtlasWaypointStoreTest {
     @TempDir Path temporary;
 
     @Test
+    void refusesUnexpectedYamlStructureWithoutOverwritingIt() throws Exception {
+        Path directory = temporary.resolve("atlas");
+        java.nio.file.Files.createDirectories(directory);
+        Path file = directory.resolve("waypoints.yml");
+        String original = "other-root: preserve-me\n";
+        java.nio.file.Files.writeString(file, original);
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+
+        assertThrows(java.io.IOException.class, store::load);
+        assertEquals(original, java.nio.file.Files.readString(file));
+    }
+
+    @Test
     void keepsWaypointsSeparateAcrossWorldsAndProfiles() throws Exception {
         UUID player = UUID.randomUUID();
         AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
