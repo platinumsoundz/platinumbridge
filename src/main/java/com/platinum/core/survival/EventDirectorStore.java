@@ -23,8 +23,8 @@ public final class EventDirectorStore {
     private static final int SCHEMA = 1;
     private static final long MAX_FILE_BYTES = 4L * 1024L * 1024L;
     private static final int MAX_EVENTS = 32;
-    private static final int MAX_PARTICIPANTS = 500;
-    private static final int MAX_ACTIONS_PER_PLAYER = 32;
+    private static final int MAX_PARTICIPANTS = 100;
+    private static final int MAX_ACTIONS_PER_PLAYER = 16;
     private final Path file;
     private final Path backup;
 
