@@ -845,7 +845,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(12,button(Material.COMPARATOR,ChatColor.GOLD+"Admin & RPG Systems","Open feature and server controls."));
         if(plugin.getCapabilityService().allows(player,"developer.diagnostics"))
             inventory.setItem(14,button(Material.REDSTONE,ChatColor.RED+"Diagnostics","Review warnings, errors and recovery status."));
-        if(plugin.getCapabilityService().allows(player,"admin.panel")&&moduleEnabled("community")
+        if(plugin.getCapabilityService().allows(player,"moderator.reports.review")&&moduleEnabled("community")
                 &&plugin.getConfig().getBoolean("core.community.reports.enabled",true))
             inventory.setItem(16,button(Material.PAPER,ChatColor.RED+"Player Reports","Review and resolve private player reports."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
@@ -857,10 +857,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==10&&moduleEnabled("spawn-village")){openSpawnVillage(player,0);return;}
         if(slot==12&&plugin.getCapabilityService().allows(player,"admin.panel")){openRpgSystems(player);return;}
         if(slot==14&&plugin.getCapabilityService().allows(player,"developer.diagnostics")){openDiagnostics(player,0,"");}
-        if(slot==16&&plugin.getCapabilityService().allows(player,"admin.panel")&&moduleEnabled("community"))openReports(player);
+        if(slot==16&&plugin.getCapabilityService().allows(player,"moderator.reports.review")&&moduleEnabled("community"))openReports(player);
     }
     private void openReports(Player player){
-        if(!plugin.getCapabilityService().allows(player,"admin.panel")||!moduleEnabled("community")){openMain(player);return;}
+        if(!plugin.getCapabilityService().allows(player,"moderator.reports.review")||!moduleEnabled("community")){openMain(player);return;}
         var reports=plugin.getCommunityModule().service().openReports();
         List<String> ids=new ArrayList<>();for(var report:reports)ids.add(report.id());
         Inventory inventory=createInventory(MenuPage.REPORTS,0,ChatColor.DARK_RED+"Open Player Reports",54,String.join(",",ids));
@@ -878,7 +878,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         catch(IllegalArgumentException failure){return raw;}
     }
     private void handleReportsClick(Player player,String payload,int slot){
-        if(!plugin.getCapabilityService().allows(player,"admin.panel")){openMain(player);return;}
+        if(!plugin.getCapabilityService().allows(player,"moderator.reports.review")){openMain(player);return;}
         if(slot==49){openDeveloperCentre(player);return;}
         int index=slot-9;if(index<0||index>=36||payload==null)return;
         List<String> ids=payload.isBlank()?List.of():List.of(payload.split(","));
