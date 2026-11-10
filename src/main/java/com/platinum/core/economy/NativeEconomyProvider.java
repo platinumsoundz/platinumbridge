@@ -90,7 +90,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     @Override
     public boolean hasProcessedTransaction(String transactionId) {
         if (transactionId == null || transactionId.isBlank()) return false;
-        return journal.entries().stream().anyMatch(entry -> entry.transactionId().equals(transactionId));
+        return journal.containsTransaction(transactionId);
     }
 
     @Override
