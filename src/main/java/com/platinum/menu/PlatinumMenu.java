@@ -780,6 +780,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Region: "+(region==null?"NOT CONFIGURED":region.world().getName()+" ("+region.volume()+" blocks)"),
                 "Saving a blueprint never changes the world.",
                 "Applying is a separate, confirmed action and fills air only."));
+        inventory.setItem(8,button(Material.MAP,ChatColor.AQUA+"Save Selected Region","After selecting two corners with the wand, save the cuboid here."));
+        inventory.setItem(9,button(Material.GOLDEN_HOE,ChatColor.LIGHT_PURPLE+"Get Region Selection Wand","Left-click Corner 1, right-click Corner 2, then Save Selected Region."));
         inventory.setItem(10,button(service.isEditing(player.getUniqueId())?Material.LIME_DYE:Material.GRAY_DYE,
                 ChatColor.YELLOW+"Edit Mode: "+(service.isEditing(player.getUniqueId())?"ON":"OFF"),
                 "Only developers can edit inside the configured cuboid.",
@@ -806,7 +808,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service=plugin.getSpawnVillageModule().service();
         if(slot==26){openDeveloperCentre(player);return;}
         com.platinum.core.spawn.SpawnVillageService.Result result=null;
-        if(slot==10)result=service.toggleEdit(player);
+        if(slot==8)result=service.saveRegionSelection(player);
+        else if(slot==9)result=service.giveRegionWand(player);
+        else if(slot==10)result=service.toggleEdit(player);
         else if(slot==11)result=service.generateStarterBlueprint(player);
         else if(slot==12)result=service.saveChanges(player);
         else if(slot==13)result=service.preview(player);
