@@ -216,11 +216,14 @@ Safety and fairness constraints:
 See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 
 ### Batch C — contracts and configuration design
-- [ ] Define WorldProfile and FeatureOwnership value models.
-- [ ] Define validation for world assignments and safe fallback.
-- [ ] Define feature registry configuration schema.
-- [ ] Add tests for unknown worlds, duplicate assignments, global-scope plugins and unavailable adapters.
-- [ ] No automatic provider switching.
+- [x] Add immutable WorldProfile and FeatureOwnership models with SERVER, PROFILE, WORLD, PLAYER and EVENT scopes.
+- [x] Add explicit world/profile/server provider resolution; missing ownership remains unresolved rather than guessed.
+- [x] Add YAML parsing for profile definitions, world assignments and explicit provider rules.
+- [x] Add safe packaged defaults: unassigned worlds fall back to legacy; no provider ownership is transferred.
+- [x] Author tests for fallback, unknown profiles/providers, duplicate assignments/rules, scope validation and provider precedence.
+- [ ] Run clean build and tests for the exact architecture branch.
+- [ ] Wire the validated registry into plugin startup/module context after confirming backward-compatible config loading.
+- [x] No automatic provider switching.
 
 ### Batch D — one adapter proof of concept
 - [ ] Select one low-risk, well-documented integration after the audit.
