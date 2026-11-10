@@ -222,7 +222,9 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] Add safe packaged defaults: unassigned worlds fall back to legacy; no provider ownership is transferred.
 - [x] Author tests for fallback, unknown profiles/providers, duplicate assignments/rules, scope validation and provider precedence.
 - [ ] Run clean build and tests for the exact architecture branch.
-- [ ] Wire the validated registry into plugin startup/module context after confirming backward-compatible config loading.
+- [x] Load validated profiles during plugin startup; old config files without the new keys receive safe legacy defaults.
+- [x] Expose current world profile and explicit ownership lookup to native code without caching stale world context.
+- [x] Add read-only `/platinum world` status for players and console.
 - [x] No automatic provider switching.
 
 ### Batch D — one adapter proof of concept
