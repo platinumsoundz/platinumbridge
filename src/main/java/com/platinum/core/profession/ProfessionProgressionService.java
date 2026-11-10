@@ -11,7 +11,7 @@ import java.util.Set;
 public final class ProfessionProgressionService {
     public static final Set<String> DEFAULT_PROFESSIONS = Set.of(
             "blacksmith", "engineer", "chef", "alchemist", "hunter",
-            "farmer", "miner", "fisher", "merchant", "explorer", "forager");
+            "farmer", "miner", "fisher", "merchant", "explorer", "forager", "enchanting");
 
     private final long baseXp;
     private final long incrementXp;
