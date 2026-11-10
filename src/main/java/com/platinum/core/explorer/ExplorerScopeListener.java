@@ -31,8 +31,16 @@ public final class ExplorerScopeListener implements Listener {
                                  double maximumRange, long cooldownMillis) {
         this.context = context;
         this.scope = scope;
-        this.maximumRange = Math.max(1.0, Math.min(64.0, maximumRange));
-        this.cooldownMillis = Math.max(250L, Math.min(10_000L, cooldownMillis));
+        this.maximumRange = clampRange(maximumRange);
+        this.cooldownMillis = clampCooldown(cooldownMillis);
+    }
+
+    static double clampRange(double value) {
+        return Double.isFinite(value) ? Math.max(1.0, Math.min(64.0, value)) : 24.0;
+    }
+
+    static long clampCooldown(long value) {
+        return Math.max(250L, Math.min(10_000L, value));
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
