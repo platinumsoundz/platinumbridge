@@ -175,7 +175,9 @@ public final class EconomyService {
                 } catch (RuntimeException ignored) { }
                 monitorSafely(sender, id, normalized, false, "transfer sent: " + reason);
                 monitorSafely(recipient, id, normalized.subtract(normalizedFee), true, "transfer received: " + reason);
-                if (normalizedFee.signum() > 0) monitorSafely(feeAccount, id, normalizedFee, true, "transfer fee: " + reason);
+                if (normalizedFee.signum() > 0 && feeAccount != null) {
+                    monitorSafely(feeAccount, id, normalizedFee, true, "transfer fee: " + reason);
+                }
                 return new EconomyTransferResult(status, id, providerId, normalized, normalizedFee,
                         outcome.senderBalanceAfter(), outcome.recipientBalanceAfter(), outcome.feeBalanceAfter(),
                         "Transfer completed.");
