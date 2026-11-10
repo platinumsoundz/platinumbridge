@@ -59,7 +59,7 @@
 
 ## Verification boundary
 
-- Latest inspected Gradle run `42781615102` and Maven run `42781614814` failed before job steps or logs were available; no compiler or test result was produced.
+- Latest inspected Maven run `42784796513` failed before job steps/logs were exposed (job steps unavailable, no artifact). No compiler or test result was produced.
 - No clean build, executed unit suite, JAR/checksum, Paper boot, event runtime test, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 - Batch 12 is not complete. Batch count remains 12/24 completed source batches (50.0%); Batch 12 is in progress and is not counted as complete.
 - No merge, release, deployment, live MineKeep change, production config change or player-data migration was performed.
