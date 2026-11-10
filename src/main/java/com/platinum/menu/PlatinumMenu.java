@@ -1164,6 +1164,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
                 confirm==1?ChatColor.RED+"Confirm Unclaim":ChatColor.RED+"Unclaim Property",
                 "This removes the claim protection; it does not delete blocks.",
+                "Remove all furniture first to avoid leaving unprotected displays.",
                 confirm==1?"Click again to confirm.":"Click once to review, then confirm."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
