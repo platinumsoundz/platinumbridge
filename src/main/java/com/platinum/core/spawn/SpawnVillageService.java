@@ -14,6 +14,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -89,7 +95,9 @@ public final class SpawnVillageService implements Listener {
         int maxZ = plugin.getConfig().getInt("core.spawn-village.region.max-z", -1);
         if (maxX < minX || maxY < minY || maxZ < minZ) return null;
         Bounds bounds = new Bounds(world, minX, minY, minZ, maxX, maxY, maxZ);
-        if (bounds.volume() > MAX_BLUEPRINT_BLOCKS) return null;
+        int configuredLimit = Math.max(64, Math.min(MAX_BLUEPRINT_BLOCKS,
+                plugin.getConfig().getInt("core.spawn-village.maximum-blueprint-blocks", MAX_BLUEPRINT_BLOCKS)));
+        if (bounds.volume() > configuredLimit) return null;
         return bounds;
     }
 
@@ -316,8 +324,14 @@ public final class SpawnVillageService implements Listener {
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village")) return new Result(false,"Developer permission is required.",0);
         try {
             if(!backupFile.exists()) return new Result(false,"No blueprint backup exists.",0);
-            YamlConfiguration.loadConfiguration(backupFile);
-            Files.copy(backupFile.toPath(),blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING);
+            YamlConfiguration backup=YamlConfiguration.loadConfiguration(backupFile);
+            int version=backup.getInt("latest-version",0);
+            if(version<1||backup.getMapList("versions."+version+".blocks").isEmpty())
+                return new Result(false,"The backup does not contain a valid saved blueprint.",0);
+            Path temp=blueprintFile.toPath().resolveSibling(blueprintFile.getName()+".restore.tmp");
+            Files.copy(backupFile.toPath(),temp,StandardCopyOption.REPLACE_EXISTING);
+            try{Files.move(temp,blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
+            catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
             audit(actor,"spawn_village.blueprint.restore","blueprints","SUCCESS","restored backup");
             return new Result(true,"Blueprint file restored from backup. The world was not changed.",0);
         } catch(RuntimeException | IOException failure) { return new Result(false,"Blueprint backup could not be restored.",0); }
@@ -376,9 +390,30 @@ public final class SpawnVillageService implements Listener {
         try { block.setBlockData(Bukkit.createBlockData(reverse?change.before():change.after()),false);return true; }
         catch(IllegalArgumentException invalid){return false;}
     }
-    @EventHandler public void onQuit(PlayerQuitEvent event) {
-        UUID id=event.getPlayer().getUniqueId();editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);
+    @EventHandler(priority=EventPriority.MONITOR) public void onQuit(PlayerQuitEvent event) {
+        UUID id=event.getPlayer().getUniqueId();
+        List<Change> pending=sessionChanges.get(id);
+        if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
+        editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);
     }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onInteract(PlayerInteractEvent event){
+        if(event.getClickedBlock()==null)return;Bounds region=bounds();
+        if(region==null||!region.contains(event.getClickedBlock().getLocation()))return;
+        if(!editing.contains(event.getPlayer().getUniqueId())||event.getClickedBlock().getState() instanceof TileState)
+            event.setCancelled(true);
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onBurn(BlockBurnEvent event){Bounds region=bounds();if(region!=null&&region.contains(event.getBlock().getLocation()))event.setCancelled(true);}
+    @EventHandler(ignoreCancelled=true)
+    public void onBlockExplosion(BlockExplodeEvent event){Bounds region=bounds();if(region!=null)event.blockList().removeIf(block->region.contains(block.getLocation()));}
+    @EventHandler(ignoreCancelled=true)
+    public void onEntityExplosion(EntityExplodeEvent event){Bounds region=bounds();if(region!=null)event.blockList().removeIf(block->region.contains(block.getLocation()));}
+    @EventHandler(ignoreCancelled=true)
+    public void onPistonExtend(BlockPistonExtendEvent event){Bounds region=bounds();if(region!=null&&(region.contains(event.getBlock().getLocation())||event.getBlocks().stream().anyMatch(b->region.contains(b.getLocation())||region.contains(b.getRelative(event.getDirection()).getLocation()))))event.setCancelled(true);}
+    @EventHandler(ignoreCancelled=true)
+    public void onPistonRetract(BlockPistonRetractEvent event){Bounds region=bounds();if(region!=null&&(region.contains(event.getBlock().getLocation())||event.getBlocks().stream().anyMatch(b->region.contains(b.getLocation())||region.contains(b.getRelative(event.getDirection()).getLocation()))))event.setCancelled(true);}
+
 
     private YamlConfiguration loadBlueprints() { return YamlConfiguration.loadConfiguration(blueprintFile); }
     private static int number(Object value) { return value instanceof Number n ? n.intValue() : -1; }
