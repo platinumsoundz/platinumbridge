@@ -329,9 +329,16 @@ public final class MarketplaceService implements Listener {
         for (Player player : Bukkit.getOnlinePlayers()) deliverMailbox(player);
     }
 
-    public List<MarketplaceLedger.Receipt> receipts(Player player, int limit) {
-        return player == null ? List.of() : ledger.receiptsFor(player.getUniqueId(), limit);
+    public List<ReceiptView> receipts(Player player, int limit) {
+        if (player == null) return List.of();
+        return ledger.receiptsFor(player.getUniqueId(), limit).stream()
+                .map(value -> new ReceiptView(value.id(), value.seller(), value.buyer(),
+                        value.gross(), value.fee(), value.net(), value.completedAt()))
+                .toList();
     }
+
+    public record ReceiptView(String id, UUID seller, UUID buyer, BigDecimal gross,
+                              BigDecimal fee, BigDecimal net, long completedAt) { }
 
     public AnalyticsSummary analyticsSummary() {
         requirePrimaryThread();
