@@ -1,5 +1,8 @@
 package com.platinum.core.sleeve;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import com.platinum.core.content.ContentId;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -28,6 +31,10 @@ public final class SleeveItemFactory {
         this.contentIdKey = new NamespacedKey(plugin, "sleeve_content_id");
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
     public ItemStack createPrototype(ContentId sleeveId) {
         Objects.requireNonNull(sleeveId, "sleeveId");
         if (!SleeveIds.isCanonicalSleeve(sleeveId)) {
@@ -41,11 +48,11 @@ public final class SleeveItemFactory {
         }
 
         String number = sleeveId.value().substring("sleeve_".length());
-        meta.setDisplayName("§dSleeve Relic §7(Prototype " + number + ")");
-        meta.setLore(List.of(
-                "§7A prototype item from The 5 Sleeves.",
-                "§8Canonical name, appearance and powers pending.",
-                "§8ID: " + sleeveId
+        meta.customName(legacyComponent("§dSleeve Relic §7(Prototype " + number + ")"));
+        meta.lore(List.of(
+                legacyComponent("§7A prototype item from The 5 Sleeves."),
+                legacyComponent("§8Canonical name, appearance and powers pending."),
+                legacyComponent("§8ID: " + sleeveId)
         ));
         meta.getPersistentDataContainer().set(
                 contentIdKey, PersistentDataType.STRING, sleeveId.toString());

@@ -1,5 +1,8 @@
 package com.platinum.core.shop;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.economy.EconomyService;
@@ -591,14 +594,18 @@ public final class ShopService implements Listener {
         }
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
     private ItemStack createItem(ShopProduct product) {
         ItemStack item = product.createItem();
         if (!product.spawnerType().isBlank()) {
             var meta = item.getItemMeta();
-            meta.setDisplayName("§6" + product.name());
-            meta.setLore(List.of("§7Native Platinum mob spawner",
-                    "§7Mob: §f" + product.spawnerType(),
-                    "§8Place to configure the spawner"));
+            meta.customName(legacyComponent("§6" + product.name()));
+            meta.lore(List.of(legacyComponent("§7Native Platinum mob spawner"),
+                    legacyComponent("§7Mob: §f" + product.spawnerType()),
+                    legacyComponent("§8Place to configure the spawner")));
             meta.getPersistentDataContainer().set(
                     new org.bukkit.NamespacedKey(plugin, "spawner_type"),
                     org.bukkit.persistence.PersistentDataType.STRING, product.spawnerType());
