@@ -323,6 +323,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
 
     private void handleEventDirector(CommandSender sender, String[] args) {
+        if (args.length == 3 && "claim".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Event reward claims are only available in-game.");
+                return;
+            }
+            java.util.UUID eventId;
+            try {
+                eventId = java.util.UUID.fromString(args[2]);
+            } catch (IllegalArgumentException invalid) {
+                player.sendMessage(ChatColor.RED + "Enter the full event ID shown by /platinum event list.");
+                return;
+            }
+            var claimService = plugin.getSurvivalModule();
+            if (claimService != null && claimService.claimEventReward(player, eventId)) {
+                player.sendMessage(ChatColor.GREEN + "Event reward claimed and saved to your profile.");
+            } else {
+                player.sendMessage(ChatColor.RED + "You are not eligible for this event reward, or it was already claimed.");
+            }
+            return;
+        }
         if (!requireCapability(sender, "admin.config")) return;
         var survival = plugin.getSurvivalModule();
         if (survival == null || plugin.getModuleRegistry().stateOf("survival")
@@ -334,6 +354,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
             sender.sendMessage(ChatColor.GOLD + "World Event Director");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event list");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event claim <event-id> (player)");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event type <type> on|off");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event preview <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event schedule <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
