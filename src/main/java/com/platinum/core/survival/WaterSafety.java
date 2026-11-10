@@ -10,8 +10,8 @@ public final class WaterSafety {
 
     public static boolean isPotentiallyContaminated(Biome biome) {
         if (biome == null) return true;
-        return switch (biome) {
-            case SWAMP, MANGROVE_SWAMP, JUNGLE, BAMBOO_JUNGLE, SPARSE_JUNGLE -> true;
+        return switch (biome.name()) {
+            case "SWAMP", "MANGROVE_SWAMP", "JUNGLE", "BAMBOO_JUNGLE", "SPARSE_JUNGLE" -> true;
             default -> false;
         };
     }
