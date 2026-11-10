@@ -13,6 +13,7 @@ public final class ElementalDamageModifier implements CombatModifier {
 
     @Override
     public double modify(CombatContext context, double currentDamage) {
+        if (!plugin.getConfig().getBoolean("core.combat.elemental-affinities.enabled", true)) return currentDamage;
         String affinity = switch (context.cause()) {
             case FIRE, FIRE_TICK, LAVA, HOT_FLOOR -> "fire";
             case FREEZE -> "ice";
@@ -21,7 +22,7 @@ public final class ElementalDamageModifier implements CombatModifier {
             case WITHER -> "wither";
             case DROWNING -> "water";
             case MAGIC, DRAGON_BREATH -> "arcane";
-            case CONTACT -> "physical";
+            case ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, PROJECTILE, CONTACT, THORNS, SONIC_BOOM -> "physical";
             default -> null;
         };
         if (affinity == null) return currentDamage;
