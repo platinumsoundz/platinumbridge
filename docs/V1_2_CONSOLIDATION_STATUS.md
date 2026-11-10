@@ -1,7 +1,7 @@
 # PlatinumBridge v1.2 consolidation status
 
 **Working branch:** `feature/standalone-core`  
-**Status:** Source consolidation in progress. Do not build or install v1.2 until the remaining review and verification gates are closed.
+**Status:** Source consolidation complete; awaiting a fresh local Gradle build and Paper runtime acceptance. The v1.2 JAR has not yet been built or installed.
 
 ## Consolidated into the working branch
 
@@ -18,7 +18,7 @@
 - Added read-only legacy adapter contracts and a ViaVersion metadata observation adapter.
 - Added focused tests for plugin inventory data, adapter isolation, world profile resolution, and feature ownership.
 - Kept the duplicate `core.modules` mapping fixed, the trade module disabled pending escrow recovery acceptance, the vehicle module disabled while that roadmap work is on hold, and the module configuration/registration order aligned with dependencies.
-- Added permission regression tests: VIP-only permission checks do not satisfy admin, developer, or moderator capabilities; moderator capabilities do not imply administrator or developer access.
+- Added permission regression tests: ordinary players have no staff capabilities by default; VIP-only permission checks do not satisfy admin, developer, or moderator capabilities; moderator capabilities do not imply administrator or developer access. The repository currently contains 92 Java test classes.
 - Audited the player command routes: players can open their own skills, progression, survival, economy balance/history, marketplace and community flows; viewing or changing another player's data remains staff-gated. Moderator actions use separate capabilities. Admin and developer tools remain separate from VIP.
 
 ## Explicit safety boundaries
@@ -45,12 +45,11 @@ Existing worlds remain legacy-owned by default. A server operator must explicitl
 - Source-level API modernization has been applied across the command and staff menu, UI, survival, mob-profile, mob behaviour, movement, adventure, vehicle, community, quest, trade, shop, spawn, forge, dungeon and item-factory paths. This includes Paper `AsyncChatEvent`, Adventure titles/action bars, Component item metadata, registry-backed biome keys, server-side movement collision checks and profile bans. The deprecated string titles, title-reset/action-bar calls, inventory titles, item metadata, custom-name, biome-key, ChatColor, player/mob ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
 - No JAR has been produced, copied, installed, or deployed as v1.2.
 
-## Remaining gates before the Termux build
+## Remaining gates
 
-1. Finish the permission and command/menu action audit, including player, VIP, moderator, administrator and developer access.
-2. Review any remaining deprecated API warnings revealed by the fresh build and fix their source call sites while retaining `-Xlint:deprecation`.
-3. Review remaining branch-only features and document any deliberately deferred work.
-4. Recheck configuration keys, module ordering, registrations and tests.
-5. Then perform one fresh Termux `clean build`, inspect the JAR, and copy it as `PlatinumBridge-v1.2.jar` into Android Documents.
+1. Run one fresh Termux `clean build` so Gradle compiles the latest committed source and executes the 92 test classes. The repeatedly failing GitHub Actions workflow remains excluded.
+2. If the fresh compiler output identifies remaining source warnings or errors, fix those before accepting the artifact; keep `-Xlint:deprecation` enabled.
+3. Confirm the resulting JAR exists and has a fresh timestamp, then copy it as `PlatinumBridge-v1.2.jar` into Android Documents. Keep v1 and v1.1 untouched.
+4. Perform Paper runtime acceptance on staging before any live MineKeep installation.
 
 No MineKeep installation, plugin shutdown, live configuration change, data migration, merge or release is authorised by this consolidation work.
