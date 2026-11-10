@@ -23,6 +23,7 @@ class PlayerTradeConfigTest {
 }
 
 
+@org.junit.jupiter.api.extension.ExtendWith(org.mockbukkit.mockbukkit.MockBukkitExtension.class)
 class TradeEscrowLedgerTest {
     @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory;
     private static final java.util.UUID FIRST = java.util.UUID.fromString("00000000-0000-0000-0000-000000000001");
