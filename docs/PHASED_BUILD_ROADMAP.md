@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batches 0–9 source implementation scopes are complete; Batch 10 is in progress with character-build UI, persistent profession cooldown and rotating HUD source slices delivered. Build, test, runtime and feature verification remain open.
+**Status:** Batches 0–10 source implementation scopes are complete. Batch 10 source completion is recorded in [Batch 10 Completion](BATCH_10_COMPLETION.md); build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batch 9 source scope complete |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–10 source scopes complete |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -64,13 +64,15 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Source exit:** achieved. **Test-candidate exit:** still requires a real, traceable JAR and basic lifecycle acceptance on a disposable server. This is the first user-test handover, not public release.
 
 ### Batch 10 — Unified character progression, skills, professions and HUD
-**Status: IN PROGRESS — core character-build/active-job source slice delivered; see [Batch 10 Progress](BATCH_10_PROGRESS.md). Full source exit and verification remain open; current slice also adds persistent profession cooldowns, idempotent prestige, rotating Player/Survival sidebar panels, startup restoration of mob nameplates and atomic profile-XP and first-completion achievement/cosmetic rewards for quests/rotating challenges.**
-- One authoritative character-stat and derived-attribute model; skill trees, prerequisites, passive perks, active abilities, specialisations, mastery/prestige and safe respec. (Build service, tree prerequisites, three specialisations, derived snapshots, confirmed respec, prestige foundation and Nether Star build UI added; interactive acceptance remains open.)
-- Finish all eleven skill/profession loops with anti-farm rules, balanced rewards, job selection/progression and clear player feedback. (Active job selection and a matching-action XP bonus are now profile-backed and selectable in the Nether Star Professions page; full action-loop audit remains open.)
-- Complete profile, achievements, titles, collections/bestiary, player statistics and privacy controls.
-- Finish the unified HUD/nameplate coordinator: overall player/mob levels, compact rotating sidebar, boss-bar/event arbitration, action-bar notifications and per-player preferences.
-- Add leaderboards and daily/weekly/monthly objectives through shared services; all rewards idempotent and profile-backed.
-- **Exit:** players can understand their build, progress, unlocks and next goals; all data survives restart and the HUD does not fight external scoreboard owners.
+**Status: SOURCE COMPLETE — build, test, interactive and runtime verification remain open. See [Batch 10 Completion](BATCH_10_COMPLETION.md) and [Batch 10 Progress](BATCH_10_PROGRESS.md).**
+- Profile-backed character build tree, prerequisites, points, three specialisations, derived attributes, confirmed respec and idempotent prestige; Nether Star UI and save-failure rollback.
+- Active profession/job selection, matching-action XP bonus, confirmed reset, profile-backed cooldown timestamps and linked skill/profession rollback. Static source audit covers all 11 skills and all 11 professions.
+- Achievements, titles, cosmetic collection and profile statistics are connected to the player journey. Live-session leaderboards rank overall XP, achievement points, combined skill levels and profession levels; players can opt out through a persisted privacy setting. Current standings include loaded profiles only.
+- Quest and daily/weekly/monthly challenge claims use one atomic profile reward helper for claim marker, Platinum XP/level and staged achievement unlocks; duplicate claims are rejected and failed saves roll back for retry.
+- Unified HUD source includes rotating Player/Survival sidebar, conservative scoreboard coexistence/cleanup, owner-scoped boss bars, priority-arbitrated action bars and a per-player nearest-hostile Mob Tracker Bar preference. Persisted mob rank/level nameplates restore on startup. Bukkit custom entity names remain world-visible.
+- Static Nether Star audit: 48/48 declared pages have central dispatch cases. Focused tests cover leaderboard privacy/ranking, reward idempotency/rollback/overflow and profile persistence of cooldown/privacy settings.
+- **Verification remains open:** focused tests have not been verified as executed; latest Maven and Gradle runs failed before steps/logs were available and produced no artifact. Interactive Java/Bedrock menu/HUD acceptance, clean build/JAR/checksum and disposable Paper lifecycle/restart acceptance are still required.
+- **Exit:** source implementation delivered; do not treat this as a verified test candidate or release.
 
 ### Batch 11 — Complete economy and player marketplace
 - Harden the shared currency/transaction engine, receipts, player transfers, durable mailbox delivery and staff reconciliation.
