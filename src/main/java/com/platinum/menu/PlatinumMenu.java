@@ -750,7 +750,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityPlayersClick(Player player,String payload,int slot){
         String[] parts=payload==null?new String[0]:payload.split("\\|",2);
         if(parts.length==0)return;String action=parts[0];
-        if(slot==49){if("trust".equals(action)||"untrust".equals(action))openProperty(player,0);else openCommunity(player);return;}
+        if(slot==49){if("trust".equals(action)||"untrust".equals(action)||"visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
         int index=slot-9;if(index<0||index>=36||parts.length<2)return;
         List<UUID> choices=new ArrayList<>();
         if(!parts[1].isBlank())for(String value:parts[1].split(","))try{choices.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
@@ -766,7 +766,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openProperty(player,0);return;
         }
         Player target=Bukkit.getPlayer(targetId);
-        if(target==null){player.sendMessage(ChatColor.RED+"That player is no longer online. Refresh the list and try again.");openCommunity(player);return;}
+        if(target==null){player.sendMessage(ChatColor.RED+"That player is no longer online. Refresh the list and try again.");if("visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
         boolean success=switch(action){
             case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
             case "party"->plugin.getCommunityModule().service().inviteParty(player,targetId);
