@@ -1,16 +1,17 @@
 # PlatinumBridge — Active Work Handover
 
-> **Current checkpoint (2026-11-10):** The authoritative status and revised remaining batches are in [CHECKPOINT_SNAPSHOT_2026-11-10.md](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [ROADMAP_REBASELINE_2026-11-10.md](ROADMAP_REBASELINE_2026-11-10.md). These supersede older statements below that tests/builds were never run or that Batch 16 was still next. Batch 16 source is complete; the user's clean Gradle build and full test task passed at baseline commit `457b0f4`. Runtime acceptance remains open.
+> **Current checkpoint (2026-11-10):** The baseline build/test pass is confirmed at `457b0f4`. Batch 17 is now underway on the newer branch head: menu-entry defensive fixes and a current upstream plugin benchmark have been committed. Those newer changes have **not** yet had a fresh clean build/test run. See [Batch 17 Progress](BATCH_17_PROGRESS.md), [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md), [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [Roadmap Rebaseline](ROADMAP_REBASELINE_2026-11-10.md).
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Source batches 0–13 and 15–16 are complete for their documented boundaries; Batch 14 (companions and vehicles) remains ON HOLD. The current branch has a user-confirmed successful clean Gradle build and full test run. Paper runtime, JAR inspection/checksum, Java/Bedrock and feature acceptance remain open.
+**Current work:** Batch 17 — core stabilisation and Paper runtime acceptance. Source batches 0–13 and 15–16 remain complete for their documented boundaries; Batch 14 (companions and vehicles) remains ON HOLD. The clean Gradle build and full test task passed at baseline commit `457b0f4`; current-head build/test, JAR inspection/checksum, disposable Paper runtime and feature acceptance remain open.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
 **Latest Batch 13 source checkpoint:** `061a5ec0091e52f426bff2c4607b25a6a6269b93`  
 **Latest Batch 15 source checkpoint:** `519591fb22500acb9b2d2b9368bab1e97f7ac6f8`  
 **Latest Batch 15 integration checkpoint:** `83d1a743a4764e110cdde23ae8f0cd2603b510bc`  
-**Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`  
+**Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`
+**Batch 17 current progress:** [BATCH_17_PROGRESS.md](BATCH_17_PROGRESS.md) · current upstream comparison: [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Batch 16 progress:** [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md) (source complete; runtime acceptance open)  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
