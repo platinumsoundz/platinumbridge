@@ -108,6 +108,17 @@ public final class SurvivalModule implements PlatinumModule {
         context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
     }
 
+    /** Reconciles medical crafting recipes after an administrator changes the live settings. */
+    public void refreshMedicalRecipes() {
+        if (moduleContext == null) return;
+        for (NamespacedKey key : registeredRecipes) Bukkit.removeRecipe(key);
+        registeredRecipes.clear();
+        if (isFeatureEnabled("injuries")
+                && moduleContext.plugin().getConfig().getBoolean("core.survival.medical-recipes.enabled", true)) {
+            registerMedicalRecipes(moduleContext);
+        }
+    }
+
     private void registerMedicalRecipes(ModuleContext context) {
         var plugin = context.plugin();
         registerMedicalRecipe(plugin, "bandage", MedicalItemFactory.BANDAGE,
@@ -267,7 +278,7 @@ public final class SurvivalModule implements PlatinumModule {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
-                int conditionEffectTicks = (int) Math.min(1_200L, simulationTickSeconds * 20L + 40L);
+                int conditionEffectTicks = (int) Math.min(12_000L, simulationTickSeconds * 20L + 40L);
                 if (isFeatureEnabled("thirst")) {
                 double drainPerMinute = Math.max(0.0D, config.getDouble("core.survival.thirst.drain-per-minute", 0.8D));
                 if (player.isSprinting()) drainPerMinute *= config.getDouble("core.survival.thirst.sprint-multiplier", 1.8D);
