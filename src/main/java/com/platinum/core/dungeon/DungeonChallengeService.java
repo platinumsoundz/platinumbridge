@@ -21,6 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -249,6 +250,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().warning("Dungeon reward could not load the participant profile: " + failure.getMessage());
             return false;
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonMobCombust(EntityCombustEvent event) {
+        if (event.getEntity().getPersistentDataContainer().has(runKey, PersistentDataType.STRING)) {
+            event.setCancelled(true);
         }
     }
 
