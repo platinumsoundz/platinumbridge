@@ -292,6 +292,7 @@ public final class EventDirectorService {
         Objects.requireNonNull(playerId, "playerId");
         if ((event.status != Status.RESOLUTION && event.status != Status.COMPLETED)
                 || !Double.isFinite(minimumContribution) || minimumContribution < 0.0D
+                || !event.contributions.containsKey(playerId)
                 || event.contributions.getOrDefault(playerId, 0.0D) < minimumContribution) return false;
         return event.rewardClaims.add(playerId);
     }
