@@ -7,6 +7,11 @@ class QuestObjectiveRulesTest {
     @Test void objectiveIdsAreNormalizedAndAllowlisted() {
         assertTrue(QuestObjectiveRules.isSupported("  MINE_ORE "));
         assertTrue(QuestObjectiveRules.isSupported("complete_dungeon"));
+        assertTrue(QuestObjectiveRules.isSupported("deliver_item"));
+        assertTrue(QuestObjectiveRules.isSupported("interact_npc"));
+        assertTrue(QuestObjectiveRules.isSupported("survive_night"));
+        assertTrue(QuestObjectiveRules.isSupported("archaeology"));
+        assertTrue(QuestObjectiveRules.isSupported("discover_structure"));
         assertFalse(QuestObjectiveRules.isSupported("give_admin"));
         assertFalse(QuestObjectiveRules.isSupported(null));
     }
