@@ -67,6 +67,12 @@ final class ShopOrderLedger {
         mutateAndPersist(() -> data.set(path + ".state", state.name()));
     }
 
+    synchronized State state(String id) {
+        String path = path(id);
+        if (!data.contains(path + ".state")) throw new IllegalArgumentException("Unknown shop order.");
+        return State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
+    }
+
     synchronized List<Order> ordersFor(UUID owner) {
         Objects.requireNonNull(owner, "owner");
         ConfigurationSection section = data.getConfigurationSection("orders");
