@@ -1,5 +1,14 @@
 package com.platinum.core.module;
 
+import com.platinum.Platinum;
+import com.platinum.core.world.WorldProfile;
+import com.platinum.core.world.WorldProfileContext;
+import com.platinum.core.world.FeatureOwnership;
+import com.platinum.core.world.FeatureProvider;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import java.util.Optional;
+
 import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.PluginManager;
@@ -50,6 +59,42 @@ public final class ModuleContext implements AutoCloseable {
 
     public DiagnosticService diagnostics() {
         return diagnostics;
+    }
+
+    /** Resolves the supplied world's profile using its stable namespaced world key. */
+    public WorldProfile worldProfile(World world) {
+        if (!(plugin instanceof Platinum platinum)) {
+            throw new IllegalStateException("World profiles are only available from PlatinumBridge.");
+        }
+        return platinum.getWorldProfile(world);
+    }
+
+    /** Returns a fresh player/world policy snapshot; do not cache across world changes. */
+    public WorldProfileContext worldProfile(Player player) {
+        if (!(plugin instanceof Platinum platinum)) {
+            throw new IllegalStateException("Player world profiles are only available from PlatinumBridge.");
+        }
+        return platinum.getWorldProfileContext(player);
+    }
+
+    /** Resolves only an explicitly configured feature owner for this world. */
+    public Optional<FeatureOwnership> featureOwnership(String featureId, World world) {
+        if (!(plugin instanceof Platinum platinum) || world == null) return Optional.empty();
+        return platinum.getFeatureOwnershipService().resolve(featureId, world.getKey().toString());
+    }
+
+    /** Native behaviour is off unless an explicit ownership rule assigns it to Platinum. */
+    public boolean isPlatinumFeatureEnabled(String featureId, World world) {
+        if (!(plugin instanceof Platinum platinum) || world == null) return false;
+        return platinum.isPlatinumFeatureEnabled(featureId, world);
+    }
+
+    /** Player-scoped native feature guard, including the player's current world. */
+    public boolean isPlatinumFeatureEnabled(String featureId, Player player) {
+        if (!(plugin instanceof Platinum platinum) || player == null) return false;
+        return worldProfile(player).ownershipFor(featureId)
+                .map(rule -> rule.provider() == FeatureProvider.PLATINUM)
+                .orElse(false);
     }
 
     public synchronized <T extends Listener> T registerListener(T listener) {

@@ -59,6 +59,8 @@ import com.platinum.menu.PlatinumMenu;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.event.Listener;
 import org.bukkit.entity.Player;
+import org.bukkit.World;
+import com.platinum.core.world.WorldProfile;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 
@@ -359,6 +361,18 @@ public class Platinum extends JavaPlugin implements Listener {
     }
 
     /** Read-only snapshot of every Bukkit plugin discovered at the last inventory scan. */
+    public WorldProfile getWorldProfile(World world) {
+        if (world == null || worldProfileConfiguration == null) {
+            throw new IllegalStateException("World profile configuration is not initialized.");
+        }
+        return worldProfileConfiguration.worldProfiles().profileForWorld(world.getKey().toString());
+    }
+
+    public boolean isPlatinumFeatureEnabled(String featureId, World world) {
+        if (world == null || featureOwnershipService == null) return false;
+        return featureOwnershipService.isPlatinumEnabled(featureId, world.getKey().toString());
+    }
+
     public WorldProfileContext getWorldProfileContext(Player player) {
         if (player == null || worldProfileContextResolver == null) {
             throw new IllegalStateException("World profile context is not initialized.");
