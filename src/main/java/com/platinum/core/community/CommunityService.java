@@ -143,7 +143,7 @@ public final class CommunityService implements Listener {
         UUID id=guildId(owner.getUniqueId());if(id==null||target.equals(owner.getUniqueId())||guildId(target)!=null)return false;
         if(!owner.getUniqueId().toString().equals(load().getString("guilds."+id+".owner")))return false;
         YamlConfiguration y=copy();String path="guild-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
-        if(invites.size()>=20||invites.contains(id.toString()))return false;
+        if(invites.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50)))||invites.contains(id.toString()))return false;
         invites.add(id.toString());y.set(path,invites);return save(y,owner,"community.guild.invite",target.toString());
     }
     public synchronized boolean acceptGuildInvite(Player actor,UUID guild){
@@ -159,7 +159,7 @@ public final class CommunityService implements Listener {
         UUID id=guildId(actor.getUniqueId());if(id==null)return false;
         YamlConfiguration y=copy();String path="guilds."+id;
         List<String> members=new ArrayList<>(y.getStringList(path+".members"));
-        members.remove(actor.getUniqueId().toString());
+        members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
         if(members.isEmpty())y.set(path,null);
         else {
             if(actor.getUniqueId().toString().equals(y.getString(path+".owner"))){
@@ -168,6 +168,12 @@ public final class CommunityService implements Listener {
             y.set(path+".members",members);
         }
         return save(y,actor,"community.guild.leave",id.toString());
+    }
+    public synchronized List<UUID> guildMembers(UUID member){
+        UUID id=guildId(member);if(id==null)return List.of();
+        List<UUID> members=new ArrayList<>();
+        for(String value:load().getStringList("guilds."+id+".members"))try{members.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
+        return List.copyOf(members);
     }
     public synchronized GuildInfo guildInfo(UUID member){
         UUID id=guildId(member);if(id==null)return null;YamlConfiguration y=load();String path="guilds."+id;
