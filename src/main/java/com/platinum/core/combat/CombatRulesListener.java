@@ -128,7 +128,8 @@ public final class CombatRulesListener implements Listener {
     private List<CombatSafeZone> loadSafeZones() {
         List<CombatSafeZone> zones = new ArrayList<>();
         if (!plugin.getConfig().getBoolean("core.combat.safe-zones.enabled", true)) return List.of();
-        List<Map<?, ?>> configured = plugin.getConfig().getMapList("core.combat.safe-zones.regions");
+        List<Map<?, ?>> configured = plugin.getConfig().getMapList("core.combat.safe-zones.regions")
+                .stream().limit(256).toList();
         for (Map<?, ?> entry : configured) {
             try {
                 Object worldValue = entry.get("world");
