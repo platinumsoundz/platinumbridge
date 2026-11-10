@@ -5,7 +5,7 @@
 **Current work:** Batch 13 in progress — deterministic mob difficulty composition first slice committed; Batch 12 and Batch 13 build/test/JAR/runtime/Java-Bedrock verification remain open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
-**Batch 13 first slice:** `4fff7508ae3fc8f53d56badd245faea1bb775faa`  
+**Latest Batch 13 source checkpoint:** `3ed31e60c7c2534940dd9a8d798451381bbb69b0`  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
 **Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
