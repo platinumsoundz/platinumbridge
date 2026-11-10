@@ -15,6 +15,7 @@ public final class SpawnVillageModule implements PlatinumModule {
         service=new SpawnVillageService(plugin);
         if(plugin.getConfig().getBoolean("core.spawn-village.enabled",true)) context.registerListener(service);
     }
+    @Override public void disable() { if(service!=null)service.shutdown(); }
     public SpawnVillageService service() {
         if(service==null) throw new IllegalStateException("Spawn village module is not enabled.");
         return service;
