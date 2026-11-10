@@ -1294,13 +1294,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             "core.survival.features.temperature", "core.survival.features.injuries",
             "core.survival.features.food-illness", "core.survival.features.world-events",
             "core.survival.events.blood-moon-enabled", "core.survival.events.acid-rain-enabled",
-            "core.survival.medical-recipes.enabled"
+            "core.survival.medical-recipes.enabled", "core.survival.event-director.enabled"
     };
     private static final String[] RPG_SURVIVAL_LABELS = {
             "Thirst & Hydration", "Stamina", "Body Temperature", "Injuries & Treatment",
-            "Food Illness", "World Events", "Blood Moon", "Acid Rain", "Medical Crafting Recipes"
+            "Food Illness", "World Events", "Blood Moon", "Acid Rain", "Medical Crafting Recipes",
+            "Event Director (staff)"
     };
-    private static final int[] RPG_SURVIVAL_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17, 18};
+    private static final int[] RPG_SURVIVAL_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
     private static final String[] RPG_MOB_PATHS = {
             "core.mobs.enabled", "core.mobs.ranks.hardened", "core.mobs.ranks.veteran",
             "core.mobs.ranks.elite", "core.mobs.ranks.champion", "core.mobs.rank-scaling.enabled",
@@ -1483,7 +1484,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.DARK_GREEN + "Survival & Environment Controls");
         for (int i = 0; i < RPG_SURVIVAL_PATHS.length; i++) {
             String path = RPG_SURVIVAL_PATHS[i];
-            boolean active = plugin.getConfig().getBoolean(path, true);
+            boolean fallback = path.equals("core.survival.event-director.enabled") ? false : true;
+            boolean active = plugin.getConfig().getBoolean(path, fallback);
             inventory.setItem(RPG_SURVIVAL_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
                     ChatColor.YELLOW + RPG_SURVIVAL_LABELS[i] + ": "
                             + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
@@ -1501,8 +1503,21 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < RPG_SURVIVAL_SLOTS.length; i++) {
             if (RPG_SURVIVAL_SLOTS[i] != slot) continue;
             String path = RPG_SURVIVAL_PATHS[i];
-            boolean previous = plugin.getConfig().getBoolean(path, true);
-            plugin.getConfig().set(path, !previous);
+            boolean fallback = path.equals("core.survival.event-director.enabled") ? false : true;
+            boolean previous = plugin.getConfig().getBoolean(path, fallback);
+            boolean next = !previous;
+            if (path.equals("core.survival.event-director.enabled") && next
+                    && !plugin.getConfig().getBoolean("core.survival.features.world-events", true)) {
+                player.sendMessage(ChatColor.RED + "Enable the parent World Events feature first.");
+                return;
+            }
+            if (path.equals("core.survival.event-director.enabled") && !next
+                    && plugin.getSurvivalModule() != null
+                    && plugin.getSurvivalModule().eventDirector().hasNonTerminalEvents()) {
+                player.sendMessage(ChatColor.RED + "Cancel or complete all scheduled events before disabling the Event Director.");
+                return;
+            }
+            plugin.getConfig().set(path, next);
             try {
                 plugin.saveConfig();
                 if (path.equals("core.survival.features.injuries")
