@@ -184,6 +184,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MOVEMENT -> { if (slot == 26) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
+            case QUESTS -> handleQuestClick(player, slot);
+            case COMMUNITY -> handleCommunityClick(player, slot);
+            case COMMUNITY_PLAYERS -> handleCommunityPlayersClick(player, holder.payload, slot);
+            case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
+            case PROPERTY -> handlePropertyClick(player, holder.pageIndex, slot);
+            case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
+            case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
             case RPG_SYSTEMS_WORLD -> handleRpgWorldSettingsClick(player, slot);
@@ -222,6 +229,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
+            case 18 -> { if (moduleEnabled("quests")) openQuestBoard(player); else unavailable(player, "The quest board is unavailable."); }
+            case 19 -> { if (moduleEnabled("community")) openCommunity(player); else unavailable(player, "Community services are unavailable."); }
+            case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
             case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
             case PROFILE_SLOT -> { if (moduleEnabled("profiles")) openProfile(player); else unavailable(player, "Your profile service is unavailable."); }
@@ -236,7 +246,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (moduleEnabled("hud")) openHudSettings(player);
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
-            case 25 -> { if (plugin.getCapabilityService().allows(player, "admin.panel")) openRpgSystems(player); }
+            case 25 -> { if (plugin.getCapabilityService().allows(player, "developer.tools")) openDeveloperCentre(player); }
             case 26 -> { if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, ""); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
@@ -513,7 +523,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
-        inventory.setItem(23, button(moduleEnabled("movement-abilities")
+        inventory.setItem(18, button(moduleEnabled("quests") ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,\n                moduleEnabled("quests") ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",\n                "Starter quests, objectives and rewards."));\n        inventory.setItem(19, button(moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,\n                moduleEnabled("community") ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",\n                "Friends, parties, guilds and mailbox."));\n        inventory.setItem(21, button(moduleEnabled("properties") ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,\n                moduleEnabled("properties") ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",\n                "Claim land, set your home and manage trusted visitors."));\n        inventory.setItem(23, button(moduleEnabled("movement-abilities")
                         && plugin.getConfig().getBoolean("core.movement.enabled", true)
                         && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
                         ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
@@ -534,6 +544,216 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Latest conditions are grouped by system."));
         }
         player.openInventory(inventory);
+    }
+
+    private void openQuestBoard(Player player) {
+        if(!moduleEnabled("quests")){unavailable(player,"The quest board is unavailable.");return;}
+        Inventory inventory=createInventory(MenuPage.QUESTS,ChatColor.GOLD+"Village Quest Board");
+        try {
+            var states=plugin.getQuestModule().service().states(player);
+            int[] slots={11,13,15};
+            for(int i=0;i<states.size()&&i<slots.length;i++){
+                var state=states.get(i);var q=state.quest();
+                String status=state.completed()?ChatColor.GREEN+"COMPLETED":state.accepted()?ChatColor.YELLOW+"IN PROGRESS":ChatColor.GRAY+"NOT ACCEPTED";
+                inventory.setItem(slots[i],button(state.completed()?Material.LIME_DYE:q.icon(),
+                        ChatColor.GOLD+q.title(),q.description(),"Progress: "+state.progress()+"/"+q.target(),
+                        "Reward: "+q.rewardXp()+" vanilla XP",status,
+                        state.completed()?"Already completed":state.accepted()?"Click to abandon":"Click to accept"));
+            }
+        }catch(RuntimeException failure){player.sendMessage(ChatColor.RED+"Your quest data could not be loaded.");}
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handleQuestClick(Player player,int slot){
+        if(slot==26){openMain(player);return;}
+        int[] slots={11,13,15};var states=plugin.getQuestModule().service().states(player);
+        for(int i=0;i<slots.length&&i<states.size();i++)if(slot==slots[i]){
+            var state=states.get(i);if(state.completed())return;
+            if(state.accepted())plugin.getQuestModule().service().abandon(player,state.quest().id());
+            else plugin.getQuestModule().service().accept(player,state.quest().id());
+            openQuestBoard(player);return;
+        }
+    }
+
+    private void openCommunity(Player player){
+        if(!moduleEnabled("community")){unavailable(player,"Community services are unavailable.");return;}
+        var service=plugin.getCommunityModule().service();
+        Inventory inventory=createInventory(MenuPage.COMMUNITY,ChatColor.DARK_AQUA+"Community Hub");
+        var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
+        inventory.setItem(10,button(Material.PLAYER_HEAD,ChatColor.AQUA+"Friends • "+service.friends(player.getUniqueId()).size(),
+                "Pending requests: "+service.pendingFriendRequests(player.getUniqueId()).size(),
+                "Click to accept the first request or browse online players."));
+        inventory.setItem(12,button(Material.SHIELD,ChatColor.GREEN+"Party",
+                leader==null?"Not in a party":"Party leader: "+Bukkit.getOfflinePlayer(leader).getName(),
+                "Members: "+service.partySize(player.getUniqueId()),
+                "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
+                "Click to create/leave; use the player list to invite."));
+        inventory.setItem(14,button(Material.BANNER,ChatColor.GOLD+"Guild",
+                guild==null?"Not in a guild":"Guild: "+service.guildName(player.getUniqueId()),
+                "Pending invites: "+service.pendingGuildInvites(player.getUniqueId()).size(),
+                "Click to create a guild or view membership."));
+        int unread=(int)service.inbox(player.getUniqueId()).stream().filter(m->!m.read()).count();
+        inventory.setItem(16,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Mailbox • "+unread+" unread",
+                "Open your private mailbox."));
+        inventory.setItem(19,button(Material.SUNFLOWER,ChatColor.GREEN+"Find Friends","Send a request to an online player."));
+        inventory.setItem(20,button(Material.IRON_SWORD,ChatColor.GREEN+"Invite to Party","Invite an online player (party leader only)."));
+        inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner only)."));
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handleCommunityClick(Player player,int slot){
+        var service=plugin.getCommunityModule().service();
+        if(slot==26){openMain(player);return;}
+        if(slot==10){
+            var requests=service.pendingFriendRequests(player.getUniqueId());
+            if(!requests.isEmpty()&&service.acceptFriend(player,requests.get(0)))player.sendMessage(ChatColor.GREEN+"Friend request accepted.");
+            else openCommunityPlayers(player,"friend");
+            openCommunity(player);return;
+        }
+        if(slot==11){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()&&service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the party.");openCommunity(player);return;}
+        if(slot==12){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()&&service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the guild.");else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunity(player);return;}
+        if(slot==14){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
+        if(slot==16){openCommunityMail(player);return;}
+        if(slot==19){openCommunityPlayers(player,"friend");return;}
+        if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
+        if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
+    }
+    private void openCommunityPlayers(Player player,String action){
+        Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,ChatColor.DARK_AQUA+"Choose an Online Player",54,action);
+        List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
+        online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
+        for(int i=0;i<Math.min(36,online.size());i++){
+            Player target=online.get(i);inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.AQUA+target.getName(),
+                    "Click to "+action+" with this player."));
+        }
+        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handleCommunityPlayersClick(Player player,String action,int slot){
+        if(slot==49){if("trust".equals(action))openProperty(player,0);else openCommunity(player);return;}
+        int index=slot-9;if(index<0||index>=36)return;
+        List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
+        online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
+        if(index>=online.size())return;Player target=online.get(index);var service=plugin.getCommunityModule().service();
+        boolean success=switch(action){
+            case "friend"->service.requestFriend(player,target.getUniqueId());
+            case "party"->service.inviteParty(player,target.getUniqueId());
+            case "guild"->service.inviteGuild(player,target.getUniqueId());
+            case "trust"->plugin.getPropertyModule().service().trust(player,target.getUniqueId());
+            default->false;
+        };
+        player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
+        if("trust".equals(action))openProperty(player,0);else openCommunity(player);
+    }
+    private void openCommunityMail(Player player){
+        Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,0,ChatColor.DARK_AQUA+"Mailbox",54);
+        var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
+        for(int i=0;i<Math.min(36,messages.size());i++){
+            var mail=messages.get(i);inventory.setItem(9+i,button(mail.read()?Material.BOOK:Material.WRITABLE_BOOK,
+                    ChatColor.YELLOW+mail.subject(),"From: "+mail.from(),mail.body(),"Click to mark read."));
+        }
+        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handleCommunityMailClick(Player player,int index,int slot){
+        if(slot==49){openCommunity(player);return;}
+        int message=slot-9;if(message<0||message>=36)return;
+        plugin.getCommunityModule().service().markMailRead(player,message);openCommunityMail(player);
+    }
+
+    private void openProperty(Player player,int confirm){
+        if(!moduleEnabled("properties")){unavailable(player,"Property services are unavailable.");return;}
+        var service=plugin.getPropertyModule().service();var claim=service.current(player);
+        Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,ChatColor.DARK_GREEN+"My Property");
+        if(claim==null)inventory.setItem(4,button(Material.MAP,ChatColor.YELLOW+"No claimed property",
+                "Claim the chunk you are standing in. One claim per player by default."));
+        else inventory.setItem(4,button(Material.FILLED_MAP,ChatColor.GREEN+claim.name(),
+                "Owner: "+Bukkit.getOfflinePlayer(claim.owner()).getName(),
+                "Trusted builders: "+claim.members().size(),
+                "Chunk: "+claim.chunkX()+", "+claim.chunkZ()));
+        inventory.setItem(11,button(Material.GRASS_BLOCK,ChatColor.GREEN+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
+        inventory.setItem(13,button(Material.RED_BED,ChatColor.AQUA+"Set Property Home","Save your current location inside your property."));
+        inventory.setItem(15,button(Material.ENDER_PEARL,ChatColor.AQUA+"Go Home","Teleport to your saved property home."));
+        inventory.setItem(17,button(Material.PLAYER_HEAD,ChatColor.GREEN+"Trust an Online Player","Give a visitor build permissions on your property."));
+        inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
+                confirm==1?ChatColor.RED+"Confirm Unclaim":ChatColor.RED+"Unclaim Property",
+                "This removes the claim protection; it does not delete blocks.",
+                confirm==1?"Click again to confirm.":"Click once to review, then confirm."));
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handlePropertyClick(Player player,int confirm,int slot){
+        var service=plugin.getPropertyModule().service();
+        if(slot==26){openMain(player);return;}
+        if(slot==11){boolean ok=service.claim(player);player.sendMessage(ok?ChatColor.GREEN+"Chunk claimed.":ChatColor.RED+"Cannot claim this chunk (already claimed or claim limit reached).");openProperty(player,0);return;}
+        if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?ChatColor.GREEN+"Property home saved.":ChatColor.RED+"Stand inside your property to set its home.");openProperty(player,0);return;}
+        if(slot==15){player.sendMessage(service.teleportHome(player)?ChatColor.GREEN+"Welcome home.":ChatColor.RED+"No valid property home is saved.");return;}
+        if(slot==17){openCommunityPlayers(player,"trust");return;}
+        if(slot==22){
+            if(confirm==0){openProperty(player,1);return;}
+            boolean ok=service.unclaim(player);player.sendMessage(ok?ChatColor.YELLOW+"Property unclaimed.":ChatColor.RED+"Only the owner can unclaim this property.");openProperty(player,0);
+        }
+    }
+
+    private void openDeveloperCentre(Player player){
+        if(!plugin.getCapabilityService().allows(player,"developer.tools")){player.sendMessage(ChatColor.RED+"Developer permission required.");return;}
+        Inventory inventory=createInventory(MenuPage.DEVELOPER_CENTRE,ChatColor.DARK_PURPLE+"Developer Centre");
+        if(plugin.getCapabilityService().allows(player,"developer.spawn-village"))
+            inventory.setItem(10,button(Material.VILLAGER_SPAWN_EGG,ChatColor.LIGHT_PURPLE+"Spawn Village Editor","Edit Mode, versioned blueprints, preview and safe apply."));
+        if(plugin.getCapabilityService().allows(player,"admin.panel"))
+            inventory.setItem(12,button(Material.COMPARATOR,ChatColor.GOLD+"Admin & RPG Systems","Open feature and server controls."));
+        if(plugin.getCapabilityService().allows(player,"developer.diagnostics"))
+            inventory.setItem(14,button(Material.REDSTONE,ChatColor.RED+"Diagnostics","Review warnings, errors and recovery status."));
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handleDeveloperCentreClick(Player player,int slot){
+        if(!plugin.getCapabilityService().allows(player,"developer.tools")){openMain(player);return;}
+        if(slot==26){openMain(player);return;}
+        if(slot==10){openSpawnVillage(player,0);return;}
+        if(slot==12&&plugin.getCapabilityService().allows(player,"admin.panel")){openRpgSystems(player);return;}
+        if(slot==14&&plugin.getCapabilityService().allows(player,"developer.diagnostics")){openDiagnostics(player,0,"");}
+    }
+    private void openSpawnVillage(Player player,int confirm){
+        if(!plugin.getCapabilityService().allows(player,"developer.spawn-village")){player.sendMessage(ChatColor.RED+"Spawn-village editing is developer-only.");return;}
+        var service=plugin.getSpawnVillageModule().service();var region=service.bounds();
+        Inventory inventory=createInventory(MenuPage.SPAWN_VILLAGE,confirm,ChatColor.DARK_GREEN+"Spawn Village Builder",54);
+        inventory.setItem(4,button(Material.MAP,ChatColor.GOLD+"Blueprint v"+service.latestVersion(),
+                "Saved blocks: "+service.latestBlockCount(),
+                "Region: "+(region==null?"NOT CONFIGURED":region.world().getName()+" ("+region.volume()+" blocks)"),
+                "Saving a blueprint never changes the world.",
+                "Applying is a separate, confirmed action and fills air only."));
+        inventory.setItem(10,button(service.isEditing(player.getUniqueId())?Material.LIME_DYE:Material.GRAY_DYE,
+                ChatColor.YELLOW+"Edit Mode: "+(service.isEditing(player.getUniqueId())?"ON":"OFF"),
+                "Only developers can edit inside the configured cuboid.",
+                "Save Changes or Discard before exiting."));
+        inventory.setItem(11,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GREEN+"Generate Starter Village",
+                "Create a blueprint with a square, market, blacksmith, adventurers' guild and stable."));
+        inventory.setItem(12,button(Material.WRITABLE_BOOK,ChatColor.GREEN+"Save Changes","Capture the configured region as a new version."));
+        inventory.setItem(13,button(Material.SPYGLASS,ChatColor.AQUA+"Preview Blueprint","Show a particle preview (up to 512 markers)."));
+        inventory.setItem(14,button(confirm==1?Material.RED_CONCRETE:Material.COMMAND_BLOCK,
+                confirm==1?ChatColor.RED+"CONFIRM APPLY":ChatColor.GOLD+"Apply Saved Blueprint",
+                "Separate from Save Changes.",
+                "Only fills air; occupied blocks and player builds are skipped.",
+                confirm==1?"Click again to apply this version.":"Click once to review, then confirm."));
+        inventory.setItem(15,button(Material.ARROW,ChatColor.YELLOW+"Undo Last Edit"));
+        inventory.setItem(16,button(Material.SPECTRAL_ARROW,ChatColor.YELLOW+"Redo Last Edit"));
+        inventory.setItem(17,button(Material.BARRIER,ChatColor.RED+"Discard Edit Session","Reverse edits made since the last Save Changes."));
+        inventory.setItem(19,button(Material.CHEST,ChatColor.AQUA+"Backup Blueprint","Copy the current blueprint file to a backup."));
+        inventory.setItem(20,button(Material.ENDER_CHEST,ChatColor.AQUA+"Restore Blueprint Backup","Restore the saved blueprint file; world blocks are untouched."));
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handleSpawnVillageClick(Player player,int confirm,int slot){
+        if(!plugin.getCapabilityService().allows(player,"developer.spawn-village")){openMain(player);return;}
+        var service=plugin.getSpawnVillageModule().service();
+        if(slot==26){openDeveloperCentre(player);return;}
+        com.platinum.core.spawn.SpawnVillageService.Result result=null;
+        if(slot==10)result=service.toggleEdit(player);
+        else if(slot==11)result=service.generateStarterBlueprint(player);
+        else if(slot==12)result=service.saveChanges(player);
+        else if(slot==13)result=service.preview(player);
+        else if(slot==14){if(confirm==0){openSpawnVillage(player,1);return;}result=service.applyLatest(player);}
+        else if(slot==15)result=service.undo(player);
+        else if(slot==16)result=service.redo(player);
+        else if(slot==17)result=service.discard(player);
+        else if(slot==19)result=service.backup(player);
+        else if(slot==20)result=service.restoreBackup(player);
+        if(result!=null)player.sendMessage((result.success()?ChatColor.GREEN:ChatColor.RED)+result.message());
+        openSpawnVillage(player,0);
     }
 
     private static final String[] RPG_SETTING_PATHS = {
@@ -630,7 +850,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Configure thirst, stamina, temperature, injuries and world events."));
         inventory.setItem(9, button(Material.HEART_OF_THE_SEA, ChatColor.AQUA + "Health & Combat Feedback",
                 "Configure player/mob HP displays and ability notices."));
-        inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
+        if (plugin.getCapabilityService().allows(player, "developer.spawn-village")) inventory.setItem(6, button(Material.VILLAGER_SPAWN_EGG, ChatColor.LIGHT_PURPLE + "Spawn Village Developer Centre",\n                "Edit the configured spawn village and manage versioned blueprints."));\n        inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
                 "Configure mob ranks, levels and special behaviours."));
         inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
         player.openInventory(inventory);
@@ -1870,7 +2090,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, QUESTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
