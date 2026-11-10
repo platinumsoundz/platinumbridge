@@ -342,7 +342,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if ("preview".equals(action) || "schedule".equals(action)) {
-            if (args.length != 13) {
+            if (args.length != 12) {
                 sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum event " + action
                         + " <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
                 return;
@@ -395,7 +395,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     survival.saveEventDirectorState();
                     sender.sendMessage(ChatColor.GREEN + "Event scheduled. ID: " + plan.id());
                 }
-            } catch (NumberFormatException | ArithmeticException | IllegalArgumentException invalid) {
+            } catch (IllegalArgumentException | ArithmeticException invalid) {
                 sender.sendMessage(ChatColor.RED + "Invalid region, delay or intensity. Region must be within safe bounds; delay 0–10080 minutes; intensity 1–5.");
             } catch (IllegalStateException unavailable) {
                 sender.sendMessage(ChatColor.RED + "Event could not be scheduled: " + unavailable.getMessage());
