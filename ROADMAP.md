@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batch 0, Batch 1 and Batch 2 source implementation complete; build/runtime/feature verification remains outstanding; release not ready.  
+**Overall status:** Batch 0, Batch 1, Batch 2 and Batch 3 source implementation complete; build/runtime/feature verification remains outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
 
 ## Product goal
@@ -11,7 +11,7 @@ Deliver one standalone Paper plugin JAR with a stable modular foundation, workin
 
 This roadmap tracks actual code and evidence, not just design documents. A class, menu icon, config switch or successful compile alone does not make a feature complete.
 
-## Current state (2026-11-09)
+## Current state (2026-11-10)
 
 | Area | Current state | Next proof required |
 |---|---|---|
@@ -20,13 +20,24 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Skills/progression | Native 11-skill catalogue; exact long counters; action awards for all 11 skills; profile-linked skill/detail GUI | Runtime balance/anti-exploit checks and autosave recovery verification |
 | Nether Star menu | Central menu; profile links to progression/skills; skill detail page; owned-content/instance counts shown in profile | Runtime click-path, role visibility, Java/Bedrock and inventory-safety verification |
 | Economy/shop | Native economy, catalogue, Auto-Sell Chest and spawner items present | Purchase/sell atomicity, inventory rollback, anti-dupe and GUI acceptance |
-| Survival | Thirst, stamina, temperature, injuries, medical items, Blood Moon and Acid Rain present | Balance, persistence, damage edge cases, HUD and event tests |
+| Survival | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain; elapsed-time scaling; independent mechanic toggles; diagnostics isolation; Admin GUI controls | Build/test execution, live balance, save/restart and Java/Bedrock acceptance |
 | Combat/items | Platinum Sword identity and modifier foundation present | Damage tests, item identity migration and combat rules |
 | Forge | Upgrade registry and transaction foundation present; blueprints disabled | Crash-safe transactions, permissions and disabled-state GUI |
 | Player trading | Requests and escrow menu/service present; escrow is in-memory | Durable escrow/restart recovery and complete two-player behavioural tests |
 | 5 Sleeves | Prototype/foundation only; disabled by default | Preserve isolation; no player-facing release until separately approved |
 | Build/runtime | No successful build or clean Paper boot verified | Separate release evidence: clean build, verified artifact and staging boot |
 | Public release | Not ready | All release gates below |
+
+## Batch completion ledger
+
+- [x] **Batch 0 — Repository navigation and hygiene** (source/docs complete).
+- [x] **Batch 1 — Diagnostics, lifecycle isolation and configuration safety** (source implementation complete).
+- [x] **Batch 2 — Player journey, persistence and shared content-instance contracts** (source implementation complete).
+- [x] **Batch 3 — Survival, RPG and environment systems** (source implementation complete).
+
+Batch 3 closes the survival source tranche: elapsed-time simulation math, bounded typed survival configuration, independent thirst/stamina/temperature/injury/food-illness/world-event switches, live Nether Star Admin controls, survival HUD/menu status, persistent-before-consume medical treatment, configurable bleeding and recovery, event cleanup and per-player/world diagnostics isolation. Nine focused tests were added/extended but have not been executed in a verified build. This is source completion, not runtime verification.
+
+**Next source batch:** Batch 4 — Economy, shops, trading and durable transactions.
 
 ## Phase A — Stabilise the foundation (P0, current)
 
