@@ -7,7 +7,7 @@
 
 - Preserved the current standalone core and the latest player-first command routing:
   - `/platinum`, `/platinum menu`, and `/menu` open the player menu.
-  - `/platinum admin` remains capability-gated.
+  - `/platinum admin` remains capability-gated; staff-panel pages and player-inspection screens recheck permissions when opened and on every menu click, so stale open menus cannot preserve access after a permission change.
 - Added a read-only plugin inventory. It catalogues all Bukkit plugins visible to the server, including version, enabled state, main class, hard/soft dependencies, load-before metadata, commands, declared permissions, and registered services where Bukkit exposes them.
 - Added a protected `/platinum plugins` staff command to inspect that inventory.
 - Added world profile and feature ownership foundations, exposed through `ModuleContext` so future modules can resolve the active world/player profile and query explicit ownership:
@@ -18,7 +18,8 @@
 - Added read-only legacy adapter contracts and a ViaVersion metadata observation adapter.
 - Added focused tests for plugin inventory data, adapter isolation, world profile resolution, and feature ownership.
 - Kept the duplicate `core.modules` mapping fixed, the trade module disabled pending escrow recovery acceptance, and the corrected module startup order.
-- Added a VIP permission regression test: VIP-only permission checks do not satisfy admin, developer, or moderator capabilities.
+- Added permission regression tests: VIP-only permission checks do not satisfy admin, developer, or moderator capabilities; moderator capabilities do not imply administrator or developer access.
+- Audited the player command routes: players can open their own skills, progression, survival, economy balance/history, marketplace and community flows; viewing or changing another player's data remains staff-gated. Moderator actions use separate capabilities. Admin and developer tools remain separate from VIP.
 
 ## Explicit safety boundaries
 
@@ -41,7 +42,7 @@ Existing worlds remain legacy-owned by default. A server operator must explicitl
 - Source changes are committed to `feature/standalone-core`.
 - The GitHub Actions workflow that repeatedly fails before useful test execution remains excluded from the acceptance process.
 - No fresh v1.2 Gradle build or Paper runtime test has yet been performed after these changes.
-- Source-level API modernization has been applied across the command, menu, UI, survival, mob-profile, movement, adventure, vehicle, community, quest, trade, shop, spawn, forge, dungeon and item-factory paths. This includes Paper `AsyncChatEvent`, Adventure titles/action bars, Component item metadata, registry-backed biome keys, server-side movement collision checks and profile bans. The deprecated string titles, item metadata, custom-name, biome-key, ChatColor, player-ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
+- Source-level API modernization has been applied across the command and staff menu, UI, survival, mob-profile, mob behaviour, movement, adventure, vehicle, community, quest, trade, shop, spawn, forge, dungeon and item-factory paths. This includes Paper `AsyncChatEvent`, Adventure titles/action bars, Component item metadata, registry-backed biome keys, server-side movement collision checks and profile bans. The deprecated string titles, title-reset/action-bar calls, inventory titles, item metadata, custom-name, biome-key, ChatColor, player/mob ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
 - No JAR has been produced, copied, installed, or deployed as v1.2.
 
 ## Remaining gates before the Termux build
