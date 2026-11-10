@@ -183,6 +183,13 @@ final class MarketplaceLedger {
         BigDecimal net = listing.settlementAmount().subtract(fee);
         if (net.signum() <= 0) throw new IllegalArgumentException("Marketplace fee consumes the entire sale.");
         String parcelId = "sale-" + id;
+        ConfigurationSection parcels = data.getConfigurationSection("parcels");
+        ConfigurationSection receipts = data.getConfigurationSection("receipts");
+        if ((parcels != null && parcels.getKeys(false).size() >= MAX_PARCELS)
+                || (receipts != null && !receipts.contains(id)
+                    && receipts.getKeys(false).size() >= MAX_RECEIPTS)) {
+            throw new IOException("Marketplace delivery or receipt capacity reached; settlement is held for recovery.");
+        }
         mutate(() -> {
             String path = listingPath(id);
             data.set(path + ".state", ListingState.SOLD.name());
@@ -222,6 +229,10 @@ final class MarketplaceLedger {
                 && listing.state() != ListingState.PREPARED)) return;
         ListingState terminal = expired ? ListingState.EXPIRED : ListingState.CANCELLED;
         String parcelId = "return-" + id;
+        ConfigurationSection parcels = data.getConfigurationSection("parcels");
+        if (parcels != null && !parcels.contains(parcelId) && parcels.getKeys(false).size() >= MAX_PARCELS) {
+            throw new IOException("Marketplace mailbox capacity reached; listing remains available for recovery.");
+        }
         mutate(() -> {
             String path = listingPath(id);
             data.set(path + ".state", terminal.name());
@@ -244,8 +255,17 @@ final class MarketplaceLedger {
             throw new IllegalArgumentException("Invalid marketplace offer.");
         }
         ConfigurationSection offers = data.getConfigurationSection(listingPath(listingId) + ".offers");
+        if (offers != null && offers.getKeys(false).size() >= 10) {
+            throw new IOException("Listing has reached its offer limit.");
+        }
+        ConfigurationSection allListings = data.getConfigurationSection("listings");
+        int totalOffers = 0;
+        if (allListings != null) for (String id : allListings.getKeys(false)) {
+            ConfigurationSection existingOffers = data.getConfigurationSection(listingPath(id) + ".offers");
+            if (existingOffers != null) totalOffers += existingOffers.getKeys(false).size();
+        }
+        if (totalOffers >= MAX_OFFERS) throw new IOException("Marketplace offer limit reached.");
         if (offers != null) {
-            if (offers.getKeys(false).size() >= 10) throw new IOException("Listing has reached its offer limit.");
             for (String existing : offers.getKeys(false)) {
                 if (buyer.toString().equals(data.getString(offerPath(listingId, existing) + ".buyer"))
                         && OfferState.PENDING.name().equals(data.getString(offerPath(listingId, existing) + ".state"))) {
