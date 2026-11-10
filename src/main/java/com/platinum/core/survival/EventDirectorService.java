@@ -84,6 +84,7 @@ public final class EventDirectorService {
         private Status status;
         private long phaseStartedAt;
         private long pausedAt;
+        private long timelineOffset;
         private double total;
         private final Map<UUID, Double> contributions = new HashMap<>();
         private final Map<UUID, Map<String, Long>> lastActions = new HashMap<>();
@@ -125,6 +126,7 @@ public final class EventDirectorService {
         long warningStart = nowMillis;
         event.status = event.plan.warningMillis() > 0L ? Status.WARNING : Status.ACTIVE;
         event.phaseStartedAt = warningStart;
+        event.timelineOffset = Math.subtractExact(nowMillis, event.plan.scheduledAtMillis());
         return true;
     }
 
@@ -134,16 +136,17 @@ public final class EventDirectorService {
         List<Snapshot> changed = new ArrayList<>();
         for (RuntimeEvent event : events.values()) {
             Status before = event.status;
-            if (before == Status.SCHEDULED && nowMillis >= event.plan.scheduledAtMillis()) {
+            long scheduledAt = safeAdd(event.plan.scheduledAtMillis(), event.timelineOffset);
+            if (before == Status.SCHEDULED && nowMillis >= scheduledAt) {
                 event.status = event.plan.warningMillis() > 0L ? Status.WARNING : Status.ACTIVE;
-                event.phaseStartedAt = event.plan.scheduledAtMillis();
+                event.phaseStartedAt = scheduledAt;
             }
             if (event.status == Status.WARNING
                     && nowMillis >= safeAdd(event.phaseStartedAt, event.plan.warningMillis())) {
                 event.status = Status.ACTIVE;
                 event.phaseStartedAt = safeAdd(event.phaseStartedAt, event.plan.warningMillis());
             }
-            long activeEnd = safeAdd(event.plan.scheduledAtMillis(),
+            long activeEnd = safeAdd(scheduledAt,
                     safeAdd(event.plan.warningMillis(), event.plan.activeMillis()));
             long resolutionEnd = safeAdd(activeEnd, event.plan.resolutionMillis());
             if (event.status == Status.ACTIVE && nowMillis >= activeEnd) {
@@ -173,11 +176,7 @@ public final class EventDirectorService {
         RuntimeEvent event = require(eventId);
         if (event.status != Status.PAUSED || nowMillis < event.pausedAt) return false;
         long pausedDuration = nowMillis - event.pausedAt;
-        Plan p = event.plan;
-        Plan shifted = new Plan(p.id(), p.kind(), p.region(), p.intensity(),
-                safeAdd(p.scheduledAtMillis(), pausedDuration), p.warningMillis(),
-                p.activeMillis(), p.resolutionMillis());
-        // The plan is immutable; timeline offset is applied to the mutable phase clock.
+        // The plan is immutable; shift its effective schedule without rewriting its identity.
         event.timelineOffset = safeAdd(event.timelineOffset, pausedDuration);
         event.phaseStartedAt = safeAdd(event.phaseStartedAt, pausedDuration);
         event.status = statusAt(event, nowMillis);
@@ -255,7 +254,8 @@ public final class EventDirectorService {
     }
 
     private static Status statusAt(RuntimeEvent event, long nowMillis) {
-        long warningEnd = safeAdd(event.plan.scheduledAtMillis(), event.plan.warningMillis());
+        long scheduledAt = safeAdd(event.plan.scheduledAtMillis(), event.timelineOffset);
+        long warningEnd = safeAdd(scheduledAt, event.plan.warningMillis());
         long activeEnd = safeAdd(warningEnd, event.plan.activeMillis());
         long resolutionEnd = safeAdd(activeEnd, event.plan.resolutionMillis());
         if (nowMillis < warningEnd) return Status.WARNING;
