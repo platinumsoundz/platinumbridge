@@ -699,6 +699,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.AQUA+(name==null?friend.toString():name),
                         "Click to remove this friend."));
             }
+        }else if("untrust".equals(action)){
+            var trusted=plugin.getPropertyModule().service().trusted(player);
+            for(int i=0;i<Math.min(36,trusted.size());i++){UUID member=trusted.get(i);String name=Bukkit.getOfflinePlayer(member).getName();
+                inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.RED+(name==null?member.toString():name),"Click to revoke property build access."));}
         }else{
             List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
             online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
@@ -718,6 +722,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             boolean removed=plugin.getCommunityModule().service().removeFriend(player,friends.get(index));
             player.sendMessage(removed?ChatColor.YELLOW+"Friend removed.":ChatColor.RED+"Friend could not be removed.");
             openCommunityPlayers(player,"friends");return;
+        }
+        if("untrust".equals(action)){
+            List<UUID> trusted=plugin.getPropertyModule().service().trusted(player);
+            if(index>=trusted.size())return;
+            boolean removed=plugin.getPropertyModule().service().untrust(player,trusted.get(index));
+            player.sendMessage(removed?ChatColor.YELLOW+"Property access revoked.":ChatColor.RED+"Could not revoke property access.");
+            openProperty(player,0);return;
         }
         List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
         online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
@@ -759,11 +770,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else inventory.setItem(4,button(Material.FILLED_MAP,ChatColor.GREEN+claim.name(),
                 "Owner: "+Bukkit.getOfflinePlayer(claim.owner()).getName(),
                 "Trusted builders: "+claim.members().size(),
+                "Guild property: "+(claim.guildId()==null?"No":plugin.getCommunityModule().service().guildName(claim.owner())),
                 "Chunk: "+claim.chunkX()+", "+claim.chunkZ()));
         inventory.setItem(11,button(Material.GRASS_BLOCK,ChatColor.GREEN+"Claim This Chunk","Claim the 16×16 chunk you are standing in."));
         inventory.setItem(13,button(Material.RED_BED,ChatColor.AQUA+"Set Property Home","Save your current location inside your property."));
         inventory.setItem(15,button(Material.ENDER_PEARL,ChatColor.AQUA+"Go Home","Teleport to your saved property home."));
         inventory.setItem(17,button(Material.PLAYER_HEAD,ChatColor.GREEN+"Trust an Online Player","Give a visitor build permissions on your property."));
+        inventory.setItem(18,button(Material.BARRIER,ChatColor.RED+"Remove Trusted Builder","Choose a current trusted builder to revoke access."));
         inventory.setItem(19,button(Material.OAK_STAIRS,ChatColor.GOLD+"Furniture Catalogue","Place decorative furniture using matching items from your inventory."));
         inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
                 confirm==1?ChatColor.RED+"Confirm Unclaim":ChatColor.RED+"Unclaim Property",
@@ -797,6 +810,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?ChatColor.GREEN+"Property home saved.":ChatColor.RED+"Stand inside your property to set its home.");openProperty(player,0);return;}
         if(slot==15){player.sendMessage(service.teleportHome(player)?ChatColor.GREEN+"Welcome home.":ChatColor.RED+"No valid property home is saved.");return;}
         if(slot==17){openCommunityPlayers(player,"trust");return;}
+        if(slot==18){openCommunityPlayers(player,"untrust");return;}
         if(slot==19){openPropertyFurniture(player);return;}
         if(slot==22){
             if(confirm==0){openProperty(player,1);return;}
