@@ -604,15 +604,41 @@ public final class SurvivalModule implements PlatinumModule {
         String message;
         switch (snapshot.status()) {
             case WARNING -> {
-                title = "§cIncoming event";
-                subtitle = "§ePrepare your defences";
-                message = "§cA " + snapshot.plan().kind().name().replace('_', ' ')
-                        + " is approaching your area.";
+                switch (snapshot.plan().kind()) {
+                    case BLIZZARD -> {
+                        title = "§bBlizzard warning";
+                        subtitle = "§fFind a lit campfire and shelter";
+                        message = "§bA blizzard is approaching. Use a lit campfire in the event area to earn contribution.";
+                    }
+                    case HEATWAVE -> {
+                        title = "§6Heatwave warning";
+                        subtitle = "§eCarry water and watch your thirst";
+                        message = "§6A heatwave is approaching. Water bottles help you endure it and earn contribution.";
+                    }
+                    default -> {
+                        title = "§cIncoming event";
+                        subtitle = "§ePrepare your defences";
+                        message = "§cA " + snapshot.plan().kind().name().replace('_', ' ')
+                                + " is approaching your area.";
+                    }
+                }
             }
             case ACTIVE -> {
                 title = "§4EVENT ACTIVE";
-                subtitle = "§c" + snapshot.plan().kind().name().replace('_', ' ');
-                message = "§cThe event has begun. Work together to survive.";
+                switch (snapshot.plan().kind()) {
+                    case BLIZZARD -> {
+                        subtitle = "§bStay warm";
+                        message = "§bThe blizzard is active. Lit campfires slow your temperature loss.";
+                    }
+                    case HEATWAVE -> {
+                        subtitle = "§6Stay hydrated";
+                        message = "§6The heatwave is active. Your body temperature and thirst will rise.";
+                    }
+                    default -> {
+                        subtitle = "§c" + snapshot.plan().kind().name().replace('_', ' ');
+                        message = "§cThe event has begun. Work together to survive.";
+                    }
+                }
             }
             case PAUSED -> {
                 title = "§7Event paused";
