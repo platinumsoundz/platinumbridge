@@ -10,6 +10,12 @@ core:
       platinum:
         kind: PLATINUM
     assignments: {}
+  explorer:
+    scope:
+      # Requires explicit explorer.scope ownership by Platinum before the item can inspect anything.
+      enabled: false
+      maximum-range: 24.0
+      cooldown-ms: 1200
   # No provider ownership is transferred by default. Add explicit rules only after
   # the relevant legacy plugin's actual scope and compatibility have been verified.
   feature-ownership: {}
