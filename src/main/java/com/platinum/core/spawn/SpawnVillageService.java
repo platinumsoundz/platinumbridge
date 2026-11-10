@@ -27,6 +27,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockCanBuildEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
@@ -36,7 +38,6 @@ import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -113,12 +114,18 @@ public final class SpawnVillageService implements Listener {
                     int x=region.minX()+number(row.get("x")),y=region.minY()+number(row.get("y")),z=region.minZ()+number(row.get("z"));
                     if(x<region.minX()||x>region.maxX()||y<region.minY()||y>region.maxY()||z<region.minZ()||z>region.maxZ()){skipped++;continue;}
                     Object raw=row.get("data");if(!(raw instanceof String data)){skipped++;continue;}
+                    if(!region.world().isChunkLoaded(x>>4,z>>4)){skipped++;continue;}
+                    Location targetLocation=new Location(region.world(),x,y,z);
+                    if(!region.world().getWorldBorder().isInside(targetLocation)){skipped++;continue;}
+                    if(plugin.getConfig().getBoolean("core.modules.properties.enabled",true)&&plugin.getConfig().getBoolean("core.properties.enabled",true)){
+                        try{if(plugin.getPropertyModule().service().claimAt(targetLocation)!=null){skipped++;continue;}}
+                        catch(RuntimeException unavailable){throw new IllegalStateException("Property protection status is unavailable; refusing to modify the spawn region.",unavailable);}
+                    }
                     Block block=region.world().getBlockAt(x,y,z);
                     if(!block.getType().isAir()||block.getState() instanceof TileState){skipped++;continue;}
                     org.bukkit.block.data.BlockData desired=Bukkit.createBlockData(data);
                     if(desired.getMaterial().isAir()){skipped++;continue;}
                     String before=block.getBlockData().getAsString();
-                    if(!region.world().isChunkLoaded(x>>4,z>>4)||!region.world().getWorldBorder().isInside(block.getLocation())){skipped++;continue;}
                     int spawnRadius=Bukkit.getSpawnRadius();Location worldSpawn=region.world().getSpawnLocation();
                     boolean inVanillaSpawnProtection=spawnRadius>0&&!actor.isOp()
                             &&Math.abs(x-worldSpawn.getBlockX())<=spawnRadius
@@ -523,6 +530,7 @@ public final class SpawnVillageService implements Listener {
         if(!java.util.Objects.equals(previewedVersion.get(actor.getUniqueId()),new Preview(version,regionSignature(region))))
             return new Result(false,"Preview the latest blueprint before confirming Apply.",0);
         if(applyJobs.containsKey(actor.getUniqueId()))return new Result(false,"A village apply is already running.",0);
+        if(editing.contains(actor.getUniqueId()))return new Result(false,"Exit Edit Mode and save or discard all pending changes before applying a blueprint.",0);
         List<Map<?,?>> blocks=yaml.getMapList("versions."+version+".blocks");
         if(blocks.isEmpty()) return new Result(false,"No saved blueprint exists.",0);
         int perTick=Math.max(1,Math.min(500,plugin.getConfig().getInt("core.spawn-village.apply-blocks-per-tick",100)));
@@ -691,8 +699,17 @@ public final class SpawnVillageService implements Listener {
         }
         if(event.getClickedBlock()==null)return;Bounds region=bounds();
         if(region==null||!region.contains(event.getClickedBlock().getLocation()))return;
-        if(!editing.contains(event.getPlayer().getUniqueId())||event.getClickedBlock().getState() instanceof TileState)
+        if(!editing.contains(event.getPlayer().getUniqueId())||event.getClickedBlock().getState() instanceof TileState
+                ||(event.getAction()==Action.RIGHT_CLICK_BLOCK&&(event.getItem()==null||!event.getItem().getType().isBlock())))
             event.setCancelled(true);
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onBucketEmpty(PlayerBucketEmptyEvent event){
+        Bounds region=bounds();if(region!=null&&region.contains(event.getBlock().getRelative(event.getBlockFace()).getLocation()))event.setCancelled(true);
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onBucketFill(PlayerBucketFillEvent event){
+        Bounds region=bounds();if(region!=null&&region.contains(event.getBlockClicked().getLocation()))event.setCancelled(true);
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityChangeBlock(EntityChangeBlockEvent event){Bounds region=bounds();if(region!=null&&region.contains(event.getBlock().getLocation()))event.setCancelled(true);}
