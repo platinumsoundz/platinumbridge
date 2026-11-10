@@ -16,12 +16,13 @@
 ## Delivered first slice — deterministic mob difficulty
 
 - Added pure `MobDifficultyRules` to compose configured rank multipliers, a small per-level contribution and the server difficulty preset.
+- Replaced overflow-prone distance/depth level arithmetic with a pure bounded calculator. Configured mob levels are capped at 100; large distances/depths cannot overflow the level sum or exceed the configured maximum.
 - Presets are deterministic: Relaxed 0.90, Standard/Adaptive 1.00, Challenging 1.10 and Brutal 1.20.
 - Level contribution defaults to 1% per level above level 1 and is capped at 1.25. Final multipliers are capped at 8.0 health and 5.0 damage.
 - Unknown rank/preset values and non-finite configuration numbers fall back safely.
 - Integrated composition into the existing one-time persistent mob scaling path. The existing scaled marker prevents repeated stacking on chunk reload.
 - Added configuration values under `core.mobs.rank-scaling`; mob profiles and rank scaling remain disabled by default.
-- Added `MobDifficultyRulesTest` for composition, caps, fallback and level-one compatibility. These tests are source only and have not been executed.
+- Added `MobDifficultyRulesTest` for composition, caps, fallback, level-one compatibility and overflow-prone distance/depth inputs. These tests are source only and have not been executed.
 
 ## Remaining
 
