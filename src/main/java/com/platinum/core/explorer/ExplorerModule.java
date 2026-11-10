@@ -37,6 +37,7 @@ public final class ExplorerModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         discoveries = new DiscoveryRegistry();
+        boolean discoveryPersistenceReady = true;
         discoveryStore = new DiscoveryStore(context.plugin().getDataFolder().toPath(),
                 context.plugin().getLogger());
         try {
@@ -44,14 +45,15 @@ public final class ExplorerModule implements PlatinumModule {
                 discoveries.record(record);
             }
         } catch (IOException failure) {
+            discoveryPersistenceReady = false;
             if (context.diagnostics() != null) {
-                context.diagnostics().record(DiagnosticSeverity.WARNING, id(),
+                context.diagnostics().record(DiagnosticSeverity.ERROR, id(),
                         DiagnosticPhase.BOOTSTRAP,
-                        "Atlas discovery history could not be loaded; starting with an empty in-memory registry.",
+                        "Atlas discovery history could not be loaded; discovery writes are disabled to preserve the original file.",
                         failure);
             } else {
-                context.plugin().getLogger().warning("[Atlas] Discovery history could not be loaded: "
-                        + failure.getMessage());
+                context.plugin().getLogger().severe("[Atlas] Discovery history could not be loaded; "
+                        + "discovery writes are disabled to preserve the original file: " + failure.getMessage());
             }
         }
         discoveryService = new DiscoveryService(discoveries, discoveryStore,
