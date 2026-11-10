@@ -60,6 +60,30 @@ class MobDifficultyRulesTest {
     }
 
     @Test
+    void contextualFactorsAreBoundedAndComposeDeterministically() {
+        var neutral = MobDifficultyRules.ContextFactors.neutral();
+        assertEquals(1.0D, MobDifficultyRules.contextMultiplier(neutral), 0.000001D);
+        var factors = new MobDifficultyRules.ContextFactors(1.2D, 1.1D, 1.2D, 1.3D, 1.2D, 0.8D);
+        var result = MobDifficultyRules.compose("elite", 10, "standard",
+                1.7D, 1.3D, 0.01D, 1.25D, factors);
+        assertTrue(result.health() > 0.1D && result.health() <= 8.0D);
+        assertTrue(result.damage() > 0.1D && result.damage() <= 5.0D);
+        assertEquals(0.6D, MobDifficultyRules.contextMultiplier(
+                new MobDifficultyRules.ContextFactors(0, 0, 0, 0, 0, 0)), 0.000001D);
+    }
+
+    @Test
+    void perMobOverridesAreBoundedAndCannotExceedFinalCaps() {
+        var base = new MobDifficultyRules.Multipliers(6.0D, 4.0D);
+        var adjusted = MobDifficultyRules.applyMobTypeOverrides(base, 2.0D, 2.0D);
+        assertEquals(8.0D, adjusted.health(), 0.000001D);
+        assertEquals(5.0D, adjusted.damage(), 0.000001D);
+        var invalid = MobDifficultyRules.applyMobTypeOverrides(base, Double.NaN, -100.0D);
+        assertEquals(6.0D, invalid.health(), 0.000001D);
+        assertEquals(2.0D, invalid.damage(), 0.000001D);
+    }
+
+    @Test
     void levelOneStandardDoesNotChangeConfiguredRankMultipliers() {
         MobDifficultyRules.Multipliers result = MobDifficultyRules.compose(
                 "veteran", 1, "standard", 1.35D, 1.15D, 0.01D, 1.25D);
