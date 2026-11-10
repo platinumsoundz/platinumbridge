@@ -69,6 +69,56 @@ public final class EventDirectorService {
                           long pausedAtMillis, double totalContribution,
                           int participants, int rewardClaims) { }
 
+    public record PersistedEvent(Plan plan, Status status, long phaseStartedAtMillis,
+                                 long pausedAtMillis, long timelineOffset,
+                                 Map<UUID, Double> contributions,
+                                 Map<UUID, Map<String, Long>> lastActions,
+                                 Set<UUID> rewardClaims) {
+        public PersistedEvent {
+            Objects.requireNonNull(plan, "plan");
+            Objects.requireNonNull(status, "status");
+            contributions = Map.copyOf(Objects.requireNonNull(contributions, "contributions"));
+            Map<UUID, Map<String, Long>> actionsCopy = new HashMap<>();
+            Objects.requireNonNull(lastActions, "lastActions").forEach((player, actions) ->
+                    actionsCopy.put(Objects.requireNonNull(player, "action player"),
+                            Map.copyOf(Objects.requireNonNull(actions, "player actions"))));
+            lastActions = Map.copyOf(actionsCopy);
+            rewardClaims = Set.copyOf(Objects.requireNonNull(rewardClaims, "rewardClaims"));
+            if (phaseStartedAtMillis < 0L || pausedAtMillis < 0L
+                    || contributions.size() > MAX_PARTICIPANTS
+                    || lastActions.size() > MAX_PARTICIPANTS
+                    || rewardClaims.size() > MAX_PARTICIPANTS) {
+                throw new IllegalArgumentException("Persisted event state exceeds safe bounds.");
+            }
+            double total = 0.0D;
+            for (Map.Entry<UUID, Double> entry : contributions.entrySet()) {
+                double value = entry.getValue();
+                if (!Double.isFinite(value) || value < 0.0D || value > MAX_PLAYER_CONTRIBUTION) {
+                    throw new IllegalArgumentException("Persisted contribution is outside safe bounds.");
+                }
+                total += value;
+            }
+            if (!Double.isFinite(total) || total > MAX_PARTICIPANTS * MAX_PLAYER_CONTRIBUTION) {
+                throw new IllegalArgumentException("Persisted event total is outside safe bounds.");
+            }
+            for (Map.Entry<UUID, Map<String, Long>> entry : lastActions.entrySet()) {
+                if (!contributions.containsKey(entry.getKey()) || entry.getValue().size() > MAX_ACTIONS_PER_PLAYER
+                        || entry.getValue().values().stream().anyMatch(value -> value == null || value < 0L)) {
+                    throw new IllegalArgumentException("Persisted action history is invalid.");
+                }
+            }
+            if (!contributions.keySet().containsAll(rewardClaims)) {
+                throw new IllegalArgumentException("Reward claim has no participant contribution.");
+            }
+            if ((status == Status.PAUSED) != (pausedAtMillis > 0L)) {
+                throw new IllegalArgumentException("Paused timestamp does not match event state.");
+            }
+            if (safeAdd(plan.scheduledAtMillis(), timelineOffset) < 0L) {
+                throw new IllegalArgumentException("Persisted event timeline is negative.");
+            }
+        }
+    }
+
     private static final long MAX_REGION_BLOCKS = 65_536L;
     private static final long MIN_ACTIVE_MILLIS = 60_000L;
     private static final long MAX_ACTIVE_MILLIS = 6L * 60L * 60L * 1_000L;
@@ -237,6 +287,51 @@ public final class EventDirectorService {
                 || !Double.isFinite(minimumContribution) || minimumContribution < 0.0D
                 || event.contributions.getOrDefault(playerId, 0.0D) < minimumContribution) return false;
         return event.rewardClaims.add(playerId);
+    }
+
+    public synchronized List<PersistedEvent> exportState() {
+        List<PersistedEvent> result = new ArrayList<>();
+        for (RuntimeEvent event : events.values()) {
+            Map<UUID, Map<String, Long>> actions = new HashMap<>();
+            event.lastActions.forEach((player, values) -> actions.put(player, Map.copyOf(values)));
+            result.add(new PersistedEvent(event.plan, event.status, event.phaseStartedAt,
+                    event.pausedAt, event.timelineOffset, Map.copyOf(event.contributions),
+                    Map.copyOf(actions), Set.copyOf(event.rewardClaims)));
+        }
+        return List.copyOf(result);
+    }
+
+    /** Restores a validated snapshot into an empty director; never merges uncertain state. */
+    public synchronized void restoreState(List<PersistedEvent> persisted) {
+        Objects.requireNonNull(persisted, "persisted");
+        if (!events.isEmpty()) throw new IllegalStateException("Event director state can only be restored once.");
+        if (persisted.size() > MAX_EVENTS) throw new IllegalArgumentException("Too many persisted events.");
+        Map<UUID, RuntimeEvent> restored = new HashMap<>();
+        for (PersistedEvent saved : persisted) {
+            Objects.requireNonNull(saved, "persisted event");
+            if (restored.containsKey(saved.plan().id())) {
+                throw new IllegalArgumentException("Duplicate persisted event ID.");
+            }
+            RuntimeEvent event = new RuntimeEvent(saved.plan());
+            event.status = saved.status();
+            event.phaseStartedAt = saved.phaseStartedAtMillis();
+            event.pausedAt = saved.pausedAtMillis();
+            event.timelineOffset = saved.timelineOffset();
+            event.contributions.putAll(saved.contributions());
+            saved.lastActions().forEach((player, actions) ->
+                    event.lastActions.put(player, new HashMap<>(actions)));
+            event.rewardClaims.addAll(saved.rewardClaims());
+            event.total = saved.contributions().values().stream().mapToDouble(Double::doubleValue).sum();
+            if (!isTerminal(event.status)) {
+                for (RuntimeEvent other : restored.values()) {
+                    if (!isTerminal(other.status) && other.plan.region().overlaps(event.plan.region())) {
+                        throw new IllegalArgumentException("Persisted active event regions overlap.");
+                    }
+                }
+            }
+            restored.put(event.plan.id(), event);
+        }
+        events.putAll(restored);
     }
 
     public synchronized Snapshot get(UUID eventId) {
