@@ -45,99 +45,20 @@ Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation
 
 **Current work package:** Batch 8 — cross-platform polish, operations and private release candidate.
 
-## Phase A — Stabilise the foundation (P0, current)
+## Canonical phased build plan (2026-11-10)
 
-- [x] Establish one standalone Paper plugin direction.
-- [x] Keep third-party gameplay plugins out of the Platinum JAR dependency set.
-- [x] Add the native module/service foundation and shared player-profile path.
-- [x] Add native economy/shop, survival, Forge and trading implementation foundations.
-- [x] Correct the known null TradeModule registration in bootstrap.
-- [x] Document reference-plugin parity and dependency policy.
-- [x] Add module readiness reporting with dependency reasons and cycle detection.
-- [x] Ensure module, task, event-handler and bootstrap-stage failures are isolated from independent systems.
-- [x] Add typed safety-critical configuration validation, safe reload and read-only preview.
-- [x] Add named capabilities, audit-failure diagnostics and the searchable Nether Star diagnostics dashboard.
-- [x] Add focused unit tests for diagnostics, search, dependency cycles, circuit breakers, configuration, capabilities and bootstrap continuation.
-- [x] Document profile schema/version and backup/restore boundaries (Batch 2).
+The former Phase A–G headings are superseded by the canonical four-phase, 24-batch structure in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
 
-**Batch A source exit:** shared diagnostics and lifecycle safety foundations are implemented and tests are committed. Build/package and Paper runtime evidence remain separate release gates. No live deployment.
+- **Phase 1 — Foundation:** Batches 0–8. Source scope complete; build, JAR, Paper runtime and feature verification remain open.
+- **Phase 2 — Ordinary PlatinumSurvival:** Batches 9–16. Close Phase 1 audit findings, deliver the first verified private test JAR, then complete progression, economy, survival events, combat/mobs, companions/vehicles, quests/exploration and social/administration.
+- **Phase 3 — The 5 Sleeves:** Batches 17–20. Isolated profile/content pack, approved Sleeve mechanics, unique creatures/world content, story and multiplayer acceptance.
+- **Phase 4 — Scale and public release:** Batches 21–23. Performance/security, compatibility/operations/migration, private beta and staged public launch.
 
-## Phase B — Make the current player experience reliable (P0/P1)
+The phased document is the detailed batch source of truth. The [Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md) remains the complete feature inventory and must be reconciled against every batch before work is closed.
 
-- [ ] Audit every Nether Star page and every clickable slot against its actual handler.
-- [ ] Ensure the Nether Star is the primary control centre and routine actions do not require chat commands.
-- [ ] Preserve established menu layout and style; consolidate navigation and back/close behaviour.
-- [ ] Hide unavailable features or show a non-clickable Coming soon state with a short explanation.
-- [ ] Never show a working-looking button that opens an empty page or invokes a stub.
-- [ ] Verify no menu lets players move/duplicate protected menu items or bypass permission checks.
-- [ ] Verify the menu key cannot be lost, duplicated or dropped and recovery works when inventory is full.
-- [ ] Ensure disabled modules do not register menus, listeners, recipes, scheduled tasks or commands that imply they are available.
-- [ ] Verify all player-facing pages on Java; record Bedrock/Geyser limitations and test separately.
-- [ ] Add menu click-path tests and a manual test checklist for the separate test server.
+### Phase 1 audit follow-up
 
-**Exit gate:** all visible menu entries work, or are honestly labelled unavailable. No broken navigation, permission leak, item duplication or unusable dead end.
-
-## Phase C — Harden the currently implemented systems (P1)
-
-Priority order:
-1. **Profiles and progression:** save/load, restart recovery, corrupt-file handling, XP exploit controls and bounded persistence.
-2. **Economy and shop:** durable ledger, idempotent purchase/sale, inventory delivery rollback, sell rules, quantity/confirmation UI, transaction receipts and staff controls.
-3. **Trading:** durable escrow journal, restart recovery, disconnect/overflow handling, item identity checks and atomic currency transfer before currency trading is exposed.
-4. **Survival:** thirst/stamina/temperature edge cases, jump/swing stamina, injury/medical balance, Acid Rain/Blood Moon phases, event cleanup and persistent statistics.
-5. **Combat and equipment:** Platinum Sword modifier tests, damage ordering, canonical item IDs, upgrade identity and anti-exploit.
-6. **Forge:** transaction recovery, audit reconciliation and keep all unverified blueprints disabled.
-7. **Permissions and staff controls:** negative permission tests, confirmation for sensitive actions and audit records.
-
-**Exit gate:** each enabled system has automated tests plus a manual acceptance script; restart and failure paths are understood. Unfinished transactions remain disabled.
-
-## Phase D — Private test candidate (P1)
-
-- [ ] Freeze a candidate commit on a release branch only after Owner review.
-- [ ] Produce a successful CI artifact and checksum.
-- [ ] Confirm plugin metadata, Java/Paper compatibility and clean dependency list.
-- [ ] Test on a separate fresh Paper server with no optional gameplay plugins installed.
-- [ ] Test new player, returning player, two-player interaction, admin and no-permission player.
-- [ ] Test menu navigation, inventory safety, config defaults, data persistence and restart.
-- [ ] Test representative Java and Bedrock connection paths if supported by the host.
-- [ ] Record known limitations and mark unfinished systems visibly.
-- [ ] Prepare rollback and data-backup instructions.
-
-**Exit gate:** Owner reviews the artifact and evidence and explicitly approves the private test handover. This is not public release or MineKeep deployment approval.
-
-## Phase E — Expand the main systems (P2)
-
-After the first private test candidate is stable:
-- Complete the marketplace: player shops, auction house, discounts, pricing controls and history.
-- Complete skills: branching trees, attributes, perks, unlocks, respec and GUI.
-- Complete survival: zombie hordes, supply drops, event rewards/history, full HUD and richer medical/environmental systems.
-- Complete combat and entities: mob levels, elites, bosses, loot, combat tags, safe zones and anti-farm rules.
-- Add the configurable Mob Behaviour & Difficulty system: distinct movement archetypes, mob ranks/levels, bounded difficulty presets, world/biome/depth/event scaling, telegraphed abilities and performance limits. See [Mob Behaviour & Difficulty Specification](docs/MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md).
-- Build the unified HUD and nameplate coordinator: player/mob levels above heads, boss-bar arbitration for events and bosses, and a compact rotating sidebar for cash, level, XP, survival and world information. Respect external scoreboard ownership and clean up only Platinum-owned displays. See [Unified HUD and Nameplate Specification](docs/UNIFIED_HUD_AND_NAMEPLATE_SPEC.md).
-- Expand Movement & Traversal into freerunning, mountaineering, aquatic traversal and Flight & Aerial Traversal (gliding, parachutes, hang gliders, controlled boosts, wind/thermal lift and aerial manoeuvres). Keep advanced movement optional and progression/equipment/stamina-linked.
-- Add homes, warps, teleport requests, kits and selected utility features.
-- Add gathering upgrades: vein mining, tree felling and boost engine.
-- Add quests, achievements, jobs, parties, pets, dungeons and world systems in dependency order.
-- Add native claims/protection only when a complete security and rollback design is ready; retain specialist external infrastructure until parity is proven.
-
-Each system is a self-contained vertical slice integrated through shared services and the Nether Star menu.
-
-## Phase F — 5 Sleeves and multi-profile expansion (P3)
-
-- Keep the Sleeve system disabled by default on normal Platinum.
-- Complete shared content-pack and server-profile isolation first.
-- Preserve the current approved test scope: Platinum Sword and Sleeve prototype only.
-- No additional melee weapon catalogue or unapproved canon changes.
-- Test separate data, economy, worlds, backups and content enable/disable behaviour before a dedicated 5 Sleeves profile.
-
-## Phase G — Public release and production migration (P3)
-
-- [ ] Full feature-parity matrix against the actual installed server plugins.
-- [ ] Security, abuse, dupe, economy and performance review.
-- [ ] Backup restore and rollback rehearsal.
-- [ ] Operator documentation, release notes, licence notices and checksums.
-- [ ] Versioned migrations and compatibility policy.
-- [ ] Explicit Owner approval for public release.
-- [ ] Separate explicit Owner approval for MineKeep deployment, plugin retirement or production data migration.
+The initial review found no verified JAR or successful build. The latest Gradle workflow run available for the source commit ended before any job steps were reported and produced no artifacts; this is a runner setup failure, not a code compile result. Batch 9 must close the typed configuration coverage gap for Adventure/Vehicle switches, explicitly distinguish module readiness from feature readiness, audit all Nether Star click paths, and produce a real disposable-server test candidate. See the audit findings and common gotchas in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
 
 ## Project rules
 
