@@ -302,14 +302,6 @@ public final class CommunityService implements Listener {
         String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
         members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
         if(members.isEmpty()){
-            try {
-                java.math.BigDecimal bankBalance = plugin.getEconomyModule().service()
-                        .balance(GuildBankService.accountId(id));
-                if (bankBalance != null && bankBalance.signum() > 0) return false;
-            } catch (RuntimeException unavailable) {
-                // Never disband a guild when its treasury balance cannot be verified.
-                return false;
-            }
             y.set(path,null);
         } else {
             if(leader.equals(actor.getUniqueId())){
@@ -357,8 +349,17 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=copy();String path="guilds."+id;
         List<String> members=new ArrayList<>(y.getStringList(path+".members"));
         members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
-        if(members.isEmpty())y.set(path,null);
-        else {
+        if(members.isEmpty()) {
+            try {
+                java.math.BigDecimal bankBalance = plugin.getEconomyModule().service()
+                        .balance(GuildBankService.accountId(id));
+                if (bankBalance == null || bankBalance.signum() > 0) return false;
+            } catch (RuntimeException unavailable) {
+                // Never disband a guild when its treasury balance cannot be verified.
+                return false;
+            }
+            y.set(path,null);
+        } else {
             if(actor.getUniqueId().toString().equals(y.getString(path+".owner"))){
                 String next=members.get(0);y.set(path+".owner",next);y.set(path+".roles."+next,"owner");
             }
