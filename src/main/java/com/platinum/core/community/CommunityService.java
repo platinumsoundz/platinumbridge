@@ -217,7 +217,11 @@ public final class CommunityService implements Listener {
         List<Map<String,Object>> reports=new ArrayList<>();for(Map<?,?> item:old){Map<String,Object> copy=new LinkedHashMap<>();item.forEach((k,v)->copy.put(String.valueOf(k),v));reports.add(copy);}
         reports.add(row);y.set("reports",reports);
         boolean saved=save(y,reporter,"community.report.submit",id);
-        if(saved)lastReportNanos.put(reporter.getUniqueId(),System.nanoTime());
+        if(saved){
+            lastReportNanos.put(reporter.getUniqueId(),System.nanoTime());
+            for(Player staff:Bukkit.getOnlinePlayers())if(plugin.getCapabilityService().allows(staff,"admin.panel"))
+                staff.sendMessage("§cA new player report is awaiting review in Developer Centre → Player Reports.");
+        }
         return saved;
     }
     public synchronized List<Report> openReports(){
