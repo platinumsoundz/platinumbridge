@@ -766,26 +766,29 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service = plugin.getQuestModule().service();
         try {
             var states = service.states(player);
-            int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21};
+            int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
             for (int i = 0; i < states.size() && i < slots.length; i++) {
                 var state = states.get(i);
                 var quest = state.quest();
                 String status = state.completed() ? ChatColor.GREEN + "COMPLETED"
                         : state.accepted() ? ChatColor.YELLOW + "IN PROGRESS"
-                        : ChatColor.GRAY + "NOT ACCEPTED";
+                        : state.available() ? ChatColor.GRAY + "NOT ACCEPTED"
+                        : ChatColor.RED + "LOCKED • PREREQUISITE";
                 inventory.setItem(slots[i], button(state.completed() ? Material.LIME_DYE : quest.icon(),
                         ChatColor.GOLD + quest.title(), quest.description(),
                         "Progress: " + state.progress() + "/" + quest.target(),
                         "Reward: " + quest.rewardXp() + " Platinum XP", status,
                         state.completed() ? "Already completed"
-                                : state.accepted() ? "Click to abandon" : "Click to accept"));
+                                : state.accepted() ? "Click to abandon"
+                                : state.available() ? "Click to accept"
+                                : "Complete first: " + String.join(", ", service.prerequisites(quest.id()))));
             }
         } catch (RuntimeException failure) {
             player.sendMessage(ChatColor.RED + "Your quest data could not be loaded.");
         }
         try {
             var challenges = service.challengeStates(player);
-            int[] challengeSlots = {28, 29, 30, 31, 32, 33, 34, 35};
+            int[] challengeSlots = {27, 28, 29, 30, 31, 32, 33, 34, 35};
             for (int i = 0; i < challenges.size() && i < challengeSlots.length; i++) {
                 var state = challenges.get(i);
                 var challenge = state.challenge();
@@ -851,12 +854,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openQuestBoard(player);
             return;
         }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22};
         var states = plugin.getQuestModule().service().states(player);
         for (int i = 0; i < slots.length && i < states.size(); i++) {
             if (slot != slots[i]) continue;
             var state = states.get(i);
             if (state.completed()) return;
+            if (!state.available()) {
+                player.sendMessage(ChatColor.RED + "Complete these first: "
+                        + String.join(", ", plugin.getQuestModule().service().prerequisites(state.quest().id())));
+                return;
+            }
             if (state.accepted()) plugin.getQuestModule().service().abandon(player, state.quest().id());
             else plugin.getQuestModule().service().accept(player, state.quest().id());
             openQuestBoard(player);
