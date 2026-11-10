@@ -335,7 +335,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (runId == null || wave == null) return;
         Set<UUID> remaining = waveEntities.get(runId);
         if (remaining == null || !remaining.remove(entity.getUniqueId())) return;
-        Player killer = entity.getKiller();
+        Player killer = entity instanceof LivingEntity living ? living.getKiller() : null;
         var snapshot = runs.snapshot(runId);
         if (killer == null || snapshot == null || !snapshot.participants().contains(killer.getUniqueId())) {
             runs.fail(runId, System.currentTimeMillis());
