@@ -11,6 +11,9 @@ permissions:
   platinum.developer:
     description: Access validated Platinum developer tools.
     default: op
+  platinum.vip:
+    description: Access Platinum VIP player convenience perks only; grants no staff or administrator capabilities.
+    default: false
   platinum.moderator:
     description: Platinum Moderator role; grants only the listed moderation capabilities.
     default: false
