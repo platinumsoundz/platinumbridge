@@ -757,42 +757,76 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     public void openQuestBoard(Player player) {
-        if(!moduleEnabled("quests")||!plugin.getConfig().getBoolean("core.quests.enabled",true)){unavailable(player,"The quest board is unavailable.");return;}
-        Inventory inventory=createInventory(MenuPage.QUESTS,ChatColor.GOLD+"Village Quest Board & Challenges");
+        if (!moduleEnabled("quests") || !plugin.getConfig().getBoolean("core.quests.enabled", true)) {
+            unavailable(player, "The quest board is unavailable.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.QUESTS, 0,
+                ChatColor.GOLD + "Activity Board • Quests & Challenges", 54);
+        var service = plugin.getQuestModule().service();
         try {
-            var states=plugin.getQuestModule().service().states(player);
-            int[] slots={11,13,15};
-            for(int i=0;i<states.size()&&i<slots.length;i++){
-                var state=states.get(i);var q=state.quest();
-                String status=state.completed()?ChatColor.GREEN+"COMPLETED":state.accepted()?ChatColor.YELLOW+"IN PROGRESS":ChatColor.GRAY+"NOT ACCEPTED";
-                inventory.setItem(slots[i],button(state.completed()?Material.LIME_DYE:q.icon(),
-                        ChatColor.GOLD+q.title(),q.description(),"Progress: "+state.progress()+"/"+q.target(),
-                        "Reward: "+q.rewardXp()+" vanilla XP",status,
-                        state.completed()?"Already completed":state.accepted()?"Click to abandon":"Click to accept"));
+            var states = service.states(player);
+            int[] slots = {10, 11, 12, 13, 14, 15, 16, 17};
+            for (int i = 0; i < states.size() && i < slots.length; i++) {
+                var state = states.get(i);
+                var quest = state.quest();
+                String status = state.completed() ? ChatColor.GREEN + "COMPLETED"
+                        : state.accepted() ? ChatColor.YELLOW + "IN PROGRESS"
+                        : ChatColor.GRAY + "NOT ACCEPTED";
+                inventory.setItem(slots[i], button(state.completed() ? Material.LIME_DYE : quest.icon(),
+                        ChatColor.GOLD + quest.title(), quest.description(),
+                        "Progress: " + state.progress() + "/" + quest.target(),
+                        "Reward: " + quest.rewardXp() + " Platinum XP", status,
+                        state.completed() ? "Already completed"
+                                : state.accepted() ? "Click to abandon" : "Click to accept"));
             }
-        }catch(RuntimeException failure){player.sendMessage(ChatColor.RED+"Your quest data could not be loaded.");}
+        } catch (RuntimeException failure) {
+            player.sendMessage(ChatColor.RED + "Your quest data could not be loaded.");
+        }
         try {
-            var challenges=plugin.getQuestModule().service().challengeStates(player);int[] challengeSlots={18,20,22};
-            for(int i=0;i<challenges.size()&&i<challengeSlots.length;i++){
-                var state=challenges.get(i);var challenge=state.challenge();
-                inventory.setItem(challengeSlots[i],button(state.completed()?Material.LIME_DYE:challenge.icon(),
-                        ChatColor.AQUA+challenge.title(),challenge.description(),
-                        "Progress: "+state.progress()+"/"+challenge.target(),
-                        "Reward: "+challenge.rewardXp()+" vanilla XP",state.completed()?"COMPLETED":"ACTIVE"));
+            var challenges = service.challengeStates(player);
+            int[] challengeSlots = {28, 30, 32};
+            for (int i = 0; i < challenges.size() && i < challengeSlots.length; i++) {
+                var state = challenges.get(i);
+                var challenge = state.challenge();
+                inventory.setItem(challengeSlots[i], button(state.completed() ? Material.LIME_DYE : challenge.icon(),
+                        ChatColor.AQUA + challenge.title(), challenge.description(),
+                        "Progress: " + state.progress() + "/" + challenge.target(),
+                        "Reward: " + challenge.rewardXp() + " Platinum XP",
+                        state.completed() ? "COMPLETED" : "ACTIVE"));
             }
-        }catch(RuntimeException failure){player.sendMessage(ChatColor.RED+"Challenge data could not be loaded.");}
-        inventory.setItem(24,button(Material.NETHER_STAR,ChatColor.LIGHT_PURPLE+"Achievements","View your unlocked milestones."));
-        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        } catch (RuntimeException failure) {
+            player.sendMessage(ChatColor.RED + "Challenge data could not be loaded.");
+        }
+        long activeQuests = service.states(player).stream().filter(state -> state.accepted() && !state.completed()).count();
+        long completedQuests = service.states(player).stream().filter(state -> state.completed()).count();
+        int activeDungeonRuns = plugin.getQuestModule().dungeonRuns().activeCount();
+        inventory.setItem(40, button(Material.COMPASS, ChatColor.LIGHT_PURPLE + "Activity Overview",
+                "Active quests: " + activeQuests, "Completed quests: " + completedQuests,
+                "Active rotating challenges: " + service.challengeStates(player).stream()
+                        .filter(state -> !state.completed()).count(),
+                "Dungeon lobbies/runs: " + activeDungeonRuns,
+                "World-event contributions advance your Community Spirit quest.",
+                "Dungeon templates and live wave adapters remain gated for staging."));
+        inventory.setItem(43, button(Material.NETHER_STAR, ChatColor.LIGHT_PURPLE + "Achievements",
+                "View your unlocked milestones."));
+        inventory.setItem(49, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
     }
-    private void handleQuestClick(Player player,int slot){
-        if(slot==26){openMain(player);return;}
-        if(slot==24){openAchievements(player);return;}
-        int[] slots={11,13,15};var states=plugin.getQuestModule().service().states(player);
-        for(int i=0;i<slots.length&&i<states.size();i++)if(slot==slots[i]){
-            var state=states.get(i);if(state.completed())return;
-            if(state.accepted())plugin.getQuestModule().service().abandon(player,state.quest().id());
-            else plugin.getQuestModule().service().accept(player,state.quest().id());
-            openQuestBoard(player);return;
+
+    private void handleQuestClick(Player player, int slot) {
+        if (slot == 49) { openMain(player); return; }
+        if (slot == 43) { openAchievements(player); return; }
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 17};
+        var states = plugin.getQuestModule().service().states(player);
+        for (int i = 0; i < slots.length && i < states.size(); i++) {
+            if (slot != slots[i]) continue;
+            var state = states.get(i);
+            if (state.completed()) return;
+            if (state.accepted()) plugin.getQuestModule().service().abandon(player, state.quest().id());
+            else plugin.getQuestModule().service().accept(player, state.quest().id());
+            openQuestBoard(player);
+            return;
         }
     }
 
