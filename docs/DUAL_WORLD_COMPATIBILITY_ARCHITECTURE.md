@@ -225,6 +225,7 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] Load validated profiles during plugin startup; old config files without the new keys receive safe legacy defaults.
 - [x] Expose current world profile and explicit ownership lookup to native code without caching stale world context.
 - [x] Add an immutable per-player world context snapshot; callers request a fresh snapshot after world changes.
+- [x] Add a stateless context resolver and tests for world travel, returning to the original world, respawn and reconnect.
 - [x] Support canonical player UUIDs in player-scoped ownership rules.
 - [x] Expose world profiles, player snapshots, and fail-closed provider guards through ModuleContext.
 - [x] Add a fail-closed feature ownership service; native features remain off unless explicitly assigned to PLATINUM at the resolved scope.
