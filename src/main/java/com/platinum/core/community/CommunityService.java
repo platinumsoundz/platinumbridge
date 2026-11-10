@@ -213,7 +213,7 @@ public final class CommunityService implements Listener {
     }
     private void pardonOnlyOurBan(String targetName,String expectedSource) {
         try {
-            var profileBans = Bukkit.getBanList(BanListType.PROFILE);
+            org.bukkit.BanList<org.bukkit.profile.PlayerProfile> profileBans = Bukkit.getBanList(BanListType.PROFILE);
             var entry = profileBans.getBanEntry(Bukkit.getOfflinePlayer(targetName).getPlayerProfile());
             if (entry != null && expectedSource.equals(entry.getSource())) {
                 entry.remove();
