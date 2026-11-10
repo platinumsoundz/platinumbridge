@@ -96,7 +96,7 @@ class ModerationStoreTest {
     void failedSaveCannotRotateCorruptPrimaryOverKnownGoodBackup() throws Exception {
         File primary = file("moderation.yml");
         File backup = file("moderation.yml.bak");
-        Files.writeString(primary.toPath(), "bad: [primary\\n");
+        Files.writeString(primary.toPath(), "bad: [primary\n");
         writeYaml(backup, "actions.0.action", "WARN");
         YamlConfiguration next = new YamlConfiguration();
         next.set("actions.0.action", "MUTE");
