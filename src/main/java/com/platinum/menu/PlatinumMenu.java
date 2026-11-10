@@ -582,26 +582,28 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var adventure = plugin.getAdventureModule();
         List<String> bestiaryLore = adventure.bestiarySummary(player);
         if (bestiaryLore.isEmpty()) bestiaryLore = List.of("No creature discoveries yet.");
-        inventory.setItem(10, button(ready && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false)
-                        ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                ready ? ChatColor.LIGHT_PURPLE + "Bestiary • " + adventure.bestiaryDiscoveries(player) : ChatColor.GRAY + "Bestiary • Coming Soon",
+        boolean bestiaryReady = ready && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false);
+        inventory.setItem(10, button(bestiaryReady ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                bestiaryReady ? ChatColor.LIGHT_PURPLE + "Bestiary • " + adventure.bestiaryDiscoveries(player)
+                        : ChatColor.GRAY + "Bestiary • Disabled",
                 bestiaryLore.toArray(String[]::new)));
         List<String> biomeLore = adventure.explorationSummary(player);
         if (biomeLore.isEmpty()) biomeLore = List.of("No biomes discovered yet.");
-        inventory.setItem(12, button(ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false)
-                        ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
-                ready ? ChatColor.AQUA + "Exploration • " + adventure.biomeDiscoveries(player) : ChatColor.GRAY + "Exploration • Coming Soon",
+        boolean explorationReady = ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false);
+        inventory.setItem(12, button(explorationReady ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
+                explorationReady ? ChatColor.AQUA + "Exploration • " + adventure.biomeDiscoveries(player)
+                        : ChatColor.GRAY + "Exploration • Disabled",
                 biomeLore.toArray(String[]::new)));
-        inventory.setItem(14, button(ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)
-                        ? Material.BONE : Material.GRAY_STAINED_GLASS_PANE,
-                ready ? ChatColor.GREEN + "Companions" : ChatColor.GRAY + "Companions • Coming Soon",
-                ready ? "Registered companions: " + adventure.ownedPetCount(player)
+        boolean petsReady = ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false);
+        inventory.setItem(14, button(petsReady ? Material.BONE : Material.GRAY_STAINED_GLASS_PANE,
+                petsReady ? ChatColor.GREEN + "Companions" : ChatColor.GRAY + "Companions • Disabled",
+                petsReady ? "Registered companions: " + adventure.ownedPetCount(player)
                         : "Tameable companion support is independently configurable.",
                 "Sneak and interact with a registered companion to toggle sit/follow."));
-        inventory.setItem(16, button(ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false)
-                        ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
-                ready ? ChatColor.GOLD + "World Activities" : ChatColor.GRAY + "World Activities • Coming Soon",
-                ready ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable."));
+        boolean activitiesReady = ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false);
+        inventory.setItem(16, button(activitiesReady ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
+                activitiesReady ? ChatColor.GOLD + "World Activities" : ChatColor.GRAY + "World Activities • Disabled",
+                activitiesReady ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable."));
         boolean garageReady = moduleEnabled("vehicles")
                 && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
                 && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
