@@ -91,20 +91,20 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 | Injuries / medical items | Partially implemented | Bleeding, fractures, sprains, concussion, infection, food poisoning and treatment; expand recovery and station workflows. |
 | Blood Moon | Partially implemented | Event windows, mob buffs, boss-bar progress; add phases, rewards, spawn director and full cleanup. |
 | Acid Rain | Partially implemented | Exposure/shelter checks, armour mitigation and boss-bar progress; add richer phases, effects and rewards. |
-| Zombie Horde | Partially implemented | Region warning/phase announcements, loaded-chunk-only capped waves, persistent event mob tags, in-region kill contribution, cleanup at resolution and later chunk loads, and atomic profile XP claims; richer objectives/HUD and runtime acceptance remain. |
+| Zombie Horde | Partially implemented | Region warning/phase announcements, loaded-chunk-only capped waves, persistent event mob tags, in-region kill contribution, region-limited targeting/cleanup, player nearby/status/claim commands and atomic profile XP claims; richer HUD and runtime acceptance remain. |
 | Supply Drops | Planned | Announced drop location, landing/claim phases, contested loot, expiry, anti-camp and durable reward claims. |
-| Blizzard / cold snap | Planned | Temperature, visibility and movement effects; shelter and equipment counterplay. |
-| Heatwave | Planned | Temperature, hydration and crop effects; warnings and safe recovery. |
+| Blizzard / cold snap | Partially implemented | Regional body-temperature cooling, lit-campfire mitigation and campfire-use contribution objective; visibility/movement effects, richer shelter/equipment counterplay and runtime acceptance remain. |
+| Heatwave | Partially implemented | Regional body-temperature and thirst pressure plus water-bottle contribution objective; crop effects, richer warning/recovery feedback and runtime acceptance remain. |
 | Toxic fog / plague | Planned | Regional exposure, masks/filters, treatment and fair warning; no unavoidable spawn damage. |
 | Drought | Planned | Region-scoped staged water-source recession, water scarcity, crop/farm effects and recovery. |
 | Flood | Planned | Region-scoped staged water rise, overflow, lowland inundation, warnings, safe routes and recovery. |
 | Meteor shower | Planned | Forecast and impact zones, bounded terrain changes, rare resources and protected-player-build rules. |
 | Mob migration | Planned | Region/biome movement or spawn-pressure shifts with strict entity budgets. |
-| Survival statistics/history | Partially implemented | Profile-backed survival time, dehydration/temperature/injury/infection exposure, medical treatments, food illness and hydration restored are recorded and shown in survival status; event history and personal-best views remain. |
+| Survival statistics/history | Partially implemented | Profile-backed survival time, dehydration/temperature/injury/infection exposure, medical treatments, food illness, hydration restored and events survived are recorded and shown in survival status; richer event history and personal-best views remain. |
 | Shelter quality | Partially implemented | Initial roof/enclosure score protects against Acid Rain and checks only loaded neighbouring chunks; configurable material/heat/water scoring and player feedback remain. |
 | Medical stations | Planned | Treatment time, recipes, station ownership, progression and safe cancellation/refund. |
 | Contamination / disease | Planned | Food/water contamination, outbreaks, fever, immunity/recovery; balanced and clearly communicated. |
-| Event Director | Partially implemented | Bounded event plans/regions, preview/schedule/start/pause/resume/cancel, phase lifecycle, persistence/backup, staff commands and Nether Star master toggle exist; actual event effects, player objective integration and audit/reward wiring remain. |
+| Event Director | Partially implemented | Bounded event plans/regions, preview/schedule/start/pause/resume/cancel, phase lifecycle, persistence/backup, staff commands, player nearby/status/claim commands and Nether Star master toggle exist; broader event adapters, audit and admin scheduling UI remain. |
 | Event rewards/history | Partially implemented | Capped participation, per-action anti-AFK cooldowns, persisted contribution history and one-time reward markers exist; player XP uses the shared atomic profile reward transaction. Event history and broader reward types remain. |
 | Wildlife Survey activity | Partially implemented | Batch 7 adds an opt-in rotating hostile-species hunt with per-player profile progress and save-before-XP completion; a full Event Director and broader activities remain planned. |
 
