@@ -267,4 +267,28 @@ class PlayerProfileStoreTest {
         assertEquals(1_800_000_000_000D,
                 restored.get("progression.mob_kill.last_award_at"));
     }
+    @Test
+    void migratesUnversionedSchemaZeroProfileAndPreservesExactLegacyCounters() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"), """
+                player-uuid: %s
+                progression:
+                  experience: 75
+                  level: 2
+                statistics:
+                  skills:
+                    mining:
+                      experience: 125.0
+                      level: 2.0
+                """.formatted(playerId));
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(75L, restored.experience());
+        assertEquals(2, restored.level());
+        assertEquals(125L, restored.longStatistic("skills.mining.experience"));
+        assertEquals(2L, restored.longStatistic("skills.mining.level"));
+    }
+
 }
