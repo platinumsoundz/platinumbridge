@@ -193,6 +193,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROPERTY -> handlePropertyClick(player, holder.pageIndex, slot);
             case PROPERTY_FURNITURE -> handlePropertyFurnitureClick(player, slot);
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
+            case REPORTS -> handleReportsClick(player, holder.payload, slot);
             case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
@@ -669,6 +670,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(20,button(Material.IRON_SWORD,ChatColor.GREEN+"Invite to Party","Invite an online player (party leader only)."));
         inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner only)."));
         inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
+        inventory.setItem(24,button(Material.PAPER,ChatColor.RED+"Report a Player","Choose a player and submit a private report for staff review."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityClick(Player player,int slot){
@@ -687,6 +689,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
         if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
         if(slot==22){openCommunityPlayers(player,"mail");return;}
+        if(slot==24){openCommunityPlayers(player,"report");return;}
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
     private void openCommunityPlayers(Player player,String action){
@@ -738,11 +741,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "guild"->plugin.getCommunityModule().service().inviteGuild(player,targetId);
             case "trust"->plugin.getPropertyModule().service().trust(player,targetId);
             case "mail"->{plugin.getCommunityModule().service().beginMail(player,targetId);yield true;}
+            case "report"->{plugin.getCommunityModule().service().beginReport(player,targetId);yield true;}
             case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,targetId);
             default->false;
         };
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
-        if(success&&!action.equals("mail"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
+        if(success&&!action.equals("mail")&&!action.equals("report"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
     }
 
@@ -841,6 +845,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(12,button(Material.COMPARATOR,ChatColor.GOLD+"Admin & RPG Systems","Open feature and server controls."));
         if(plugin.getCapabilityService().allows(player,"developer.diagnostics"))
             inventory.setItem(14,button(Material.REDSTONE,ChatColor.RED+"Diagnostics","Review warnings, errors and recovery status."));
+        if(plugin.getCapabilityService().allows(player,"admin.panel")&&moduleEnabled("community")
+                &&plugin.getConfig().getBoolean("core.community.reports.enabled",true))
+            inventory.setItem(16,button(Material.PAPER,ChatColor.RED+"Player Reports","Review and resolve private player reports."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleDeveloperCentreClick(Player player,int slot){
@@ -850,7 +857,37 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==10&&moduleEnabled("spawn-village")){openSpawnVillage(player,0);return;}
         if(slot==12&&plugin.getCapabilityService().allows(player,"admin.panel")){openRpgSystems(player);return;}
         if(slot==14&&plugin.getCapabilityService().allows(player,"developer.diagnostics")){openDiagnostics(player,0,"");}
+        if(slot==16&&plugin.getCapabilityService().allows(player,"admin.panel")&&moduleEnabled("community"))openReports(player);
     }
+    private void openReports(Player player){
+        if(!plugin.getCapabilityService().allows(player,"admin.panel")||!moduleEnabled("community")){openMain(player);return;}
+        var reports=plugin.getCommunityModule().service().openReports();
+        List<String> ids=new ArrayList<>();for(var report:reports)ids.add(report.id());
+        Inventory inventory=createInventory(MenuPage.REPORTS,0,ChatColor.DARK_RED+"Open Player Reports",54,String.join(",",ids));
+        for(int i=0;i<Math.min(36,reports.size());i++){
+            var report=reports.get(i);String reporter=offlineName(report.reporter()),target=offlineName(report.target());
+            inventory.setItem(9+i,button(Material.PAPER,ChatColor.RED+target+" • "+reporter,
+                    report.reason(),"Submitted: "+java.time.Instant.ofEpochMilli(report.createdAt()),
+                    "Click to mark reviewed/resolved."));
+        }
+        if(reports.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,ChatColor.GREEN+"No Open Reports"));
+        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private String offlineName(String raw){
+        try{String name=Bukkit.getOfflinePlayer(UUID.fromString(raw)).getName();return name==null?raw.substring(0,Math.min(8,raw.length())):name;}
+        catch(IllegalArgumentException failure){return raw;}
+    }
+    private void handleReportsClick(Player player,String payload,int slot){
+        if(!plugin.getCapabilityService().allows(player,"admin.panel")){openMain(player);return;}
+        if(slot==49){openDeveloperCentre(player);return;}
+        int index=slot-9;if(index<0||index>=36||payload==null)return;
+        List<String> ids=payload.isBlank()?List.of():List.of(payload.split(","));
+        if(index>=ids.size())return;
+        boolean resolved=plugin.getCommunityModule().service().resolveReport(player,ids.get(index));
+        player.sendMessage(resolved?ChatColor.GREEN+"Report marked reviewed.":ChatColor.RED+"Report could not be resolved.");
+        openReports(player);
+    }
+
     private void openSpawnVillage(Player player,int confirm){
         if(!moduleEnabled("spawn-village")||!plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){unavailable(player,"Spawn-village tools are disabled.");return;}
         if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){player.sendMessage(ChatColor.RED+"Spawn-village editing is developer-only.");return;}
@@ -2249,7 +2286,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
