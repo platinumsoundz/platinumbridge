@@ -321,15 +321,17 @@ public final class MarketplaceService implements Listener {
         requirePrimaryThread();
         List<MarketplaceLedger.Listing> pending = ledger.listings().stream()
                 .filter(value -> value.state() == MarketplaceLedger.ListingState.SETTLING).toList();
-        int completedBefore = (int) pending.stream()
-                .filter(value -> value.transactionId() != null
-                        && economy.hasProcessedTransaction(value.transactionId())).count();
         int pendingBefore = pending.size();
         recoverSettlements();
-        int pendingAfter = (int) ledger.listings().stream()
-                .filter(value -> value.state() == MarketplaceLedger.ListingState.SETTLING).count();
-        int completed = completedBefore;
-        int restored = Math.max(0, pendingBefore - pendingAfter - completed);
+        int completed = 0;
+        int restored = 0;
+        int pendingAfter = 0;
+        for (MarketplaceLedger.Listing before : pending) {
+            MarketplaceLedger.Listing after = ledger.listing(before.id());
+            if (after == null || after.state() == MarketplaceLedger.ListingState.SETTLING) pendingAfter++;
+            else if (after.state() == MarketplaceLedger.ListingState.SOLD) completed++;
+            else if (after.state() == MarketplaceLedger.ListingState.ACTIVE) restored++;
+        }
         return new ReconciliationResult(pendingBefore, pendingAfter, completed, restored);
     }
 
