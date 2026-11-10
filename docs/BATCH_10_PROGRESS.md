@@ -1,0 +1,36 @@
+# PlatinumBridge — Batch 10 Source Progress
+
+**Status:** core character-build and active-job source slice delivered; full Batch 10 exit criteria remain open  
+**Branch:** `feature/standalone-core`  
+**Date:** 2026-11-10
+
+## Delivered in this source slice
+
+- Added `CharacterBuildService` and lifecycle-owned `CharacterBuildModule`.
+- Added profile-backed skill-tree nodes with point earning, prerequisite checks, purchase results and isolated statistic keys.
+- Added one-time Vanguard, Scout and Artisan specialisation selection.
+- Added derived attribute snapshots combining base attributes, selected tree nodes, skill levels and specialisation bonuses.
+- Added explicit-confirmation respec that clears only this service's build choices; it does not remove manually granted ability unlocks or reset player XP/inventory.
+- Added non-destructive prestige milestone recording at the configured overall maximum level.
+- Registered the new module after Profiles and Skills, with module dependencies enforcing startup order.
+- Added typed validation for `core.progression.build.levels-per-point`.
+- Added an active profession/job selection stored in the player profile. The selected job receives a 25% XP bonus (minimum +1 XP) for matching profession actions; other profession progress remains intact.
+- Exposed active-job selection in the Nether Star Professions page, including current selection feedback and save-failure rollback.
+- Added focused tests for build points, prerequisites, specialisation lock-in, confirmed respec, derived attributes, prestige non-destruction and active-job bonus/validation.
+
+## Batch 10 work still open
+
+The batch is **not marked complete** yet. The following exit requirements need source implementation and integration:
+
+1. Player-facing Nether Star interface for skill-tree nodes, specialisations, derived stats and a confirmed respec workflow.
+2. Complete all eleven skill/profession action loops with per-action anti-farm review, consistent feedback and restart-safe progression acceptance.
+3. Connect achievements, titles, collections/bestiary, statistics and privacy controls into one complete profile journey.
+4. Finish HUD coordinator integration: mob level/nameplate lifecycle, rotating sidebar panels, owner-specific boss/event-bar sources, per-player mob display preferences, external scoreboard coexistence and cleanup.
+5. Add shared leaderboards and ensure daily/weekly/monthly objective claims use idempotent profile-backed rewards.
+6. Add focused regression tests for the above integrations and run the full build/test/JAR/runtime acceptance gates.
+
+## Verification boundary
+
+The focused tests are committed but have not been executed in a verified Gradle run. No clean build, verified JAR/checksum, Paper boot, interactive Java/Bedrock acceptance or MineKeep compatibility is claimed. Runner setup failures do not block further source work, but they are not build evidence.
+
+No merge, release, live configuration change, MineKeep deployment, player-data migration or legacy-plugin removal was performed.
