@@ -1,6 +1,6 @@
 package com.platinum.core.combat;
 
-/** Immutable, axis-aligned world-space PvP protection volume. */
+/** Immutable, axis-aligned world-space combat-protection volume. */
 public record CombatSafeZone(String world, double minX, double minY, double minZ,
                              double maxX, double maxY, double maxZ) {
     public CombatSafeZone {
