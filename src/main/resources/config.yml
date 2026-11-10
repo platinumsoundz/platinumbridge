@@ -63,6 +63,8 @@ core:
     maximum-party-size: 5
     maximum-guild-size: 50
     maximum-mailbox-size: 50
+    teleport-requests:
+      enabled: true
     reports:
       enabled: true
     moderation:
