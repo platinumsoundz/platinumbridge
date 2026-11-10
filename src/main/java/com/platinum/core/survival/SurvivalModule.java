@@ -64,6 +64,7 @@ public final class SurvivalModule implements PlatinumModule {
     private MedicalItemFactory medicalItems;
     private final Random random = new Random();
     private final EventDirectorService eventDirector = new EventDirectorService();
+    private EventDirectorStore eventDirectorStore;
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
     private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> bloodMoonStarts = new HashMap<>();
@@ -88,6 +89,16 @@ public final class SurvivalModule implements PlatinumModule {
         return eventDirector;
     }
 
+    /** Forces the event schedule and reward-claim history to durable storage. */
+    public void saveEventDirectorState() {
+        if (eventDirectorStore == null) return;
+        try {
+            eventDirectorStore.save(eventDirector);
+        } catch (IOException | RuntimeException failure) {
+            reportFailure("event director save", null, failure);
+        }
+    }
+
     public boolean isFeatureEnabled(String feature) {
         if (moduleContext == null || feature == null || !feature.matches("[a-z-]+")) return false;
         return moduleContext.plugin().getConfig().getBoolean("core.survival.features." + feature, true);
@@ -96,6 +107,14 @@ public final class SurvivalModule implements PlatinumModule {
     @Override public void enable(ModuleContext context) {
         this.moduleContext = context;
         this.identities = itemModule.identities();
+        this.eventDirectorStore = new EventDirectorStore(context.plugin().getDataFolder().toPath());
+        try {
+            if (eventDirectorStore.loadInto(eventDirector)) {
+                context.plugin().getLogger().info("[Survival] Restored event director schedule and participation history.");
+            }
+        } catch (IOException | RuntimeException failure) {
+            reportFailure("event director recovery", null, failure);
+        }
         this.medicalItems = new MedicalItemFactory(identities);
         if (!context.plugin().getConfig().getBoolean("core.modules.survival.enabled", true)) return;
         if (isFeatureEnabled("injuries")
@@ -110,6 +129,7 @@ public final class SurvivalModule implements PlatinumModule {
         context.runTaskTimer(() -> tickBleeding(context), 20L, 20L);
         context.runTaskTimer(() -> tickStamina(context), 20L, 20L);
         context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
+        context.runTaskTimer(this::saveEventDirectorState, 6_000L, 6_000L);
         Bukkit.getOnlinePlayers().forEach(this::initialise);
         context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
     }
@@ -160,6 +180,7 @@ public final class SurvivalModule implements PlatinumModule {
 
     @Override
     public void disable() {
+        saveEventDirectorState();
         if (moduleContext != null) {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 try {
