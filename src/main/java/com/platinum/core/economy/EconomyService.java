@@ -124,10 +124,10 @@ public final class EconomyService {
                 return transferResult(EconomyTransferResult.Status.INVALID_AMOUNT, id, normalized, normalizedFee,
                         null, null, null, "Fee must be zero or less than the transfer amount.");
             }
-            if (normalizedFee.signum() > 0 && (feeAccount == null
-                    || feeAccount.equals(sender) || feeAccount.equals(recipient))) {
+            if (normalizedFee.signum() > 0 && feeAccount != null
+                    && (feeAccount.equals(sender) || feeAccount.equals(recipient))) {
                 return transferResult(EconomyTransferResult.Status.INVALID_ACCOUNT, id, normalized, normalizedFee,
-                        null, null, null, "A separate fee account is required.");
+                        null, null, null, "A fee account must be separate from both transfer accounts.");
             }
         } catch (ArithmeticException invalidScale) {
             return transferResult(EconomyTransferResult.Status.INVALID_AMOUNT, id, amount, fee,
