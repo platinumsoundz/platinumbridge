@@ -10,9 +10,14 @@ import org.bukkit.ChatColor;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
+import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.HashSet;
@@ -33,6 +38,11 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey rankKey;
     private NamespacedKey scaledKey;
     private NamespacedKey nameplateKey;
+    private NamespacedKey archetypeKey;
+    private NamespacedKey templateKey;
+    private NamespacedKey abilityCooldownKey;
+    private NamespacedKey abilityTelegraphKey;
+    private NamespacedKey packKey;
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
     private long mobTrackerPulse;
 
@@ -46,6 +56,11 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         rankKey = new NamespacedKey(plugin, "mob_rank");
         scaledKey = new NamespacedKey(plugin, "mob_profile_scaled");
         nameplateKey = new NamespacedKey(plugin, "mob_profile_nameplate");
+        archetypeKey = new NamespacedKey(plugin, "mob_archetype");
+        templateKey = new NamespacedKey(plugin, "mob_elite_template");
+        abilityCooldownKey = new NamespacedKey(plugin, "mob_elite_ability_until");
+        abilityTelegraphKey = new NamespacedKey(plugin, "mob_elite_telegraph_at");
+        packKey = new NamespacedKey(plugin, "mob_pack_id");
         context.registerListener(this);
         context.runTaskLater(this::refreshLoadedEntities, 1L);
         healthNameplateTask = context.runTaskTimer(this::refreshHealthNameplates, 10L, 10L);
@@ -56,7 +71,23 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         if (!(event.getEntity() instanceof Monster monster)
                 || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
 
+        if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.NATURAL
+                && plugin.getConfig().getBoolean("core.mobs.spawn-pressure.enabled", false)) {
+            int radius = Math.max(8, Math.min(48,
+                    plugin.getConfig().getInt("core.mobs.spawn-pressure.radius", 24)));
+            int cap = Math.max(1, Math.min(256,
+                    plugin.getConfig().getInt("core.mobs.spawn-pressure.maximum-nearby-hostiles", 36)));
+            int nearby = 0;
+            for (var entity : monster.getNearbyEntities(radius, radius / 2.0D, radius)) {
+                if (entity instanceof Monster && ++nearby >= cap) break;
+            }
+            if (!MobSpawnBudget.allowsNaturalSpawn(nearby, cap)) {
+                event.setCancelled(true);
+                return;
+            }
+        }
         ensureProfile(monster);
+        assignPack(monster);
         updateNameplate(monster);
     }
 
@@ -67,6 +98,16 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         }
         if (!data.has(rankKey, PersistentDataType.STRING)) {
             data.set(rankKey, PersistentDataType.STRING, rollRank());
+        }
+        if (!data.has(archetypeKey, PersistentDataType.STRING)) {
+            data.set(archetypeKey, PersistentDataType.STRING,
+                    MobArchetypeRules.archetype(monster.getType()).name());
+        }
+        if (!data.has(templateKey, PersistentDataType.STRING)) {
+            data.set(templateKey, PersistentDataType.STRING,
+                    MobArchetypeRules.eliteTemplate(monster.getType(), rank(monster),
+                            monster.getUniqueId().getMostSignificantBits(),
+                            monster.getUniqueId().getLeastSignificantBits()));
         }
         if (!data.has(scaledKey, PersistentDataType.BYTE)
                 && plugin.getConfig().getBoolean("core.mobs.rank-scaling.enabled", false)) {
@@ -107,12 +148,14 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     private void applyRankScaling(Monster monster, String rank, int level) {
         String path = "core.mobs.ranks.multipliers." + rank;
+        MobDifficultyRules.ContextFactors factors = difficultyFactors(monster);
         MobDifficultyRules.Multipliers multipliers = MobDifficultyRules.compose(
                 rank, level, plugin.getConfig().getString("core.mobs.difficulty-preset", "standard"),
                 plugin.getConfig().getDouble(path + ".health", 1.0D),
                 plugin.getConfig().getDouble(path + ".damage", 1.0D),
                 plugin.getConfig().getDouble("core.mobs.rank-scaling.health-per-level", 0.01D),
-                plugin.getConfig().getDouble("core.mobs.rank-scaling.maximum-level-multiplier", 1.25D));
+                plugin.getConfig().getDouble("core.mobs.rank-scaling.maximum-level-multiplier", 1.25D),
+                factors);
         double healthMultiplier = multipliers.health();
         double damageMultiplier = multipliers.damage();
         var health = monster.getAttribute(Attribute.MAX_HEALTH);
@@ -126,6 +169,132 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             damage.setBaseValue(Math.max(0.0D, Math.min(2048.0D,
                     damage.getBaseValue() * damageMultiplier)));
         }
+    }
+
+    private MobDifficultyRules.ContextFactors difficultyFactors(Monster monster) {
+        var config = plugin.getConfig();
+        String worldKey = monster.getWorld().getName().toLowerCase(java.util.Locale.ROOT);
+        String biomeKey = monster.getLocation().getBlock().getBiome().name().toLowerCase(java.util.Locale.ROOT);
+        double world = config.getBoolean("core.mobs.scaling.by-world", false)
+                ? config.getDouble("core.mobs.scaling.world-multipliers." + worldKey, 1.0D) : 1.0D;
+        double biome = config.getBoolean("core.mobs.scaling.by-biome", false)
+                ? config.getDouble("core.mobs.scaling.biome-multipliers." + biomeKey, 1.0D) : 1.0D;
+        long depth = Math.max(0L, (long) monster.getWorld().getSeaLevel() - monster.getLocation().getBlockY());
+        double depthFactor = config.getBoolean("core.mobs.scaling.by-depth", false)
+                ? 1.0D + Math.min(0.25D, (depth / 64.0D) * 0.02D) : 1.0D;
+        double event = config.getBoolean("core.mobs.scaling.by-events", false)
+                ? config.getDouble("core.mobs.scaling.event-multiplier", 1.0D) : 1.0D;
+        double progression = 1.0D;
+        double party = 1.0D;
+        if (config.getBoolean("core.mobs.scaling.by-player-progression", false)) {
+            Player nearest = null;
+            double nearestDistance = 48.0D * 48.0D;
+            for (Player candidate : monster.getWorld().getPlayers()) {
+                double distance = candidate.getLocation().distanceSquared(monster.getLocation());
+                if (distance <= nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = candidate;
+                }
+            }
+            if (nearest != null) {
+                try {
+                    var platinum = (Platinum) plugin;
+                    var profile = platinum.getPlayerProfileModule().profiles()
+                            .get(nearest.getUniqueId()).orElse(null);
+                    if (profile != null && platinum.getSkillProgressionModule().service().contains("fighting")) {
+                        int fightingLevel = platinum.getSkillProgressionModule().service()
+                                .snapshot(profile, "fighting").level();
+                        progression = 1.0D + Math.min(0.20D, Math.max(0, fightingLevel - 1) * 0.005D);
+                    }
+                    int partySize = platinum.getCommunityModule().service().partySize(nearest.getUniqueId());
+                    party = 1.0D - Math.min(0.15D, Math.max(0, partySize - 1) * 0.03D);
+                } catch (RuntimeException ignored) {
+                    progression = 1.0D;
+                    party = 1.0D;
+                }
+            }
+        }
+        return new MobDifficultyRules.ContextFactors(world, biome, depthFactor,
+                event, progression, party);
+    }
+
+    private void assignPack(Monster monster) {
+        if (!plugin.getConfig().getBoolean("core.mobs.packs.enabled", false)) return;
+        int radius = Math.max(4, Math.min(24, plugin.getConfig().getInt("core.mobs.packs.radius", 12)));
+        int maximum = Math.max(2, Math.min(12, plugin.getConfig().getInt("core.mobs.packs.maximum-size", 5)));
+        String pack = null;
+        int count = 0;
+        for (var nearby : monster.getNearbyEntities(radius, radius / 2.0D, radius)) {
+            if (!(nearby instanceof Monster other) || other == monster
+                    || other.getType() != monster.getType()) continue;
+            String existing = other.getPersistentDataContainer().get(packKey, PersistentDataType.STRING);
+            if (existing == null) continue;
+            if (pack == null) pack = existing;
+            if (pack.equals(existing) && ++count >= maximum - 1) break;
+        }
+        if (pack == null || count >= maximum) pack = java.util.UUID.randomUUID().toString();
+        monster.getPersistentDataContainer().set(packKey, PersistentDataType.STRING, pack);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void sharePackTarget(EntityTargetLivingEntityEvent event) {
+        if (!plugin.getConfig().getBoolean("core.mobs.packs.enabled", false)
+                || !(event.getEntity() instanceof Monster leader)
+                || !(event.getTarget() instanceof Player target)) return;
+        String pack = leader.getPersistentDataContainer().get(packKey, PersistentDataType.STRING);
+        if (pack == null) return;
+        int scanned = 0;
+        for (var nearby : leader.getNearbyEntities(12.0D, 8.0D, 12.0D)) {
+            if (++scanned > 64) break;
+            if (!(nearby instanceof Monster ally) || ally == leader || ally.isDead()
+                    || !pack.equals(ally.getPersistentDataContainer().get(packKey, PersistentDataType.STRING))) continue;
+            ally.setTarget(target);
+        }
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void applyEliteAbility(EntityDamageByEntityEvent event) {
+        if (!plugin.getConfig().getBoolean("core.mobs.elite-templates.enabled", false)
+                || !(event.getDamager() instanceof Monster mob)
+                || !(event.getEntity() instanceof Player target) || event.getFinalDamage() <= 0.0D) return;
+        String template = mob.getPersistentDataContainer().get(templateKey, PersistentDataType.STRING);
+        if (template == null || template.equals("none") || template.equals("boss")) return;
+        long now = System.currentTimeMillis();
+        long until = mob.getPersistentDataContainer().getOrDefault(
+                abilityCooldownKey, PersistentDataType.LONG, 0L);
+        if (now < until) return;
+        long cooldown = Math.max(5_000L, Math.min(60_000L,
+                plugin.getConfig().getLong("core.mobs.elite-templates.ability-cooldown-ms", 14_000L)));
+        mob.getPersistentDataContainer().set(abilityCooldownKey, PersistentDataType.LONG, now + cooldown);
+        PotionEffectType effect = switch (template) {
+            case "brute", "juggernaut" -> PotionEffectType.SLOWNESS;
+            case "ambusher", "venom" -> PotionEffectType.POISON;
+            case "stalker", "marksman" -> PotionEffectType.WEAKNESS;
+            case "diver", "undertow" -> PotionEffectType.SLOWNESS;
+            case "storm" -> PotionEffectType.MINING_FATIGUE;
+            default -> null;
+        };
+        if (effect != null) {
+            target.addPotionEffect(new PotionEffect(effect, 40, 0, true, true, true));
+            target.sendMessage(ChatColor.RED + "Elite ability: " + ChatColor.GOLD
+                    + template.replace('_', ' ') + ChatColor.GRAY + ".");
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void telegraphEliteAbility(EntityTargetLivingEntityEvent event) {
+        if (!plugin.getConfig().getBoolean("core.mobs.elite-templates.enabled", false)
+                || !(event.getEntity() instanceof Monster mob)
+                || !(event.getTarget() instanceof Player target)) return;
+        String template = mob.getPersistentDataContainer().get(templateKey, PersistentDataType.STRING);
+        if (template == null || template.equals("none") || template.equals("boss")) return;
+        long now = System.currentTimeMillis();
+        long previous = mob.getPersistentDataContainer().getOrDefault(
+                abilityTelegraphKey, PersistentDataType.LONG, 0L);
+        if (now - previous < 10_000L) return;
+        mob.getPersistentDataContainer().set(abilityTelegraphKey, PersistentDataType.LONG, now);
+        target.sendTitle(ChatColor.DARK_RED + "Elite " + mob.getType().name().replace('_', ' '),
+                ChatColor.YELLOW + "Preparing " + template.replace('_', ' ') + " ability", 2, 24, 5);
     }
 
     public void refreshLoadedEntities() {
