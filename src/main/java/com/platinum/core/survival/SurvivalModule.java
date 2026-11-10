@@ -107,6 +107,13 @@ public final class SurvivalModule implements PlatinumModule {
         }
         try {
             EventDirectorService.Snapshot event = eventDirector.get(eventId);
+            EventDirectorService.Region region = event.plan().region();
+            var location = player.getLocation();
+            if (location.getBlockX() < region.minX() || location.getBlockX() > region.maxX()
+                    || location.getBlockY() < region.minY() || location.getBlockY() > region.maxY()
+                    || location.getBlockZ() < region.minZ() || location.getBlockZ() > region.maxZ()) {
+                return false;
+            }
             String typeKey = event.plan().kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
             if (!moduleContext.plugin().getConfig().getBoolean("core.survival.event-types." + typeKey, false)) {
                 return false;
@@ -595,7 +602,7 @@ public final class SurvivalModule implements PlatinumModule {
         int global = countAllHordeMobs();
         int available = Math.min(MAX_HORDE_MOBS_PER_EVENT - current,
                 MAX_HORDE_MOBS_GLOBAL - global);
-        int amount = Math.min(HORDE_MOBS_PER_WAVE, available);
+        int amount = Math.min(HORDE_MOBS_PER_WAVE * snapshot.plan().intensity(), available);
         if (amount <= 0) return;
         EventDirectorService.Region region = snapshot.plan().region();
         int spawned = 0;
