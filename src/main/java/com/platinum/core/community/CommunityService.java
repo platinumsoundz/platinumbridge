@@ -572,13 +572,17 @@ public final class CommunityService implements Listener {
     @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
     @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());pendingReports.remove(event.getPlayer().getUniqueId());pendingModeration.remove(event.getPlayer().getUniqueId());}
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
-        if(subject==null||subject.isBlank()||subject.length()>60||body==null||body.isBlank()||body.length()>300)return false;
+        if(!plugin.getConfig().getBoolean("core.community.enabled",true)||actor==null||recipient==null
+                ||actor.getUniqueId().equals(recipient)||subject==null||body==null)return false;
+        String cleanSubject=ChatColor.stripColor(subject).replaceAll("[\\p{Cntrl}]"," ").trim();
+        String cleanBody=ChatColor.stripColor(body).replaceAll("[\\p{Cntrl}]"," ").trim();
+        if(cleanSubject.isBlank()||cleanSubject.length()>60||cleanBody.isBlank()||cleanBody.length()>300)return false;
         YamlConfiguration y=copy();String path="mail."+recipient;List<Map<?,?>> old=y.getMapList(path);
         if(old.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-mailbox-size",50))))return false;
         List<Map<String,Object>> messages=new ArrayList<>();
         for(Map<?,?> row:old){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));messages.add(copy);}
         Map<String,Object> message=new java.util.LinkedHashMap<>();message.put("from",actor.getUniqueId().toString());
-        message.put("subject",subject.trim());message.put("body",body.trim());message.put("sent-at",System.currentTimeMillis());message.put("read",false);
+        message.put("subject",cleanSubject);message.put("body",cleanBody);message.put("sent-at",System.currentTimeMillis());message.put("read",false);
         messages.add(message);y.set(path,messages);
         boolean saved = save(y,actor,"community.mail.send",recipient.toString());
         if (saved) {
