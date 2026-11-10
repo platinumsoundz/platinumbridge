@@ -115,9 +115,12 @@ public final class CharacterBuildService {
     public boolean awardPrestige(PlayerProfile profile) {
         Objects.requireNonNull(profile, "profile");
         if (profile.level() < maximumLevel) return false;
+        long lastAwardedAtLevel = profile.longStatistic("build.prestige-last-level");
+        if (lastAwardedAtLevel >= maximumLevel) return false;
         long current = profile.longStatistic("build.prestige");
         if (current >= Integer.MAX_VALUE) return false;
         profile.setLongStatistic("build.prestige", current + 1L);
+        profile.setLongStatistic("build.prestige-last-level", maximumLevel);
         return true;
     }
 
