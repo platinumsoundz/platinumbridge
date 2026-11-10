@@ -250,10 +250,10 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [ ] No live MineKeep or existing-world changes.
 
 ### Batch F — Atlas and Scope vertical slices
-- [x] Add a bounded, profile/world-isolated first-discovery registry with idempotent record results and a hard capacity ceiling.
+- [x] Add a bounded, profile/world/player-isolated discovery journal with idempotent record results and a hard capacity ceiling.
 - [x] Add conservative scan-budget policy (32 chunks/run, 2 chunks/tick, 250 ms/run) with force-loading explicitly prohibited.
 - [x] Add visible-target inspection service with same-world, line-of-sight and range checks; player targets are never exposed.
-- [x] Add the Explorer module and register it with the native module registry; the services are available but scanning and player-facing activation remain inactive.
+- [x] Add the Explorer module and register it with the native module registry; player-facing features are opt-in and ownership-gated.
 - [x] Author unit tests for idempotency, world/profile isolation, capacity handling and scan-budget enforcement.
 - [x] Add bounded YAML persistence with atomic replacement, startup recovery and malformed-file preservation.
 - [x] Add an incremental round-robin scheduler that processes only a snapshot of already-loaded chunks; per-tick, per-run and elapsed-time budgets are enforced.
@@ -261,6 +261,7 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [ ] Connect a verified WorldGuard/protection adapter and add protected-region boundary tests before enabling scanning.
 - [x] Add an explicit, bounded landmark catalogue (up to 500 configured points) and per-player proximity discovery records with durable persistence and duplicate suppression.
 - [x] Add opt-in main-hand spyglass inspection for visible non-player living entities, with permission, range and cooldown checks. It remains disabled by default and still requires explicit `explorer.scope` ownership by Platinum.
+- [x] Add `/atlas` as a read-only personal journal for discoveries in the current world/profile.
 - [ ] Add automatic structure/landmark extraction after a verified protection adapter exists.
 - [ ] Add Java/Bedrock presentation review and staging acceptance for the spyglass interaction.
 - [ ] Test performance, permissions, Java/Bedrock and protected-region boundaries on a disposable staging server.
