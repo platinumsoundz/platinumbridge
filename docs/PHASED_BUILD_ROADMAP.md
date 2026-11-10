@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batches 0–12 source implementation scopes are complete. Batch 13 is next. Build, test, runtime and feature verification remain open.
+**Status:** Batches 0–12 source implementation scopes are complete. Batch 13 is in progress. Build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–12 source-complete; verification gates remain open |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–12 source-complete; Batch 13 in progress; verification gates remain open |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -109,6 +109,7 @@ The priority is a complete, stable ordinary survival experience before expanding
 
 
 ### Batch 13 — Combat, mobs, crafting and encounter director
+**Status: IN PROGRESS — deterministic rank/level/preset mob difficulty composition and focused test source added; verification open. See [Batch 13 Progress](BATCH_13_PROGRESS.md).**
 - Complete deterministic mob difficulty composition across world, biome, depth, event, player and party scaling with strict caps.
 - Finish mob archetypes, elite templates, custom abilities, pack behaviour, migration/spawn pressure, loot tables and anti-farm/anti-boost logic.
 - Build one Encounter Director shared by bosses, mini-bosses, dungeons, arenas, hordes and waves; include readable telegraphs, contribution, cleanup and duplicate-safe rewards.
