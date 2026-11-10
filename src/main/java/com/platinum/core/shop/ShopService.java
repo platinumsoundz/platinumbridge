@@ -309,8 +309,9 @@ public final class ShopService implements Listener {
             }
 
             if (hasDeliveryMarker(player, order.id())) {
-                setOrderState(order.id(), ShopOrderLedger.State.DELIVERED);
-                removeDeliveryMarker(player, order.id());
+                if (setOrderState(order.id(), ShopOrderLedger.State.DELIVERED)) {
+                    removeDeliveryMarker(player, order.id());
+                }
                 continue;
             }
             ItemStack item = order.item();
@@ -363,22 +364,27 @@ public final class ShopService implements Listener {
     }
 
     private void removeDeliveryMarker(Player player, String orderId) {
-        for (ItemStack item : player.getInventory().getContents()) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack item = contents[slot];
             if (item == null || !item.hasItemMeta()) continue;
             var meta = item.getItemMeta();
             String marker = meta.getPersistentDataContainer().get(deliveryKey, PersistentDataType.STRING);
             if (!orderId.equals(marker)) continue;
             meta.getPersistentDataContainer().remove(deliveryKey);
             item.setItemMeta(meta);
+            player.getInventory().setItem(slot, item);
         }
     }
 
-    private void setOrderState(String orderId, ShopOrderLedger.State state) {
+    private boolean setOrderState(String orderId, ShopOrderLedger.State state) {
         try {
             orders.setState(orderId, state);
+            return true;
         } catch (IOException failure) {
             plugin.getLogger().severe("[Shop] Could not persist purchase order " + orderId
                     + " state " + state + ": " + failure.getMessage());
+            return false;
         }
     }
 
