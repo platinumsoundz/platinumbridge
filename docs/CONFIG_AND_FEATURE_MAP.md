@@ -210,3 +210,14 @@ The native spawn-village feature is assigned to Batch 6 and is not implemented y
 - `core.spawn.structure.rollback-enabled`: records original states and safe restoration policy.
 
 No config key should be added as active until its service and safe behaviour exist. The structure generator must validate a designated footprint, never silently overwrite player builds, avoid forced chunk loads, respect protection, and provide pause/cancel/repair/rollback. Spawn routing must remain usable if structure generation is disabled or unavailable.
+
+
+## Batch 5 current-branch additions — 2026-11-10
+
+- `core.combat`: profile-backed PvP tag duration, logout policy, safe-zone cuboids, boss phase switch and elemental damage multipliers. Safe-zone regions are empty by default; all elemental multipliers are neutral.
+- `core.equipment.armor-set-bonuses`: optional full matching four-piece armour mitigation, disabled by default.
+- `core.gathering`: sneak requirement, bounded chain size/radius, independent safe vein-mining and tree-felling toggles. Both chain actions default off and route extra blocks through the normal player break event.
+- `core.professions` and `core.modules.professions`: eleven profession tracks, configurable progression curve, per-action/exploration cooldowns and reward values. Profession XP is stored in existing profile long-statistics and shown from the Skills page.
+- `core.mobs.ranks.boss`: native boss-rank generation remains disabled by default; boss rank multipliers/chance are configurable. Boss bonus loot tables are empty by default under `core.combat.boss-loot`.
+
+Configuration presence does not prove a feature is verified. The disabled/neutral defaults and release gates remain authoritative.
