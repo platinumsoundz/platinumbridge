@@ -8,7 +8,7 @@
 **Latest Batch 13 source checkpoint:** `061a5ec0091e52f426bff2c4607b25a6a6269b93`  
 **Latest Batch 15 source checkpoint:** `519591fb22500acb9b2d2b9368bab1e97f7ac6f8`  
 **Latest Batch 15 integration checkpoint:** `83d1a743a4764e110cdde23ae8f0cd2603b510bc`  
-**Latest Batch 16 source checkpoint:** `1d38f14d167e3f957152f20d6cb9c345b1fa8040`  
+**Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Batch 16 progress:** [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md) (in progress)  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
