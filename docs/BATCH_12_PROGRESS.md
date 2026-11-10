@@ -21,7 +21,7 @@
 - **Blizzard:** regional body-temperature cooling; a nearby lit campfire reduces the cooling rate. Right-clicking a lit campfire inside the active region earns contribution, with a 60-second action cooldown.
 - **Heatwave:** regional body-temperature and thirst pressure. Drinking a water bottle inside the active region earns contribution, with a 60-second action cooldown.
 - **Toxic Fog:** regional custom-infection pressure scaled by event intensity; a solid roof directly above the player greatly reduces exposure. Milk consumed inside the event region reduces infection and can earn contribution with a 60-second anti-farm cooldown.
-- **Supply Drop:** a single bounded activation creates at most three tagged item entities at the region centre, and only if that chunk is already loaded. Items carry a persistent event ID and ten-minute expiry; pickups are restricted to players inside the active region and award contribution. Items are cleaned on pause, resolution, completion, cancellation, disabled feature state and stale chunk reload. Restored active events are marked as already attempted to avoid duplicate drops after restart; an unloaded/missing drop is not recreated automatically.
+- **Supply Drop:** a single bounded activation creates at most three tagged item entities at the region centre, and only if that chunk is already loaded. Items carry a persistent event ID and ten-minute expiry; pickups are restricted to players inside the active region and award contribution. Items are cleaned on pause, resolution, completion, cancellation, disabled feature state and stale chunk reload. A restored paused/terminal event is also cleaned on its first director tick. Restored active events are marked as already attempted to avoid duplicate drops after restart; an unloaded/missing drop is not recreated automatically.
 - Player commands `/platinum event nearby`, `/platinum event status <id>` and `/platinum event claim <id>` show local events, contribution and claim eligibility. Completion announcements include the full event ID.
 - Drought, Flood and Meteor Shower, plus the legacy Blood Moon/Acid Rain labels, remain declared but cannot be enabled/scheduled through staff commands until their runtime adapters exist.
 
@@ -65,7 +65,7 @@
 
 ## Verification boundary
 
-- Latest inspected Gradle run `42786372863` failed before any job steps were exposed (empty step list, no artifact); the paired Maven run `42786372939` also failed. This does not provide compiler or test diagnostics. No compiler or test result was produced.
+- Latest inspected Maven run `42786421288` failed before any job steps were exposed (empty step list, no artifact); the paired earlier Maven run `42786415632` also failed. This does not provide compiler or test diagnostics. No compiler or test result was produced.
 - No clean build, executed unit suite, JAR/checksum, Paper boot, event runtime test, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 - Batch 12 is not complete. Batch count remains 12/24 completed source batches (50.0%); Batch 12 is in progress and is not counted as complete.
 - No merge, release, deployment, live MineKeep change, production config change or player-data migration was performed.
