@@ -16,7 +16,7 @@
 
 - The four-phase, 24-batch plan is now documented in [PHASED_BUILD_ROADMAP.md](PHASED_BUILD_ROADMAP.md); [ROADMAP.md](../ROADMAP.md) links to it as the canonical delivery plan.
 - Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
-- Latest Maven and Gradle workflow runs for Batch 11 (42778043841 and 42778043519) failed before job steps/logs were exposed; no artifact was produced. Treat this as runner/setup failure, not a compiler result.
+- Latest source-triggered Maven run 42778444752 and the subsequent Maven run 42778562551 both failed before any job steps were exposed; the latest job returned an empty step list and its log artifact was unavailable (404). No compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
 - Batch 9 source scope is complete: Adventure/Vehicle typed config and parent-child toggle safety; module-vs-feature readiness diagnostics; spawn-village bounds, saved-destination and hazard checks; diagnostics permission/null hardening; static 44-page dispatch audit; Adventure status-card click feedback. A real build/JAR and disposable Paper boot remain open release gates.
 - The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
