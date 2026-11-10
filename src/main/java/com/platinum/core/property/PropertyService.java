@@ -197,7 +197,8 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
-    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}\n    private boolean save(YamlConfiguration y,Player actor,String action,String target){
+    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
+    private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
             Files.createDirectories(file.toPath().getParent());Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
             y.save(temp.toFile());
