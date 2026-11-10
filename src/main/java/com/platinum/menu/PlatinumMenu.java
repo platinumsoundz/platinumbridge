@@ -926,6 +926,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service=plugin.getCommunityModule().service();
         Inventory inventory=createInventory(MenuPage.COMMUNITY,ChatColor.DARK_AQUA+"Community Hub");
         var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
+        List<UUID> teleportRequests=service.pendingTeleportRequests(player.getUniqueId());
+        inventory.setItem(9,button(Material.ENDER_PEARL,ChatColor.GREEN+"Request Teleport","Choose an online player and request permission to teleport to them."));
+        if(!teleportRequests.isEmpty()){
+            String firstName=Bukkit.getOfflinePlayer(teleportRequests.get(0)).getName();
+            inventory.setItem(11,button(Material.LIME_DYE,ChatColor.GREEN+"Accept Teleport Request",
+                    "From: "+(firstName==null?teleportRequests.get(0):firstName),
+                    "Pending requests: "+teleportRequests.size(),
+                    "Accepts the oldest unexpired request."));
+            inventory.setItem(13,button(Material.RED_DYE,ChatColor.RED+"Decline Teleport Request",
+                    "From: "+(firstName==null?teleportRequests.get(0):firstName),
+                    "Declines the oldest unexpired request."));
+        }
         inventory.setItem(10,button(Material.PLAYER_HEAD,ChatColor.AQUA+"Friends • "+service.friends(player.getUniqueId()).size(),
                 "Pending requests: "+service.pendingFriendRequests(player.getUniqueId()).size(),
                 "Click to accept the first request or browse online players."));
@@ -1030,6 +1042,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service=plugin.getCommunityModule().service();
         if(slot==26){openMain(player);return;}
         if(slot==8){if(service.guildInfo(player.getUniqueId())!=null)openGuildBank(player);return;}
+        if(slot==9){openCommunityPlayers(player,"teleport");return;}
+        if(slot==11||slot==13){
+            var requests=service.pendingTeleportRequests(player.getUniqueId());
+            if(requests.isEmpty()){player.sendMessage(ChatColor.GRAY+"No teleport requests are waiting.");}
+            else {
+                UUID requester=requests.get(0);
+                boolean changed=slot==11?service.acceptTeleport(player,requester):service.declineTeleport(player,requester);
+                player.sendMessage(changed?ChatColor.GREEN+(slot==11?"Teleport accepted.":"Teleport request declined."):
+                        ChatColor.RED+"That request expired or the destination is not currently safe.");
+            }
+            openCommunity(player);return;
+        }
         if(slot==10){
             var requests=service.pendingFriendRequests(player.getUniqueId());
             if(!requests.isEmpty()){if(service.acceptFriend(player,requests.get(0)))player.sendMessage(ChatColor.GREEN+"Friend request accepted.");openCommunity(player);}
@@ -1057,6 +1081,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
         else if("moderate".equals(action)){var service=plugin.getCommunityModule().service();for(Player online:Bukkit.getOnlinePlayers())if(service.eligibleModerationTarget(player,online))choices.add(online.getUniqueId());}
+        else if("teleport".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId()))choices.add(online.getUniqueId());}
         else{
             List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
             online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
@@ -1068,7 +1093,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "untrust".equals(action)?ChatColor.DARK_AQUA+"Trusted Builders":
                         "officer".equals(action)?ChatColor.GOLD+"Guild Members • Officer Ranks":
                         "visit".equals(action)?ChatColor.GREEN+"Public Properties":
-                        "moderate".equals(action)?ChatColor.DARK_RED+"Choose Player to Moderate":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
+                        "moderate".equals(action)?ChatColor.DARK_RED+"Choose Player to Moderate":
+                        "teleport".equals(action)?ChatColor.GREEN+"Request a Teleport":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
@@ -1077,7 +1103,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "friends".equals(action)?"Click to remove this friend.":
                             "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":
                             "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
-                            "moderate".equals(action)?"Choose a reasoned staff action for this player.":"Click to "+action+" with this player."));
+                            "moderate".equals(action)?"Choose a reasoned staff action for this player.":
+                            "teleport".equals(action)?"Request consent to teleport to this player.":"Click to "+action+" with this player."));
         }
         if(choices.isEmpty())inventory.setItem(22,button(Material.BARRIER,ChatColor.GRAY+
                 ("visit".equals(action)?"No Public Homes Available":"No Matching Players Online"),
@@ -1114,9 +1141,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "report"->{plugin.getCommunityModule().service().beginReport(player,targetId);yield true;}
             case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,targetId);
             case "visit"->plugin.getPropertyModule().service().visitPublicProperty(player,targetId);
+            case "teleport"->plugin.getCommunityModule().service().requestTeleport(player,target);
             default->false;
         };
         if("visit".equals(action)){if(success)player.closeInventory();else player.sendMessage(ChatColor.RED+"That property is no longer public or its home is unsafe.");return;}
+        if("teleport".equals(action)){openCommunity(player);return;}
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
         if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
