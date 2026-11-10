@@ -59,6 +59,21 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void roundTripsProfessionCooldownAndLeaderboardPrivacyPreferences() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        profile.setLongStatistic("professions.miner.last-award-at", 1_799_999_999_000L);
+        profile.setLongStatistic("leaderboards.hidden", 1L);
+        store().save(profile);
+
+        PlayerProfile restored = store().load(playerId);
+
+        assertEquals(1_799_999_999_000L,
+                restored.longStatistic("professions.miner.last-award-at"));
+        assertTrue(LeaderboardService.hidden(restored));
+    }
+
+    @Test
     void recoversLastKnownGoodProfileWhenPrimaryYamlIsDamaged() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile first = new PlayerProfile(playerId);
