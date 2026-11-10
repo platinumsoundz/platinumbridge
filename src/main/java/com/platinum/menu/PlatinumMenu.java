@@ -753,6 +753,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
                             "moderate".equals(action)?"Choose a reasoned staff action for this player.":"Click to "+action+" with this player."));
         }
+        if(choices.isEmpty())inventory.setItem(22,button(Material.BARRIER,ChatColor.GRAY+
+                ("visit".equals(action)?"No Public Homes Available":"No Matching Players Online"),
+                "There are no eligible online players for this list right now."));
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityPlayersClick(Player player,String payload,int slot){
