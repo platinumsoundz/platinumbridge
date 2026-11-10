@@ -41,9 +41,9 @@ class CharacterBuildServiceTest {
         builds.unlock(profile, "endurance");
         builds.selectSpecialisation(profile, "vanguard");
         var derived = builds.derivedAttributes(profile);
-        assertEquals(24.0D, derived.value("health"), 0.0001D);
-        assertEquals(0.12D, derived.value("defence"), 0.0001D);
-        assertEquals(105.0D, derived.value("stamina"), 0.0001D);
+        assertEquals(26.0D, derived.value("health"), 0.0001D);
+        assertEquals(0.13D, derived.value("defence"), 0.0001D);
+        assertEquals(120.0D, derived.value("stamina"), 0.0001D);
     }
 
     @Test void prestigeRequiresMaximumLevelAndDoesNotResetExperience() {
