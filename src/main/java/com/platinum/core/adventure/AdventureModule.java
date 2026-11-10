@@ -7,7 +7,6 @@ import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
-import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sittable;
