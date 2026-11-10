@@ -35,6 +35,7 @@ public final class CommunityService implements Listener {
     public record GuildChallengeState(GuildChallenge challenge,long progress,boolean completed) { }
     public record Report(String id,String reporter,String target,String reason,long createdAt,String status,String reviewedBy,long reviewedAt) { }
     public record ModerationEntry(String actor,String action,String target,String reason,long createdAt,long expiresAt) { }
+    private record PendingModeration(String action,UUID target,long duration) { }
     private final Platinum plugin;
     private final File file;
     private final File moderationFile;
@@ -46,6 +47,7 @@ public final class CommunityService implements Listener {
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingReports=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,Long> lastReportNanos=new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<UUID,PendingModeration> pendingModeration=new java.util.concurrent.ConcurrentHashMap<>();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
         this.moderationFile=new File(dir,"moderation.yml");loadActiveMutes();
@@ -188,6 +190,23 @@ public final class CommunityService implements Listener {
             }
         }
         return List.copyOf(result);
+    }
+
+    public boolean beginModeration(Player moderator,UUID targetId,String action,long duration){
+        if(moderator==null||targetId==null||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return false;
+        Player target=Bukkit.getPlayer(targetId);if(protectedStaffTarget(moderator,target)||moderator.getUniqueId().equals(targetId))return false;
+        String capability=switch(action==null?"":action.toLowerCase(java.util.Locale.ROOT)){
+            case "warn"->"moderator.players.warn";case "mute"->"moderator.players.mute";
+            case "kick"->"moderator.players.kick";case "tempban"->"moderator.players.tempban";default->null;};
+        if(capability==null||!canModerate(moderator,capability))return false;
+        if("mute".equalsIgnoreCase(action)&&(duration<1||duration>10080))return false;
+        if("tempban".equalsIgnoreCase(action)&&(duration<1||duration>720))return false;
+        if(!"mute".equalsIgnoreCase(action)&&!"tempban".equalsIgnoreCase(action)&&duration!=0)return false;
+        pendingMail.remove(moderator.getUniqueId());pendingReports.remove(moderator.getUniqueId());
+        pendingModeration.put(moderator.getUniqueId(),new PendingModeration(action.toUpperCase(java.util.Locale.ROOT),targetId,duration));
+        moderator.closeInventory();
+        moderator.sendMessage(ChatColor.YELLOW+"Enter a factual reason (10–300 characters) in chat, or type cancel.");
+        return true;
     }
 
     public boolean isMuted(UUID player){
@@ -480,7 +499,7 @@ public final class CommunityService implements Listener {
         });
     }
     @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
-    @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());pendingReports.remove(event.getPlayer().getUniqueId());}
+    @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());pendingReports.remove(event.getPlayer().getUniqueId());pendingModeration.remove(event.getPlayer().getUniqueId());}
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(subject==null||subject.isBlank()||subject.length()>60||body==null||body.isBlank()||body.length()>300)return false;
         YamlConfiguration y=copy();String path="mail."+recipient;List<Map<?,?>> old=y.getMapList(path);
