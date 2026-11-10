@@ -395,3 +395,9 @@ Shop purchases now write a durable PREPARED order before debit, reconcile PREPAR
 The native economy write-ahead journal, Auto-Sell Chest idempotent payout retry, and recoverable shop purchase delivery are now implemented in source. The purchase ledger stores the item snapshot and order state, reconciles an interrupted charge against the native economy journal, and uses an item receipt to prevent duplicate delivery. The Auto-Sell Chest pays before clearing and reuses the same transaction identity for an unchanged retry.
 
 **Batch 4 is not complete yet.** Marketplace sale crash recovery, spawner destruction/anti-farm protections, and durable two-player escrow remain required. Public player trading stays disabled until escrow recovery is implemented. Tests are added but not run; no build/runtime verification is claimed.
+
+
+### Batch 4 latest implementation update
+The shop purchase recovery listener is wired into module lifecycle; pending paid deliveries are visually distinguished in the Nether Star Marketplace. Delivery receipts are retained until the order ledger confirms DELIVERED. Native Platinum spawners are protected from entity/block explosions, fire and piston movement, with fail-closed owner checks.
+
+**Still outstanding:** crash-safe marketplace sales, durable two-player escrow (or removal of all reachable trade UI while disabled), snapshot backup/reconciliation, safe journal retention/compaction and Paper restart acceptance. Batch 4 remains in progress.
