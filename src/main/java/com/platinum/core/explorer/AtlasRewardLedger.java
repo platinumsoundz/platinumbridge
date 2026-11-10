@@ -79,7 +79,8 @@ public final class AtlasRewardLedger {
                         entry.getLong("points"), Instant.parse(entry.getString("claimed-at", "")));
                 claims.putIfAbsent(claim.key(), claim);
             } catch (RuntimeException invalid) {
-                logger.warning("[Atlas] Ignored invalid reward claim '" + key + "'.");
+                throw new IOException("Atlas reward ledger contains an invalid claim '" + key
+                        + "'; original file was preserved.", invalid);
             }
         }
     }
