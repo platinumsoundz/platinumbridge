@@ -704,10 +704,11 @@ final class TradeEscrowLedger {
         }
         String id = java.util.UUID.randomUUID().toString();
         String path = sessionPath(id);
-        data.set(path + ".first", first.toString());
-        data.set(path + ".second", second.toString());
-        data.set(path + ".state", SessionState.OPEN.name());
-        persist();
+        mutateAndPersist(() -> {
+            data.set(path + ".first", first.toString());
+            data.set(path + ".second", second.toString());
+            data.set(path + ".state", SessionState.OPEN.name());
+        });
         return id;
     }
 
@@ -731,11 +732,12 @@ final class TradeEscrowLedger {
         if (count >= MAX_OFFERS) throw new java.io.IOException("Trade escrow offer limit reached.");
         String offerId = java.util.UUID.randomUUID().toString();
         String path = session + ".offers." + offerId;
-        data.set(path + ".owner", owner.toString());
-        data.set(path + ".source_slot", sourceSlot);
-        data.set(path + ".item", item.clone());
-        data.set(path + ".state", OfferState.OFFERED.name());
-        persist();
+        mutateAndPersist(() -> {
+            data.set(path + ".owner", owner.toString());
+            data.set(path + ".source_slot", sourceSlot);
+            data.set(path + ".item", item.clone());
+            data.set(path + ".state", OfferState.OFFERED.name());
+        });
         return offerId;
     }
 
@@ -745,9 +747,10 @@ final class TradeEscrowLedger {
             throw new IllegalStateException("Trade offer is no longer available.");
         }
         String owner = data.getString(path + ".owner");
-        data.set(path + ".recipient", owner);
-        data.set(path + ".state", OfferState.RETURN_PENDING.name());
-        persist();
+        mutateAndPersist(() -> {
+            data.set(path + ".recipient", owner);
+            data.set(path + ".state", OfferState.RETURN_PENDING.name());
+        });
     }
 
     synchronized void commitSession(String sessionId) throws java.io.IOException {
@@ -757,26 +760,27 @@ final class TradeEscrowLedger {
         }
         java.util.UUID first = java.util.UUID.fromString(data.getString(path + ".first"));
         java.util.UUID second = java.util.UUID.fromString(data.getString(path + ".second"));
-        org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection(path + ".offers");
-        if (offers != null) for (String id : offers.getKeys(false)) {
-            String offer = path + ".offers." + id;
-            if (OfferState.valueOf(data.getString(offer + ".state")) != OfferState.OFFERED) continue;
-            java.util.UUID owner = java.util.UUID.fromString(data.getString(offer + ".owner"));
-            data.set(offer + ".recipient", owner.equals(first) ? second.toString() : first.toString());
-            data.set(offer + ".state", OfferState.DELIVERY_PENDING.name());
-        }
-        data.set(path + ".state", SessionState.COMMITTED.name());
-        persist();
+        mutateAndPersist(() -> {
+            org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection(path + ".offers");
+            if (offers != null) for (String id : offers.getKeys(false)) {
+                String offer = path + ".offers." + id;
+                if (OfferState.valueOf(data.getString(offer + ".state")) != OfferState.OFFERED) continue;
+                java.util.UUID owner = java.util.UUID.fromString(data.getString(offer + ".owner"));
+                data.set(offer + ".recipient", owner.equals(first) ? second.toString() : first.toString());
+                data.set(offer + ".state", OfferState.DELIVERY_PENDING.name());
+            }
+            data.set(path + ".state", SessionState.COMMITTED.name());
+        });
     }
 
     synchronized void cancelSession(String sessionId) throws java.io.IOException {
-        cancel(sessionPath(sessionId));
-        persist();
+        mutateAndPersist(() -> cancel(sessionPath(sessionId)));
     }
 
     synchronized void cancelOrphanedSessions(java.util.Set<String> activeSessionIds) throws java.io.IOException {
         org.bukkit.configuration.ConfigurationSection sessions = data.getConfigurationSection("sessions");
         if (sessions == null) return;
+        String snapshot = data.saveToString();
         boolean changed = false;
         for (String id : sessions.getKeys(false)) {
             String path = sessionPath(id);
@@ -785,7 +789,7 @@ final class TradeEscrowLedger {
             cancel(path);
             changed = true;
         }
-        if (changed) persist();
+        if (changed) persistOrRestore(snapshot);
     }
 
     private void cancel(String path) {
@@ -844,8 +848,7 @@ final class TradeEscrowLedger {
         if (state != OfferState.RETURN_PENDING && state != OfferState.DELIVERY_PENDING) {
             throw new IllegalStateException("Trade offer is not awaiting delivery.");
         }
-        data.set(path + ".state", OfferState.DELIVERED.name());
-        persist();
+        mutateAndPersist(() -> data.set(path + ".state", OfferState.DELIVERED.name()));
     }
 
     private Offer readOffer(String sessionId, String id, String path, OfferState state) {
@@ -874,6 +877,26 @@ final class TradeEscrowLedger {
     private String sessionPath(String id) {
         if (id == null || !id.matches("[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid trade session ID.");
         return "sessions." + id;
+    }
+
+
+    private void mutateAndPersist(Runnable mutation) throws java.io.IOException {
+        String snapshot = data.saveToString();
+        mutation.run();
+        persistOrRestore(snapshot);
+    }
+
+    private void persistOrRestore(String snapshot) throws java.io.IOException {
+        try {
+            persist();
+        } catch (java.io.IOException failure) {
+            try {
+                data.loadFromString(snapshot);
+            } catch (org.bukkit.configuration.InvalidConfigurationException restoreFailure) {
+                failure.addSuppressed(restoreFailure);
+            }
+            throw failure;
+        }
     }
 
     private void persist() throws java.io.IOException {
