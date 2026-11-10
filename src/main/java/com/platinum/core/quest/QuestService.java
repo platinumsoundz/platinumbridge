@@ -19,9 +19,18 @@ import java.util.List;
 /** Profile-backed starter quest board with event-driven objectives and automatic rewards. */
 public final class QuestService implements Listener {
     public record Quest(String id,String title,String description,Material icon,long target,int rewardXp) { }
+    public record Achievement(String id,String title,String description,Material icon) { }
+    public record AchievementState(Achievement achievement,boolean unlocked) { }
     public record QuestState(Quest quest,long progress,boolean accepted,boolean completed) {
         public long remaining(){return Math.max(0,quest.target()-progress);}
     }
+    private static final List<Achievement> ACHIEVEMENTS=List.of(
+            new Achievement("first_quest","First Steps","Complete your first village quest.",Material.WRITABLE_BOOK),
+            new Achievement("first_friend","Friendly Face","Accept your first friend.",Material.PLAYER_HEAD),
+            new Achievement("party_founder","Adventuring Party","Create your first party.",Material.SHIELD),
+            new Achievement("guild_founder","Guild Founder","Create your first guild.",Material.BANNER),
+            new Achievement("property_owner","Homeowner","Claim your first property.",Material.OAK_DOOR),
+            new Achievement("decorator","Interior Designer","Place your first piece of furniture.",Material.OAK_STAIRS));
     private static final List<Quest> QUESTS=List.of(
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
             new Quest("monster_hunter","Village Protector","Defeat three hostile monsters.",Material.IRON_SWORD,3,50),
@@ -40,20 +49,36 @@ public final class QuestService implements Listener {
         Quest q=find(id);if(q==null)return false;
         PlayerProfile p=profile(player);
         if(p.longStatistic("quests."+id+".completed")==1)return false;
-        p.setLongStatistic("quests."+id+".accepted",1);
-        player.sendMessage(ChatColor.GREEN+"Quest accepted: "+q.title());
-        return true;
+        long previous=p.longStatistic("quests."+id+".accepted");p.setLongStatistic("quests."+id+".accepted",1);
+        if(!persist(player,p)){p.setLongStatistic("quests."+id+".accepted",previous);return false;}
+        player.sendMessage(ChatColor.GREEN+"Quest accepted: "+q.title());return true;
     }
     public boolean abandon(Player player,String id){
         Quest q=find(id);if(q==null)return false;
         PlayerProfile p=profile(player);
         if(p.longStatistic("quests."+id+".completed")==1)return false;
-        p.setLongStatistic("quests."+id+".accepted",0);
-        p.setLongStatistic("quests."+id+".progress",0);
-        player.sendMessage(ChatColor.YELLOW+"Quest abandoned: "+q.title());
-        return true;
+        long oldAccepted=p.longStatistic("quests."+id+".accepted"),oldProgress=p.longStatistic("quests."+id+".progress");
+        p.setLongStatistic("quests."+id+".accepted",0);p.setLongStatistic("quests."+id+".progress",0);
+        if(!persist(player,p)){p.setLongStatistic("quests."+id+".accepted",oldAccepted);p.setLongStatistic("quests."+id+".progress",oldProgress);return false;}
+        player.sendMessage(ChatColor.YELLOW+"Quest abandoned: "+q.title());return true;
     }
     private Quest find(String id){return QUESTS.stream().filter(q->q.id().equals(id)).findFirst().orElse(null);}
+    public List<AchievementState> achievements(Player player){
+        PlayerProfile p=profile(player);return ACHIEVEMENTS.stream().map(a->new AchievementState(a,p.longStatistic("achievements."+a.id())==1)).toList();
+    }
+    public void awardAchievement(Player player,String id){
+        Achievement achievement=ACHIEVEMENTS.stream().filter(a->a.id().equals(id)).findFirst().orElse(null);
+        if(achievement==null)return;PlayerProfile p;
+        try{p=profile(player);}catch(RuntimeException failure){return;}
+        String key="achievements."+id;if(p.longStatistic(key)==1)return;
+        long total=p.longStatistic("achievements.total");p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);
+        if(!persist(player,p)){p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);return;}
+        player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title());
+    }
+    private boolean persist(Player player,PlayerProfile profile){
+        try{profiles.profiles().save(player.getUniqueId());return true;}
+        catch(java.io.IOException failure){plugin.getLogger().warning("Quest/achievement profile save failed: "+failure.getMessage());return false;}
+    }
     private PlayerProfile profile(Player player){
         try { return profiles.profiles().getOrLoad(player.getUniqueId()); }
         catch (java.io.IOException failure) {
@@ -73,8 +98,16 @@ public final class QuestService implements Listener {
             if(next>=q.target()){
                 p.setLongStatistic("quests."+q.id()+".completed",1);
                 p.setLongStatistic("quests."+q.id()+".accepted",0);
+            }
+            if(!persist(player,p)){
+                p.setLongStatistic("quests."+q.id()+".progress",current);
+                if(next>=q.target()){p.setLongStatistic("quests."+q.id()+".completed",0);p.setLongStatistic("quests."+q.id()+".accepted",1);}
+                return;
+            }
+            if(next>=q.target()){
                 player.giveExp(q.rewardXp());
                 player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" XP");
+                awardAchievement(player,"first_quest");
             }else player.sendMessage(ChatColor.GRAY+q.title()+": "+next+"/"+q.target());
         }
     }
@@ -99,6 +132,7 @@ public final class QuestService implements Listener {
             PlayerProfile p=profile(event.getPlayer());
             if(p.longStatistic("journey.onboarded")==0){
                 p.setLongStatistic("journey.onboarded",1);
+                if(!persist(event.getPlayer(),p)){p.setLongStatistic("journey.onboarded",0);return;}
                 event.getPlayer().sendMessage(ChatColor.GOLD+"Welcome to Platinum Survival!");
                 event.getPlayer().sendMessage(ChatColor.GRAY+"Open your Nether Star menu to find the Quest Board, community and property tools.");
             }
