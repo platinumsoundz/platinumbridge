@@ -119,7 +119,8 @@ public final class CombatRulesListener implements Listener {
     }
 
     private boolean isSafe(Location location) {
-        if (location == null || location.getWorld() == null) return false;
+        if (!plugin.getConfig().getBoolean("core.combat.safe-zones.enabled", true)
+                || location == null || location.getWorld() == null) return false;
         String world = location.getWorld().getName();
         return safeZones.stream().anyMatch(zone ->
                 zone.contains(world, location.getX(), location.getY(), location.getZ()));
