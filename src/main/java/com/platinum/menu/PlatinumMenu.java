@@ -200,6 +200,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case REPORTS -> handleReportsClick(player, holder.payload, slot);
             case MODERATION_HISTORY -> { if(slot==49)openCommunity(player); }
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
+            case GUILD_BANK -> handleGuildBankClick(player, slot);
             case MODERATION_ACTIONS -> handleModerationActionsClick(player,holder.payload,slot);
             case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
@@ -940,6 +941,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "Rank: "+guildInfo.role()+" • Guild XP: "+guildInfo.xp()+"/"+guildInfo.nextLevelXp(),
                 "Click to create, join or leave a guild."));
         if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(23,button(Material.GOLDEN_HELMET,ChatColor.GOLD+"Manage Guild Ranks","Choose an online guild member to promote/demote as Officer."));
+        if(guildInfo!=null)inventory.setItem(8,button(Material.GOLD_INGOT,ChatColor.GOLD+"Guild Bank","Shared guild treasury.",
+                "Deposit funds as any guild member.",
+                "Withdraw funds as owner or officer."));
         int unread=(int)service.inbox(player.getUniqueId()).stream().filter(m->!m.read()).count();
         inventory.setItem(16,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Mailbox • "+unread+" unread",
                 "Open your private mailbox."));
@@ -954,6 +958,54 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,ChatColor.GOLD+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
+    private void openGuildBank(Player player) {
+        if(!moduleEnabled("community")||!moduleEnabled("economy")){unavailable(player,"Guild banking is unavailable.");return;}
+        var community=plugin.getCommunityModule().service();
+        var guild=community.guildInfo(player.getUniqueId());
+        if(guild==null){openCommunity(player);return;}
+        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        java.math.BigDecimal balance=bank.balance(player.getUniqueId());
+        Inventory inventory=createInventory(MenuPage.GUILD_BANK,0,ChatColor.GOLD+"Guild Bank",54);
+        inventory.setItem(4,button(Material.GOLD_BLOCK,ChatColor.GOLD+guild.name()+" Treasury",
+                "Available balance: "+(balance==null?"Unavailable":balance.toPlainString()+" Platinum"),
+                "Your guild rank: "+guild.role(),
+                "Deposits are available to all guild members.",
+                "Withdrawals are restricted to owner and officers."));
+        String[] amounts={"10.00","100.00","500.00"};
+        int[] depositSlots={20,22,24},withdrawSlots={29,31,33};
+        for(int i=0;i<amounts.length;i++){
+            String amount=amounts[i];
+            inventory.setItem(depositSlots[i],button(Material.LIME_DYE,ChatColor.GREEN+"Deposit "+amount,
+                    "Move "+amount+" Platinum from your wallet to the guild treasury."));
+            if(com.platinum.core.community.GuildRoleRules.canWithdraw(guild.role()))
+                inventory.setItem(withdrawSlots[i],button(Material.GOLD_NUGGET,ChatColor.YELLOW+"Withdraw "+amount,
+                        "Move "+amount+" Platinum from the guild treasury to your wallet."));
+        }
+        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleGuildBankClick(Player player,int slot) {
+        if(slot==49){openCommunity(player);return;}
+        int[] depositSlots={20,22,24},withdrawSlots={29,31,33};
+        String[] amounts={"10.00","100.00","500.00"};
+        boolean deposit=false;int index=-1;
+        for(int i=0;i<depositSlots.length;i++)if(slot==depositSlots[i]){deposit=true;index=i;break;}
+        if(index<0)for(int i=0;i<withdrawSlots.length;i++)if(slot==withdrawSlots[i]){index=i;break;}
+        if(index<0)return;
+        var community=plugin.getCommunityModule().service();
+        var guild=community.guildInfo(player.getUniqueId());
+        if(guild==null){player.sendMessage(ChatColor.RED+"You must belong to a guild.");openCommunity(player);return;}
+        var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        var result=deposit
+                ?bank.deposit(player.getUniqueId(),new java.math.BigDecimal(amounts[index]),java.util.UUID.randomUUID().toString())
+                :bank.withdraw(player.getUniqueId(),new java.math.BigDecimal(amounts[index]),java.util.UUID.randomUUID().toString());
+        player.sendMessage(result.successful()
+                ?ChatColor.GREEN+(deposit?"Deposited ":"Withdrew ")+amounts[index]+" Platinum."
+                :ChatColor.RED+"Guild bank transaction failed: "+result.message());
+        openGuildBank(player);
+    }
+
     private void openGuildChallenges(Player player){
         var service=plugin.getCommunityModule().service();var guild=service.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
@@ -976,6 +1028,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openMain(player);return;}
+        if(slot==8){if(service.guildInfo(player.getUniqueId())!=null)openGuildBank(player);return;}
         if(slot==10){
             var requests=service.pendingFriendRequests(player.getUniqueId());
             if(!requests.isEmpty()){if(service.acceptFriend(player,requests.get(0)))player.sendMessage(ChatColor.GREEN+"Friend request accepted.");openCommunity(player);}
@@ -3132,7 +3185,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
