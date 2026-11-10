@@ -24,10 +24,13 @@ import java.util.UUID;
 public final class CommunityService implements Listener {
     public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
     public record GuildInfo(UUID id,String name,int level,long xp,String role,long nextLevelXp) { }
+    public record Report(String id,String reporter,String target,String reason,long createdAt,String status,String reviewedBy,long reviewedAt) { }
     private final Platinum plugin;
     private final File file;
     private YamlConfiguration cache;
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingReports=new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<UUID,Long> lastReportNanos=new java.util.concurrent.ConcurrentHashMap<>();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
     }
@@ -193,6 +196,50 @@ public final class CommunityService implements Listener {
         UUID id=guildId(member);return id==null?null:guildNameById(id);
     }
     public synchronized String guildNameById(UUID id){return id==null?null:load().getString("guilds."+id+".name");}
+    public void beginReport(Player reporter,UUID target){
+        if(reporter==null||target==null||reporter.getUniqueId().equals(target))return;
+        if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)){reporter.sendMessage("§cPlayer reports are unavailable.");return;}
+        long last=lastReportNanos.getOrDefault(reporter.getUniqueId(),0L);
+        if(System.nanoTime()-last<30_000_000_000L){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
+        pendingReports.put(reporter.getUniqueId(),target);
+        reporter.sendMessage("§eType a factual report reason in chat (10–300 characters), or type cancel.");
+    }
+    public synchronized boolean submitReport(Player reporter,UUID target,String reason){
+        if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)||target==null
+                ||reporter.getUniqueId().equals(target)||reason==null||reason.trim().length()<10||reason.trim().length()>300)return false;
+        YamlConfiguration y=copy();List<Map<?,?>> old=y.getMapList("reports");
+        if(old.size()>=1000)return false;
+        String id=UUID.randomUUID().toString();Map<String,Object> row=new LinkedHashMap<>();
+        row.put("id",id);row.put("reporter",reporter.getUniqueId().toString());row.put("target",target.toString());
+        row.put("reason",reason.trim());row.put("created-at",System.currentTimeMillis());row.put("status","OPEN");
+        List<Map<String,Object>> reports=new ArrayList<>();for(Map<?,?> item:old){Map<String,Object> copy=new LinkedHashMap<>();item.forEach((k,v)->copy.put(String.valueOf(k),v));reports.add(copy);}
+        reports.add(row);y.set("reports",reports);
+        boolean saved=save(y,reporter,"community.report.submit",id);
+        if(saved)lastReportNanos.put(reporter.getUniqueId(),System.nanoTime());
+        return saved;
+    }
+    public synchronized List<Report> openReports(){
+        List<Report> reports=new ArrayList<>();
+        for(Map<?,?> row:load().getMapList("reports")){
+            if(!"OPEN".equalsIgnoreCase(String.valueOf(row.get("status"))))continue;
+            reports.add(new Report(String.valueOf(row.get("id")),String.valueOf(row.get("reporter")),
+                    String.valueOf(row.get("target")),String.valueOf(row.get("reason")),
+                    row.get("created-at") instanceof Number n?n.longValue():0L,"OPEN",
+                    String.valueOf(row.getOrDefault("reviewed-by","")),
+                    row.get("reviewed-at") instanceof Number n?n.longValue():0L));
+        }
+        return List.copyOf(reports);
+    }
+    public synchronized boolean resolveReport(Player staff,String id){
+        if(!plugin.getCapabilityService().allows(staff,"admin.panel")||id==null)return false;
+        YamlConfiguration y=copy();List<Map<?,?>> old=y.getMapList("reports");List<Map<String,Object>> reports=new ArrayList<>();boolean found=false;
+        for(Map<?,?> item:old){Map<String,Object> row=new LinkedHashMap<>();item.forEach((k,v)->row.put(String.valueOf(k),v));
+            if(id.equals(row.get("id"))&&"OPEN".equalsIgnoreCase(String.valueOf(row.get("status")))){
+                row.put("status","RESOLVED");row.put("reviewed-by",staff.getUniqueId().toString());row.put("reviewed-at",System.currentTimeMillis());found=true;
+            }reports.add(row);}
+        if(!found)return false;y.set("reports",reports);return save(y,staff,"community.report.resolve",id);
+    }
+
     public void beginMail(Player sender,UUID recipient){
         if(sender==null||recipient==null||sender.getUniqueId().equals(recipient))return;
         pendingMail.put(sender.getUniqueId(),recipient);
@@ -200,16 +247,23 @@ public final class CommunityService implements Listener {
     }
     @EventHandler
     public void onMailCompose(AsyncPlayerChatEvent event){
-        UUID recipient=pendingMail.remove(event.getPlayer().getUniqueId());if(recipient==null)return;
+        UUID sender=event.getPlayer().getUniqueId();UUID reportTarget=pendingReports.remove(sender);
+        UUID recipient=reportTarget==null?pendingMail.remove(sender):null;
+        if(reportTarget==null&&recipient==null)return;
         event.setCancelled(true);String body=event.getMessage()==null?"":event.getMessage().trim();
         Bukkit.getScheduler().runTask(plugin,()->{
-            if(body.equalsIgnoreCase("cancel")){event.getPlayer().sendMessage("§7Mail cancelled.");return;}
+            if(body.equalsIgnoreCase("cancel")){event.getPlayer().sendMessage("§7Composition cancelled.");return;}
+            if(reportTarget!=null){
+                boolean saved=submitReport(event.getPlayer(),reportTarget,body);
+                event.getPlayer().sendMessage(saved?"§aReport submitted privately to staff.":"§cReport could not be saved; use 10–300 characters and try again.");
+                return;
+            }
             boolean sent=sendMail(event.getPlayer(),recipient,"Message from "+event.getPlayer().getName(),body);
             event.getPlayer().sendMessage(sent?"§aMail sent.":"§cMail could not be sent; check the length and recipient mailbox.");
             Player target=Bukkit.getPlayer(recipient);if(sent&&target!=null)target.sendMessage("§eYou have new mail. Open Nether Star → Community → Mailbox.");
         });
     }
-    @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());}
+    @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());pendingReports.remove(event.getPlayer().getUniqueId());}
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(subject==null||subject.isBlank()||subject.length()>60||body==null||body.isBlank()||body.length()>300)return false;
         YamlConfiguration y=copy();String path="mail."+recipient;List<Map<?,?>> old=y.getMapList(path);
