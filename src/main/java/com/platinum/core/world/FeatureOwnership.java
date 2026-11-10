@@ -19,6 +19,8 @@ public record FeatureOwnership(String featureId, FeatureScope scope,
                 throw new IllegalArgumentException("Server-scoped ownership must not have a scope ID.");
             }
             scopeId = null;
+        } else if (scope == FeatureScope.WORLD) {
+            scopeId = WorldProfileRegistry.normalizeWorldId(scopeId);
         } else {
             scopeId = WorldProfile.normalizeId(scopeId, "scope id");
         }
