@@ -178,3 +178,15 @@ Before starting work, agents must read [AGENTS.md](AGENTS.md). Every task should
 ---
 
 **PlatinumBridge is built in deliberate stages: reliable foundations first, complete player journeys next, major world and content expansion after that.**
+
+
+## Expanded feature roadmap
+
+The remaining work has been reconfigured after a completeness review:
+- **Batch 4:** durable economy, shops, marketplace and trading.
+- **Batch 5:** combat, equipment, crafting, gathering and professions.
+- **Batch 6:** onboarding, native spawn village, quests, achievements, guilds, community and housing.
+- **Batch 7:** world adventures, original collectible creatures, pets, ecology, vehicles and events.
+- **Batch 8:** Java/Bedrock, accessibility, administration, security, backup/restore and private release candidate.
+
+PlatinumBridge can build a custom spawn village using Paper's native block API and a first-party structure blueprint; WorldEdit is not required. This feature is planned, not currently implemented. It will require staff preview/confirmation, a safe empty footprint, bounded placement, protection checks and rollback. See [Master Roadmap](ROADMAP.md) and [Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md).
