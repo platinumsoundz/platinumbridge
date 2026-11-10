@@ -148,3 +148,7 @@ The plugin can place blocks and build first-party structures through Paper's wor
 This is planned for Batch 6, not built yet. Structure placement must be staff-previewed and confirmed, bounded per tick, restricted to an explicitly selected safe footprint, idempotent, protection-aware and reversible. It must never silently overwrite existing player builds or mutate the live MineKeep world. Initial acceptance belongs on a disposable staging world. Spawn routing and structure generation are separate toggles.
 
 **Current development remains Batch 4 next.** This documentation update does not start Batch 4 or authorize live changes.
+
+### Spawn village editor requirement added
+
+The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit Mode** toggle and **Save Changes** action, plus unsaved-change warnings, versioned blueprint snapshots, backup, undo/redo, preview, discard and restore. Blueprint saving is separate from world rebuilding. Dedicated developer permission is required; moderator role alone does not grant village editing. See the Master Feature-Gap Register.
