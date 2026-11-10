@@ -202,7 +202,7 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Shop purchases: persistent PREPARED/PAID/DELIVERED/CANCELLED order ledger with serialized item snapshot, economy journal reconciliation, temporary item receipt marker and join-time retry for paid deliveries. Inventory-full orders remain pending rather than being silently refunded or discarded.
 - Auto-Sell Chests: deterministic location/sequence/content transaction IDs; payout before stock clear; duplicate committed retries finish the clear without a second credit.
 - Spawners: existing native owner-tagged whitelist and reclaim path retained; explosion/piston protection and anti-farm acceptance remain to be finished.
-- Player trading: TradeModule is registered but explicitly disabled by `core.modules.trade.enabled: false`; it also fails closed if someone enables it accidentally. The Nether Star menu presents it as Coming Soon. Its legacy in-memory escrow is not safe for public use. Durable two-player escrow is still a Batch 4 exit requirement.
+- Player trading: TradeModule is registered but explicitly disabled by `core.modules.trade.enabled: false`; persistent escrow source now records offers, return/transfer recipients, item receipts and restart cancellation. The Nether Star menu presents it as Coming Soon until tests and Paper restart acceptance pass. Durable two-player escrow is still a Batch 4 exit requirement.
 - Marketplace sales now persist a sale intent and original slot/item snapshots before wallet credit. Exact source stacks receive a sale receipt; recovery checks the durable economy journal and completes the item removal or cancels an uncommitted sale. Source-level crash reconciliation is implemented but not runtime-tested.
 - Tests added for journal, Auto-Sell identity, shop purchase/sale ledgers and spawner ownership. None are claimed as executed.
 - No verified build, JAR, Paper runtime, Java/Bedrock acceptance, or live-server modification.
@@ -235,3 +235,13 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - The transaction journal now enforces its 64 MiB limit before appending; it will reject new writes at the limit rather than create a journal that cannot be loaded at startup.
 - No journal compaction is enabled. A safe retention/checkpoint scheme must preserve old transaction IDs so duplicate purchases/sales cannot be replayed.
 - These recovery paths are source-implemented but not yet fault-injection or Paper-runtime tested.
+
+
+### Batch 4 — persistent two-player trade escrow (source implementation)
+- Replaced the unsafe in-memory-only item handoff with a durable YAML escrow ledger. Each offer is persisted before the source inventory is changed, with the source slot, owner, full item snapshot and a unique offer ID.
+- Cancelling or restarting an OPEN session returns items to their original owners. A committed trade persists both recipient mappings before delivery begins.
+- Temporary PDC escrow and delivery receipts allow recovery to distinguish items still in the original inventory from items already removed or delivered. Delivery is retried on login and periodically while players are online; full inventories leave items pending.
+- Removing an offer creates a durable return operation. A returned offer is excluded from any later session commit.
+- Ledger mutations roll back their in-memory state if the durable write fails, preventing a failed write from creating a phantom offer or partial commit.
+- Added tests for restart cancellation, committed recipient routing, returned-offer exclusion and default-disabled configuration. Tests are committed but not executed.
+- Trade remains disabled in `core.modules.trade.enabled: false` until source tests and Paper crash/restart acceptance are complete.
