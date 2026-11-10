@@ -11,6 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 
 import java.util.List;
 
@@ -49,6 +50,15 @@ public final class CombatModule implements PlatinumModule {
     }
 
     private final class DamageListener implements Listener {
+        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+        public void onEnvironmentalDamage(EntityDamageEvent event) {
+            if (event instanceof EntityDamageByEntityEvent
+                    || !(event.getEntity() instanceof Damageable target)) return;
+            CombatContext combatContext = new CombatContext(
+                    null, target, event.getCause(), event.getDamage());
+            event.setDamage(service.calculate(combatContext));
+        }
+
         @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
         public void onDamage(EntityDamageByEntityEvent event) {
             if (!(event.getEntity() instanceof Damageable target)) return;
