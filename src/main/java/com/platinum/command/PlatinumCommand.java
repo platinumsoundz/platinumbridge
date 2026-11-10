@@ -234,6 +234,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleSurvival(CommandSender sender, String[] args) {
+        if (args.length == 2 && "water".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.YELLOW + "Water assessment is only available in-game.");
+                return;
+            }
+            var survival = plugin.getSurvivalModule();
+            if (survival == null) {
+                player.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+                return;
+            }
+            var water = survival.assessNearbyWater(player);
+            if (!water.sourceFound()) {
+                player.sendMessage(ChatColor.GRAY + "No natural source water found within six blocks in loaded chunks.");
+            } else if (water.safe()) {
+                player.sendMessage(ChatColor.GREEN + "Nearby water source is lower-risk (" + water.biome() + ").");
+            } else {
+                player.sendMessage(ChatColor.RED + "Nearby water may be contaminated (" + water.biome() + "). Filter or boil before drinking.");
+            }
+            return;
+        }
         if (args.length == 2 && "shelter".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(ChatColor.YELLOW + "Shelter assessment is only available in-game.");
@@ -342,7 +362,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             target.sendMessage(ChatColor.GREEN + "You received " + amount + " " + args[3] + ".");
             return;
         }
-        sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival [status|give]");
+        sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival [status|water|shelter|give]");
     }
 
 
