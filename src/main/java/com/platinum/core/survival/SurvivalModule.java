@@ -558,13 +558,19 @@ public final class SurvivalModule implements PlatinumModule {
                 lastHordeWave.remove(id);
                 continue;
             }
-            if (snapshot.status() == EventDirectorService.Status.ACTIVE
-                    && snapshot.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE) {
-                int spawned = spawnHordeWave(snapshot, now, context,
-                        hordeCounts.getOrDefault(id, 0), globalHordeCount);
-                if (spawned > 0) {
-                    hordeCounts.merge(id, spawned, Integer::sum);
-                    globalHordeCount += spawned;
+            if (snapshot.status() == EventDirectorService.Status.ACTIVE) {
+                switch (snapshot.plan().kind()) {
+                    case ZOMBIE_HORDE -> {
+                        int spawned = spawnHordeWave(snapshot, now, context,
+                                hordeCounts.getOrDefault(id, 0), globalHordeCount);
+                        if (spawned > 0) {
+                            hordeCounts.merge(id, spawned, Integer::sum);
+                            globalHordeCount += spawned;
+                        }
+                    }
+                    case BLIZZARD -> applyBlizzard(snapshot);
+                    case HEATWAVE -> applyHeatwave(snapshot);
+                    default -> { }
                 }
             }
         }
@@ -624,6 +630,57 @@ public final class SurvivalModule implements PlatinumModule {
             player.sendTitle(title, subtitle, 10, 60, 10);
             player.sendMessage(message);
         }
+    }
+
+    private void applyBlizzard(EventDirectorService.Snapshot snapshot) {
+        World world = Bukkit.getWorld(snapshot.plan().region().worldId());
+        if (world == null) return;
+        double intensity = snapshot.plan().intensity();
+        for (Player player : playersInEventRegion(world, snapshot.plan().region())) {
+            try {
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                double cooling = isNearLitCampfire(player) ? 0.01D : 0.05D;
+                profile.setStatistic(TEMPERATURE,
+                        Math.max(0.0D, profile.statistic(TEMPERATURE) - (cooling * intensity)));
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("blizzard temperature effect", player, failure);
+            }
+        }
+    }
+
+    private void applyHeatwave(EventDirectorService.Snapshot snapshot) {
+        World world = Bukkit.getWorld(snapshot.plan().region().worldId());
+        if (world == null) return;
+        double intensity = snapshot.plan().intensity();
+        for (Player player : playersInEventRegion(world, snapshot.plan().region())) {
+            try {
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                profile.setStatistic(TEMPERATURE,
+                        Math.min(100.0D, profile.statistic(TEMPERATURE) + (0.05D * intensity)));
+                profile.setStatistic(THIRST,
+                        Math.max(0.0D, profile.statistic(THIRST) - (0.05D * intensity)));
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("heatwave survival effect", player, failure);
+            }
+        }
+    }
+
+    private boolean isNearLitCampfire(Player player) {
+        var location = player.getLocation().getBlock();
+        World world = player.getWorld();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dy = -1; dy <= 2; dy++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    int x = location.getX() + dx;
+                    int z = location.getZ() + dz;
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                    var block = world.getBlockAt(x, location.getY() + dy, z);
+                    if (block.getBlockData() instanceof org.bukkit.block.data.type.Campfire campfire
+                            && campfire.isLit()) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private List<Player> playersInEventRegion(World world, EventDirectorService.Region region) {
