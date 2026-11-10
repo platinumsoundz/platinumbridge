@@ -8,7 +8,7 @@ class QuestPrerequisiteRulesTest {
     @Test void explorationArchaeologyTreasureAndDungeonFormAnOrderedChain() {
         Set<String> completed = new java.util.HashSet<>();
         assertTrue(QuestPrerequisiteRules.isAvailable("explore_biome", completed::contains));
-        assertFalse(QuestPrerequisiteRules.isAvailable("archaeology", completed));
+        assertFalse(QuestPrerequisiteRules.isAvailable("archaeology", completed::contains));
         completed.add("explore_biome");
         assertTrue(QuestPrerequisiteRules.isAvailable("archaeology", completed::contains));
         assertFalse(QuestPrerequisiteRules.isAvailable("treasure_hunter", completed::contains));
