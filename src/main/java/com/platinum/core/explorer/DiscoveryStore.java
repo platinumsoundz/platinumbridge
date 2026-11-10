@@ -1,0 +1,88 @@
+package com.platinum.core.explorer;
+
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+/** Bounded YAML persistence for Atlas first-discovery records. */
+public final class DiscoveryStore {
+    private static final String ROOT = "discoveries";
+    private final Path file;
+    private final Logger logger;
+
+    public DiscoveryStore(Path pluginDataFolder, Logger logger) {
+        this.file = pluginDataFolder.resolve("atlas").resolve("discoveries.yml");
+        this.logger = logger;
+    }
+
+    public List<DiscoveryRecord> load(int maximumRecords) throws IOException {
+        if (!Files.exists(file)) return List.of();
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+        ConfigurationSection section = yaml.getConfigurationSection(ROOT);
+        if (section == null) return List.of();
+
+        List<DiscoveryRecord> loaded = new ArrayList<>();
+        for (String key : section.getKeys(false)) {
+            if (loaded.size() >= maximumRecords) {
+                logger.warning("[Atlas] Discovery file exceeded configured capacity; extra records were ignored.");
+                break;
+            }
+            ConfigurationSection entry = section.getConfigurationSection(key);
+            if (entry == null) continue;
+            try {
+                loaded.add(new DiscoveryRecord(
+                        entry.getString("world"),
+                        entry.getString("profile"),
+                        entry.getString("discovery-id"),
+                        UUID.fromString(entry.getString("discovered-by", "")),
+                        Instant.parse(entry.getString("discovered-at", ""))));
+            } catch (RuntimeException invalid) {
+                logger.warning("[Atlas] Ignored invalid discovery record '" + key + "': "
+                        + invalid.getClass().getSimpleName());
+            }
+        }
+        return List.copyOf(loaded);
+    }
+
+    public synchronized void save(List<DiscoveryRecord> records) throws IOException {
+        if (records.size() > DiscoveryRegistry.DEFAULT_MAX_RECORDS) {
+            throw new IOException("Atlas discovery snapshot exceeds the configured record limit.");
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        int index = 0;
+        for (DiscoveryRecord record : records) {
+            String key = String.format(java.util.Locale.ROOT, "%05d", index++);
+            String path = ROOT + "." + key;
+            yaml.set(path + ".world", record.worldName());
+            yaml.set(path + ".profile", record.profileId());
+            yaml.set(path + ".discovery-id", record.discoveryId());
+            yaml.set(path + ".discovered-by", record.discoveredBy().toString());
+            yaml.set(path + ".discovered-at", record.discoveredAt().toString());
+        }
+
+        Files.createDirectories(file.getParent());
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        yaml.save(temporary.toFile());
+        try {
+            Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    public Path file() {
+        return file;
+    }
+}
