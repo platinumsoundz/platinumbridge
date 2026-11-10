@@ -190,7 +190,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 ? config.getDouble("core.mobs.scaling.event-multiplier", 1.0D) : 1.0D;
         double progression = 1.0D;
         double party = 1.0D;
-        if (config.getBoolean("core.mobs.scaling.by-player-progression", false)) {
+        if (config.getBoolean("core.mobs.scaling.by-player-progression", false)
+                || config.getBoolean("core.mobs.scaling.by-party-size", false)) {
             Player nearest = null;
             double nearestDistance = 48.0D * 48.0D;
             for (Player candidate : monster.getWorld().getPlayers()) {
@@ -210,8 +211,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                                 .snapshot(profile, "fighting").level();
                         progression = 1.0D + Math.min(0.20D, Math.max(0, fightingLevel - 1) * 0.005D);
                     }
-                    int partySize = platinum.getCommunityModule().service().partySize(nearest.getUniqueId());
-                    party = 1.0D - Math.min(0.15D, Math.max(0, partySize - 1) * 0.03D);
+                    if (config.getBoolean("core.mobs.scaling.by-party-size", false)) {
+                        int partySize = platinum.getCommunityModule().service().partySize(nearest.getUniqueId());
+                        party = 1.0D - Math.min(0.15D, Math.max(0, partySize - 1) * 0.03D);
+                    }
                 } catch (RuntimeException ignored) {
                     progression = 1.0D;
                     party = 1.0D;
