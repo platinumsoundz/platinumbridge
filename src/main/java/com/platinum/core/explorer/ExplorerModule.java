@@ -2,6 +2,11 @@ package com.platinum.core.explorer;
 
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
+
+import java.io.IOException;
+import java.util.logging.Logger;
 
 /**
  * Owns the safe foundations for Atlas discovery and Explorer's Scope.
@@ -12,6 +17,8 @@ public final class ExplorerModule implements PlatinumModule {
     private DiscoveryRegistry discoveries;
     private AtlasScanBudget scanBudget;
     private ExplorerScopeService scopeService;
+    private DiscoveryStore discoveryStore;
+    private DiscoveryService discoveryService;
 
     @Override
     public String id() {
@@ -26,6 +33,25 @@ public final class ExplorerModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         discoveries = new DiscoveryRegistry();
+        discoveryStore = new DiscoveryStore(context.plugin().getDataFolder().toPath(),
+                context.plugin().getLogger());
+        try {
+            for (DiscoveryRecord record : discoveryStore.load(discoveries.maximumRecords())) {
+                discoveries.record(record);
+            }
+        } catch (IOException failure) {
+            if (context.diagnostics() != null) {
+                context.diagnostics().record(DiagnosticSeverity.WARNING, id(),
+                        DiagnosticPhase.BOOTSTRAP,
+                        "Atlas discovery history could not be loaded; starting with an empty in-memory registry.",
+                        failure);
+            } else {
+                context.plugin().getLogger().warning("[Atlas] Discovery history could not be loaded: "
+                        + failure.getMessage());
+            }
+        }
+        discoveryService = new DiscoveryService(discoveries, discoveryStore,
+                context.plugin().getLogger());
         scanBudget = AtlasScanBudget.conservativeDefaults();
         scopeService = new ExplorerScopeService();
     }
@@ -33,6 +59,16 @@ public final class ExplorerModule implements PlatinumModule {
     public DiscoveryRegistry discoveries() {
         if (discoveries == null) throw new IllegalStateException("Explorer module is not enabled.");
         return discoveries;
+    }
+
+    public DiscoveryService discoveryService() {
+        if (discoveryService == null) throw new IllegalStateException("Explorer module is not enabled.");
+        return discoveryService;
+    }
+
+    public DiscoveryStore discoveryStore() {
+        if (discoveryStore == null) throw new IllegalStateException("Explorer module is not enabled.");
+        return discoveryStore;
     }
 
     public AtlasScanBudget scanBudget() {
