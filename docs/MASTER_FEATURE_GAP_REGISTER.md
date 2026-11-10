@@ -166,7 +166,7 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Player profiles / public stats | Partially implemented | Expand identity, privacy, achievements, skills, titles and history. |
+| Player profiles / public stats | Partially implemented | Profile-backed achievements, skills, titles, cosmetic collection, privacy opt-out and live-session leaderboards for XP/achievement/skill/profession totals are implemented; offline leaderboard indexing, richer history and expanded public-stat controls remain. |
 | Friends / online status | Planned | Requests, remove/block, privacy and cross-platform identity handling. |
 | Parties | Planned | Invite, leader, roles, shared XP/objectives, loot policy, leave/disband and offline recovery. |
 | Party chat | Planned | Permission-aware channel, mute/block and platform-safe delivery. |
