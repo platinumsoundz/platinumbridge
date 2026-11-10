@@ -11,7 +11,7 @@ public final class EncounterRules {
 
     /** Only persisted world-event hordes may resume after a restart; boss fights must restart cleanly. */
     public static boolean mayResume(EncounterDirector.Type type, EncounterDirector.State state) {
-        return type == Type.HORDE && state == State.INTERRUPTED;
+        return type == EncounterDirector.Type.HORDE && state == EncounterDirector.State.INTERRUPTED;
     }
 
     public static double acceptedDamage(double damage) {
