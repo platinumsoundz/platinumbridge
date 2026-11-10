@@ -41,6 +41,13 @@ public final class AtlasCommand implements CommandExecutor {
             player.sendMessage(ChatColor.GOLD + "World Atlas " + ChatColor.GRAY + "— "
                     + ChatColor.YELLOW + context.profile().id());
             player.sendMessage(ChatColor.GRAY + "Discoveries: " + ChatColor.WHITE + records.size());
+            try {
+                long points = explorer.rewardLedger().balance(
+                        context.worldName(), context.profile().id(), player.getUniqueId());
+                player.sendMessage(ChatColor.GRAY + "Atlas points: " + ChatColor.GOLD + points);
+            } catch (IllegalStateException unavailable) {
+                player.sendMessage(ChatColor.GRAY + "Atlas points: " + ChatColor.DARK_GRAY + "unavailable");
+            }
             for (DiscoveryRecord record : records.stream().limit(12).toList()) {
                 String name = explorer.landmarkCatalog().landmarks().stream()
                         .filter(item -> item.discoveryId().equalsIgnoreCase(record.discoveryId()))
