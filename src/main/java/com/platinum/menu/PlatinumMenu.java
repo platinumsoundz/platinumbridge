@@ -1944,8 +1944,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (presets[i].equalsIgnoreCase(current)) { next = (i + 1) % presets.length; break; }
             }
             String path = "core.mobs.difficulty-preset";
+            int selectedPreset = next;
             if (!saveConfigChange(player, path,
-                    () -> plugin.getConfig().set(path, presets[next]),
+                    () -> plugin.getConfig().set(path, presets[selectedPreset]),
                     () -> plugin.getConfig().set(path, current))) {
                 openRpgWorldSettings(player);
                 return;
