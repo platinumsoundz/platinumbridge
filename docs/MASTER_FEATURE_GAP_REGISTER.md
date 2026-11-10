@@ -363,3 +363,12 @@ The community/admin roadmap must provide a least-privilege staff role between pl
 Combat/equipment/crafting/gathering/profession foundations have now been added to `feature/standalone-core`: combat tagging and safe-zone PvP rules, neutral-by-default elemental affinities, optional matching armour bonuses, Platinum Sword Fighting mastery, boss rank/phase/telegraph/contribution/bonus-loot foundations, bounded optional vein mining/tree felling, and eleven profile-backed professions surfaced in the Nether Star Skills UI. A separate permission-gated Admin & Developer Nether Star page exposes the new feature toggles and logout policy.
 
 This updates the source status only. Safe-zone coordinates are not populated; armour bonuses, chain gathering and boss-rank generation remain disabled; boss loot tables are empty; elemental modifiers remain neutral. Existing Forge upgrades, vanilla repair and enchanting skill hooks are reused rather than creating an unapproved weapon catalogue. The committed tests are unexecuted and Paper staging acceptance remains outstanding.
+
+
+## Batch 6 implementation checkpoint — 2026-11-10
+
+Implemented foundations on `feature/standalone-core`: developer-only versioned spawn editing and recovery, configured safe spawn routing, player handbook/onboarding, starter quests and UTC daily/weekly/monthly challenges, achievements, friends/parties/guild ranks and XP, private mail/reports, a separate moderator report-review permission, chunk property claims/trust/homes/furniture, and spawn/property overlap protection.
+
+Still open within the broader community/progression requirement: moderator warnings, mutes, kicks and temporary bans; guild bank/storage and shared guild challenges/events; achievement points/titles/profile badges/cosmetic rewards; expanded property upgrades and end-to-end GUI/runtime acceptance. The moderator report permission does not grant administrator or developer permissions and is not a complete sanctions system.
+
+The spawn editor deliberately supports ordinary non-tile blocks only. Blueprint save never changes the world; confirmed apply fills air only, skips occupied blocks, invokes build-protection events and is bounded per tick. Tile entities, redstone/interactive block state and arbitrary structure data are not part of this editor's supported snapshot format.
