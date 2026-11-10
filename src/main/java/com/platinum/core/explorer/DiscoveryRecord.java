@@ -27,6 +27,6 @@ public record DiscoveryRecord(
     String key() {
         return worldName.toLowerCase(java.util.Locale.ROOT) + "|"
                 + profileId.toLowerCase(java.util.Locale.ROOT) + "|"
-                + discoveryId.toLowerCase(java.util.Locale.ROOT);
+                + discoveryId.toLowerCase(java.util.Locale.ROOT) + "|" + discoveredBy;
     }
 }
