@@ -795,8 +795,41 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleBalance(CommandSender sender, String[] args) {
+        if (args.length >= 2 && "history".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.YELLOW + "Use /platinum balance history in-game.");
+                return;
+            }
+            int limit = 10;
+            if (args.length == 3) {
+                try { limit = Integer.parseInt(args[2]); }
+                catch (NumberFormatException invalid) {
+                    player.sendMessage(ChatColor.RED + "History limit must be a whole number from 1 to 50.");
+                    return;
+                }
+            } else if (args.length > 3) {
+                player.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance history [1-50]");
+                return;
+            }
+            if (limit < 1 || limit > 50) {
+                player.sendMessage(ChatColor.RED + "History limit must be a whole number from 1 to 50.");
+                return;
+            }
+            var history = plugin.getEconomyModule().service().history(player.getUniqueId(), limit);
+            player.sendMessage(ChatColor.GOLD + "Your Platinum transaction history • " + history.size());
+            if (history.isEmpty()) player.sendMessage(ChatColor.GRAY + "No journalled transactions yet.");
+            for (var receipt : history) {
+                String counterparty = receipt.counterparty() == null ? "System" : receipt.counterparty().toString();
+                player.sendMessage(ChatColor.YELLOW + receipt.direction().name()
+                        + ChatColor.WHITE + " " + receipt.amount().toPlainString()
+                        + (receipt.fee().signum() > 0 ? ChatColor.GRAY + " (fee " + receipt.fee().toPlainString() + ")" : "")
+                        + ChatColor.DARK_GRAY + " • " + receipt.transactionId()
+                        + " • " + counterparty);
+            }
+            return;
+        }
         if (args.length > 2) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance [online-player]");
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance [online-player] | history [1-50]");
             return;
         }
         Player target;
