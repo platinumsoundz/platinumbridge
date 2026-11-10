@@ -5,6 +5,7 @@ import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.content.ContentId;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.PlayerProfileService;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
@@ -20,8 +21,15 @@ import org.bukkit.event.player.PlayerBedLeaveEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.LinkedHashSet;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 
@@ -67,6 +75,29 @@ public final class QuestService implements Listener {
     private record AchievementGrant(String id, Achievement achievement, long previousFlag,
                                      long previousTotal, long previousPoints, ContentId cosmetic,
                                      boolean alreadyOwned) { }
+    private static final DialogueGraph GUIDE_DIALOGUE = new DialogueGraph("welcome", List.of(
+            new DialogueGraph.Node("welcome", "Village Guide: Welcome, traveller. What would you like to know?", List.of(
+                    new DialogueGraph.Choice("quests", "How do I find work?", "quests", null, "guide.quests"),
+                    new DialogueGraph.Choice("explore", "Where should I explore?", "exploration", null, "guide.exploration"),
+                    new DialogueGraph.Choice("dungeons", "Tell me about expeditions.", "dungeons", null, "guide.dungeons"),
+                    new DialogueGraph.Choice("leave", "Goodbye.", null, null, null))),
+            new DialogueGraph.Node("quests", "Open the Nether Star and choose Activity Board. Accept a quest, then complete its objective to earn Platinum XP.", List.of(
+                    new DialogueGraph.Choice("back", "Ask something else", "welcome", null, null),
+                    new DialogueGraph.Choice("leave", "Goodbye", null, null, null))),
+            new DialogueGraph.Node("exploration", "Visit new biomes, mine ores, craft supplies and speak with villagers. Your discoveries and accepted objectives are saved to your profile.", List.of(
+                    new DialogueGraph.Choice("back", "Ask something else", "welcome", null, null),
+                    new DialogueGraph.Choice("leave", "Goodbye", null, null, null))),
+            new DialogueGraph.Node("dungeons", "The Activity Board offers the Forgotten Crypt and Arena Trial. Bring your nearby online party; clear all three waves before the session expires.", List.of(
+                    new DialogueGraph.Choice("back", "Ask something else", "welcome", null, null),
+                    new DialogueGraph.Choice("leave", "Goodbye", null, null, null)))));
+    private static final int MAXIMUM_DIALOGUE_SESSIONS = 500;
+    private static final long DIALOGUE_TIMEOUT_MILLIS = 30_000L;
+    private static final class DialogueSession {
+        private String nodeId = "welcome";
+        private final long expiresAt = System.currentTimeMillis() + DIALOGUE_TIMEOUT_MILLIS;
+        private final Set<String> flags = new LinkedHashSet<>();
+    }
+    private final Map<UUID, DialogueSession> dialogueSessions = new ConcurrentHashMap<>();
     private final Platinum plugin;
     private final PlayerProfileModule profiles;
     public QuestService(Platinum plugin,PlayerProfileModule profiles){this.plugin=plugin;this.profiles=profiles;}
@@ -277,7 +308,102 @@ public final class QuestService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onVillagerInteract(PlayerInteractEntityEvent event) {
-        if (event.getRightClicked() instanceof Villager) advance(event.getPlayer(), "interact_npc");
+        if (!(event.getRightClicked() instanceof Villager)) return;
+        advance(event.getPlayer(), "interact_npc");
+        startGuideDialogue(event.getPlayer());
+    }
+    private void startGuideDialogue(Player player) {
+        if (dialogueSessions.size() >= MAXIMUM_DIALOGUE_SESSIONS) {
+            dialogueSessions.entrySet().removeIf(entry -> System.currentTimeMillis() >= entry.getValue().expiresAt);
+        }
+        if (dialogueSessions.size() >= MAXIMUM_DIALOGUE_SESSIONS) {
+            player.sendMessage(ChatColor.GRAY + "The village guide is busy. Try again shortly.");
+            return;
+        }
+        DialogueSession session = new DialogueSession();
+        dialogueSessions.put(player.getUniqueId(), session);
+        renderDialogue(player, session);
+        Bukkit.getScheduler().runTaskLater(plugin,
+                () -> dialogueSessions.remove(player.getUniqueId(), session), 600L);
+    }
+    private void renderDialogue(Player player, DialogueSession session) {
+        DialogueGraph.Node node = GUIDE_DIALOGUE.start();
+        if (!session.nodeId.equals("welcome")) {
+            DialogueGraph.Transition previous = GUIDE_DIALOGUE.choose("welcome", session.nodeId, session.flags);
+            // Nodes are resolved from a known, validated graph through a one-step choice below.
+        }
+        player.sendMessage(ChatColor.GOLD + "— Village Guide —");
+        player.sendMessage(ChatColor.YELLOW + (session.nodeId.equals("welcome")
+                ? node.text() : dialogueText(session.nodeId)));
+        DialogueGraph.Node current = dialogueNode(session.nodeId);
+        if (current == null || current.choices().isEmpty()) {
+            dialogueSessions.remove(player.getUniqueId(), session);
+            return;
+        }
+        for (int index = 0; index < current.choices().size(); index++) {
+            player.sendMessage(ChatColor.AQUA + Integer.toString(index + 1) + ". "
+                    + ChatColor.WHITE + current.choices().get(index).label());
+        }
+        player.sendMessage(ChatColor.GRAY + "Reply with a number, or type cancel. Other chat continues normally.");
+    }
+    private DialogueGraph.Node dialogueNode(String id) {
+        if (id.equals("welcome")) return GUIDE_DIALOGUE.start();
+        DialogueGraph.Transition first = GUIDE_DIALOGUE.choose("welcome", id.equals("quests") ? "quests"
+                : id.equals("exploration") ? "explore" : "dungeons", Set.of());
+        return first == null ? null : first.node();
+    }
+    private String dialogueText(String id) {
+        DialogueGraph.Node node = dialogueNode(id);
+        return node == null ? "The conversation has ended." : node.text();
+    }
+    @EventHandler
+    public void onDialogueChat(AsyncPlayerChatEvent event) {
+        UUID playerId = event.getPlayer().getUniqueId();
+        DialogueSession session = dialogueSessions.get(playerId);
+        if (session == null) return;
+        String message = event.getMessage() == null ? "" : event.getMessage().trim();
+        if (message.equalsIgnoreCase("cancel")) {
+            dialogueSessions.remove(playerId, session);
+            event.setCancelled(true);
+            Bukkit.getScheduler().runTask(plugin, () -> event.getPlayer().sendMessage(ChatColor.GRAY + "Conversation ended."));
+            return;
+        }
+        if (!message.matches("[1-6]")) {
+            dialogueSessions.remove(playerId, session);
+            return;
+        }
+        event.setCancelled(true);
+        dialogueSessions.remove(playerId, session);
+        int choiceIndex = Integer.parseInt(message) - 1;
+        Bukkit.getScheduler().runTask(plugin, () -> advanceDialogue(event.getPlayer(), session, choiceIndex));
+    }
+    private void advanceDialogue(Player player, DialogueSession session, int choiceIndex) {
+        if (!player.isOnline() || System.currentTimeMillis() >= session.expiresAt) {
+            player.sendMessage(ChatColor.GRAY + "The conversation has expired.");
+            return;
+        }
+        DialogueGraph.Node current = dialogueNode(session.nodeId);
+        if (current == null || choiceIndex < 0 || choiceIndex >= current.choices().size()) {
+            dialogueSessions.put(player.getUniqueId(), session);
+            player.sendMessage(ChatColor.RED + "Choose one of the listed options.");
+            return;
+        }
+        DialogueGraph.Choice choice = current.choices().get(choiceIndex);
+        DialogueGraph.Transition transition = GUIDE_DIALOGUE.choose(session.nodeId, choice.id(), session.flags);
+        if (transition == null) {
+            dialogueSessions.put(player.getUniqueId(), session);
+            player.sendMessage(ChatColor.RED + "That conversation choice is unavailable.");
+            return;
+        }
+        session.flags.clear();
+        session.flags.addAll(transition.flags());
+        if (transition.ended()) {
+            player.sendMessage(ChatColor.GRAY + "Village Guide: Safe travels.");
+            return;
+        }
+        session.nodeId = transition.node().id();
+        dialogueSessions.put(player.getUniqueId(), session);
+        renderDialogue(player, session);
     }
     @EventHandler
     public void onBedLeave(PlayerBedLeaveEvent event) {
@@ -328,6 +454,10 @@ public final class QuestService implements Listener {
     @EventHandler(ignoreCancelled=true)
     public void onFish(PlayerFishEvent event){
         if(event.getState()==PlayerFishEvent.State.CAUGHT_FISH)advance(event.getPlayer(),"angler");
+    }
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        dialogueSessions.remove(event.getPlayer().getUniqueId());
     }
     @EventHandler
     public void onJoin(PlayerJoinEvent event){
