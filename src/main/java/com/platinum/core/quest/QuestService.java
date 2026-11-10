@@ -531,7 +531,8 @@ public final class QuestService implements Listener {
         org.bukkit.block.BlockState state = event.getClickedBlock().getState();
         if (!(state instanceof org.bukkit.loot.Lootable lootable) || lootable.getLootTable() == null
                 || !"minecraft".equals(lootable.getLootTable().getKey().getNamespace())
-                || !lootable.getLootTable().getKey().getKey().endsWith("/buried_treasure")) return;
+                || !(lootable.getLootTable().getKey().getKey().equals("buried_treasure")
+                || lootable.getLootTable().getKey().getKey().endsWith("/buried_treasure"))) return;
         Player player = event.getPlayer();
         try {
             PlayerProfile profile = profile(player);
