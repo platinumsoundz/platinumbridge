@@ -220,7 +220,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 && event.getFrom().getBlockY() == event.getTo().getBlockY()
                 && event.getFrom().getBlockZ() == event.getTo().getBlockZ())) return;
         Player player = event.getPlayer();
-        String biome = event.getTo().getBlock().getBiome().getKeyOrThrow().getKey().toUpperCase(Locale.ROOT).toLowerCase(Locale.ROOT);
+        String biome = event.getTo().getBlock().getBiome().getKey().getKey().toUpperCase(Locale.ROOT).toLowerCase(Locale.ROOT);
         String key = "adventure.biomes." + biome;
         try {
             PlayerProfile profile = profile(player);
