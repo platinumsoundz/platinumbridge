@@ -152,8 +152,7 @@ public final class EventDirectorService {
 
     /** Adds a scheduled event after checking capacity and overlapping reservations. */
     public synchronized void schedule(Plan plan) {
-        Objects.requireNonNull(plan, "plan");
-        if (events.containsKey(plan.id())) throw new IllegalArgumentException("Event ID already exists.");
+        validatePlan(plan);
         if (events.size() >= MAX_EVENTS) {
             UUID oldestTerminal = events.values().stream()
                     .filter(event -> isTerminal(event.status))
@@ -162,20 +161,26 @@ public final class EventDirectorService {
             if (oldestTerminal == null) throw new IllegalStateException("Event schedule is full.");
             events.remove(oldestTerminal);
         }
-        for (RuntimeEvent existing : events.values()) {
-            if (isTerminal(existing.status)) continue;
-            if (existing.plan.region().overlaps(plan.region())) {
-                throw new IllegalStateException("Another non-terminal event already reserves this region.");
-            }
-        }
         events.put(plan.id(), new RuntimeEvent(plan));
     }
 
     /** Returns a safe preview without reserving a region or changing event state. */
     public synchronized Plan preview(Plan plan) {
+        validatePlan(plan);
+        return plan;
+    }
+
+    private void validatePlan(Plan plan) {
         Objects.requireNonNull(plan, "plan");
         if (events.containsKey(plan.id())) throw new IllegalArgumentException("Event ID already exists.");
-        return plan;
+        if (events.size() >= MAX_EVENTS && events.values().stream().noneMatch(event -> isTerminal(event.status))) {
+            throw new IllegalStateException("Event schedule is full.");
+        }
+        for (RuntimeEvent existing : events.values()) {
+            if (!isTerminal(existing.status) && existing.plan.region().overlaps(plan.region())) {
+                throw new IllegalStateException("Another non-terminal event already reserves this region.");
+            }
+        }
     }
 
     public synchronized boolean startNow(UUID eventId, long nowMillis) {
