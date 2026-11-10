@@ -13,7 +13,7 @@
 - Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps (100 participants/event and 16 action IDs/player), and one-time reward-claim markers. Completed event rewards are retained for seven days before history can be evicted.
 - Added event-state export/restore validation. Runtime event service does not edit blocks, load chunks, spawn entities or award rewards.
 
-### First live event adapter — Zombie Horde
+### First three runtime event adapters — Zombie Horde, Blizzard and Heatwave
 - The first three supported event types are Zombie Horde, Blizzard and Heatwave. The director announces warning/active/resolution/completion/cancel phases to players inside the selected region.
 - Active waves spawn only in already-loaded chunks, only while players are inside the opted-in region, with a 20-mob per-event cap, 50-mob global cap and intensity-scaled waves.
 - Event zombies carry a persistent event ID; player kills record in-region contribution. Mobs cannot target players outside the selected region. Event cleanup removes tagged mobs at pause/resolution/cancel/complete, and a chunk-load guard removes stale or out-of-region tagged mobs from previously unloaded chunks.
