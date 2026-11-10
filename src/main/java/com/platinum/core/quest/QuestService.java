@@ -93,13 +93,14 @@ public final class QuestService implements Listener {
         if(!TITLES.containsKey(id))return false;
         PlayerProfile p=profile(player);
         if(p.longStatistic("achievements."+id)!=1)return false;
+        boolean clearing=p.longStatistic("titles.selected."+id)==1;
         java.util.Map<String,Long> previous=new java.util.LinkedHashMap<>();
         for(String titleId:TITLES.keySet()){
-            String key="titles.selected."+titleId;previous.put(key,p.longStatistic(key));p.setLongStatistic(key,titleId.equals(id)?1:0);
+            String key="titles.selected."+titleId;previous.put(key,p.longStatistic(key));p.setLongStatistic(key,!clearing&&titleId.equals(id)?1:0);
         }
         if(!persist(player,p)){previous.forEach(p::setLongStatistic);return false;}
         applySelectedTitle(player,p);
-        player.sendMessage(ChatColor.GOLD+"Selected title: "+TITLES.get(id));return true;
+        player.sendMessage(clearing?ChatColor.GRAY+"Title cleared.":ChatColor.GOLD+"Selected title: "+TITLES.get(id));return true;
     }
     private void applySelectedTitle(Player player,PlayerProfile profile){
         String selected=TITLES.entrySet().stream().filter(entry -> profile.longStatistic("titles.selected."+entry.getKey())==1)
@@ -163,9 +164,14 @@ public final class QuestService implements Listener {
         String key="achievements."+id;if(p.longStatistic(key)==1)return;
         long total=p.longStatistic("achievements.total"),points=p.longStatistic("achievements.points");
         p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);p.setLongStatistic("achievements.points",points+10L);
-        ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);p.ownContent(cosmetic);
-        if(!persist(player,p)){p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);p.setLongStatistic("achievements.points",points);return;}
+        ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);boolean alreadyOwned=p.ownsContent(cosmetic);p.ownContent(cosmetic);
+        if(!persist(player,p)){
+            p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);p.setLongStatistic("achievements.points",points);
+            if(!alreadyOwned)p.releaseContent(cosmetic);
+            return;
+        }
         player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title()+" (+10 points)");
+        player.sendMessage(ChatColor.AQUA+"Cosmetic collection unlocked: "+id.replace("_"," ")+" emblem.");
     }
     private boolean persist(Player player,PlayerProfile profile){
         try{profiles.profiles().save(profile);return true;}
