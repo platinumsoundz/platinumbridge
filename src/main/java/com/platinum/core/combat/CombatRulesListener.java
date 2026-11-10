@@ -3,7 +3,6 @@ package com.platinum.core.combat;
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.Location;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
