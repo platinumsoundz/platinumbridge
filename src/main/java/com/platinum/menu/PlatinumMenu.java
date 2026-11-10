@@ -184,6 +184,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MOVEMENT -> { if (slot == 26) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
+            case HANDBOOK -> { if(slot==26)openMain(player); }
             case QUESTS -> handleQuestClick(player, slot);
             case ACHIEVEMENTS -> { if(slot==26)openQuestBoard(player); }
             case COMMUNITY -> handleCommunityClick(player, slot);
@@ -231,6 +232,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
+            case 17 -> openHandbook(player);
             case 18 -> { if (moduleEnabled("quests")) openQuestBoard(player); else unavailable(player, "The quest board is unavailable."); }
             case 19 -> { if (moduleEnabled("community")) openCommunity(player); else unavailable(player, "Community services are unavailable."); }
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
@@ -527,6 +529,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
+        inventory.setItem(17, button(Material.BOOK, ChatColor.YELLOW + "Player Handbook", "Getting started, quests, skills, community, property and hub services."));
         inventory.setItem(18, button(moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
                 "Starter quests, objectives and rewards."));
@@ -558,6 +561,32 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Latest conditions are grouped by system."));
         }
         player.openInventory(inventory);
+    }
+
+    private void openHandbook(Player player){
+        Inventory inventory=createInventory(MenuPage.HANDBOOK,ChatColor.DARK_AQUA+"Platinum Player Handbook");
+        inventory.setItem(10,button(Material.COMPASS,ChatColor.GREEN+"Getting Started",
+                "Use Return to Spawn to reach the hub.",
+                "Open the Quest Board and accept a starter task.",
+                "Right-click village service NPCs to open their menus."));
+        inventory.setItem(12,button(Material.WRITABLE_BOOK,ChatColor.GOLD+"Quests & Achievements",
+                "Gather five logs, defeat three hostile monsters or catch two fish.",
+                "Accepted objectives progress from normal gameplay events.",
+                "Completed quests award vanilla XP."));
+        inventory.setItem(14,button(Material.EXPERIENCE_BOTTLE,ChatColor.AQUA+"Skills & Professions",
+                "Skills and professions progress through gameplay.",
+                "Open Skills to inspect your levels and profession progress."));
+        inventory.setItem(16,button(Material.PLAYER_HEAD,ChatColor.LIGHT_PURPLE+"Friends & Guilds",
+                "Send friend requests, create a party or guild, invite players and use mail.",
+                "Mail recipient is selected in the menu; the message itself is typed in chat."));
+        inventory.setItem(20,button(Material.OAK_DOOR,ChatColor.YELLOW+"Property & Housing",
+                "Claim the chunk you stand in (one by default).",
+                "Set a home, trust builders, place furniture and use vanilla storage/farming.",
+                "Unclaiming removes protection, not the blocks."));
+        inventory.setItem(22,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GREEN+"Village Services",
+                "The Guide opens quests, Market opens the Shop, Blacksmith opens Forge.",
+                "The Stable is a placeholder for future mounts and vehicles."));
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
 
     public void openQuestBoard(Player player) {
@@ -2186,7 +2215,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
