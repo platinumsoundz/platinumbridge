@@ -180,7 +180,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         switch(action){
             case "warn","kick" -> {
                 String capability=action.equals("warn")?"moderator.players.warn":"moderator.players.kick";
-                if(!requireCapability(moderator,capability))return;
+                if(!requireModerationCapability(moderator,capability))return;
                 if(args.length<4){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate "+action+" <online-player> <reason>");return;}
                 Player target=Bukkit.getPlayerExact(args[2]);
                 if(target==null){moderator.sendMessage(ChatColor.RED+"That player must be online.");return;}
@@ -188,7 +188,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 success=action.equals("warn")?service.warn(moderator,target,reason):service.kick(moderator,target,reason);
             }
             case "mute" -> {
-                if(!requireCapability(moderator,"moderator.players.mute"))return;
+                if(!requireModerationCapability(moderator,"moderator.players.mute"))return;
                 if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");return;}
                 Player target=Bukkit.getPlayerExact(args[2]);if(target==null){moderator.sendMessage(ChatColor.RED+"That player must be online.");return;}
                 long minutes;try{minutes=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(ChatColor.RED+"Enter a whole number of minutes (1-10080).");return;}
@@ -201,7 +201,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 success=service.unmute(moderator,args[2]);
             }
             case "tempban" -> {
-                if(!requireCapability(moderator,"moderator.players.tempban"))return;
+                if(!requireModerationCapability(moderator,"moderator.players.tempban"))return;
                 if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <player-name> <hours> <reason>");return;}
                 long hours;try{hours=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(ChatColor.RED+"Enter a whole number of hours (1-720).");return;}
                 String reason=String.join(" ",java.util.Arrays.copyOfRange(args,4,args.length));
@@ -353,6 +353,13 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } else {
             sender.sendMessage(ChatColor.RED + "Configuration reload failed. Review the diagnostic report before trying again.");
         }
+    }
+
+    private boolean requireModerationCapability(CommandSender sender,String capabilityId){
+        if(plugin.getCapabilityService().allows(sender,"admin.panel")
+                ||plugin.getCapabilityService().allows(sender,capabilityId))return true;
+        sender.sendMessage(ChatColor.RED+"You do not have permission for "+capabilityId+".");
+        return false;
     }
 
     private boolean requireCapability(CommandSender sender, String capabilityId) {
