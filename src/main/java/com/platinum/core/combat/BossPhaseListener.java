@@ -119,7 +119,7 @@ public final class BossPhaseListener implements Listener {
 
     private void rollBonusLoot(LivingEntity boss, EntityDeathEvent event) {
         String path = "core.combat.boss-loot." + boss.getType().name().toLowerCase(java.util.Locale.ROOT) + ".entries";
-        for (Map<?, ?> entry : plugin.getConfig().getMapList(path)) {
+        for (Map<?, ?> entry : plugin.getConfig().getMapList(path).stream().limit(32).toList()) {
             try {
                 Material material = Material.matchMaterial(String.valueOf(entry.get("material")));
                 Object amountValue = entry.get("amount");
