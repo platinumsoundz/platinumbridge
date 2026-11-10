@@ -91,7 +91,7 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 | Injuries / medical items | Partially implemented | Bleeding, fractures, sprains, concussion, infection, food poisoning and treatment; expand recovery and station workflows. |
 | Blood Moon | Partially implemented | Event windows, mob buffs, boss-bar progress; add phases, rewards, spawn director and full cleanup. |
 | Acid Rain | Partially implemented | Exposure/shelter checks, armour mitigation and boss-bar progress; add richer phases, effects and rewards. |
-| Zombie Horde | Planned | Warning, approach, escalating waves, spawn budgets, safe cleanup, participation and reward calculation. |
+| Zombie Horde | Partially implemented | Region warning/phase announcements, loaded-chunk-only capped waves, persistent event mob tags, in-region kill contribution, cleanup at resolution and later chunk loads, and atomic profile XP claims; richer objectives/HUD and runtime acceptance remain. |
 | Supply Drops | Planned | Announced drop location, landing/claim phases, contested loot, expiry, anti-camp and durable reward claims. |
 | Blizzard / cold snap | Planned | Temperature, visibility and movement effects; shelter and equipment counterplay. |
 | Heatwave | Planned | Temperature, hydration and crop effects; warnings and safe recovery. |
@@ -105,7 +105,7 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 | Medical stations | Planned | Treatment time, recipes, station ownership, progression and safe cancellation/refund. |
 | Contamination / disease | Planned | Food/water contamination, outbreaks, fever, immunity/recovery; balanced and clearly communicated. |
 | Event Director | Partially implemented | Bounded event plans/regions, preview/schedule/start/pause/resume/cancel, phase lifecycle, persistence/backup, staff commands and Nether Star master toggle exist; actual event effects, player objective integration and audit/reward wiring remain. |
-| Event rewards/history | Partially implemented | Capped participation, per-action anti-AFK cooldowns, persisted contribution history and one-time reward-claim markers exist; atomic reward payout integration and player-facing event history remain. |
+| Event rewards/history | Partially implemented | Capped participation, per-action anti-AFK cooldowns, persisted contribution history and one-time reward markers exist; player XP uses the shared atomic profile reward transaction. Event history and broader reward types remain. |
 | Wildlife Survey activity | Partially implemented | Batch 7 adds an opt-in rotating hostile-species hunt with per-player profile progress and save-before-XP completion; a full Event Director and broader activities remain planned. |
 
 ### Drought and flood safety contract
