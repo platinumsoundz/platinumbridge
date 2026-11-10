@@ -364,6 +364,39 @@ final class MarketplaceLedger {
         return activeListings().stream().filter(value -> value.expiresAt() <= now).toList();
     }
 
+    record Summary(int activeListings, int pendingOffers, int pendingParcels,
+                   int completedSales, BigDecimal grossSales, BigDecimal fees,
+                   BigDecimal minimumAsk, BigDecimal averageAsk, BigDecimal maximumAsk) { }
+
+    synchronized Summary summary() {
+        List<Listing> active = activeListings();
+        int pendingOffers = 0;
+        for (Listing listing : listings()) {
+            pendingOffers += (int) offersForListing(listing.id()).stream()
+                    .filter(offer -> offer.state() == OfferState.PENDING).count();
+        }
+        int pendingParcels = 0;
+        ConfigurationSection parcels = data.getConfigurationSection("parcels");
+        if (parcels != null) for (String id : parcels.getKeys(false)) {
+            if (ParcelState.PENDING.name().equals(data.getString(parcelPath(id) + ".state"))) pendingParcels++;
+        }
+        ConfigurationSection receipts = data.getConfigurationSection("receipts");
+        int completedSales = receipts == null ? 0 : receipts.getKeys(false).size();
+        BigDecimal gross = BigDecimal.ZERO.setScale(2);
+        BigDecimal fees = BigDecimal.ZERO.setScale(2);
+        if (receipts != null) for (String id : receipts.getKeys(false)) {
+            gross = gross.add(new BigDecimal(data.getString("receipts." + id + ".gross")));
+            fees = fees.add(new BigDecimal(data.getString("receipts." + id + ".fee")));
+        }
+        BigDecimal min = active.stream().map(Listing::price).min(BigDecimal::compareTo).orElse(BigDecimal.ZERO.setScale(2));
+        BigDecimal max = active.stream().map(Listing::price).max(BigDecimal::compareTo).orElse(BigDecimal.ZERO.setScale(2));
+        BigDecimal average = active.isEmpty() ? BigDecimal.ZERO.setScale(2)
+                : active.stream().map(Listing::price).reduce(BigDecimal.ZERO, BigDecimal::add)
+                    .divide(BigDecimal.valueOf(active.size()), 2, java.math.RoundingMode.HALF_UP);
+        return new Summary(active.size(), pendingOffers, pendingParcels, completedSales,
+                gross, fees, min, average, max);
+    }
+
     private Listing readListing(String id, String path) {
         String settlement = path + ".settlement.";
         ItemStack item = data.getItemStack(path + ".item");
