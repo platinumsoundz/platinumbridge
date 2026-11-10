@@ -3,6 +3,12 @@ core:
   trade:
     # Set true only after persistent escrow passes staging restart/dupe acceptance.
     escrow-verified: false
+  economy:
+    monitor:
+      # Advisory signals only; no transaction is automatically blocked or punished.
+      large-transaction-threshold: "10000.00"
+      rapid-transaction-limit: 8
+      window-seconds: 60
   modules:
     profiles:
       enabled: true
