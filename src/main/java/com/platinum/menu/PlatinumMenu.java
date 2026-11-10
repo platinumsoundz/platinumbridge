@@ -570,7 +570,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(10,button(Material.COMPASS,ChatColor.GREEN+"Getting Started",
                 "Use Return to Spawn to reach the hub.",
                 "Open the Quest Board and accept a starter task.",
-                "Right-click village service NPCs to open their menus."));
+                "When village service NPCs are installed, right-click them to open their menus."));
         inventory.setItem(12,button(Material.WRITABLE_BOOK,ChatColor.GOLD+"Quests & Achievements",
                 "Gather five logs, defeat three hostile monsters or catch two fish.",
                 "Accepted objectives progress from normal gameplay events.",
@@ -912,7 +912,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Only developers can edit inside the configured cuboid.",
                 "Save Changes or Discard before exiting."));
         inventory.setItem(11,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GREEN+"Generate Starter Village",
-                "Create a blueprint with a square, market, blacksmith, adventurers' guild and stable."));
+                "Create a blueprint with a plaza, fountain, welcome centre, market, blacksmith, adventurers' guild and stable."));
         inventory.setItem(12,button(Material.WRITABLE_BOOK,ChatColor.GREEN+"Save Changes","Capture the configured region as a new version."));
         inventory.setItem(13,button(Material.SPYGLASS,ChatColor.AQUA+"Preview Blueprint","Show a particle preview (up to 512 markers)."));
         inventory.setItem(14,button(confirm==1?Material.RED_CONCRETE:Material.COMMAND_BLOCK,
