@@ -490,6 +490,7 @@ public final class SpawnVillageService implements Listener {
         for(Object[] row:roles){
             String role=(String)row[0],name=(String)row[1];Villager.Profession profession=(Villager.Profession)row[2];
             int x=cx+(int)row[3],z=cz+(int)row[4];
+            if(!region.world().isChunkLoaded(x>>4,z>>4))continue;
             int y=Math.max(region.minY()+1,region.world().getHighestBlockYAt(x,z)+1);
             if(x<region.minX()||x>region.maxX()||z<region.minZ()||z>region.maxZ()||y+1>region.maxY())continue;
             Location location=new Location(region.world(),x+0.5,y,z+0.5);
