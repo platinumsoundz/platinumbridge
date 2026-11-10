@@ -22,6 +22,8 @@ import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -462,6 +464,10 @@ public final class SpawnVillageService implements Listener {
     public void onBlockExplosion(BlockExplodeEvent event){Bounds region=bounds();if(region!=null)event.blockList().removeIf(block->region.contains(block.getLocation()));}
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){Bounds region=bounds();if(region!=null)event.blockList().removeIf(block->region.contains(block.getLocation()));}
+    @EventHandler(ignoreCancelled=true)
+    public void onFluid(BlockFromToEvent event){Bounds region=bounds();if(region!=null&&region.contains(event.getToBlock().getLocation()))event.setCancelled(true);}
+    @EventHandler(ignoreCancelled=true)
+    public void onSpread(BlockSpreadEvent event){Bounds region=bounds();if(region!=null&&region.contains(event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
     public void onPistonExtend(BlockPistonExtendEvent event){Bounds region=bounds();if(region!=null&&(region.contains(event.getBlock().getLocation())||event.getBlocks().stream().anyMatch(b->region.contains(b.getLocation())||region.contains(b.getRelative(event.getDirection()).getLocation()))))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
