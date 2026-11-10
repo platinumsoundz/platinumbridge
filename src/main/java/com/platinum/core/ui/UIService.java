@@ -117,7 +117,7 @@ public final class UIService implements AutoCloseable {
             if (playerEntries.isEmpty()) entries.remove(player.getUniqueId());
         }
         if (channel == UIChannel.ACTION_BAR) player.sendActionBar(Component.empty());
-        else if (channel == UIChannel.TITLE) player.resetTitle();
+        else if (channel == UIChannel.TITLE) player.clearTitle();
     }
 
     public void clearPlayer(UUID playerId) {
@@ -218,8 +218,8 @@ public final class UIService implements AutoCloseable {
                     Player player = Bukkit.getPlayer(playerId);
                     if (player != null) {
                         switch (channel) {
-                            case ACTION_BAR -> player.sendActionBar("");
-                            case TITLE -> player.resetTitle();
+                            case ACTION_BAR -> player.sendActionBar(Component.empty());
+                            case TITLE -> player.clearTitle();
                             case BOSS_BAR -> { /* Boss bars use owner-scoped requests above. */ }
                         }
                     }

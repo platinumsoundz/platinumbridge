@@ -8,6 +8,7 @@ import com.platinum.manager.RewardTransactionLedger;
 import com.platinum.menu.PlatinumMenu;
 import org.bukkit.Bukkit;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -2073,16 +2074,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private Inventory inventory(int size, String title, String page) {
-        return Bukkit.createInventory(new PanelHolder(page, 0), size, title);
+        return Bukkit.createInventory(new PanelHolder(page, 0), size,
+                LegacyComponentSerializer.legacySection().deserialize(title));
     }
 
     private static ItemStack item(Material material, String name, String... lore) {
         ItemStack stack = new ItemStack(material);
         ItemMeta meta = stack.getItemMeta();
-        meta.setDisplayName(name);
-        List<String> lines = new ArrayList<>();
-        for (String line : lore) lines.add(LEGACY_GRAY + line);
-        meta.setLore(lines);
+        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+        meta.customName(legacy.deserialize(name));
+        List<Component> lines = new ArrayList<>();
+        for (String line : lore) lines.add(legacy.deserialize(LEGACY_GRAY + line));
+        meta.lore(lines);
         stack.setItemMeta(meta);
         return stack;
     }
