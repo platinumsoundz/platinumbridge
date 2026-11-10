@@ -136,8 +136,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     @EventHandler(ignoreCancelled = true)
     public void onCompanionInteract(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
-        if (!enabled("pets.enabled") || !player.isSneaking()
-                || !(event.getRightClicked() instanceof Tameable tameable)) return;
+        if (!player.isSneaking() || !(event.getRightClicked() instanceof Tameable tameable)) return;
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
@@ -166,6 +165,10 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 player.sendMessage(ChatColor.RED + "The companion could not be released because your profile could not be saved.");
                 plugin.getLogger().warning("Companion release failed: " + failure.getMessage());
             }
+            return;
+        }
+        if (!enabled("pets.enabled")) {
+            player.sendMessage(ChatColor.GRAY + "Companion controls are disabled; hold shears to release this companion from the Platinum roster.");
             return;
         }
         if (!(event.getRightClicked() instanceof Sittable sittable)) {
