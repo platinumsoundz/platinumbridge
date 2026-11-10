@@ -24,9 +24,11 @@ class SurvivalStatisticsTest {
         SurvivalStatistics.recordMedicalTreatment(profile);
         SurvivalStatistics.recordMedicalTreatment(profile);
         SurvivalStatistics.recordFoodIllness(profile);
+        SurvivalStatistics.recordEventSurvived(profile);
         SurvivalStatistics.recordHydration(profile, 30L);
         assertEquals(2L, profile.longStatistic(SurvivalStatistics.MEDICAL_TREATMENTS));
         assertEquals(1L, profile.longStatistic(SurvivalStatistics.FOOD_ILLNESSES));
+        assertEquals(1L, profile.longStatistic(SurvivalStatistics.EVENTS_SURVIVED));
         assertEquals(30L, profile.longStatistic(SurvivalStatistics.HYDRATION_RESTORED));
     }
 
