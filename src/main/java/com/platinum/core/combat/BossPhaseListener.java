@@ -127,10 +127,10 @@ public final class BossPhaseListener implements Listener {
                 if (material == null || !material.isItem()
                         || !(amountValue instanceof Number amountNumber)
                         || !(chanceValue instanceof Number chanceNumber)) continue;
-                int amount = Math.max(1, Math.min(64, amountNumber.intValue()));
+                int amount = Math.max(1, Math.min(material.getMaxStackSize(), amountNumber.intValue()));
                 double chance = chanceNumber.doubleValue();
                 if (!Double.isFinite(chance) || chance < 0.0D || chance > 1.0D) continue;
-                if (ThreadLocalRandom.current().nextDouble() <= chance) {
+                if (ThreadLocalRandom.current().nextDouble() < chance) {
                     event.getDrops().add(new ItemStack(material, amount));
                 }
             } catch (RuntimeException invalid) {
