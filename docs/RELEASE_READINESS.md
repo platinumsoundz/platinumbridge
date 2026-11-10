@@ -342,7 +342,7 @@ The active branch now includes:
 - Vanilla boss and custom `boss`-rank phase thresholds, target-acquisition warnings, capped encounter contribution XP and optional config-defined bonus drops. Boss rank spawning is disabled by default and bonus loot tables are empty.
 - Bounded optional vein mining and tree felling. Each extra block uses the player's ordinary `breakBlock` operation, preserving normal block-break event interception; both features are disabled by default and require sneak.
 - Eleven native profile-backed professions with configurable rewards and anti-farm cooldowns. Event sources include gathering, mature crops, fishing, hostile kills, crafting, furnace extraction, anvil/smithing use, potion use, exploration and completed Marketplace transactions.
-- Nether Star Skills page link to a profession progress view, respecting module and independent feature availability.
+- Nether Star Skills page link to a profession progress view, plus Admin & Developer Systems controls for combat, equipment, gathering and profession feature switches.
 
 **Batch 5 verification state:** focused tests are committed for profession progression, safe-zone bounds, combat-tag expiry and boss phase/contribution calculations. They have not been executed. No clean Gradle build, JAR, Paper runtime or Java/Bedrock feature acceptance is recorded.
 
