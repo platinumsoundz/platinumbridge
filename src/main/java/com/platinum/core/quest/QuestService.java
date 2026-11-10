@@ -136,6 +136,8 @@ public final class QuestService implements Listener {
                 if(!persist(event.getPlayer(),p)){p.setLongStatistic("journey.onboarded",0);return;}
                 event.getPlayer().sendMessage(ChatColor.GOLD+"Welcome to Platinum Survival!");
                 event.getPlayer().sendMessage(ChatColor.GRAY+"Open your Nether Star menu to find the Quest Board, community and property tools.");
+                try { plugin.getSpawnVillageModule().service().teleportToSpawn(event.getPlayer()); }
+                catch (RuntimeException ignored) { }
             }
         }catch(RuntimeException failure){plugin.getLogger().warning("Player journey welcome could not load profile.");}
     }
