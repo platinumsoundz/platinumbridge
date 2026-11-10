@@ -1,6 +1,6 @@
 # Batch 12 — Survival Depth and World-Event Director Progress
 
-**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `5f59168008f5cacdaa9737460e615bebf57c8910`.  
+**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `0468c262edba94da184a3a3f20796a2899f897d7`.  
 **Branch:** `feature/standalone-core`  
 **Updated:** 2026-11-10
 
@@ -13,21 +13,22 @@
 - Added participation contribution tracking with per-action anti-AFK cooldowns, per-player caps (100 participants/event and 16 action IDs/player), and one-time reward-claim markers. Completed event rewards are retained for seven days before history can be evicted.
 - Added event-state export/restore validation. Runtime event service does not edit blocks, load chunks, spawn entities or award rewards.
 
-### First three runtime event adapters — Zombie Horde, Blizzard and Heatwave
-- The first three supported event types are Zombie Horde, Blizzard and Heatwave. The director announces warning/active/resolution/completion/cancel phases to players inside the selected region.
+### Runtime event adapters — Zombie Horde, Blizzard, Heatwave and Toxic Fog
+- The four supported event types are Zombie Horde, Blizzard, Heatwave and Toxic Fog. The director announces warning/active/resolution/completion/cancel phases to players inside the selected region.
 - Active waves spawn only in already-loaded chunks, only while players are inside the opted-in region, with a 20-mob per-event cap, 50-mob global cap and intensity-scaled waves.
 - Event zombies carry a persistent event ID; player kills record in-region contribution. Mobs cannot target players outside the selected region. Event cleanup removes tagged mobs at pause/resolution/cancel/complete, and a chunk-load guard removes stale or out-of-region tagged mobs from previously unloaded chunks.
 - Player `/platinum event claim <event-id>` uses the shared atomic profile reward transaction. The profile claim marker and XP are saved together; it remains authoritative if the event-ledger save is interrupted.
 - **Blizzard:** regional body-temperature cooling; a nearby lit campfire reduces the cooling rate. Right-clicking a lit campfire inside the active region earns contribution, with a 60-second action cooldown.
 - **Heatwave:** regional body-temperature and thirst pressure. Drinking a water bottle inside the active region earns contribution, with a 60-second action cooldown.
+- **Toxic Fog:** regional custom-infection pressure scaled by event intensity; a solid roof directly above the player greatly reduces exposure. Milk consumed inside the event region reduces infection and can earn contribution with a 60-second anti-farm cooldown.
 - Player commands `/platinum event nearby`, `/platinum event status <id>` and `/platinum event claim <id>` show local events, contribution and claim eligibility. Completion announcements include the full event ID.
-- Other event kinds (Supply Drop, Toxic Fog, Drought, Flood and Meteor Shower, plus the legacy Blood Moon/Acid Rain labels) are declared in the catalogue but cannot be enabled/scheduled through staff commands until their runtime adapters exist.
+- Other event kinds (Supply Drop, Drought, Flood and Meteor Shower, plus the legacy Blood Moon/Acid Rain labels) remain declared but cannot be enabled/scheduled through staff commands until their runtime adapters exist.
 
 ### Event persistence and staff controls
 - Added `plugins/Platinum/events/director.yml` persistence with 4 MiB size bound, staged writes, file forcing, atomic replacement and a backup.
 - Invalid primary state falls back to the previous backup; a corrupt primary is not allowed to overwrite a known-good backup on the next save.
 - Survival module restores event state at startup, saves periodically and on shutdown, and exposes the shared director service.
-- Added staff `/platinum event` commands for list, preview, schedule, start, pause, resume, cancel and enabling/disabling the three supported event types. Player commands show nearby events, individual contribution/claim eligibility and claim XP.
+- Added staff `/platinum event` commands for list, preview, schedule, start, pause, resume, cancel and enabling/disabling the four supported event types. Player commands show nearby events, individual contribution/claim eligibility and claim XP.
 - Added a Nether Star staff toggle for the Event Director. Parent World Events cannot be disabled while non-terminal event reservations remain.
 - Event Director and new event types default off. The service is non-destructive; no terrain-editing event adapter is enabled.
 
@@ -47,8 +48,8 @@
 
 ## Remaining Batch 12 work
 
-1. Expand beyond the first three adapters: implement Supply Drop and Toxic Fog with player objectives, budgets and cleanup; keep them unavailable until their adapters are complete.
-2. Add event HUD/boss-bar progress, richer objective variety and contribution feedback for Zombie Horde, Blizzard and Heatwave; implement bounded effects and cleanup for the remaining event types.
+1. Implement Supply Drop with bounded drop entities/items, objective tracking, expiry, cleanup and restart-safe recovery.
+2. Add event HUD/boss-bar progress and richer objective variety/contribution feedback across the four active adapters; implement bounded effects and cleanup for remaining event types.
 3. Add food and water contamination, disease stages, treatment and safe-water identification; current food-poisoning handling remains limited.
 4. Complete shelter material/heat/water scoring and player feedback; current shelter scoring is an initial roof/enclosure measure.
 5. Add medical stations with ownership, treatment timing, cancellation and safe item refund.
