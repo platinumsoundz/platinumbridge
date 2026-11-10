@@ -323,7 +323,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
             if (args.length < 4 || args.length > 5) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit|charcoal> [amount]");
                 return;
             }
             Player target = Bukkit.getPlayerExact(args[2]);
