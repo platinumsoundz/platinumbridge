@@ -41,7 +41,7 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 7. Nether Star marketplace browse/confirmation; command workflows for listings/offers/mailbox/receipts; permission-gated sales analytics and settlement reconciliation.
 8. Ledger validation, rollback-safe forced writes, atomic replacement, verified backup recovery and file/record bounds. Focused tests cover settlement, offers, duplicate/concurrent reservation, recovery, delivery, journal fees and receipt history.
 
-**Batch 11 scope boundaries:** physical in-world stalls, a separate reserved-funds global buy-order book and seasonal/supply-demand pricing remain deferred. General item trading remains separately gated. See [Batch 11 Completion](BATCH_11_COMPLETION.md).
+**Batch 11 scope boundaries:** physical in-world stalls, a separate reserved-funds global buy-order book and seasonal/supply-demand pricing remain deferred. Buyer offers do not reserve funds; balance is rechecked when accepted. General item trading remains separately gated. See [Batch 11 Completion](BATCH_11_COMPLETION.md).
 
 ## Verification and release boundary
 
