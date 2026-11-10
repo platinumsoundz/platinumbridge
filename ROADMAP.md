@@ -470,4 +470,6 @@ Additional safety work validates blueprint world/footprint before apply, checks 
 
 Pure unit tests have been added for guild XP thresholds, challenge period boundaries and moderator permission separation; they are committed but unexecuted.
 
-**Batch 6 is not complete yet.** Remaining source scope includes the full moderator warning/mute/kick/time-limited-ban workflow, guild bank/shared guild challenges, broader achievement rewards such as titles/cosmetics, and GUI/property end-to-end acceptance. Build, runtime and feature verification remain separate. No JAR, release, merge or live MineKeep change is authorised.
+The moderator workflow now includes distinct opt-in warn/mute/kick/tempban/report permissions, reason-recorded actions, persistent mutes, Paper profile time-limited bans, staff activity history, and a Nether Star report/history view. Moderator sanctions cannot target operators, administrators or developers; administrator capability is the explicit override. Sanction actions currently use staff-only `/platinum moderate` commands rather than a complete in-menu workflow.
+
+**Batch 6 is not complete yet.** Remaining source scope includes guild bank/shared guild challenges, broader achievement rewards such as titles/cosmetics, in-menu sanction actions, and GUI/property end-to-end acceptance. Build, runtime and feature verification remain separate. No JAR, release, merge or live MineKeep change is authorised.
