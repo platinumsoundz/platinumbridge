@@ -52,3 +52,23 @@ The equipment design is being expanded so lower-tier gear remains useful in spec
 ## Important status
 
 This is an integrated development foundation, not full SmartSurvivalRPG parity and not release-ready. The new Java changes still require successful Java 25/Paper compilation, automated tests and clean-server gameplay testing. Do not deploy to the live server until those checks pass.
+
+
+## Batch 3 integration — elapsed-time and independent controls
+
+The survival module now uses a configurable 5–300 second simulation interval (10 seconds by default). Per-minute thirst, temperature, injury recovery, infection exposure, food-poisoning recovery and dehydration-damage rates are scaled by elapsed simulation time. Infection damage uses interval crossing rather than exact floating-point modulo. Bleeding has its own configurable damage interval, and status-effect durations are long enough to cover the simulation interval.
+
+The following independent switches default to enabled and can be changed under `core.survival.features` without disabling the whole survival module:
+
+- `thirst`
+- `stamina`
+- `temperature`
+- `injuries`
+- `food-illness`
+- `world-events`
+
+The Nether Star survival page and HUD respect these switches. Existing per-event Blood Moon/Acid Rain toggles and the medical-recipe toggle remain separate. The simulation tick cadence is read at module startup, so changing `core.survival.tick-seconds` requires a plugin restart; most feature switches and tuning values are read live.
+
+Medical treatment now persists the changed profile before consuming the supply and restores the in-memory condition snapshot if saving fails. Survival failures and event-HUD errors are sent to the diagnostics service; individual Acid Rain exposure checks and world event processing are isolated to allow other players/worlds to continue.
+
+The current source adds 9 focused tests for survival rate calculations and configuration validation. They are committed but have not been executed in a verified build. See [Survival Core Batch 7](SURVIVAL_CORE_BATCH_7.md) for the implementation detail and verification boundary.
