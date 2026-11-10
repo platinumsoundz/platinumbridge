@@ -59,6 +59,7 @@ public final class ConfigSchema {
             new Rule("core.combat.safe-zones.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.combat.safe-zones.notify", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.combat.boss-phases.enabled", Kind.BOOLEAN, 0, 1, true),
+            new Rule("core.mobs.ranks.chances.boss", Kind.DECIMAL, 0, 10, 0.25D),
             new Rule("core.combat.elemental-multipliers.fire", Kind.DECIMAL, 0, 5, 1.0D),
             new Rule("core.combat.elemental-multipliers.ice", Kind.DECIMAL, 0, 5, 1.0D),
             new Rule("core.combat.elemental-multipliers.lightning", Kind.DECIMAL, 0, 5, 1.0D),
