@@ -19,7 +19,7 @@ Each major mechanic can be toggled separately under `core.survival.features`:
 - `food-illness`
 - `world-events`
 
-Disabling one mechanic does not require disabling the complete survival module. The Nether Star survival page shows disabled states rather than misleading live values. HUD survival lines respect the enabled features. Existing event-specific switches for Blood Moon and Acid Rain remain available, as does the separate medical recipe switch.
+Disabling one mechanic does not require disabling the complete survival module. The Nether Star survival page shows disabled states rather than misleading live values. HUD survival lines respect the enabled features. Admins can toggle the six feature switches, both event switches and medical recipes from the Nether Star Admin & Developer → Survival & Environment page; recipe changes are reconciled immediately. Existing event-specific switches for Blood Moon and Acid Rain remain available, as does the separate medical recipe switch.
 
 ### Treatment and event safety
 - Medical treatment is restricted to the main-hand interaction to avoid duplicate off-hand processing.
