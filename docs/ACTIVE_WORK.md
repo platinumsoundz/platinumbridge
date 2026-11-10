@@ -451,7 +451,7 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 
 **Verification remains outstanding:** clean Gradle build, full tests, disposable Paper 26.1.2 boot, Java/Bedrock acceptance and a verified JAR. No merge, release, production config change or MineKeep deployment was made.
 
-**Next work package:** Batch 8 — cross-platform polish, operations and private release candidate, beginning with integration hardening and disposable staging acceptance. Keep release and live-server operations separate and Owner-approved.
+**Historical checkpoint:** Batch 8 was next at this earlier Batch 7 checkpoint and is now source-complete. Current handover: Batch 11 source-complete; Batch 12 is next. Keep release and live-server operations separate and Owner-approved.
 
 
 ## Batch 8 source completion — 2026-11-10
