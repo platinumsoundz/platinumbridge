@@ -145,7 +145,7 @@ public final class AtlasCommand implements CommandExecutor {
                     player.sendMessage(ChatColor.GREEN + "Compass now points to '" + name + "'.");
                 }
             } else {
-                player.sendMessage(ChatColor.YELLOW + "Usage: /atlas waypoint <add|list|remove> [name]");
+                player.sendMessage(ChatColor.YELLOW + "Usage: /atlas waypoint <add|list|remove|compass> [name]");
             }
         } catch (IOException failure) {
             player.sendMessage(ChatColor.RED + "Waypoint storage failed; your existing Atlas data was preserved.");
