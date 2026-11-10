@@ -405,3 +405,7 @@ The shop purchase recovery listener is wired into module lifecycle; pending paid
 
 ### Batch 4 implementation note — marketplace sale recovery
 Marketplace sales now persist a PREPARED sale intent with original item snapshots and source slots before tagging inventory stacks and crediting the wallet. A stable transaction ID and temporary PDC receipts allow join/Marketplace recovery to distinguish committed sales from interrupted uncommitted intents and avoid removing sold quantities twice. Partial-stack reconciliation retains markers until the sale reaches a durable COMPLETE state. Per-owner pending indexes keep recovery focused on outstanding orders/sales rather than scanning all historical records. This remains source-level logic until Paper crash/restart acceptance is performed.
+
+
+### Batch 4 implementation note — economy snapshot recovery
+Native economy snapshots now rotate a verified primary file into `balances.yml.bak`, validate account UUIDs and balance values, preserve corrupt snapshots separately, and restore from backup without overwriting the last known-good copy. If both copies are invalid, startup fails closed. The append-only journal enforces its 64 MiB bound before accepting another record. Automatic compaction remains disabled until a safe checkpoint/idempotency retention design is proven.
