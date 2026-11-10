@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batches 0–11 source implementation scopes complete; Batch 12 is in progress with Event Director lifecycle/persistence, a capped Zombie Horde runtime adapter, atomic profile XP claims, survival history and shelter foundations. Build/test/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_12_PROGRESS.md` for the current handover.  
+**Latest documented source tranche:** Batches 0–11 source implementation scopes complete; Batch 12 is in progress with Event Director lifecycle/persistence, capped Zombie Horde, Blizzard, Heatwave and Toxic Fog runtime adapters, atomic profile XP claims, survival history and shelter foundations. Build/test/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_12_PROGRESS.md` for the current handover.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -16,10 +16,10 @@ Batch 0 through Batch 11 source/hardening scopes are complete for their document
 
 ## Batch 12 source progress — not complete
 
-- Event Director lifecycle and state persistence are present in source, including region reservation, schedule/preview/start/pause/resume/cancel, phase progression, anti-AFK contribution, one-time claim markers and backup recovery. Zombie Horde, Blizzard and Heatwave are the only runtime-enabled event adapters: horde warnings/waves/tagged mobs/in-region kill contribution/cleanup, regional blizzard cooling with campfire counterplay, and regional heatwave temperature/thirst pressure with water-bottle objectives are wired.
+- Event Director lifecycle and state persistence are present in source, including region reservation, schedule/preview/start/pause/resume/cancel, phase progression, anti-AFK contribution, one-time claim markers and backup recovery. Zombie Horde, Blizzard, Heatwave and Toxic Fog are the only runtime-enabled event adapters: horde warnings/waves/tagged mobs/in-region kill contribution/cleanup, regional blizzard cooling with campfire counterplay, and regional heatwave temperature/thirst pressure with water-bottle objectives are wired.
 - Staff controls exist through `/platinum event`; the Nether Star staff Survival page includes the Event Director master switch.
 - Survival history counters and initial roof/enclosure shelter scoring are connected to existing survival flows.
-- New event types default off. Supply-drop delivery, toxic-fog effects and all terrain-changing event effects are not implemented; drought/flood/meteor remain gated behind a world-change journal. Zombie Horde spawns entities but does not edit blocks or load chunks.
+- New event types default off. Supply-drop delivery and all terrain-changing event effects are not implemented; drought/flood/meteor remain gated behind a world-change journal. Zombie Horde spawns entities but does not edit blocks or load chunks.
 - Focused tests are committed but unexecuted. The latest hosted Gradle/Maven attempts failed before job steps/logs were available; no build/JAR/runtime verification is claimed.
 - See [Batch 12 Progress](BATCH_12_PROGRESS.md).
 
