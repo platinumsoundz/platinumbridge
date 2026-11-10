@@ -1,5 +1,8 @@
 package com.platinum.core.spawn;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import com.platinum.Platinum;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -253,12 +256,18 @@ public final class SpawnVillageService implements Listener {
                 &&!SpawnVillageSafetyRules.isHazardous(floor.getType());
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
     public Result giveRegionWand(Player actor){
         if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         ItemStack wand=new ItemStack(Material.GOLDEN_HOE);ItemMeta meta=wand.getItemMeta();
-        meta.setDisplayName("§dSpawn Village Region Wand");
-        meta.setLore(List.of("§7Left-click a block for Corner 1.","§7Right-click a block for Corner 2.","§7Return to Developer Centre and Save Region."));
+        meta.customName(legacyComponent("§dSpawn Village Region Wand"));
+        meta.lore(List.of(legacyComponent("§7Left-click a block for Corner 1."),
+                legacyComponent("§7Right-click a block for Corner 2."),
+                legacyComponent("§7Return to Developer Centre and Save Region.")));
         meta.getPersistentDataContainer().set(regionWandKey,org.bukkit.persistence.PersistentDataType.BYTE,(byte)1);
         wand.setItemMeta(meta);
         if(actor.getInventory().firstEmpty()<0)return new Result(false,"Make one inventory slot free for the region wand.",0);
@@ -507,7 +516,7 @@ public final class SpawnVillageService implements Listener {
             Villager villager=region.world().spawn(location,Villager.class);
             villager.setAI(false);villager.setInvulnerable(true);villager.setPersistent(true);
             villager.setRemoveWhenFarAway(false);villager.setSilent(true);villager.setCollidable(false);
-            villager.setProfession(profession);villager.setVillagerLevel(5);villager.setCustomName("§6"+name);
+            villager.setProfession(profession);villager.setVillagerLevel(5);villager.customName(legacyComponent("§6"+name));
             villager.setCustomNameVisible(true);
             villager.getPersistentDataContainer().set(npcRoleKey,PersistentDataType.STRING,role);
             created++;
