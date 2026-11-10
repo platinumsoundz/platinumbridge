@@ -16,6 +16,8 @@ class FeatureTogglePolicyTest {
 
         assertTrue(FeatureTogglePolicy.isBlocked(config, "core.adventure.pets.enabled"));
         assertTrue(FeatureTogglePolicy.isBlocked(config, "core.vehicles.garage.enabled"));
+        config.set("core.adventure.enabled", true);
+        assertFalse(FeatureTogglePolicy.isBlocked(config, "core.adventure.pets.enabled"));
         assertFalse(FeatureTogglePolicy.isBlocked(config, "core.adventure.enabled"));
     }
 
