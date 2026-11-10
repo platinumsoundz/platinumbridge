@@ -574,7 +574,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
         boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy")
                 && plugin.getConfig().getBoolean("core.marketplace.enabled", true);
-        inventory.setItem(27, button(marketplaceReady ? Material.AUCTION : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(27, button(marketplaceReady ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
                 marketplaceReady ? ChatColor.GOLD + "Player Marketplace" : ChatColor.GRAY + "Player Marketplace • Unavailable",
                 marketplaceReady ? "Browse player listings and buy safely through escrow."
                         : "The marketplace service is unavailable.",
