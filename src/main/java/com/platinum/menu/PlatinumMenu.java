@@ -313,6 +313,34 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL),
                 "Search: " + (safeQuery.isBlank() ? "all conditions" : safeQuery),
                 "Use /platinum diagnostics search <words> to filter."));
+        var moduleRegistry = plugin.getModuleRegistry();
+        List<String> moduleLore = new ArrayList<>();
+        if (moduleRegistry == null) {
+            moduleLore.add("Module registry unavailable.");
+        } else {
+            List<com.platinum.core.module.ModuleRegistry.ModuleSnapshot> modules = moduleRegistry.snapshots();
+            moduleLore.add("Enabled: " + modules.stream().filter(m -> m.state() == ModuleState.ENABLED).count()
+                    + " • Degraded: " + modules.stream().filter(m -> m.state() == ModuleState.DEGRADED).count());
+            moduleLore.add("Failed: " + modules.stream().filter(m -> m.state() == ModuleState.FAILED).count()
+                    + " • Blocked: " + modules.stream().filter(m -> m.state() == ModuleState.BLOCKED).count());
+            moduleLore.add("Disabled: " + modules.stream().filter(m -> m.state() == ModuleState.DISABLED).count()
+                    + " • Registered: " + modules.stream().filter(m -> m.state() == ModuleState.REGISTERED).count());
+            for (var module : modules.stream().limit(12).toList()) {
+                moduleLore.add(module.id() + " • " + module.state());
+            }
+            if (modules.size() > 12) moduleLore.add("+" + (modules.size() - 12) + " more modules");
+        }
+        inventory.setItem(2, button(Material.COMPASS, ChatColor.AQUA + "Module readiness",
+                moduleLore.toArray(new String[0])));
+        inventory.setItem(6, button(Material.REDSTONE_TORCH, ChatColor.LIGHT_PURPLE + "Gameplay feature gates",
+                "Adventure module: " + readinessState("adventure"),
+                "Adventure gameplay: " + onOff("core.adventure.enabled"),
+                "Bestiary / Pets: " + onOff("core.adventure.bestiary.enabled") + " / " + onOff("core.adventure.pets.enabled"),
+                "Exploration / Activities: " + onOff("core.adventure.exploration.enabled") + " / " + onOff("core.adventure.activities.enabled"),
+                "Vehicle module: " + readinessState("vehicles"),
+                "Vehicle gameplay: " + onOff("core.vehicles.enabled"),
+                "Garage / Racing: " + onOff("core.vehicles.garage.enabled") + " / " + onOff("core.vehicles.racing.enabled"),
+                "Module loaded and gameplay enabled are separate states."));
         List<com.platinum.core.diagnostics.DiagnosticEntry> entries =
                 diagnostics.search(safeQuery, null, safePage * 36, 36);
         for (int index = 0; index < entries.size(); index++) {
@@ -337,6 +365,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(49, button(Material.BARRIER, ChatColor.YELLOW + "Back to Platinum menu"));
         if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, ChatColor.YELLOW + "Next page"));
         player.openInventory(inventory);
+    }
+
+    private String readinessState(String moduleId) {
+        var registry = plugin.getModuleRegistry();
+        ModuleState state = registry == null ? null : registry.stateOf(moduleId);
+        return state == null ? "NOT REGISTERED" : state.name();
+    }
+
+    private String onOff(String path) {
+        return plugin.getConfig().getBoolean(path, false) ? "ON" : "OFF";
     }
 
     private void handleDiagnosticsClick(Player player, int page, String query, int slot) {
