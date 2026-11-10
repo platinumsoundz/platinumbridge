@@ -25,7 +25,7 @@ public final class LeaderboardService {
 
     private static final List<String> SKILLS = List.of(
             "mining", "farming", "fishing", "fighting", "foraging", "excavation",
-            "archery", "defence", "alchemy", "enchanting", "agility");
+            "archery", "defense", "alchemy", "enchanting", "agility");
     private static final List<String> PROFESSIONS = List.of(
             "blacksmith", "engineer", "chef", "alchemist", "hunter", "farmer",
             "miner", "fisher", "merchant", "explorer", "forager");
