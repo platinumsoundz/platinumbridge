@@ -49,6 +49,11 @@ public final class EventDirectorService {
                     && minY <= other.maxY && maxY >= other.minY
                     && minZ <= other.maxZ && maxZ >= other.minZ;
         }
+
+        public long volume() {
+            return ((long) maxX - minX + 1L) * ((long) maxY - minY + 1L)
+                    * ((long) maxZ - minZ + 1L);
+        }
     }
 
     public record Plan(UUID id, Kind kind, Region region, int intensity,
@@ -356,6 +361,10 @@ public final class EventDirectorService {
 
     public synchronized boolean hasNonTerminalEvents() {
         return events.values().stream().anyMatch(event -> !isTerminal(event.status));
+    }
+
+    public synchronized int nonTerminalCount() {
+        return (int) events.values().stream().filter(event -> !isTerminal(event.status)).count();
     }
 
     private static Snapshot snapshot(RuntimeEvent event) {
