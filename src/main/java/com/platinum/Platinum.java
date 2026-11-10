@@ -57,6 +57,7 @@ import com.platinum.core.integration.AdapterStatus;
 import com.platinum.core.integration.BukkitPluginLookup;
 import com.platinum.core.integration.LegacyIntegrationRegistry;
 import com.platinum.core.integration.ViaVersionAdapter;
+import com.platinum.core.explorer.ExplorerModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -122,6 +123,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private PropertyModule propertyModule;
     private AdventureModule adventureModule;
     private VehicleModule vehicleModule;
+    private ExplorerModule explorerModule;
 
     @Override
     public void onEnable() {
@@ -182,6 +184,7 @@ public class Platinum extends JavaPlugin implements Listener {
             abilityModule = moduleRegistry.registerSafely("abilities", AbilityModule::new);
             combatModule = moduleRegistry.registerSafely("combat", CombatModule::new);
             contentModule = moduleRegistry.registerSafely("content", ContentModule::new);
+            explorerModule = moduleRegistry.registerSafely("explorer", ExplorerModule::new);
             itemModule = moduleRegistry.registerSafely("items", ItemModule::new);
             platformModule = moduleRegistry.registerSafely("platform", PlatformModule::new);
             uiModule = moduleRegistry.registerSafely("ui", UIModule::new);
@@ -393,6 +396,15 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ModuleRegistry getModuleRegistry() {
         return moduleRegistry;
+    }
+
+    public ExplorerModule getExplorerModule() {
+        if (explorerModule == null
+                || moduleRegistry == null
+                || moduleRegistry.stateOf("explorer") != com.platinum.core.module.ModuleState.ENABLED) {
+            throw new IllegalStateException("Explorer module is not enabled.");
+        }
+        return explorerModule;
     }
 
     public DiagnosticService getDiagnosticService() {
