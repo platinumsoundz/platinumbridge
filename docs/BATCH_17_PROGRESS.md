@@ -34,6 +34,16 @@ Changes committed:
 
 These are defensive fixes and improve error visibility. They do **not** establish the original menu failure's root cause or prove that the menu renders correctly.
 
+### 3. Static menu source audit
+
+Rechecked the current `PlatinumMenu.java` after the defensive changes:
+- **51/51** declared `MenuPage` values appear in the central click-dispatch switch.
+- **51/51** declared pages have at least one `createInventory(MenuPage...)` construction path.
+- **210** literal `inventory.setItem(...)` calls were scanned; literal slots range from 2 to 53, with no literal index outside the global 54-slot maximum.
+- The 27-slot main menu's intended slots are 0–26; the main menu's fixed button positions are within that range.
+
+This is a static source scan. It does not prove each page uses the correct inventory size, that dynamic slot arrays are safe in every state, that clicks behave correctly, or that the GUI renders on a real client.
+
 ### 3. Current plugin benchmark
 
 Added [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md), comparing the design and source foundations against current upstream documentation for:
