@@ -346,3 +346,20 @@ Next stage is verification and defect correction, not production activation. Kee
 **Tests added (not executed):** profession progression/curve, safe-zone bounds, combat-tag expiry/reconnect and boss phase/contribution calculations. No successful clean Gradle build, test run, Paper runtime test, Java/Bedrock acceptance or JAR is claimed.
 
 **Production boundary:** no merge, release, deployment, MineKeep file change, config change or live data change has been performed or authorised. Keep all newly configurable systems on their safe defaults until the Owner has reviewed a verified private test candidate.
+
+
+## Batch 6 continuation checkpoint — 2026-11-10
+
+**Status: in progress; source work is being hardened, not declared complete.**
+
+Additional Batch 6 work now committed on `feature/standalone-core`:
+
+- Spawn-village editor: dedicated developer capability; visible Edit Mode and unsaved-change count; save, undo, redo, discard, preview, confirmed air-only apply, blueprint backups, previous-version selection and backup restore. Session edits revert on logout, world change, inactivity, permission revocation and shutdown. Save and apply remain separate.
+- Spawn safety: saved arrival point must have solid ground, two clear non-liquid blocks and be inside the configured region/world border. First-time onboarding can route to the configured spawn. Apply checks loaded chunks before block access, refuses to overwrite claims, invokes build/place protection events, refuses to apply while the editor has unsaved changes, and validates saved world/footprint.
+- Player journey: first-join welcome and Player Handbook; three event-driven starter quests; daily, weekly and monthly challenges with stable UTC calendar keys; achievement milestones; challenge/quest XP and bounded guild XP progression.
+- Community: friends, parties, guilds, configurable guild size, owner/officer ranks, shared guild progression, mailbox and private player reports. A separate `platinum.moderator.reports` permission grants report review without granting `platinum.admin` or `platinum.developer`.
+- Property: chunk claims, trusted builders, homes, furniture placement/pickup and protection. Claims cannot overlap any part of the configured spawn-village footprint; unknown spawn protection fails closed. Home teleport validates that the claim still exists and the arrival space is safe. Guild-shared build access ends if the property owner leaves that guild.
+
+**Focused tests added (not executed):** `GuildProgressionTest`, `ChallengePeriodsTest`, and a moderator capability separation case in `CapabilityServiceTest`. These verify pure progression/period rules and permission separation only; they do not replace a build or Paper acceptance.
+
+**Remaining Batch 6 scope:** the full moderator sanctions workflow (warnings, mutes, kicks and time-limited bans), guild bank/shared guild challenges, broader challenge/achievement rewards such as titles and cosmetics, and end-to-end property/GUI acceptance still need implementation or explicit deferral. No clean build, runtime test, JAR or live MineKeep change is claimed.
