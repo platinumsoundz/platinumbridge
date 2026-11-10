@@ -136,6 +136,7 @@ public final class EventDirectorService {
     private static final long MAX_WARNING_MILLIS = 30L * 60L * 1_000L;
     private static final long MAX_RESOLUTION_MILLIS = 60L * 60L * 1_000L;
     private static final long ACTION_COOLDOWN_MILLIS = 2_000L;
+    private static final long EVENT_REWARD_RETENTION_MILLIS = 7L * 24L * 60L * 60L * 1_000L;
     private static final double MAX_PLAYER_CONTRIBUTION = 10_000.0D;
     private static final int MAX_EVENTS = 32;
     private static final int MAX_PARTICIPANTS = 100;
@@ -165,12 +166,10 @@ public final class EventDirectorService {
     public synchronized void schedule(Plan plan) {
         validatePlan(plan);
         if (events.size() >= MAX_EVENTS) {
-            UUID oldestTerminal = events.values().stream()
-                    .filter(event -> isTerminal(event.status))
-                    .min(java.util.Comparator.comparingLong(event -> event.phaseStartedAt))
-                    .map(event -> event.plan.id()).orElse(null);
-            if (oldestTerminal == null) throw new IllegalStateException("Event schedule is full.");
-            events.remove(oldestTerminal);
+            UUID oldestEvictable = oldestEvictableEvent(System.currentTimeMillis());
+            if (oldestEvictable == null) throw new IllegalStateException(
+                    "Event schedule is full; unresolved rewards are retained for seven days.");
+            events.remove(oldestEvictable);
         }
         events.put(plan.id(), new RuntimeEvent(plan));
     }
@@ -184,8 +183,8 @@ public final class EventDirectorService {
     private void validatePlan(Plan plan) {
         Objects.requireNonNull(plan, "plan");
         if (events.containsKey(plan.id())) throw new IllegalArgumentException("Event ID already exists.");
-        if (events.size() >= MAX_EVENTS && events.values().stream().noneMatch(event -> isTerminal(event.status))) {
-            throw new IllegalStateException("Event schedule is full.");
+        if (events.size() >= MAX_EVENTS && oldestEvictableEvent(System.currentTimeMillis()) == null) {
+            throw new IllegalStateException("Event schedule is full; unresolved rewards are retained for seven days.");
         }
         for (RuntimeEvent existing : events.values()) {
             if (!isTerminal(existing.status) && existing.plan.region().overlaps(plan.region())) {
@@ -386,6 +385,22 @@ public final class EventDirectorService {
     private static Snapshot snapshot(RuntimeEvent event) {
         return new Snapshot(event.plan, event.status, event.phaseStartedAt, event.pausedAt,
                 event.total, event.contributions.size(), event.rewardClaims.size());
+    }
+
+    private UUID oldestEvictableEvent(long nowMillis) {
+        return events.values().stream()
+                .filter(event -> isEvictable(event, nowMillis))
+                .min(java.util.Comparator.comparingLong(event -> event.phaseStartedAt))
+                .map(event -> event.plan.id()).orElse(null);
+    }
+
+    private static boolean isEvictable(RuntimeEvent event, long nowMillis) {
+        if (event.status == Status.CANCELLED) return true;
+        if (event.status != Status.COMPLETED) return false;
+        if (event.contributions.isEmpty()
+                || event.rewardClaims.containsAll(event.contributions.keySet())) return true;
+        return nowMillis >= event.phaseStartedAt
+                && nowMillis - event.phaseStartedAt >= EVENT_REWARD_RETENTION_MILLIS;
     }
 
     private RuntimeEvent require(UUID id) {
