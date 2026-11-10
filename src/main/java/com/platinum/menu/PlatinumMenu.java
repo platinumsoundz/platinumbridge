@@ -2153,7 +2153,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         details.add(ChatColor.GRAY + "Total skill XP: " + snapshot.totalExperience());
         details.add(ChatColor.GRAY + progressBar(snapshot.percentComplete()));
         details.add(snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level reached"
-                : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level");
+                : ChatColor.YELLOW.toString() + snapshot.experienceRemaining() + " XP to next level");
         details.add(ChatColor.GRAY + "Skill XP is awarded by supported gameplay actions.");
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
                 ChatColor.GOLD + "Skill Progress", details.toArray(String[]::new)));
@@ -2188,7 +2188,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
                     progressBar(snapshot.percentComplete()),
                     snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
-                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
+                            : ChatColor.YELLOW.toString() + snapshot.experienceRemaining() + " XP to next level",
                     ChatColor.GRAY + "Active job earns a 25% XP bonus (minimum +1)."));
         }
         inventory.setItem(25, button(Material.BARRIER, ChatColor.RED + "Clear Active Job",
@@ -2324,7 +2324,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         details.add(ChatColor.GRAY + "Currency: " + upgrade.currencyCost().toPlainString());
         details.add(ChatColor.GRAY + "Platinum XP: " + upgrade.experienceCost());
         upgrade.ingredients().forEach((material, amount) ->
-                details.add(ChatColor.GRAY + amount + "x " + material));
+                details.add(ChatColor.GRAY.toString() + amount + "x " + material));
         if (!upgrade.requiredSkill().isBlank()) {
             details.add(ChatColor.GRAY + "Required skill: " + upgrade.requiredSkill()
                     + " level " + upgrade.requiredSkillLevel());
@@ -2447,7 +2447,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         } else {
             lore.add(ChatColor.YELLOW.toString() + snapshot.experienceIntoLevel() + " / "
                     + (snapshot.experienceIntoLevel() + snapshot.experienceRemaining()) + " XP");
-            lore.add(ChatColor.GRAY + snapshot.experienceRemaining() + " XP to next level");
+            lore.add(ChatColor.GRAY.toString() + snapshot.experienceRemaining() + " XP to next level");
         }
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
                 ChatColor.GOLD + "Your Progress", lore.toArray(String[]::new)));
