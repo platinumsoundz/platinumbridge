@@ -340,7 +340,10 @@ core:
         champion: { health: 2.2, damage: 1.5 }
         boss: { health: 3.0, damage: 1.75 }
     rank-scaling:
+      # When enabled, rank, mob level and preset compose once and are capped.
       enabled: false
+      health-per-level: 0.01
+      maximum-level-multiplier: 1.25
     level-scaling:
       enabled: false
       blocks-from-world-spawn-per-level: 500
