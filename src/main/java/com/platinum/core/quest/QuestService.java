@@ -14,6 +14,8 @@ import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -64,7 +66,8 @@ public final class QuestService implements Listener {
             new Challenge("daily_miner","Daily Miner","Mine ten ore blocks today.","mine_ore","daily",10,60,Material.IRON_PICKAXE),
             new Challenge("weekly_explorer","Weekly Explorer","Discover ten new biomes this week.","explore_biome","weekly",10,150,Material.COMPASS),
             new Challenge("daily_crafter","Daily Artisan","Craft ten items today.","craft_item","daily",10,80,Material.CRAFTING_TABLE),
-            new Challenge("weekly_event","Community Helper","Contribute to three world events this week.","event_participant","weekly",3,100,Material.CLOCK));
+            new Challenge("weekly_event","Community Helper","Contribute to three world events this week.","event_participant","weekly",3,100,Material.CLOCK),
+            new Challenge("weekly_archaeology","Careful Excavator","Brush five suspicious blocks this week.","archaeology","weekly",5,120,Material.BRUSH));
     private static final List<Quest> QUESTS=List.of(
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
             new Quest("monster_hunter","Village Protector","Defeat three hostile monsters.",Material.IRON_SWORD,3,50),
@@ -75,7 +78,8 @@ public final class QuestService implements Listener {
             new Quest("complete_dungeon","Dungeon Delver","Complete a cooperative dungeon run.",Material.IRON_SWORD,1,150),
             new Quest("event_participant","Community Spirit","Contribute to a world event.",Material.CLOCK,1,60),
             new Quest("interact_npc","Meet the Locals","Speak with a village resident.",Material.EMERALD,1,25),
-            new Quest("survive_night","A Safe Night","Rest through a night in a bed.",Material.RED_BED,1,35));
+            new Quest("survive_night","A Safe Night","Rest through a night in a bed.",Material.RED_BED,1,35),
+            new Quest("archaeology","Careful Excavation","Brush three suspicious sand or gravel blocks.",Material.BRUSH,3,80));
     private record AchievementGrant(String id, Achievement achievement, long previousFlag,
                                      long previousTotal, long previousPoints, ContentId cosmetic,
                                      boolean alreadyOwned) { }
@@ -413,6 +417,34 @@ public final class QuestService implements Listener {
     @EventHandler(ignoreCancelled=true)
     public void onCraft(CraftItemEvent event) {
         if (event.getWhoClicked() instanceof Player player) advance(player, "craft_item");
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onBrushSuspiciousBlock(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
+                || event.getItem() == null || event.getItem().getType() != Material.BRUSH) return;
+        Material type = event.getClickedBlock().getType();
+        if (type != Material.SUSPICIOUS_SAND && type != Material.SUSPICIOUS_GRAVEL) return;
+        Player player = event.getPlayer();
+        try {
+            PlayerProfile profile = profile(player);
+            if (profile.longStatistic("quests.archaeology.discovered") >= 128L) return;
+            var block = event.getClickedBlock();
+            String world = block.getWorld().getUID().toString().replace("-", "");
+            String key = "quests.archaeology.blocks." + world + "."
+                    + block.getX() + "." + block.getY() + "." + block.getZ();
+            if (profile.longStatistic(key) != 0L) return;
+            long previous = profile.longStatistic("quests.archaeology.discovered");
+            profile.setLongStatistic(key, 1L);
+            profile.setLongStatistic("quests.archaeology.discovered", previous + 1L);
+            if (!persist(player, profile)) {
+                profile.setLongStatistic(key, 0L);
+                profile.setLongStatistic("quests.archaeology.discovered", previous);
+                return;
+            }
+            advance(player, "archaeology");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Archaeology objective could not be saved: " + failure.getMessage());
+        }
     }
     @EventHandler(ignoreCancelled=true)
     public void onMineOre(BlockBreakEvent event) {
