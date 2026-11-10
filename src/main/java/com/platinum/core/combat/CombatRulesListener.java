@@ -16,14 +16,17 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /** Safe-zone PvP policy and restart-aware player-vs-player combat tagging. */
 public final class CombatRulesListener implements Listener {
     private final Platinum plugin;
     private final CombatTagService tags;
     private final List<CombatSafeZone> safeZones;
+    private final Map<UUID, Long> lastPersistedTag = new HashMap<>();
 
     public CombatRulesListener(Platinum plugin) {
         this.plugin = plugin;
@@ -85,7 +88,7 @@ public final class CombatRulesListener implements Listener {
         PlayerProfile profile = profile(player);
         if (profile != null) {
             profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
-            saveTagProfile(player);
+            saveTagProfile(player, true);
         }
     }
 
@@ -99,13 +102,16 @@ public final class CombatRulesListener implements Listener {
             PlayerProfile profile = profile(player);
             if (profile != null) {
                 profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
-                saveTagProfile(player);
+                saveTagProfile(player, true);
             }
             plugin.getLogger().info("[Combat] Cleared combat tag on logout for " + player.getUniqueId() + ".");
         } else {
+            PlayerProfile profile = profile(player);
+            if (profile != null) saveTagProfile(player, true);
             plugin.getLogger().info("[Combat] " + player.getUniqueId()
                     + " disconnected while combat tagged; the remaining tag is retained until expiry.");
         }
+        lastPersistedTag.remove(player.getUniqueId());
     }
 
     private void tag(Player player, long now) {
@@ -113,13 +119,19 @@ public final class CombatRulesListener implements Listener {
         PlayerProfile profile = profile(player);
         if (profile != null) {
             profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, until);
-            saveTagProfile(player);
+            saveTagProfile(player, false);
         }
     }
 
-    private void saveTagProfile(Player player) {
+    private void saveTagProfile(Player player, boolean force) {
+        PlayerProfile profile = profile(player);
+        if (profile == null) return;
+        long until = profile.longStatistic(CombatTagService.PROFILE_EXPIRY_KEY);
+        long previous = lastPersistedTag.getOrDefault(player.getUniqueId(), 0L);
+        if (!force && until - previous < 5_000L) return;
         try {
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+            lastPersistedTag.put(player.getUniqueId(), until);
         } catch (java.io.IOException | RuntimeException failure) {
             plugin.getLogger().warning("[Combat] Could not persist combat-tag state for "
                     + player.getUniqueId() + ": " + failure.getMessage());
