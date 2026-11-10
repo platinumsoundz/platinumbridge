@@ -1032,7 +1032,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleVip(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.panel")) return;
+        if (!requireCapability(sender, "vip.manage")) return;
         if (args.length == 2 && "list".equalsIgnoreCase(args[1])) {
             List<String> names = plugin.getConfig().getStringList("core.vip.players");
             sender.sendMessage(ChatColor.GOLD + "Configured Platinum VIP players:");
