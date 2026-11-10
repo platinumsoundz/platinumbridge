@@ -196,19 +196,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 success=service.mute(moderator,target,minutes,reason);
             }
             case "unmute" -> {
-                if(!requireCapability(moderator,"moderator.players.mute"))return;
+                if(!requireModerationCapability(moderator,"moderator.players.mute"))return;
                 if(args.length!=3){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate unmute <player-name>");return;}
                 success=service.unmute(moderator,args[2]);
             }
             case "tempban" -> {
                 if(!requireModerationCapability(moderator,"moderator.players.tempban"))return;
-                if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <player-name> <hours> <reason>");return;}
+                if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <online-player> <hours> <reason>");return;}
                 long hours;try{hours=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(ChatColor.RED+"Enter a whole number of hours (1-720).");return;}
                 String reason=String.join(" ",java.util.Arrays.copyOfRange(args,4,args.length));
                 success=service.tempBan(moderator,args[2],hours,reason);
             }
             case "unban" -> {
-                if(!requireCapability(moderator,"moderator.players.tempban"))return;
+                if(!requireModerationCapability(moderator,"moderator.players.tempban"))return;
                 if(args.length!=3){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate unban <player-name>");return;}
                 success=service.unban(moderator,args[2]);
             }
