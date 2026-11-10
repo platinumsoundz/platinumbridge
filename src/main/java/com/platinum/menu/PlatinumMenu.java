@@ -2,6 +2,7 @@ package com.platinum.menu;
 
 import com.platinum.Platinum;
 import com.platinum.core.content.ContentId;
+import com.platinum.config.FeatureTogglePolicy;
 import com.platinum.core.module.ModuleState;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
@@ -1605,10 +1606,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < ADVENTURE_SETTING_PATHS.length; i++) {
             String path = ADVENTURE_SETTING_PATHS[i];
             boolean active = plugin.getConfig().getBoolean(path, false);
-            inventory.setItem(ADVENTURE_SETTING_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
-                    ChatColor.YELLOW + ADVENTURE_SETTING_LABELS[i] + ": "
-                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
-                    "Config gate: " + path, "Click to toggle and save.",
+            boolean blocked = FeatureTogglePolicy.isBlocked(plugin.getConfig(), path);
+            String state = blocked ? ChatColor.RED + "BLOCKED (master OFF)"
+                    : active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF";
+            inventory.setItem(ADVENTURE_SETTING_SLOTS[i], button(
+                    active && !blocked ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + ADVENTURE_SETTING_LABELS[i] + ": " + state,
+                    "Config gate: " + path,
+                    blocked ? "Enable the parent system before enabling this feature." : "Click to toggle and save.",
                     "All new features remain disabled by default until staging acceptance."));
         }
         inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
@@ -1621,13 +1626,31 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < ADVENTURE_SETTING_SLOTS.length; i++) {
             if (ADVENTURE_SETTING_SLOTS[i] != slot) continue;
             String path = ADVENTURE_SETTING_PATHS[i];
+            String requiredParent = FeatureTogglePolicy.requiredParent(path);
+            if (requiredParent != null && !plugin.getConfig().getBoolean(requiredParent, false)) {
+                player.sendMessage(ChatColor.RED + "Enable the parent system before enabling this feature.");
+                openAdventureSettings(player);
+                return;
+            }
             boolean previous = plugin.getConfig().getBoolean(path, false);
+            List<String> children = FeatureTogglePolicy.childrenOf(path);
+            boolean[] previousChildren = new boolean[children.size()];
+            if (previous) {
+                for (int childIndex = 0; childIndex < children.size(); childIndex++) {
+                    String childPath = children.get(childIndex);
+                    previousChildren[childIndex] = plugin.getConfig().getBoolean(childPath, false);
+                    plugin.getConfig().set(childPath, false);
+                }
+            }
             plugin.getConfig().set(path, !previous);
             try {
                 plugin.saveConfig();
             } catch (RuntimeException failure) {
                 plugin.getConfig().set(path, previous);
-                player.sendMessage(ChatColor.RED + "The setting could not be saved; the previous value was restored.");
+                for (int childIndex = 0; childIndex < children.size(); childIndex++) {
+                    plugin.getConfig().set(children.get(childIndex), previousChildren[childIndex]);
+                }
+                player.sendMessage(ChatColor.RED + "The setting could not be saved; the previous values were restored.");
                 plugin.getLogger().warning("Adventure setting save failed for " + path + ": " + failure.getMessage());
             }
             openAdventureSettings(player);
