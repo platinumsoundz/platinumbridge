@@ -382,20 +382,36 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.closeInventory();
             return;
         }
+        var diagnostics = plugin.getDiagnosticService();
+        if (diagnostics == null) {
+            player.closeInventory();
+            player.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            return;
+        }
         if (slot == 49) { openMain(player); return; }
-        int total = plugin.getDiagnosticService().searchCount(query, null);
+        int total = diagnostics.searchCount(query, null);
         int pages = Math.max(1, (total + 35) / 36);
         if (slot == 45 && page > 0) { openDiagnostics(player, page - 1, query); return; }
         if (slot == 53 && page + 1 < pages) { openDiagnostics(player, page + 1, query); return; }
         if (slot < 9 || slot > 44) return;
         List<com.platinum.core.diagnostics.DiagnosticEntry> entries =
-                plugin.getDiagnosticService().search(query, null, page * 36, 36);
+                diagnostics.search(query, null, page * 36, 36);
         int index = slot - 9;
         if (index < entries.size()) openDiagnosticDetail(player, page, query, entries.get(index).id());
     }
 
     private void openDiagnosticDetail(Player player, int page, String query, String id) {
-        var entry = plugin.getDiagnosticService().find(id);
+        if (!plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
+            player.closeInventory();
+            return;
+        }
+        var diagnostics = plugin.getDiagnosticService();
+        if (diagnostics == null) {
+            player.closeInventory();
+            player.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            return;
+        }
+        var entry = diagnostics.find(id);
         if (entry == null) { openDiagnostics(player, page, query); return; }
         Inventory inventory = createInventory(MenuPage.DIAGNOSTIC_DETAIL, page,
                 ChatColor.DARK_RED + "Diagnostic • " + entry.id(), 54, id + "\n" + (query == null ? "" : query));
@@ -416,6 +432,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleDiagnosticDetailClick(Player player, int page, String payload, int slot) {
+        if (!plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
+            player.closeInventory();
+            return;
+        }
         if (slot != 49) return;
         String[] parts = payload == null ? new String[0] : payload.split("\\n", 2);
         String query = parts.length > 1 ? parts[1] : "";
