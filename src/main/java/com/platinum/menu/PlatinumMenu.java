@@ -801,12 +801,23 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         long activeQuests = service.states(player).stream().filter(state -> state.accepted() && !state.completed()).count();
         long completedQuests = service.states(player).stream().filter(state -> state.completed()).count();
         int activeDungeonRuns = plugin.getQuestModule().dungeonRuns().activeCount();
+        String activeProfession = "No active job selected";
+        try {
+            var profile = plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId());
+            String job = plugin.getProfessionModule().service().activeJob(profile);
+            if (!job.isBlank()) {
+                var profession = plugin.getProfessionModule().service().snapshot(profile, job);
+                activeProfession = job + " • Level " + profession.level();
+            }
+        } catch (Exception ignored) { }
         inventory.setItem(40, button(Material.COMPASS, ChatColor.LIGHT_PURPLE + "Activity Overview",
+                "Active job: " + activeProfession,
                 "Active quests: " + activeQuests, "Completed quests: " + completedQuests,
                 "Active rotating challenges: " + service.challengeStates(player).stream()
                         .filter(state -> !state.completed()).count(),
                 "Dungeon lobbies/runs: " + activeDungeonRuns,
                 "World-event contributions advance your Community Spirit quest.",
+                "Guild goals share progress from the same objective events; view Community Hub for guild details.",
                 "Crypt and arena wave challenges are available below.",
                 "Runs use safe loaded ground only; no dungeon map is generated or blocks changed."));
         inventory.setItem(41, button(Material.COBWEB, ChatColor.GOLD + "Expedition • Forgotten Crypt",
