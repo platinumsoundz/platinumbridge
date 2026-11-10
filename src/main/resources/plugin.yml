@@ -14,6 +14,9 @@ permissions:
   platinum.vip:
     description: Access Platinum VIP player convenience perks only; grants no staff or administrator capabilities.
     default: false
+  platinum.vip.manage:
+    description: Grant and revoke Platinum VIP access.
+    default: op
   platinum.moderator:
     description: Platinum Moderator role; grants only the listed moderation capabilities.
     default: false
