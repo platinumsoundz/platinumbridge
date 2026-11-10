@@ -119,6 +119,7 @@ public final class QuestService implements Listener {
                 player.giveExp(challenge.rewardXp());
                 player.sendMessage(ChatColor.GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" XP");
                 awardAchievement(player,"challenge_first");
+                try{plugin.getCommunityModule().service().awardGuildXp(player,5L);}catch(RuntimeException ignored){}
             }
         }
     }
@@ -165,6 +166,7 @@ public final class QuestService implements Listener {
                 player.giveExp(q.rewardXp());
                 player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" XP");
                 awardAchievement(player,"first_quest");
+                try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
             }else player.sendMessage(ChatColor.GRAY+q.title()+": "+next+"/"+q.target());
         }
         advanceChallenges(player,objective);
