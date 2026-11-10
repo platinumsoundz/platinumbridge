@@ -2,9 +2,9 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Phase 1 Batches 0–8 source scope complete; Phase 2 Batch 9 in progress (Adventure/Vehicle schema validation, parent-child toggle safety, truthful menu status, spawn-village bounds/teleport/hazard validation and module/feature readiness visibility committed); build, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Overall status:** Batches 0–9 source implementation scopes complete; Batch 10 is next. Batch 9 delivered Adventure/Vehicle schema and toggle safety, module/feature readiness diagnostics, spawn-village bounds/teleport/hazard validation, diagnostics access hardening and menu source audit. Build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
-**Latest handover:** [Batch 8 Completion](docs/BATCH_8_COMPLETION.md).
+**Latest handover:** [Batch 9 Completion](docs/BATCH_9_COMPLETION.md).
 
 ## Product goal
 
@@ -43,7 +43,7 @@ Batch 3 closes the survival source tranche: elapsed-time simulation math, bounde
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current work package:** Batch 8 — cross-platform polish, operations and private release candidate.
+**Current work package:** Batch 10 — unified progression, skills/professions and HUD. Batch 9 build/runtime verification remains a separate release gate.
 
 ## Canonical phased build plan (2026-11-10)
 
@@ -58,7 +58,7 @@ The phased document is the detailed batch source of truth. The [Master Feature-G
 
 ### Phase 1 audit follow-up
 
-The initial review found no verified JAR or successful build. The latest Gradle workflow attempts for Batch 9 changes failed before any job steps/logs were available and produced no artifacts; this is runner setup failure, not a code compile result. Batch 9 has nevertheless added typed Adventure/Vehicle config validation and focused tests (not yet executed). Batch 9 must close the typed configuration coverage gap for Adventure/Vehicle switches, explicitly distinguish module readiness from feature readiness, audit all Nether Star click paths, and produce a real disposable-server test candidate. See the audit findings and common gotchas in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
+The initial review found no verified JAR or successful build. Batch 9 has closed its source-side configuration, readiness, spawn-safety and menu-audit findings. Hosted runner attempts failed before any job steps/logs were available and produced no artifacts; this is runner setup failure, not a code compile result. The remaining build/JAR and disposable-server evidence is a release gate, not a reason to block further source development. See the audit findings and common gotchas in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
 
 ## Project rules
 
@@ -421,7 +421,9 @@ The Nether Star now exposes Adventure & Bestiary and Garage access. Admin & Deve
 
 **Focused test added:** `RaceCourseRulesTest` has three checkpoint-order cases. It is committed but not executed in a verified build. No clean Gradle build, full test suite, Paper boot, Java/Bedrock acceptance or JAR is claimed. No merge, release, production config change, MineKeep edit or deployment was performed.
 
-**Next work package:** Batch 8 — cross-platform polish, operations and private release candidate. See [Batch 7 World & Adventure](docs/BATCH_7_WORLD_ADVENTURE.md) for the full inventory and test checklist.
+**Batch 9 source scope complete:** Adventure/Vehicle typed validation and parent-child toggle safety; module/feature readiness diagnostics; spawn-village world-height, saved-arrival and hazardous-material checks; diagnostics permission/null hardening; 44-page static click-dispatch audit; read-only Adventure status-card click feedback. See [Batch 9 Completion](docs/BATCH_9_COMPLETION.md). Tests remain unexecuted; no verified build, JAR, disposable Paper boot or Java/Bedrock acceptance is claimed.
+
+**Next work package:** Batch 10 — unified progression, skills/professions and HUD. See [Canonical Phased Build Roadmap](docs/PHASED_BUILD_ROADMAP.md).
 
 
 ## Batch 8 completion — 2026-11-10
