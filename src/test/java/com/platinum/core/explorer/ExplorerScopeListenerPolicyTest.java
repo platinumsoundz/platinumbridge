@@ -7,11 +7,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class ExplorerScopeListenerPolicyTest {
     @Test
     void clampsRangeAndCooldownToSafeBounds() {
-        // Constructor needs a Bukkit ModuleContext and is therefore covered by staging.
-        // This test documents the policy bounds for configuration review.
-        assertEquals(1.0, Math.max(1.0, Math.min(64.0, -10.0)));
-        assertEquals(64.0, Math.max(1.0, Math.min(64.0, 1000.0)));
-        assertEquals(250L, Math.max(250L, Math.min(10_000L, 0L)));
-        assertEquals(10_000L, Math.max(250L, Math.min(10_000L, 100_000L)));
+        assertEquals(1.0, ExplorerScopeListener.clampRange(-10.0));
+        assertEquals(64.0, ExplorerScopeListener.clampRange(1000.0));
+        assertEquals(24.0, ExplorerScopeListener.clampRange(Double.NaN));
+        assertEquals(250L, ExplorerScopeListener.clampCooldown(0L));
+        assertEquals(10_000L, ExplorerScopeListener.clampCooldown(100_000L));
     }
 }
