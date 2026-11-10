@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-11-10  
 **Repository:** `platinumsoundz/platinumbridge`  
 **Branch:** `feature/standalone-core`  
-**Snapshot base commit:** `3b432c257cf20073044d9e2ec3f8f5f8951c4445` — atomic quest/challenge reward-claim integration  
+**Snapshot base commit:** `da82bac0323a4f8fb0a860ef11515af170d134c7` — final Batch 10 source checkpoint (HUD action-bar cleanup/thread-safety)  
 **Working rule:** Continue on this branch only. No merge, release, live MineKeep changes, deployment, data migration or legacy-plugin removal without explicit approval.
 
 ## Overall progress
@@ -32,7 +32,7 @@ The 45.8% figure counts completed source batches only. It does not mean the plug
 ## Verification and release boundary
 
 - Focused tests are committed but **not verified as executed**.
-- Latest Maven Paper Build run `42774513849` and Gradle Paper plugin build run `42774513774` failed before job steps/logs were available; Maven produced no artifact. This is runner/setup failure, not a compiler/test result.
+- Latest Maven Paper Build run `42774993687` and Gradle Paper plugin build run `42774993764` failed before job steps/logs were available; Maven produced no artifact. This is runner/setup failure, not a compiler/test result.
 - No successful clean build, verified JAR or checksum is available.
 - No disposable Paper startup/enable-disable/restart acceptance is recorded.
 - No interactive Java/Bedrock acceptance or MineKeep compatibility is claimed.
