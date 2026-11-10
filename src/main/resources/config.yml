@@ -473,6 +473,7 @@ core:
       maximum-region-blocks: 65536
       action-cooldown-ms: 2000
       minimum-reward-contribution: 10.0
+      reward-xp: 50
     event-types:
       zombie-horde: false
       supply-drop: false
