@@ -157,6 +157,7 @@ public final class QuestService implements Listener {
             case "explore_biome" -> "quests.exploration.discovered";
             case "archaeology" -> "quests.archaeology.discovered";
             case "treasure_hunter" -> "quests.treasure.discovered";
+            case "event_participant" -> "quests.events.discovered";
             default -> "quests." + questId + ".progress";
         };
         return Math.max(0L, profile.longStatistic(key));
@@ -318,6 +319,34 @@ public final class QuestService implements Listener {
         if (!plugin.getConfig().getBoolean("core.quests.enabled", true)
                 || !QuestObjectiveRules.isSupported(objective)) return;
         advance(player, QuestObjectiveRules.normalize(objective));
+    }
+
+    /** Records one successful contribution per unique event, not per action/cooldown tick. */
+    public boolean recordEventParticipation(Player player, String eventId) {
+        if (player == null || !player.isOnline()
+                || !plugin.getConfig().getBoolean("core.quests.enabled", true)
+                || eventId == null) return false;
+        String id = eventId.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!id.matches("[a-z0-9][a-z0-9._-]{0,63}")) return false;
+        try {
+            PlayerProfile profile = profile(player);
+            String key = "quests.events.ids." + id;
+            if (profile.longStatistic(key) != 0L
+                    || profile.longStatistic("quests.events.discovered") >= 256L) return false;
+            long previous = profile.longStatistic("quests.events.discovered");
+            profile.setLongStatistic(key, 1L);
+            profile.setLongStatistic("quests.events.discovered", previous + 1L);
+            if (!persist(player, profile)) {
+                profile.setLongStatistic(key, 0L);
+                profile.setLongStatistic("quests.events.discovered", previous);
+                return false;
+            }
+            recordActivity(player, "event_participant");
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Event participation objective could not be saved: " + failure.getMessage());
+            return false;
+        }
     }
 
     private void advance(Player player,String objective){
