@@ -23,6 +23,7 @@ import java.util.UUID;
 /** Durable friends, party, guild and mailbox foundation. */
 public final class CommunityService implements Listener {
     public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
+    public record GuildInfo(UUID id,String name,int level,long xp,String role,long nextLevelXp) { }
     private final Platinum plugin;
     private final File file;
     private YamlConfiguration cache;
@@ -109,7 +110,7 @@ public final class CommunityService implements Listener {
     public synchronized boolean leaveParty(Player actor){
         YamlConfiguration y=copy();UUID leader=partyLeader(actor.getUniqueId());if(leader==null)return false;
         String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
-        members.remove(actor.getUniqueId().toString());
+        members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
         if(members.isEmpty())y.set(path,null);
         else {
             if(leader.equals(actor.getUniqueId())){
@@ -130,6 +131,8 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=copy();String id=UUID.randomUUID().toString();
         y.set("guilds."+id+".name",name.trim());y.set("guilds."+id+".owner",actor.getUniqueId().toString());
         y.set("guilds."+id+".members",List.of(actor.getUniqueId().toString()));
+        y.set("guilds."+id+".level",1);y.set("guilds."+id+".xp",0L);
+        y.set("guilds."+id+".roles."+actor.getUniqueId(),"owner");
         boolean saved=save(y,actor,"community.guild.create",id);if(saved)achievement(actor,"guild_founder");return saved;
     }
     public synchronized boolean inviteGuild(Player owner,UUID target){
@@ -145,6 +148,7 @@ public final class CommunityService implements Listener {
         String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
         if(members.isEmpty()||members.size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
         members.add(actor.getUniqueId().toString());y.set(membersPath,members);y.set(path,invites);
+        y.set("guilds."+guild+".roles."+actor.getUniqueId(),"member");
         return save(y,actor,"community.guild.join",guild.toString());
     }
     public synchronized boolean leaveGuild(Player actor){
@@ -155,11 +159,34 @@ public final class CommunityService implements Listener {
         if(members.isEmpty())y.set(path,null);
         else {
             if(actor.getUniqueId().toString().equals(y.getString(path+".owner"))){
-                String next=members.get(0);y.set(path+".owner",next);
+                String next=members.get(0);y.set(path+".owner",next);y.set(path+".roles."+next,"owner");
             }
             y.set(path+".members",members);
         }
         return save(y,actor,"community.guild.leave",id.toString());
+    }
+    public synchronized GuildInfo guildInfo(UUID member){
+        UUID id=guildId(member);if(id==null)return null;YamlConfiguration y=load();String path="guilds."+id;
+        String role=y.getString(path+".roles."+member,y.getString(path+".owner","").equals(member.toString())?"owner":"member");
+        int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));long xp=Math.max(0,y.getLong(path+".xp",0));
+        return new GuildInfo(id,y.getString(path+".name","Guild"),level,xp,role,level*100L);
+    }
+    public synchronized boolean toggleGuildOfficer(Player owner,UUID target){
+        UUID id=guildId(owner.getUniqueId());if(id==null||!owner.getUniqueId().toString().equals(load().getString("guilds."+id+".owner")))return false;
+        YamlConfiguration y=copy();String membersPath="guilds."+id+".members";
+        if(!y.getStringList(membersPath).contains(target.toString())||target.equals(owner.getUniqueId()))return false;
+        String rolePath="guilds."+id+".roles."+target;String role=y.getString(rolePath,"member");
+        y.set(rolePath,"officer".equals(role)?"member":"officer");
+        return save(y,owner,"community.guild.rank",target.toString());
+    }
+    public synchronized boolean awardGuildXp(Player member,long amount){
+        if(amount<=0)return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
+        YamlConfiguration y=copy();String path="guilds."+id;long xp=Math.max(0,y.getLong(path+".xp",0));
+        int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));
+        long next=Math.min(1_000_000_000L,xp+Math.min(1000,amount));int newLevel=level;
+        while(newLevel<10&&next>=newLevel*100L)newLevel++;
+        y.set(path+".xp",next);y.set(path+".level",newLevel);
+        return save(y,member,"community.guild.progress",id.toString());
     }
     public synchronized String guildName(UUID member){
         UUID id=guildId(member);return id==null?null:load().getString("guilds."+id+".name");
