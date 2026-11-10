@@ -4,7 +4,7 @@
 **Verification:** OPEN — no verified build, executed test suite, JAR or Paper runtime acceptance  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10
-**Latest source checkpoint:** `f0da92e4858a27f9846604aa6559420d4477e405`
+**Latest source checkpoint:** `061a5ec0091e52f426bff2c4607b25a6a6269b93`
 
 Batch 13 delivers the source implementation for the ordinary PlatinumSurvival combat/mob/crafting milestone:
 
