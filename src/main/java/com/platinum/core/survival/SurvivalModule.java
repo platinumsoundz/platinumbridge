@@ -641,10 +641,21 @@ public final class SurvivalModule implements PlatinumModule {
         for (org.bukkit.entity.Zombie existing : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
             String owner = existing.getPersistentDataContainer().get(eventMobKey,
                     org.bukkit.persistence.PersistentDataType.STRING);
-            if (!eventId.toString().equals(owner)
-                    || !(existing.getTarget() instanceof Player target)) continue;
-            var targetLocation = target.getLocation();
+            if (!eventId.toString().equals(owner)) continue;
             EventDirectorService.Region activeRegion = snapshot.plan().region();
+            var mobLocation = existing.getLocation();
+            boolean mobInside = mobLocation.getBlockX() >= activeRegion.minX()
+                    && mobLocation.getBlockX() <= activeRegion.maxX()
+                    && mobLocation.getBlockY() >= activeRegion.minY()
+                    && mobLocation.getBlockY() <= activeRegion.maxY()
+                    && mobLocation.getBlockZ() >= activeRegion.minZ()
+                    && mobLocation.getBlockZ() <= activeRegion.maxZ();
+            if (!mobInside) {
+                existing.remove();
+                continue;
+            }
+            if (!(existing.getTarget() instanceof Player target)) continue;
+            var targetLocation = target.getLocation();
             boolean targetInside = targetLocation.getBlockX() >= activeRegion.minX()
                     && targetLocation.getBlockX() <= activeRegion.maxX()
                     && targetLocation.getBlockY() >= activeRegion.minY()
