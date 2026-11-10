@@ -3,7 +3,7 @@
 **Status:** SOURCE COMPLETE — verification remains open.  
 **Branch:** `feature/standalone-core`  
 **Completed:** 2026-11-10  
-**Implementation checkpoint:** `97853cf3050cca4c53c75422aac0d6987d7dc67f`  
+**Implementation checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`  
 **Completion record:** [BATCH_12_COMPLETION.md](BATCH_12_COMPLETION.md)
 
 ## Delivered source scope
@@ -41,7 +41,7 @@ Committed tests cover Event Director lifecycle and persistence, contribution/rew
 - Water risk classification is a gameplay heuristic based on biome, not a real-world water-quality measurement.
 
 ## Verification boundary
-- Latest inspected Gradle run `42788256630` and Maven run `42788283608` failed before any job steps were exposed (empty step lists); no compiler/test diagnostics or artifacts were produced.
+- Latest inspected Gradle run `42788430786` and Maven run `42788362663` failed before any job steps were exposed (empty step lists); no compiler/test diagnostics or artifacts were produced.
 - No successful clean build, executed unit suite, verified JAR/checksum, Paper boot, restart drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 - No merge, release, deployment, live MineKeep change, production config change or player-data migration was performed.
 
