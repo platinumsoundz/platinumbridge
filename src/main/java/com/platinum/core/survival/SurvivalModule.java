@@ -393,6 +393,7 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
         for (World world : Bukkit.getWorlds()) {
+            try {
             Long acidEnd = acidStorms.get(world.getUID());
             if (acidEnd != null && now >= acidEnd) {
                 acidStorms.remove(world.getUID());
@@ -428,6 +429,9 @@ public final class SurvivalModule implements PlatinumModule {
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
                 acidStormStarts.put(world.getUID(), now);
                 world.getPlayers().forEach(p -> p.sendTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20));
+            }
+            } catch (RuntimeException failure) {
+                reportFailure("world event processing", null, failure);
             }
         }
         tickAcidRainPlayers(context, now);
