@@ -220,4 +220,18 @@ class ConfigSchemaTest {
         assertFalse(config.getBoolean("core.dungeons.enabled"));
         assertFalse(config.getBoolean("core.dungeons.arena.enabled"));
     }
+
+    @Test
+    void validatesTeleportRequestFeatureGate() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.community.teleport-requests.enabled", "sometimes");
+
+        var issues = ConfigSchema.validate(config);
+
+        assertEquals(1, issues.size());
+        assertFalse(config.getBoolean("core.community.teleport-requests.enabled"));
+
+        config.set("core.community.teleport-requests.enabled", true);
+        assertTrue(ConfigSchema.validate(config).isEmpty());
+    }
 }
