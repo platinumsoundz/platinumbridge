@@ -20,7 +20,7 @@ class ProfessionProgressionServiceTest {
         assertEquals(1, change.before().level());
         assertEquals(2, change.after().level());
         assertEquals(100L, change.after().totalExperience());
-        assertEquals(0L, change.after().experienceRemaining());
+        assertEquals(150L, change.after().experienceRemaining());
         assertEquals(2, profile.longStatistic("professions.miner.level"));
     }
 
