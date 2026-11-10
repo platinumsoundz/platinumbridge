@@ -194,9 +194,12 @@ public final class CommunityService implements Listener {
         return List.copyOf(result);
     }
 
+    public boolean eligibleModerationTarget(Player moderator,Player target){
+        return moderator!=null&&target!=null&&!moderator.getUniqueId().equals(target.getUniqueId())&&!protectedStaffTarget(moderator,target);
+    }
     public boolean beginModeration(Player moderator,UUID targetId,String action,long duration){
         if(moderator==null||targetId==null||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return false;
-        Player target=Bukkit.getPlayer(targetId);if(protectedStaffTarget(moderator,target)||moderator.getUniqueId().equals(targetId))return false;
+        Player target=Bukkit.getPlayer(targetId);if(!eligibleModerationTarget(moderator,target))return false;
         String capability=switch(action==null?"":action.toLowerCase(java.util.Locale.ROOT)){
             case "warn"->"moderator.players.warn";case "mute"->"moderator.players.mute";
             case "kick"->"moderator.players.kick";case "tempban"->"moderator.players.tempban";default->null;};
