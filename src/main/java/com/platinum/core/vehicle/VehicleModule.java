@@ -1,12 +1,14 @@
 package com.platinum.core.vehicle;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+
 import com.platinum.Platinum;
 import com.platinum.core.content.ContentId;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -70,17 +72,17 @@ public final class VehicleModule implements PlatinumModule, Listener {
         try {
             profile = profile(player);
             if (profile.ownsContent(STARTER_VEHICLE)) {
-                player.sendMessage(ChatColor.YELLOW + "Your starter minecart is already in your garage.");
+                player.sendMessage(Component.text("Your starter minecart is already in your garage.", NamedTextColor.YELLOW));
                 return true;
             }
             profile.ownContent(STARTER_VEHICLE);
             newlyGranted = true;
             save(player, profile);
-            player.sendMessage(ChatColor.GREEN + "Starter minecart added to your garage.");
+            player.sendMessage(Component.text("Starter minecart added to your garage.", NamedTextColor.GREEN));
             return true;
         } catch (RuntimeException failure) {
             if (profile != null && newlyGranted) profile.releaseContent(STARTER_VEHICLE);
-            player.sendMessage(ChatColor.RED + "Your garage could not be saved. No vehicle was granted.");
+            player.sendMessage(Component.text("Your garage could not be saved. No vehicle was granted.", NamedTextColor.RED));
             plugin.getLogger().warning("Starter vehicle ownership could not be saved: " + failure.getMessage());
             return false;
         }
@@ -91,17 +93,17 @@ public final class VehicleModule implements PlatinumModule, Listener {
         try {
             PlayerProfile profile = profile(player);
             if (!profile.ownsContent(STARTER_VEHICLE)) {
-                player.sendMessage(ChatColor.RED + "Claim your starter vehicle from the garage first.");
+                player.sendMessage(Component.text("Claim your starter vehicle from the garage first.", NamedTextColor.RED));
                 return false;
             }
             if (player.isInsideVehicle()) {
-                player.sendMessage(ChatColor.YELLOW + "Leave your current vehicle before spawning another.");
+                player.sendMessage(Component.text("Leave your current vehicle before spawning another.", NamedTextColor.YELLOW));
                 return false;
             }
             Block rail = player.getLocation().getBlock();
             if (!isRail(rail.getType())) rail = rail.getRelative(0, -1, 0);
             if (!isRail(rail.getType()) || !rail.getRelative(0, 1, 0).isPassable()) {
-                player.sendMessage(ChatColor.RED + "The garage can only deploy a minecart on a clear, existing rail.");
+                player.sendMessage(Component.text("The garage can only deploy a minecart on a clear, existing rail.", NamedTextColor.RED));
                 return false;
             }
             for (var world : plugin.getServer().getWorlds()) {
@@ -111,7 +113,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
                     if (!player.getUniqueId().toString().equals(owner)) continue;
                     if (world == player.getWorld()) {
                         cart.addPassenger(player);
-                        player.sendMessage(ChatColor.GREEN + "Your existing minecart has been recalled.");
+                        player.sendMessage(Component.text("Your existing minecart has been recalled.", NamedTextColor.GREEN));
                         return true;
                     }
                     cart.remove();
@@ -121,23 +123,23 @@ public final class VehicleModule implements PlatinumModule, Listener {
             Entity entity = player.getWorld().spawnEntity(spawn, EntityType.MINECART);
             if (!(entity instanceof Minecart cart)) {
                 entity.remove();
-                player.sendMessage(ChatColor.RED + "The vehicle could not be deployed.");
+                player.sendMessage(Component.text("The vehicle could not be deployed.", NamedTextColor.RED));
                 return false;
             }
             cart.getPersistentDataContainer().set(vehicleKey, PersistentDataType.STRING, STARTER_VEHICLE.toString());
             cart.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, player.getUniqueId().toString());
-            cart.setCustomName(ChatColor.GOLD + player.getName() + "'s Platinum Cart");
+            cart.customName(Component.text(player.getName() + "'s Platinum Cart", NamedTextColor.GOLD));
             cart.setCustomNameVisible(true);
             if (!cart.addPassenger(player)) {
                 cart.remove();
-                player.sendMessage(ChatColor.RED + "The vehicle could not seat you safely.");
+                player.sendMessage(Component.text("The vehicle could not seat you safely.", NamedTextColor.RED));
                 return false;
             }
-            player.sendMessage(ChatColor.GREEN + "Starter minecart deployed. Follow the rails to your destination.");
+            player.sendMessage(Component.text("Starter minecart deployed. Follow the rails to your destination.", NamedTextColor.GREEN));
             return true;
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Vehicle deployment failed safely: " + failure.getMessage());
-            player.sendMessage(ChatColor.RED + "The garage could not deploy your vehicle.");
+            player.sendMessage(Component.text("The garage could not deploy your vehicle.", NamedTextColor.RED));
             return false;
         }
     }
@@ -154,7 +156,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 || !isOwnedVehicle(cart)) return;
         if (!owns(cart, player)) {
             event.setCancelled(true);
-            player.sendMessage(ChatColor.RED + "This vehicle belongs to another player.");
+            player.sendMessage(Component.text("This vehicle belongs to another player.", NamedTextColor.RED));
         }
     }
 
@@ -194,13 +196,13 @@ public final class VehicleModule implements PlatinumModule, Listener {
         switch (hit.marker()) {
             case START -> {
                 races.put(player.getUniqueId(), new RaceState(now, RaceCourseRules.Stage.STARTED));
-                player.sendMessage(ChatColor.GOLD + "Platinum Race started! Pass the emerald checkpoint, then reach the finish.");
+                player.sendMessage(Component.text("Platinum Race started! Pass the emerald checkpoint, then reach the finish.", NamedTextColor.GOLD));
             }
             case CHECKPOINT -> {
                 RaceState state = races.get(player.getUniqueId());
                 if (state != null && state.stage() == RaceCourseRules.Stage.STARTED) {
                     races.put(player.getUniqueId(), new RaceState(state.startedAt(), RaceCourseRules.advance(state.stage(), RaceCourseRules.Marker.CHECKPOINT)));
-                    player.sendMessage(ChatColor.AQUA + "Checkpoint reached!");
+                    player.sendMessage(Component.text("Checkpoint reached!", NamedTextColor.AQUA));
                 }
             }
             case FINISH -> finishRace(player, now);
@@ -211,7 +213,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
         RaceState state = races.get(player.getUniqueId());
         if (state == null) return;
         if (!RaceCourseRules.canFinish(state.stage())) {
-            player.sendMessage(ChatColor.RED + "Pass the checkpoint before finishing.");
+            player.sendMessage(Component.text("Pass the checkpoint before finishing.", NamedTextColor.RED));
             return;
         }
         long elapsed = Math.max(1L, now - state.startedAt());
@@ -227,14 +229,14 @@ public final class VehicleModule implements PlatinumModule, Listener {
             save(player, profile);
             int reward = clamp(plugin.getConfig().getInt("core.vehicles.racing.reward-xp", 25), 1, 250);
             player.giveExp(reward);
-            player.sendMessage(ChatColor.GOLD + "Race complete in " + formatTime(elapsed) + "! +" + reward + " XP");
+            player.sendMessage(Component.text("Race complete in " + formatTime(elapsed) + "! +" + reward + " XP", NamedTextColor.GOLD));
         } catch (RuntimeException failure) {
             if (profile != null) {
                 profile.setLongStatistic("adventure.racing.completed", oldCompleted);
                 profile.setLongStatistic("adventure.racing.best-ms", oldBest);
             }
             plugin.getLogger().warning("Race result could not be saved: " + failure.getMessage());
-            player.sendMessage(ChatColor.RED + "Race completed, but your result could not be saved. Please tell staff.");
+            player.sendMessage(Component.text("Race completed, but your result could not be saved. Please tell staff.", NamedTextColor.RED));
         }
     }
 
