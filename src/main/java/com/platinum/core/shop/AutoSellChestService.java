@@ -1,5 +1,8 @@
 package com.platinum.core.shop;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.item.ItemIdentityService;
@@ -62,12 +65,16 @@ public final class AutoSellChestService implements Listener {
         registerRecipe();
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
     public ItemStack createItem() {
         ItemStack item = new ItemStack(Material.CHEST);
         var meta = item.getItemMeta();
-        meta.setDisplayName("§6Platinum Auto-Sell Chest");
-        meta.setLore(java.util.List.of("§7Automatically sells eligible vanilla items",
-                "§7stored inside at regular intervals.", "§8Platinum utility"));
+        meta.customName(legacyComponent("§6Platinum Auto-Sell Chest"));
+        meta.lore(java.util.List.of(legacyComponent("§7Automatically sells eligible vanilla items"),
+                legacyComponent("§7stored inside at regular intervals."), legacyComponent("§8Platinum utility")));
         item.setItemMeta(meta);
         return identities.tag(item, ITEM_ID);
     }

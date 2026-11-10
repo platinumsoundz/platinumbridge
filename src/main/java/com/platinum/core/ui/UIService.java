@@ -1,5 +1,8 @@
 package com.platinum.core.ui;
 
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
+
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
@@ -9,6 +12,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Comparator;
+import java.time.Duration;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -47,8 +51,11 @@ public final class UIService implements AutoCloseable {
                 + Objects.requireNonNullElse(subtitle, "");
         boolean accepted = put(player, UIChannel.TITLE, payload, priority, durationTicks);
         if (accepted) {
-            player.sendTitle(Objects.requireNonNullElse(title, ""),
-                    Objects.requireNonNullElse(subtitle, ""), 5, 30, 10);
+            LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+            player.showTitle(Title.title(
+                    legacy.deserialize(Objects.requireNonNullElse(title, "")),
+                    legacy.deserialize(Objects.requireNonNullElse(subtitle, "")),
+                    Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(1_500), Duration.ofMillis(500))));
         }
         return accepted;
     }

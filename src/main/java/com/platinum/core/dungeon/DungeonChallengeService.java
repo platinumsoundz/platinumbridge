@@ -7,7 +7,6 @@ import com.platinum.core.quest.ProfileRewardTransaction;
 import com.platinum.core.profile.PlayerProfile;
 import java.io.IOException;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -47,6 +46,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private static final long RUN_TIMEOUT_MILLIS = 900_000L;
     private static final int SPAWN_RADIUS = 8;
 
+    private static final String LEGACY_RED = "§c";
+    private static final String LEGACY_YELLOW = "§e";
+    private static final String LEGACY_GOLD = "§6";
+    private static final String LEGACY_GREEN = "§a";
+
     private final Platinum plugin;
     private final DungeonRunCoordinator runs;
     private final QuestService quests;
@@ -70,26 +74,26 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (closed || leader == null || !leader.isOnline()) return false;
         String id = dungeonId == null ? "" : dungeonId.trim().toLowerCase(java.util.Locale.ROOT);
         if (!id.equals("crypt") && !id.equals("arena")) {
-            leader.sendMessage(ChatColor.RED + "That activity is not available.");
+            leader.sendMessage(LEGACY_RED + "That activity is not available.");
             return false;
         }
         if (!plugin.getConfig().getBoolean("core.dungeons.enabled", false)
                 || (id.equals("arena") && !plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false))
                 || !plugin.getConfig().getBoolean("core.quests.enabled", true) || !encounters.available()) {
-            leader.sendMessage(ChatColor.RED + "This dungeon activity is disabled or its encounter service is unavailable.");
+            leader.sendMessage(LEGACY_RED + "This dungeon activity is disabled or its encounter service is unavailable.");
             return false;
         }
         if (runs.activeCount() >= MAXIMUM_ACTIVE_RUNS || activeMobCount() >= MAXIMUM_SPAWNED_MOBS) {
-            leader.sendMessage(ChatColor.RED + "The dungeon activity limit has been reached. Try again shortly.");
+            leader.sendMessage(LEGACY_RED + "The dungeon activity limit has been reached. Try again shortly.");
             return false;
         }
         if (insideSpawnVillage(leader.getLocation())) {
-            leader.sendMessage(ChatColor.YELLOW + "Dungeon waves cannot be started inside the protected spawn village.");
+            leader.sendMessage(LEGACY_YELLOW + "Dungeon waves cannot be started inside the protected spawn village.");
             return false;
         }
         UUID partyLeader = plugin.getCommunityModule().service().partyLeader(leader.getUniqueId());
         if (partyLeader != null && !partyLeader.equals(leader.getUniqueId())) {
-            leader.sendMessage(ChatColor.YELLOW + "Only your party leader can start a dungeon run.");
+            leader.sendMessage(LEGACY_YELLOW + "Only your party leader can start a dungeon run.");
             return false;
         }
         UUID owner = partyLeader == null ? leader.getUniqueId() : partyLeader;
@@ -107,13 +111,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         boolean alreadyRunning = runs.activeRuns().stream()
                 .anyMatch(active -> active.participants().stream().anyMatch(participantIds::contains));
         if (alreadyRunning) {
-            leader.sendMessage(ChatColor.YELLOW + "You or a nearby party member already has an active dungeon run.");
+            leader.sendMessage(LEGACY_YELLOW + "You or a nearby party member already has an active dungeon run.");
             return false;
         }
         String runId = "dungeon-" + UUID.randomUUID().toString().replace("-", "");
         var run = runs.create(runId, id, owner, 3, System.currentTimeMillis(), RUN_TIMEOUT_MILLIS);
         if (run == null) {
-            leader.sendMessage(ChatColor.RED + "A new dungeon lobby could not be created.");
+            leader.sendMessage(LEGACY_RED + "A new dungeon lobby could not be created.");
             return false;
         }
         for (Player participant : participants) {
@@ -121,10 +125,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         if (!runs.start(runId, owner, System.currentTimeMillis())) {
             runs.leave(runId, owner, System.currentTimeMillis());
-            leader.sendMessage(ChatColor.RED + "The dungeon run could not start.");
+            leader.sendMessage(LEGACY_RED + "The dungeon run could not start.");
             return false;
         }
-        participants.forEach(player -> player.sendMessage(ChatColor.GOLD + "Dungeon started: "
+        participants.forEach(player -> player.sendMessage(LEGACY_GOLD + "Dungeon started: "
                 + (id.equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves."));
         boolean waveSpawned;
         try { waveSpawned = spawnWave(runs.snapshot(runId)); }
@@ -135,7 +139,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (!waveSpawned) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
-            leader.sendMessage(ChatColor.RED + "No safe, already-loaded area was available. No world changes were made.");
+            leader.sendMessage(LEGACY_RED + "No safe, already-loaded area was available. No world changes were made.");
             return false;
         }
         return true;
@@ -340,7 +344,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (killer == null || snapshot == null || !snapshot.participants().contains(killer.getUniqueId())) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
-            notifyParticipants(snapshot, ChatColor.RED + "A dungeon enemy was defeated by someone outside the expedition. The run was cancelled.");
+            notifyParticipants(snapshot, LEGACY_RED + "A dungeon enemy was defeated by someone outside the expedition. The run was cancelled.");
             return;
         }
         boolean contributionSaved;
@@ -349,7 +353,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (!contributionSaved) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
-            notifyParticipants(snapshot, ChatColor.RED + "Encounter records could not be saved. The run ended without a reward.");
+            notifyParticipants(snapshot, LEGACY_RED + "Encounter records could not be saved. The run ended without a reward.");
             return;
         }
         if (!remaining.isEmpty()) return;
@@ -359,13 +363,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (!encounterCompleted) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
-            notifyParticipants(snapshot, ChatColor.RED + "Encounter completion could not be saved. The run ended without a reward.");
+            notifyParticipants(snapshot, LEGACY_RED + "Encounter completion could not be saved. The run ended without a reward.");
             return;
         }
         if (!runs.advanceWave(runId, 0L, System.currentTimeMillis())) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
-            notifyParticipants(snapshot, ChatColor.RED + "The next encounter transition could not be saved. The run ended without a reward.");
+            notifyParticipants(snapshot, LEGACY_RED + "The next encounter transition could not be saved. The run ended without a reward.");
             return;
         }
         var updated = runs.snapshot(runId);
@@ -375,15 +379,15 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 Player participant = Bukkit.getPlayer(participantId);
                 if (participant != null && participant.isOnline() && awardParticipant(participant, runId)) {
                     quests.recordActivity(participant, "complete_dungeon");
-                    participant.sendMessage(ChatColor.GREEN + "Dungeon cleared! +50 Platinum XP and quest progress awarded.");
+                    participant.sendMessage(LEGACY_GREEN + "Dungeon cleared! +50 Platinum XP and quest progress awarded.");
                 } else if (participant != null && participant.isOnline()) {
-                    participant.sendMessage(ChatColor.RED + "The dungeon reward could not be saved. Please contact staff; no duplicate reward was issued.");
+                    participant.sendMessage(LEGACY_RED + "The dungeon reward could not be saved. Please contact staff; no duplicate reward was issued.");
                 }
             }
         } else if (!spawnWave(updated)) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
-            notifyParticipants(updated, ChatColor.RED + "The next wave could not be safely prepared. The run has ended without a reward.");
+            notifyParticipants(updated, LEGACY_RED + "The next wave could not be safely prepared. The run has ended without a reward.");
         }
     }
 
@@ -394,7 +398,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (!run.participants().contains(playerId)) continue;
             runs.fail(run.id(), System.currentTimeMillis());
             cleanupRun(run.id());
-            notifyParticipants(run, ChatColor.RED + "The dungeon run failed after a participant was defeated.");
+            notifyParticipants(run, LEGACY_RED + "The dungeon run failed after a participant was defeated.");
         }
     }
 
@@ -407,7 +411,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             var after = runs.snapshot(run.id());
             if (after != null && after.state() == DungeonRunCoordinator.State.CANCELLED) {
                 cleanupRun(run.id());
-                notifyParticipants(run, ChatColor.YELLOW + "The dungeon leader disconnected; the run was cancelled.");
+                notifyParticipants(run, LEGACY_YELLOW + "The dungeon leader disconnected; the run was cancelled.");
             }
         }
     }
@@ -425,7 +429,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         long now = System.currentTimeMillis();
         for (var expired : runs.expire(now)) {
             cleanupRun(expired.id());
-            notifyParticipants(expired, ChatColor.YELLOW + "The dungeon session timed out and was safely closed.");
+            notifyParticipants(expired, LEGACY_YELLOW + "The dungeon session timed out and was safely closed.");
         }
         for (var run : runs.activeRuns()) {
             Set<UUID> tracked = waveEntities.get(run.id());
@@ -439,7 +443,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 if (entity == null || !entity.isValid() || entity.isDead()) {
                     runs.fail(run.id(), now);
                     cleanupRun(run.id());
-                    notifyParticipants(run, ChatColor.RED + "A dungeon encounter was interrupted; no reward was issued.");
+                    notifyParticipants(run, LEGACY_RED + "A dungeon encounter was interrupted; no reward was issued.");
                     break;
                 }
             }

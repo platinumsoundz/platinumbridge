@@ -1,5 +1,8 @@
 package com.platinum.core.forge;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.profile.PlayerProfile;
@@ -197,13 +200,17 @@ public final class ForgeTransactionService {
         if (meta == null) throw new IllegalStateException("Item metadata is unavailable.");
         meta.getPersistentDataContainer().set(pathKey, PersistentDataType.STRING, definition.pathId());
         meta.getPersistentDataContainer().set(tierKey, PersistentDataType.INTEGER, definition.toTier());
-        meta.setDisplayName("§6" + definition.displayName());
-        List<String> lore = meta.hasLore() && meta.getLore() != null
-                ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-        lore.removeIf(line -> line != null && (line.startsWith("§8Forge Tier:") || line.startsWith("§7Rarity:")));
-        lore.add("§8Forge Tier: " + definition.toTier());
-        lore.add("§7Rarity: §f" + titleCase(definition.rarity().name()));
-        meta.setLore(lore);
+        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+        meta.customName(legacy.deserialize("§6" + definition.displayName()));
+        List<Component> lore = meta.lore() == null
+                ? new ArrayList<>() : new ArrayList<>(meta.lore());
+        lore.removeIf(line -> {
+            String serialized = legacy.serialize(line);
+            return serialized.startsWith("§8Forge Tier:") || serialized.startsWith("§7Rarity:");
+        });
+        lore.add(legacy.deserialize("§8Forge Tier: " + definition.toTier()));
+        lore.add(legacy.deserialize("§7Rarity: §f" + titleCase(definition.rarity().name())));
+        meta.lore(lore);
         if (!item.setItemMeta(meta)) {
             throw new IllegalStateException("The upgraded item metadata could not be applied.");
         }

@@ -1,5 +1,8 @@
 package com.platinum.core.shop;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.CreatureSpawner;
@@ -138,12 +141,16 @@ public final class NativeSpawnerService implements Listener {
         return state.getPersistentDataContainer().has(blockTypeKey, PersistentDataType.STRING);
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
     private ItemStack createItem(EntityType type) {
         ItemStack item = new ItemStack(Material.SPAWNER);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName("§6" + pretty(type) + " Spawner");
-        meta.setLore(List.of("§7Native Platinum mob spawner",
-                "§7Mob: §f" + type.name(), "§8Place to activate"));
+        meta.customName(legacyComponent("§6" + pretty(type) + " Spawner"));
+        meta.lore(List.of(legacyComponent("§7Native Platinum mob spawner"),
+                legacyComponent("§7Mob: §f" + type.name()), legacyComponent("§8Place to activate")));
         meta.getPersistentDataContainer().set(itemTypeKey, PersistentDataType.STRING, type.name());
         item.setItemMeta(meta);
         return item;
