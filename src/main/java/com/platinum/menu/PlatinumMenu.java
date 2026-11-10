@@ -523,7 +523,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
-        inventory.setItem(18, button(moduleEnabled("quests") ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,\n                moduleEnabled("quests") ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",\n                "Starter quests, objectives and rewards."));\n        inventory.setItem(19, button(moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,\n                moduleEnabled("community") ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",\n                "Friends, parties, guilds and mailbox."));\n        inventory.setItem(21, button(moduleEnabled("properties") ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,\n                moduleEnabled("properties") ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",\n                "Claim land, set your home and manage trusted visitors."));\n        inventory.setItem(23, button(moduleEnabled("movement-abilities")
+        inventory.setItem(18, button(moduleEnabled("quests") ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("quests") ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
+                "Starter quests, objectives and rewards."));
+        inventory.setItem(19, button(moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("community") ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",
+                "Friends, parties, guilds and mailbox."));
+        inventory.setItem(21, button(moduleEnabled("properties") ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("properties") ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",
+                "Claim land, set your home and manage trusted visitors."));
+        inventory.setItem(23, button(moduleEnabled("movement-abilities")
                         && plugin.getConfig().getBoolean("core.movement.enabled", true)
                         && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
                         ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
@@ -532,10 +541,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(24, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings" : ChatColor.GRAY + "HUD Settings • Disabled",
                 "Toggle your personal sidebar and player nameplate."));
-        if (plugin.getCapabilityService().allows(player, "admin.panel")) {
-            inventory.setItem(25, button(Material.COMPARATOR, ChatColor.GOLD + "RPG Systems Controls",
-                    "Configure movement, flight and mob feature gates.",
-                    "Some advanced mechanics are still being implemented."));
+        if (plugin.getCapabilityService().allows(player, "developer.tools")
+                || plugin.getCapabilityService().allows(player, "admin.panel")) {
+            inventory.setItem(25, button(Material.COMPARATOR, ChatColor.GOLD + "Developer Centre",
+                    "Spawn Village editor, versioned blueprints and administration tools."));
         }
         if (plugin.getCapabilityService().allows(player, "developer.tools")) {
             inventory.setItem(26, button(Material.REPEATER,
@@ -608,9 +617,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             else openCommunityPlayers(player,"friend");
             openCommunity(player);return;
         }
-        if(slot==11){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()&&service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the party.");openCommunity(player);return;}
-        if(slot==12){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()&&service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the guild.");else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunity(player);return;}
-        if(slot==14){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
+        if(slot==12){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the party.");}else if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
+        if(slot==14){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the guild.");}else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunity(player);return;}
         if(slot==16){openCommunityMail(player);return;}
         if(slot==19){openCommunityPlayers(player,"friend");return;}
         if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
@@ -691,7 +699,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openDeveloperCentre(Player player){
-        if(!plugin.getCapabilityService().allows(player,"developer.tools")\n                && !plugin.getCapabilityService().allows(player,"admin.panel")){player.sendMessage(ChatColor.RED+"Developer permission required.");return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.tools")
+                && !plugin.getCapabilityService().allows(player,"admin.panel")){player.sendMessage(ChatColor.RED+"Developer permission required.");return;}
         Inventory inventory=createInventory(MenuPage.DEVELOPER_CENTRE,ChatColor.DARK_PURPLE+"Developer Centre");
         if(plugin.getCapabilityService().allows(player,"developer.spawn-village"))
             inventory.setItem(10,button(Material.VILLAGER_SPAWN_EGG,ChatColor.LIGHT_PURPLE+"Spawn Village Editor","Edit Mode, versioned blueprints, preview and safe apply."));
