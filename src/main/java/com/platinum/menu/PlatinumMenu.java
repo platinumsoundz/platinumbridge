@@ -730,7 +730,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if("untrust".equals(action))choices.addAll(plugin.getPropertyModule().service().trusted(player));
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
-        else if("moderate".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId()))choices.add(online.getUniqueId());}
+        else if("moderate".equals(action)){var service=plugin.getCommunityModule().service();for(Player online:Bukkit.getOnlinePlayers())if(service.eligibleModerationTarget(player,online))choices.add(online.getUniqueId());}
         else{
             List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
             online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
