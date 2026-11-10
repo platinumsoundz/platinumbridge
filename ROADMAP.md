@@ -1,8 +1,8 @@
 # PlatinumBridge Master Roadmap
 
 **Current branch:** `feature/standalone-core`  
-**Last status review:** 2026-11-09  
-**Overall status:** Batch 0 and Batch 1 source foundations complete; Batch 2 player journey, persistence and shared content-instance contracts in progress; release not ready.  
+**Last status review:** 2026-11-10  
+**Overall status:** Batch 0, Batch 1 and Batch 2 source implementation complete; build/runtime/feature verification remains outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
 
 ## Product goal
@@ -16,9 +16,9 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Area | Current state | Next proof required |
 |---|---|---|
 | Standalone plugin/bootstrap | Native modules registered; missing TradeModule construction corrected | Successful build, clean Paper boot, enable/disable smoke test |
-| Player profiles | UUID-keyed profile module; schema 6 exact counters, generic owned-content IDs and unique instances; backup recovery; backup-aware delete/existence | Simulated write failures, full migration matrix and restart verification |
-| Skills/progression | Native 11-skill catalogue; exact long counters; detail GUI; action awards connected for all 11 skills | Runtime balance/anti-exploit checks, full GUI path and autosave recovery verification |
-| Nether Star menu | Central menu; profile links to progression/skills; skill detail page added | Verify every click path, role visibility, Java/Bedrock behaviour and no dead ends |
+| Player profiles | UUID-keyed profiles; schema 6 exact counters, generic owned-content IDs and unique instances; backup recovery; backup-aware delete/existence; save failures enter diagnostics | Build/test execution, full migration matrix and restart verification |
+| Skills/progression | Native 11-skill catalogue; exact long counters; action awards for all 11 skills; profile-linked skill/detail GUI | Runtime balance/anti-exploit checks and autosave recovery verification |
+| Nether Star menu | Central menu; profile links to progression/skills; skill detail page; owned-content/instance counts shown in profile | Runtime click-path, role visibility, Java/Bedrock and inventory-safety verification |
 | Economy/shop | Native economy, catalogue, Auto-Sell Chest and spawner items present | Purchase/sell atomicity, inventory rollback, anti-dupe and GUI acceptance |
 | Survival | Thirst, stamina, temperature, injuries, medical items, Blood Moon and Acid Rain present | Balance, persistence, damage edge cases, HUD and event tests |
 | Combat/items | Platinum Sword identity and modifier foundation present | Damage tests, item identity migration and combat rules |
@@ -41,7 +41,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] Add typed safety-critical configuration validation, safe reload and read-only preview.
 - [x] Add named capabilities, audit-failure diagnostics and the searchable Nether Star diagnostics dashboard.
 - [x] Add focused unit tests for diagnostics, search, dependency cycles, circuit breakers, configuration, capabilities and bootstrap continuation.
-- [ ] Document profile schema/version and backup/restore boundaries (follow-on player-data work).
+- [x] Document profile schema/version and backup/restore boundaries (Batch 2).
 
 **Batch A source exit:** shared diagnostics and lifecycle safety foundations are implemented and tests are committed. Build/package and Paper runtime evidence remain separate release gates. No live deployment.
 
