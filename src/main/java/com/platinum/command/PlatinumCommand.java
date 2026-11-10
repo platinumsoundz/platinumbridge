@@ -39,6 +39,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "world".equalsIgnoreCase(args[0])) {
+            handleWorldProfile(sender);
+            return true;
+        }
         if (args.length > 0 && "balance".equalsIgnoreCase(args[0])) {
             handleBalance(sender, args);
             return true;
@@ -172,6 +176,27 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+
+    /** Read-only world profile status; intentionally available to ordinary players. */
+    private void handleWorldProfile(CommandSender sender) {
+        if (sender instanceof Player player) {
+            var profile = plugin.getWorldProfile(player.getWorld());
+            sender.sendMessage(ChatColor.GOLD + "PLATINUM WORLD PROFILE");
+            sender.sendMessage(ChatColor.WHITE + "World: " + ChatColor.AQUA + player.getWorld().getName());
+            sender.sendMessage(ChatColor.WHITE + "Profile: " + ChatColor.AQUA + profile.id());
+            sender.sendMessage(ChatColor.WHITE + "Mode: " + ChatColor.AQUA + profile.kind().name());
+            sender.sendMessage(ChatColor.GRAY + "This is a read-only status check; no gameplay provider is changed.");
+            return;
+        }
+
+        sender.sendMessage(ChatColor.GOLD + "PLATINUM WORLD PROFILES");
+        for (org.bukkit.World world : Bukkit.getWorlds()) {
+            var profile = plugin.getWorldProfile(world);
+            sender.sendMessage(ChatColor.WHITE + world.getName() + ChatColor.GRAY + " -> "
+                    + ChatColor.AQUA + profile.id() + ChatColor.GRAY + " (" + profile.kind().name() + ")");
+        }
+    }
 
     private void handleModeration(CommandSender sender,String[] args){
         if(!(sender instanceof Player moderator)){sender.sendMessage(ChatColor.RED+"Moderation actions must be performed in-game by an authorised staff member.");return;}
