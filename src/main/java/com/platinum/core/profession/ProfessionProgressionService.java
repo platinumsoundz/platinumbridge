@@ -44,6 +44,12 @@ public final class ProfessionProgressionService {
         return true;
     }
 
+    public boolean clearActiveJob(PlayerProfile profile, boolean confirmed) {
+        if (!confirmed) return false;
+        profile.setLongStatistic("professions.active-job", 0L);
+        return true;
+    }
+
     public String activeJob(PlayerProfile profile) {
         long selected = profile.longStatistic("professions.active-job");
         return professions.stream().filter(id -> jobCode(id) == selected).findFirst().orElse("");
