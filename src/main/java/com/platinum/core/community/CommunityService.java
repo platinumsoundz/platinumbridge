@@ -180,10 +180,11 @@ public final class CommunityService implements Listener {
         return save(y,owner,"community.guild.rank",target.toString());
     }
     public synchronized boolean awardGuildXp(Player member,long amount){
-        if(amount<=0)return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
+        if(amount<=0||!plugin.getConfig().getBoolean("core.community.enabled",true))return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
         YamlConfiguration y=copy();String path="guilds."+id;long xp=Math.max(0,y.getLong(path+".xp",0));
         int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));
-        long next=Math.min(1_000_000_000L,xp+Math.min(1000,amount));int newLevel=level;
+        long boundedXp=Math.min(1_000_000_000L,xp);long addition=Math.min(1000,amount);
+        long next=boundedXp>1_000_000_000L-addition?1_000_000_000L:boundedXp+addition;int newLevel=level;
         while(newLevel<10&&next>=newLevel*100L)newLevel++;
         y.set(path+".xp",next);y.set(path+".level",newLevel);
         return save(y,member,"community.guild.progress",id.toString());
