@@ -578,16 +578,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory = createInventory(MenuPage.ADVENTURE, ChatColor.DARK_GREEN + "Adventure & Bestiary");
         boolean ready = moduleEnabled("adventure") && plugin.getConfig().getBoolean("core.adventure.enabled", false);
         var adventure = plugin.getAdventureModule();
+        List<String> bestiaryLore = adventure.bestiarySummary(player);
+        if (bestiaryLore.isEmpty()) bestiaryLore = List.of("No creature discoveries yet.");
         inventory.setItem(10, button(ready && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false)
                         ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                ready ? ChatColor.LIGHT_PURPLE + "Bestiary" : ChatColor.GRAY + "Bestiary • Coming Soon",
-                ready ? "Creature species discovered: " + adventure.bestiaryDiscoveries(player)
-                        : "Enable the adventure and bestiary switches after staging verification."));
+                ready ? ChatColor.LIGHT_PURPLE + "Bestiary • " + adventure.bestiaryDiscoveries(player) : ChatColor.GRAY + "Bestiary • Coming Soon",
+                bestiaryLore.toArray(String[]::new)));
+        List<String> biomeLore = adventure.explorationSummary(player);
+        if (biomeLore.isEmpty()) biomeLore = List.of("No biomes discovered yet.");
         inventory.setItem(12, button(ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false)
                         ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
-                ready ? ChatColor.AQUA + "Exploration" : ChatColor.GRAY + "Exploration • Coming Soon",
-                ready ? "Biomes discovered: " + adventure.biomeDiscoveries(player)
-                        : "Biome discovery is independently configurable."));
+                ready ? ChatColor.AQUA + "Exploration • " + adventure.biomeDiscoveries(player) : ChatColor.GRAY + "Exploration • Coming Soon",
+                biomeLore.toArray(String[]::new)));
         inventory.setItem(14, button(ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)
                         ? Material.BONE : Material.GRAY_STAINED_GLASS_PANE,
                 ready ? ChatColor.GREEN + "Companions" : ChatColor.GRAY + "Companions • Coming Soon",
