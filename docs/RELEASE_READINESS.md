@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batch 2 player journey and persistence integration complete in source; see `docs/ACTIVE_WORK.md` for exact branch HEAD.  
+**Latest documented source tranche:** Batch 3 survival/RPG/environment integration complete in source; see `docs/ACTIVE_WORK.md` for exact branch HEAD.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0, Batch 1 and Batch 2 source implementation are complete. Batch 2 now connects profile persistence, all 11 native skill award sources, canonical item/content identity, unique player-owned instances, Nether Star profile/skills navigation, reward-provider failure isolation and economy audit handling. Profile persistence failures are recorded in diagnostics; partial reward failures continue independent providers but remain non-replayable. Focused Batch 2 tests total 35 and are committed but not executed in a verified build. The source milestone is complete; build/package, clean Paper startup and player acceptance remain separate release gates.
+Batch 0, Batch 1, Batch 2 and Batch 3 source implementation are complete. Batch 3 hardens the existing survival/RPG/environment systems with elapsed-time rate scaling, independent feature switches, bounded survival configuration, safe medical treatment persistence, event lifecycle cleanup, per-player/world failure isolation, survival HUD status and Admin & Developer Nether Star controls. Batch 3 adds 9 focused tests; like the 35 Batch 2 tests and 16 Batch 1 tests, they are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
 
 ## 2. Evidence labels
 
@@ -39,7 +39,7 @@ A feature may be implemented without being build-, runtime- or feature-verified.
 - **Movement and combat:** ability service foundation, legacy movement mechanics, central combat modifier pipeline and Platinum Sword damage modifier.
 - **Items:** canonical persistent item identity; Platinum Sword and Sleeve prototype scope.
 - **Economy and shop:** native economy provider, shop catalogue (101 explicit products plus generated vanilla catalogue), Auto-Sell Chest and whitelisted native spawner items.
-- **Survival:** thirst, stamina, body temperature, injuries/conditions, medical items/recipes, Blood Moon hostile-mob buffs, Acid Rain exposure and armour protection.
+- **Survival:** thirst, stamina, body temperature, injuries/conditions, medical items/recipes, Blood Moon hostile-mob buffs, Acid Rain exposure and armour protection. Batch 3 adds elapsed-time-consistent simulation, independent feature toggles, safe treatment persistence, diagnostics isolation and Admin/Nether Star controls.
 - **Forge:** upgrade definitions/registry, validation and transaction service, item identity tags and a Nether Star entry. Initial blueprints are disabled.
 - **Trading:** player requests, request inbox, shared escrow inventory and confirmation workflow through the Nether Star menu. Escrow is currently in-memory and has no crash recovery.
 
@@ -62,7 +62,7 @@ These are source-level observations. They are not a claim that each system has p
 - Durable economy and trade transaction journals with restart recovery.
 - Complete trade currency transfer and escrow recovery.
 - Full skill trees, attributes, perks, unlock/respec journey.
-- Complete survival HUD, event phases/rewards/history, zombie hordes, supply drops and stamina costs for jump/swing.
+- Further survival expansion remains: full event phases/rewards/history, zombie hordes, supply drops, shelter-quality scoring, contamination/disease outbreaks and medical stations. Jump/swing stamina hooks exist in source but still need runtime balance/anti-exploit verification.
 - Full combat tags, safe zones, mob levels, elite mobs, bosses and encounter rewards.
 - Advanced player traversal (wall-running/climbing, ceiling traversal, grappling, gliding and aerial equipment) remains planned; the existing movement ability foundation is not equivalent to these complete systems.
 - Configurable mob movement archetypes, ranks, level scaling and difficulty presets are specified in [Mob Behaviour & Difficulty](MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md), but are not yet implemented.
@@ -86,7 +86,7 @@ Do not show incomplete systems as purchasable or usable. A Coming soon item shou
 - No successful clean Gradle build has been recorded for the current source.
 - No verified current PlatinumBridge JAR or checksum is available.
 - No clean Paper enable/disable, restart, Java/Bedrock or player acceptance test is recorded.
-- The added automated tests are committed but have not been executed in a verified build. Batch 2 contributes 35 focused test cases (including schema-0 migration and failed reward transaction non-replay); the suite pass status is unknown until actually run.
+- The added automated tests are committed but have not been executed in a verified build. Batch 1 added/extended 16 focused cases, Batch 2 35 and Batch 3 9; no suite pass status is claimed until they are actually run.
 
 **Release gate:** a successful clean build, test reports, verified JAR and clean disposable Paper startup are required before private installation. This is a release-evidence requirement; source development continues independently.
 
