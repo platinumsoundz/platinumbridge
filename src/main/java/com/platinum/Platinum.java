@@ -99,6 +99,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private SpawnVillageModule spawnVillageModule;
     private QuestModule questModule;
     private CommunityModule communityModule;
+    private com.platinum.core.marketplace.MarketplaceModule marketplaceModule;
     private PropertyModule propertyModule;
     private AdventureModule adventureModule;
     private VehicleModule vehicleModule;
@@ -178,6 +179,8 @@ public class Platinum extends JavaPlugin implements Listener {
             spawnVillageModule = moduleRegistry.registerSafely("spawn-village", SpawnVillageModule::new);
             questModule = moduleRegistry.registerSafely("quests", QuestModule::new);
             communityModule = moduleRegistry.registerSafely("community", CommunityModule::new);
+            marketplaceModule = moduleRegistry.registerSafely("marketplace",
+                    com.platinum.core.marketplace.MarketplaceModule::new);
             propertyModule = moduleRegistry.registerSafely("properties", PropertyModule::new);
             adventureModule = moduleRegistry.registerSafely("adventure", AdventureModule::new);
             vehicleModule = moduleRegistry.registerSafely("vehicles", VehicleModule::new);
@@ -456,6 +459,11 @@ public class Platinum extends JavaPlugin implements Listener {
     public CommunityModule getCommunityModule() {
         if (communityModule == null) throw new IllegalStateException("Community module is not initialized.");
         return communityModule;
+    }
+
+    public com.platinum.core.marketplace.MarketplaceModule getMarketplaceModule() {
+        if (marketplaceModule == null) throw new IllegalStateException("Marketplace module is not initialized.");
+        return marketplaceModule;
     }
 
     public PropertyModule getPropertyModule() {
