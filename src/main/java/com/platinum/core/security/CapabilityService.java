@@ -38,6 +38,7 @@ public final class CapabilityService {
         service.register(new Capability("developer.tools", "platinum.developer", "Open developer tools."));
         service.register(new Capability("developer.settings", "platinum.developer", "Change registered developer settings."));
         service.register(new Capability("developer.diagnostics", "platinum.developer", "Inspect detailed diagnostics."));
+        service.register(new Capability("developer.spawn-village", "platinum.developer", "Edit and apply spawn-village blueprints."));
         return service;
     }
 
