@@ -124,10 +124,7 @@ public final class EconomyService {
                 EconomyResult success = new EconomyResult(EconomyResult.Status.SUCCESS, transactionId,
                         providerId, amount, outcome.balanceAfter(), "Transaction completed.");
                 completedTransactions.put(transactionId, success);
-                audit.record("SYSTEM", null, deposit ? "economy.deposit" : "economy.withdraw",
-                        accountId.toString(), "SUCCESS",
-                        "transaction=" + transactionId + ", amount=" + amount + ", provider=" + providerId
-                                + ", reason=" + Objects.requireNonNullElse(reason, ""));
+                auditSafely(deposit, accountId, transactionId, amount, providerId, reason);
                 return success;
             }
 
@@ -146,14 +143,29 @@ public final class EconomyService {
             EconomyResult success = new EconomyResult(EconomyResult.Status.SUCCESS, transactionId,
                     providerId, amount, after, "Transaction completed.");
             completedTransactions.put(transactionId, success);
-            audit.record("SYSTEM", null, deposit ? "economy.deposit" : "economy.withdraw",
-                    accountId.toString(), "SUCCESS",
-                    "transaction=" + transactionId + ", amount=" + amount + ", provider=" + providerId
-                            + ", reason=" + Objects.requireNonNullElse(reason, ""));
+            auditSafely(deposit, accountId, transactionId, amount, providerId, reason);
             return success;
         } catch (RuntimeException exception) {
             return result(EconomyResult.Status.PROVIDER_ERROR, transactionId, amount, null,
                     "Economy provider error: " + exception.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * The balance transaction is already durable when this is called. An audit
+     * writer failure must not turn a committed payment into a reported failure,
+     * because callers could otherwise retry an operation that already happened.
+     */
+    private void auditSafely(boolean deposit, UUID accountId, String transactionId,
+                             BigDecimal amount, String providerId, String reason) {
+        try {
+            audit.record("SYSTEM", null, deposit ? "economy.deposit" : "economy.withdraw",
+                    accountId.toString(), "SUCCESS",
+                    "transaction=" + transactionId + ", amount=" + amount + ", provider=" + providerId
+                            + ", reason=" + Objects.requireNonNullElse(reason, ""));
+        } catch (RuntimeException auditFailure) {
+            // Preserve the committed transaction outcome; AuditLogService owns
+            // its queue diagnostics and recovery path.
         }
     }
 
