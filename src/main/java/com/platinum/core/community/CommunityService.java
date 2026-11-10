@@ -156,11 +156,11 @@ public final class CommunityService implements Listener {
             offline.ban(clean,expires,source);
             var createdBan=Bukkit.getBanList(BanList.Type.PROFILE).getBanEntry(offline.getPlayerProfile());
             if(createdBan==null||!source.equals(createdBan.getSource())){Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());return false;}
-        }catch(RuntimeException failure){if(offline.isBanned())offline.setBanned(false);return false;}
+        }catch(RuntimeException failure){if(offline.isBanned())Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());return false;}
         YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
         y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".source",source);y.set(banPath+".reason",clean);
         recordModeration(y,moderator,"TEMPBAN",target.getUniqueId().toString(),clean,until);
-        if(!saveModeration(y)){offline.setBanned(false);return false;}
+        if(!saveModeration(y)){Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());return false;}
         audit(moderator,"moderation.tempban",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
         target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
         moderator.sendMessage(ChatColor.GREEN+targetName+" has been temporarily banned.");return true;
@@ -175,7 +175,7 @@ public final class CommunityService implements Listener {
         String expectedSource=y.getString(banPath+".source","");
         var currentBan=Bukkit.getBanList(BanList.Type.PROFILE).getBanEntry(offline.getPlayerProfile());
         if(currentBan==null||expectedSource.isBlank()||!expectedSource.equals(currentBan.getSource()))return false;
-        offline.setBanned(false);y.set(banPath,null);
+        Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());y.set(banPath,null);
         recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
         audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+targetName+" has been unbanned.");return true;
