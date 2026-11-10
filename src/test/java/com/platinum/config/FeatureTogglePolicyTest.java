@@ -1,0 +1,31 @@
+package com.platinum.config;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class FeatureTogglePolicyTest {
+    @Test
+    void childFeaturesAreBlockedUntilTheirParentIsEnabled() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.adventure.enabled", false);
+        config.set("core.adventure.pets.enabled", true);
+        config.set("core.vehicles.enabled", false);
+        config.set("core.vehicles.garage.enabled", true);
+
+        assertTrue(FeatureTogglePolicy.isBlocked(config, "core.adventure.pets.enabled"));
+        assertTrue(FeatureTogglePolicy.isBlocked(config, "core.vehicles.garage.enabled"));
+        assertFalse(FeatureTogglePolicy.isBlocked(config, "core.adventure.enabled"));
+    }
+
+    @Test
+    void parentSwitchesExposeOnlyTheirOwnChildren() {
+        assertEquals(4, FeatureTogglePolicy.childrenOf("core.adventure.enabled").size());
+        assertEquals(2, FeatureTogglePolicy.childrenOf("core.vehicles.enabled").size());
+        assertTrue(FeatureTogglePolicy.childrenOf("core.unknown.enabled").isEmpty());
+        assertEquals("core.adventure.enabled",
+                FeatureTogglePolicy.requiredParent("core.adventure.bestiary.enabled"));
+        assertNull(FeatureTogglePolicy.requiredParent("core.vehicles.enabled"));
+    }
+}
