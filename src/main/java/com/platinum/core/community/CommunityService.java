@@ -197,8 +197,7 @@ public final class CommunityService implements Listener {
             var createdBan = profileBans.addBan(offline.getPlayerProfile(), clean, expires, source);
             if (createdBan == null || !source.equals(createdBan.getSource())) {
                 pardonOnlyOurBan(targetName, source);
-                return false;
-            }
+                return false;            }
         } catch (RuntimeException failure) {
             pardonOnlyOurBan(targetName, source);
             return false;
@@ -213,7 +212,7 @@ public final class CommunityService implements Listener {
     }
     private void pardonOnlyOurBan(String targetName,String expectedSource) {
         try {
-            org.bukkit.BanList<org.bukkit.profile.PlayerProfile> profileBans = Bukkit.getBanList(BanListType.PROFILE);
+            var profileBans = Bukkit.getBanList(BanListType.PROFILE);
             var entry = profileBans.getBanEntry(Bukkit.getOfflinePlayer(targetName).getPlayerProfile());
             if (entry != null && expectedSource.equals(entry.getSource())) {
                 entry.remove();
@@ -397,8 +396,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean acceptGuildInvite(Player actor,UUID guild){
         YamlConfiguration y=copy();String path="guild-invites."+actor.getUniqueId();List<String> invites=new ArrayList<>(y.getStringList(path));
-        if(!invites.remove(guild.toString())||guildId(actor.getUniqueId())!=null)return false;
-        String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
+        if(!invites.remove(guild.toString())||guildId(actor.getUniqueId())!=null)return false;        String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
         if(members.isEmpty()||members.size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
         members.add(actor.getUniqueId().toString());y.set(membersPath,members);y.set(path,invites);
         y.set("guilds."+guild+".roles."+actor.getUniqueId(),"member");
@@ -597,8 +595,7 @@ public final class CommunityService implements Listener {
     }
     @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
     @EventHandler public void onQuit(PlayerQuitEvent event){
-        UUID id=event.getPlayer().getUniqueId();
-        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);
+        UUID id=event.getPlayer().getUniqueId();        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);
         pendingTeleports.remove(id);
         pendingTeleports.values().forEach(requests->requests.removeIf(request->request.requester().equals(id)));
         pendingTeleports.entrySet().removeIf(entry->entry.getValue().isEmpty());
