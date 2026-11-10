@@ -1,7 +1,8 @@
 package com.platinum.core.mob;
 
-import com.platinum.Platinum;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;import com.platinum.Platinum;
 
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
@@ -143,7 +144,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(pursuit);
         setNext(mob, aerialCooldownKey, now,
                 config.getLong("core.mobs.movement.aerial-hunter-cooldown-ms", 7_000L));
-        announceNearby(mob, ChatColor.AQUA + "✈ " + mob.getType().name().replace('_', ' ') + " dives!");
+        announceNearby(mob, legacy(NamedTextColor.AQUA, "") + "✈ " + mob.getType().name().replace('_', ' ') + " dives!");
         return true;
     }
 
@@ -166,7 +167,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(pursuit);
         setNext(mob, aquaticCooldownKey, now,
                 config.getLong("core.mobs.movement.aquatic-hunter-cooldown-ms", 6_000L));
-        announceNearby(mob, ChatColor.BLUE + "≈ " + mob.getType().name().replace('_', ' ') + " surges!");
+        announceNearby(mob, legacy(NamedTextColor.BLUE, "") + "≈ " + mob.getType().name().replace('_', ' ') + " surges!");
         return true;
     }
 
@@ -189,7 +190,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(burst);
         setNext(mob, crawlerCooldownKey, now,
                 config.getLong("core.mobs.movement.crawler-cooldown-ms", 5_500L));
-        announceNearby(mob, ChatColor.DARK_GREEN + "⌁ " + mob.getType().name().replace('_', ' ') + " scampers!");
+        announceNearby(mob, legacy(NamedTextColor.DARK_GREEN, "") + "⌁ " + mob.getType().name().replace('_', ' ') + " scampers!");
         return true;
     }
 
@@ -210,7 +211,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(impulse);
         setNext(mob, groundCooldownKey, now,
                 config.getLong("core.mobs.movement.ground-hunter-cooldown-ms", 8_000L));
-        announceNearby(mob, ChatColor.RED + "⚔ " + mob.getType().name().replace('_', ' ') + " lunges!");
+        announceNearby(mob, legacy(NamedTextColor.RED, "") + "⚔ " + mob.getType().name().replace('_', ' ') + " lunges!");
         return true;
     }
 
@@ -236,7 +237,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(dodge);
         setNext(mob, skirmisherCooldownKey, now,
                 config.getLong("core.mobs.movement.skirmisher-cooldown-ms", 6_000L));
-        announceNearby(mob, ChatColor.YELLOW + "↔ " + mob.getType().name().replace('_', ' ') + " dodges!");
+        announceNearby(mob, legacy(NamedTextColor.YELLOW, "") + "↔ " + mob.getType().name().replace('_', ' ') + " dodges!");
         return true;
     }
 
@@ -254,7 +255,7 @@ public final class MobBehaviourModule implements PlatinumModule {
         mob.setVelocity(velocity);
         setNext(mob, climbingCooldownKey, now,
                 config.getLong("core.mobs.movement.climbing-cooldown-ms", 5_000L));
-        announceNearby(mob, ChatColor.GREEN + "↑ Spider climbing boost!");
+        announceNearby(mob, legacy(NamedTextColor.GREEN, "") + "↑ Spider climbing boost!");
         return true;
     }
 
@@ -317,4 +318,8 @@ public final class MobBehaviourModule implements PlatinumModule {
     private double clamp(double value, double minimum, double maximum) {
         return Math.max(minimum, Math.min(maximum, value));
     }
+    private static String legacy(NamedTextColor color, String value) {
+        return LegacyComponentSerializer.legacySection().serialize(Component.text(value, color));
+    }
+
 }
