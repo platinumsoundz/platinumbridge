@@ -11,6 +11,8 @@ core:
         kind: PLATINUM
     assignments: {}
   atlas:
+    # Atlas points are separate from global currency and character XP.
+    reward-points-per-discovery: 1
     landmarks:
       # Explicit landmark entries only; no automatic world scan is enabled.
       enabled: false
