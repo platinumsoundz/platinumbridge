@@ -352,3 +352,7 @@ The Batch 6 spawn-village scope must include a dedicated Nether Star Developer C
 - Saving blueprint data and applying/rebuilding the blueprint in the world are separate operations. Any rebuild/restore requires a preview and explicit confirmation, a bounded per-tick block budget, protection checks and safe rollback.
 - Edit Mode automatically ends on logout, permission revocation, world change, timeout or plugin shutdown; unsaved changes are clearly warned about and are not silently committed.
 - Every save/restore/discard action is audited. The feature is independently configurable and remains unavailable if the designated region or protection status cannot be validated.
+
+### Staff roles and moderator workflow — explicit design direction
+
+The community/admin roadmap must provide a least-privilege staff role between player and administrator. A moderator may handle player reports, chat/player conduct, warnings, mutes, kicks and time-limited bans where authorised; review evidence and staff history; and help host approved community events. Moderators do not automatically receive owner, operator, console, file, economy-edit, configuration, world-backup/restore or Developer Centre permissions. Spawn-village editing remains a dedicated developer capability. All staff actions are permission-checked, reason-recorded and audited; sensitive/permanent actions can require senior review. Roles are configurable and revocable, and staff activity is visible to the owner.
