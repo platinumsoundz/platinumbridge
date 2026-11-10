@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batch 0–9 source implementation scopes are complete; build, test, runtime and feature verification remain open.
+**Status:** Batches 0–9 source implementation scopes are complete; Batch 10 is in progress with character-build UI, persistent profession cooldown and rotating HUD source slices delivered. Build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -64,7 +64,7 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Source exit:** achieved. **Test-candidate exit:** still requires a real, traceable JAR and basic lifecycle acceptance on a disposable server. This is the first user-test handover, not public release.
 
 ### Batch 10 — Unified character progression, skills, professions and HUD
-**Status: IN PROGRESS — core character-build/active-job source slice delivered; see [Batch 10 Progress](BATCH_10_PROGRESS.md). Full source exit and verification remain open.**
+**Status: IN PROGRESS — core character-build/active-job source slice delivered; see [Batch 10 Progress](BATCH_10_PROGRESS.md). Full source exit and verification remain open; current slice also adds persistent profession cooldowns, idempotent prestige, rotating Player/Survival sidebar panels and startup restoration of mob nameplates.**
 - One authoritative character-stat and derived-attribute model; skill trees, prerequisites, passive perks, active abilities, specialisations, mastery/prestige and safe respec. (Build service, tree prerequisites, three specialisations, derived snapshots, confirmed respec, prestige foundation and Nether Star build UI added; interactive acceptance remains open.)
 - Finish all eleven skill/profession loops with anti-farm rules, balanced rewards, job selection/progression and clear player feedback. (Active job selection and a matching-action XP bonus are now profile-backed and selectable in the Nether Star Professions page; full action-loop audit remains open.)
 - Complete profile, achievements, titles, collections/bestiary, player statistics and privacy controls.
