@@ -186,7 +186,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
             case HANDBOOK -> { if(slot==26)openMain(player); }
             case QUESTS -> handleQuestClick(player, slot);
-            case ACHIEVEMENTS -> { if(slot==26)openQuestBoard(player); }
+            case ACHIEVEMENTS -> { if(slot==22)openTitles(player); else if(slot==26)openQuestBoard(player); }
+            case TITLES -> handleTitlesClick(player,slot);
             case COMMUNITY -> handleCommunityClick(player, slot);
             case COMMUNITY_PLAYERS -> handleCommunityPlayersClick(player, holder.payload, slot);
             case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
@@ -638,14 +639,45 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory=createInventory(MenuPage.ACHIEVEMENTS,ChatColor.DARK_PURPLE+"Achievements");
         var questService=plugin.getQuestModule().service();var states=questService.achievements(player);int[] slots={10,11,12,13,14,15,16};
         inventory.setItem(4,button(Material.NETHER_STAR,ChatColor.GOLD+"Achievement Points: "+questService.achievementPoints(player),
-                "Each unlocked achievement awards 10 points.","Points are saved to your Platinum profile."));
+                "Each unlocked achievement awards 10 points.","Unlocks are saved to your Platinum profile."));
         for(int i=0;i<states.size()&&i<slots.length;i++){
             var state=states.get(i);var a=state.achievement();
             inventory.setItem(slots[i],button(state.unlocked()?Material.LIME_DYE:a.icon(),
                     (state.unlocked()?ChatColor.GREEN:ChatColor.GRAY)+a.title(),a.description(),
-                    state.unlocked()?"UNLOCKED":"LOCKED"));
+                    state.unlocked()?"UNLOCKED":"LOCKED",
+                    state.unlocked()?"Reward: title and cosmetic collection emblem":"Reward: title and cosmetic collection emblem"));
         }
+        inventory.setItem(22,button(Material.NAME_TAG,ChatColor.AQUA+"Title Collection","Choose an achievement title you have unlocked."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+
+    private void openTitles(Player player){
+        Inventory inventory=createInventory(MenuPage.TITLES,ChatColor.DARK_AQUA+"Title Collection");
+        var service=plugin.getQuestModule().service();var states=service.titleStates(player);
+        int[] slots={10,11,12,13,14,15,16};
+        inventory.setItem(4,button(Material.NAME_TAG,ChatColor.GOLD+"Unlocked Cosmetics: "+service.unlockedCosmetics(player).size(),
+                "Achievement emblems are stored in your profile collection.",
+                "Visual cosmetic rendering will be connected to the resource-pack layer."));
+        for(int i=0;i<states.size()&&i<slots.length;i++){
+            var state=states.get(i);
+            inventory.setItem(slots[i],button(state.selected()?Material.ENCHANTED_BOOK:state.unlocked()?Material.WRITABLE_BOOK:Material.GRAY_DYE,
+                    (state.selected()?ChatColor.GOLD:state.unlocked()?ChatColor.GREEN:ChatColor.GRAY)+state.name(),
+                    state.unlocked()?(state.selected()?"Currently selected":"Click to select this title"):"Unlock by completing its achievement.",
+                    state.selected()?"SELECTED":state.unlocked()?"UNLOCKED":"LOCKED"));
+        }
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleTitlesClick(Player player,int slot){
+        if(slot==26){openAchievements(player);return;}
+        int[] slots={10,11,12,13,14,15,16};var states=plugin.getQuestModule().service().titleStates(player);
+        for(int i=0;i<slots.length&&i<states.size();i++)if(slot==slots[i]){
+            var state=states.get(i);
+            if(state.unlocked())plugin.getQuestModule().service().selectTitle(player,state.id());
+            else player.sendMessage(ChatColor.RED+"Complete the matching achievement to unlock this title.");
+            openTitles(player);return;
+        }
     }
 
     public void openCommunity(Player player){
@@ -2415,7 +2447,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
