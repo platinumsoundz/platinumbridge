@@ -12,6 +12,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.generator.structure.Structure;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
@@ -192,6 +193,111 @@ public final class SpawnVillageService implements Listener {
                 (float) plugin.getConfig().getDouble(path + "yaw"),
                 (float) plugin.getConfig().getDouble(path + "pitch"));
         return region.contains(target) && safeSpawnLocation(target);
+    }
+
+    /**
+     * Finds the closest already-generated village to the world's normal spawn,
+     * chooses a safe ground-level arrival point, and configures a compact protected hub region.
+     * The search never asks the server to generate unexplored chunks.
+     */
+    public Result scanNearestVillageAndSetSpawn(World world, int radiusChunks) {
+        if (!enabled()) return new Result(false, "Spawn village tools are disabled.", 0);
+        if (world == null) return new Result(false, "No target world is available.", 0);
+        int radius = Math.max(16, Math.min(1024, radiusChunks));
+        Location origin = world.getSpawnLocation();
+        Structure[] villageTypes = {
+                Structure.VILLAGE_PLAINS, Structure.VILLAGE_DESERT,
+                Structure.VILLAGE_SAVANNA, Structure.VILLAGE_SNOWY,
+                Structure.VILLAGE_TAIGA
+        };
+        Location nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Structure villageType : villageTypes) {
+            var found = world.locateNearestStructure(origin, villageType, radius, false);
+            if (found == null) continue;
+            Location candidate = found.getLocation();
+            double distance = origin.distanceSquared(candidate);
+            if (distance < nearestDistance) {
+                nearest = candidate;
+                nearestDistance = distance;
+            }
+        }
+        if (nearest == null) {
+            return new Result(false, "No already-generated village was found within " + radius
+                    + " chunks of the world's current spawn. No settings were changed.", 0);
+        }
+
+        Location arrival = findSafeVillageArrival(nearest);
+        if (arrival == null) {
+            return new Result(false, "A village was found, but no safe ground-level arrival point was found nearby. No settings were changed.", 0);
+        }
+
+        int minX = arrival.getBlockX() - 16;
+        int maxX = arrival.getBlockX() + 16;
+        int minZ = arrival.getBlockZ() - 16;
+        int maxZ = arrival.getBlockZ() + 16;
+        int minY = Math.max(world.getMinHeight(), arrival.getBlockY() - 2);
+        int maxY = Math.min(world.getMaxHeight() - 1, arrival.getBlockY() + 8);
+        if (!SpawnVillageRegionRules.withinLimit(minX, minY, minZ, maxX, maxY, maxZ,
+                MAX_BLUEPRINT_BLOCKS)) {
+            return new Result(false, "The proposed village hub region exceeded the safety limit. No settings were changed.", 0);
+        }
+
+        String regionPath = "core.spawn-village.region.";
+        String spawnPath = "core.spawn-village.spawn-location.";
+        Map<String, Object> previous = new HashMap<>();
+        for (String key : List.of("world", "min-x", "min-y", "min-z", "max-x", "max-y", "max-z")) {
+            previous.put(regionPath + key, plugin.getConfig().get(regionPath + key));
+        }
+        for (String key : List.of("world", "x", "y", "z", "yaw", "pitch")) {
+            previous.put(spawnPath + key, plugin.getConfig().get(spawnPath + key));
+        }
+        plugin.getConfig().set(regionPath + "world", world.getName());
+        plugin.getConfig().set(regionPath + "min-x", minX);
+        plugin.getConfig().set(regionPath + "min-y", minY);
+        plugin.getConfig().set(regionPath + "min-z", minZ);
+        plugin.getConfig().set(regionPath + "max-x", maxX);
+        plugin.getConfig().set(regionPath + "max-y", maxY);
+        plugin.getConfig().set(regionPath + "max-z", maxZ);
+        plugin.getConfig().set(spawnPath + "world", world.getName());
+        plugin.getConfig().set(spawnPath + "x", arrival.getX());
+        plugin.getConfig().set(spawnPath + "y", arrival.getY());
+        plugin.getConfig().set(spawnPath + "z", arrival.getZ());
+        plugin.getConfig().set(spawnPath + "yaw", 0.0F);
+        plugin.getConfig().set(spawnPath + "pitch", 0.0F);
+        try {
+            plugin.saveConfig();
+        } catch (RuntimeException failure) {
+            previous.forEach((key, value) -> plugin.getConfig().set(key, value));
+            return new Result(false, "The village was found, but the new spawn settings could not be saved.", 0);
+        }
+        plugin.getLogger().info("[SpawnVillage] Safe temporary village hub selected at "
+                + world.getName() + " " + arrival.getBlockX() + ", " + arrival.getBlockY()
+                + ", " + arrival.getBlockZ() + " (search radius " + radius + " chunks).");
+        return new Result(true, "Nearest village selected. Safe spawn and protected hub region saved at "
+                + world.getName() + " " + arrival.getBlockX() + ", " + arrival.getBlockY()
+                + ", " + arrival.getBlockZ() + ".", 1);
+    }
+
+    private Location findSafeVillageArrival(Location villageCentre) {
+        int[][] offsets = {
+                {0, 0}, {4, 0}, {-4, 0}, {0, 4}, {0, -4},
+                {8, 0}, {-8, 0}, {0, 8}, {0, -8},
+                {4, 4}, {-4, 4}, {4, -4}, {-4, -4},
+                {12, 0}, {-12, 0}, {0, 12}, {0, -12},
+                {8, 8}, {-8, 8}, {8, -8}, {-8, -8},
+                {16, 0}, {-16, 0}, {0, 16}, {0, -16}
+        };
+        for (int[] offset : offsets) {
+            int x = villageCentre.getBlockX() + offset[0];
+            int z = villageCentre.getBlockZ() + offset[1];
+            var surface = villageCentre.getWorld().getHighestBlockAt(x, z);
+            int y = surface.getY() + 1;
+            if (y >= villageCentre.getWorld().getMaxHeight() - 1) continue;
+            Location candidate = new Location(villageCentre.getWorld(), x + 0.5D, y, z + 0.5D);
+            if (safeSpawnLocation(candidate)) return candidate;
+        }
+        return null;
     }
 
     public Bounds bounds() {
