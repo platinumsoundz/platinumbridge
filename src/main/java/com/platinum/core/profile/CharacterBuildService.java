@@ -85,6 +85,22 @@ public final class CharacterBuildService {
         return true;
     }
 
+    public BuildSnapshot snapshot(PlayerProfile profile) {
+        Map<String, Long> nodes = new LinkedHashMap<>();
+        for (Node node : NODES.values()) nodes.put(node.id(), profile.longStatistic(NODE_PREFIX + node.id()));
+        return new BuildSnapshot(Map.copyOf(nodes), profile.longStatistic("build.specialisation"),
+                profile.longStatistic("build.respec-count"));
+    }
+
+    /** Restores only character-build-owned keys after a failed durable save. */
+    public void restore(PlayerProfile profile, BuildSnapshot snapshot) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(snapshot, "snapshot");
+        snapshot.nodes().forEach((id, value) -> profile.setLongStatistic(NODE_PREFIX + id, value));
+        profile.setLongStatistic("build.specialisation", snapshot.specialisation());
+        profile.setLongStatistic("build.respec-count", snapshot.respecCount());
+    }
+
     /** Clears only this service's build choices; caller must obtain explicit confirmation. */
     public RespecResult respec(PlayerProfile profile, boolean confirmed) {
         Objects.requireNonNull(profile, "profile");
@@ -178,6 +194,9 @@ public final class CharacterBuildService {
             if (cost < 1) throw new IllegalArgumentException("Node cost must be positive.");
             attributes = Map.copyOf(attributes);
         }
+    }
+    public record BuildSnapshot(Map<String, Long> nodes, long specialisation, long respecCount) {
+        public BuildSnapshot { nodes = Map.copyOf(nodes); }
     }
     public record DerivedAttributes(Map<String, Double> values, int prestige) {
         public double value(String attribute) { return values.getOrDefault(attribute, 0.0D); }
