@@ -1098,8 +1098,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
-                            "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:Material.PLAYER_HEAD,
-                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:"visit".equals(action)?ChatColor.GREEN:"moderate".equals(action)?ChatColor.RED:ChatColor.AQUA)+(name==null?id.toString():name),
+                            "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:"teleport".equals(action)?Material.ENDER_PEARL:Material.PLAYER_HEAD,
+                    ("untrust".equals(action)?ChatColor.RED:"officer".equals(action)?ChatColor.GOLD:"visit".equals(action)?ChatColor.GREEN:"moderate".equals(action)?ChatColor.RED:"teleport".equals(action)?ChatColor.GREEN:ChatColor.AQUA)+(name==null?id.toString():name),
                     "friends".equals(action)?"Click to remove this friend.":
                             "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":
                             "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
