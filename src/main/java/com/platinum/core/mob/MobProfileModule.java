@@ -2,6 +2,9 @@ package com.platinum.core.mob;
 
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
+import com.platinum.Platinum;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
 import org.bukkit.NamespacedKey;
 import org.bukkit.ChatColor;
 import org.bukkit.attribute.Attribute;
@@ -31,6 +34,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey scaledKey;
     private NamespacedKey nameplateKey;
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
+    private long mobTrackerPulse;
 
     @Override public String id() { return "mob-profiles"; }
     @Override public String displayName() { return "Mob Profiles and Rank Foundation"; }
@@ -132,6 +136,13 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     }
 
     private void refreshHealthNameplates() {
+        if (plugin instanceof Platinum platinum) {
+            mobTrackerPulse += 10L;
+            if (mobTrackerPulse >= 20L) {
+                mobTrackerPulse = 0L;
+                refreshViewerMobTrackers(platinum);
+            }
+        }
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
                 || !plugin.getConfig().getBoolean("core.hud.health.mobs", true)) return;
@@ -148,6 +159,57 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 updateNameplate(monster);
                 updated++;
             }
+        }
+    }
+
+    /**
+     * Per-viewer tracker bar. Unlike Bukkit entity custom names, boss bars are
+     * viewer-specific, so each player can opt in/out without changing what
+     * other players see. Only the nearest nearby hostile mob is tracked.
+     */
+    private void refreshViewerMobTrackers(Platinum platinum) {
+        var hud = platinum.getHudModule();
+        if (hud == null || !plugin.getConfig().getBoolean("core.hud.enabled", true)
+                || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) {
+            if (hud != null) hud.removeOwnedBossBars("mob-tracker");
+            return;
+        }
+        for (var viewer : plugin.getServer().getOnlinePlayers()) {
+            if (!hud.mobTrackerEnabled(viewer)) {
+                hud.removeOwnedBossBar(viewer, "mob-tracker");
+                continue;
+            }
+            Monster nearest = null;
+            double nearestDistance = 24.0D * 24.0D;
+            int scanned = 0;
+            for (var entity : viewer.getNearbyEntities(24.0D, 16.0D, 24.0D)) {
+                if (++scanned > 96) break;
+                if (!(entity instanceof Monster monster) || !monster.isValid() || monster.isDead()) continue;
+                double distance = viewer.getLocation().distanceSquared(monster.getLocation());
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = monster;
+                }
+            }
+            if (nearest == null) {
+                hud.removeOwnedBossBar(viewer, "mob-tracker");
+                continue;
+            }
+            String rank = rank(nearest);
+            String label = (rank.equals("common") ? "" : title(rank) + " ")
+                    + nearest.getType().name().replace('_', ' ')
+                    + " • Lv. " + level(nearest)
+                    + " • " + formatHealth(nearest.getHealth()) + "/" + formatHealth(maxHealth(nearest)) + " HP";
+            BarColor color = switch (rank.toLowerCase(java.util.Locale.ROOT)) {
+                case "hardened" -> BarColor.GREEN;
+                case "veteran" -> BarColor.BLUE;
+                case "elite" -> BarColor.PURPLE;
+                case "champion", "boss" -> BarColor.YELLOW;
+                default -> BarColor.RED;
+            };
+            double progress = Math.max(0.0D, Math.min(1.0D,
+                    nearest.getHealth() / Math.max(1.0D, maxHealth(nearest))));
+            hud.showOwnedBossBar(viewer, "mob-tracker", label, color, BarStyle.SOLID, progress);
         }
     }
 
