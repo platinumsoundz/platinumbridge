@@ -15,6 +15,7 @@ Make the existing PlatinumSurvival player and staff journeys reliable and consis
 Added `com.platinum.config.ConfigSaveTransaction` and focused tests.
 
 - Applies a configuration mutation and persists it as one guarded operation.
+- Persists through Bukkit's configuration object directly and wraps checked file-write failures so the transaction can actually detect them (the convenience `JavaPlugin.saveConfig()` method can log an I/O failure without propagating it).
 - If the mutation or save throws, attempts to restore the previous in-memory values.
 - Distinguishes a successful save, a failed save with successful rollback, and a failed rollback.
 - Preserves the original failure and attaches a rollback failure as a suppressed exception.
