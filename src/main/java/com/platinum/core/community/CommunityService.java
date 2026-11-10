@@ -193,7 +193,7 @@ public final class CommunityService implements Listener {
         String expectedSource=y.getString(banPath+".source","");
         var currentBan=Bukkit.getBanList(BanList.Type.NAME).getBanEntry(targetName);
         if(currentBan==null||expectedSource.isBlank()||!expectedSource.equals(currentBan.getSource()))return false;
-        Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());y.set(banPath,null);
+        Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);y.set(banPath,null);
         recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
         audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+targetName+" has been unbanned.");return true;
