@@ -286,6 +286,9 @@ public final class SurvivalModule implements PlatinumModule {
                 new String[]{"ISI", "BHB", " P "},
                 Map.of('I', Material.IRON_INGOT, 'S', Material.SHEARS,
                         'B', Material.WHITE_WOOL, 'H', Material.HONEY_BOTTLE, 'P', Material.PAPER));
+        registerMedicalRecipe(plugin, "activated_charcoal", MedicalItemFactory.ACTIVATED_CHARCOAL,
+                new String[]{" C ", "CBC", "   "},
+                Map.of('C', Material.CHARCOAL, 'B', Material.GLASS_BOTTLE));
     }
 
     private void registerMedicalRecipe(com.platinum.Platinum plugin, String keyName, String itemId,
@@ -1485,8 +1488,14 @@ public final class SurvivalModule implements PlatinumModule {
                         SPRAIN, p.statistic(SPRAIN),
                         CONCUSSION, p.statistic(CONCUSSION),
                         INFECTION, p.statistic(INFECTION),
-                        INFECTION_MINUTES, p.statistic(INFECTION_MINUTES));
+                        INFECTION_MINUTES, p.statistic(INFECTION_MINUTES),
+                        FOOD_POISONING, p.statistic(FOOD_POISONING));
                 boolean treated = switch (id) {
+                    case MedicalItemFactory.ACTIVATED_CHARCOAL -> {
+                        if (p.statistic(FOOD_POISONING) <= 0) yield false;
+                        p.setStatistic(FOOD_POISONING, 0);
+                        yield true;
+                    }
                     case MedicalItemFactory.BANDAGE -> {
                         if (p.statistic(BLEEDING) <= 0) yield false;
                         p.setStatistic(BLEEDING, 0);
