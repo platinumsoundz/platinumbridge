@@ -17,7 +17,7 @@
   - Feature ownership is empty by default; no provider is inferred.
 - Added read-only legacy adapter contracts and a ViaVersion metadata observation adapter.
 - Added focused tests for plugin inventory data, adapter isolation, world profile resolution, and feature ownership.
-- Kept the duplicate `core.modules` mapping fixed, the trade module disabled pending escrow recovery acceptance, and the corrected module startup order.
+- Kept the duplicate `core.modules` mapping fixed, the trade module disabled pending escrow recovery acceptance, the vehicle module disabled while that roadmap work is on hold, and the module configuration/registration order aligned with dependencies.
 - Added permission regression tests: VIP-only permission checks do not satisfy admin, developer, or moderator capabilities; moderator capabilities do not imply administrator or developer access.
 - Audited the player command routes: players can open their own skills, progression, survival, economy balance/history, marketplace and community flows; viewing or changing another player's data remains staff-gated. Moderator actions use separate capabilities. Admin and developer tools remain separate from VIP.
 
