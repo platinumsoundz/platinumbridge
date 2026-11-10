@@ -255,6 +255,21 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sender.sendMessage(ChatColor.WHITE + "Concussion: " + (profile.statistic("survival.concussion") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
                 sender.sendMessage(ChatColor.WHITE + "Infection: " + (profile.statistic("survival.infection") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
                 sender.sendMessage(ChatColor.WHITE + "Food poisoning: " + (profile.statistic("survival.food_poisoning") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
+                sender.sendMessage(ChatColor.GOLD + "SURVIVAL HISTORY");
+                sender.sendMessage(ChatColor.WHITE + "Time survived: " + formatSurvivalDuration(
+                        profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.TIME_SURVIVED)));
+                sender.sendMessage(ChatColor.WHITE + "Dehydrated: " + formatSurvivalDuration(
+                        profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.DEHYDRATED_TIME)));
+                sender.sendMessage(ChatColor.WHITE + "Temperature stress: " + formatSurvivalDuration(
+                        profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.TEMPERATURE_STRESS_TIME)));
+                sender.sendMessage(ChatColor.WHITE + "Injured: " + formatSurvivalDuration(
+                        profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.INJURED_TIME)));
+                sender.sendMessage(ChatColor.WHITE + "Medical treatments: " + profile.longStatistic(
+                        com.platinum.core.survival.SurvivalStatistics.MEDICAL_TREATMENTS));
+                sender.sendMessage(ChatColor.WHITE + "Food illness episodes: " + profile.longStatistic(
+                        com.platinum.core.survival.SurvivalStatistics.FOOD_ILLNESSES));
+                sender.sendMessage(ChatColor.WHITE + "Hydration restored: " + profile.longStatistic(
+                        com.platinum.core.survival.SurvivalStatistics.HYDRATION_RESTORED) + " points");
             } catch (Exception failure) {
                 sender.sendMessage(ChatColor.RED + "Could not load your survival profile.");
             }
@@ -432,6 +447,16 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } catch (IllegalArgumentException unknown) {
             sender.sendMessage(ChatColor.RED + "Event not found. Use /platinum event list.");
         }
+    }
+
+    private static String formatSurvivalDuration(long seconds) {
+        long safe = Math.max(0L, seconds);
+        long days = safe / 86_400L;
+        long hours = (safe % 86_400L) / 3_600L;
+        long minutes = (safe % 3_600L) / 60L;
+        if (days > 0L) return days + "d " + hours + "h";
+        if (hours > 0L) return hours + "h " + minutes + "m";
+        return minutes + "m " + (safe % 60L) + "s";
     }
 
     private void handleEconomyReconciliation(CommandSender sender, String[] args) {
