@@ -29,6 +29,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -76,6 +79,8 @@ public final class SurvivalModule implements PlatinumModule {
     private NamespacedKey eventDropKey;
     private NamespacedKey eventDropExpiryKey;
     private NamespacedKey contaminatedWaterKey;
+    private NamespacedKey medicalStationOwnerKey;
+    private final Map<UUID, BukkitTask> medicalStationTasks = new HashMap<>();
     private final Set<UUID> supplyDropSpawnAttempted = new HashSet<>();
     private static final long SUPPLY_DROP_LIFETIME_MILLIS = 600_000L;
     private static final int MAX_SUPPLY_DROP_ITEMS = 3;
@@ -226,6 +231,7 @@ public final class SurvivalModule implements PlatinumModule {
         this.eventDropKey = new NamespacedKey(context.plugin(), "event-drop-id");
         this.eventDropExpiryKey = new NamespacedKey(context.plugin(), "event-drop-expiry");
         this.contaminatedWaterKey = new NamespacedKey(context.plugin(), "contaminated-water");
+        this.medicalStationOwnerKey = new NamespacedKey(context.plugin(), "medical-station-owner");
         for (EventDirectorService.Snapshot snapshot : eventDirector.snapshots()) {
             if (snapshot.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP
                     && snapshot.status() != EventDirectorService.Status.WARNING
@@ -291,6 +297,10 @@ public final class SurvivalModule implements PlatinumModule {
         registerMedicalRecipe(plugin, "activated_charcoal", MedicalItemFactory.ACTIVATED_CHARCOAL,
                 new String[]{" C ", "CBC", "   "},
                 Map.of('C', Material.CHARCOAL, 'B', Material.GLASS_BOTTLE));
+        registerMedicalRecipe(plugin, "station", MedicalItemFactory.MEDICAL_STATION,
+                new String[]{"IFI", "SCS", "IFI"},
+                Map.of('I', Material.IRON_INGOT, 'F', Material.IRON_BARS,
+                        'S', Material.SMOOTH_STONE, 'C', Material.CHEST));
     }
 
     private void registerMedicalRecipe(com.platinum.Platinum plugin, String keyName, String itemId,
@@ -310,6 +320,8 @@ public final class SurvivalModule implements PlatinumModule {
         cleanupAllEventMobs();
         cleanupAllSupplyDrops();
         clearAllEventDirectorBars();
+        medicalStationTasks.values().forEach(BukkitTask::cancel);
+        medicalStationTasks.clear();
         lastHordeWave.clear();
         announcedEventStatuses.clear();
         if (moduleContext != null) {
@@ -1445,6 +1457,140 @@ public final class SurvivalModule implements PlatinumModule {
                 || biome.contains("COLD_OCEAN");
     }
 
+    private boolean applyMedicalTreatment(Player player, ItemStack held) throws IOException {
+        String id = identities.identity(held).orElse("");
+        if (!id.startsWith("medical.") || id.equals(MedicalItemFactory.MEDICAL_STATION)) return false;
+        PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+        long previousTreatmentCount = profile.longStatistic(SurvivalStatistics.MEDICAL_TREATMENTS);
+        Map<String, Double> before = Map.of(
+                BLEEDING, profile.statistic(BLEEDING),
+                FRACTURE, profile.statistic(FRACTURE),
+                BROKEN_ARM, profile.statistic(BROKEN_ARM),
+                SPRAIN, profile.statistic(SPRAIN),
+                CONCUSSION, profile.statistic(CONCUSSION),
+                INFECTION, profile.statistic(INFECTION),
+                INFECTION_MINUTES, profile.statistic(INFECTION_MINUTES),
+                FOOD_POISONING, profile.statistic(FOOD_POISONING));
+        boolean treated = switch (id) {
+            case MedicalItemFactory.ACTIVATED_CHARCOAL -> {
+                if (profile.statistic(FOOD_POISONING) <= 0) yield false;
+                profile.setStatistic(FOOD_POISONING, 0);
+                yield true;
+            }
+            case MedicalItemFactory.BANDAGE -> {
+                if (profile.statistic(BLEEDING) <= 0) yield false;
+                profile.setStatistic(BLEEDING, 0);
+                yield true;
+            }
+            case MedicalItemFactory.SPLINT -> {
+                if (profile.statistic(FRACTURE) <= 0 && profile.statistic(BROKEN_ARM) <= 0
+                        && profile.statistic(SPRAIN) <= 0) yield false;
+                profile.setStatistic(FRACTURE, 0);
+                profile.setStatistic(BROKEN_ARM, 0);
+                profile.setStatistic(SPRAIN, 0);
+                yield true;
+            }
+            case MedicalItemFactory.ANTISEPTIC, MedicalItemFactory.ANTIBIOTICS -> {
+                if (profile.statistic(INFECTION) <= 0) yield false;
+                profile.setStatistic(INFECTION, id.equals(MedicalItemFactory.ANTIBIOTICS)
+                        ? 0 : Math.max(0, profile.statistic(INFECTION) - 1));
+                profile.setStatistic(INFECTION_MINUTES, 0);
+                yield true;
+            }
+            case MedicalItemFactory.MEDICAL_KIT -> {
+                boolean any = profile.statistic(BLEEDING) > 0 || profile.statistic(FRACTURE) > 0
+                        || profile.statistic(BROKEN_ARM) > 0 || profile.statistic(SPRAIN) > 0
+                        || profile.statistic(CONCUSSION) > 0;
+                if (!any) yield false;
+                profile.setStatistic(BLEEDING, 0);
+                profile.setStatistic(FRACTURE, Math.max(0, profile.statistic(FRACTURE) - 1));
+                profile.setStatistic(BROKEN_ARM, Math.max(0, profile.statistic(BROKEN_ARM) - 1));
+                profile.setStatistic(SPRAIN, 0);
+                profile.setStatistic(CONCUSSION, 0);
+                yield true;
+            }
+            default -> false;
+        };
+        if (!treated) return false;
+        SurvivalStatistics.recordMedicalTreatment(profile);
+        try {
+            profiles.profiles().save(player.getUniqueId());
+        } catch (IOException | RuntimeException saveFailure) {
+            before.forEach(profile::setStatistic);
+            profile.setLongStatistic(SurvivalStatistics.MEDICAL_TREATMENTS, previousTreatmentCount);
+            throw saveFailure;
+        }
+        if (held.getAmount() <= 1) player.getInventory().setItemInMainHand(null);
+        else held.setAmount(held.getAmount() - 1);
+        player.sendMessage("§aTreatment successful. Your condition has improved.");
+        player.playSound(player.getLocation(), org.bukkit.Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.7f, 1.2f);
+        return true;
+    }
+
+    private void beginMedicalStationTreatment(Player player, org.bukkit.block.Block station, ItemStack held) {
+        UUID playerId = player.getUniqueId();
+        if (medicalStationTasks.containsKey(playerId)) {
+            player.sendMessage("§eYou already have a treatment in progress.");
+            return;
+        }
+        if (!identities.identity(held).orElse("").startsWith("medical.")
+                || MedicalItemFactory.MEDICAL_STATION.equals(identities.identity(held).orElse(""))) {
+            player.sendMessage("§eHold a medical supply to begin treatment.");
+            return;
+        }
+        int heldSlot = player.getInventory().getHeldItemSlot();
+        UUID stationWorld = station.getWorld().getUID();
+        int sx = station.getX(), sy = station.getY(), sz = station.getZ();
+        String owner = playerId.toString();
+        long[] elapsed = {0L};
+        BukkitTask[] taskRef = new BukkitTask[1];
+        taskRef[0] = Bukkit.getScheduler().runTaskTimer(moduleContext.plugin(), () -> {
+            if (!player.isOnline() || !player.getWorld().getUID().equals(stationWorld)
+                    || player.getLocation().distanceSquared(station.getLocation().add(0.5, 0.5, 0.5)) > 4.0D) {
+                cancelMedicalStationTreatment(playerId, "Treatment cancelled because you moved away.");
+                return;
+            }
+            org.bukkit.block.Block current = player.getWorld().getBlockAt(sx, sy, sz);
+            if (current.getType() != Material.SMOKER || !(current.getState() instanceof org.bukkit.block.TileState tile)
+                    || !owner.equals(tile.getPersistentDataContainer().get(medicalStationOwnerKey,
+                    org.bukkit.persistence.PersistentDataType.STRING))) {
+                cancelMedicalStationTreatment(playerId, "Treatment cancelled because the station is unavailable.");
+                return;
+            }
+            ItemStack currentHeld = player.getInventory().getItem(heldSlot);
+            if (currentHeld == null || !identities.identity(currentHeld).orElse("").equals(
+                    identities.identity(held).orElse(""))) {
+                cancelMedicalStationTreatment(playerId, "Treatment cancelled because you changed supplies.");
+                return;
+            }
+            elapsed[0] += 5L;
+            if (elapsed[0] < 100L) {
+                player.sendActionBar(net.kyori.adventure.text.Component.text("Medical treatment: "
+                        + Math.min(100, elapsed[0]) + "% — stay beside the station."));
+                return;
+            }
+            medicalStationTasks.remove(playerId);
+            taskRef[0].cancel();
+            try {
+                if (!applyMedicalTreatment(player, currentHeld)) {
+                    player.sendMessage("§eThe station could not treat any current condition. Your supply was returned.");
+                }
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("medical station treatment", player, failure);
+                player.sendMessage("§cTreatment failed. Your supply was not consumed.");
+            }
+        }, 5L, 5L);
+        medicalStationTasks.put(playerId, taskRef[0]);
+        player.sendMessage("§bTreatment started. Stay beside the station for five seconds; moving cancels it.");
+    }
+
+    private void cancelMedicalStationTreatment(UUID playerId, String message) {
+        BukkitTask task = medicalStationTasks.remove(playerId);
+        if (task != null) task.cancel();
+        Player player = Bukkit.getPlayer(playerId);
+        if (player != null) player.sendMessage("§e" + message);
+    }
+
     private final class SurvivalListener implements Listener {
         private final ModuleContext context;
         private SurvivalListener(ModuleContext context) { this.context = context; }
@@ -1620,140 +1766,71 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
-        @EventHandler(ignoreCancelled = true) public void onMedicalUse(PlayerInteractEvent e) {
-            if (!isFeatureEnabled("injuries")) return;
-            Action action = e.getAction();
-            if ((action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK)
-                    || e.getHand() != EquipmentSlot.HAND) return;
-            var held = e.getItem();
-            if (held == null) return;
-            String id = identities.identity(held).orElse("");
-            if (!id.startsWith("medical.")) return;
-            e.setCancelled(true);
-            Player player = e.getPlayer();
-            try {
-                PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
-                long previousTreatmentCount = p.longStatistic(SurvivalStatistics.MEDICAL_TREATMENTS);
-                Map<String, Double> beforeTreatment = Map.of(
-                        BLEEDING, p.statistic(BLEEDING),
-                        FRACTURE, p.statistic(FRACTURE),
-                        BROKEN_ARM, p.statistic(BROKEN_ARM),
-                        SPRAIN, p.statistic(SPRAIN),
-                        CONCUSSION, p.statistic(CONCUSSION),
-                        INFECTION, p.statistic(INFECTION),
-                        INFECTION_MINUTES, p.statistic(INFECTION_MINUTES),
-                        FOOD_POISONING, p.statistic(FOOD_POISONING));
-                boolean treated = switch (id) {
-                    case MedicalItemFactory.ACTIVATED_CHARCOAL -> {
-                        if (p.statistic(FOOD_POISONING) <= 0) yield false;
-                        p.setStatistic(FOOD_POISONING, 0);
-                        yield true;
-                    }
-                    case MedicalItemFactory.BANDAGE -> {
-                        if (p.statistic(BLEEDING) <= 0) yield false;
-                        p.setStatistic(BLEEDING, 0);
-                        yield true;
-                    }
-                    case MedicalItemFactory.SPLINT -> {
-                        if (p.statistic(FRACTURE) <= 0 && p.statistic(BROKEN_ARM) <= 0 && p.statistic(SPRAIN) <= 0) yield false;
-                        p.setStatistic(FRACTURE, 0);
-                        p.setStatistic(BROKEN_ARM, 0);
-                        p.setStatistic(SPRAIN, 0);
-                        yield true;
-                    }
-                    case MedicalItemFactory.ANTISEPTIC, MedicalItemFactory.ANTIBIOTICS -> {
-                        if (p.statistic(INFECTION) <= 0) yield false;
-                        p.setStatistic(INFECTION, id.equals(MedicalItemFactory.ANTIBIOTICS) ? 0 : Math.max(0, p.statistic(INFECTION) - 1));
-                        p.setStatistic(INFECTION_MINUTES, 0);
-                        yield true;
-                    }
-                    case MedicalItemFactory.MEDICAL_KIT -> {
-                        boolean any = p.statistic(BLEEDING) > 0 || p.statistic(FRACTURE) > 0
-                                || p.statistic(BROKEN_ARM) > 0 || p.statistic(SPRAIN) > 0 || p.statistic(CONCUSSION) > 0;
-                        if (!any) yield false;
-                        p.setStatistic(BLEEDING, 0);
-                        p.setStatistic(FRACTURE, Math.max(0, p.statistic(FRACTURE) - 1));
-                        p.setStatistic(BROKEN_ARM, Math.max(0, p.statistic(BROKEN_ARM) - 1));
-                        p.setStatistic(SPRAIN, 0);
-                        p.setStatistic(CONCUSSION, 0);
-                        yield true;
-                    }
-                    default -> false;
-                };
-                if (!treated) {
-                    player.sendMessage("§7This medical supply cannot treat any current condition.");
+        @EventHandler(ignoreCancelled = true)
+        public void onMedicalUse(PlayerInteractEvent event) {
+            if (!isFeatureEnabled("injuries") || event.getHand() != EquipmentSlot.HAND
+                    || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
+            Player player = event.getPlayer();
+            org.bukkit.block.Block clicked = event.getClickedBlock();
+            if (clicked != null && clicked.getType() == Material.SMOKER
+                    && clicked.getState() instanceof org.bukkit.block.TileState tile
+                    && tile.getPersistentDataContainer().has(medicalStationOwnerKey,
+                    org.bukkit.persistence.PersistentDataType.STRING)) {
+                event.setCancelled(true);
+                String owner = tile.getPersistentDataContainer().get(medicalStationOwnerKey,
+                        org.bukkit.persistence.PersistentDataType.STRING);
+                if (!player.getUniqueId().toString().equals(owner)) {
+                    player.sendMessage("§cThis medical station belongs to another player.");
                     return;
                 }
-                SurvivalStatistics.recordMedicalTreatment(p);
-                try {
-                    profiles.profiles().save(player.getUniqueId());
-                } catch (IOException | RuntimeException saveFailure) {
-                    beforeTreatment.forEach(p::setStatistic);
-                    p.setLongStatistic(SurvivalStatistics.MEDICAL_TREATMENTS, previousTreatmentCount);
-                    throw saveFailure;
+                ItemStack held = event.getItem();
+                if (held == null) {
+                    player.sendMessage("§eHold a medical supply to begin treatment.");
+                    return;
                 }
-                if (held.getAmount() <= 1) {
-                    player.getInventory().setItemInMainHand(null);
-                } else held.setAmount(held.getAmount() - 1);
-                player.sendMessage("§aTreatment successful. Your condition has improved.");
-                player.playSound(player.getLocation(), org.bukkit.Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.7f, 1.2f);
-            } catch (IOException | RuntimeException ex) {
-                reportFailure("medical treatment", player, ex);
+                beginMedicalStationTreatment(player, clicked, held);
+                return;
+            }
+            ItemStack held = event.getItem();
+            if (held == null || !identities.identity(held).orElse("").startsWith("medical.")
+                    || MedicalItemFactory.MEDICAL_STATION.equals(identities.identity(held).orElse(""))) return;
+            event.setCancelled(true);
+            try {
+                if (!applyMedicalTreatment(player, held)) {
+                    player.sendMessage("§7This medical supply cannot treat any current condition.");
+                }
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("medical treatment", player, failure);
                 player.sendMessage("§cTreatment failed. Your supply has not been consumed.");
             }
         }
 
-        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-        public void onDamage(EntityDamageEvent e) {
-            if (!isFeatureEnabled("injuries")) return;
-            if (!(e.getEntity() instanceof Player player) || player.getGameMode() == GameMode.CREATIVE
-                    || player.getGameMode() == GameMode.SPECTATOR) return;
-            try {
-                PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
-                double damage = e.getFinalDamage();
-                if (damage >= context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-threshold", 7)
-                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-chance", 0.15)) {
-                    double previousBleeding = p.statistic(BLEEDING);
-                    p.setStatistic(BLEEDING, Math.min(5, previousBleeding + 3));
-                    if (previousBleeding <= 0.0D) lastDamage.put(player.getUniqueId(), System.currentTimeMillis());
-                    player.sendMessage("§cYou are bleeding! A bandage is needed.");
-                }
-                if (e.getCause() == EntityDamageEvent.DamageCause.FALL
-                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.fracture-fall-damage", 12)
-                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.fracture-chance", 0.25)) {
-                    p.setStatistic(FRACTURE, Math.min(2, p.statistic(FRACTURE) + 1));
-                    player.sendMessage("§cYou have fractured a limb. A splint is needed.");
-                }
-                if (e.getCause() == EntityDamageEvent.DamageCause.FALL
-                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.sprain-fall-damage", 6.0)
-                        && p.statistic(FRACTURE) <= 0 && random.nextDouble()
-                        < context.plugin().getConfig().getDouble("core.survival.injuries.sprain-chance", 0.20)) {
-                    p.setStatistic(SPRAIN, 1);
-                    player.sendMessage("§eYou have sprained an ankle. Rest or use a splint.");
-                }
-                if (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
-                        && damage >= context.plugin().getConfig().getDouble("core.survival.injuries.arm-fracture-damage", 9.0)
-                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.arm-fracture-chance", 0.08)) {
-                    p.setStatistic(BROKEN_ARM, 1);
-                    player.sendMessage("§cYour arm is fractured. A splint is needed.");
-                }
-                if (damage >= context.plugin().getConfig().getDouble("core.survival.injuries.concussion-damage", 14.0)
-                        && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.concussion-chance", 0.08)) {
-                    p.setStatistic(CONCUSSION, 1);
-                    player.sendMessage("§cYou have suffered a concussion. Seek medical attention.");
-                }
-                if (p.statistic(BLEEDING) > 0 && random.nextDouble()
-                        < context.plugin().getConfig().getDouble("core.survival.injuries.infection-chance-on-wound", 0.02)) {
-                    p.setStatistic(INFECTION, Math.min(3, p.statistic(INFECTION) + 1));
-                    p.setStatistic(INFECTION_MINUTES, 0);
-                    player.sendMessage("§4Your untreated wound has become infected.");
-                }
-            } catch (IOException | RuntimeException ex) {
-                reportFailure("injury update", player, ex);
+        @EventHandler(ignoreCancelled = true)
+        public void onMedicalStationPlace(BlockPlaceEvent event) {
+            if (!MedicalItemFactory.MEDICAL_STATION.equals(identities.identity(event.getItemInHand()).orElse(""))) return;
+            if (!(event.getBlockPlaced().getState() instanceof org.bukkit.block.TileState tile)) {
+                event.setCancelled(true);
+                event.getPlayer().sendMessage("§cThis block cannot be used as a medical station.");
+                return;
             }
+            tile.getPersistentDataContainer().set(medicalStationOwnerKey,
+                    org.bukkit.persistence.PersistentDataType.STRING, event.getPlayer().getUniqueId().toString());
+            tile.update(true, false);
+            event.getPlayer().sendMessage("§bMedical station placed. Only you can use or remove it.");
         }
 
-
+        @EventHandler(ignoreCancelled = true)
+        public void onMedicalStationBreak(BlockBreakEvent event) {
+            if (!(event.getBlock().getState() instanceof org.bukkit.block.TileState tile)
+                    || !tile.getPersistentDataContainer().has(medicalStationOwnerKey,
+                    org.bukkit.persistence.PersistentDataType.STRING)) return;
+            String owner = tile.getPersistentDataContainer().get(medicalStationOwnerKey,
+                    org.bukkit.persistence.PersistentDataType.STRING);
+            if (!event.getPlayer().getUniqueId().toString().equals(owner)) {
+                event.setCancelled(true);
+                event.getPlayer().sendMessage("§cOnly the station owner can remove this station.");
+            }
+        }
 
         @EventHandler(priority = EventPriority.MONITOR)
         public void onEventMobDeath(EntityDeathEvent event) {
