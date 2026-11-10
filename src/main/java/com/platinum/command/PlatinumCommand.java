@@ -268,6 +268,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         com.platinum.core.survival.SurvivalStatistics.MEDICAL_TREATMENTS));
                 sender.sendMessage(ChatColor.WHITE + "Food illness episodes: " + profile.longStatistic(
                         com.platinum.core.survival.SurvivalStatistics.FOOD_ILLNESSES));
+                sender.sendMessage(ChatColor.WHITE + "Events survived: " + profile.longStatistic(
+                        com.platinum.core.survival.SurvivalStatistics.EVENTS_SURVIVED));
                 sender.sendMessage(ChatColor.WHITE + "Hydration restored: " + profile.longStatistic(
                         com.platinum.core.survival.SurvivalStatistics.HYDRATION_RESTORED) + " points");
             } catch (Exception failure) {
