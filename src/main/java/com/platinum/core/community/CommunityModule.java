@@ -9,7 +9,7 @@ public final class CommunityModule implements PlatinumModule {
     private CommunityService service;
     @Override public String id(){return "community";}
     @Override public String displayName(){return "Community, Guilds, Property Links and Moderation";}
-    @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles","audit");}
+    @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles","audit","economy");}
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new CommunityService(plugin);
