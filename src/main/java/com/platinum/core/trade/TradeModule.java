@@ -23,7 +23,7 @@ public final class TradeModule implements PlatinumModule {
         service = new PlayerTradeService(context.plugin());
         context.registerListener(service);
         context.runTaskTimer(service::expireInvitations, 20L, 20L);
-        context.runTaskTimer(service::recoverOnlinePlayers, 100L, 100L);
+        context.runTaskTimer(service::recoverOnlinePlayers, 1_200L, 1_200L);
         context.track(service);
     }
 
