@@ -203,8 +203,8 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Auto-Sell Chests: deterministic location/sequence/content transaction IDs; payout before stock clear; duplicate committed retries finish the clear without a second credit.
 - Spawners: existing native owner-tagged whitelist and reclaim path retained; explosion/piston protection and anti-farm acceptance remain to be finished.
 - Player trading: module remains unregistered and `core.modules.trade.enabled: false`; existing in-memory escrow is explicitly not safe for public use. Durable two-player escrow is still a Batch 4 exit requirement.
-- Marketplace sales still need durable sale-intent/recovery handling; current in-memory inventory restoration alone is not sufficient for crash safety.
-- Tests added for journal, Auto-Sell identity and shop order ledger state/persistence. None are claimed as executed.
+- Marketplace sales now persist a sale intent and original slot/item snapshots before wallet credit. Exact source stacks receive a sale receipt; recovery checks the durable economy journal and completes the item removal or cancels an uncommitted sale. Source-level crash reconciliation is implemented but not runtime-tested.
+- Tests added for journal, Auto-Sell identity, shop purchase/sale ledgers and spawner ownership. None are claimed as executed.
 - No verified build, JAR, Paper runtime, Java/Bedrock acceptance, or live-server modification.
 
 
@@ -214,3 +214,14 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Native spawners resist entity/block explosions, fire and piston movement. Missing or malformed owner metadata fails closed; only the recorded owner or a Platinum administrator may reclaim a tagged spawner.
 - Added tests for shop order reload/state transitions and spawner ownership rules. Tests remain unexecuted.
 - Player trading remains disabled in config and unregistered. Marketplace sale crash recovery, durable two-player escrow, economy snapshot backup/reconciliation and journal retention/compaction remain unfinished Batch 4 exit work.
+
+
+### Batch 4 — durable marketplace sale recovery (latest)
+- Added a separate persistent sale-intent ledger at `plugins/Platinum/shop/sales.yml`, storing the owner, stable economy transaction ID, payout, source inventory slots, original item snapshots and sale state.
+- Marketplace sales now persist PREPARED before touching player inventory, mark the exact source stacks with a temporary PDC sale receipt, and credit the wallet through the native idempotent economy journal.
+- Recovery checks whether the wallet transaction committed. Uncommitted PREPARED sales are cancelled and their receipts cleared; committed sales reconcile exact source slots and remove the sold quantity without paying again.
+- Partial-stack receipts remain until APPLIED/COMPLETE is durably recorded. If the inventory reduction was saved before the ledger state update, recovery recognises the reduced amount instead of removing it twice.
+- Sale and purchase ledgers build per-owner pending indexes at startup, so player join/Marketplace recovery does not scan every completed transaction. Journal transaction lookup is now constant-time.
+- Added tests for sale intent snapshot reload, state transitions and invalid sale quantities. Tests remain unexecuted.
+- The Marketplace menu now retries pending paid deliveries and sale reconciliation when opened, in addition to player-join recovery.
+- Known limits: both shop ledgers have bounded 100,000-record retention but no safe compaction yet; actual Paper inventory save ordering and crash/restart acceptance remain unverified.
