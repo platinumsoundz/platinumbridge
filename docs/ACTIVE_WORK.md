@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 16 in progress; first social/property/service integration slice committed. Batch 14 (companions and vehicles) remains ON HOLD and deferred to a later feature phase. Batch 12/13/15/16 build, test, JAR, Paper runtime and Java/Bedrock verification remain open.
+**Current work:** Source batches 0–13 and 15–16 are complete for their documented boundaries; Batch 14 (companions and vehicles) remains ON HOLD. The current branch has a user-confirmed successful clean Gradle build and full test run. Paper runtime, JAR inspection/checksum, Java/Bedrock and feature acceptance remain open.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
 **Latest Batch 13 source checkpoint:** `061a5ec0091e52f426bff2c4607b25a6a6269b93`  
@@ -15,7 +15,7 @@
 **Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md) · [Source completion record](BATCH_13_COMPLETION.md)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
-**Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
+**Release status:** Not release-ready — build and tests passed, but JAR inspection/checksum and Paper runtime/feature acceptance remain open
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
 **Batch 4 first source slice commit:** `21bee6610d0d9d3dedf533582b3afd81976c5260`  
