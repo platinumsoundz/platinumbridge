@@ -48,7 +48,7 @@
 ## Verification boundary
 
 - Tests are committed as source but have **not** been verified as executed.
-- Latest source-triggered Maven run 42778444752 and the subsequent Maven run 42778562551 both failed before any job steps were exposed; the latest job returned an empty step list and its log artifact was unavailable (404). No compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure. The final source/test corrections have not produced a verified build.
+- Latest available Gradle run 42778043519 and source-triggered Maven run 42778444752 (followed by documentation-triggered Maven run 42778562551) failed before any job steps were exposed; the latest inspected job returned an empty step list and its log artifact was unavailable (404). No compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure. The final source/test corrections have not produced a verified build.
 - No verified clean build, JAR/checksum, disposable Paper startup, disconnect/full-inventory/restart runtime drill, Java/Bedrock client acceptance or MineKeep compatibility is claimed.
 - No merge, release, live server change, production config change, player-data migration or deployment was performed.
 
