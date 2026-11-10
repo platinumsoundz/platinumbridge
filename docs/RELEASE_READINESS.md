@@ -1,4 +1,4 @@
-# PlatinumBridge — Current Status and Private Release Readiness
+# CURRENT VERIFICATION ADDENDUM\n\n> **Verification update — 2026-11-10:** Earlier build/test statements in this document are historical and superseded by [CHECKPOINT_SNAPSHOT_2026-11-10.md](CHECKPOINT_SNAPSHOT_2026-11-10.md). The user ran `bash gradlew clean build` on branch baseline `457b0f4`; production compilation, JAR task, test compilation, full test task, `check` and `build` passed. Non-fatal Paper/Bukkit deprecation/removal warnings remain. JAR inspection/checksum, disposable Paper startup, feature acceptance, Java/Bedrock and MineKeep compatibility remain open. No live server changes were made.\n\n---\n\n# PlatinumBridge — Current Status and Private Release Readiness
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
