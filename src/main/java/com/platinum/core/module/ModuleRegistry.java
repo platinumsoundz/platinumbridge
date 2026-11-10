@@ -141,6 +141,18 @@ public final class ModuleRegistry {
 
             try {
                 entry.module.enable(entry.context);
+                String blockedReason = entry.context.blockedReason().orElse(null);
+                if (blockedReason != null) {
+                    entry.state = ModuleState.BLOCKED;
+                    entry.lastError = blockedReason;
+                    diagnose(DiagnosticSeverity.WARNING, id, DiagnosticPhase.MODULE_STARTUP,
+                            "Module intentionally blocked: " + blockedReason, null);
+                    rollback(entry);
+                    // rollback closes any resources created before the block was declared.
+                    entry.state = ModuleState.BLOCKED;
+                    entry.lastError = blockedReason;
+                    continue;
+                }
                 entry.state = ModuleState.ENABLED;
                 if (diagnostics == null) {
                     plugin.getLogger().info("[Modules] Enabled " + entry.module.displayName() + " (" + id + ").");
