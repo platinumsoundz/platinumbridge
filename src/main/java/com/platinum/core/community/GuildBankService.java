@@ -50,7 +50,7 @@ public final class GuildBankService {
 
     public boolean canDisband(UUID guildId) {
         BigDecimal balance = economy.balance(accountId(guildId));
-        return balance == null || balance.signum() == 0;
+        return balance != null && balance.signum() == 0;
     }
 
     private EconomyTransferResult unavailable(String id, BigDecimal amount, String message) {
