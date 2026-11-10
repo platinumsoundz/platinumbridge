@@ -22,6 +22,16 @@ public final class FeatureOwnershipService {
         return ownership.resolve(featureId, worldName, profile.id());
     }
 
+    public Optional<FeatureOwnership> resolveForPlayer(String featureId, String worldName, String playerId) {
+        WorldProfile profile = profiles.profileForWorld(worldName);
+        return ownership.resolveForPlayer(featureId, worldName, playerId, profile.id());
+    }
+
+    public Optional<FeatureOwnership> resolveForEvent(String featureId, String worldName, String eventId) {
+        WorldProfile profile = profiles.profileForWorld(worldName);
+        return ownership.resolveForEvent(featureId, worldName, eventId, profile.id());
+    }
+
     public boolean isOwnedBy(String featureId, String worldName, FeatureProvider provider) {
         Objects.requireNonNull(provider, "provider");
         return resolve(featureId, worldName).map(rule -> rule.provider() == provider).orElse(false);
