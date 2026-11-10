@@ -88,6 +88,15 @@ public final class EconomyService {
         return false;
     }
 
+    /** Read-only player receipt history from the native immutable journal. */
+    public java.util.List<EconomyReceipt> history(UUID accountId, int limit) {
+        requirePrimaryThread();
+        if (activeProvider instanceof NativeEconomyProvider nativeProvider) {
+            return nativeProvider.history(accountId, limit);
+        }
+        return java.util.List.of();
+    }
+
     public EconomyResult deposit(UUID accountId, BigDecimal amount,
                                  String transactionId, String reason) {
         return transact(accountId, amount, transactionId, reason, true);
