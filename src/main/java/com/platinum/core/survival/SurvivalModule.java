@@ -26,6 +26,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
@@ -1204,6 +1205,31 @@ public final class SurvivalModule implements PlatinumModule {
                 }
             } catch (IllegalArgumentException invalidEventId) {
                 context.plugin().getLogger().warning("[Survival] Ignored horde mob with invalid event ID.");
+            }
+        }
+
+        @EventHandler
+        public void onChunkLoad(ChunkLoadEvent event) {
+            if (eventMobKey == null) return;
+            for (org.bukkit.entity.Entity entity : event.getChunk().getEntities()) {
+                if (!(entity instanceof org.bukkit.entity.Zombie zombie)) continue;
+                String eventIdText = zombie.getPersistentDataContainer().get(eventMobKey,
+                        org.bukkit.persistence.PersistentDataType.STRING);
+                if (eventIdText == null) continue;
+                boolean keep = false;
+                try {
+                    EventDirectorService.Snapshot owner = eventDirector.get(UUID.fromString(eventIdText));
+                    String typeKey = owner.plan().kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+                    keep = owner.status() == EventDirectorService.Status.ACTIVE
+                            && owner.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE
+                            && moduleContext.plugin().getConfig().getBoolean(
+                                    "core.survival.event-director.enabled", false)
+                            && moduleContext.plugin().getConfig().getBoolean(
+                                    "core.survival.event-types." + typeKey, false);
+                } catch (IllegalArgumentException unknownEvent) {
+                    keep = false;
+                }
+                if (!keep) zombie.remove();
             }
         }
 
