@@ -119,6 +119,9 @@ public final class QuestService implements Listener {
         try{plugin.getCommunityModule().service().advanceGuildChallenge(player,objective);}catch(RuntimeException ignored){}
     }
 
+    public long achievementPoints(Player player){
+        try{return profile(player).longStatistic("achievements.points");}catch(RuntimeException failure){return 0L;}
+    }
     public void awardAchievement(Player player,String id){
         Achievement achievement=ACHIEVEMENTS.stream().filter(a->a.id().equals(id)).findFirst().orElse(null);
         if(achievement==null)return;PlayerProfile p;
