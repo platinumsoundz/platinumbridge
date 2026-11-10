@@ -188,7 +188,7 @@ public final class QuestService implements Listener {
             p.setLongStatistic(path+"period",period);
             if(oldPeriod!=period){p.setLongStatistic(path+"progress",0);p.setLongStatistic(path+"completed",0);}
             if(completed==1)continue;
-            long next=Math.min(challenge.target(),progress+1);
+            long next=QuestObjectiveRules.nextProgress(progress,challenge.target(),1L);
             p.setLongStatistic(path+"progress",next);
             ProfileRewardTransaction.Result<AchievementGrant> reward = null;
             if(next>=challenge.target()) {
@@ -332,10 +332,7 @@ public final class QuestService implements Listener {
     }
     private void renderDialogue(Player player, DialogueSession session) {
         DialogueGraph.Node node = GUIDE_DIALOGUE.start();
-        if (!session.nodeId.equals("welcome")) {
-            DialogueGraph.Transition previous = GUIDE_DIALOGUE.choose("welcome", session.nodeId, session.flags);
-            // Nodes are resolved from a known, validated graph through a one-step choice below.
-        }
+        // The active node is resolved only through the validated conversation graph.
         player.sendMessage(ChatColor.GOLD + "— Village Guide —");
         player.sendMessage(ChatColor.YELLOW + (session.nodeId.equals("welcome")
                 ? node.text() : dialogueText(session.nodeId)));
