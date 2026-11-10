@@ -3,6 +3,12 @@ package com.platinum.core.property;
 import com.platinum.Platinum;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
@@ -34,10 +40,12 @@ import java.util.UUID;
 
 /** Chunk-sized player property claims, trusted builders and persistent home points. */
 public final class PropertyService implements Listener {
-    public record Claim(String key,UUID owner,String world,int chunkX,int chunkZ,List<UUID> members,String name) { }
+    public record Claim(String key,UUID owner,UUID guildId,String world,int chunkX,int chunkZ,List<UUID> members,String name) { }
     private final Platinum plugin;
     private final File file;
-    public PropertyService(Platinum plugin){this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"properties");this.file=new File(dir,"properties.yml");}
+    private final NamespacedKey furnitureKey;
+    private final NamespacedKey furnitureOwnerKey;
+    public PropertyService(Platinum plugin){this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"properties");this.file=new File(dir,"properties.yml");\n        this.furnitureKey=new NamespacedKey(plugin,"property_furniture");this.furnitureOwnerKey=new NamespacedKey(plugin,"property_furniture_owner");}
     private String key(World world,int x,int z){return world.getUID()+"_"+x+"_"+z;}
     private YamlConfiguration load(){return YamlConfiguration.loadConfiguration(file);}
     private int maximumClaims(){return Math.max(1,Math.min(10,plugin.getConfig().getInt("core.properties.maximum-claims-per-player",1)));}
@@ -49,7 +57,7 @@ public final class PropertyService implements Listener {
         if(owner==null)return null;
         try{
             List<UUID> members=new ArrayList<>();for(String value:y.getStringList(path+".members"))try{members.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
-            return new Claim(key,UUID.fromString(owner),y.getString(path+".world",location.getWorld().getName()),
+            String guildRaw=y.getString(path+".guild-id");UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);\n            return new Claim(key,UUID.fromString(owner),guildId,y.getString(path+".world",location.getWorld().getName()),
                     y.getInt(path+".chunk-x"),y.getInt(path+".chunk-z"),List.copyOf(members),y.getString(path+".name","Player Property"));
         }catch(IllegalArgumentException corrupt){return null;}
     }
@@ -68,7 +76,7 @@ public final class PropertyService implements Listener {
         String path="claims."+key;
         y.set(path+".owner",actor.getUniqueId().toString());y.set(path+".world",world.getName());
         y.set(path+".chunk-x",cx);y.set(path+".chunk-z",cz);y.set(path+".name",actor.getName()+"'s Property");
-        y.set(path+".members",List.of());y.set(path+".public-visit",false);y.set(path+".created-at",System.currentTimeMillis());
+        y.set(path+".members",List.of());\n        try { var guild=plugin.getCommunityModule().service().guildId(actor.getUniqueId()); if(guild!=null)y.set(path+".guild-id",guild.toString()); } catch(RuntimeException ignored) { }\n        y.set(path+".public-visit",true);y.set(path+".created-at",System.currentTimeMillis());
         return save(y,actor,"property.claim",key);
     }
     public synchronized boolean unclaim(Player actor){
@@ -107,7 +115,34 @@ public final class PropertyService implements Listener {
         return actor.teleport(target);
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
-    private boolean canBuild(Claim claim,UUID player){return claim.owner().equals(player)||claim.members().contains(player);}
+    public synchronized boolean placeFurniture(Player actor,String style){
+        Claim claim=current(actor);if(claim==null||!canBuild(claim,actor.getUniqueId()))return false;
+        Material material=switch(style==null?"":style.toLowerCase(java.util.Locale.ROOT)){
+            case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
+        if(material==null)return false;
+        org.bukkit.block.Block target=actor.getTargetBlockExact(5);
+        if(target==null)return false;org.bukkit.block.Block place=target.getRelative(BlockFace.UP);
+        if(!place.getType().isAir()||claimAt(place.getLocation())==null)return false;
+        int slot=actor.getInventory().first(material);if(slot<0)return false;
+        org.bukkit.inventory.ItemStack stack=actor.getInventory().getItem(slot);if(stack==null||stack.getAmount()<1)return false;
+        stack.setAmount(stack.getAmount()-1);if(stack.getAmount()==0)actor.getInventory().setItem(slot,null);
+        Location location=place.getLocation().add(0.5,0,0.5);
+        BlockDisplay display=place.getWorld().spawn(location,BlockDisplay.class);
+        display.setBlock(material.createBlockData());display.setPersistent(true);display.setInvulnerable(true);
+        display.getPersistentDataContainer().set(furnitureKey,PersistentDataType.STRING,style.toLowerCase(java.util.Locale.ROOT));
+        display.getPersistentDataContainer().set(furnitureOwnerKey,PersistentDataType.STRING,actor.getUniqueId().toString());
+        return true;
+    }
+    public synchronized boolean removeNearestFurniture(Player actor){
+        for(org.bukkit.entity.Entity entity:actor.getNearbyEntities(3,3,3)){
+            if(!(entity instanceof BlockDisplay display)||!display.getPersistentDataContainer().has(furnitureKey,PersistentDataType.STRING))continue;
+            Claim claim=claimAt(display.getLocation());if(claim==null||!canBuild(claim,actor.getUniqueId()))continue;
+            display.remove();return true;
+        }
+        return false;
+    }
+
+    private boolean canBuild(Claim claim,UUID player){\n        if(claim.owner().equals(player)||claim.members().contains(player))return true;\n        if(claim.guildId()!=null)try{return claim.guildId().equals(plugin.getCommunityModule().service().guildId(player));}catch(RuntimeException ignored){}\n        return false;\n    }
     private void protect(Player player,Block block,org.bukkit.event.Cancellable event){
         Claim claim=claimAt(block.getLocation());if(claim!=null&&!canBuild(claim,player.getUniqueId())){
             event.setCancelled(true);player.sendMessage("§cThis property belongs to "+Bukkit.getOfflinePlayer(claim.owner()).getName()+".");
@@ -122,6 +157,12 @@ public final class PropertyService implements Listener {
         if(event.getClickedBlock()==null)return;
         Claim claim=claimAt(event.getClickedBlock().getLocation());
         if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onFurnitureInteract(PlayerInteractEntityEvent event){
+        if(!(event.getRightClicked() instanceof BlockDisplay display)||!display.getPersistentDataContainer().has(furnitureKey,PersistentDataType.STRING))return;
+        event.setCancelled(true);Claim claim=claimAt(display.getLocation());
+        if(claim!=null&&canBuild(claim,event.getPlayer().getUniqueId())){display.remove();event.getPlayer().sendMessage("§aFurniture removed.");}
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityDamage(EntityDamageByEntityEvent event){
