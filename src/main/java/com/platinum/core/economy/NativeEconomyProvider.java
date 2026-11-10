@@ -71,6 +71,28 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         recoverJournal();
     }
 
+    /** Read-only journal snapshot for staff reconciliation; no balances are changed. */
+    public synchronized JournalSummary journalSummary() {
+        int deposits = 0;
+        int withdrawals = 0;
+        BigDecimal depositTotal = BigDecimal.ZERO.setScale(2);
+        BigDecimal withdrawalTotal = BigDecimal.ZERO.setScale(2);
+        for (EconomyJournal.Entry entry : journal.entries()) {
+            if (entry.deposit()) {
+                deposits++;
+                depositTotal = depositTotal.add(entry.amount());
+            } else {
+                withdrawals++;
+                withdrawalTotal = withdrawalTotal.add(entry.amount());
+            }
+        }
+        return new JournalSummary(journal.entries().size(), deposits, withdrawals,
+                depositTotal, withdrawalTotal);
+    }
+
+    public record JournalSummary(int transactionCount, int depositCount, int withdrawalCount,
+                                 BigDecimal depositTotal, BigDecimal withdrawalTotal) { }
+
     @Override
     public String id() {
         return "platinum";
