@@ -489,7 +489,10 @@ public final class QuestService implements Listener {
     }
     @EventHandler
     public void onBedLeave(PlayerBedLeaveEvent event) {
-        advance(event.getPlayer(), "survive_night");
+        // A successful overnight sleep advances the world clock into morning.
+        if (event.getPlayer().getWorld().getTime() <= 1_000L) {
+            advance(event.getPlayer(), "survive_night");
+        }
     }
     @EventHandler(ignoreCancelled=true)
     public void onCraft(CraftItemEvent event) {
