@@ -83,6 +83,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             leader.sendMessage(ChatColor.RED + "The dungeon activity limit has been reached. Try again shortly.");
             return false;
         }
+        if (insideSpawnVillage(leader.getLocation())) {
+            leader.sendMessage(ChatColor.YELLOW + "Dungeon waves cannot be started inside the protected spawn village.");
+            return false;
+        }
         UUID partyLeader = plugin.getCommunityModule().service().partyLeader(leader.getUniqueId());
         if (partyLeader != null && !partyLeader.equals(leader.getUniqueId())) {
             leader.sendMessage(ChatColor.YELLOW + "Only your party leader can start a dungeon run.");
@@ -194,10 +198,19 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                     || feet.isLiquid() || head.isLiquid()
                     || hazardous(floor.getType()) || hazardous(feet.getType()) || hazardous(head.getType())
                     || plugin.getPropertyModule().service().claimAt(candidate) != null
-                    || insideConfiguredSafeZone(candidate)) continue;
+                    || insideConfiguredSafeZone(candidate) || insideSpawnVillage(candidate)) continue;
             return candidate;
         }
         return null;
+    }
+
+    private boolean insideSpawnVillage(Location location) {
+        try {
+            var bounds = plugin.getSpawnVillageModule().service().bounds();
+            return bounds != null && bounds.contains(location);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private boolean insideConfiguredSafeZone(Location location) {
