@@ -81,6 +81,16 @@ public final class MobDifficultyRules {
         };
     }
 
+    public static Multipliers applyMobTypeOverrides(Multipliers base,
+                                                     double healthFactor, double damageFactor) {
+        if (base == null) return new Multipliers(1.0D, 1.0D);
+        double health = clamp(healthFactor, 0.5D, 2.0D, 1.0D);
+        double damage = clamp(damageFactor, 0.5D, 2.0D, 1.0D);
+        return new Multipliers(
+                clamp(base.health() * health, 0.1D, 8.0D, 1.0D),
+                clamp(base.damage() * damage, 0.1D, 5.0D, 1.0D));
+    }
+
     public static double contextMultiplier(ContextFactors factors) {
         if (factors == null) return 1.0D;
         double world = clamp(factors.world(), 0.75D, 1.50D, 1.0D);
