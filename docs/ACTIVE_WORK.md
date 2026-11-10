@@ -282,3 +282,21 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Latest branch HEAD observed: `dfa7225db362f7bf5ed5a5c67827fca8f62afbd9`.
 - Source-level brace/string balance checks were clean for the files touched in this pass. This is not a Java compile or test result.
 - No build/test execution, JAR creation, Paper runtime test, or MineKeep changes are claimed.
+
+
+### Batch 4 follow-up — shop ledger failure consistency
+
+`ShopOrderLedger` now snapshots its in-memory YAML state before creating an order or changing an order state. If the atomic file replacement fails, it reloads the prior snapshot before returning the error. This prevents later calls in the same server session from observing a phantom PREPARED/PAID/DELIVERED transition that was never persisted.
+
+This is a source-level consistency fix only. The shop ledger still needs backup/recovery and bounded retention policy, and the new failure path has not been executed in a verified test run. It does not close Batch 4 acceptance.
+
+### Current Batch 4 exit gate
+
+Source implementation is substantially advanced, but Batch 4 remains **IN PROGRESS** until all of the following are addressed:
+- Read-only economy/admin reconciliation report and staff-facing access path.
+- A backup-coordinated checkpoint/retention design for the economy journal and shop/sale/trade ledgers. Do not truncate the journal or delete idempotency keys until replay from every retained backup is proven safe.
+- Failure-injection coverage for shop ledger create/state transitions, economy snapshot/journal interruption, sale recovery and trade cancellation/delivery.
+- Private Paper staging acceptance for purchase/sale crash windows, Auto-Sell Chest payout/stock recovery, spawner ownership/reclaim, trade restart cancellation, committed delivery, disconnects, inventory overflow and duplication.
+- Review and verify the interactions between the native spawner, shop, economy and inventory systems.
+
+Tests currently committed remain unexecuted; no clean build, JAR, Paper runtime verification or live MineKeep change is claimed. Trading stays disabled by both default-off activation gates.
