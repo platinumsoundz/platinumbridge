@@ -86,10 +86,18 @@ public final class CombatRulesListener implements Listener {
         if (profile != null) profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent event) {
-        if (tags.isTagged(event.getPlayer().getUniqueId(), System.currentTimeMillis())) {
-            plugin.getLogger().info("[Combat] " + event.getPlayer().getUniqueId()
+        Player player = event.getPlayer();
+        if (!tags.isTagged(player.getUniqueId(), System.currentTimeMillis())) return;
+        String policy = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
+        if ("clear-tag".equalsIgnoreCase(policy)) {
+            tags.clear(player.getUniqueId());
+            PlayerProfile profile = profile(player);
+            if (profile != null) profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
+            plugin.getLogger().info("[Combat] Cleared combat tag on logout for " + player.getUniqueId() + ".");
+        } else {
+            plugin.getLogger().info("[Combat] " + player.getUniqueId()
                     + " disconnected while combat tagged; the remaining tag is retained until expiry.");
         }
     }
