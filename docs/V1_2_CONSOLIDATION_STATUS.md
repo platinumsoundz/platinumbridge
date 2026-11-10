@@ -66,3 +66,5 @@ The first Termux build of the consolidated source exposed compile-time issues th
 - Updated item display-name access and the staff inventory title to Adventure components.
 
 These are source corrections only. A fresh Termux `clean build` is still required; do not treat v1.2 as build-verified or install it until that succeeds.
+
+A subsequent Paper API compile check identified one remaining cold-biome lookup and an overly explicit generic type for Paper's `ProfileBanList`. Both were corrected: biome registry keys now use `Biome#getKey()`, and the profile-ban list uses the API's inferred `ProfileBanList` type. A fresh Termux build is still required.
