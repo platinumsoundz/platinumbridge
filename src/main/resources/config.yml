@@ -1322,32 +1322,6 @@ core:
         sell-price: '1250.00'
         name: Elytra
 
-  modules:
-    profiles:
-      enabled: true
-    abilities:
-      enabled: true
-    combat:
-      enabled: true
-    items:
-      enabled: true
-    ui:
-      enabled: true
-    audit:
-      enabled: true
-    economy:
-      enabled: true
-    shop:
-      enabled: true
-    skills:
-      enabled: true
-    survival:
-      enabled: true
-    admin:
-      enabled: true
-    # The Five Sleeves is a developer-only sandbox, never enabled on survival by default.
-    sleeves:
-      enabled: false
 
 # Platinum Configuration
 scoreboard:
