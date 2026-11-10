@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 5 — combat, equipment, crafting, gathering and professions (source implementation complete; verification pending)
+**Current work:** Batch 6 source implementation complete; Batch 7 world/adventure systems is next (verification remains outstanding)
 **Release status:** Not release-ready
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -365,3 +365,19 @@ Additional Batch 6 work now committed on `feature/standalone-core`:
 **Moderator workflow extension:** the separate `platinum.moderator.warn`, `mute`, `kick`, `tempban` and `reports` permissions now provide a least-privilege staff layer. `/platinum moderate` supports reason-recorded warnings, persistent timed chat mutes (up to 7 days), kicks, Paper profile temporary bans (up to 30 days), and removal of mutes or bans created by this moderation system. Moderators cannot sanction operators, administrators or developers; administrators retain override access. Reports, recent staff actions and warn/mute/kick/tempban selection are available in Nether Star Community pages. Moderators select a target and action in the GUI, then enter the reason privately in chat; `/platinum moderate` remains a staff shortcut. Granting `platinum.moderator` assigns the moderator role and its child capabilities; individual nodes can also be assigned separately. Staff permissions are assigned by the server permission system; Platinum does not auto-promote players.
 
 **Remaining Batch 6 scope:** guild bank, title unlocks/selections and cosmetic achievement rewards, and end-to-end property/GUI acceptance still need implementation or explicit deferral. The guild bank is deliberately held until the economy supports one atomic two-account transfer; chaining separate withdraw/deposit calls could strand funds after a crash. No clean build, runtime test, JAR or live MineKeep change is claimed.
+
+
+## Batch 6 source completion — 2026-11-10
+
+Batch 6's scoped player journey, spawn village, quests, achievements, community and property source implementation is complete. The branch now also includes achievement title unlocks, persistent title selection/clearing, chat display application on join, and cosmetic collection entitlements persisted as canonical owned-content IDs. The Nether Star menu exposes the title collection and server-authoritative selection.
+
+The spawn-village editor, property claims/protection/homes/furniture, quests/challenges, community/guilds, mailbox/reports and moderator workflows are implemented in source. This is not a claim of build, runtime or feature verification.
+
+**Explicit safety deferrals:**
+- Guild bank is moved to the economy transaction extension. The current provider commits one account mutation per transaction; a chained debit/credit is not an atomic transfer and could strand funds after a crash. Do not expose it until a single durable two-account journal transaction and recovery tests exist.
+- Cosmetic entitlements are saved, but resource-pack visual rendering/equipping moves to the presentation batch.
+- End-to-end property, spawn editor, community and title GUI acceptance moves to Batch 8 staging verification.
+
+See [Batch 6 Completion](BATCH_6_COMPLETION.md) for the full implementation inventory, evidence labels and acceptance checklist.
+
+**Next source batch:** Batch 7 — world/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities. Build/test execution, Paper runtime acceptance, JAR creation, merge/release and MineKeep changes remain separate and are not authorised by Batch 6 completion.
