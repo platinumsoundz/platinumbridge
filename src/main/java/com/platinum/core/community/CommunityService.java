@@ -75,13 +75,17 @@ public final class CommunityService implements Listener {
         row.put("target",target);row.put("reason",reason);row.put("created-at",System.currentTimeMillis());row.put("expires-at",expiresAt);
         rows.add(row);if(rows.size()>1000)rows= new ArrayList<>(rows.subList(rows.size()-1000,rows.size()));y.set("actions",rows);
     }
-    private boolean protectedStaffTarget(Player target){
-        return target==null||target.isOp()||target.hasPermission("platinum.admin")||target.hasPermission("platinum.developer");
+    private boolean canModerate(Player moderator,String capability){
+        return plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,capability);
+    }
+    private boolean protectedStaffTarget(Player moderator,Player target){
+        return target==null||(!plugin.getCapabilityService().allows(moderator,"admin.panel")
+                &&(target.isOp()||target.hasPermission("platinum.admin")||target.hasPermission("platinum.developer")));
     }
     public synchronized boolean warn(Player moderator,Player target,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
-                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.warn")
-                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(target))return false;
+                ||!canModerate(moderator,"moderator.players.warn")
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(moderator,target))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"WARN",target.getUniqueId().toString(),clean,0L);
         if(!saveModeration(y))return false;
@@ -91,7 +95,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean mute(Player moderator,Player target,long minutes,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
-                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.mute")
+                ||!canModerate(moderator,"moderator.players.mute")
                 ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(target)||minutes<1||minutes>10080)return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         long now=System.currentTimeMillis(),duration=minutes*60_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
@@ -116,7 +120,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean kick(Player moderator,Player target,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
-                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.kick")
+                ||!canModerate(moderator,"moderator.players.kick")
                 ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(target))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"KICK",target.getUniqueId().toString(),clean,0L);
@@ -126,7 +130,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean tempBan(Player moderator,String targetName,long hours,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
-                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
+                ||!canModerate(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank()||hours<1||hours>720
                 ||targetName.equalsIgnoreCase(moderator.getName()))return false;
         Player target=Bukkit.getPlayerExact(targetName);
