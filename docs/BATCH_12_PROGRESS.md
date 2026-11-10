@@ -1,6 +1,6 @@
 # Batch 12 — Survival Depth and World-Event Director Progress
 
-**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `94a93962a90ed0eddd84cd2ca854c176220e749d`.  
+**Status:** IN PROGRESS — first source slices committed; no build, test execution, JAR or runtime acceptance is claimed. Latest reviewed source checkpoint: `5f59168008f5cacdaa9737460e615bebf57c8910`.  
 **Branch:** `feature/standalone-core`  
 **Updated:** 2026-11-10
 
@@ -24,7 +24,7 @@
 - Added `plugins/Platinum/events/director.yml` persistence with 4 MiB size bound, staged writes, file forcing, atomic replacement and a backup.
 - Invalid primary state falls back to the previous backup; a corrupt primary is not allowed to overwrite a known-good backup on the next save.
 - Survival module restores event state at startup, saves periodically and on shutdown, and exposes the shared director service.
-- Added staff `/platinum event` commands for list, preview, schedule, start, pause, resume, cancel and enabling/disabling the supported event types.
+- Added staff `/platinum event` commands for list, preview, schedule, start, pause, resume, cancel and enabling/disabling the supported event type. Player commands now show nearby events, individual contribution/claim eligibility and claim XP.
 - Added a Nether Star staff toggle for the Event Director. Parent World Events cannot be disabled while non-terminal event reservations remain.
 - Event Director and new event types default off. The service is non-destructive; no terrain-editing event adapter is enabled.
 
