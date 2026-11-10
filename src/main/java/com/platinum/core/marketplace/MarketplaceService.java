@@ -403,7 +403,10 @@ public final class MarketplaceService implements Listener {
             if (listing.state() != MarketplaceLedger.ListingState.SETTLING
                     || listing.transactionId() == null) continue;
             try {
-                if (economy.hasProcessedTransaction(listing.transactionId())) {
+                boolean paymentCommitted = economy.hasProcessedTransfer(
+                        listing.buyer(), listing.seller(), listing.settlementAmount(),
+                        listing.settlementFee(), null, listing.transactionId());
+                if (paymentCommitted) {
                     ledger.completeSettlement(listing.id(), System.currentTimeMillis());
                 } else {
                     ledger.restoreActive(listing.id());
