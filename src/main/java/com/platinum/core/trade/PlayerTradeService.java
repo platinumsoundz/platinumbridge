@@ -396,12 +396,23 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     }
 
     private void cancelSession(TradeSession session, String reason, Player departingPlayer) {
+        cancelSession(session, reason, departingPlayer, 0);
+    }
+
+    private void cancelSession(TradeSession session, String reason, Player departingPlayer, int attempt) {
         if (!session.active) return;
         try {
+            // Never discard the live session or clear its escrow UI until the
+            // durable return state has been committed successfully.
             escrow.cancelSession(session.id);
         } catch (IOException failure) {
             plugin.getLogger().severe("[Trade] Could not persist cancellation for session "
-                    + session.id + "; the open ledger will be cancelled by recovery.");
+                    + session.id + "; escrow remains locked for safe retry/restart recovery.");
+            if (attempt < 5 && !closed && plugin.isEnabled()) {
+                Bukkit.getScheduler().runTaskLater(plugin,
+                        () -> cancelSession(session, reason, departingPlayer, attempt + 1), 100L);
+            }
+            return;
         }
         session.active = false;
         Player first = departingPlayer != null && departingPlayer.getUniqueId().equals(session.first)
