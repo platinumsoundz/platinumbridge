@@ -10,7 +10,7 @@ public final class SpawnVillageSafetyRules {
         if (material == null) return true;
         return switch (material) {
             case FIRE, SOUL_FIRE, MAGMA_BLOCK, CAMPFIRE, SOUL_CAMPFIRE,
-                    CACTUS, SWEET_BERRY_BUSH, WITHER_ROSE, POWDER_SNOW -> true;
+                    CACTUS, SWEET_BERRY_BUSH, WITHER_ROSE, POINTED_DRIPSTONE, POWDER_SNOW -> true;
             default -> false;
         };
     }
