@@ -263,7 +263,7 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] Add opt-in main-hand spyglass inspection for visible non-player living entities, with permission, range and cooldown checks. It remains disabled by default and still requires explicit `explorer.scope` ownership by Platinum.
 - [x] Add `/atlas` as a personal journal for discoveries in the current world/profile, including the separate Atlas-points balance.
 - [x] Add a durable, idempotent Atlas reward ledger with per-player/world/profile balances, atomic writes, capacity limits and restart recovery. Atlas points are not global currency or shared character XP.
-- [x] Add persistent personal waypoints with per-player/world/profile isolation, 25-waypoint scope limit, strict name/coordinate validation, atomic writes, and `/atlas waypoint add|list|remove` commands. Waypoints never teleport players.
+- [x] Add persistent personal waypoints with per-player/world/profile isolation, 25-waypoint scope limit, strict name/coordinate validation, atomic writes, and `/atlas waypoint add|list|remove|compass` commands. Players can point their compass at a saved waypoint; waypoints never teleport players.
 - [ ] Add automatic structure/landmark extraction after a verified protection adapter exists.
 - [ ] Add Java/Bedrock presentation review and staging acceptance for the spyglass interaction.
 - [ ] Test performance, permissions, Java/Bedrock and protected-region boundaries on a disposable staging server.
