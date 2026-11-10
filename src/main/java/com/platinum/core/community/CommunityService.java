@@ -20,7 +20,6 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.Bukkit;
-import org.bukkit.BanList;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;

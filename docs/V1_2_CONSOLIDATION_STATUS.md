@@ -41,13 +41,13 @@ Existing worlds remain legacy-owned by default. A server operator must explicitl
 - Source changes are committed to `feature/standalone-core`.
 - The GitHub Actions workflow that repeatedly fails before useful test execution remains excluded from the acceptance process.
 - No fresh v1.2 Gradle build or Paper runtime test has yet been performed after these changes.
-- The previously reported deprecation warnings still need source-level cleanup; compiler warnings must not be hidden or suppressed.
+- Source-level API modernization has been applied to the menu, survival, mob-profile, movement, adventure, vehicle and community moderation paths. The deprecated string titles, item metadata, custom-name, biome-key, ChatColor, player-ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
 - No JAR has been produced, copied, installed, or deployed as v1.2.
 
 ## Remaining gates before the Termux build
 
 1. Finish the permission and command/menu action audit, including player, VIP, moderator, administrator and developer access.
-2. Complete the source-level deprecated API cleanup while retaining `-Xlint:deprecation`.
+2. Review any remaining deprecated API warnings revealed by the fresh build and fix their source call sites while retaining `-Xlint:deprecation`.
 3. Review remaining branch-only features and document any deliberately deferred work.
 4. Recheck configuration keys, module ordering, registrations and tests.
 5. Then perform one fresh Termux `clean build`, inspect the JAR, and copy it as `PlatinumBridge-v1.2.jar` into Android Documents.
