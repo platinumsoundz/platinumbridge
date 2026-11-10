@@ -5,6 +5,9 @@ api-version: "26.1"
 description: "Standalone Platinum survival and gameplay platform."
 
 permissions:
+  platinum.explorer.atlas:
+    description: View your personal World Atlas journal.
+    default: true
   platinum.explorer.scope:
     description: Use Explorer's Scope with a spyglass when the world feature is enabled.
     default: true
@@ -43,6 +46,9 @@ commands:
   platinum:
     description: Platinum control panel and command root.
     usage: /platinum [pay|guildbank|market|trade|balance|economy|shop|survival|event|moderate|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
+  atlas:
+    description: View your personal World Atlas journal.
+    usage: /atlas
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
