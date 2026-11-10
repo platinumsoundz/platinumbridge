@@ -73,11 +73,13 @@ public final class AtlasScanScheduler<T> {
             }
         }
 
-        long elapsedMillis = Math.max(0L,
-                (nanoClock.getAsLong() - runStartedNanos) / 1_000_000L);
-        if (processedThisRun >= budget.maximumChunksPerRun()
-                || elapsedMillis >= budget.maximumMillisPerRun()) {
-            finishRun();
+        if (runStartedNanos >= 0L) {
+            long elapsedMillis = Math.max(0L,
+                    (nanoClock.getAsLong() - runStartedNanos) / 1_000_000L);
+            if (processedThisRun >= budget.maximumChunksPerRun()
+                    || elapsedMillis >= budget.maximumMillisPerRun()) {
+                finishRun();
+            }
         }
         return processedThisTick;
     }
