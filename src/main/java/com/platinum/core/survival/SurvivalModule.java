@@ -750,7 +750,8 @@ public final class SurvivalModule implements PlatinumModule {
         int x = location.getBlockX();
         int y = location.getBlockY();
         int z = location.getBlockZ();
-        if (!player.getWorld().isChunkLoaded(x >> 4, z >> 4)) return false;
+        if (!player.getWorld().isChunkLoaded(x >> 4, z >> 4)
+                || y + 2 >= player.getWorld().getMaxHeight()) return false;
         var roof = player.getWorld().getBlockAt(x, y + 2, z);
         return roof.getType().isSolid() && !roof.isLiquid();
     }
@@ -1264,9 +1265,28 @@ public final class SurvivalModule implements PlatinumModule {
         }
 
         @EventHandler(ignoreCancelled = true) public void onToxicFogCountermeasure(PlayerItemConsumeEvent e) {
-            if (e.getItem().getType() == Material.MILK_BUCKET) {
-                recordActiveEventObjective(e.getPlayer(), EventDirectorService.Kind.TOXIC_FOG,
-                        "toxic-fog.milk-countermeasure", 5.0D, 60_000L);
+            if (e.getItem().getType() != Material.MILK_BUCKET) return;
+            Player player = e.getPlayer();
+            for (EventDirectorService.Snapshot event : eventDirector.snapshots()) {
+                if (event.status() != EventDirectorService.Status.ACTIVE
+                        || event.plan().kind() != EventDirectorService.Kind.TOXIC_FOG) continue;
+                EventDirectorService.Region region = event.plan().region();
+                var location = player.getLocation();
+                boolean inside = location.getWorld() != null
+                        && location.getWorld().getUID().equals(region.worldId())
+                        && location.getBlockX() >= region.minX() && location.getBlockX() <= region.maxX()
+                        && location.getBlockY() >= region.minY() && location.getBlockY() <= region.maxY()
+                        && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
+                if (!inside) continue;
+                try {
+                    PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                    profile.setStatistic(INFECTION, Math.max(0.0D, profile.statistic(INFECTION) - 10.0D));
+                    recordEventContribution(event.plan().id(), player,
+                            "toxic-fog.milk-countermeasure", 5.0D, 60_000L);
+                    player.sendMessage("§aThe milk helps clear some toxic-fog exposure.");
+                } catch (IOException | RuntimeException failure) {
+                    reportFailure("toxic fog countermeasure", player, failure);
+                }
             }
         }
 
