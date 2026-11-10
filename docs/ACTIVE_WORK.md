@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 4 — economy, shops, trading and durable transactions (in progress)
+**Current work:** Batch 5 — combat, equipment, crafting, gathering and professions (source implementation complete; verification pending)
 **Release status:** Not release-ready
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -317,3 +317,31 @@ The shop order ledger now restores its prior in-memory YAML state when a durable
 - No JAR has been produced or installed; no live MineKeep changes have been made.
 
 Next stage is verification and defect correction, not production activation. Keep all production changes behind separate explicit approval.
+
+
+## Batch 5 completion checkpoint — 2026-11-10
+
+**Source implementation status: complete for the Batch 5 native gameplay tranche.** The branch now contains the following connected systems:
+
+- **Combat rules:** profile-backed PvP combat tags with configurable duration and logout policy; tagged players cannot teleport by default, death clears the tag, and the default logout policy retains the remaining tag until expiry/reconnect.
+- **Safe zones:** configurable world-space cuboids cancel player-vs-player damage when either participant is inside. The default region list is empty and must be configured with real world coordinates before any area is protected.
+- **Damage and equipment:** the existing Platinum Sword continues to scale through Fighting mastery; an optional matching four-piece armour set mitigation modifier is available but disabled by default; elemental/environmental damage multipliers are configurable and neutral (1.0) by default.
+- **Boss encounters:** persistent health-threshold phases for vanilla bosses and entities marked with the native `boss` mob rank; target-acquisition warnings; bounded player contribution tracking with a maximum 50 Fighting XP total per encounter; configurable bonus loot tables, empty by default.
+- **Mob rank integration:** the existing native rank roller now recognises the `boss` rank. Boss rank spawning remains disabled by default; its chance and health/damage multipliers are configurable.
+- **Gathering:** optional bounded vein mining and tree felling use the player's normal `breakBlock` path so each extra block still produces a normal block-break event for protection plugins. Both actions require sneaking and are disabled by default pending staging acceptance; chain size/radius are bounded.
+- **Professions:** eleven profile-backed tracks (blacksmith, engineer, chef, alchemist, hunter, farmer, miner, fisher, merchant, explorer and forager), with configurable XP and anti-farm cooldowns. Rewards are linked to mining, mature crop harvest, logs/leaves, fishing, hostile kills, crafting, furnace refining, anvil repair, smithing, potion use, exploration and completed Marketplace purchases/sales.
+- **Player UI:** the Skills page in the Nether Star menu now links to a profession progress page. The page respects both the module and independent profession feature toggles.
+- **Equipment progression:** the existing Forge upgrade identity and enchanting skill paths remain the native upgrade/enchantment foundation; vanilla anvil/grindstone repair is preserved. No new melee weapon catalogue was introduced.
+
+**Safety defaults and limitations**
+- Safe-zone cuboids are not pre-populated; configure `core.combat.safe-zones.regions` before expecting protection in a spawn area.
+- Chain gathering and armour set bonuses remain off by default until private Paper acceptance.
+- Boss rank generation remains off by default; bonus boss loot tables are empty by default.
+- Elemental multipliers are neutral by default, so the new affinity layer does not alter existing balance until configured.
+- The combat logout policy is non-punitive: `keep-tag` by default or `clear-tag` when configured. No automatic death or item-loss penalty is applied.
+- The existing approved equipment scope remains Platinum Sword and Sleeve prototype; no expanded melee catalogue is included.
+- Crafting/refining XP is implemented through vanilla crafting, furnace extraction, anvil and smithing station events; no new custom recipe catalogue is enabled in this batch.
+
+**Tests added (not executed):** profession progression/curve, safe-zone bounds, combat-tag expiry/reconnect and boss phase/contribution calculations. No successful clean Gradle build, test run, Paper runtime test, Java/Bedrock acceptance or JAR is claimed.
+
+**Production boundary:** no merge, release, deployment, MineKeep file change, config change or live data change has been performed or authorised. Keep all newly configurable systems on their safe defaults until the Owner has reviewed a verified private test candidate.
