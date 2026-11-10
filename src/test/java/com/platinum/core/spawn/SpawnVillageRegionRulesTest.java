@@ -19,6 +19,13 @@ class SpawnVillageRegionRulesTest {
         assertFalse(SpawnVillageRegionRules.withinLimit(0,0,0,4,3,3,64));
     }
     @Test
+    void rejectsRegionsOutsideWorldHeightAndAcceptsValidInclusiveBounds() {
+        assertTrue(SpawnVillageRegionRules.withinWorldHeight(-64,319,-64,320));
+        assertFalse(SpawnVillageRegionRules.withinWorldHeight(-65,100,-64,320));
+        assertFalse(SpawnVillageRegionRules.withinWorldHeight(0,320,-64,320));
+        assertFalse(SpawnVillageRegionRules.withinWorldHeight(10,9,-64,320));
+    }
+    @Test
     void usesLongArithmeticForLargeRegions() {
         assertTrue(SpawnVillageRegionRules.volume(-30_000_000,0,-30_000_000,
                 30_000_000,0,30_000_000)>Integer.MAX_VALUE);
