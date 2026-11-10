@@ -100,8 +100,15 @@ public final class SurvivalModule implements PlatinumModule {
         return eventDirector;
     }
 
-    /** Records objective progress from a future event adapter using configured anti-AFK limits. */
+    /** Records objective progress from an event adapter using configured anti-AFK limits. */
     public boolean recordEventContribution(UUID eventId, Player player, String actionId, double amount) {
+        long cooldown = moduleContext == null ? 2_000L : moduleContext.plugin().getConfig().getLong(
+                "core.survival.event-director.action-cooldown-ms", 2_000L);
+        return recordEventContribution(eventId, player, actionId, amount, cooldown);
+    }
+
+    public boolean recordEventContribution(UUID eventId, Player player, String actionId,
+                                           double amount, long actionCooldownMillis) {
         if (moduleContext == null || player == null || !player.isOnline()
                 || !isFeatureEnabled("world-events")
                 || !moduleContext.plugin().getConfig().getBoolean("core.survival.event-director.enabled", false)) {
@@ -120,10 +127,8 @@ public final class SurvivalModule implements PlatinumModule {
             if (!moduleContext.plugin().getConfig().getBoolean("core.survival.event-types." + typeKey, false)) {
                 return false;
             }
-            long cooldown = moduleContext.plugin().getConfig().getLong(
-                    "core.survival.event-director.action-cooldown-ms", 2_000L);
             return eventDirector.recordContribution(eventId, player.getUniqueId(), actionId, amount,
-                    System.currentTimeMillis(), cooldown);
+                    System.currentTimeMillis(), actionCooldownMillis);
         } catch (RuntimeException failure) {
             reportFailure("event participation", player, failure);
             return false;
