@@ -180,6 +180,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int slot = event.getRawSlot();
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
+            case ADVENTURE -> handleAdventureClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case MOVEMENT -> { if (slot == 26) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
@@ -238,6 +239,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
             case 17 -> openHandbook(player);
+            case 20 -> { if (moduleEnabled("adventure")) openAdventure(player); else unavailable(player, "Adventure services are unavailable."); }
             case 18 -> { if (moduleEnabled("quests")) openQuestBoard(player); else unavailable(player, "The quest board is unavailable."); }
             case 19 -> { if (moduleEnabled("community")) openCommunity(player); else unavailable(player, "Community services are unavailable."); }
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
@@ -535,6 +537,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
         inventory.setItem(17, button(Material.BOOK, ChatColor.YELLOW + "Player Handbook", "Getting started, quests, skills, community, property and hub services."));
+        inventory.setItem(20, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("adventure") ? ChatColor.AQUA + "Adventure & Bestiary" : ChatColor.GRAY + "Adventure • Unavailable",
+                "Explore biomes, discover creatures, manage companions and visit the garage."));
         inventory.setItem(18, button(moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
                 "Starter quests, objectives and rewards."));
@@ -567,6 +572,56 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Latest conditions are grouped by system."));
         }
         player.openInventory(inventory);
+    }
+
+    private void openAdventure(Player player) {
+        Inventory inventory = createInventory(MenuPage.ADVENTURE, ChatColor.DARK_GREEN + "Adventure & Bestiary");
+        boolean ready = moduleEnabled("adventure") && plugin.getConfig().getBoolean("core.adventure.enabled", false);
+        var adventure = plugin.getAdventureModule();
+        inventory.setItem(10, button(ready && plugin.getConfig().getBoolean("core.adventure.bestiary.enabled", false)
+                        ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                ready ? ChatColor.LIGHT_PURPLE + "Bestiary" : ChatColor.GRAY + "Bestiary • Coming Soon",
+                ready ? "Creature species discovered: " + adventure.bestiaryDiscoveries(player)
+                        : "Enable the adventure and bestiary switches after staging verification."));
+        inventory.setItem(12, button(ready && plugin.getConfig().getBoolean("core.adventure.exploration.enabled", false)
+                        ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
+                ready ? ChatColor.AQUA + "Exploration" : ChatColor.GRAY + "Exploration • Coming Soon",
+                ready ? "Biomes discovered: " + adventure.biomeDiscoveries(player)
+                        : "Biome discovery is independently configurable."));
+        inventory.setItem(14, button(ready && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)
+                        ? Material.BONE : Material.GRAY_STAINED_GLASS_PANE,
+                ready ? ChatColor.GREEN + "Companions" : ChatColor.GRAY + "Companions • Coming Soon",
+                ready ? "Registered companions: " + adventure.ownedPetCount(player.getUniqueId())
+                        : "Tameable companion support is independently configurable.",
+                "Sneak and interact with a registered companion to toggle sit/follow."));
+        inventory.setItem(16, button(ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false)
+                        ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
+                ready ? ChatColor.GOLD + "World Activities" : ChatColor.GRAY + "World Activities • Coming Soon",
+                ready ? adventure.activeActivity() : "Rotating wildlife activities are independently configurable."));
+        boolean garageReady = moduleEnabled("vehicles")
+                && plugin.getConfig().getBoolean("core.vehicles.enabled", false)
+                && plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false);
+        inventory.setItem(22, button(garageReady ? Material.MINECART : Material.GRAY_STAINED_GLASS_PANE,
+                garageReady ? ChatColor.GOLD + "Vehicle Garage" : ChatColor.GRAY + "Vehicle Garage • Coming Soon",
+                garageReady ? "Claim or deploy your profile-owned starter minecart."
+                        : "Vehicle deployment remains disabled until staging acceptance.",
+                "Vehicles deploy only on existing clear rails."));
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleAdventureClick(Player player, int slot) {
+        if (slot == 26) { openMain(player); return; }
+        if (slot != 22) return;
+        if (!moduleEnabled("vehicles")
+                || !plugin.getConfig().getBoolean("core.vehicles.enabled", false)
+                || !plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false)) {
+            unavailable(player, "The vehicle garage is not enabled on this server profile.");
+            return;
+        }
+        var vehicles = plugin.getVehicleModule();
+        if (vehicles.claimStarterVehicle(player)) vehicles.spawnStarterVehicle(player);
+        openAdventure(player);
     }
 
     private void openHandbook(Player player){
@@ -2447,7 +2502,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
