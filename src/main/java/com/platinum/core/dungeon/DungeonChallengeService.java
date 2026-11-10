@@ -95,6 +95,14 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (participants.stream().noneMatch(candidate -> candidate.getUniqueId().equals(leader.getUniqueId()))) {
             return false;
         }
+        Set<UUID> participantIds = participants.stream().map(Player::getUniqueId)
+                .collect(java.util.stream.Collectors.toSet());
+        boolean alreadyRunning = runs.activeRuns().stream()
+                .anyMatch(active -> active.participants().stream().anyMatch(participantIds::contains));
+        if (alreadyRunning) {
+            leader.sendMessage(ChatColor.YELLOW + "You or a nearby party member already has an active dungeon run.");
+            return false;
+        }
         String runId = "dungeon-" + UUID.randomUUID().toString().replace("-", "");
         var run = runs.create(runId, id, owner, 3, System.currentTimeMillis(), RUN_TIMEOUT_MILLIS);
         if (run == null) {
