@@ -47,20 +47,21 @@ public final class PluginInventoryService {
         boolean enabled = false;
         try {
             enabled = plugin.isEnabled();
-            PluginDescriptionFile description = plugin.getDescription();
-            List<String> commands = description.getCommands() == null
-                    ? List.of() : new ArrayList<>(description.getCommands().keySet());
-            List<String> permissions = description.getPermissions() == null
-                    ? List.of() : description.getPermissions().stream()
+            var metadata = plugin.getPluginMeta();
+            List<String> commands = metadata instanceof PluginDescriptionFile description
+                    && description.getCommands() != null
+                    ? new ArrayList<>(description.getCommands().keySet()) : List.of();
+            List<String> permissions = metadata.getPermissions() == null
+                    ? List.of() : metadata.getPermissions().stream()
                     .filter(Objects::nonNull).map(Permission::getName).toList();
             return new PluginInventoryEntry(
                     name,
-                    description.getVersion(),
+                    metadata.getVersion(),
                     enabled,
-                    description.getMain(),
-                    safeList(description.getDepend()),
-                    safeList(description.getSoftDepend()),
-                    safeList(description.getLoadBefore()),
+                    metadata.getMainClass(),
+                    safeList(metadata.getPluginDependencies()),
+                    safeList(metadata.getPluginSoftDependencies()),
+                    safeList(metadata.getLoadBeforePlugins()),
                     commands,
                     permissions,
                     services.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), List.of()),
