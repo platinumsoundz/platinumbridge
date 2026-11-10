@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Base64;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -74,6 +75,48 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     /** Read-only journal snapshot for staff reconciliation; no balances are changed. */
     public synchronized JournalSummary journalSummary() {
         return summarize(journal.entries());
+    }
+
+    /** Immutable per-account journal history, newest transaction first. */
+    public synchronized List<EconomyReceipt> history(UUID accountId, int limit) {
+        return receiptHistory(journal.entries(), accountId, limit);
+    }
+
+    static List<EconomyReceipt> receiptHistory(List<EconomyJournal.Entry> entries,
+                                                UUID accountId, int limit) {
+        if (accountId == null || entries == null || entries.isEmpty()) return List.of();
+        int safeLimit = Math.max(1, Math.min(50, limit));
+        java.util.ArrayList<EconomyReceipt> receipts = new java.util.ArrayList<>();
+        for (int index = entries.size() - 1; index >= 0 && receipts.size() < safeLimit; index--) {
+            EconomyJournal.Entry entry = entries.get(index);
+            if (entry.changes().isEmpty()) {
+                if (!accountId.equals(entry.accountId())) continue;
+                receipts.add(new EconomyReceipt(index + 1L, entry.transactionId(),
+                        entry.deposit() ? EconomyReceipt.Direction.DEPOSIT : EconomyReceipt.Direction.WITHDRAWAL,
+                        entry.amount(), BigDecimal.ZERO.setScale(2), null,
+                        entry.balanceBefore(), entry.balanceAfter()));
+                continue;
+            }
+            for (int changeIndex = 0; changeIndex < entry.changes().size(); changeIndex++) {
+                EconomyJournal.AccountChange change = entry.changes().get(changeIndex);
+                if (!accountId.equals(change.accountId())) continue;
+                BigDecimal delta = change.balanceAfter().subtract(change.balanceBefore());
+                EconomyReceipt.Direction direction = changeIndex == 0
+                        ? EconomyReceipt.Direction.SENT
+                        : changeIndex == 1 ? EconomyReceipt.Direction.RECEIVED : EconomyReceipt.Direction.FEE_CREDIT;
+                BigDecimal amount = changeIndex == 0 ? entry.amount() : delta;
+                BigDecimal fee = changeIndex == 0
+                        ? entry.amount().subtract(entry.changes().get(1).balanceAfter()
+                                .subtract(entry.changes().get(1).balanceBefore()))
+                        : BigDecimal.ZERO.setScale(2);
+                UUID counterparty = changeIndex == 0 ? entry.changes().get(1).accountId()
+                        : entry.changes().getFirst().accountId();
+                receipts.add(new EconomyReceipt(index + 1L, entry.transactionId(), direction,
+                        amount, fee, counterparty, change.balanceBefore(), change.balanceAfter()));
+                break;
+            }
+        }
+        return List.copyOf(receipts);
     }
 
     static JournalSummary summarize(java.util.List<EconomyJournal.Entry> entries) {
