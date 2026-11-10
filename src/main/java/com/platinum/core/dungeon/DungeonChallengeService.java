@@ -187,13 +187,39 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             Block floor = world.getBlockAt(x, y - 1, z);
             Block feet = world.getBlockAt(x, y, z);
             Block head = world.getBlockAt(x, y + 1, z);
+            Location candidate = new Location(world, x + 0.5D, y, z + 0.5D);
             if (!floor.getType().isSolid() || floor.isLiquid()
                     || !feet.isPassable() || !head.isPassable()
                     || feet.isLiquid() || head.isLiquid()
-                    || hazardous(floor.getType()) || hazardous(feet.getType()) || hazardous(head.getType())) continue;
-            return new Location(world, x + 0.5D, y, z + 0.5D);
+                    || hazardous(floor.getType()) || hazardous(feet.getType()) || hazardous(head.getType())
+                    || plugin.getPropertyModule().service().claimAt(candidate) != null
+                    || insideConfiguredSafeZone(candidate)) continue;
+            return candidate;
         }
         return null;
+    }
+
+    private boolean insideConfiguredSafeZone(Location location) {
+        if (!plugin.getConfig().getBoolean("core.combat.safe-zones.enabled", true)
+                || location == null || location.getWorld() == null) return false;
+        for (Map<?, ?> region : plugin.getConfig().getMapList("core.combat.safe-zones.regions")) {
+            if (!location.getWorld().getName().equals(region.get("world"))) continue;
+            try {
+                double minX = ((Number) region.get("min-x")).doubleValue();
+                double minY = ((Number) region.get("min-y")).doubleValue();
+                double minZ = ((Number) region.get("min-z")).doubleValue();
+                double maxX = ((Number) region.get("max-x")).doubleValue();
+                double maxY = ((Number) region.get("max-y")).doubleValue();
+                double maxZ = ((Number) region.get("max-z")).doubleValue();
+                if (location.getX() >= Math.min(minX, maxX) && location.getX() <= Math.max(minX, maxX)
+                        && location.getY() >= Math.min(minY, maxY) && location.getY() <= Math.max(minY, maxY)
+                        && location.getZ() >= Math.min(minZ, maxZ) && location.getZ() <= Math.max(minZ, maxZ)) return true;
+            } catch (RuntimeException malformedRegion) {
+                // An unreadable region for this world is treated as protected.
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hazardous(Material material) {
