@@ -193,7 +193,7 @@ public final class CommunityService implements Listener {
         if(offline.isBanned())return false;
         String source="PlatinumBridge moderation:"+moderator.getUniqueId();
         try{
-            org.bukkit.BanList<org.bukkit.profile.PlayerProfile> profileBans = Bukkit.getBanList(BanListType.PROFILE);
+            var profileBans = Bukkit.getBanList(BanListType.PROFILE);
             var createdBan = profileBans.addBan(offline.getPlayerProfile(), clean, expires, source);
             if (createdBan == null || !source.equals(createdBan.getSource())) {
                 pardonOnlyOurBan(targetName, source);
