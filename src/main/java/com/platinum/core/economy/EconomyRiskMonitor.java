@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -18,7 +18,8 @@ public final class EconomyRiskMonitor {
     private final BigDecimal largeTransactionThreshold;
     private final int rapidTransactionLimit;
     private final long windowMillis;
-    private final Map<UUID, Deque<Long>> recentTransactions = new HashMap<>();
+    private static final int MAX_TRACKED_ACCOUNTS = 20_000;
+    private final Map<UUID, Deque<Long>> recentTransactions = new LinkedHashMap<>();
 
     public EconomyRiskMonitor(BigDecimal largeTransactionThreshold,
                               int rapidTransactionLimit, long windowSeconds) {
@@ -34,7 +35,15 @@ public final class EconomyRiskMonitor {
                                 boolean deposit, String reason) {
         if (accountId == null || transactionId == null || amount == null) return List.of();
         long now = System.currentTimeMillis();
-        Deque<Long> events = recentTransactions.computeIfAbsent(accountId, ignored -> new ArrayDeque<>());
+        Deque<Long> events = recentTransactions.get(accountId);
+        if (events == null) {
+            if (recentTransactions.size() >= MAX_TRACKED_ACCOUNTS) {
+                UUID oldest = recentTransactions.keySet().iterator().next();
+                recentTransactions.remove(oldest);
+            }
+            events = new ArrayDeque<>();
+            recentTransactions.put(accountId, events);
+        }
         while (!events.isEmpty() && now - events.peekFirst() > windowMillis) events.removeFirst();
         events.addLast(now);
 
@@ -44,7 +53,7 @@ public final class EconomyRiskMonitor {
                     "amount=" + amount + ", direction=" + (deposit ? "deposit" : "withdraw")
                             + ", reason=" + safeReason(reason)));
         }
-        if (events.size() >= rapidTransactionLimit) {
+        if (events.size() == rapidTransactionLimit) {
             signals.add(new Signal("rapid_transactions",
                     "count=" + events.size() + ", window_ms=" + windowMillis
                             + ", latest_amount=" + amount + ", direction=" + (deposit ? "deposit" : "withdraw")));
