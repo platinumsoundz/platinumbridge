@@ -55,12 +55,15 @@ public final class QuestService implements Listener {
     }
     private Quest find(String id){return QUESTS.stream().filter(q->q.id().equals(id)).findFirst().orElse(null);}
     private PlayerProfile profile(Player player){
-        return profiles.profiles().getOrLoad(player.getUniqueId());
+        try { return profiles.profiles().getOrLoad(player.getUniqueId()); }
+        catch (java.io.IOException failure) {
+            throw new PlayerProfileService.ProfileStorageException("Could not load quest profile.", failure);
+        }
     }
     private void advance(Player player,String objective){
         if(player==null||!player.isOnline())return;
         PlayerProfile p;
-        try{p=profile(player);}catch(RuntimeException|java.io.IOException failure){plugin.getLogger().warning("Quest progress could not load player profile.");return;}
+        try{p=profile(player);}catch(RuntimeException failure){plugin.getLogger().warning("Quest progress could not load player profile.");return;}
         for(Quest q:QUESTS){
             if(!q.id().equals(objective)||p.longStatistic("quests."+q.id()+".accepted")!=1
                     ||p.longStatistic("quests."+q.id()+".completed")==1)continue;
