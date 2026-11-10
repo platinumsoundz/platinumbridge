@@ -11,7 +11,6 @@ import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -31,7 +30,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -47,7 +45,6 @@ public final class ProfessionModule implements PlatinumModule {
     private final Map<UUID, Long> lastExploration = new HashMap<>();
     private long cooldownMillis = 2_000L;
     private long explorationCooldownMillis = 300_000L;
-    private boolean enabled;
 
     public ProfessionModule(Platinum plugin, PlayerProfileModule profiles, SkillProgressionModule skills) {
         this.plugin = plugin;
@@ -62,7 +59,6 @@ public final class ProfessionModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         var config = context.plugin().getConfig();
-        enabled = config.getBoolean("core.professions.enabled", true);
         cooldownMillis = Math.max(250L, Math.min(60_000L,
                 config.getLong("core.professions.action-cooldown-ms", 2_000L)));
         explorationCooldownMillis = Math.max(30_000L, Math.min(3_600_000L,
