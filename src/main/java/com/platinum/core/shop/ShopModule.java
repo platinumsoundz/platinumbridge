@@ -30,6 +30,7 @@ public final class ShopModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
         service = new ShopService(plugin);
+        context.registerListener(service);
         if (!plugin.getConfig().getBoolean("core.modules.shop.enabled", true)) return;
         if (plugin.getConfig().getBoolean("core.shop.spawners.enabled", true)) {
             spawners = new NativeSpawnerService(plugin);

@@ -385,3 +385,7 @@ Remaining Batch 4 exit work includes snapshot backup/recovery and reconciliation
 
 ### Batch 4 implementation note — Auto-Sell Chest recovery
 Auto-Sell Chest payout now uses a stable idempotency key based on chest location, persisted sale sequence and eligible inventory contents. It credits the wallet before clearing stock, treats an already-committed duplicate as a successful retry, and retains stock on uncommitted failure. This closes the obvious duplicate-credit/lost-stock window for a repeated unchanged chest snapshot; Paper world-save/crash acceptance is still required before runtime verification.
+
+
+### Batch 4 implementation note — shop purchase delivery
+Shop purchases now write a durable PREPARED order before debit, reconcile PREPARED orders against the native economy journal, persist PAID state before delivery, and attach a temporary PDC order receipt to the delivered item. On player join, pending paid orders are delivered or receipt-reconciled; an inventory-full order remains pending rather than losing the purchase. The ledger uses atomic YAML replacement and strict state transitions. Paper crash/restart acceptance remains outstanding.

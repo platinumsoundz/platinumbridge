@@ -184,3 +184,14 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - A successful or already-committed duplicate outcome is treated as paid; non-committed failures leave stock untouched.
 - The sale sequence advances with the post-sale chest state. If the tile-state update fails, stock is restored in memory and the old sequence is retained so the same durable transaction can be reconciled.
 - Added 3 pure identity tests. They are committed but not executed in a verified build.
+
+
+### Batch 4 — crash-recoverable shop purchase delivery
+- Added a durable purchase-order ledger at `plugins/Platinum/shop/purchases.yml`, storing order ID, owner, economy transaction ID, price, serialized item snapshot and state.
+- Purchase intent is persisted before charging. A successful charge is recorded as PAID before item delivery.
+- Delivered items carry a temporary per-order PDC receipt. The ledger is marked DELIVERED before that receipt is stripped; if the process stops between insertion and ledger acknowledgement, the next join can detect the receipt and avoid issuing another copy.
+- PAID orders that have no receipt are retried on player join; if the inventory is full, the order remains pending and the player is notified.
+- PREPARED orders are reconciled against the durable economy journal: committed debit becomes PAID; absent debit is cancelled.
+- The shop module registers the delivery recovery listener. Purchase flow has a distinct PENDING_DELIVERY result.
+- Added strict order-state transitions and a 100,000-order safety ceiling. Ledger corruption fails module startup rather than discarding purchase history.
+- This is source-level recovery logic; actual Paper inventory/world save crash testing is still outstanding.

@@ -9,6 +9,13 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.NamespacedKey;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -25,14 +32,22 @@ import java.util.UUID;
  * Native, config-driven shop catalogue and purchase service.
  * Purchases use the Platinum economy and never depend on an external shop plugin.
  */
-public final class ShopService {
+public final class ShopService implements Listener {
 
     private static final int MAX_PRODUCTS = 3000;
     private final Platinum plugin;
     private final Map<String, ShopProduct> products = new LinkedHashMap<>();
+    private final ShopOrderLedger orders;
+    private final NamespacedKey deliveryKey;
 
     public ShopService(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        try {
+            this.orders = new ShopOrderLedger(plugin.getDataFolder().toPath().resolve("shop/purchases.yml"));
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not open durable shop purchase ledger.", failure);
+        }
+        this.deliveryKey = new NamespacedKey(plugin, "shop_delivery_order");
         reload();
     }
 
@@ -223,48 +238,148 @@ public final class ShopService {
         }
         ShopProduct product = products.get(normalizedId);
         if (product == null) return new PurchaseResult(Status.UNKNOWN_PRODUCT, null, "That product is unavailable.");
-        if (!canFit(player.getInventory(), createItem(product))) {
+        ItemStack delivery = createItem(product);
+        if (!canFit(player.getInventory(), delivery)) {
             return new PurchaseResult(Status.INVENTORY_FULL, product, "Make room in your inventory first.");
         }
 
-        Inventory inventory = player.getInventory();
-        ItemStack[] originalContents = cloneContents(inventory.getStorageContents());
-
         EconomyService economy = plugin.getEconomyModule().service();
-        String transactionId = "shop:" + UUID.randomUUID();
+        String orderId = UUID.randomUUID().toString();
+        String transactionId = "shop:" + orderId;
+        try {
+            orders.create(orderId, player.getUniqueId(), transactionId, product.price(), delivery);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Shop] Could not persist purchase intent: " + failure.getMessage());
+            return new PurchaseResult(Status.PAYMENT_FAILED, product,
+                    "The purchase could not be safely started. Please try again.");
+        }
+
         EconomyResult debit = economy.withdraw(player.getUniqueId(), product.price(), transactionId,
                 "Shop purchase: " + product.id());
         if (!debit.successful()) {
+            try {
+                orders.setState(orderId, ShopOrderLedger.State.CANCELLED);
+            } catch (IOException failure) {
+                plugin.getLogger().severe("[Shop] Could not close rejected purchase order " + orderId + ".");
+            }
             Status status = debit.status() == EconomyResult.Status.INSUFFICIENT_FUNDS
                     ? Status.INSUFFICIENT_FUNDS : Status.PAYMENT_FAILED;
             return new PurchaseResult(status, product, debit.message());
         }
 
-        Map<Integer, ItemStack> leftovers = inventory.addItem(createItem(product));
-        if (!leftovers.isEmpty()) {
-            // addItem may have inserted part of a stack before returning leftovers.
-            // Restore the exact pre-purchase storage snapshot before refunding, so a
-            // failed delivery cannot become a free partial purchase.
-            inventory.setStorageContents(originalContents);
-            try {
-                EconomyResult refund = economy.deposit(player.getUniqueId(), product.price(), transactionId + ":refund",
-                        "Shop purchase inventory rollback: " + product.id());
-                if (!refund.successful()) {
-                    throw new IllegalStateException("Refund transaction was rejected: " + refund.status());
-                }
-            } catch (RuntimeException refundFailure) {
-                plugin.getLogger().severe("[Shop] CRITICAL: purchase refund failed for "
-                        + player.getUniqueId() + ", product=" + product.id()
-                        + ", amount=" + product.price() + ". Manual review required.");
-                return new PurchaseResult(Status.REFUND_REQUIRED, product,
-                        "The item could not be delivered. Please contact an administrator.");
-            }
-            return new PurchaseResult(Status.INVENTORY_FULL, product,
-                    "The item could not be delivered; the payment was refunded.");
+        try {
+            orders.setState(orderId, ShopOrderLedger.State.PAID);
+        } catch (IOException failure) {
+            // PREPARED remains on disk. Recovery checks the durable economy
+            // journal before deciding whether the order was actually charged.
+            plugin.getLogger().severe("[Shop] Purchase " + orderId
+                    + " was charged but its order state could not be refreshed; recovery will reconcile it.");
+        }
+        if (!deliver(player, orderId, delivery)) {
+            return new PurchaseResult(Status.PENDING_DELIVERY, product,
+                    "Payment received. Your item is waiting in purchase deliveries; make room and rejoin to receive it.");
         }
         plugin.getLogger().info("[Shop] " + player.getUniqueId() + " purchased "
-                + product.id() + " for " + product.price() + ".");
+                + product.id() + " for " + product.price() + " (order " + orderId + ").");
         return new PurchaseResult(Status.SUCCESS, product, "Purchase complete.");
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        recoverDeliveries(event.getPlayer());
+    }
+
+    /** Retry paid deliveries and reconcile orders interrupted between charge and receipt. */
+    public void recoverDeliveries(Player player) {
+        requirePrimaryThread();
+        EconomyService economy = plugin.getEconomyModule().service();
+        for (ShopOrderLedger.Order order : orders.ordersFor(player.getUniqueId())) {
+            if (order.state() == ShopOrderLedger.State.PREPARED) {
+                if (economy.hasProcessedTransaction(order.transactionId())) {
+                    setOrderState(order.id(), ShopOrderLedger.State.PAID);
+                } else {
+                    setOrderState(order.id(), ShopOrderLedger.State.CANCELLED);
+                    continue;
+                }
+            } else if (order.state() == ShopOrderLedger.State.DELIVERED) {
+                removeDeliveryMarker(player, order.id());
+                continue;
+            } else if (order.state() != ShopOrderLedger.State.PAID) {
+                continue;
+            }
+
+            if (hasDeliveryMarker(player, order.id())) {
+                setOrderState(order.id(), ShopOrderLedger.State.DELIVERED);
+                removeDeliveryMarker(player, order.id());
+                continue;
+            }
+            ItemStack item = order.item();
+            if (item == null) {
+                plugin.getLogger().severe("[Shop] Paid order " + order.id()
+                        + " has no recoverable item snapshot. Manual review required.");
+                continue;
+            }
+            if (!deliver(player, order.id(), item)) {
+                player.sendMessage("§eYou have a paid shop delivery waiting. Make room in your inventory and rejoin to receive it.");
+            } else {
+                player.sendMessage("§aRecovered a paid shop delivery from your purchase history.");
+            }
+        }
+    }
+
+    private boolean deliver(Player player, String orderId, ItemStack rawItem) {
+        ItemStack item = rawItem.clone();
+        var meta = item.getItemMeta();
+        if (meta == null) return false;
+        meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, orderId);
+        item.setItemMeta(meta);
+        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item);
+        if (!leftovers.isEmpty()) return false;
+        try {
+            orders.setState(orderId, ShopOrderLedger.State.DELIVERED);
+            removeDeliveryMarker(player, orderId);
+            return true;
+        } catch (IOException failure) {
+            // Keep the receipt on the delivered stack. On next join the
+            // ledger can recognise it and avoid issuing a second copy.
+            plugin.getLogger().severe("[Shop] Delivery " + orderId
+                    + " reached inventory but its receipt could not be saved; marker retained for recovery.");
+            return true;
+        }
+    }
+
+    private boolean hasDeliveryMarker(Player player, String orderId) {
+        return findDeliveryMarker(player, orderId) != null;
+    }
+
+    private ItemStack findDeliveryMarker(Player player, String orderId) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            String marker = item.getItemMeta().getPersistentDataContainer()
+                    .get(deliveryKey, PersistentDataType.STRING);
+            if (orderId.equals(marker)) return item;
+        }
+        return null;
+    }
+
+    private void removeDeliveryMarker(Player player, String orderId) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            var meta = item.getItemMeta();
+            String marker = meta.getPersistentDataContainer().get(deliveryKey, PersistentDataType.STRING);
+            if (!orderId.equals(marker)) continue;
+            meta.getPersistentDataContainer().remove(deliveryKey);
+            item.setItemMeta(meta);
+        }
+    }
+
+    private void setOrderState(String orderId, ShopOrderLedger.State state) {
+        try {
+            orders.setState(orderId, state);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Shop] Could not persist purchase order " + orderId
+                    + " state " + state + ": " + failure.getMessage());
+        }
     }
 
     private ItemStack createItem(ShopProduct product) {
@@ -326,7 +441,7 @@ public final class ShopService {
     public record SaleResult(boolean successful, ShopProduct product, int amount, String message) { }
 
     public enum Status {
-        SUCCESS, UNKNOWN_PRODUCT, INVENTORY_FULL, INSUFFICIENT_FUNDS, PAYMENT_FAILED, REFUND_REQUIRED
+        SUCCESS, UNKNOWN_PRODUCT, INVENTORY_FULL, INSUFFICIENT_FUNDS, PAYMENT_FAILED, REFUND_REQUIRED, PENDING_DELIVERY
     }
 
     public record PurchaseResult(Status status, ShopProduct product, String message) {
