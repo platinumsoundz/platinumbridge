@@ -1,5 +1,9 @@
 package com.platinum.core.survival;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
+
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
@@ -52,6 +56,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.UUID;
+import java.time.Duration;
 
 /** First-party hydration, injury, condition and world-event system. */
 public final class SurvivalModule implements PlatinumModule {
@@ -893,7 +898,7 @@ public final class SurvivalModule implements PlatinumModule {
         for (Player player : world.getPlayers()) {
             if (!participants.contains(player.getUniqueId())
                     && !regionPlayers.contains(player.getUniqueId())) continue;
-            player.sendTitle(title, subtitle, 10, 60, 10);
+            player.showTitle(adventureTitle(title, subtitle, 10, 60, 10));
             player.sendMessage(message);
         }
     }
@@ -1117,7 +1122,7 @@ public final class SurvivalModule implements PlatinumModule {
                     reportFailure("shared horde encounter registration", null, unavailable);
                 }
                 zombie.setRemoveWhenFarAway(true);
-                zombie.setCustomName("§cHorde Zombie");
+                zombie.customName(legacyComponent("§cHorde Zombie"));
                 zombie.setCustomNameVisible(false);
                 spawned++;
             } catch (RuntimeException spawnFailure) {
@@ -1256,7 +1261,7 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
                 bloodMoonStarts.put(world.getUID(), now);
-                world.getPlayers().forEach(p -> p.sendTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20));
+                world.getPlayers().forEach(p -> p.showTitle(adventureTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20)));
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
                     && world.hasStorm() && !world.isThundering() && !acidStorms.containsKey(world.getUID())
@@ -1265,7 +1270,7 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
                 acidStormStarts.put(world.getUID(), now);
-                world.getPlayers().forEach(p -> p.sendTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20));
+                world.getPlayers().forEach(p -> p.showTitle(adventureTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20)));
             }
             } catch (RuntimeException failure) {
                 reportFailure("world event processing", null, failure);
@@ -1477,15 +1482,27 @@ public final class SurvivalModule implements PlatinumModule {
         return Double.isFinite(value) ? Math.max(0.0D, Math.min(0.25D, value)) : 0.0D;
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
+    private static Title adventureTitle(String title, String subtitle,
+                                        int fadeInTicks, int stayTicks, int fadeOutTicks) {
+        return Title.title(legacyComponent(title), legacyComponent(subtitle),
+                Title.Times.times(Duration.ofMillis(Math.max(0, fadeInTicks) * 50L),
+                        Duration.ofMillis(Math.max(0, stayTicks) * 50L),
+                        Duration.ofMillis(Math.max(0, fadeOutTicks) * 50L)));
+    }
+
     private boolean isHot(Player player) {
-        String biome = player.getLocation().getBlock().getBiome().name();
+        String biome = player.getLocation().getBlock().getBiome().getKeyOrThrow().getKey().toUpperCase(java.util.Locale.ROOT);
         return biome.contains("DESERT") || biome.contains("BADLANDS") || biome.contains("SAVANNA")
                 || biome.contains("NETHER") || biome.contains("BASALT")
                 || biome.contains("CRIMSON_FOREST") || biome.contains("WARPED_FOREST");
     }
 
     private boolean isCold(Player player) {
-        String biome = player.getLocation().getBlock().getBiome().name();
+        String biome = player.getLocation().getBlock().getBiome().getKeyOrThrow().getKey().toUpperCase(java.util.Locale.ROOT);
         return biome.contains("SNOW") || biome.contains("FROZEN") || biome.contains("GROVE")
                 || biome.contains("PEAK") || biome.contains("ICE") || biome.contains("TAIGA")
                 || biome.contains("COLD_OCEAN");
@@ -1728,8 +1745,9 @@ public final class SurvivalModule implements PlatinumModule {
                     || !campfire.isLit()) return;
             event.setCancelled(true);
             meta.getPersistentDataContainer().remove(contaminatedWaterKey);
-            meta.setDisplayName("§bBoiled Water");
-            meta.setLore(List.of("§7Boiled over a lit campfire", "§8Platinum Survival Water"));
+            meta.customName(legacyComponent("§bBoiled Water"));
+            meta.lore(List.of(legacyComponent("§7Boiled over a lit campfire"),
+                    legacyComponent("§8Platinum Survival Water")));
             ItemStack purified = event.getItem().clone();
             purified.setItemMeta(meta);
             event.getPlayer().getInventory().setItemInMainHand(purified);
@@ -1759,11 +1777,12 @@ public final class SurvivalModule implements PlatinumModule {
             if (contaminated) {
                 meta.getPersistentDataContainer().set(contaminatedWaterKey,
                         org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
-                meta.setDisplayName("§cUnfiltered Water");
-                meta.setLore(List.of("§7Collected from a potentially contaminated source", "§8Boil or filter before drinking"));
+                meta.customName(legacyComponent("§cUnfiltered Water"));
+                meta.lore(List.of(legacyComponent("§7Collected from a potentially contaminated source"),
+                        legacyComponent("§8Boil or filter before drinking")));
             } else {
-                meta.setDisplayName("§bFresh Water");
-                meta.setLore(List.of("§7Collected from a low-risk natural source"));
+                meta.customName(legacyComponent("§bFresh Water"));
+                meta.lore(List.of(legacyComponent("§7Collected from a low-risk natural source")));
             }
             bottle.setItemMeta(meta);
             ItemStack held = event.getHand() == EquipmentSlot.OFF_HAND
