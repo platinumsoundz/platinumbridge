@@ -2,8 +2,9 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batch 0 through Batch 7 source implementation complete for their documented scopes; Batch 8 integration/staging verification is next; build/runtime/feature verification remains outstanding; release not ready.  
-**Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
+**Overall status:** Batch 0 through Batch 8 source/hardening scopes complete for their documented boundaries; clean build, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
+**Latest handover:** [Batch 8 Completion](docs/BATCH_8_COMPLETION.md).
 
 ## Product goal
 
@@ -500,3 +501,12 @@ The Nether Star now exposes Adventure & Bestiary and Garage access. Admin & Deve
 **Focused test added:** `RaceCourseRulesTest` has three checkpoint-order cases. It is committed but not executed in a verified build. No clean Gradle build, full test suite, Paper boot, Java/Bedrock acceptance or JAR is claimed. No merge, release, production config change, MineKeep edit or deployment was performed.
 
 **Next work package:** Batch 8 — cross-platform polish, operations and private release candidate. See [Batch 7 World & Adventure](docs/BATCH_7_WORLD_ADVENTURE.md) for the full inventory and test checklist.
+
+
+## Batch 8 completion — 2026-11-10
+
+Batch 8's source hardening and private-candidate preparation scope is complete. Legacy mechanics registration and reward-ledger construction now fail independently under diagnostics, so those failures do not suppress the unrelated native module startup path. Module wiring, feature defaults, menu/permission boundaries, persistence/recovery notes, Java/Bedrock pack tooling and the artifact workflow were reviewed and documented.
+
+The private candidate remains **NOT VERIFIED / NOT READY TO INSTALL**. Required evidence is still a successful clean Gradle test/build/package, verified JAR and SHA-256, disposable Paper lifecycle and gameplay acceptance, Java/Bedrock device acceptance, and a proven test-server backup/restore. Automated whole-server backup orchestration is not part of the current plugin source; follow the documented operator procedure on a disposable test instance.
+
+See [Batch 8 Completion](docs/BATCH_8_COMPLETION.md) and [Release Readiness](docs/RELEASE_READINESS.md). No merge, release, MineKeep production change or deployment was made.
