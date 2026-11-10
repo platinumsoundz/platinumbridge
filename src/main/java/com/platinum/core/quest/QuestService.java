@@ -14,6 +14,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.List;
@@ -51,7 +53,12 @@ public final class QuestService implements Listener {
     private static final List<Quest> QUESTS=List.of(
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
             new Quest("monster_hunter","Village Protector","Defeat three hostile monsters.",Material.IRON_SWORD,3,50),
-            new Quest("angler","Fresh Catch","Catch two fish for the village market.",Material.FISHING_ROD,2,35));
+            new Quest("angler","Fresh Catch","Catch two fish for the village market.",Material.FISHING_ROD,2,35),
+            new Quest("mine_ore","Into the Deep","Mine five ore blocks.",Material.IRON_ORE,5,55),
+            new Quest("craft_item","Village Artisan","Craft five items at a crafting table.",Material.CRAFTING_TABLE,5,45),
+            new Quest("explore_biome","Far and Wide","Discover three different biomes.",Material.FILLED_MAP,3,70),
+            new Quest("complete_dungeon","Dungeon Delver","Complete a cooperative dungeon run.",Material.IRON_SWORD,1,150),
+            new Quest("event_participant","Community Spirit","Contribute to a world event.",Material.CLOCK,1,60));
     private record AchievementGrant(String id, Achievement achievement, long previousFlag,
                                      long previousTotal, long previousPoints, ContentId cosmetic,
                                      boolean alreadyOwned) { }
@@ -218,15 +225,21 @@ public final class QuestService implements Listener {
             throw new PlayerProfileService.ProfileStorageException("Could not load quest profile.", failure);
         }
     }
+    /** Public adapter point for dungeon, event, delivery and future activity modules. */
+    public void recordActivity(Player player, String objective) {
+        if (!QuestObjectiveRules.isSupported(objective)) return;
+        advance(player, QuestObjectiveRules.normalize(objective));
+    }
+
     private void advance(Player player,String objective){
-        if(player==null||!player.isOnline())return;
+        if(player==null||!player.isOnline() || !QuestObjectiveRules.isSupported(objective))return;
         PlayerProfile p;
         try{p=profile(player);}catch(RuntimeException failure){plugin.getLogger().warning("Quest progress could not load player profile.");return;}
         for(Quest q:QUESTS){
             if(!q.id().equals(objective)||p.longStatistic("quests."+q.id()+".accepted")!=1
                     ||p.longStatistic("quests."+q.id()+".completed")==1)continue;
             long current=p.longStatistic("quests."+q.id()+".progress");
-            long next=Math.min(q.target(),current+1);
+            long next=QuestObjectiveRules.nextProgress(current,q.target(),1L);
             p.setLongStatistic("quests."+q.id()+".progress",next);
             if(next>=q.target()) p.setLongStatistic("quests."+q.id()+".accepted",0);
             ProfileRewardTransaction.Result<AchievementGrant> reward = null;
@@ -256,6 +269,43 @@ public final class QuestService implements Listener {
         Material type=event.getBlock().getType();
         if(type.name().endsWith("_LOG")||type.name().endsWith("_WOOD")||type.name().endsWith("_STEM"))
             advance(event.getPlayer(),"gather_wood");
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onCraft(CraftItemEvent event) {
+        if (event.getWhoClicked() instanceof Player player) advance(player, "craft_item");
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onMineOre(BlockBreakEvent event) {
+        Material material = event.getBlock().getType();
+        if (material.name().endsWith("_ORE") || material == Material.ANCIENT_DEBRIS) {
+            advance(event.getPlayer(), "mine_ore");
+        }
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onBiomeDiscover(PlayerMoveEvent event) {
+        if (event.getTo() == null || event.getFrom().getWorld() != event.getTo().getWorld()
+                || (event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockY() == event.getTo().getBlockY()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ())) return;
+        Player player = event.getPlayer();
+        String biome = event.getTo().getBlock().getBiome().name().toLowerCase(java.util.Locale.ROOT);
+        String key = "quests.exploration.biomes." + biome;
+        try {
+            PlayerProfile profile = profile(player);
+            if (profile.longStatistic(key) != 0L
+                    || profile.longStatistic("quests.exploration.discovered") >= 256L) return;
+            long before = profile.longStatistic("quests.exploration.discovered");
+            profile.setLongStatistic(key, 1L);
+            profile.setLongStatistic("quests.exploration.discovered", before + 1L);
+            if (!persist(player, profile)) {
+                profile.setLongStatistic(key, 0L);
+                profile.setLongStatistic("quests.exploration.discovered", before);
+                return;
+            }
+            advance(player, "explore_biome");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Quest exploration progress could not be saved: " + failure.getMessage());
+        }
     }
     @EventHandler(ignoreCancelled=true)
     public void onMonsterKill(EntityDeathEvent event){
