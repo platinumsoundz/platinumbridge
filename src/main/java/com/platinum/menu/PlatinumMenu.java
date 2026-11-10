@@ -795,6 +795,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory=createInventory(MenuPage.SPAWN_VILLAGE,confirm,ChatColor.DARK_GREEN+"Spawn Village Builder",54);
         inventory.setItem(4,button(Material.MAP,ChatColor.GOLD+"Blueprint v"+service.latestVersion(),
                 "Saved blocks: "+service.latestBlockCount(),
+                "Unsaved edit changes: "+service.pendingChanges(player.getUniqueId()),
                 "Region: "+(region==null?"NOT CONFIGURED":region.world().getName()+" ("+region.volume()+" blocks)"),
                 "Saving a blueprint never changes the world.",
                 "Applying is a separate, confirmed action and fills air only."));
