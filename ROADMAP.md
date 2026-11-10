@@ -419,3 +419,9 @@ The TradeModule remains disabled by default until automated tests and Paper cras
 
 ### Trade activation gate
 The TradeModule requires both `core.modules.trade.enabled: true` and `core.trade.escrow-verified: true`. Both default to false. The second setting must remain false until private staging tests prove restart cancellation, committed delivery, full-inventory retry, disconnect handling and no duplication. This is a source safety gate, not production enablement.
+
+
+### Batch 4 latest safety checkpoint
+Trade escrow ledger mutations now restore their prior in-memory state if persistence fails; transfer commits exclude offers already returned; source and delivery receipts are reconciled on owner/recipient login. The TradeModule requires both `core.modules.trade.enabled` and `core.trade.escrow-verified`, each defaulting to false.
+
+Remaining source/release work: economy reconciliation and suspicious-transaction monitoring, safe retention/compaction for the append-only journal and YAML order/sale/trade ledgers, plus automated failure injection and Paper restart/overflow/dupe acceptance. No build or runtime success is claimed.
