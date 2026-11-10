@@ -39,7 +39,7 @@ permissions:
 commands:
   platinum:
     description: Platinum control panel and command root.
-    usage: /platinum [pay|guildbank|market|trade|balance|economy|shop|survival|event|moderate|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
+    usage: /platinum [admin|pay|guildbank|market|trade|balance|economy|shop|survival|event|moderate|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
