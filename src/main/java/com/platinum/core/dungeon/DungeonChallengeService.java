@@ -3,6 +3,9 @@ package com.platinum.core.dungeon;
 import com.platinum.Platinum;
 import com.platinum.core.encounter.EncounterDirector;
 import com.platinum.core.quest.QuestService;
+import com.platinum.core.quest.ProfileRewardTransaction;
+import com.platinum.core.profile.PlayerProfile;
+import java.io.IOException;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -191,8 +194,48 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 || material == Material.WITHER_ROSE;
     }
 
+    private boolean awardParticipant(Player player, String runId) {
+        try {
+            var profiles = plugin.getPlayerProfileModule().profiles();
+            PlayerProfile profile = profiles.getOrLoad(player.getUniqueId());
+            String claimKey = "dungeons.rewards." + runId;
+            var result = ProfileRewardTransaction.commit(profile, claimKey, 50L,
+                    plugin.getProgressionService(), () -> Boolean.TRUE, ignored -> { }, () -> {
+                        try {
+                            profiles.save(player.getUniqueId());
+                            return true;
+                        } catch (IOException | RuntimeException failure) {
+                            plugin.getLogger().warning("Dungeon reward save failed: " + failure.getMessage());
+                            return false;
+                        }
+                    });
+            return result.committed();
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().warning("Dungeon reward could not load the participant profile: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonTarget(org.bukkit.event.entity.EntityTargetLivingEntityEvent event) {
+        String runId = event.getEntity().getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
+        if (runId == null) return;
+        var run = runs.snapshot(runId);
+        if (!(event.getTarget() instanceof Player target) || run == null
+                || !run.participants().contains(target.getUniqueId())) event.setCancelled(true);
+    }
+
     @EventHandler(ignoreCancelled = true)
     public synchronized void onDungeonMobDamage(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        String targetRunId = event.getEntity() instanceof Player
+                ? event.getDamager().getPersistentDataContainer().get(runKey, PersistentDataType.STRING) : null;
+        if (targetRunId != null) {
+            var targetRun = runs.snapshot(targetRunId);
+            if (targetRun == null || !targetRun.participants().contains(((Player) event.getEntity()).getUniqueId())) {
+                event.setCancelled(true);
+            }
+            return;
+        }
         String runId = event.getEntity().getPersistentDataContainer().get(runKey, PersistentDataType.STRING);
         if (runId == null) return;
         Entity attacker = event.getDamager();
@@ -231,9 +274,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             waveEntities.remove(runId);
             for (UUID participantId : updated.participants()) {
                 Player participant = Bukkit.getPlayer(participantId);
-                if (participant != null && participant.isOnline()) {
+                if (participant != null && participant.isOnline() && awardParticipant(participant, runId)) {
                     quests.recordActivity(participant, "complete_dungeon");
-                    participant.sendMessage(ChatColor.GREEN + "Dungeon cleared! Your quest and challenge progress has been updated.");
+                    participant.sendMessage(ChatColor.GREEN + "Dungeon cleared! +50 Platinum XP and quest progress awarded.");
+                } else if (participant != null && participant.isOnline()) {
+                    participant.sendMessage(ChatColor.RED + "The dungeon reward could not be saved. Please contact staff; no duplicate reward was issued.");
                 }
             }
         } else if (!spawnWave(updated)) {
