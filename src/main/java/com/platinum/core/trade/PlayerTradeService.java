@@ -13,6 +13,12 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,9 +45,24 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     private static final int[] SECOND_OFFER_SLOTS = {19, 20, 21, 22, 23, 24, 25};
     private static final long INVITATION_LIFETIME_MILLIS = 60_000L;
 
+    private final JavaPlugin plugin;
+    private final TradeEscrowLedger escrow;
+    private final NamespacedKey escrowKey;
+    private final NamespacedKey deliveryKey;
     private final Map<UUID, Invitation> invitations = new HashMap<>();
     private final Map<UUID, TradeSession> activeTrades = new HashMap<>();
     private boolean closed;
+
+    public PlayerTradeService(JavaPlugin plugin) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        try {
+            this.escrow = new TradeEscrowLedger(plugin.getDataFolder().toPath().resolve("trade/escrow.yml"));
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not open durable trade escrow ledger.", failure);
+        }
+        this.escrowKey = new NamespacedKey(plugin, "trade_escrow_offer");
+        this.deliveryKey = new NamespacedKey(plugin, "trade_delivery_offer");
+    }
 
     public boolean request(Player requester, Player target) {
         requireOpen();
@@ -91,7 +112,15 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
                 || isBusyExceptInvitation(target.getUniqueId(), target.getUniqueId())) return false;
         invitations.remove(target.getUniqueId(), invitation);
 
-        TradeSession session = new TradeSession(requester.getUniqueId(), target.getUniqueId(),
+        String sessionId;
+        try {
+            sessionId = escrow.createSession(requester.getUniqueId(), target.getUniqueId());
+        } catch (IOException failure) {
+            requester.sendMessage(ChatColor.RED + "Trading is temporarily unavailable; no items were moved.");
+            target.sendMessage(ChatColor.RED + "Trading is temporarily unavailable.");
+            return false;
+        }
+        TradeSession session = new TradeSession(sessionId, requester.getUniqueId(), target.getUniqueId(),
                 requester.getName(), target.getName());
         session.inventory = Bukkit.createInventory(new TradeHolder(session), 36,
                 ChatColor.DARK_PURPLE + "Trade • " + requester.getName() + " / " + target.getName());
@@ -261,8 +290,26 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             player.sendMessage(ChatColor.RED + "Your trade offer is full. Remove an item slot first.");
             return;
         }
-        session.inventory.setItem(empty, clicked.clone());
+        if (sourceSlot < 0 || sourceSlot >= 36) return;
+        ItemStack source = player.getInventory().getItem(sourceSlot);
+        if (source == null || source.getType().isAir() || !source.isSimilar(clicked)
+                || source.getAmount() != clicked.getAmount()) return;
+
+        String offerId;
+        try {
+            offerId = escrow.addOffer(session.id, player.getUniqueId(), sourceSlot, source.clone());
+        } catch (IOException failure) {
+            player.sendMessage(ChatColor.RED + "Your item could not be secured in trade escrow; it was not moved.");
+            return;
+        }
+        ItemStack marked = source.clone();
+        var meta = marked.getItemMeta();
+        meta.getPersistentDataContainer().set(escrowKey, PersistentDataType.STRING, offerId);
+        marked.setItemMeta(meta);
+        player.getInventory().setItem(sourceSlot, marked);
         player.getInventory().setItem(sourceSlot, null);
+        session.offerIds.put(empty, offerId);
+        session.inventory.setItem(empty, source.clone());
         resetConfirmations(session);
         render(session);
     }
@@ -273,10 +320,17 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
                 : session.second.equals(player.getUniqueId()) ? SECOND_OFFER_SLOTS : new int[0];
         for (int ownSlot : ownSlots) {
             if (ownSlot != slot) continue;
-            ItemStack offered = session.inventory.getItem(slot);
-            if (offered == null || offered.getType().isAir()) return;
+            String offerId = session.offerIds.get(slot);
+            if (offerId == null) return;
+            try {
+                escrow.returnOffer(session.id, offerId);
+            } catch (IOException failure) {
+                player.sendMessage(ChatColor.RED + "The escrow return could not be saved; the offer was left unchanged.");
+                return;
+            }
             session.inventory.setItem(slot, null);
-            giveOrDrop(player, offered);
+            session.offerIds.remove(slot);
+            recoverPending(player);
             resetConfirmations(session);
             render(session);
             return;
@@ -310,13 +364,15 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             cancelSession(session, "A player went offline. The trade was cancelled.");
             return;
         }
-        List<ItemStack> firstOffer = collect(session.inventory, FIRST_OFFER_SLOTS);
-        List<ItemStack> secondOffer = collect(session.inventory, SECOND_OFFER_SLOTS);
-        if (!canFit(first.getInventory(), secondOffer) || !canFit(second.getInventory(), firstOffer)) {
+        try {
+            // The session commit and both recipients are written as one
+            // durable ledger update before either player's inventory changes.
+            escrow.commitSession(session.id);
+        } catch (IOException failure) {
             resetConfirmations(session);
             render(session);
-            first.sendMessage(ChatColor.RED + "Trade not completed: both players need inventory space for the incoming items.");
-            second.sendMessage(ChatColor.RED + "Trade not completed: both players need inventory space for the incoming items.");
+            first.sendMessage(ChatColor.RED + "Trade could not be committed safely. Your items remain in escrow.");
+            second.sendMessage(ChatColor.RED + "Trade could not be committed safely. Your items remain in escrow.");
             return;
         }
 
@@ -324,12 +380,15 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         clearSession(session);
         clearSlots(session.inventory, FIRST_OFFER_SLOTS);
         clearSlots(session.inventory, SECOND_OFFER_SLOTS);
-        for (ItemStack item : secondOffer) first.getInventory().addItem(item);
-        for (ItemStack item : firstOffer) second.getInventory().addItem(item);
+        session.offerIds.clear();
         first.closeInventory();
         second.closeInventory();
-        first.sendMessage(ChatColor.GREEN + "Trade completed with " + second.getName() + ".");
-        second.sendMessage(ChatColor.GREEN + "Trade completed with " + first.getName() + ".");
+        recoverPending(first);
+        recoverPending(second);
+        first.sendMessage(ChatColor.GREEN + "Trade committed with " + second.getName()
+                + ". Any item needing inventory space will be delivered when space is available.");
+        second.sendMessage(ChatColor.GREEN + "Trade committed with " + first.getName()
+                + ". Any item needing inventory space will be delivered when space is available.");
     }
 
     private void cancelSession(TradeSession session, String reason) {
@@ -338,23 +397,30 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     private void cancelSession(TradeSession session, String reason, Player departingPlayer) {
         if (!session.active) return;
+        try {
+            escrow.cancelSession(session.id);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Trade] Could not persist cancellation for session "
+                    + session.id + "; the open ledger will be cancelled by recovery.");
+        }
         session.active = false;
-        Player first = departingPlayer != null && departingPlayer.getUniqueId().equals(session.first) ? departingPlayer : Bukkit.getPlayer(session.first);
-        Player second = departingPlayer != null && departingPlayer.getUniqueId().equals(session.second) ? departingPlayer : Bukkit.getPlayer(session.second);
-        List<ItemStack> firstOffer = collect(session.inventory, FIRST_OFFER_SLOTS);
-        List<ItemStack> secondOffer = collect(session.inventory, SECOND_OFFER_SLOTS);
+        Player first = departingPlayer != null && departingPlayer.getUniqueId().equals(session.first)
+                ? departingPlayer : Bukkit.getPlayer(session.first);
+        Player second = departingPlayer != null && departingPlayer.getUniqueId().equals(session.second)
+                ? departingPlayer : Bukkit.getPlayer(session.second);
         clearSlots(session.inventory, FIRST_OFFER_SLOTS);
         clearSlots(session.inventory, SECOND_OFFER_SLOTS);
+        session.offerIds.clear();
         clearSession(session);
         if (first != null) {
             first.closeInventory();
-            firstOffer.forEach(item -> giveOrDrop(first, item));
-            first.sendMessage(ChatColor.RED + reason + " Your offered items were returned.");
+            if (first.isOnline()) recoverPending(first);
+            first.sendMessage(ChatColor.RED + reason + " Any escrowed items are being returned.");
         }
         if (second != null) {
             second.closeInventory();
-            secondOffer.forEach(item -> giveOrDrop(second, item));
-            second.sendMessage(ChatColor.RED + reason + " Your offered items were returned.");
+            if (second.isOnline()) recoverPending(second);
+            second.sendMessage(ChatColor.RED + reason + " Any escrowed items are being returned.");
         }
     }
 
@@ -432,6 +498,144 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         return item;
     }
 
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        recoverPending(event.getPlayer());
+    }
+
+    /** Called periodically and on login to finish pending trade item deliveries. */
+    public void recoverOnlinePlayers() {
+        if (closed) return;
+        Set<String> activeIds = new HashSet<>();
+        for (TradeSession session : new HashSet<>(activeTrades.values())) {
+            if (session.active) activeIds.add(session.id);
+        }
+        try {
+            escrow.cancelOrphanedSessions(activeIds);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Trade] Could not cancel orphaned escrow sessions: " + failure.getMessage());
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) recoverPending(player);
+    }
+
+    private void recoverPending(Player player) {
+        if (player == null || !player.isOnline()) return;
+        cleanupCommittedSourceItems(player);
+        for (TradeEscrowLedger.Offer offer : escrow.pendingFor(player.getUniqueId())) {
+            if (hasDeliveryMarker(player, offer.id())) {
+                markTradeDelivered(offer.id(), player);
+                continue;
+            }
+            if (offer.state() == TradeEscrowLedger.OfferState.RETURN_PENDING
+                    && offer.owner().equals(player.getUniqueId())) {
+                ItemStack escrowed = findEscrowMarker(player, offer.id());
+                if (escrowed != null) {
+                    removeItemMarker(player, escrowed, escrowKey);
+                    markTradeDelivered(offer.id(), player);
+                    continue;
+                }
+                ItemStack source = player.getInventory().getItem(offer.sourceSlot());
+                if (sameOriginal(source, offer.item())) {
+                    markTradeDelivered(offer.id(), player);
+                    continue;
+                }
+            }
+            ItemStack delivery = offer.item().clone();
+            var meta = delivery.getItemMeta();
+            meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, offer.id());
+            delivery.setItemMeta(meta);
+            Map<Integer, ItemStack> leftovers = player.getInventory().addItem(delivery);
+            if (!leftovers.isEmpty()) {
+                player.sendMessage(ChatColor.YELLOW + "A trade item is waiting for inventory space.");
+                continue;
+            }
+            markTradeDelivered(offer.id(), player);
+        }
+    }
+
+    private void cleanupCommittedSourceItems(Player owner) {
+        for (TradeEscrowLedger.Offer offer : escrow.offersForOwner(owner.getUniqueId())) {
+            if (offer.state() != TradeEscrowLedger.OfferState.DELIVERY_PENDING) continue;
+            ItemStack marked = findEscrowMarker(owner, offer.id());
+            if (marked != null) {
+                removeItem(owner, marked);
+                continue;
+            }
+            ItemStack source = owner.getInventory().getItem(offer.sourceSlot());
+            if (sameOriginal(source, offer.item())) owner.getInventory().setItem(offer.sourceSlot(), null);
+        }
+    }
+
+    private boolean sameOriginal(ItemStack current, ItemStack original) {
+        return current != null && !current.getType().isAir()
+                && current.getAmount() == original.getAmount() && current.isSimilar(original);
+    }
+
+    private ItemStack findEscrowMarker(Player player, String offerId) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            String marker = item.getItemMeta().getPersistentDataContainer()
+                    .get(escrowKey, PersistentDataType.STRING);
+            if (offerId.equals(marker)) return item;
+        }
+        return null;
+    }
+
+    private boolean hasDeliveryMarker(Player player, String offerId) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            String marker = item.getItemMeta().getPersistentDataContainer()
+                    .get(deliveryKey, PersistentDataType.STRING);
+            if (offerId.equals(marker)) return true;
+        }
+        return false;
+    }
+
+    private void removeItemMarker(Player player, ItemStack item, NamespacedKey key) {
+        var meta = item.getItemMeta();
+        meta.getPersistentDataContainer().remove(key);
+        item.setItemMeta(meta);
+        for (int slot = 0; slot < player.getInventory().getContents().length; slot++) {
+            if (player.getInventory().getItem(slot) == item) {
+                player.getInventory().setItem(slot, item);
+                return;
+            }
+        }
+    }
+
+    private void removeItem(Player player, ItemStack item) {
+        for (int slot = 0; slot < player.getInventory().getContents().length; slot++) {
+            if (player.getInventory().getItem(slot) == item) {
+                player.getInventory().setItem(slot, null);
+                return;
+            }
+        }
+    }
+
+    private void markTradeDelivered(String offerId, Player player) {
+        try {
+            escrow.markDelivered(offerId);
+            ItemStack marked = findDeliveryItem(player, offerId);
+            if (marked != null) removeItemMarker(player, marked, deliveryKey);
+            ItemStack source = findEscrowMarker(player, offerId);
+            if (source != null) removeItemMarker(player, source, escrowKey);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Trade] Could not persist delivery receipt " + offerId
+                    + "; its item marker remains for retry.");
+        }
+    }
+
+    private ItemStack findDeliveryItem(Player player, String offerId) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            String marker = item.getItemMeta().getPersistentDataContainer()
+                    .get(deliveryKey, PersistentDataType.STRING);
+            if (offerId.equals(marker)) return item;
+        }
+        return null;
+    }
+
     @Override
     public void close() {
         if (closed) return;
@@ -444,6 +648,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     private record Invitation(UUID requester, long expiresAt) { }
 
     private static final class TradeSession {
+        private final String id;
+        private final Map<Integer, String> offerIds = new HashMap<>();
         private final UUID first;
         private final UUID second;
         private final String firstName;
@@ -453,7 +659,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         private boolean secondConfirmed;
         private boolean active = true;
 
-        private TradeSession(UUID first, UUID second, String firstName, String secondName) {
+        private TradeSession(String id, UUID first, UUID second, String firstName, String secondName) {
+            this.id = id;
             this.first = first;
             this.second = second;
             this.firstName = firstName;
@@ -466,4 +673,226 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         private TradeHolder(TradeSession session) { this.session = session; }
         @Override public Inventory getInventory() { return session.inventory; }
     }
+}
+
+
+/** Persistent item escrow ledger. Open sessions are cancelled safely on restart. */
+final class TradeEscrowLedger {
+    private static final int MAX_SESSIONS = 10_000;
+    private static final int MAX_OFFERS = 100_000;
+    private final java.nio.file.Path file;
+    private final org.bukkit.configuration.file.YamlConfiguration data =
+            new org.bukkit.configuration.file.YamlConfiguration();
+
+    TradeEscrowLedger(java.nio.file.Path file) throws java.io.IOException {
+        this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        java.nio.file.Files.createDirectories(this.file.getParent());
+        if (java.nio.file.Files.exists(this.file)) {
+            try {
+                data.load(this.file.toFile());
+            } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+                throw new java.io.IOException("Trade escrow ledger is invalid YAML; refusing to discard offers.", invalid);
+            }
+        }
+        cancelOrphanedSessions(java.util.Set.of());
+    }
+
+    synchronized String createSession(java.util.UUID first, java.util.UUID second) throws java.io.IOException {
+        org.bukkit.configuration.ConfigurationSection sessions = data.getConfigurationSection("sessions");
+        if (sessions != null && sessions.getKeys(false).size() >= MAX_SESSIONS) {
+            throw new java.io.IOException("Trade escrow session limit reached.");
+        }
+        String id = java.util.UUID.randomUUID().toString();
+        String path = sessionPath(id);
+        data.set(path + ".first", first.toString());
+        data.set(path + ".second", second.toString());
+        data.set(path + ".state", SessionState.OPEN.name());
+        persist();
+        return id;
+    }
+
+    synchronized String addOffer(String sessionId, java.util.UUID owner, int sourceSlot,
+                                 org.bukkit.inventory.ItemStack item) throws java.io.IOException {
+        String session = sessionPath(sessionId);
+        if (SessionState.valueOf(data.getString(session + ".state", SessionState.CANCELLED.name()))
+                != SessionState.OPEN) throw new IllegalStateException("Trade session is not open.");
+        java.util.UUID first = java.util.UUID.fromString(data.getString(session + ".first"));
+        java.util.UUID second = java.util.UUID.fromString(data.getString(session + ".second"));
+        if (!owner.equals(first) && !owner.equals(second)) throw new IllegalArgumentException("Offer owner is not a participant.");
+        if (sourceSlot < 0 || sourceSlot >= 36 || item == null || item.getType().isAir()) {
+            throw new IllegalArgumentException("Invalid trade offer.");
+        }
+        org.bukkit.configuration.ConfigurationSection all = data.getConfigurationSection("sessions");
+        int count = 0;
+        if (all != null) for (String id : all.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection("sessions." + id + ".offers");
+            if (offers != null) count += offers.getKeys(false).size();
+        }
+        if (count >= MAX_OFFERS) throw new java.io.IOException("Trade escrow offer limit reached.");
+        String offerId = java.util.UUID.randomUUID().toString();
+        String path = session + ".offers." + offerId;
+        data.set(path + ".owner", owner.toString());
+        data.set(path + ".source_slot", sourceSlot);
+        data.set(path + ".item", item.clone());
+        data.set(path + ".state", OfferState.OFFERED.name());
+        persist();
+        return offerId;
+    }
+
+    synchronized void returnOffer(String sessionId, String offerId) throws java.io.IOException {
+        String path = offerPath(sessionId, offerId);
+        if (OfferState.valueOf(data.getString(path + ".state")) != OfferState.OFFERED) {
+            throw new IllegalStateException("Trade offer is no longer available.");
+        }
+        String owner = data.getString(path + ".owner");
+        data.set(path + ".recipient", owner);
+        data.set(path + ".state", OfferState.RETURN_PENDING.name());
+        persist();
+    }
+
+    synchronized void commitSession(String sessionId) throws java.io.IOException {
+        String path = sessionPath(sessionId);
+        if (SessionState.valueOf(data.getString(path + ".state")) != SessionState.OPEN) {
+            throw new IllegalStateException("Trade session is not open.");
+        }
+        java.util.UUID first = java.util.UUID.fromString(data.getString(path + ".first"));
+        java.util.UUID second = java.util.UUID.fromString(data.getString(path + ".second"));
+        org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection(path + ".offers");
+        if (offers != null) for (String id : offers.getKeys(false)) {
+            String offer = path + ".offers." + id;
+            java.util.UUID owner = java.util.UUID.fromString(data.getString(offer + ".owner"));
+            data.set(offer + ".recipient", owner.equals(first) ? second.toString() : first.toString());
+            data.set(offer + ".state", OfferState.DELIVERY_PENDING.name());
+        }
+        data.set(path + ".state", SessionState.COMMITTED.name());
+        persist();
+    }
+
+    synchronized void cancelSession(String sessionId) throws java.io.IOException {
+        cancel(sessionPath(sessionId));
+        persist();
+    }
+
+    synchronized void cancelOrphanedSessions(java.util.Set<String> activeSessionIds) throws java.io.IOException {
+        org.bukkit.configuration.ConfigurationSection sessions = data.getConfigurationSection("sessions");
+        if (sessions == null) return;
+        boolean changed = false;
+        for (String id : sessions.getKeys(false)) {
+            String path = sessionPath(id);
+            if (SessionState.valueOf(data.getString(path + ".state", SessionState.CANCELLED.name()))
+                    != SessionState.OPEN || activeSessionIds.contains(id)) continue;
+            cancel(path);
+            changed = true;
+        }
+        if (changed) persist();
+    }
+
+    private void cancel(String path) {
+        if (SessionState.valueOf(data.getString(path + ".state")) != SessionState.OPEN) return;
+        org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection(path + ".offers");
+        if (offers != null) for (String id : offers.getKeys(false)) {
+            String offer = path + ".offers." + id;
+            if (OfferState.valueOf(data.getString(offer + ".state")) != OfferState.OFFERED) continue;
+            String owner = data.getString(offer + ".owner");
+            data.set(offer + ".recipient", owner);
+            data.set(offer + ".state", OfferState.RETURN_PENDING.name());
+        }
+        data.set(path + ".state", SessionState.CANCELLED.name());
+    }
+
+    synchronized java.util.List<Offer> pendingFor(java.util.UUID recipient) {
+        java.util.List<Offer> result = new java.util.ArrayList<>();
+        org.bukkit.configuration.ConfigurationSection sessions = data.getConfigurationSection("sessions");
+        if (sessions == null) return result;
+        for (String sessionId : sessions.getKeys(false)) {
+            String session = sessionPath(sessionId);
+            org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection(session + ".offers");
+            if (offers == null) continue;
+            for (String id : offers.getKeys(false)) {
+                String path = session + ".offers." + id;
+                OfferState state = OfferState.valueOf(data.getString(path + ".state"));
+                if (state != OfferState.RETURN_PENDING && state != OfferState.DELIVERY_PENDING) continue;
+                if (!recipient.toString().equals(data.getString(path + ".recipient"))) continue;
+                result.add(readOffer(sessionId, id, path, state));
+            }
+        }
+        return java.util.List.copyOf(result);
+    }
+
+    synchronized java.util.List<Offer> offersForOwner(java.util.UUID owner) {
+        java.util.List<Offer> result = new java.util.ArrayList<>();
+        org.bukkit.configuration.ConfigurationSection sessions = data.getConfigurationSection("sessions");
+        if (sessions == null) return result;
+        for (String sessionId : sessions.getKeys(false)) {
+            String session = sessionPath(sessionId);
+            org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection(session + ".offers");
+            if (offers == null) continue;
+            for (String id : offers.getKeys(false)) {
+                String path = session + ".offers." + id;
+                if (!owner.toString().equals(data.getString(path + ".owner"))) continue;
+                OfferState state = OfferState.valueOf(data.getString(path + ".state"));
+                if (state == OfferState.DELIVERY_PENDING) result.add(readOffer(sessionId, id, path, state));
+            }
+        }
+        return java.util.List.copyOf(result);
+    }
+
+    synchronized void markDelivered(String offerId) throws java.io.IOException {
+        String path = findOfferPath(offerId);
+        OfferState state = OfferState.valueOf(data.getString(path + ".state"));
+        if (state != OfferState.RETURN_PENDING && state != OfferState.DELIVERY_PENDING) {
+            throw new IllegalStateException("Trade offer is not awaiting delivery.");
+        }
+        data.set(path + ".state", OfferState.DELIVERED.name());
+        persist();
+    }
+
+    private Offer readOffer(String sessionId, String id, String path, OfferState state) {
+        org.bukkit.inventory.ItemStack item = data.getItemStack(path + ".item");
+        if (item == null) throw new IllegalStateException("Trade escrow offer has no item snapshot.");
+        return new Offer(sessionId, id, java.util.UUID.fromString(data.getString(path + ".owner")),
+                java.util.UUID.fromString(data.getString(path + ".recipient")),
+                data.getInt(path + ".source_slot"), item.clone(), state);
+    }
+
+    private String findOfferPath(String offerId) {
+        org.bukkit.configuration.ConfigurationSection sessions = data.getConfigurationSection("sessions");
+        if (sessions != null) for (String sessionId : sessions.getKeys(false)) {
+            String path = sessionPath(sessionId) + ".offers." + offerId;
+            if (data.contains(path + ".state")) return path;
+        }
+        throw new IllegalArgumentException("Unknown trade offer.");
+    }
+
+    private String offerPath(String sessionId, String offerId) {
+        String path = sessionPath(sessionId) + ".offers." + offerId;
+        if (!data.contains(path + ".state")) throw new IllegalArgumentException("Unknown trade offer.");
+        return path;
+    }
+
+    private String sessionPath(String id) {
+        if (id == null || !id.matches("[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid trade session ID.");
+        return "sessions." + id;
+    }
+
+    private void persist() throws java.io.IOException {
+        java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            try {
+                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (java.io.IOException failure) {
+            java.nio.file.Files.deleteIfExists(temporary);
+            throw failure;
+        }
+    }
+
+    enum SessionState { OPEN, COMMITTED, CANCELLED }
+    enum OfferState { OFFERED, RETURN_PENDING, DELIVERY_PENDING, DELIVERED }
+    record Offer(String sessionId, String id, java.util.UUID owner, java.util.UUID recipient,
+                 int sourceSlot, org.bukkit.inventory.ItemStack item, OfferState state) { }
 }
