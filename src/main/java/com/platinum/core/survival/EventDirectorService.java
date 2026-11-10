@@ -301,15 +301,21 @@ public final class EventDirectorService {
         return true;
     }
 
-    /** A player may claim once, only after resolution/completion and minimum contribution. */
-    public synchronized boolean claimReward(UUID eventId, UUID playerId, double minimumContribution) {
+    /** Checks eligibility without consuming the one-time claim. */
+    public synchronized boolean canClaimReward(UUID eventId, UUID playerId, double minimumContribution) {
         RuntimeEvent event = require(eventId);
         Objects.requireNonNull(playerId, "playerId");
-        if ((event.status != Status.RESOLUTION && event.status != Status.COMPLETED)
-                || !Double.isFinite(minimumContribution) || minimumContribution < 0.0D
-                || !event.contributions.containsKey(playerId)
-                || event.contributions.getOrDefault(playerId, 0.0D) < minimumContribution) return false;
-        return event.rewardClaims.add(playerId);
+        return (event.status == Status.RESOLUTION || event.status == Status.COMPLETED)
+                && Double.isFinite(minimumContribution) && minimumContribution >= 0.0D
+                && event.contributions.containsKey(playerId)
+                && event.contributions.getOrDefault(playerId, 0.0D) >= minimumContribution
+                && !event.rewardClaims.contains(playerId);
+    }
+
+    /** A player may claim once, only after resolution/completion and minimum contribution. */
+    public synchronized boolean claimReward(UUID eventId, UUID playerId, double minimumContribution) {
+        if (!canClaimReward(eventId, playerId, minimumContribution)) return false;
+        return require(eventId).rewardClaims.add(playerId);
     }
 
     public synchronized List<PersistedEvent> exportState() {
