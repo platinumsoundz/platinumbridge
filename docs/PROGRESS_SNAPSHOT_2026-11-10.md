@@ -60,7 +60,7 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 ## Verification and release boundary
 
 - Focused tests are committed but **not verified as executed**.
-- Latest source-triggered Gradle run `42784671942` and Maven run `42784671936` were queued at the last check; earlier runs failed before any job steps or logs were exposed. No compiler/test result or artifact is verified. Treat this as runner/setup failure, not evidence of a source failure.
+- Latest inspected Maven run `42784796513` failed before any job steps or logs were exposed; no artifact or compiler/test result is available. Treat this as runner/setup failure, not evidence of a source failure.
 - No successful clean build, verified JAR or checksum is available.
 - No disposable Paper startup/enable-disable/restart acceptance is recorded.
 - No interactive Java/Bedrock acceptance or MineKeep compatibility is claimed.
