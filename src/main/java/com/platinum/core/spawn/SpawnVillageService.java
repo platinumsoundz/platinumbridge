@@ -66,7 +66,7 @@ public final class SpawnVillageService implements Listener {
                     && location.getBlockZ() >= minZ && location.getBlockZ() <= maxZ;
         }
         public long volume() {
-            return (long)(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1);
+            return SpawnVillageRegionRules.volume(minX,minY,minZ,maxX,maxY,maxZ);
         }
     }
     public record Result(boolean success, String message, int affected) { }
@@ -111,10 +111,10 @@ public final class SpawnVillageService implements Listener {
         int maxY = plugin.getConfig().getInt("core.spawn-village.region.max-y", -1);
         int maxZ = plugin.getConfig().getInt("core.spawn-village.region.max-z", -1);
         if (maxX < minX || maxY < minY || maxZ < minZ) return null;
-        Bounds bounds = new Bounds(world, minX, minY, minZ, maxX, maxY, maxZ);
         int configuredLimit = Math.max(64, Math.min(MAX_BLUEPRINT_BLOCKS,
                 plugin.getConfig().getInt("core.spawn-village.maximum-blueprint-blocks", MAX_BLUEPRINT_BLOCKS)));
-        if (bounds.volume() > configuredLimit) return null;
+        if (!SpawnVillageRegionRules.withinLimit(minX,minY,minZ,maxX,maxY,maxZ,configuredLimit)) return null;
+        Bounds bounds = new Bounds(world, minX, minY, minZ, maxX, maxY, maxZ);
         return bounds;
     }
 
@@ -137,9 +137,9 @@ public final class SpawnVillageService implements Listener {
         int minX=Math.min(a.getBlockX(),b.getBlockX()),maxX=Math.max(a.getBlockX(),b.getBlockX());
         int minY=Math.min(a.getBlockY(),b.getBlockY()),maxY=Math.max(a.getBlockY(),b.getBlockY());
         int minZ=Math.min(a.getBlockZ(),b.getBlockZ()),maxZ=Math.max(a.getBlockZ(),b.getBlockZ());
-        long volume=(long)(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1);
+        long volume=SpawnVillageRegionRules.volume(minX,minY,minZ,maxX,maxY,maxZ);
         int limit=Math.max(64,Math.min(MAX_BLUEPRINT_BLOCKS,plugin.getConfig().getInt("core.spawn-village.maximum-blueprint-blocks",MAX_BLUEPRINT_BLOCKS)));
-        if(volume>limit||minY<a.getWorld().getMinHeight()||maxY>=a.getWorld().getMaxHeight())
+        if(!SpawnVillageRegionRules.withinLimit(minX,minY,minZ,maxX,maxY,maxZ,limit)||minY<a.getWorld().getMinHeight()||maxY>=a.getWorld().getMaxHeight())
             return new Result(false,"Selected region is too large or outside the world's height limits.",0);
         String path="core.spawn-village.region.";
         Map<String,Object> previous=new HashMap<>();
