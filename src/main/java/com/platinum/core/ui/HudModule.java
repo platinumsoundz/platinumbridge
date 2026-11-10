@@ -331,55 +331,94 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (balance == null) balance = BigDecimal.ZERO;
 
         List<String> lines = new ArrayList<>();
+        // Resource bars stay visible on every page; vanilla hearts and hunger remain native.
+        var survival = plugin.getSurvivalModule();
+        if (survival == null || survival.isFeatureEnabled("thirst")) {
+            lines.add(resourceLine("Water", statValue(profile, "survival.thirst", 100), ChatColor.AQUA));
+        }
+        if (survival == null || survival.isFeatureEnabled("stamina")) {
+            lines.add(resourceLine("Stamina", statValue(profile, "survival.stamina", 100), ChatColor.GREEN));
+        }
+
         int rotateSeconds = Math.max(5, Math.min(300,
                 plugin.getConfig().getInt("core.hud.sidebar.rotate-seconds", 10)));
-        int panel = (int) ((System.currentTimeMillis() / 1_000L / rotateSeconds) % 2L);
-        lines.add(ChatColor.DARK_AQUA + (panel == 0 ? "PLAYER" : "SURVIVAL"));
-        if (panel == 0) {
-            if (plugin.getConfig().getBoolean("core.hud.sidebar.show-level", true)) {
-                lines.add(ChatColor.GRAY + "Level: " + ChatColor.WHITE + level);
-                lines.add(ChatColor.GRAY + "XP: " + ChatColor.WHITE + xp);
-            }
-            if (plugin.getConfig().getBoolean("core.hud.sidebar.show-balance", true)) {
-                lines.add(ChatColor.GRAY + "Cash: " + ChatColor.GREEN + balance.toPlainString());
-            }
-            if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(ChatColor.GRAY + "Health: " + healthColour(player.getHealth(), player.getMaxHealth())
-                        + formatHealth(player.getHealth()) + ChatColor.DARK_GRAY + "/" + ChatColor.WHITE
-                        + formatHealth(player.getMaxHealth()));
-            }
-        } else {
-            if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(ChatColor.GRAY + "Health: " + healthColour(player.getHealth(), player.getMaxHealth())
-                        + formatHealth(player.getHealth()) + ChatColor.DARK_GRAY + "/" + ChatColor.WHITE
-                        + formatHealth(player.getMaxHealth()));
-            }
-            if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
+        int panel = (int) ((System.currentTimeMillis() / 1_000L / rotateSeconds) % 4L);
+        lines.add(ChatColor.DARK_GRAY + "----------------");
+        switch (panel) {
+            case 0 -> {
+                lines.add(ChatColor.DARK_AQUA + "PLAYER");
+                if (plugin.getConfig().getBoolean("core.hud.sidebar.show-level", true)) {
+                    lines.add(ChatColor.GRAY + "Level: " + ChatColor.WHITE + level);
+                    lines.add(ChatColor.GRAY + "XP: " + ChatColor.WHITE + xp);
+                }
+                if (plugin.getConfig().getBoolean("core.hud.sidebar.show-balance", true)) {
+                    lines.add(ChatColor.GRAY + "Cash: " + ChatColor.GREEN + balance.toPlainString());
+                }
                 lines.add(ChatColor.GRAY + "Agility: " + ChatColor.WHITE + skillLevel(profile, "agility"));
-                var survival = plugin.getSurvivalModule();
-                if (survival == null || survival.isFeatureEnabled("thirst")) {
-                    lines.add(ChatColor.GRAY + "Thirst: " + ChatColor.WHITE + stat(profile, "survival.thirst", 100));
+            }
+            case 1 -> {
+                lines.add(ChatColor.DARK_AQUA + "SKILLS");
+                if (profile == null) {
+                    lines.add(ChatColor.GRAY + "Skills loading...");
+                } else {
+                    List<String> skillIds = new ArrayList<>(plugin.getSkillProgressionModule().service().skills());
+                    skillIds.sort((first, second) -> Integer.compare(
+                            skillLevel(profile, second), skillLevel(profile, first)));
+                    int shown = 0;
+                    for (String skillId : skillIds) {
+                        if (shown >= 3) break;
+                        var snapshot = plugin.getSkillProgressionModule().service().snapshot(profile, skillId);
+                        lines.add(ChatColor.GRAY + titleCase(skillId) + ": " + ChatColor.WHITE
+                                + snapshot.level() + ChatColor.DARK_GRAY + " • "
+                                + ChatColor.YELLOW + String.format(java.util.Locale.ROOT, "%.0f%%", snapshot.percentComplete()));
+                        shown++;
+                    }
+                    if (shown == 0) lines.add(ChatColor.GRAY + "No skills configured");
                 }
-                if (survival == null || survival.isFeatureEnabled("stamina")) {
-                    lines.add(ChatColor.GRAY + "Stamina: " + ChatColor.WHITE + stat(profile, "survival.stamina", 100));
-                }
+            }
+            case 2 -> {
+                lines.add(ChatColor.DARK_AQUA + "WORLD");
+                var location = player.getLocation();
+                var world = player.getWorld();
+                lines.add(ChatColor.GRAY + "Biome: " + ChatColor.WHITE
+                        + titleCase(location.getBlock().getBiome().name()));
+                lines.add(ChatColor.GRAY + "X: " + ChatColor.WHITE + location.getBlockX()
+                        + ChatColor.GRAY + " Y: " + ChatColor.WHITE + location.getBlockY());
+                lines.add(ChatColor.GRAY + "Z: " + ChatColor.WHITE + location.getBlockZ());
+                lines.add(ChatColor.GRAY + "Time: " + ChatColor.WHITE + worldClock(world.getTime()));
+                String weather = world.isThundering() ? "Thunder"
+                        : world.hasStorm() ? "Rain" : "Clear";
+                lines.add(ChatColor.GRAY + "Weather: " + ChatColor.WHITE + weather);
+            }
+            default -> {
+                lines.add(ChatColor.DARK_AQUA + "SURVIVAL");
                 if (survival != null && survival.isFeatureEnabled("temperature")) {
-                    lines.add(ChatColor.GRAY + "Temperature: " + ChatColor.WHITE
-                            + String.format(java.util.Locale.ROOT, "%.1f°C", profile == null ? 37.0D
-                            : profile.statistic("survival.temperature")));
+                    lines.add(ChatColor.GRAY + "Temp: " + ChatColor.WHITE
+                            + String.format(java.util.Locale.ROOT, "%.1f°C",
+                            profile == null ? 37.0D : profile.statistic("survival.temperature")));
                 }
                 if (survival != null && profile != null) {
-                    int conditions = 0;
+                    List<String> conditions = new ArrayList<>();
                     if (survival.isFeatureEnabled("injuries")) {
-                        for (String key : List.of("survival.bleeding", "survival.fracture", "survival.infection",
-                                "survival.broken_arm", "survival.sprain", "survival.concussion")) {
-                            if (profile.statistic(key) > 0.0D) conditions++;
-                        }
+                        addCondition(conditions, profile, "survival.bleeding", "Bleeding");
+                        addCondition(conditions, profile, "survival.fracture", "Fracture");
+                        addCondition(conditions, profile, "survival.infection", "Infection");
+                        addCondition(conditions, profile, "survival.broken_arm", "Broken arm");
+                        addCondition(conditions, profile, "survival.sprain", "Sprain");
+                        addCondition(conditions, profile, "survival.concussion", "Concussion");
                     }
-                    if (survival.isFeatureEnabled("food-illness")
-                            && profile.statistic("survival.food_poisoning") > 0.0D) conditions++;
-                    if (conditions > 0) lines.add(ChatColor.GRAY + "Conditions: " + ChatColor.RED + conditions);
+                    if (survival.isFeatureEnabled("food-illness")) {
+                        addCondition(conditions, profile, "survival.food_poisoning", "Food illness");
+                    }
+                    lines.add(ChatColor.GRAY + "Conditions: " + (conditions.isEmpty()
+                            ? ChatColor.GREEN + "None" : ChatColor.RED + String.join(", ", conditions)));
+                } else {
+                    lines.add(ChatColor.GRAY + "Conditions: " + ChatColor.GREEN + "None");
                 }
+                lines.add(ChatColor.GRAY + "Hunger: " + ChatColor.WHITE + player.getFoodLevel() + "/20");
+                lines.add(ChatColor.GRAY + "Armour: " + ChatColor.WHITE + String.format(
+                        java.util.Locale.ROOT, "%.0f", player.getAttribute(org.bukkit.attribute.Attribute.ARMOR) == null
+                                ? 0.0D : player.getAttribute(org.bukkit.attribute.Attribute.ARMOR).getValue()));
             }
         }
         lines.add(ChatColor.DARK_PURPLE + "Platinum Survival");
@@ -406,6 +445,43 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         } else if (objective.getDisplaySlot() != DisplaySlot.BELOW_NAME) {
             objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
         }
+    }
+
+    private double statValue(PlayerProfile profile, String key, double fallback) {
+        return profile == null ? fallback : profile.statistic(key);
+    }
+
+    private String resourceLine(String label, double rawValue, ChatColor color) {
+        int value = (int) Math.max(0, Math.min(100, Math.round(rawValue)));
+        int filled = (int) Math.round(value / 10.0D);
+        StringBuilder bar = new StringBuilder();
+        for (int i = 0; i < 10; i++) {
+            bar.append(i < filled ? color + "■" : ChatColor.DARK_GRAY + "■");
+        }
+        ChatColor valueColor = value <= 20 ? ChatColor.RED : value <= 45 ? ChatColor.YELLOW : color;
+        return color + label + ": " + bar + " " + valueColor + value + "%";
+    }
+
+    private void addCondition(List<String> conditions, PlayerProfile profile, String key, String label) {
+        if (profile.statistic(key) > 0.0D) conditions.add(label);
+    }
+
+    private String titleCase(String value) {
+        if (value == null || value.isBlank()) return "Unknown";
+        String[] words = value.toLowerCase(java.util.Locale.ROOT).replace('_', ' ').split("\\s+");
+        StringBuilder result = new StringBuilder();
+        for (String word : words) {
+            if (word.isBlank()) continue;
+            if (!result.isEmpty()) result.append(' ');
+            result.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return result.toString();
+    }
+
+    private String worldClock(long ticks) {
+        long dayTicks = Math.floorMod(ticks + 6_000L, 24_000L);
+        long minutes = dayTicks * 1_440L / 24_000L;
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes / 60L, minutes % 60L);
     }
 
     private String formatHealth(double health) {
