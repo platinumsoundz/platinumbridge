@@ -38,7 +38,12 @@ public final class EconomyModule implements PlatinumModule {
             throw new IllegalStateException("Audit module must be registered before economy.");
         }
         try {
-            service = new EconomyService(auditModule.audit());
+            service = new EconomyService(auditModule.audit(), new EconomyRiskMonitor(
+                    auditModule.audit(),
+                    new java.math.BigDecimal(plugin.getConfig().getString(
+                            "core.economy.monitor.large-transaction-threshold", "10000.00")),
+                    plugin.getConfig().getInt("core.economy.monitor.rapid-transaction-limit", 8),
+                    plugin.getConfig().getLong("core.economy.monitor.window-seconds", 60L)));
             service.registerProvider(new NativeEconomyProvider(plugin));
             service.selectProvider("platinum");
             plugin.getLogger().info("[Economy] Native Platinum balance store is ready.");
