@@ -556,7 +556,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
-    private void openQuestBoard(Player player) {
+    public void openQuestBoard(Player player) {
         if(!moduleEnabled("quests")||!plugin.getConfig().getBoolean("core.quests.enabled",true)){unavailable(player,"The quest board is unavailable.");return;}
         Inventory inventory=createInventory(MenuPage.QUESTS,ChatColor.GOLD+"Village Quest Board");
         try {
@@ -584,7 +584,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
-    private void openCommunity(Player player){
+    public void openCommunity(Player player){
         if(!moduleEnabled("community")||!plugin.getConfig().getBoolean("core.community.enabled",true)){unavailable(player,"Community services are unavailable.");return;}
         var service=plugin.getCommunityModule().service();
         Inventory inventory=createInventory(MenuPage.COMMUNITY,ChatColor.DARK_AQUA+"Community Hub");
@@ -666,7 +666,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         plugin.getCommunityModule().service().markMailRead(player,message);openCommunityMail(player);
     }
 
-    private void openProperty(Player player,int confirm){
+    public void openProperty(Player player,int confirm){
         if(!moduleEnabled("properties")||!plugin.getConfig().getBoolean("core.properties.enabled",true)){unavailable(player,"Property services are unavailable.");return;}
         var service=plugin.getPropertyModule().service();var claim=service.current(player);
         Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,ChatColor.DARK_GREEN+"My Property");
@@ -696,6 +696,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==22){
             if(confirm==0){openProperty(player,1);return;}
             boolean ok=service.unclaim(player);player.sendMessage(ok?ChatColor.YELLOW+"Property unclaimed.":ChatColor.RED+"Only the owner can unclaim this property.");openProperty(player,0);
+        }
+    }
+
+    public void openVillageNpc(Player player,String role){
+        if(player==null||role==null)return;
+        switch(role){
+            case "quest_board" -> openQuestBoard(player);
+            case "market" -> {if(moduleEnabled("shop")&&moduleEnabled("economy"))openShop(player);else player.sendMessage(ChatColor.YELLOW+"The village market is not available yet.");}
+            case "blacksmith" -> {if(moduleEnabled("forge"))openForge(player);else player.sendMessage(ChatColor.YELLOW+"The blacksmith is not available yet.");}
+            case "adventurers_guild" -> openCommunity(player);
+            case "stable" -> player.sendMessage(ChatColor.YELLOW+"The stable is reserved for the upcoming mount and vehicle systems.");
+            default -> player.sendMessage(ChatColor.GRAY+"This village character has no service assigned.");
         }
     }
 
