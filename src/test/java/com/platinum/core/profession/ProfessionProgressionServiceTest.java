@@ -56,6 +56,13 @@ class ProfessionProgressionServiceTest {
     }
 
     @Test
+    void defaultProfessionCatalogueIncludesWoodcutterSeparatelyFromForager() {
+        assertTrue(ProfessionProgressionService.DEFAULT_PROFESSIONS.contains("woodcutter"));
+        assertTrue(ProfessionProgressionService.DEFAULT_PROFESSIONS.contains("forager"));
+        assertNotEquals("woodcutter", "forager");
+    }
+
+    @Test
     void activeJobSelectionRejectsUnknownJobsAndCanBeClearedWithConfirmation() {
         ProfessionProgressionService service = new ProfessionProgressionService(
                 100L, 50L, 100, Set.of("miner"));
