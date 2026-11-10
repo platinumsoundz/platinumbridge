@@ -1635,12 +1635,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             boolean previous = plugin.getConfig().getBoolean(path, false);
             List<String> children = FeatureTogglePolicy.childrenOf(path);
             boolean[] previousChildren = new boolean[children.size()];
-            if (previous) {
-                for (int childIndex = 0; childIndex < children.size(); childIndex++) {
-                    String childPath = children.get(childIndex);
-                    previousChildren[childIndex] = plugin.getConfig().getBoolean(childPath, false);
-                    plugin.getConfig().set(childPath, false);
-                }
+            // Reset children on either parent transition. This prevents stale
+            // child=true values from activating unexpectedly when a master is re-enabled.
+            for (int childIndex = 0; childIndex < children.size(); childIndex++) {
+                String childPath = children.get(childIndex);
+                previousChildren[childIndex] = plugin.getConfig().getBoolean(childPath, false);
+                plugin.getConfig().set(childPath, false);
             }
             plugin.getConfig().set(path, !previous);
             try {
