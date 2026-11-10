@@ -2,7 +2,8 @@ package com.platinum.core.ability;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;import com.platinum.Platinum;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.survival.SurvivalModule;
@@ -77,7 +78,7 @@ public final class MovementAbilityModule implements PlatinumModule {
                 this::combatRoll);
         registerAbility("floor_slide", "core.movement.costs.slide", 6.0D,
                 "core.movement.cooldowns.slide-ms", 1600L,
-                player -> player.isSprinting() && player.isOnGround() && !player.isInWater(),
+                player -> player.isSprinting() && isGrounded(player) && !player.isInWater(),
                 this::floorSlide);
         registerAbility("wall_jump", "core.movement.costs.wall-jump", 10.0D,
                 "core.movement.cooldowns.wall-jump-ms", 1600L,
@@ -126,8 +127,20 @@ public final class MovementAbilityModule implements PlatinumModule {
                 && !player.isDead();
     }
 
+    /**
+     * Uses server-side collision geometry rather than the client-controlled
+     * Player.isOnGround flag. The small downward probe recognises partial
+     * collision shapes without treating a nearby floor as a grounded state.
+     */
+    private boolean isGrounded(Player player) {
+        if (player == null || player.isInsideVehicle() || player.isSwimming()
+                || player.isClimbing() || player.isGliding()) return false;
+        return player.getWorld().hasCollisionsIn(
+                player.getBoundingBox().shift(0.0D, -0.03D, 0.0D));
+    }
+
     private boolean isAirborne(Player player) {
-        return !player.isOnGround()
+        return !isGrounded(player)
                 && !player.isInsideVehicle()
                 && !player.isSwimming()
                 && !player.isClimbing();
@@ -223,7 +236,7 @@ public final class MovementAbilityModule implements PlatinumModule {
                 && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
                 && plugin.getConfig().getBoolean("core.movement.freerunning.wall-running", false)
                 && isSurvivalPlayer(player) && player.isSprinting()
-                && !player.isOnGround() && !player.isGliding()
+                && !isGrounded(player) && !player.isGliding()
                 && !player.isSwimming() && !player.isClimbing()
                 && !player.isInsideVehicle();
         Vector normal = enabled ? findWallNormal(player) : null;
@@ -334,14 +347,14 @@ public final class MovementAbilityModule implements PlatinumModule {
             updateWallRun(player);
             updateTraversalIndicator(player);
             if (!isSurvivalPlayer(player) || player.isGliding() || player.isInsideVehicle()) return;
-            if (player.isOnGround()) syncDoubleJumpFlight(player);
+            if (isGrounded(player)) syncDoubleJumpFlight(player);
         }
 
         private void syncDoubleJumpFlight(Player player) {
             UUID id = player.getUniqueId();
             boolean eligible = isAbilityEnabled("double_jump") && isSurvivalPlayer(player)
                     && !player.isInsideVehicle() && !player.isGliding();
-            if (eligible && player.isOnGround() && !player.getAllowFlight()) {
+            if (eligible && isGrounded(player) && !player.getAllowFlight()) {
                 player.setAllowFlight(true);
                 grantedDoubleJumpFlight.add(id);
             } else if (!eligible && grantedDoubleJumpFlight.remove(id) && !player.isFlying()) {
