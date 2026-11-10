@@ -118,7 +118,8 @@ public final class SurvivalModule implements PlatinumModule {
             EventDirectorService.Snapshot event = eventDirector.get(eventId);
             EventDirectorService.Region region = event.plan().region();
             var location = player.getLocation();
-            if (location.getBlockX() < region.minX() || location.getBlockX() > region.maxX()
+            if (location.getWorld() == null || !location.getWorld().getUID().equals(region.worldId())
+                    || location.getBlockX() < region.minX() || location.getBlockX() > region.maxX()
                     || location.getBlockY() < region.minY() || location.getBlockY() > region.maxY()
                     || location.getBlockZ() < region.minZ() || location.getBlockZ() > region.maxZ()) {
                 return false;
