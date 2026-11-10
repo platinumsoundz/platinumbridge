@@ -252,3 +252,13 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - `core.trade.escrow-verified` separately defaults to false.
 - TradeModule refuses to start unless both gates are explicitly enabled. This prevents a config toggle alone from exposing unverified item-transfer code.
 - Neither setting has been enabled on the live server.
+
+
+### Batch 4 — final source checkpoint for this work pass
+- Persistent trade escrow now has explicit rollback of in-memory YAML state when a durable write fails. A failed offer write cannot leave a phantom offer that a later commit could transfer.
+- Committed transfers clean up stale source receipts on the original owner's next login; returned offers strip their escrow receipt; delivered item receipts are cleaned only after the ledger records DELIVERED.
+- Trade activation requires both `core.modules.trade.enabled: true` and `core.trade.escrow-verified: true`. Both remain false by default.
+- Auto-Sell Chest and native spawner protections remain source implemented; spawner engine limits use bounded spawn count, delay, nearby-entity cap and player range.
+- Latest focused test additions cover economy journal, Auto-Sell transaction identity, shop order/sale ledgers, spawner ownership and trade escrow restart/recipient routing. None have been executed in a verified build.
+- Latest trade hardening commit: `47fb26091ec0eb3c22eeb7255f333183d6083f71`.
+- Current Batch 4 exit work remains: economy/admin reconciliation and suspicious-transaction monitoring; safe compaction/retention for journal and YAML ledgers; full failure-injection tests and Paper restart/dupe/overflow acceptance. No JAR or live deployment.
