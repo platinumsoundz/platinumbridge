@@ -11,6 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -75,6 +76,14 @@ public final class CombatRulesListener implements Listener {
                 && plugin.getConfig().getBoolean("core.combat.allow-plugin-teleports-while-tagged", true)) return;
         event.setCancelled(true);
         player.sendMessage("§cYou cannot teleport while combat tagged.");
+    }
+
+    @EventHandler
+    public void clearTagOnDeath(PlayerDeathEvent event) {
+        Player player = event.getEntity();
+        tags.clear(player.getUniqueId());
+        PlayerProfile profile = profile(player);
+        if (profile != null) profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
     }
 
     @EventHandler
