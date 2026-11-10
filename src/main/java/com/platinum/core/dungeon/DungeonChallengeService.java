@@ -320,6 +320,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     private void cleanupRun(String runId) {
+        var run = runs.snapshot(runId);
+        if (run != null && run.state() != DungeonRunCoordinator.State.COMPLETED) {
+            encounters.complete(runId + ":wave:" + (run.wave() + 1), EncounterDirector.State.CANCELLED);
+        }
         Set<UUID> ids = waveEntities.remove(runId);
         if (ids != null) removeEntities(ids);
     }
