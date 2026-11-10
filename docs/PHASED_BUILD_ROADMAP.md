@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batches 0–12 source implementation scopes are complete. Batch 13 is in progress. Build, test, runtime and feature verification remain open.
+**Status:** Batches 0–13 source implementation scopes are complete. Batch 14 (companions and vehicles) is ON HOLD by Owner decision and deferred to a later feature phase. Batch 15 is the next planned source batch. Build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–12 source-complete; Batch 13 in progress; verification gates remain open |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | Source scopes complete through Batch 13; Batch 14 deferred/on hold; Batch 15 queued next; verification gates remain open |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -109,7 +109,7 @@ The priority is a complete, stable ordinary survival experience before expanding
 
 
 ### Batch 13 — Combat, mobs, crafting and encounter director
-**Status: IN PROGRESS — deterministic rank/level/preset mob difficulty composition and focused test source added; verification open. See [Batch 13 Progress](BATCH_13_PROGRESS.md).**
+**Status: SOURCE COMPLETE — build, test execution, JAR, Paper runtime and Java/Bedrock acceptance remain open. See [Batch 13 Progress](BATCH_13_PROGRESS.md) and [Batch 13 Completion](BATCH_13_COMPLETION.md).**
 - Complete deterministic mob difficulty composition across world, biome, depth, event, player and party scaling with strict caps.
 - Finish mob archetypes, elite templates, custom abilities, pack behaviour, migration/spawn pressure, loot tables and anti-farm/anti-boost logic.
 - Build one Encounter Director shared by bosses, mini-bosses, dungeons, arenas, hordes and waves; include readable telegraphs, contribution, cleanup and duplicate-safe rewards.
@@ -118,6 +118,7 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Exit:** combat is predictable, counterable, balanced and resistant to farming/duping; boss/elite mechanics respect entity and tick budgets.
 
 ### Batch 14 — Companions, mounts, traversal and vehicles
+**Status: ON HOLD — deferred to a later feature phase by Owner decision (2026-11-10). Do not begin implementation until the Owner explicitly brings this scope back into the active roadmap.**
 - Expand pets with storage/recall, loyalty, abilities, cosmetic presentation, ownership, active limits and safe death/restart recovery.
 - Add mounts and traversal families: freerunning, climbing, aquatic traversal, gliding, parachutes, hang gliders, grapples/ziplines and weather/thermal flight where supported.
 - Expand the current rail minecart into controlled vehicle types only after a shared vehicle ownership, physics, fuel, repair, upgrade, storage and anti-grief contract exists.
@@ -126,6 +127,7 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Exit:** owned companions/vehicles cannot be duplicated, stolen or stranded; movement and physics remain within server performance budgets.
 
 ### Batch 15 — Quests, exploration, dungeons and activity content
+**Status: NEXT PLANNED SOURCE BATCH — queued after the Batch 14 deferral. Batch 12/13 verification remains a separate release-readiness priority and must not be represented as passed.**
 - One objective/quest engine for kill, gather, craft, deliver, visit, survive, fish, mine, interact and event objectives.
 - NPC dialogue, branching quests, story chapters, side quests, repeatable contracts, treasure maps and discovery chains.
 - Dungeons, arenas, wave challenges, fishing/mining competitions, archaeology/excavation, structures and exploration rewards.
