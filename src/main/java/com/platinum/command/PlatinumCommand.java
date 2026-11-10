@@ -39,6 +39,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "plugins".equalsIgnoreCase(args[0])) {
+            handlePluginInventory(sender);
+            return true;
+        }
         if (args.length > 0 && "balance".equalsIgnoreCase(args[0])) {
             handleBalance(sender, args);
             return true;
@@ -997,6 +1001,38 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 ||plugin.getCapabilityService().allows(sender,capabilityId))return true;
         sender.sendMessage(ChatColor.RED + "You don't have permission to do that.");
         return false;
+    }
+
+    /** Read-only inventory of installed plugins; this command never changes providers. */
+    private void handlePluginInventory(CommandSender sender) {
+        if (!requireCapability(sender, "admin.panel")) return;
+        java.util.List<com.platinum.core.integration.PluginInventoryEntry> entries =
+                plugin.getPluginInventory();
+        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge Plugin Inventory "
+                + ChatColor.GRAY + "(read-only)");
+        sender.sendMessage(ChatColor.GRAY + "Detected: " + entries.size()
+                + " | Enabled: " + entries.stream()
+                .filter(com.platinum.core.integration.PluginInventoryEntry::enabled).count());
+        if (entries.isEmpty()) {
+            sender.sendMessage(ChatColor.YELLOW + "No Bukkit plugins were returned by the server.");
+            return;
+        }
+        for (var entry : entries) {
+            sender.sendMessage((entry.enabled() ? ChatColor.GREEN : ChatColor.RED)
+                    + entry.name() + ChatColor.GRAY + " v" + entry.version()
+                    + ChatColor.DARK_GRAY + " | "
+                    + (entry.enabled() ? "enabled" : "disabled"));
+            sender.sendMessage(ChatColor.GRAY + "  Depends: " + entry.hardDependencies().size()
+                    + " | Optional: " + entry.softDependencies().size()
+                    + " | Commands: " + entry.commands().size()
+                    + " | Permissions: " + entry.permissions().size()
+                    + " | Services: " + entry.providedServices().size());
+            if (!entry.inspectionError().isBlank()) {
+                sender.sendMessage(ChatColor.RED + "  Metadata inspection issue: " + entry.inspectionError());
+            }
+        }
+        sender.sendMessage(ChatColor.YELLOW
+                + "Detection does not prove compatibility. No plugin was disabled or taken over.");
     }
 
     private boolean requireCapability(CommandSender sender, String capabilityId) {
