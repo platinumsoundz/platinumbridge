@@ -9,7 +9,7 @@ class LegacyContentIdentityRegistryTest {
     @Test
     void resolvesExistingItemIdsWithoutChangingThem() {
         LegacyContentIdentityRegistry registry = new LegacyContentIdentityRegistry();
-        ContentId sword = new ContentId("platinum:platinum_sword");
+        ContentId sword = ContentId.parse("platinum:platinum_sword");
 
         registry.register(sword, "weapon.platinum_sword");
 
@@ -20,16 +20,16 @@ class LegacyContentIdentityRegistryTest {
     @Test
     void rejectsConflictingLegacyMappings() {
         LegacyContentIdentityRegistry registry = new LegacyContentIdentityRegistry();
-        registry.register(new ContentId("platinum:platinum_sword"), "weapon.platinum_sword");
+        registry.register(ContentId.parse("platinum:platinum_sword"), "weapon.platinum_sword");
 
         assertThrows(IllegalArgumentException.class, () ->
-                registry.register(new ContentId("platinum:other_sword"), "weapon.platinum_sword"));
+                registry.register(ContentId.parse("platinum:other_sword"), "weapon.platinum_sword"));
     }
 
     @Test
     void rejectsConflictingCanonicalMappings() {
         LegacyContentIdentityRegistry registry = new LegacyContentIdentityRegistry();
-        ContentId sword = new ContentId("platinum:platinum_sword");
+        ContentId sword = ContentId.parse("platinum:platinum_sword");
         registry.register(sword, "weapon.platinum_sword");
 
         assertThrows(IllegalArgumentException.class, () ->
