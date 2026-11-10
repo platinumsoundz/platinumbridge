@@ -1,7 +1,6 @@
 package com.platinum.core.survival;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -164,8 +163,10 @@ public final class EventDirectorService {
 
     public synchronized boolean pause(UUID eventId, long nowMillis) {
         RuntimeEvent event = require(eventId);
-        if ((event.status != Status.WARNING && event.status != Status.ACTIVE
-                && event.status != Status.RESOLUTION) || nowMillis < 0L) return false;
+        if (nowMillis < 0L) return false;
+        tick(nowMillis);
+        if (event.status != Status.WARNING && event.status != Status.ACTIVE
+                && event.status != Status.RESOLUTION) return false;
         event.status = Status.PAUSED;
         event.pausedAt = nowMillis;
         return true;
