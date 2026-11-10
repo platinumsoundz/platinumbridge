@@ -39,6 +39,8 @@
 - Expanded the Nether Star Activity Board to show 13 quest cards, 10 rotating contract cards, active job/profession level, quest counts, active challenge count, active dungeon sessions, world-event contribution guidance and guild-goal linkage.
 - Added player-facing Forgotten Crypt and Arena Trial entry cards.
 - Dungeon and arena gameplay switches are independently gated and default off pending disposable Paper staging acceptance.
+- The Quest module explicitly depends on the protected spawn-village module before it can register the dungeon adapter; if spawn-protection lookup fails, dungeon placement fails closed.
+- The quest master switch is enforced by both external activity adapters and native event-driven objective listeners.
 
 ## Focused test source added
 
