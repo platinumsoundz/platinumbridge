@@ -20,6 +20,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -77,12 +78,18 @@ public final class ProfessionModule implements PlatinumModule {
 
     public boolean enabled() { return enabled; }
 
+    /** Called only after a marketplace transaction has completed successfully. */
+    public void recordCommerce(org.bukkit.entity.Player player) {
+        award(player, "merchant", reward("merchant", 1L), null);
+    }
+
     private void award(org.bukkit.entity.Player player, String profession, long amount, String linkedSkill) {
         if (!enabled || player == null || !player.isOnline() || amount <= 0L) return;
         long now = System.currentTimeMillis();
         String key = player.getUniqueId() + ":" + profession;
         Long previous = lastAward.get(key);
-        if (previous != null && now - previous < cooldownMillis) return;
+        long actionCooldown = "merchant".equals(profession) ? Math.max(cooldownMillis, 30_000L) : cooldownMillis;
+        if (previous != null && now - previous < actionCooldown) return;
         if (lastAward.size() > 20_000) lastAward.clear();
         lastAward.put(key, now);
         PlayerProfile profile = profiles.profiles().get(player.getUniqueId()).orElse(null);
@@ -174,7 +181,14 @@ public final class ProfessionModule implements PlatinumModule {
         public void onCraft(CraftItemEvent event) {
             if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player player)) return;
             String profession = craftProfession(event.getRecipe().getResult());
-            if (profession != null) award(player, profession, 2L, null);
+            if (profession != null) award(player, profession, reward(profession, 2L), null);
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onPotionConsume(PlayerItemConsumeEvent event) {
+            if (event.getItem().getType() == Material.POTION) {
+                award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy");
+            }
         }
 
         @EventHandler(ignoreCancelled = true)
