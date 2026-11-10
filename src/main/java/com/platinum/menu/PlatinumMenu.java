@@ -950,7 +950,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(guildInfo!=null)inventory.setItem(17,button(Material.NETHER_STAR,ChatColor.GOLD+"Guild Challenges","Shared daily and weekly goals. All members contribute and receive Guild XP on completion."));
         inventory.setItem(19,button(Material.SUNFLOWER,ChatColor.GREEN+"Find Friends","Send a request to an online player."));
         inventory.setItem(20,button(Material.IRON_SWORD,ChatColor.GREEN+"Invite to Party","Invite an online player (party leader only)."));
-        inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner only)."));
+        if(guildInfo!=null&&com.platinum.core.community.GuildRoleRules.canInvite(guildInfo.role()))
+            inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner or officer)."));
         inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
         if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,ChatColor.RED+"Report a Player","Choose a player and submit a private report for staff review."));
         if(canReviewReports(player))inventory.setItem(25,button(Material.WRITABLE_BOOK,ChatColor.DARK_RED+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
@@ -1041,7 +1042,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==17){openGuildChallenges(player);return;}
         if(slot==19){openCommunityPlayers(player,"friend");return;}
         if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
-        if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
+        if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");else if(com.platinum.core.community.GuildRoleRules.canInvite(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"guild");return;}
         if(slot==22){openCommunityPlayers(player,"mail");return;}
         if(slot==24&&plugin.getConfig().getBoolean("core.community.reports.enabled",true)){openCommunityPlayers(player,"report");return;}
         if(slot==25&&canReviewReports(player)){openReports(player);return;}
