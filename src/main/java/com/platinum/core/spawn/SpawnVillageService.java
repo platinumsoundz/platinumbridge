@@ -195,6 +195,7 @@ public final class SpawnVillageService implements Listener {
         player.sendMessage("§e"+reason+". Unsaved edits were reverted ("+reverted+" block(s)).");
     }
     public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
+    public String regionSummary(){Bounds b=bounds();return b==null?"Not configured":b.world().getName()+" | X "+b.minX()+".."+b.maxX()+" | Y "+b.minY()+".."+b.maxY()+" | Z "+b.minZ()+".."+b.maxZ();}
     public Result setServerSpawn(Player actor){
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();if(region==null||!region.contains(actor.getLocation()))return new Result(false,"Stand inside the configured spawn-village region first.",0);
