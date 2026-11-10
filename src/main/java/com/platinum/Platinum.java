@@ -58,6 +58,7 @@ import com.platinum.core.integration.BukkitPluginLookup;
 import com.platinum.core.integration.LegacyIntegrationRegistry;
 import com.platinum.core.integration.ViaVersionAdapter;
 import com.platinum.core.explorer.ExplorerModule;
+import com.platinum.core.explorer.AtlasCommand;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
