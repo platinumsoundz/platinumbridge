@@ -243,6 +243,7 @@ public final class ShopService implements Listener {
         if (applySaleRemoval(player, saleId, lines)) {
             setSaleState(saleId, ShopSaleLedger.State.APPLIED);
             if (setSaleState(saleId, ShopSaleLedger.State.COMPLETE)) clearSaleMarkers(player, saleId);
+            recordMerchantProgress(player);
             plugin.getLogger().info("[Shop] " + player.getUniqueId() + " sold " + product.id()
                     + " x" + product.amount() + " for " + product.sellPrice() + " (sale " + saleId + ").");
             return new SaleResult(true, product, product.amount(),
@@ -310,9 +311,18 @@ public final class ShopService implements Listener {
             return new PurchaseResult(Status.PENDING_DELIVERY, product,
                     "Payment received. Your item is waiting in purchase deliveries; make room and open the Marketplace again to receive it.");
         }
+        recordMerchantProgress(player);
         plugin.getLogger().info("[Shop] " + player.getUniqueId() + " purchased "
                 + product.id() + " for " + product.price() + " (order " + orderId + ").");
         return new PurchaseResult(Status.SUCCESS, product, "Purchase complete.");
+    }
+
+    private void recordMerchantProgress(Player player) {
+        try {
+            if (plugin.getProfessionModule().enabled()) plugin.getProfessionModule().recordCommerce(player);
+        } catch (RuntimeException unavailable) {
+            // Commerce remains committed even if optional profession progression is unavailable.
+        }
     }
 
     @EventHandler
