@@ -347,6 +347,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.YELLOW + "Usage: /platinum pay <online-player> <amount>");
             return;
         }
+        if (plugin.getModuleRegistry().stateOf("economy")
+                != com.platinum.core.module.ModuleState.ENABLED) {
+            player.sendMessage(ChatColor.RED + "The Platinum economy is unavailable.");
+            return;
+        }
         Player recipient = Bukkit.getPlayerExact(args[1]);
         if (recipient == null || recipient.equals(player)) {
             player.sendMessage(ChatColor.RED + "Choose another player who is currently online.");
@@ -465,6 +470,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (plugin.getModuleRegistry().stateOf("marketplace")
                 != com.platinum.core.module.ModuleState.ENABLED) {
             player.sendMessage(ChatColor.RED + "The marketplace service is currently unavailable.");
+            return;
+        }
+        if (!plugin.getConfig().getBoolean("core.marketplace.enabled", true)) {
+            player.sendMessage(ChatColor.RED + "The player marketplace is disabled on this server.");
             return;
         }
         var market = plugin.getMarketplaceModule().service();
