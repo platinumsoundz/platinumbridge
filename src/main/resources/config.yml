@@ -1,5 +1,8 @@
 # PlatinumBridge Core Modules
 core:
+  trade:
+    # Set true only after persistent escrow passes staging restart/dupe acceptance.
+    escrow-verified: false
   modules:
     profiles:
       enabled: true
