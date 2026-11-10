@@ -53,6 +53,7 @@ class CharacterBuildServiceTest {
         profile.setLevel(100);
         profile.setExperience(123456L);
         assertTrue(builds.awardPrestige(profile));
+        assertFalse(builds.awardPrestige(profile));
         assertEquals(1L, profile.longStatistic("build.prestige"));
         assertEquals(123456L, profile.experience());
     }
