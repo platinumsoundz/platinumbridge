@@ -1830,7 +1830,11 @@ public final class SurvivalModule implements PlatinumModule {
             if (!event.getPlayer().getUniqueId().toString().equals(owner)) {
                 event.setCancelled(true);
                 event.getPlayer().sendMessage("§cOnly the station owner can remove this station.");
+                return;
             }
+            event.setDropItems(false);
+            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
+                    medicalItems.create(MedicalItemFactory.MEDICAL_STATION));
         }
 
         @EventHandler(priority = EventPriority.MONITOR)
