@@ -280,3 +280,62 @@ Water is represented by individual world blocks; there is no universal adjustabl
 9. Complete admin operations, cross-platform polish, performance and release acceptance.
 
 This ordering is a dependency guide, not permission to skip verification or enable unfinished systems. Every vertical slice must be reviewed before it becomes player-accessible.
+
+
+## 13. Additional completeness review — 2026-11-10
+
+The following areas were identified in the pre-Batch-4 review and are now explicit requirements in the reconfigured Batch 4–8 plan. They expand the design catalogue; they are not implemented merely by being listed here.
+
+### Player onboarding and hub
+- First-join tutorial and starter journey.
+- Searchable in-game handbook/help index, discoverable menus and contextual explanations.
+- Configurable central spawn point, new-player routing and return-to-spawn shortcut.
+- Native spawn village blueprint with plaza/fountain, welcome/tutorial building, merchant street, blacksmith, adventurers' guild, notice board, travel points and future stable/garage area.
+- Hub safe-zone rules, NPC interaction contracts, navigation markers and event announcements.
+- Staff preview, bounded build/repair, region validation, backup and restoration before any block placement.
+
+### Spawn/world editing safety contract
+PlatinumBridge can manipulate blocks through the Paper world API; it does not need WorldEdit to place its own first-party structures. The spawn-village system must nevertheless be treated as a high-impact world mutation:
+- Use a versioned first-party structure blueprint/palette with relative coordinates and explicit block data; do not copy third-party schematics/assets without licence review.
+- Resolve a configured world and anchor coordinates; validate world, height, loaded chunks, border, region protection and a bounded build footprint before preview or placement.
+- Default to a new/empty designated hub footprint or an explicit admin-selected location. Never silently flatten terrain or overwrite existing player builds.
+- Preview the footprint and planned block changes, then require an authorised staff confirmation. Generation must be idempotent and recognise its own placed blocks.
+- Apply a configurable small block budget per server tick; never perform a huge synchronous paste or load chunks just to build.
+- Record original block states and the structure version/ownership marker. Provide pause, cancel, repair and rollback; restore only blocks still matching the plugin's last-applied state.
+- Respect claims/protection plugins through optional adapters where available; fail closed if protection status is unknown in a protected/claimed area.
+- Handle containers, inventories, signs, redstone, tile-state data, fluids, lighting, physics and neighbouring blocks deliberately; avoid unsafe generic block copying.
+- Keep spawn building and spawn routing independently configurable. A missing/disabled structure must not prevent normal plugin startup.
+- Provide a dry-run/preview and a staging-world acceptance checklist before any production use.
+
+### Economy and marketplace additions
+- Player-owned shops/stalls, auction house with search/filters, bid/buy-now policy, listing expiry and settlement recovery.
+- Durable mailbox/item delivery, player payments/transfers, transaction receipts/history, bank/savings only if economy balance supports it.
+- Currency creation/destruction dashboards, suspicious transaction/price detection, anti-inflation sinks and staff reconciliation.
+- Offline-safe purchase delivery and recovery.
+
+### Combat, crafting and professions additions
+- Weapon mastery only for approved weapons; armour sets/roles, durability/repair, enchantment progression and status/element interactions.
+- Boss phases, telegraphed attacks, elite templates, encounter contribution and safe loot claims.
+- Gathering specialisations, bounded vein mining/tree felling, resource refinement and specialist stations.
+- Profession framework with initial blacksmith, engineer, chef, alchemist, hunter, farmer, miner, fisher, merchant and explorer paths.
+
+### Community, challenge and progression additions
+- Parties, friends, guild ranks/progression, guild bank/storage, guild challenges and shared events.
+- Daily, weekly and monthly challenge rotation; achievement points, hidden achievements, titles, profile badges and cosmetic rewards.
+- Player reputation, mail, reports, moderation/appeals and staff activity history.
+- Homes, plots, furniture, visitor permissions, storage upgrades and guild properties.
+
+### World, creature and vehicle additions
+- Instanced dungeons, group matchmaking/entry rules, arena waves, treasure maps, archaeology, landmark discovery and exploration completion.
+- Dynamic invasions, travelling merchants, meteor events and world bosses with bounded spawn/terrain effects.
+- Creature temperament, loyalty/bonding, genetics, breeding, competitions and tactical battles.
+- Vehicle garages, land-first vehicle progression, fuel/battery, durability, repair, passengers, storage, upgrades, customisation and racing.
+- Ecology/habitats, migration, seasons and resource regeneration with bounded entity/world simulation.
+
+### Operations and security additions
+- Backup scheduling and restore rehearsal; profile, transaction and world-structure recovery.
+- Player reports, moderation history, rollback/inspection tools, anti-exploit/dupe detection and staff audit.
+- Performance/lag monitoring, entity/chunk budgets, maintenance mode and safe config backup.
+- These tools complement, rather than prematurely replace, specialist protection/rollback infrastructure.
+
+All additions are assigned to the reconfigured batches in [Master Roadmap](../ROADMAP.md). External integrations remain optional; the standalone plugin must continue operating if an adapter is unavailable.
