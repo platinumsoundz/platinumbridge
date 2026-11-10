@@ -833,8 +833,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(20,button(service.publicVisits(claim)?Material.LIME_DYE:Material.GRAY_DYE,
                     ChatColor.AQUA+"Public Visits: "+(service.publicVisits(claim)?"ON":"OFF"),
                     "Allow or prevent visitors from teleporting to your saved property home."));
-            inventory.setItem(21,button(Material.COMPASS,ChatColor.GREEN+"Visit Public Properties","Browse online players who have opted in to public visits."));
         }
+        inventory.setItem(21,button(Material.COMPASS,ChatColor.GREEN+"Visit Public Properties","Browse online players who have opted in to public visits."));
         inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
                 confirm==1?ChatColor.RED+"Confirm Unclaim":ChatColor.RED+"Unclaim Property",
                 "This removes the claim protection; it does not delete blocks.",
