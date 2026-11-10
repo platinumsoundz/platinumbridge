@@ -38,6 +38,7 @@ public final class ModuleContext implements AutoCloseable {
     private final DiagnosticService diagnostics;
     private final Deque<AutoCloseable> resources = new ArrayDeque<>();
     private boolean closed;
+    private String blockedReason;
 
     ModuleContext(JavaPlugin plugin, String moduleId) {
         this(plugin, moduleId, null);
@@ -157,6 +158,23 @@ public final class ModuleContext implements AutoCloseable {
         BukkitTask scheduled = Bukkit.getScheduler().runTaskLater(plugin, guardedTask, delayTicks);
         track(scheduled::cancel);
         return scheduled;
+    }
+
+    /** Marks a module as intentionally unavailable without treating its safety gate as a startup error. */
+    public synchronized void markBlocked(String reason) {
+        ensureOpen();
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("A non-empty blocked reason is required.");
+        }
+        if (blockedReason != null) {
+            throw new IllegalStateException("Module has already been marked blocked.");
+        }
+        blockedReason = reason.trim();
+    }
+
+    /** Returns the intentional startup block reason, if the module requested one. */
+    public synchronized Optional<String> blockedReason() {
+        return Optional.ofNullable(blockedReason);
     }
 
     public synchronized <T extends AutoCloseable> T track(T resource) {
