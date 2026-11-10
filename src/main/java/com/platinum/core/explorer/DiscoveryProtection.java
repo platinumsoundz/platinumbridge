@@ -4,4 +4,9 @@ package com.platinum.core.explorer;
 @FunctionalInterface
 public interface DiscoveryProtection<T> {
     boolean mayInspect(T chunk);
+
+    /** Safe default until a real protection provider has been verified. */
+    static <T> DiscoveryProtection<T> denyAll() {
+        return chunk -> false;
+    }
 }
