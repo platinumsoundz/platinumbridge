@@ -13,7 +13,7 @@
 **Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`
 **Batch 17 current progress:** [BATCH_17_PROGRESS.md](BATCH_17_PROGRESS.md) · current upstream comparison: [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)  
 **Batch 18 current progress:** [BATCH_18_PROGRESS.md](BATCH_18_PROGRESS.md) (first source-hardening slice committed; full journeys and runtime acceptance open)  
-**Batch 19 current progress:** [BATCH_19_PROGRESS.md](BATCH_19_PROGRESS.md) (initial persistence/coexistence source audit started; restart and recovery drills open)  
+**Batch 19 current progress:** [BATCH_19_PROGRESS.md](BATCH_19_PROGRESS.md) (moderation backup recovery source slice committed; restart and recovery drills open)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Batch 16 progress:** [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md) (source complete; runtime acceptance open)  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
