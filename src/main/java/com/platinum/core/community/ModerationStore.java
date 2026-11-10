@@ -57,6 +57,32 @@ public final class ModerationStore {
         Files.copy(primaryPath, backupPath, StandardCopyOption.REPLACE_EXISTING);
     }
 
+    /** Writes a validated replacement through a forced temporary file. */
+    public static void save(File primary, YamlConfiguration yaml) throws IOException {
+        Path primaryPath = primary.toPath();
+        Files.createDirectories(primaryPath.getParent());
+        rotateBackup(primary);
+        Path temporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp");
+        try {
+            yaml.save(temporary.toFile());
+            forceFile(temporary);
+            try {
+                Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (var channel = java.nio.channels.FileChannel.open(path, java.nio.file.StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+    }
+
     private static YamlConfiguration loadFile(Path path) throws IOException {
         if (!Files.isRegularFile(path) || Files.isSymbolicLink(path)) {
             throw new IOException("Moderation data is not a regular file: " + path.getFileName());
