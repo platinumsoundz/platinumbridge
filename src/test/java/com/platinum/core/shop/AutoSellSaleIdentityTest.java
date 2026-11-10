@@ -138,3 +138,44 @@ class ShopSaleLedgerRecoveryTest {
                         java.util.List.of(new ShopSaleLedger.Line(0, new ItemStack(Material.STONE, 2), 3))));
     }
 }
+
+
+class ShopSaleLedgerRecoveryTest {
+    @TempDir Path directory;
+    private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final String SALE = "00000000-0000-0000-0000-000000000020";
+
+    @Test
+    void saleIntentAndOriginalItemSnapshotsSurviveReload() throws Exception {
+        Path file = directory.resolve("sales.yml");
+        ShopSaleLedger ledger = new ShopSaleLedger(file);
+        ledger.create(SALE, OWNER, "market:sell:" + SALE, new BigDecimal("4.50"),
+                java.util.List.of(new ShopSaleLedger.Line(3, new ItemStack(Material.IRON_INGOT, 8), 5)));
+        ShopSaleLedger.Sale recovered = new ShopSaleLedger(file).salesFor(OWNER).getFirst();
+        assertEquals(SALE, recovered.id());
+        assertEquals(ShopSaleLedger.State.PREPARED, recovered.state());
+        assertEquals(3, recovered.lines().getFirst().slot());
+        assertEquals(8, recovered.lines().getFirst().original().getAmount());
+        assertEquals(5, recovered.lines().getFirst().take());
+    }
+
+    @Test
+    void saleStateRequiresPreparedAppliedCompleteSequence() throws Exception {
+        ShopSaleLedger ledger = new ShopSaleLedger(directory.resolve("sales.yml"));
+        ledger.create(SALE, OWNER, "market:sell:" + SALE, new BigDecimal("1.00"),
+                java.util.List.of(new ShopSaleLedger.Line(0, new ItemStack(Material.STONE, 2), 1)));
+        assertThrows(IllegalStateException.class,
+                () -> ledger.setState(SALE, ShopSaleLedger.State.COMPLETE));
+        ledger.setState(SALE, ShopSaleLedger.State.APPLIED);
+        ledger.setState(SALE, ShopSaleLedger.State.COMPLETE);
+        assertEquals(ShopSaleLedger.State.COMPLETE, ledger.salesFor(OWNER).getFirst().state());
+    }
+
+    @Test
+    void invalidSaleSnapshotsAreRejected() throws Exception {
+        ShopSaleLedger ledger = new ShopSaleLedger(directory.resolve("sales.yml"));
+        assertThrows(IllegalArgumentException.class,
+                () -> ledger.create(SALE, OWNER, "market:sell:" + SALE, new BigDecimal("1.00"),
+                        java.util.List.of(new ShopSaleLedger.Line(0, new ItemStack(Material.STONE, 2), 3))));
+    }
+}
