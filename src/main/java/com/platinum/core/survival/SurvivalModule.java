@@ -102,6 +102,7 @@ public final class SurvivalModule implements PlatinumModule {
                 context.plugin().getConfig().getLong("core.survival.tick-seconds", 10L)));
         long simulationTicks = simulationTickSeconds * 20L;
         context.runTaskTimer(() -> tickPlayers(context), simulationTicks, simulationTicks);
+        context.runTaskTimer(() -> tickBleeding(context), 20L, 20L);
         context.runTaskTimer(() -> tickStamina(context), 20L, 20L);
         context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
         Bukkit.getOnlinePlayers().forEach(this::initialise);
@@ -338,14 +339,6 @@ public final class SurvivalModule implements PlatinumModule {
                     p.setStatistic(BROKEN_ARM, SurvivalTickMath.recover(p.statistic(BROKEN_ARM), armRecovery, simulationTickSeconds));
                     p.setStatistic(CONCUSSION, SurvivalTickMath.recover(p.statistic(CONCUSSION), concussionRecovery, simulationTickSeconds));
                 }
-                long now = System.currentTimeMillis();
-                long bleedingInterval = Math.max(5L, Math.min(600L,
-                        config.getLong("core.survival.injuries.bleeding-damage-interval-seconds", 60L))) * 1_000L;
-                if (p.statistic(BLEEDING) > 0 && now - lastDamage.getOrDefault(player.getUniqueId(), 0L) >= bleedingInterval) {
-                    player.damage(config.getDouble("core.survival.injuries.bleeding-damage", 1));
-                    p.setStatistic(BLEEDING, Math.max(0, p.statistic(BLEEDING) - 1));
-                    lastDamage.put(player.getUniqueId(), now);
-                }
                 if (p.statistic(FRACTURE) > 0 || p.statistic(SPRAIN) > 0) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, conditionEffectTicks, p.statistic(FRACTURE) > 0 ? 1 : 0, true, false, true));
                 }
@@ -372,6 +365,33 @@ public final class SurvivalModule implements PlatinumModule {
                 }
             } catch (IOException | RuntimeException ex) {
                 reportFailure("player survival update", player, ex);
+            }
+        }
+    }
+
+    /** Bleeding is scheduled independently so its damage interval is not tied to the slower simulation cadence. */
+    private void tickBleeding(ModuleContext context) {
+        if (!isFeatureEnabled("injuries")) return;
+        var config = context.plugin().getConfig();
+        long intervalMillis = Math.max(5L, Math.min(600L,
+                config.getLong("core.survival.injuries.bleeding-damage-interval-seconds", 60L))) * 1_000L;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
+            try {
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                UUID id = player.getUniqueId();
+                if (profile.statistic(BLEEDING) <= 0.0D) {
+                    lastDamage.remove(id);
+                    continue;
+                }
+                long now = System.currentTimeMillis();
+                if (now - lastDamage.getOrDefault(id, 0L) < intervalMillis) continue;
+                double damage = config.getDouble("core.survival.injuries.bleeding-damage", 1.0D);
+                if (damage > 0.0D) player.damage(damage);
+                profile.setStatistic(BLEEDING, Math.max(0.0D, profile.statistic(BLEEDING) - 1.0D));
+                lastDamage.put(id, now);
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("bleeding update", player, failure);
             }
         }
     }
@@ -804,7 +824,9 @@ public final class SurvivalModule implements PlatinumModule {
                 double damage = e.getFinalDamage();
                 if (damage >= context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-threshold", 7)
                         && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.injuries.bleeding-chance", 0.15)) {
-                    p.setStatistic(BLEEDING, Math.min(5, p.statistic(BLEEDING) + 3));
+                    double previousBleeding = p.statistic(BLEEDING);
+                    p.setStatistic(BLEEDING, Math.min(5, previousBleeding + 3));
+                    if (previousBleeding <= 0.0D) lastDamage.put(player.getUniqueId(), System.currentTimeMillis());
                     player.sendMessage("§cYou are bleeding! A bandage is needed.");
                 }
                 if (e.getCause() == EntityDamageEvent.DamageCause.FALL
