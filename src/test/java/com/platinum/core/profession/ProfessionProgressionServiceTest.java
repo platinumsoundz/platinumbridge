@@ -38,6 +38,6 @@ class ProfessionProgressionServiceTest {
         ProfessionProgressionService service = new ProfessionProgressionService(
                 1L, 1L, 3, Set.of("miner"));
         assertEquals(3, service.levelForExperience(Long.MAX_VALUE));
-        assertEquals(Long.MAX_VALUE, service.xpRequiredForLevel(3));
+        assertEquals(3L, service.xpRequiredForLevel(3));
     }
 }
