@@ -41,7 +41,7 @@ Existing worlds remain legacy-owned by default. A server operator must explicitl
 - Source changes are committed to `feature/standalone-core`.
 - The GitHub Actions workflow that repeatedly fails before useful test execution remains excluded from the acceptance process.
 - No fresh v1.2 Gradle build or Paper runtime test has yet been performed after these changes.
-- Source-level API modernization has been applied to the menu, survival, mob-profile, movement, adventure, vehicle and community moderation paths, including migration from the deprecated string-based chat event to Paper `AsyncChatEvent`. The deprecated string titles, item metadata, custom-name, biome-key, ChatColor, player-ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
+- Source-level API modernization has been applied across the command, menu, UI, survival, mob-profile, movement, adventure, vehicle, community, quest, trade, shop, spawn, forge, dungeon and item-factory paths. This includes Paper `AsyncChatEvent`, Adventure titles/action bars, Component item metadata, registry-backed biome keys, server-side movement collision checks and profile bans. The deprecated string titles, item metadata, custom-name, biome-key, ChatColor, player-ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
 - No JAR has been produced, copied, installed, or deployed as v1.2.
 
 ## Remaining gates before the Termux build
