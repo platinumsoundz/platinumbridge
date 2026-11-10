@@ -435,3 +435,11 @@ Open work remains: admin reconciliation views/tools, backup-coordinated journal 
 
 ### Latest Batch 4 checkpoint
 The economy risk-monitor thresholds and trade escrow verification gate are now covered by typed config validation and focused unit tests. A trade ledger write-failure test covers in-memory rollback. These tests remain unexecuted; source-level inspection is not a substitute for build/runtime verification.
+
+### Batch 4 source implementation checkpoint — 2026-11-10
+
+Batch 4's source implementation is now complete for the planned native economy, marketplace, Auto-Sell Chest, spawner and durable trade foundations. The read-only staff report is available through `/platinum economy reconcile` (requires `admin.config`); it reports native journal counts and deposit/withdrawal totals and audits the view. Shop order persistence now rolls back in-memory state when a durable write fails. Economy anomaly monitoring and trade cancellation retry/rollback protections are included.
+
+**Retention policy:** no automatic compaction or deletion of journal/ledger history. The 64 MiB economy journal limit fails closed. This preserves replay/idempotency evidence until a coordinated checkpoint and backup-restore protocol can be proven safe; operators must back up and perform controlled maintenance before the limit is reached.
+
+**Status distinction:** Batch 4 source implementation is complete; build/test/runtime acceptance remains pending. Tests are committed but unexecuted. Private Paper staging still needs crash/restart, overflow, disconnect, recovery and duplication acceptance. Trade remains disabled by default and must not be enabled until those checks pass. No JAR or live MineKeep deployment is claimed or authorised.
