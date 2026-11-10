@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -81,11 +82,22 @@ public final class CommunityService implements Listener {
     }
     private void recordModeration(YamlConfiguration y,Player actor,String action,String target,String reason,long expiresAt){
         List<Map<?,?>> old=y.getMapList("actions");List<Map<String,Object>> rows=new ArrayList<>();
-        for(Map<?,?> row:old){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));rows.add(copy);}
+        for(Map<?,?> row:old){Map<String,Object> copy=new LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));rows.add(copy);}
         Map<String,Object> row=new java.util.LinkedHashMap<>();row.put("actor",actor.getUniqueId().toString());row.put("action",action);
         row.put("target",target);row.put("reason",reason);row.put("created-at",System.currentTimeMillis());row.put("expires-at",expiresAt);
         rows.add(row);if(rows.size()>1000)rows= new ArrayList<>(rows.subList(rows.size()-1000,rows.size()));y.set("actions",rows);
     }
+    private void audit(Player actor, String action, String target, String outcome, String detail) {
+        try {
+            if (plugin.getAuditModule() != null && plugin.getAuditModule().audit() != null) {
+                plugin.getAuditModule().audit().record(actor.getName(), actor.getUniqueId(),
+                        action, target, outcome, detail);
+            }
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Could not record community moderation audit: " + failure.getMessage());
+        }
+    }
+
     private boolean canModerate(Player moderator,String capability){
         return plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,capability);
     }
@@ -107,7 +119,7 @@ public final class CommunityService implements Listener {
     public synchronized boolean mute(Player moderator,Player target,long minutes,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||!canModerate(moderator,"moderator.players.mute")
-                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(target)||minutes<1||minutes>10080)return false;
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(moderator,target)||minutes<1||minutes>10080)return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         long now=System.currentTimeMillis(),duration=minutes*60_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
         YamlConfiguration y=moderationCopy();String path="mutes."+target.getUniqueId();
@@ -153,14 +165,20 @@ public final class CommunityService implements Listener {
         if(offline.isBanned())return false;
         String source="PlatinumBridge moderation:"+moderator.getUniqueId();
         try{
-            offline.ban(clean,expires,source);
-            var createdBan=Bukkit.getBanList(BanList.Type.PROFILE).getBanEntry(offline.getPlayerProfile());
-            if(createdBan==null||!source.equals(createdBan.getSource())){Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());return false;}
-        }catch(RuntimeException failure){if(offline.isBanned())Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());return false;}
+            var nameBans = Bukkit.getBanList(BanList.Type.NAME);
+            var createdBan = nameBans.addBan(targetName, clean, expires, source);
+            if (createdBan == null || !source.equals(createdBan.getSource())) {
+                nameBans.pardon(targetName);
+                return false;
+            }
+        } catch (RuntimeException failure) {
+            if (offline.isBanned()) Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);
+            return false;
+        }
         YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
         y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".source",source);y.set(banPath+".reason",clean);
         recordModeration(y,moderator,"TEMPBAN",target.getUniqueId().toString(),clean,until);
-        if(!saveModeration(y)){Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());return false;}
+        if(!saveModeration(y)){Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);return false;}
         audit(moderator,"moderation.tempban",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
         target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
         moderator.sendMessage(ChatColor.GREEN+targetName+" has been temporarily banned.");return true;
@@ -173,7 +191,7 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=moderationCopy();String banPath="bans."+id;
         if(!y.contains(banPath)||!offline.isBanned())return false;
         String expectedSource=y.getString(banPath+".source","");
-        var currentBan=Bukkit.getBanList(BanList.Type.PROFILE).getBanEntry(offline.getPlayerProfile());
+        var currentBan=Bukkit.getBanList(BanList.Type.NAME).getBanEntry(targetName);
         if(currentBan==null||expectedSource.isBlank()||!expectedSource.equals(currentBan.getSource()))return false;
         Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());y.set(banPath,null);
         recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
