@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batches 0–11 source implementation scopes are complete. Batch 11 source completion is recorded in [Batch 11 Completion](BATCH_11_COMPLETION.md); build, test, runtime and feature verification remain open.
+**Status:** Batches 0–11 source implementation scopes are complete; Batch 12 is in progress. See [Batch 12 Progress](BATCH_12_PROGRESS.md). Build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–11 source scopes complete |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batches 9–11 source-complete; Batch 12 in progress |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -97,11 +97,13 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Verification remains open:** latest Gradle/Maven workflow attempts failed before job steps/logs were exposed and produced no artifact. No clean build, JAR/checksum, disposable Paper boot, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 
 ### Batch 12 — Survival depth and world-event director
-- Expand injuries, medical treatment, food/water contamination, disease, shelter quality, medical stations and survival statistics.
-- Build one Event Director for Blood Moon, Acid Rain, zombie hordes, supply drops, blizzards, heatwaves, toxic fog/plague, drought, flood and meteor events.
-- Add warnings, phases, opt-in regions, participation tracking, anti-AFK contribution, reward claims, pause/cancel and cleanup.
-- For drought/flood/meteor and other terrain-affecting events, use bounded region edits, original-state journals, protection checks, chunk-safe queues, emergency restore and restart recovery; prefer non-destructive simulation when restoration cannot be guaranteed.
-- **Exit:** events can be scheduled, previewed, started/stopped and recovered without damaging player builds or overwhelming the server.
+**Status: IN PROGRESS — first source slices committed; no build/test/runtime acceptance claimed. See [Batch 12 Progress](BATCH_12_PROGRESS.md).**
+
+- **Delivered so far:** bounded Event Director lifecycle for ten event kinds; region reservation/preview/schedule/start/pause/resume/cancel; warning/active/resolution phases; capped anti-AFK participation and one-time reward claim markers; validated state export/restore; atomic backed-up YAML persistence; staff command controls and Nether Star master toggle.
+- **Survival foundations:** profile-backed survival time/exposure/treatment/illness/hydration counters and `/platinum survival status` history; roof/enclosure shelter scoring connected to Acid Rain shelter checks.
+- **Still to build:** event objective adapters, warnings/actual horde and weather/supply-drop effects, shared atomic reward payouts, contamination/disease, medical stations, full shelter scoring/feedback, and survival recovery improvements.
+- For drought/flood/meteor and other terrain-affecting events, use bounded region edits, original-state journals, protection checks, chunk-safe queues, emergency restore and restart recovery; **no terrain-changing event adapter is currently enabled or implemented**.
+- New Event Director and event-type switches default off. **Exit:** events can be scheduled, previewed, started/stopped and recovered without damaging player builds or overwhelming the server.
 
 ### Batch 13 — Combat, mobs, crafting and encounter director
 - Complete deterministic mob difficulty composition across world, biome, depth, event, player and party scaling with strict caps.
