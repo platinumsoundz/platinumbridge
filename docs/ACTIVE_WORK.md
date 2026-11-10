@@ -38,7 +38,7 @@
 
 - Added the profile-backed CharacterBuildService/CharacterBuildModule, skill-tree prerequisite and point rules, one-time specialisations, derived attribute snapshots, confirmed non-destructive respec and prestige milestones.
 - Added active profession selection with a matching-action XP bonus and Nether Star selection UI; failed profile saves roll back a newly selected job.
-- Added typed validation for build points-per-level and focused unit tests.
+- Added typed validation for build points-per-level and focused unit tests, including a snapshot rollback regression.
 - Handover: [Batch 10 Source Progress](BATCH_10_PROGRESS.md).
 - Remaining Batch 10 exit work: skill-tree/specialisation/respec UI; complete skill/profession action and anti-farm audit; profile/achievement/title/collection/privacy integration; complete HUD coordinator and boss/event source wiring; leaderboards and idempotent objective rewards.
 - Tests remain unexecuted; no build/JAR/runtime acceptance is claimed. Batch 10 is not yet marked complete.
