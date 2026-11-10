@@ -1,7 +1,8 @@
 package com.platinum.core.quest;
 
 import com.platinum.Platinum;
-import com.platinum.core.profile.PlayerProfile;\nimport com.platinum.core.content.ContentId;
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.content.ContentId;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.ChatColor;
