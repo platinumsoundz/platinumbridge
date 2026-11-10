@@ -20,7 +20,7 @@ Batch 0 through Batch 12 source/hardening scopes are complete for their document
 - Five bounded adapters are wired: Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop. All new event switches default off.
 - Survival source includes profile history, roof/enclosure/insulation/heat/water shelter scoring and feedback, biome-based water risk identification, campfire boiling, food-illness treatment and owner-bound timed Medical Stations.
 - Drought, Flood and Meteor Shower remain deliberately unavailable until reversible world-change journalling, protection/claim checks, loaded-chunk queues, strict edit budgets and emergency/restart recovery are implemented and tested.
-- Focused test source is committed but unexecuted. Latest inspected Gradle run `42787511077` and Maven run `42787511206` failed before exposing any job steps; no compiler/test diagnostics or artifacts are available.
+- Focused test source is committed but unexecuted. Latest inspected Gradle run `42788090530` and Maven run `42788090967` failed before exposing any job steps; no compiler/test diagnostics or artifacts are available.
 - No clean build, JAR/checksum, Paper startup, Java/Bedrock acceptance or MineKeep compatibility is claimed. No live deployment was performed.
 - See [Batch 12 Progress](BATCH_12_PROGRESS.md) and [Batch 12 Completion](BATCH_12_COMPLETION.md).
 
