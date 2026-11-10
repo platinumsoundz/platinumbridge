@@ -690,62 +690,62 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
     private void openCommunityPlayers(Player player,String action){
-        Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
-                "friends".equals(action)?ChatColor.DARK_AQUA+"Your Friends":ChatColor.DARK_AQUA+"Choose an Online Player",54,action);
-        if("friends".equals(action)){
-            var friends=plugin.getCommunityModule().service().friends(player.getUniqueId());
-            for(int i=0;i<Math.min(36,friends.size());i++){
-                UUID friend=friends.get(i);String name=Bukkit.getOfflinePlayer(friend).getName();
-                inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.AQUA+(name==null?friend.toString():name),
-                        "Click to remove this friend."));
-            }
-        }else if("untrust".equals(action)){
-            var trusted=plugin.getPropertyModule().service().trusted(player);
-            for(int i=0;i<Math.min(36,trusted.size());i++){UUID member=trusted.get(i);String name=Bukkit.getOfflinePlayer(member).getName();
-                inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.RED+(name==null?member.toString():name),"Click to revoke property build access."));}
-        }else{
+        List<UUID> choices=new ArrayList<>();
+        if("friends".equals(action))choices.addAll(plugin.getCommunityModule().service().friends(player.getUniqueId()));
+        else if("untrust".equals(action))choices.addAll(plugin.getPropertyModule().service().trusted(player));
+        else{
             List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
             online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
-            for(int i=0;i<Math.min(36,online.size());i++){
-                Player target=online.get(i);inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.AQUA+target.getName(),
-                        "Click to "+action+" with this player."));
-            }
+            for(Player target:online)choices.add(target.getUniqueId());
+        }
+        String payload=action+"|"+String.join(",",choices.stream().map(UUID::toString).toList());
+        Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
+                "friends".equals(action)?ChatColor.DARK_AQUA+"Your Friends":
+                        "untrust".equals(action)?ChatColor.DARK_AQUA+"Trusted Builders":ChatColor.DARK_AQUA+"Choose an Online Player",54,payload);
+        for(int i=0;i<Math.min(36,choices.size());i++){
+            UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
+            inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
+                            "untrust".equals(action)?Material.BARRIER:Material.PLAYER_HEAD,
+                    ("untrust".equals(action)?ChatColor.RED:ChatColor.AQUA)+(name==null?id.toString():name),
+                    "friends".equals(action)?"Click to remove this friend.":
+                            "untrust".equals(action)?"Click to revoke property build access.":"Click to "+action+" with this player."));
         }
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
-    private void handleCommunityPlayersClick(Player player,String action,int slot){
+    private void handleCommunityPlayersClick(Player player,String payload,int slot){
+        String[] parts=payload==null?new String[0]:payload.split("\\|",2);
+        if(parts.length==0)return;String action=parts[0];
         if(slot==49){if("trust".equals(action)||"untrust".equals(action))openProperty(player,0);else openCommunity(player);return;}
-        int index=slot-9;if(index<0||index>=36)return;
+        int index=slot-9;if(index<0||index>=36||parts.length<2)return;
+        List<UUID> choices=new ArrayList<>();
+        if(!parts[1].isBlank())for(String value:parts[1].split(","))try{choices.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
+        if(index>=choices.size())return;UUID targetId=choices.get(index);
         if("friends".equals(action)){
-            List<UUID> friends=plugin.getCommunityModule().service().friends(player.getUniqueId());
-            if(index>=friends.size())return;
-            boolean removed=plugin.getCommunityModule().service().removeFriend(player,friends.get(index));
+            boolean removed=plugin.getCommunityModule().service().removeFriend(player,targetId);
             player.sendMessage(removed?ChatColor.YELLOW+"Friend removed.":ChatColor.RED+"Friend could not be removed.");
             openCommunityPlayers(player,"friends");return;
         }
         if("untrust".equals(action)){
-            List<UUID> trusted=plugin.getPropertyModule().service().trusted(player);
-            if(index>=trusted.size())return;
-            boolean removed=plugin.getPropertyModule().service().untrust(player,trusted.get(index));
+            boolean removed=plugin.getPropertyModule().service().untrust(player,targetId);
             player.sendMessage(removed?ChatColor.YELLOW+"Property access revoked.":ChatColor.RED+"Could not revoke property access.");
             openProperty(player,0);return;
         }
-        List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
-        online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
-        if(index>=online.size())return;Player target=online.get(index);
+        Player target=Bukkit.getPlayer(targetId);
+        if(target==null){player.sendMessage(ChatColor.RED+"That player is no longer online. Refresh the list and try again.");openCommunity(player);return;}
         boolean success=switch(action){
-            case "friend"->plugin.getCommunityModule().service().requestFriend(player,target.getUniqueId());
-            case "party"->plugin.getCommunityModule().service().inviteParty(player,target.getUniqueId());
-            case "guild"->plugin.getCommunityModule().service().inviteGuild(player,target.getUniqueId());
-            case "trust"->plugin.getPropertyModule().service().trust(player,target.getUniqueId());
-            case "mail"->{plugin.getCommunityModule().service().beginMail(player,target.getUniqueId());yield true;}
-            case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,target.getUniqueId());
+            case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
+            case "party"->plugin.getCommunityModule().service().inviteParty(player,targetId);
+            case "guild"->plugin.getCommunityModule().service().inviteGuild(player,targetId);
+            case "trust"->plugin.getPropertyModule().service().trust(player,targetId);
+            case "mail"->{plugin.getCommunityModule().service().beginMail(player,targetId);yield true;}
+            case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,targetId);
             default->false;
         };
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
         if(success&&!action.equals("mail"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
     }
+
     private void openCommunityMail(Player player){
         Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,0,ChatColor.DARK_AQUA+"Mailbox",54);
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
