@@ -141,12 +141,14 @@ public final class QuestService implements Listener {
             long next=Math.min(challenge.target(),progress+1);
             p.setLongStatistic(path+"progress",next);
             if(next>=challenge.target())p.setLongStatistic(path+"completed",1);
+            long oldExperience=p.experience();int oldLevel=p.level();
+            if(next>=challenge.target())plugin.getProgressionService().addExperience(p,challenge.rewardXp());
             if(!persist(player,p)){
-                p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);p.setLongStatistic(path+"completed",oldCompleted);continue;
+                p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);p.setLongStatistic(path+"completed",oldCompleted);
+                p.setExperience(oldExperience);p.setLevel(oldLevel);continue;
             }
             if(next>=challenge.target()){
-                player.giveExp(challenge.rewardXp());
-                player.sendMessage(ChatColor.GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" XP");
+                player.sendMessage(ChatColor.GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
                 awardAchievement(player,"challenge_first");
                 try{plugin.getCommunityModule().service().awardGuildXp(player,5L);}catch(RuntimeException ignored){}
             }
@@ -197,14 +199,16 @@ public final class QuestService implements Listener {
                 p.setLongStatistic("quests."+q.id()+".completed",1);
                 p.setLongStatistic("quests."+q.id()+".accepted",0);
             }
+            long oldExperience=p.experience();int oldLevel=p.level();
+            if(next>=q.target())plugin.getProgressionService().addExperience(p,q.rewardXp());
             if(!persist(player,p)){
                 p.setLongStatistic("quests."+q.id()+".progress",current);
                 if(next>=q.target()){p.setLongStatistic("quests."+q.id()+".completed",0);p.setLongStatistic("quests."+q.id()+".accepted",1);}
+                p.setExperience(oldExperience);p.setLevel(oldLevel);
                 return;
             }
             if(next>=q.target()){
-                player.giveExp(q.rewardXp());
-                player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" XP");
+                player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" Platinum XP");
                 awardAchievement(player,"first_quest");
                 try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
             }else player.sendMessage(ChatColor.GRAY+q.title()+": "+next+"/"+q.target());
