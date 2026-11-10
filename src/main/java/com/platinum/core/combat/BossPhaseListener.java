@@ -56,7 +56,12 @@ public final class BossPhaseListener implements Listener {
         String name = bossName(boss);
         for (Player player : boss.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(boss.getLocation()) > 2_304.0D) continue;
-            player.sendTitle("§4" + name, "§cEncounter escalating • Phase " + phase, 5, 35, 10);
+            if (plugin.getUiModule() != null) {
+                plugin.getUiModule().service().title(player, "§4" + name,
+                        "§cEncounter escalating • Phase " + phase, 90, 50L);
+            } else {
+                player.sendTitle("§4" + name, "§cEncounter escalating • Phase " + phase, 5, 35, 10);
+            }
             player.sendMessage("§c" + name + " enters encounter phase " + phase + ".");
         }
     }
@@ -82,7 +87,12 @@ public final class BossPhaseListener implements Listener {
         if (previous != null && now - previous < 8_000L) return;
         if (lastTelegraph.size() > 20_000) lastTelegraph.clear();
         lastTelegraph.put(boss.getUniqueId(), now);
-        target.sendTitle("§4" + bossName(boss), "§eThe boss is focusing on you — prepare to dodge!", 2, 25, 5);
+        if (plugin.getUiModule() != null) {
+            plugin.getUiModule().service().title(target, "§4" + bossName(boss),
+                    "§eThe boss is focusing on you — prepare to dodge!", 85, 40L);
+        } else {
+            target.sendTitle("§4" + bossName(boss), "§eThe boss is focusing on you — prepare to dodge!", 2, 25, 5);
+        }
     }
 
     @EventHandler
