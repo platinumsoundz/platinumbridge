@@ -97,7 +97,6 @@ public final class BossPhaseListener implements Listener {
         if (!Double.isFinite(total) || total <= 0.0D) return;
         for (Map.Entry<UUID, Double> entry : contributions.entrySet()) {
             Player player = plugin.getServer().getPlayer(entry.getKey());
-            if (player == null || !player.isOnline()) continue;
             String transactionId = "encounter:" + boss.getUniqueId() + ":" + entry.getKey() + ":fighting";
             RewardTransactionLedger rewards = plugin.getRewardsManager().ledger();
             RewardTransactionLedger.BeginResult begin = rewards.begin(transactionId);
@@ -106,7 +105,7 @@ public final class BossPhaseListener implements Listener {
             long previousXp = 0L;
             long previousLevel = 0L;
             try {
-                profile = plugin.getPlayerProfileModule().profiles().get(entry.getKey()).orElse(null);
+                profile = plugin.getPlayerProfileModule().profiles().getOrLoad(entry.getKey());
                 var skills = plugin.getSkillProgressionModule().service();
                 if (profile == null || !skills.contains("fighting")) {
                     rewards.fail(transactionId);
@@ -124,7 +123,9 @@ public final class BossPhaseListener implements Listener {
                 if (!rewards.complete(transactionId)) {
                     throw new IllegalStateException("Reward ledger could not complete encounter contribution.");
                 }
-                player.sendMessage("§6Boss contribution: §e+" + xp + " Fighting XP§6.");
+                if (player != null && player.isOnline()) {
+                    player.sendMessage("§6Boss contribution: §e+" + xp + " Fighting XP§6.");
+                }
             } catch (Exception failure) {
                 if (profile != null) {
                     profile.setLongStatistic("skills.fighting.experience", previousXp);
