@@ -15,7 +15,8 @@
 - **Phase 4 — Scale and public release:** 0 of 3 batches complete; planned.
 - **Batch 10:** source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.
 - **Batch 11:** economy, guild treasury, player payments and player marketplace source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.  
-- **Batch 12:** source scope complete — Event Director persistence/staff/player controls, five event adapters, contribution HUD, atomic event XP claims, survival history, roof/enclosure/insulation/heat/water shelter scoring, source-water contamination and campfire purification, activated charcoal and owner-bound timed Medical Stations. Drought/Flood/Meteor remain safely gated pending reversible world-change journal and protection/recovery controls.
+- **Batch 12:** source scope complete — Event Director persistence/staff/player controls, five event adapters, contribution HUD, atomic event XP claims, survival history, shelter scoring, water contamination/purification and owner-bound timed Medical Stations. Drought/Flood/Meteor remain gated pending reversible world-change safeguards.
+- **Batch 13:** in progress — deterministic rank/level/preset mob difficulty composition, overflow-safe distance/depth level calculation and focused test source committed. No build/test/JAR/runtime verification yet; see [Batch 13 Progress](BATCH_13_PROGRESS.md).
 
 The 54.2% figure counts completed source batches only. It does not mean the plugin is 54.2% built, tested or ready to install.
 
