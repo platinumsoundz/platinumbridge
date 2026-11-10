@@ -216,7 +216,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
                 else if (slot == 14) openProgress(player, true);
-                else if (slot == 10) openCharacterBuild(player);\n                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
+                else if (slot == 10) openCharacterBuild(player);
+                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
                 else if (slot == BACK_SLOT) openMain(player);
             }
             case PROGRESSION -> {
@@ -230,6 +231,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SKILL_DETAIL -> {
                 if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1);
             }
+            case CHARACTER_BUILD -> handleCharacterBuildClick(player, slot);
+            case CHARACTER_BUILD_RESPEC_CONFIRM -> handleCharacterBuildRespecClick(player, slot);
             case FORGE -> handleForgeClick(player, slot);
             case FORGE_CONFIRM -> handleForgeConfirmationClick(player, holder.pageIndex, slot);
             case SLEEVES -> handleSleeveClick(player, slot);
