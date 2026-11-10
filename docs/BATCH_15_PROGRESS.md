@@ -1,4 +1,8 @@
-# Verification Addendum\n\n> **Verification update — 2026-11-10:** The current branch baseline `457b0f4` has now passed the user's clean Gradle build and full automated test task. This supersedes the older statements below that tests/build had not been executed. Paper runtime, JAR inspection/checksum and gameplay acceptance remain open; see [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md).\n\n---\n\n# Batch 15 — Quests, Exploration, Dungeons and Activity Content
+# Verification Addendum
+
+> **Verification update — 2026-11-10:** The current branch baseline `457b0f4` has now passed the user's clean Gradle build and full automated test task. This supersedes the older statements below that tests/build had not been executed. Paper runtime, JAR inspection/checksum and gameplay acceptance remain open; see [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md).
+
+---\n\n# Batch 15 — Quests, Exploration, Dungeons and Activity Content
 
 **Status:** SOURCE COMPLETE — scoped first-party activity engine and wave-challenge delivery. Build, test and runtime verification remain open.  
 **Branch:** `feature/standalone-core`  
