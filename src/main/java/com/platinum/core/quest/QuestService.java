@@ -68,7 +68,7 @@ public final class QuestService implements Listener {
             new Challenge("daily_crafter","Daily Artisan","Craft ten items today.","craft_item","daily",10,80,Material.CRAFTING_TABLE),
             new Challenge("weekly_event","Community Helper","Contribute to three world events this week.","event_participant","weekly",3,100,Material.CLOCK),
             new Challenge("weekly_archaeology","Careful Excavator","Brush five suspicious blocks this week.","archaeology","weekly",5,120,Material.BRUSH),
-            new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.TREASURE_CHEST));
+            new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.CHEST));
     private static final Map<String, Set<String>> QUEST_PREREQUISITES = Map.of(
             "archaeology", Set.of("explore_biome"),
             "treasure_hunter", Set.of("archaeology"),
@@ -467,7 +467,8 @@ public final class QuestService implements Listener {
         if (type != Material.CHEST && type != Material.TRAPPED_CHEST) return;
         org.bukkit.block.BlockState state = event.getClickedBlock().getState();
         if (!(state instanceof org.bukkit.loot.Lootable lootable) || lootable.getLootTable() == null
-                || !"buried_treasure".equals(lootable.getLootTable().getKey().getKey())) return;
+                || !"minecraft".equals(lootable.getLootTable().getKey().getNamespace())
+                || !lootable.getLootTable().getKey().getKey().endsWith("/buried_treasure")) return;
         Player player = event.getPlayer();
         try {
             PlayerProfile profile = profile(player);
