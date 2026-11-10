@@ -16,6 +16,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.junit.jupiter.api.extension.ExtendWith(org.mockbukkit.mockbukkit.MockBukkitExtension.class)
 class ForgeCatalogueConfigTest {
 
     private YamlConfiguration loadConfig() throws IOException, InvalidConfigurationException {
