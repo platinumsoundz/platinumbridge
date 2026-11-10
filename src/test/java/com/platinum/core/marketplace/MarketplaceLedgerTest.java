@@ -39,6 +39,12 @@ class MarketplaceLedgerTest {
         assertEquals(4, parcels.getFirst().item().getAmount());
         assertEquals(1, reopened.receiptsFor(buyer, 10).size());
         assertEquals(new BigDecimal("42.75"), reopened.receiptsFor(seller, 10).getFirst().net());
+        var summary = reopened.summary();
+        assertEquals(0, summary.activeListings());
+        assertEquals(1, summary.completedSales());
+        assertEquals(new BigDecimal("45.00"), summary.grossSales());
+        assertEquals(new BigDecimal("2.25"), summary.fees());
+        assertEquals(1, summary.pendingParcels());
     }
 
     @Test
