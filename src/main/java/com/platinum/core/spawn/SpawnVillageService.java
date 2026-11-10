@@ -358,6 +358,7 @@ public final class SpawnVillageService implements Listener {
         fill(blocks, ox+18, 0, oz, 4, 1, 40, Material.STONE_BRICKS);
         fill(blocks, ox, 0, oz+18, 40, 1, 4, Material.STONE_BRICKS);
         building(blocks, ox+2, oz+2, 8, 7, Material.SPRUCE_PLANKS, Material.DARK_OAK_PLANKS);
+        building(blocks, ox+16, oz+2, 9, 8, Material.OAK_PLANKS, Material.BRICKS);
         building(blocks, ox+27, oz+2, 9, 9, Material.COBBLESTONE, Material.DEEPSLATE_BRICKS);
         building(blocks, ox+2, oz+27, 13, 9, Material.OAK_PLANKS, Material.SPRUCE_PLANKS);
         building(blocks, ox+27, oz+27, 8, 7, Material.SPRUCE_PLANKS, Material.OAK_PLANKS);
@@ -395,7 +396,7 @@ public final class SpawnVillageService implements Listener {
             yaml.set("versions."+version+".blocks",blocks);
             saveAtomic(yaml,blueprintFile);
             audit(actor,"spawn_village.blueprint.generate","version:"+version,"SUCCESS","starter village; blocks:"+blocks.size());
-            return new Result(true,"Generated a starter village blueprint (square, market, blacksmith, adventurers' guild and stable). Preview or apply it separately.",blocks.size());
+            return new Result(true,"Generated a starter village blueprint (plaza, fountain, welcome centre, market, blacksmith, adventurers' guild, notice board and stable). Preview or apply it separately.",blocks.size());
         } catch(IOException failure) {
             return new Result(false,"Starter blueprint could not be saved.",0);
         }
