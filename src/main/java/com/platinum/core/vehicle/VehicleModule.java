@@ -42,8 +42,8 @@ public final class VehicleModule implements PlatinumModule, Listener {
     private NamespacedKey vehicleKey;
     private NamespacedKey ownerKey;
 
-    private record RaceState(long startedAt, boolean checkpointPassed) { }
-    private record MarkerHit(Marker marker, String identity) { }
+    private record RaceState(long startedAt, RaceCourseRules.Stage stage) { }
+    private record MarkerHit(RaceCourseRules.Marker marker, String identity) { }
 
     @Override public String id() { return "vehicles"; }
     @Override public String displayName() { return "Vehicle Garage and Racing"; }
@@ -193,13 +193,13 @@ public final class VehicleModule implements PlatinumModule, Listener {
         long now = System.currentTimeMillis();
         switch (hit.marker()) {
             case START -> {
-                races.put(player.getUniqueId(), new RaceState(now, false));
+                races.put(player.getUniqueId(), new RaceState(now, RaceCourseRules.Stage.STARTED));
                 player.sendMessage(ChatColor.GOLD + "Platinum Race started! Pass the emerald checkpoint, then reach the finish.");
             }
             case CHECKPOINT -> {
                 RaceState state = races.get(player.getUniqueId());
-                if (state != null && !state.checkpointPassed()) {
-                    races.put(player.getUniqueId(), new RaceState(state.startedAt(), true));
+                if (state != null && state.stage() == RaceCourseRules.Stage.STARTED) {
+                    races.put(player.getUniqueId(), new RaceState(state.startedAt(), RaceCourseRules.advance(state.stage(), RaceCourseRules.Marker.CHECKPOINT)));
                     player.sendMessage(ChatColor.AQUA + "Checkpoint reached!");
                 }
             }
@@ -210,7 +210,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
     private void finishRace(Player player, long now) {
         RaceState state = races.get(player.getUniqueId());
         if (state == null) return;
-        if (!state.checkpointPassed()) {
+        if (!RaceCourseRules.canFinish(state.stage())) {
             player.sendMessage(ChatColor.RED + "Pass the checkpoint before finishing.");
             return;
         }
@@ -246,9 +246,9 @@ public final class VehicleModule implements PlatinumModule, Listener {
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             Block block = location.getWorld().getBlockAt(x + dx, y + dy, z + dz);
             Material found = block.getType();
-            Marker marker = found == start ? Marker.START
-                    : found == checkpoint ? Marker.CHECKPOINT
-                    : found == finish ? Marker.FINISH : null;
+            RaceCourseRules.Marker marker = found == start ? RaceCourseRules.Marker.START
+                    : found == checkpoint ? RaceCourseRules.Marker.CHECKPOINT
+                    : found == finish ? RaceCourseRules.Marker.FINISH : null;
             if (marker != null) return new MarkerHit(marker, marker.name() + ":" + block.getWorld().getUID()
                     + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ());
         }
@@ -299,5 +299,4 @@ public final class VehicleModule implements PlatinumModule, Listener {
     }
 
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
-    private enum Marker { START, CHECKPOINT, FINISH }
-}
+    }
