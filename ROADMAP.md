@@ -4,9 +4,9 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batches 0–12 source implementation scopes complete (13/24 = 54.2% by batch count only). Batch 12 is source-complete; build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Overall status:** Source batches 0–13 and 15–16 are complete for their documented boundaries; Batch 14 is on hold. The current clean Gradle build and full automated test task passed at baseline `457b0f4`; Paper runtime, feature acceptance, Java/Bedrock and MineKeep verification remain open; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
-**Latest handover:** [Batch 11 Completion](docs/BATCH_11_COMPLETION.md).
+**Latest handover:** [Current Checkpoint](docs/CHECKPOINT_SNAPSHOT_2026-11-10.md) · [Roadmap Rebaseline](docs/ROADMAP_REBASELINE_2026-11-10.md).
 
 ## Product goal
 
@@ -28,7 +28,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Forge/equipment | Upgrade registry and transaction foundation; vanilla anvil/smithing progression hooks; optional armour set modifier disabled | Crash-safe transactions, repair/upgrade permissions, balance and disabled-state GUI |
 | Player trading | Persistent escrow source implemented; module disabled by default pending verification | Build/test execution, restart recovery, two-player delivery and overflow acceptance |
 | 5 Sleeves | Prototype/foundation only; disabled by default | Preserve isolation; no player-facing release until separately approved |
-| Build/runtime | No successful build or clean Paper boot verified | Separate release evidence: clean build, verified artifact and staging boot |
+| Build/runtime | Clean Gradle build, full tests and JAR task passed at `457b0f4`; Paper boot not yet verified | Inspect/checksum JAR and complete disposable Paper lifecycle acceptance |
 | Public release | Not ready | All release gates below |
 
 ## Batch completion ledger
