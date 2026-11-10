@@ -17,6 +17,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Guards the shipped marketplace catalogue against invalid YAML and item data. */
+@org.junit.jupiter.api.extension.ExtendWith(org.mockbukkit.mockbukkit.MockBukkitExtension.class)
 class MarketplaceCatalogueTest {
 
     private YamlConfiguration loadConfig() throws IOException, InvalidConfigurationException {
