@@ -177,11 +177,11 @@ public class Platinum extends JavaPlugin implements Listener {
             forgeModule = moduleRegistry.registerSafely("forge", ForgeModule::new);
             tradeModule = moduleRegistry.registerSafely("trade", TradeModule::new);
             spawnVillageModule = moduleRegistry.registerSafely("spawn-village", SpawnVillageModule::new);
-            questModule = moduleRegistry.registerSafely("quests", QuestModule::new);
             communityModule = moduleRegistry.registerSafely("community", CommunityModule::new);
+            propertyModule = moduleRegistry.registerSafely("properties", PropertyModule::new);
+            questModule = moduleRegistry.registerSafely("quests", QuestModule::new);
             marketplaceModule = moduleRegistry.registerSafely("marketplace",
                     com.platinum.core.marketplace.MarketplaceModule::new);
-            propertyModule = moduleRegistry.registerSafely("properties", PropertyModule::new);
             adventureModule = moduleRegistry.registerSafely("adventure", AdventureModule::new);
             vehicleModule = moduleRegistry.registerSafely("vehicles", VehicleModule::new);
             moduleRegistry.enableAll();
