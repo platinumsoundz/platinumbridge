@@ -11,14 +11,63 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTradeConfigTest {
     @Test
-    void nativePlayerTradingIsEnabledByDefaultAndCanBeDisabled() throws IOException {
+    void nativePlayerTradingIsDisabledByDefaultUntilReleaseVerification() throws IOException {
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertNotNull(stream, "config.yml must be present on the test classpath");
             YamlConfiguration config = new YamlConfiguration();
             config.loadFromString(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
-            assertTrue(config.getBoolean("core.modules.trade.enabled"));
-            config.set("core.modules.trade.enabled", false);
             assertFalse(config.getBoolean("core.modules.trade.enabled"));
         }
+    }
+}
+
+
+class TradeEscrowLedgerTest {
+    @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory;
+    private static final java.util.UUID FIRST = java.util.UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final java.util.UUID SECOND = java.util.UUID.fromString("00000000-0000-0000-0000-000000000002");
+
+    @Test
+    void openSessionIsCancelledOnRestartAndOffersReturnToOwner() throws Exception {
+        java.nio.file.Path file = directory.resolve("escrow.yml");
+        TradeEscrowLedger ledger = new TradeEscrowLedger(file);
+        String session = ledger.createSession(FIRST, SECOND);
+        String offer = ledger.addOffer(session, FIRST, 4, new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND, 3));
+
+        TradeEscrowLedger recovered = new TradeEscrowLedger(file);
+        TradeEscrowLedger.Offer pending = recovered.pendingFor(FIRST).getFirst();
+        assertEquals(offer, pending.id());
+        assertEquals(TradeEscrowLedger.OfferState.RETURN_PENDING, pending.state());
+        assertEquals(3, pending.item().getAmount());
+    }
+
+    @Test
+    void committedOfferIsRoutedToOtherParticipant() throws Exception {
+        TradeEscrowLedger ledger = new TradeEscrowLedger(directory.resolve("escrow.yml"));
+        String session = ledger.createSession(FIRST, SECOND);
+        String offer = ledger.addOffer(session, FIRST, 2,
+                new org.bukkit.inventory.ItemStack(org.bukkit.Material.IRON_INGOT, 8));
+        ledger.commitSession(session);
+
+        TradeEscrowLedger.Offer pending = ledger.pendingFor(SECOND).getFirst();
+        assertEquals(offer, pending.id());
+        assertEquals(TradeEscrowLedger.OfferState.DELIVERY_PENDING, pending.state());
+        assertTrue(ledger.pendingFor(FIRST).isEmpty());
+    }
+
+    @Test
+    void returnedOfferDoesNotBecomePartOfLaterTradeCommit() throws Exception {
+        TradeEscrowLedger ledger = new TradeEscrowLedger(directory.resolve("escrow.yml"));
+        String session = ledger.createSession(FIRST, SECOND);
+        String returned = ledger.addOffer(session, FIRST, 1,
+                new org.bukkit.inventory.ItemStack(org.bukkit.Material.STONE, 2));
+        String traded = ledger.addOffer(session, SECOND, 2,
+                new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLD_INGOT, 4));
+        ledger.returnOffer(session, returned);
+        ledger.commitSession(session);
+
+        assertEquals(returned, ledger.pendingFor(FIRST).getFirst().id());
+        assertEquals(traded, ledger.pendingFor(FIRST).get(1).id());
+        assertEquals(TradeEscrowLedger.OfferState.DELIVERY_PENDING, ledger.pendingFor(FIRST).get(1).state());
     }
 }
