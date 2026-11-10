@@ -423,6 +423,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleMarket(CommandSender sender, String[] args) {
+        if (args.length >= 2 && "analytics".equalsIgnoreCase(args[1])) {
+            if (!requireCapability(sender, "admin.config")) return;
+            try {
+                var summary = plugin.getMarketplaceModule().service().analyticsSummary();
+                sender.sendMessage(ChatColor.GOLD + "Marketplace • Sales and Pricing");
+                sender.sendMessage(ChatColor.WHITE + "Active listings: " + summary.activeListings()
+                        + " • Pending offers: " + summary.pendingOffers());
+                sender.sendMessage(ChatColor.YELLOW + "Completed sales: " + summary.completedSales()
+                        + " • Gross volume: " + summary.grossSales().toPlainString());
+                sender.sendMessage(ChatColor.GREEN + "Fees removed from circulation: " + summary.fees().toPlainString());
+                sender.sendMessage(ChatColor.AQUA + "Ask prices min / average / max: "
+                        + summary.minimumAsk().toPlainString() + " / "
+                        + summary.averageAsk().toPlainString() + " / " + summary.maximumAsk().toPlainString());
+                sender.sendMessage(ChatColor.GRAY + "Pending mailbox parcels: " + summary.pendingParcels());
+            } catch (RuntimeException failure) {
+                sender.sendMessage(ChatColor.RED + "Marketplace analytics are unavailable.");
+                plugin.getLogger().warning("[Marketplace] Analytics failed: " + failure.getMessage());
+            }
+            return;
+        }
         if (args.length >= 2 && "reconcile".equalsIgnoreCase(args[1])) {
             if (!requireCapability(sender, "admin.config")) return;
             try {
@@ -455,7 +475,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(ChatColor.YELLOW + "/platinum market buy <listing-id> | offer <listing-id> <amount>");
             player.sendMessage(ChatColor.YELLOW + "/platinum market my | offers | accept|decline <listing-id> <offer-id>");
             player.sendMessage(ChatColor.YELLOW + "/platinum market cancel <listing-id> | mailbox | receipts");
-            player.sendMessage(ChatColor.YELLOW + "Staff: /platinum market reconcile");
+            player.sendMessage(ChatColor.YELLOW + "Staff: /platinum market analytics|reconcile");
             return;
         }
         switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
