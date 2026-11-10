@@ -535,7 +535,7 @@ public final class SurvivalModule implements PlatinumModule {
     private void clearEventBar(Player player, String eventId) {
         try {
             if (moduleContext != null) {
-                moduleContext.plugin().getUiModule().service().clearBossBar(player, eventId);
+                com.platinum.Platinum.getInstance().getUiModule().service().clearBossBar(player, eventId);
             }
         } catch (RuntimeException failure) {
             reportFailure("event HUD cleanup", player, failure);
@@ -547,7 +547,7 @@ public final class SurvivalModule implements PlatinumModule {
                               int priority, long refreshTicks) {
         try {
             if (moduleContext != null) {
-                moduleContext.plugin().getUiModule().service().bossBarOwned(player, eventId, title,
+                com.platinum.Platinum.getInstance().getUiModule().service().bossBarOwned(player, eventId, title,
                         progress, color, style, priority, refreshTicks);
             }
         } catch (RuntimeException failure) {
