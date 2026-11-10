@@ -10,7 +10,8 @@ public final class WaterSafety {
 
     public static boolean isPotentiallyContaminated(Biome biome) {
         if (biome == null) return true;
-        return switch (biome.name()) {
+        String biomeKey = biome.getKey().getKey().toUpperCase(java.util.Locale.ROOT);
+        return switch (biomeKey) {
             case "SWAMP", "MANGROVE_SWAMP", "JUNGLE", "BAMBOO_JUNGLE", "SPARSE_JUNGLE" -> true;
             default -> false;
         };
@@ -18,6 +19,6 @@ public final class WaterSafety {
 
     public static Assessment assess(Biome biome) {
         if (biome == null) return new Assessment(false, false, "unknown");
-        return new Assessment(true, !isPotentiallyContaminated(biome), biome.name());
+        return new Assessment(true, !isPotentiallyContaminated(biome), biome.getKey().getKey());
     }
 }
