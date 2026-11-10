@@ -97,6 +97,14 @@ public final class EconomyService {
         return java.util.List.of();
     }
 
+    /** Exact idempotency check used before completing dependent item-delivery workflows. */
+    public boolean hasProcessedTransfer(UUID sender, UUID recipient, BigDecimal amount,
+                                        BigDecimal fee, UUID feeAccount, String transactionId) {
+        requirePrimaryThread();
+        return activeProvider instanceof TransactionalEconomyProvider transactional
+                && transactional.hasProcessedTransfer(sender, recipient, amount, fee, feeAccount, transactionId);
+    }
+
     public EconomyResult deposit(UUID accountId, BigDecimal amount,
                                  String transactionId, String reason) {
         return transact(accountId, amount, transactionId, reason, true);
