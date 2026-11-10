@@ -1145,7 +1145,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             default->false;
         };
         if("visit".equals(action)){if(success)player.closeInventory();else player.sendMessage(ChatColor.RED+"That property is no longer public or its home is unsafe.");return;}
-        if("teleport".equals(action)){openCommunity(player);return;}
+        if("teleport".equals(action)){
+            if(!success)player.sendMessage(ChatColor.RED+"Teleport request unavailable: check combat status, cooldown and pending-request limits.");
+            openCommunity(player);return;
+        }
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
         if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
