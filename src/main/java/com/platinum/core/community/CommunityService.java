@@ -151,6 +151,8 @@ public final class CommunityService implements Listener {
         if(offline.isBanned())return false;
         String source="PlatinumBridge moderation:"+moderator.getUniqueId();
         offline.ban(clean,expires,source);
+        var createdBan=Bukkit.getBanList(BanList.Type.PROFILE).getBanEntry(offline.getPlayerProfile());
+        if(createdBan==null||!source.equals(createdBan.getSource()))return false;
         YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
         y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".source",source);y.set(banPath+".reason",clean);
         recordModeration(y,moderator,"TEMPBAN",target.getUniqueId().toString(),clean,until);
