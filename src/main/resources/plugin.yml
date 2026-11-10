@@ -38,8 +38,8 @@ permissions:
 
 commands:
   platinum:
-    description: Platinum control panel and command root.
-    usage: /platinum [admin|pay|guildbank|market|trade|balance|economy|shop|survival|event|moderate|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
+    description: Platinum player menu, help and administration command root.
+    usage: /platinum [help|admin|pay|guildbank|market|trade|balance|economy|shop|survival|event|moderate|skills|health|modules|diagnostics|platform|config <validate|preview|reload>]
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
