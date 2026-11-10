@@ -1,6 +1,8 @@
 package com.platinum.core.ability;
 
-import com.platinum.Platinum;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.survival.SurvivalModule;
@@ -211,8 +213,8 @@ public final class MovementAbilityModule implements PlatinumModule {
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.combat-feedback.movement-abilities", true)) return;
         plugin.getUiModule().service().actionBar(player,
-                org.bukkit.ChatColor.AQUA + title + org.bukkit.ChatColor.DARK_GRAY + " • "
-                        + org.bukkit.ChatColor.GRAY + detail, 25, 24L);
+                legacy(NamedTextColor.AQUA, "") + title + legacy(NamedTextColor.DARK_GRAY, "") + " • "
+                        + legacy(NamedTextColor.GRAY, "") + detail, 25, 24L);
     }
 
     private void updateWallRun(Player player) {
@@ -295,7 +297,7 @@ public final class MovementAbilityModule implements PlatinumModule {
                 default -> "";
             };
             plugin.getUiModule().service().actionBar(player,
-                    org.bukkit.ChatColor.GREEN + label, 12, 30L);
+                    legacy(NamedTextColor.GREEN, "") + label, 12, 30L);
         }
     }
 
@@ -311,6 +313,10 @@ public final class MovementAbilityModule implements PlatinumModule {
         traversalStates.clear();
         wallRunUpkeep.clear();
         wallRunningPlayers.clear();
+    }
+
+    private static String legacy(NamedTextColor color, String value) {
+        return LegacyComponentSerializer.legacySection().serialize(Component.text(value, color));
     }
 
     private final class MovementInputListener implements Listener {
