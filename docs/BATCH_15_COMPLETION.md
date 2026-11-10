@@ -4,6 +4,7 @@
 **Verification:** OPEN — no verified build, executed test suite, JAR or Paper runtime acceptance  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
+**Latest source checkpoint:** `b2e7c3b0c861b7230ddb8f1d0eebdd3899349f15`  
 **Roadmap decision:** Batch 14 remains ON HOLD; Batch 16 is next.
 
 Batch 15 adds a shared activity layer rather than separate one-off progression systems:
@@ -13,7 +14,7 @@ Batch 15 adds a shared activity layer rather than separate one-off progression s
 3. A bounded branching dialogue graph and starter Village Guide conversation.
 4. Discovery-safe archaeology and vanilla buried-treasure tracking with no block or loot-table mutation.
 5. Cooperative three-wave Forgotten Crypt and Arena Trial encounters using the shared Encounter Director, existing party roster, bounded session lifecycle and idempotent profile XP rewards.
-6. A Nether Star Activity Board connecting quest/contract progress, active professions, world-event contributions, guild-goal progression and dungeon/arena entry.
+6. A Nether Star Activity Board connecting quest/contract progress, active professions, unique world-event participation, guild-goal progression and dungeon/arena entry.
 7. Independently validated dungeon and arena feature gates, both disabled by default until disposable staging acceptance.
 
 ## Safety and recovery
