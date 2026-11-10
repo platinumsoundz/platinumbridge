@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class QuestPrerequisiteRulesTest {
     @Test void explorationArchaeologyTreasureAndDungeonFormAnOrderedChain() {
         Set<String> completed = new java.util.HashSet<>();
-        assertTrue(QuestPrerequisiteRules.isAvailable("explore_biome", completed));
+        assertTrue(QuestPrerequisiteRules.isAvailable("explore_biome", completed::contains));
         assertFalse(QuestPrerequisiteRules.isAvailable("archaeology", completed));
         completed.add("explore_biome");
         assertTrue(QuestPrerequisiteRules.isAvailable("archaeology", completed::contains));
