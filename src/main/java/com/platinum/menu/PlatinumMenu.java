@@ -84,7 +84,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             sender.sendMessage("The Platinum menu can only be opened in-game.");
             return true;
         }
-        openMain(player);
+        openPlayerMenu(player);
         return true;
     }
 
@@ -553,7 +553,21 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     /** Opens the standard player-facing menu; available to every player. */
     public void openPlayerMenu(Player player) {
         if (player == null || !player.isOnline()) return;
-        openMain(player);
+        try {
+            openMain(player);
+        } catch (RuntimeException | LinkageError failure) {
+            var diagnostics = plugin.getDiagnosticService();
+            if (diagnostics != null) {
+                diagnostics.record(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR,
+                        "menus", com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                        "Could not open the player menu for UUID " + player.getUniqueId() + ".", failure);
+            } else {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                        "Could not open the Platinum player menu.", failure);
+            }
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "The Platinum menu could not open. The error has been recorded for staff diagnostics.");
+        }
     }
 
     private void openMain(Player player) {
