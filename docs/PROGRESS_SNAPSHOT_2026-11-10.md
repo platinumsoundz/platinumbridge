@@ -17,7 +17,7 @@
 - **Batch 11:** economy, guild treasury, player payments and player marketplace source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.  
 - **Batch 12:** source scope complete — Event Director persistence/staff/player controls, five event adapters, contribution HUD, atomic event XP claims, survival history, roof/enclosure/insulation/heat/water shelter scoring, source-water contamination and campfire purification, activated charcoal and owner-bound timed Medical Stations. Drought/Flood/Meteor remain safely gated pending reversible world-change journal and protection/recovery controls.
 
-The 54.2% figure counts completed source batches only. It does not mean the plugin is 50.0% built, tested or ready to install.
+The 54.2% figure counts completed source batches only. It does not mean the plugin is 54.2% built, tested or ready to install.
 
 ## Batch 10 delivered source
 
