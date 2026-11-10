@@ -89,7 +89,7 @@ Each managed feature has a registry entry with:
 - whether the feature is read-only, active or disabled;
 - migration state and last validated version.
 
-The ownership registry is the source of truth for PlatinumBridge decisions. It does not rewrite another plugin's configuration or disable its listeners.
+The ownership registry is the source of truth for PlatinumBridge decisions. It does not rewrite another plugin's configuration or disable its listeners. Resolution precedence is most-specific-first: WORLD, then the matching PLAYER or EVENT override when that context is supplied, then PROFILE, then SERVER. Missing rules remain unresolved.
 
 ### 4.1 Ownership states
 
@@ -226,6 +226,7 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] Expose current world profile and explicit ownership lookup to native code without caching stale world context.
 - [x] Add an immutable per-player world context snapshot; callers request a fresh snapshot after world changes.
 - [x] Add a fail-closed feature ownership service; native features remain off unless explicitly assigned to PLATINUM at the resolved scope.
+- [x] Implement WORLD → PLAYER/EVENT → PROFILE → SERVER provider precedence and tests.
 - [x] Add read-only `/platinum world` status for players and console.
 - [x] No automatic provider switching.
 
