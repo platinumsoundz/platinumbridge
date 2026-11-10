@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** planning baseline for the remaining build; Batch 0–8 source scope is complete, but Phase 1 verification is still open.
+**Status:** Batch 0–9 source implementation scopes are complete; build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | Planned |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | In progress — Batch 9 source scope complete |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -33,19 +33,19 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | 7 | Bestiary, biome discovery, companions, wildlife activity, starter minecart garage and checkpoint racing | Source + focused tests committed; Adventure/Vehicle features default off |
 | 8 | Bootstrap/reward-ledger isolation, backup/restore procedure, cross-platform boundaries and private-candidate gates | Source/docs complete; no successful build/JAR/Paper boot recorded |
 
-### Phase 1 audit findings to close in Batch 9
+### Phase 1 audit findings — Batch 9 source closure
 
-**Closed in the first Batch 9 source slice:** typed validation rules now cover Adventure and Vehicle master/sub-feature switches plus bounded pet, biome, wildlife activity and racing reward settings. Limits were cross-checked against the runtime clamps and aligned (activity interval 10–1,440 minutes, duration 5–60 minutes, target 1–100, activity reward 1–500 XP, race reward 1–250 XP). Focused tests cover malformed values, safe fallbacks and the deliberately disabled defaults. The Admin menu now blocks child toggles while their parent is off, resets child toggles on either parent transition, rolls back all values if saving fails, and shows blocked/disabled status truthfully in player menus. A static dispatch audit also confirms all 44 declared Nether Star menu pages have a corresponding click-dispatch case; this does not replace interactive click testing. These tests are committed but have not been executed in a verified build. A second source slice now rejects configured spawn-village cuboids whose Y range exceeds the loaded world's inclusive minimum/exclusive maximum height, and saved spawn teleports are revalidated against the current configured region before teleporting. Focused pure-rule tests cover world-height boundaries, and a new safety-rule test covers hazardous arrival materials; runtime teleport checks remain pending. The Developer Diagnostics menu also exposes the module registry's runtime states and the separate Adventure/Vehicle gameplay switches.
+Batch 9 has closed the source-side configuration, readiness, spawn-safety and menu-audit findings. The details and evidence boundary are recorded in [Batch 9 Completion](BATCH_9_COMPLETION.md).
 
-1. **No verified build or JAR exists.** The latest Gradle workflow run inspected (run 42765727337, commit `5f557d2`) ended before any job steps were reported and produced no artifacts. This is runner/infrastructure evidence, not a Java compile failure and not a successful build. The later HEAD is `5ed16c7`; it contains the Batch 8 documentation/handover commit.
-2. **Configuration coverage gap.** The module registry reads `core.modules.<module>.enabled`; Adventure and Vehicle gameplay also require their separate `core.adventure.*` and `core.vehicles.*` switches. The defaults intentionally allow the modules to load while gameplay remains off, but the typed ConfigSchema currently has no explicit rules for the Adventure/Vehicle switches. Add validation, safe defaults and tests before relying on live reload/admin controls.
-3. **Two layers of enablement need a clear contract.** Module enabled means the service/menu may load; feature enabled means the actual gameplay action may run. Keep those meanings separate, expose both states in diagnostics, and make Admin controls unable to turn on a feature whose dependencies/readiness gate is false.
-4. **Live host compatibility remains unconfirmed.** The repository targets Java 25 and Paper API 26.1.2; confirm the actual MineKeep backend version before installation. The version configured in Gradle is not proof of the running server version.
-5. **Spawn-village defaults are deliberately unconfigured.** The region and spawn world are blank. Source-side validation now rejects cuboids outside the loaded world's height and refuses saved spawn teleports outside the current region. The editor must still report “region not configured” until a disposable test world and valid bounds are supplied; test-world/editor/teleport acceptance remains open.
+1. **Build and JAR remain unverified.** The latest inspected Gradle workflow attempt failed before any job steps were available and produced no artifact. This is runner infrastructure failure, not a compiler result. Continue source work independently; do not claim a clean build or issue an unverified JAR.
+2. **Adventure/Vehicle configuration coverage is closed in source.** Typed validation, bounded values, safe disabled defaults, parent/child policy and focused tests are committed. Tests remain unexecuted.
+3. **Module and feature readiness are now distinct in diagnostics.** Module lifecycle state and Adventure/Vehicle gameplay switches are shown separately; Admin controls cannot enable child switches while their parent is off.
+4. **Live host compatibility remains unconfirmed.** The repository targets Java 25 and Paper API 26.1.2; confirm the actual MineKeep backend/proxy version before installation.
+5. **Spawn-village source safety is closed for this audit slice.** Cuboids are checked against world height; saved arrival points are revalidated against the current region and hazardous blocks. The region remains deliberately unconfigured until a disposable test world is supplied; runtime editor/teleport acceptance remains open.
 6. **Transaction systems remain gated.** Trade escrow, Forge upgrades, shop delivery and economy recovery require restart/crash/overflow/duplicate tests. Keep Trade and Forge unavailable until their acceptance gates pass.
-7. **Cross-platform content is not deployment-ready.** Java/Bedrock pack build utilities exist, but MineKeep proxy-level Geyser/Floodgate pack and mapping delivery is not confirmed. Do not assume backend file access grants proxy access.
-8. **Menu and HUD acceptance is outstanding.** Every visible click path, Back/Close action, inventory lock, permission check, scoreboard ownership and Bedrock touch layout needs a real client test.
-9. **Build tooling policy.** Gradle is canonical. Maven metadata is retained as legacy compatibility metadata and must not become a second competing build path unless deliberately reconciled. The Gradle wrapper is present in the repository; hosted runner failures with no executed steps are skipped as infrastructure noise, not treated as code results.
+7. **Cross-platform content is not deployment-ready.** Java/Bedrock pack build utilities exist, but MineKeep proxy-level Geyser/Floodgate pack and mapping delivery is not confirmed.
+8. **Menu source audit is complete; interactive acceptance is not.** All 44 declared pages have central click-dispatch cases. Diagnostics permissions/null handling and Adventure status-card feedback were hardened. Every visible path, Back/Close action, inventory lock, permission revocation and Bedrock touch layout still needs real client testing.
+9. **Build tooling policy.** Gradle is canonical. Maven metadata remains legacy compatibility metadata. Hosted runner failures with no executed steps are skipped as infrastructure noise, not treated as code results.
 
 No finding above authorises a merge, production change, MineKeep deployment, data migration or retirement of existing plugins. Preserve the staged migration rule: keep existing plugins until PlatinumBridge replacements pass parity and acceptance.
 
@@ -54,15 +54,14 @@ No finding above authorises a merge, production change, MineKeep deployment, dat
 The priority is a complete, stable ordinary survival experience before expanding The 5 Sleeves. Build shared engines once and connect multiple features to them rather than creating separate quest, reward, market, HUD or encounter systems.
 
 ### Batch 9 — Foundation audit closure and first real test candidate
-**Status: IN PROGRESS — first configuration-hardening slice committed; test/build evidence still outstanding.**
+**Status: SOURCE COMPLETE — all scoped source audits and hardening are committed; test/build/runtime candidate gate remains open. See [Batch 9 Completion](BATCH_9_COMPLETION.md).**
 
-- Close the Phase 1 configuration/schema gaps, including Adventure/Vehicle feature validation and module-vs-feature readiness reporting.
-- Audit the Nether Star menu end-to-end: every visible slot has a working handler or honest unavailable state; consistent Back/Close/pagination; no empty pages, item movement, duplication or permission bypass.
-- Complete the first clean build path: Java 25, Paper 26.1.2 baseline, wrapper validation, tests, descriptor/JAR inspection, checksum and retained reports.
-- Test a disposable fresh Paper server with PlatinumBridge only; verify enable/disable/restart, commands, diagnostics, player profile save/reload, menu access and safe defaults.
+- **Source delivered:** Adventure/Vehicle typed validation and parent/child toggle policy; separate module/feature readiness diagnostics; spawn-village world-height, saved-destination and hazardous-block checks; focused regression tests; 44-page static click-dispatch audit; diagnostics permission/null hardening; clear Adventure status-card click feedback.
+- **Build gate still open:** Java 25, Paper 26.1.2 baseline, wrapper validation, full tests, descriptor/JAR inspection, checksum and retained reports.
+- **Runtime gate still open:** disposable fresh Paper server with PlatinumBridge only; enable/disable/restart, commands, diagnostics, player profile save/reload, menu access and safe defaults.
 - Confirm actual MineKeep Paper/Java version and proxy facts without changing the live server.
 - Deliver a private test JAR only after the build and artifact gates pass; provide a short test checklist and rollback instructions.
-- **Exit:** a real, traceable test JAR exists and the basic plugin lifecycle works on a disposable server. This is the first user-test handover, not public release.
+- **Source exit:** achieved. **Test-candidate exit:** still requires a real, traceable JAR and basic lifecycle acceptance on a disposable server. This is the first user-test handover, not public release.
 
 ### Batch 10 — Unified character progression, skills, professions and HUD
 - One authoritative character-stat and derived-attribute model; skill trees, prerequisites, passive perks, active abilities, specialisations, mastery/prestige and safe respec.
