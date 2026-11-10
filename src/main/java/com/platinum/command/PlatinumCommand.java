@@ -393,20 +393,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 + " | INFO " + info + " | WARNING " + warnings + " | ERROR " + errors + " | CRITICAL " + critical);
         lines.add(LEGACY_GRAY + "Collector limit: " + com.platinum.core.diagnostics.DiagnosticService.MAX_ENTRIES
                 + " | dropped: " + diagnostics.droppedEntries());
-        var entries = diagnostics.search("", null, 0, com.platinum.core.diagnostics.DiagnosticService.MAX_ENTRIES);
-        if (entries.isEmpty()) {
+        int totalEntries = diagnostics.entries().size();
+        if (totalEntries == 0) {
             lines.add(LEGACY_GREEN + "No conditions have been recorded in this plugin run.");
         } else {
-            for (var entry : entries) {
-                String colour = switch (entry.severity()) {
-                    case INFO -> LEGACY_GRAY;
-                    case WARNING -> LEGACY_YELLOW;
-                    case ERROR, CRITICAL -> LEGACY_RED;
-                };
-                lines.add(colour + entry.id() + " [" + entry.severity() + "] "
-                        + entry.system() + " / " + entry.phase() + " | x" + entry.occurrences()
-                        + (entry.recovered() ? " | RECOVERED" : "")
-                        + " | " + entry.message());
+            for (int offset = 0; offset < totalEntries; offset += 100) {
+                for (var entry : diagnostics.search("", null, offset, 100)) {
+                    String colour = switch (entry.severity()) {
+                        case INFO -> LEGACY_GRAY;
+                        case WARNING -> LEGACY_YELLOW;
+                        case ERROR, CRITICAL -> LEGACY_RED;
+                    };
+                    lines.add(colour + entry.id() + " [" + entry.severity() + "] "
+                            + entry.system() + " / " + entry.phase() + " | x" + entry.occurrences()
+                            + (entry.recovered() ? " | RECOVERED" : "")
+                            + " | " + entry.message());
+                }
             }
         }
         lines.add(LEGACY_GRAY + "This lists recorded conditions only; it cannot reveal every undetected bug.");
