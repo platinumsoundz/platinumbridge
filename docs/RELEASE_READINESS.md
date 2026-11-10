@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batch 9 source implementation and audit scope complete; Batch 10 is next. Build/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_9_COMPLETION.md` for the current handover.  
+**Latest documented source tranche:** Batches 0–10 source implementation scopes complete; Batch 10 source completion is recorded. Build/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_10_COMPLETION.md` for the current handover.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
