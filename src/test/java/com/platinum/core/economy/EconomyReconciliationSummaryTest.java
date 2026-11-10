@@ -22,18 +22,22 @@ class EconomyReconciliationSummaryTest {
                 EconomyJournal.Entry.transfer("t1", new BigDecimal("4.00"), List.of(
                         new EconomyJournal.AccountChange(account, new BigDecimal("8.75"), new BigDecimal("4.75")),
                         new EconomyJournal.AccountChange(UUID.fromString("00000000-0000-0000-0000-000000000002"),
-                                new BigDecimal("0.00"), new BigDecimal("4.00")))));
+                                new BigDecimal("0.00"), new BigDecimal("4.00"))),
+                EconomyJournal.Entry.transfer("t2", new BigDecimal("2.00"), List.of(
+                        new EconomyJournal.AccountChange(account, new BigDecimal("4.75"), new BigDecimal("2.75")),
+                        new EconomyJournal.AccountChange(UUID.fromString("00000000-0000-0000-0000-000000000002"),
+                                new BigDecimal("4.00"), new BigDecimal("5.75")))));
 
         NativeEconomyProvider.JournalSummary summary = NativeEconomyProvider.summarize(entries);
 
-        assertEquals(4, summary.transactionCount());
+        assertEquals(5, summary.transactionCount());
         assertEquals(2, summary.depositCount());
         assertEquals(1, summary.withdrawalCount());
-        assertEquals(1, summary.transferCount());
-        assertEquals(new BigDecimal("4.00"), summary.transferVolume());
-        assertEquals(new BigDecimal("0.00"), summary.transferFeeBurned());
+        assertEquals(2, summary.transferCount());
+        assertEquals(new BigDecimal("6.00"), summary.transferVolume());
+        assertEquals(new BigDecimal("0.25"), summary.transferFeeBurned());
         assertEquals(new BigDecimal("12.00"), summary.depositTotal());
         assertEquals(new BigDecimal("3.25"), summary.withdrawalTotal());
-        assertEquals(4, entries.size());
+        assertEquals(5, entries.size());
     }
 }
