@@ -526,6 +526,11 @@ public final class SurvivalModule implements PlatinumModule {
     private void processEventDirector(ModuleContext context, long now) {
         eventDirector.tick(now);
         List<EventDirectorService.Snapshot> snapshots = eventDirector.snapshots();
+        boolean hasActiveHorde = snapshots.stream().anyMatch(snapshot ->
+                snapshot.status() == EventDirectorService.Status.ACTIVE
+                        && snapshot.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE);
+        Map<UUID, Integer> hordeCounts = hasActiveHorde ? countHordeMobsByEvent() : new HashMap<>();
+        int globalHordeCount = hordeCounts.values().stream().mapToInt(Integer::intValue).sum();
         Set<UUID> currentIds = new HashSet<>();
         for (EventDirectorService.Snapshot snapshot : snapshots) {
             UUID id = snapshot.plan().id();
@@ -550,7 +555,12 @@ public final class SurvivalModule implements PlatinumModule {
             }
             if (snapshot.status() == EventDirectorService.Status.ACTIVE
                     && snapshot.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE) {
-                spawnHordeWave(snapshot, now, context);
+                int spawned = spawnHordeWave(snapshot, now, context,
+                        hordeCounts.getOrDefault(id, 0), globalHordeCount);
+                if (spawned > 0) {
+                    hordeCounts.merge(id, spawned, Integer::sum);
+                    globalHordeCount += spawned;
+                }
             }
         }
         announcedEventStatuses.keySet().retainAll(currentIds);
@@ -613,13 +623,14 @@ public final class SurvivalModule implements PlatinumModule {
         }).toList();
     }
 
-    private void spawnHordeWave(EventDirectorService.Snapshot snapshot, long now, ModuleContext context) {
+    private int spawnHordeWave(EventDirectorService.Snapshot snapshot, long now, ModuleContext context,
+                               int current, int global) {
         UUID eventId = snapshot.plan().id();
-        if (now - lastHordeWave.getOrDefault(eventId, 0L) < 10_000L) return;
+        if (now - lastHordeWave.getOrDefault(eventId, 0L) < 10_000L) return 0;
         World world = Bukkit.getWorld(snapshot.plan().region().worldId());
-        if (world == null) return;
+        if (world == null) return 0;
         List<Player> participants = playersInEventRegion(world, snapshot.plan().region());
-        if (participants.isEmpty()) return;
+        if (participants.isEmpty()) return 0;
         for (org.bukkit.entity.Zombie existing : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
             String owner = existing.getPersistentDataContainer().get(eventMobKey,
                     org.bukkit.persistence.PersistentDataType.STRING);
@@ -635,12 +646,10 @@ public final class SurvivalModule implements PlatinumModule {
                     && targetLocation.getBlockZ() <= activeRegion.maxZ();
             if (!targetInside) existing.setTarget(null);
         }
-        int current = countHordeMobs(world, eventId);
-        int global = countAllHordeMobs();
         int available = Math.min(MAX_HORDE_MOBS_PER_EVENT - current,
                 MAX_HORDE_MOBS_GLOBAL - global);
         int amount = Math.min(HORDE_MOBS_PER_WAVE * snapshot.plan().intensity(), available);
-        if (amount <= 0) return;
+        if (amount <= 0) return 0;
         EventDirectorService.Region region = snapshot.plan().region();
         int spawned = 0;
         for (int attempt = 0; attempt < amount * 8 && spawned < amount; attempt++) {
@@ -672,29 +681,25 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
         lastHordeWave.put(eventId, now);
+        return spawned;
     }
 
-    private int countHordeMobs(World world, UUID eventId) {
-        if (eventMobKey == null) return 0;
-        int count = 0;
-        for (org.bukkit.entity.Zombie zombie : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
-            String owner = zombie.getPersistentDataContainer().get(eventMobKey,
-                    org.bukkit.persistence.PersistentDataType.STRING);
-            if (eventId.toString().equals(owner)) count++;
-        }
-        return count;
-    }
-
-    private int countAllHordeMobs() {
-        int count = 0;
+    private Map<UUID, Integer> countHordeMobsByEvent() {
+        Map<UUID, Integer> counts = new HashMap<>();
+        if (eventMobKey == null) return counts;
         for (World world : Bukkit.getWorlds()) {
-            if (eventMobKey == null) break;
             for (org.bukkit.entity.Zombie zombie : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
-                if (zombie.getPersistentDataContainer().has(eventMobKey,
-                        org.bukkit.persistence.PersistentDataType.STRING)) count++;
+                String owner = zombie.getPersistentDataContainer().get(eventMobKey,
+                        org.bukkit.persistence.PersistentDataType.STRING);
+                if (owner == null) continue;
+                try {
+                    counts.merge(UUID.fromString(owner), 1, Integer::sum);
+                } catch (IllegalArgumentException invalidOwner) {
+                    zombie.remove();
+                }
             }
         }
-        return count;
+        return counts;
     }
 
     private void cleanupHordeMobs(UUID eventId) {
