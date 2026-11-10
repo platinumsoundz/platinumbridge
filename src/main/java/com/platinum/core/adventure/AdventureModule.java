@@ -377,7 +377,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private void save(Player player, PlayerProfile profile) { save(profile); }
 
     private void save(PlayerProfile profile) {
-        try { plugin.getPlayerProfileModule().profiles().save(profile); }
+        try { plugin.getPlayerProfileModule().profiles().save(profile.playerId()); }
         catch (IOException failure) { throw new PlayerProfileService.ProfileStorageException("Could not save adventure profile.", failure); }
     }
 
