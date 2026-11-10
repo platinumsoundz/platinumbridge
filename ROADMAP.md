@@ -23,7 +23,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Survival | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain; elapsed-time scaling; independent mechanic toggles; diagnostics isolation; Admin GUI controls | Build/test execution, live balance, save/restart and Java/Bedrock acceptance |
 | Combat/items | Platinum Sword identity and modifier foundation present | Damage tests, item identity migration and combat rules |
 | Forge | Upgrade registry and transaction foundation present; blueprints disabled | Crash-safe transactions, permissions and disabled-state GUI |
-| Player trading | Requests and escrow menu/service present; escrow is in-memory | Durable escrow/restart recovery and complete two-player behavioural tests |
+| Player trading | Module registered but disabled; legacy in-memory escrow is fail-closed | Durable escrow/restart recovery and complete two-player behavioural tests |
 | 5 Sleeves | Prototype/foundation only; disabled by default | Preserve isolation; no player-facing release until separately approved |
 | Build/runtime | No successful build or clean Paper boot verified | Separate release evidence: clean build, verified artifact and staging boot |
 | Public release | Not ready | All release gates below |
