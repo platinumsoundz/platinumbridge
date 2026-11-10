@@ -1,6 +1,13 @@
 package com.platinum.core.module;
 
 import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import com.platinum.Platinum;
+import com.platinum.core.world.WorldProfile;
+import com.platinum.core.world.WorldProfileContext;
+import com.platinum.core.world.FeatureOwnership;
+import java.util.Optional;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.PluginManager;
 import com.platinum.core.diagnostics.GuardedEventRegistrar;
@@ -50,6 +57,45 @@ public final class ModuleContext implements AutoCloseable {
 
     public DiagnosticService diagnostics() {
         return diagnostics;
+    }
+
+    /** Resolves the supplied world's profile from the live registry. */
+    public WorldProfile worldProfile(World world) {
+        if (!(plugin instanceof Platinum platinum)) {
+            throw new IllegalStateException("World profiles are only available from PlatinumBridge.");
+        }
+        return platinum.getWorldProfile(world);
+    }
+
+    /** Returns a fresh player/world snapshot; never retain it across a world change. */
+    public WorldProfileContext worldProfile(Player player) {
+        if (!(plugin instanceof Platinum platinum)) {
+            throw new IllegalStateException("Player world profiles are only available from PlatinumBridge.");
+        }
+        return platinum.getWorldProfileContext(player);
+    }
+
+    /** Resolves only an explicitly configured feature owner for this world. */
+    public Optional<FeatureOwnership> featureOwnership(String featureId, World world) {
+        if (!(plugin instanceof Platinum platinum)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(world)
+                .flatMap(value -> platinum.getFeatureOwnershipService().resolve(featureId, value.getName()));
+    }
+
+    /** Native feature guard: absent rules, legacy rules and external rules all return false. */
+    public boolean isPlatinumFeatureEnabled(String featureId, World world) {
+        if (!(plugin instanceof Platinum platinum) || world == null) return false;
+        return platinum.isPlatinumFeatureEnabled(featureId, world);
+    }
+
+    /** Player-scoped native feature guard, including the player's current world. */
+    public boolean isPlatinumFeatureEnabled(String featureId, Player player) {
+        if (player == null) return false;
+        return worldProfile(player).ownershipFor(featureId)
+                .map(rule -> rule.provider() == com.platinum.core.world.FeatureProvider.PLATINUM)
+                .orElse(false);
     }
 
     public synchronized <T extends Listener> T registerListener(T listener) {
