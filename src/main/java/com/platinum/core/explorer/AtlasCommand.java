@@ -89,7 +89,7 @@ public final class AtlasCommand implements CommandExecutor {
     private boolean handleWaypoints(Player player, ExplorerModule explorer,
                                     WorldProfileContext context, String[] args) {
         if (args.length < 2) {
-            player.sendMessage(ChatColor.YELLOW + "Usage: /atlas waypoint <add|list|remove> [name]");
+            player.sendMessage(ChatColor.YELLOW + "Usage: /atlas waypoint <add|list|remove|compass> [name]");
             return true;
         }
         AtlasWaypointStore store;
@@ -134,6 +134,16 @@ public final class AtlasCommand implements CommandExecutor {
                 player.sendMessage(removed
                         ? ChatColor.GREEN + "Removed Atlas waypoint '" + name + "'."
                         : ChatColor.YELLOW + "No waypoint with that name exists in this world.");
+            } else if (action.equals("compass")) {
+                AtlasWaypoint waypoint = store.find(context.worldName(), context.profile().id(),
+                        player.getUniqueId(), name).orElse(null);
+                if (waypoint == null) {
+                    player.sendMessage(ChatColor.YELLOW + "No waypoint with that name exists in this world.");
+                } else {
+                    player.setCompassTarget(new Location(player.getWorld(), waypoint.x(), waypoint.y(),
+                            waypoint.z(), waypoint.yaw(), waypoint.pitch()));
+                    player.sendMessage(ChatColor.GREEN + "Compass now points to '" + name + "'.");
+                }
             } else {
                 player.sendMessage(ChatColor.YELLOW + "Usage: /atlas waypoint <add|list|remove> [name]");
             }
