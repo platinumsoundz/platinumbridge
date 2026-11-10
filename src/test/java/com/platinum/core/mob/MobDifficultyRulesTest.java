@@ -6,6 +6,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MobDifficultyRulesTest {
     @Test
+    void calculatesDistanceAndDepthLevelsWithinConfiguredMaximum() {
+        assertEquals(8, MobDifficultyRules.calculateLevel(1, 30, 2_500.0D,
+                500, 72L, 24));
+        assertEquals(30, MobDifficultyRules.calculateLevel(1, 30, 100_000.0D,
+                1, 100_000L, 1));
+    }
+
+    @Test
+    void levelCalculationHandlesInvalidAndOverflowProneInputs() {
+        assertEquals(4, MobDifficultyRules.calculateLevel(4, 200, Double.NaN,
+                0, Long.MAX_VALUE, 0));
+        assertEquals(100, MobDifficultyRules.calculateLevel(Integer.MAX_VALUE,
+                Integer.MAX_VALUE, Double.POSITIVE_INFINITY, 1, Long.MAX_VALUE, 1));
+        assertEquals(1, MobDifficultyRules.calculateLevel(0, -5, -100.0D,
+                -1, -1L, -1));
+    }
+
+    @Test
     void composesRankLevelAndPresetMultipliersDeterministically() {
         MobDifficultyRules.Multipliers result = MobDifficultyRules.compose(
                 "elite", 11, "challenging", 1.7D, 1.3D, 0.01D, 1.25D);
