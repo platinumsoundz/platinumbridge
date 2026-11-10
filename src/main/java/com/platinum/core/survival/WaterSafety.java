@@ -19,6 +19,6 @@ public final class WaterSafety {
 
     public static Assessment assess(Biome biome) {
         if (biome == null) return new Assessment(false, false, "unknown");
-        return new Assessment(true, !isPotentiallyContaminated(biome), biome.getKey().getKey());
+        return new Assessment(true, !isPotentiallyContaminated(biome), biome.getKey().getKey().toUpperCase(java.util.Locale.ROOT));
     }
 }
