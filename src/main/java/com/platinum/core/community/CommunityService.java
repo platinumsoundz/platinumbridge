@@ -1,5 +1,7 @@
 package com.platinum.core.community;
 
+import io.papermc.paper.ban.BanListType;
+
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -188,8 +190,8 @@ public final class CommunityService implements Listener {
         if(offline.isBanned())return false;
         String source="PlatinumBridge moderation:"+moderator.getUniqueId();
         try{
-            var nameBans = Bukkit.getBanList(BanList.Type.NAME);
-            var createdBan = nameBans.addBan(targetName, clean, expires, source);
+            var profileBans = Bukkit.getBanList(BanListType.PROFILE);
+            var createdBan = profileBans.addBan(offline.getPlayerProfile(), clean, expires, source);
             if (createdBan == null || !source.equals(createdBan.getSource())) {
                 pardonOnlyOurBan(targetName, source);
                 return false;
@@ -208,9 +210,10 @@ public final class CommunityService implements Listener {
     }
     private void pardonOnlyOurBan(String targetName,String expectedSource) {
         try {
-            var entry=Bukkit.getBanList(BanList.Type.NAME).getBanEntry(targetName);
-            if(entry!=null&&expectedSource.equals(entry.getSource())) {
-                Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);
+            var profileBans = Bukkit.getBanList(BanListType.PROFILE);
+            var entry = profileBans.getBanEntry((Object) Bukkit.getOfflinePlayer(targetName).getPlayerProfile());
+            if (entry != null && expectedSource.equals(entry.getSource())) {
+                entry.remove();
             }
         } catch(RuntimeException failure) {
             plugin.getLogger().warning("Could not safely roll back a temporary ban for "+targetName+": "+failure.getMessage());
@@ -225,9 +228,10 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=moderationCopy();String banPath="bans."+id;
         if(!y.contains(banPath)||!offline.isBanned())return false;
         String expectedSource=y.getString(banPath+".source","");
-        var currentBan=Bukkit.getBanList(BanList.Type.NAME).getBanEntry(targetName);
+        var profileBans = Bukkit.getBanList(BanListType.PROFILE);
+        var currentBan = profileBans.getBanEntry((Object) offline.getPlayerProfile());
         if(currentBan==null||expectedSource.isBlank()||!expectedSource.equals(currentBan.getSource()))return false;
-        Bukkit.getBanList(BanList.Type.NAME).pardon(targetName);y.set(banPath,null);
+        currentBan.remove();y.set(banPath,null);
         recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
         audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(Component.text(targetName+" has been unbanned.", NamedTextColor.GREEN));return true;
