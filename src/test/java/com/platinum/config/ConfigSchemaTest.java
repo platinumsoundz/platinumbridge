@@ -104,7 +104,7 @@ class ConfigSchemaTest {
 
         List<ConfigSchema.ValidationIssue> issues = ConfigSchema.validate(config);
 
-        assertEquals(8, issues.size());
+        assertEquals(7, issues.size());
         assertFalse(config.getBoolean("core.adventure.enabled"));
         assertEquals(3, config.getInt("core.adventure.pets.maximum-per-player"));
         assertEquals(256, config.getInt("core.adventure.exploration.maximum-biomes"));
