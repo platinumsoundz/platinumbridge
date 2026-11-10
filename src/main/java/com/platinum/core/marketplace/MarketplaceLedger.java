@@ -1,0 +1,408 @@
+package com.platinum.core.marketplace;
+
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Durable state machine for player listings, offers, mailbox parcels and receipts.
+ * All state changes are atomic YAML replacements; payment itself is committed by
+ * the native economy journal and reconciled against its idempotency key.
+ */
+final class MarketplaceLedger {
+    private static final int MAX_LISTINGS = 20_000;
+    private static final int MAX_OFFERS = 100_000;
+    private static final int MAX_PARCELS = 100_000;
+    private static final int MAX_RECEIPTS = 50_000;
+
+    enum ListingState { PREPARED, ACTIVE, SETTLING, SOLD, RETURN_PENDING, CANCELLED, EXPIRED }
+    enum OfferState { PENDING, ACCEPTED, DECLINED, EXPIRED }
+    enum ParcelState { PENDING, DELIVERED }
+
+    record Listing(String id, UUID seller, String sellerName, String category, BigDecimal price,
+                   long createdAt, long expiresAt, int sourceSlot, ItemStack item,
+                   ListingState state, UUID buyer, BigDecimal settlementAmount,
+                   String transactionId, String offerId) {
+        Listing {
+            item = item == null ? null : item.clone();
+        }
+        @Override public ItemStack item() { return item == null ? null : item.clone(); }
+    }
+    record Offer(String id, String listingId, UUID buyer, BigDecimal amount,
+                 long createdAt, long expiresAt, OfferState state) { }
+    record Parcel(String id, UUID recipient, UUID sender, String subject,
+                  ItemStack item, ParcelState state) {
+        Parcel { item = item == null ? null : item.clone(); }
+        @Override public ItemStack item() { return item == null ? null : item.clone(); }
+    }
+    record Receipt(String id, UUID seller, UUID buyer, BigDecimal gross,
+                   BigDecimal fee, BigDecimal net, long completedAt) { }
+
+    private final Path file;
+    private final YamlConfiguration data = new YamlConfiguration();
+
+    MarketplaceLedger(Path file) throws IOException {
+        this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        Files.createDirectories(this.file.getParent());
+        Path backup = this.file.resolveSibling(this.file.getFileName() + ".bak");
+        if (Files.isRegularFile(this.file)) {
+            try {
+                data.load(this.file.toFile());
+                validate();
+            } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
+                if (!Files.isRegularFile(backup)) {
+                    throw new IOException("Marketplace ledger is invalid and no backup is available.", invalid);
+                }
+                try {
+                    data.load(backup.toFile());
+                    validate();
+                } catch (IOException | InvalidConfigurationException | RuntimeException backupFailure) {
+                    backupFailure.addSuppressed(invalid);
+                    throw new IOException("Marketplace primary and backup ledgers are invalid.", backupFailure);
+                }
+            }
+        } else if (Files.isRegularFile(backup)) {
+            try {
+                data.load(backup.toFile());
+                validate();
+            } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
+                throw new IOException("Marketplace backup ledger is invalid.", invalid);
+            }
+        }
+    }
+
+    synchronized void createListing(String id, UUID seller, String sellerName, String category,
+                                    BigDecimal price, long createdAt, long expiresAt,
+                                    int sourceSlot, ItemStack item) throws IOException {
+        if (!validId(id) || seller == null || sellerName == null || sellerName.isBlank()
+                || category == null || !category.matches("[a-z0-9_-]{1,24}")
+                || price == null || price.signum() <= 0 || price.scale() > 2
+                || expiresAt <= createdAt || sourceSlot < 0 || sourceSlot >= 41
+                || item == null || item.getType().isAir()) {
+            throw new IllegalArgumentException("Invalid marketplace listing.");
+        }
+        ConfigurationSection listings = data.getConfigurationSection("listings");
+        if (listings != null && listings.getKeys(false).size() >= MAX_LISTINGS) {
+            throw new IOException("Marketplace listing limit reached.");
+        }
+        String path = listingPath(id);
+        if (data.contains(path)) throw new IllegalArgumentException("Listing ID already exists.");
+        mutate(() -> {
+            data.set(path + ".id", id);
+            data.set(path + ".seller", seller.toString());
+            data.set(path + ".seller_name", sellerName);
+            data.set(path + ".category", category);
+            data.set(path + ".price", price.toPlainString());
+            data.set(path + ".created_at", createdAt);
+            data.set(path + ".expires_at", expiresAt);
+            data.set(path + ".source_slot", sourceSlot);
+            data.set(path + ".item", item.clone());
+            data.set(path + ".state", ListingState.PREPARED.name());
+        });
+    }
+
+    synchronized Listing listing(String id) {
+        String path = listingPath(id);
+        if (!data.contains(path + ".id")) return null;
+        return readListing(id, path);
+    }
+
+    synchronized List<Listing> listings() {
+        ConfigurationSection section = data.getConfigurationSection("listings");
+        if (section == null) return List.of();
+        List<Listing> result = new ArrayList<>();
+        for (String id : section.getKeys(false)) result.add(readListing(id, listingPath(id)));
+        return List.copyOf(result);
+    }
+
+    synchronized List<Listing> activeListings() {
+        return listings().stream().filter(value -> value.state() == ListingState.ACTIVE).toList();
+    }
+
+    synchronized List<Listing> listingsFor(UUID seller) {
+        return listings().stream().filter(value -> value.seller().equals(seller)).toList();
+    }
+
+    synchronized void activate(String id) throws IOException {
+        transition(id, ListingState.PREPARED, ListingState.ACTIVE);
+    }
+
+    synchronized void cancelPrepared(String id) throws IOException {
+        transition(id, ListingState.PREPARED, ListingState.CANCELLED);
+    }
+
+    synchronized void beginSettlement(String id, UUID buyer, BigDecimal amount,
+                                      String transactionId, String offerId) throws IOException {
+        Listing listing = listing(id);
+        if (listing == null || listing.state() != ListingState.ACTIVE || buyer == null
+                || buyer.equals(listing.seller()) || amount == null || amount.signum() <= 0
+                || amount.scale() > 2 || transactionId == null || transactionId.isBlank()) {
+            throw new IllegalStateException("Listing is not available for settlement.");
+        }
+        mutate(() -> {
+            String path = listingPath(id);
+            data.set(path + ".state", ListingState.SETTLING.name());
+            data.set(path + ".settlement.buyer", buyer.toString());
+            data.set(path + ".settlement.amount", amount.toPlainString());
+            data.set(path + ".settlement.transaction", transactionId);
+            data.set(path + ".settlement.offer", offerId);
+        });
+    }
+
+    synchronized void restoreActive(String id) throws IOException {
+        Listing listing = listing(id);
+        if (listing == null || listing.state() != ListingState.SETTLING) return;
+        mutate(() -> {
+            String path = listingPath(id);
+            data.set(path + ".state", ListingState.ACTIVE.name());
+            data.set(path + ".settlement", null);
+        });
+    }
+
+    synchronized void completeSettlement(String id, BigDecimal fee, long completedAt) throws IOException {
+        Listing listing = listing(id);
+        if (listing == null || listing.state() != ListingState.SETTLING
+                || listing.buyer() == null || listing.item() == null || fee == null || fee.signum() < 0) {
+            throw new IllegalStateException("No complete settlement is awaiting reconciliation.");
+        }
+        BigDecimal net = listing.settlementAmount().subtract(fee);
+        if (net.signum() <= 0) throw new IllegalArgumentException("Marketplace fee consumes the entire sale.");
+        String parcelId = "sale-" + id;
+        mutate(() -> {
+            String path = listingPath(id);
+            data.set(path + ".state", ListingState.SOLD.name());
+            data.set(path + ".settlement.completed_at", completedAt);
+            data.set(path + ".settlement.fee", fee.toPlainString());
+            String parcel = parcelPath(parcelId);
+            data.set(parcel + ".id", parcelId);
+            data.set(parcel + ".recipient", listing.buyer().toString());
+            data.set(parcel + ".sender", listing.seller().toString());
+            data.set(parcel + ".subject", "Marketplace purchase: " + listing.item().getType().name());
+            data.set(parcel + ".item", listing.item());
+            data.set(parcel + ".state", ParcelState.PENDING.name());
+            String receipt = "receipts." + id;
+            data.set(receipt + ".id", id);
+            data.set(receipt + ".seller", listing.seller().toString());
+            data.set(receipt + ".buyer", listing.buyer().toString());
+            data.set(receipt + ".gross", listing.settlementAmount().toPlainString());
+            data.set(receipt + ".fee", fee.toPlainString());
+            data.set(receipt + ".net", net.toPlainString());
+            data.set(receipt + ".completed_at", completedAt);
+            if (listing.offerId() != null && !listing.offerId().isBlank()) {
+                data.set(offerPath(id, listing.offerId()) + ".state", OfferState.ACCEPTED.name());
+            }
+            ConfigurationSection offers = data.getConfigurationSection(path + ".offers");
+            if (offers != null) for (String offerId : offers.getKeys(false)) {
+                String offerPath = offerPath(id, offerId);
+                if (OfferState.PENDING.name().equals(data.getString(offerPath + ".state"))) {
+                    data.set(offerPath + ".state", OfferState.DECLINED.name());
+                }
+            }
+        });
+    }
+
+    synchronized void returnListing(String id, boolean expired) throws IOException {
+        Listing listing = listing(id);
+        if (listing == null || (listing.state() != ListingState.ACTIVE
+                && listing.state() != ListingState.PREPARED)) return;
+        ListingState terminal = expired ? ListingState.EXPIRED : ListingState.CANCELLED;
+        String parcelId = "return-" + id;
+        mutate(() -> {
+            String path = listingPath(id);
+            data.set(path + ".state", terminal.name());
+            String parcel = parcelPath(parcelId);
+            data.set(parcel + ".id", parcelId);
+            data.set(parcel + ".recipient", listing.seller().toString());
+            data.set(parcel + ".sender", listing.seller().toString());
+            data.set(parcel + ".subject", expired ? "Expired marketplace listing returned" : "Marketplace listing cancelled");
+            data.set(parcel + ".item", listing.item());
+            data.set(parcel + ".state", ParcelState.PENDING.name());
+        });
+    }
+
+    synchronized void addOffer(String listingId, String offerId, UUID buyer, BigDecimal amount,
+                               long createdAt, long expiresAt) throws IOException {
+        Listing listing = listing(listingId);
+        if (listing == null || listing.state() != ListingState.ACTIVE || buyer == null
+                || buyer.equals(listing.seller()) || amount == null || amount.signum() <= 0
+                || amount.scale() > 2 || expiresAt <= createdAt) {
+            throw new IllegalArgumentException("Invalid marketplace offer.");
+        }
+        ConfigurationSection offers = data.getConfigurationSection(listingPath(listingId) + ".offers");
+        if (offers != null) {
+            if (offers.getKeys(false).size() >= 10) throw new IOException("Listing has reached its offer limit.");
+            for (String existing : offers.getKeys(false)) {
+                if (buyer.toString().equals(data.getString(offerPath(listingId, existing) + ".buyer"))
+                        && OfferState.PENDING.name().equals(data.getString(offerPath(listingId, existing) + ".state"))) {
+                    throw new IllegalStateException("You already have a pending offer on this listing.");
+                }
+            }
+        }
+        mutate(() -> {
+            String path = offerPath(listingId, offerId);
+            data.set(path + ".id", offerId);
+            data.set(path + ".buyer", buyer.toString());
+            data.set(path + ".amount", amount.toPlainString());
+            data.set(path + ".created_at", createdAt);
+            data.set(path + ".expires_at", expiresAt);
+            data.set(path + ".state", OfferState.PENDING.name());
+        });
+    }
+
+    synchronized List<Offer> offersForListing(String listingId) {
+        ConfigurationSection offers = data.getConfigurationSection(listingPath(listingId) + ".offers");
+        if (offers == null) return List.of();
+        List<Offer> result = new ArrayList<>();
+        for (String id : offers.getKeys(false)) {
+            String path = offerPath(listingId, id);
+            result.add(new Offer(id, listingId, UUID.fromString(data.getString(path + ".buyer")),
+                    new BigDecimal(data.getString(path + ".amount")),
+                    data.getLong(path + ".created_at"), data.getLong(path + ".expires_at"),
+                    OfferState.valueOf(data.getString(path + ".state"))));
+        }
+        return List.copyOf(result);
+    }
+
+    synchronized Offer offer(String listingId, String offerId) {
+        return offersForListing(listingId).stream().filter(value -> value.id().equals(offerId)).findFirst().orElse(null);
+    }
+
+    synchronized void setOfferState(String listingId, String offerId, OfferState state) throws IOException {
+        Offer offer = offer(listingId, offerId);
+        if (offer == null || offer.state() != OfferState.PENDING) return;
+        mutate(() -> data.set(offerPath(listingId, offerId) + ".state", state.name()));
+    }
+
+    synchronized List<Parcel> pendingParcels(UUID recipient) {
+        ConfigurationSection section = data.getConfigurationSection("parcels");
+        if (section == null) return List.of();
+        List<Parcel> result = new ArrayList<>();
+        for (String id : section.getKeys(false)) {
+            String path = parcelPath(id);
+            if (!recipient.toString().equals(data.getString(path + ".recipient"))
+                    || !ParcelState.PENDING.name().equals(data.getString(path + ".state"))) continue;
+            ItemStack item = data.getItemStack(path + ".item");
+            result.add(new Parcel(id, recipient, UUID.fromString(data.getString(path + ".sender")),
+                    data.getString(path + ".subject", "Marketplace delivery"), item, ParcelState.PENDING));
+        }
+        return List.copyOf(result);
+    }
+
+    synchronized void markParcelDelivered(String id) throws IOException {
+        String path = parcelPath(id);
+        if (!ParcelState.PENDING.name().equals(data.getString(path + ".state"))) return;
+        mutate(() -> data.set(path + ".state", ParcelState.DELIVERED.name()));
+    }
+
+    synchronized List<Receipt> receiptsFor(UUID player, int limit) {
+        ConfigurationSection section = data.getConfigurationSection("receipts");
+        if (section == null) return List.of();
+        List<Receipt> result = new ArrayList<>();
+        for (String id : section.getKeys(false)) {
+            String path = "receipts." + id;
+            UUID seller = UUID.fromString(data.getString(path + ".seller"));
+            UUID buyer = UUID.fromString(data.getString(path + ".buyer"));
+            if (!player.equals(seller) && !player.equals(buyer)) continue;
+            result.add(new Receipt(id, seller, buyer, new BigDecimal(data.getString(path + ".gross")),
+                    new BigDecimal(data.getString(path + ".fee")), new BigDecimal(data.getString(path + ".net")),
+                    data.getLong(path + ".completed_at")));
+        }
+        result.sort(java.util.Comparator.comparingLong(Receipt::completedAt).reversed());
+        return result.stream().limit(Math.max(1, Math.min(100, limit))).toList();
+    }
+
+    synchronized List<Listing> expiredActive(long now) {
+        return activeListings().stream().filter(value -> value.expiresAt() <= now).toList();
+    }
+
+    private Listing readListing(String id, String path) {
+        String settlement = path + ".settlement.";
+        ItemStack item = data.getItemStack(path + ".item");
+        String buyer = data.getString(settlement + "buyer");
+        String amount = data.getString(settlement + "amount");
+        return new Listing(id, UUID.fromString(data.getString(path + ".seller")),
+                data.getString(path + ".seller_name", "Player"),
+                data.getString(path + ".category", "misc"),
+                new BigDecimal(data.getString(path + ".price")),
+                data.getLong(path + ".created_at"), data.getLong(path + ".expires_at"),
+                data.getInt(path + ".source_slot"), item, ListingState.valueOf(data.getString(path + ".state")),
+                buyer == null ? null : UUID.fromString(buyer),
+                amount == null ? null : new BigDecimal(amount),
+                data.getString(settlement + "transaction"), data.getString(settlement + "offer"));
+    }
+
+    private void transition(String id, ListingState from, ListingState to) throws IOException {
+        Listing listing = listing(id);
+        if (listing == null || listing.state() != from) throw new IllegalStateException("Invalid listing state transition.");
+        mutate(() -> data.set(listingPath(id) + ".state", to.name()));
+    }
+
+    private String listingPath(String id) {
+        if (!validId(id)) throw new IllegalArgumentException("Invalid listing ID.");
+        return "listings." + id;
+    }
+    private String offerPath(String listingId, String offerId) {
+        if (!validId(offerId)) throw new IllegalArgumentException("Invalid offer ID.");
+        return listingPath(listingId) + ".offers." + offerId;
+    }
+    private String parcelPath(String id) {
+        if (id == null || !id.matches("[a-z]+-[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid parcel ID.");
+        return "parcels." + id;
+    }
+    private static boolean validId(String id) { return id != null && id.matches("[a-fA-F0-9-]{36}"); }
+
+    private void validate() throws IOException {
+        ConfigurationSection listings = data.getConfigurationSection("listings");
+        if (listings != null && listings.getKeys(false).size() > MAX_LISTINGS) {
+            throw new IOException("Marketplace listing count exceeds its safety limit.");
+        }
+        ConfigurationSection parcels = data.getConfigurationSection("parcels");
+        if (parcels != null && parcels.getKeys(false).size() > MAX_PARCELS) {
+            throw new IOException("Marketplace parcel count exceeds its safety limit.");
+        }
+        ConfigurationSection receipts = data.getConfigurationSection("receipts");
+        if (receipts != null && receipts.getKeys(false).size() > MAX_RECEIPTS) {
+            throw new IOException("Marketplace receipt count exceeds its safety limit.");
+        }
+        if (listings != null) for (String id : listings.getKeys(false)) {
+            String path = listingPath(id);
+            UUID.fromString(data.getString(path + ".seller"));
+            new BigDecimal(data.getString(path + ".price"));
+            ListingState.valueOf(data.getString(path + ".state"));
+            if (data.getItemStack(path + ".item") == null) throw new IOException("Listing item snapshot missing: " + id);
+        }
+    }
+
+    private void mutate(Runnable mutation) throws IOException {
+        String snapshot = data.saveToString();
+        mutation.run();
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
+        try {
+            Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
+            if (Files.isRegularFile(file)) Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException failure) {
+            try { data.loadFromString(snapshot); }
+            catch (InvalidConfigurationException restoreFailure) { failure.addSuppressed(restoreFailure); }
+            Files.deleteIfExists(temporary);
+            throw failure;
+        }
+    }
+}
