@@ -466,6 +466,22 @@ core:
       acid-rain-duration-minutes: 3
       blood-moon-chance-per-check: 0.002
       blood-moon-duration-minutes: 5
+    # New event director is disabled until persistence, admin workflow and Paper recovery tests pass.
+    event-director:
+      enabled: false
+      max-scheduled-events: 32
+      maximum-region-blocks: 65536
+      action-cooldown-ms: 2000
+      minimum-reward-contribution: 10.0
+    event-types:
+      zombie-horde: false
+      supply-drop: false
+      blizzard: false
+      heatwave: false
+      toxic-fog: false
+      drought: false
+      flood: false
+      meteor-shower: false
   progression:
     base-xp-per-level: 100
     increment-per-level: 50
