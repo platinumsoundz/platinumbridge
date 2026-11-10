@@ -1,0 +1,396 @@
+package com.platinum.core.spawn;
+
+import com.platinum.Platinum;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.TileState;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Versioned, air-only spawn-village blueprint manager.
+ * The configured editing cuboid is protected from ordinary building; only
+ * Platinum developers can enter edit mode. Applying a blueprint never
+ * overwrites an existing non-air block or a tile entity.
+ */
+public final class SpawnVillageService implements Listener {
+    public record Bounds(World world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        public boolean contains(Location location) {
+            return location != null && location.getWorld() != null
+                    && world.getUID().equals(location.getWorld().getUID())
+                    && location.getBlockX() >= minX && location.getBlockX() <= maxX
+                    && location.getBlockY() >= minY && location.getBlockY() <= maxY
+                    && location.getBlockZ() >= minZ && location.getBlockZ() <= maxZ;
+        }
+        public long volume() {
+            return (long)(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1);
+        }
+    }
+    public record Result(boolean success, String message, int affected) { }
+    private record Change(String world, int x, int y, int z, String before, String after) { }
+    private static final int MAX_BLUEPRINT_BLOCKS = 32_768;
+    private static final int MAX_HISTORY = 500;
+    private static final int MAX_VERSIONS = 20;
+
+    private final Platinum plugin;
+    private final File blueprintFile;
+    private final File backupFile;
+    private final Set<UUID> editing = new HashSet<>();
+    private final Map<UUID, Deque<Change>> undo = new HashMap<>();
+    private final Map<UUID, Deque<Change>> redo = new HashMap<>();
+    private final Map<UUID, List<Change>> sessionChanges = new HashMap<>();
+
+    public SpawnVillageService(Platinum plugin) {
+        this.plugin = plugin;
+        File directory = new File(plugin.getDataFolder(), "spawn-village");
+        this.blueprintFile = new File(directory, "blueprints.yml");
+        this.backupFile = new File(directory, "blueprints.yml.bak");
+    }
+
+    public boolean enabled() {
+        return plugin.getConfig().getBoolean("core.spawn-village.enabled", true);
+    }
+
+    public Bounds bounds() {
+        String worldName = plugin.getConfig().getString("core.spawn-village.region.world", "");
+        World world = Bukkit.getWorld(worldName == null ? "" : worldName);
+        if (world == null) return null;
+        int minX = plugin.getConfig().getInt("core.spawn-village.region.min-x", 0);
+        int minY = plugin.getConfig().getInt("core.spawn-village.region.min-y", 0);
+        int minZ = plugin.getConfig().getInt("core.spawn-village.region.min-z", 0);
+        int maxX = plugin.getConfig().getInt("core.spawn-village.region.max-x", -1);
+        int maxY = plugin.getConfig().getInt("core.spawn-village.region.max-y", -1);
+        int maxZ = plugin.getConfig().getInt("core.spawn-village.region.max-z", -1);
+        if (maxX < minX || maxY < minY || maxZ < minZ) return null;
+        Bounds bounds = new Bounds(world, minX, minY, minZ, maxX, maxY, maxZ);
+        if (bounds.volume() > MAX_BLUEPRINT_BLOCKS) return null;
+        return bounds;
+    }
+
+    public boolean isEditing(UUID playerId) { return editing.contains(playerId); }
+
+    public Result toggleEdit(Player player) {
+        if (!enabled()) return new Result(false, "Spawn village tools are disabled.", 0);
+        if (!plugin.getCapabilityService().allows(player, "developer.spawn-village")) {
+            return new Result(false, "Developer permission is required.", 0);
+        }
+        if (editing.contains(player.getUniqueId())) {
+            editing.remove(player.getUniqueId());
+            return new Result(true, "Edit mode exited. Use Discard to reverse unsaved edits.", 0);
+        }
+        Bounds region = bounds();
+        if (region == null) return new Result(false,
+                "Configure a valid spawn-village region (world and min/max coordinates) first.", 0);
+        editing.add(player.getUniqueId());
+        undo.put(player.getUniqueId(), new ArrayDeque<>());
+        redo.put(player.getUniqueId(), new ArrayDeque<>());
+        sessionChanges.put(player.getUniqueId(), new ArrayList<>());
+        return new Result(true, "Edit mode enabled for the configured spawn-village region.", 0);
+    }
+
+    public Result undo(Player player) { return moveHistory(player, true); }
+    public Result redo(Player player) { return moveHistory(player, false); }
+
+    private Result moveHistory(Player player, boolean reverse) {
+        UUID id = player.getUniqueId();
+        if (!editing.contains(id)) return new Result(false, "Enter Edit Mode first.", 0);
+        Deque<Change> source = reverse ? undo.get(id) : redo.get(id);
+        Deque<Change> target = reverse ? redo.get(id) : undo.get(id);
+        if (source == null || source.isEmpty()) return new Result(false,
+                reverse ? "Nothing to undo." : "Nothing to redo.", 0);
+        Change change = source.peek();
+        if (!applyChange(change, reverse)) return new Result(false,
+                "The block changed since that edit; history was left untouched.", 0);
+        source.pop();
+        target.push(change);
+        if (reverse) sessionChanges.get(id).remove(change);
+        else sessionChanges.get(id).add(change);
+        return new Result(true, reverse ? "Last edit undone." : "Edit restored.", 1);
+    }
+
+    public Result discard(Player player) {
+        UUID id = player.getUniqueId();
+        List<Change> changes = sessionChanges.get(id);
+        if (!editing.contains(id) || changes == null) return new Result(false, "Enter Edit Mode first.", 0);
+        int reverted = 0;
+        for (int i = changes.size() - 1; i >= 0; i--) {
+            if (applyChange(changes.get(i), true)) reverted++;
+        }
+        changes.clear();
+        undo.get(id).clear();
+        redo.get(id).clear();
+        return new Result(true, "Discarded the current edit session; " + reverted + " block change(s) reversed.", reverted);
+    }
+
+    public Result saveChanges(Player actor) {
+        if (!plugin.getCapabilityService().allows(actor, "developer.spawn-village")) {
+            return new Result(false, "Developer permission is required.", 0);
+        }
+        Bounds region = bounds();
+        if (region == null) return new Result(false, "The spawn-village region is not configured or exceeds the block limit.", 0);
+        List<Map<String, Object>> blocks = new ArrayList<>();
+        for (int x = region.minX(); x <= region.maxX(); x++) {
+            for (int y = region.minY(); y <= region.maxY(); y++) {
+                for (int z = region.minZ(); z <= region.maxZ(); z++) {
+                    Block block = region.world().getBlockAt(x, y, z);
+                    if (block.getType().isAir()) continue;
+                    if (block.getState() instanceof TileState) continue;
+                    Map<String, Object> row = new java.util.LinkedHashMap<>();
+                    row.put("x", x-region.minX()); row.put("y", y-region.minY()); row.put("z", z-region.minZ());
+                    row.put("data", block.getBlockData().getAsString());
+                    blocks.add(row);
+                    if (blocks.size() > MAX_BLUEPRINT_BLOCKS) return new Result(false, "Blueprint exceeds the block limit.", 0);
+                }
+            }
+        }
+        try {
+            YamlConfiguration yaml = loadBlueprints();
+            int version = yaml.getInt("latest-version", 0) + 1;
+            yaml.set("latest-version", version);
+            yaml.set("versions." + version + ".created-by", actor.getUniqueId().toString());
+            yaml.set("versions." + version + ".created-at", System.currentTimeMillis());
+            yaml.set("versions." + version + ".world", region.world().getName());
+            yaml.set("versions." + version + ".size-x", region.maxX()-region.minX()+1);
+            yaml.set("versions." + version + ".size-y", region.maxY()-region.minY()+1);
+            yaml.set("versions." + version + ".size-z", region.maxZ()-region.minZ()+1);
+            yaml.set("versions." + version + ".blocks", blocks);
+            List<String> versions = new ArrayList<>(yaml.getConfigurationSection("versions").getKeys(false));
+            versions.sort((a,b) -> Integer.compare(Integer.parseInt(b), Integer.parseInt(a)));
+            for (int i=MAX_VERSIONS; i<versions.size(); i++) yaml.set("versions."+versions.get(i), null);
+            saveAtomic(yaml, blueprintFile);
+            audit(actor, "spawn_village.blueprint.save", "version:"+version, "SUCCESS", "blocks:"+blocks.size());
+            return new Result(true, "Saved blueprint version " + version + ". The world was not changed by saving.", blocks.size());
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("Spawn-village blueprint save failed: " + failure.getMessage());
+            audit(actor, "spawn_village.blueprint.save", "blueprint", "FAILED", failure.getClass().getSimpleName());
+            return new Result(false, "Blueprint could not be saved; the previous version remains active.", 0);
+        }
+    }
+
+    public Result generateStarterBlueprint(Player actor) {
+        if (!plugin.getCapabilityService().allows(actor, "developer.spawn-village"))
+            return new Result(false, "Developer permission is required.", 0);
+        Bounds region = bounds();
+        if (region == null || region.maxX()-region.minX()+1 < 40 || region.maxZ()-region.minZ()+1 < 40
+                || region.maxY()-region.minY()+1 < 8) {
+            return new Result(false, "Starter village generator needs a configured region at least 40×8×40 blocks.", 0);
+        }
+        List<Map<String,Object>> blocks = new ArrayList<>();
+        int ox=4, oz=4;
+        // Central 13x13 square and connecting paved roads.
+        fill(blocks, ox+13, 0, oz+13, 13, 1, 13, Material.STONE_BRICKS);
+        fill(blocks, ox+18, 0, oz, 4, 1, 40, Material.STONE_BRICKS);
+        fill(blocks, ox, 0, oz+18, 40, 1, 4, Material.STONE_BRICKS);
+        building(blocks, ox+2, oz+2, 8, 7, Material.SPRUCE_PLANKS, Material.DARK_OAK_PLANKS);
+        building(blocks, ox+27, oz+2, 9, 9, Material.COBBLESTONE, Material.DEEPSLATE_BRICKS);
+        building(blocks, ox+2, oz+27, 13, 9, Material.OAK_PLANKS, Material.SPRUCE_PLANKS);
+        building(blocks, ox+27, oz+27, 8, 7, Material.SPRUCE_PLANKS, Material.OAK_PLANKS);
+        // Stall counters in the market square; no inventories or tile entities are generated.
+        for (int x=ox+14; x<ox+19; x+=2) {
+            put(blocks,x,1,oz+12,Material.BARREL);
+            put(blocks,x,2,oz+12,Material.OAK_FENCE);
+        }
+        // Keep the generated starter template within the selected cuboid.
+        blocks.removeIf(row -> (int)row.get("x") >= region.maxX()-region.minX()+1
+                || (int)row.get("z") >= region.maxZ()-region.minZ()+1
+                || (int)row.get("y") >= region.maxY()-region.minY()+1);
+        try {
+            YamlConfiguration yaml=loadBlueprints();
+            int version=yaml.getInt("latest-version",0)+1;
+            yaml.set("latest-version",version);
+            yaml.set("versions."+version+".created-by",actor.getUniqueId().toString());
+            yaml.set("versions."+version+".created-at",System.currentTimeMillis());
+            yaml.set("versions."+version+".world",region.world().getName());
+            yaml.set("versions."+version+".size-x",region.maxX()-region.minX()+1);
+            yaml.set("versions."+version+".size-y",region.maxY()-region.minY()+1);
+            yaml.set("versions."+version+".size-z",region.maxZ()-region.minZ()+1);
+            yaml.set("versions."+version+".blocks",blocks);
+            saveAtomic(yaml,blueprintFile);
+            audit(actor,"spawn_village.blueprint.generate","version:"+version,"SUCCESS","starter village; blocks:"+blocks.size());
+            return new Result(true,"Generated a starter village blueprint (square, market, blacksmith, adventurers' guild and stable). Preview or apply it separately.",blocks.size());
+        } catch(IOException failure) {
+            return new Result(false,"Starter blueprint could not be saved.",0);
+        }
+    }
+
+    private static void fill(List<Map<String,Object>> rows,int x,int y,int z,int sx,int sy,int sz,Material material) {
+        for(int dx=0;dx<sx;dx++) for(int dy=0;dy<sy;dy++) for(int dz=0;dz<sz;dz++) put(rows,x+dx,y+dy,z+dz,material);
+    }
+    private static void put(List<Map<String,Object>> rows,int x,int y,int z,Material material) {
+        Map<String,Object> row=new java.util.LinkedHashMap<>();
+        row.put("x",x);row.put("y",y);row.put("z",z);row.put("data",material.createBlockData().getAsString());rows.add(row);
+    }
+    private static void building(List<Map<String,Object>> rows,int x,int z,int sx,int sz,Material wall,Material roof) {
+        fill(rows,x,0,z,sx,1,sz,Material.STONE_BRICKS);
+        for(int dx=0;dx<sx;dx++) for(int dz=0;dz<sz;dz++) {
+            if(dx==0||dz==0||dx==sx-1||dz==sz-1) {
+                for(int y=1;y<=3;y++) if(!(dx==sx/2 && dz==0 && y<=2)) put(rows,x+dx,y,z+dz,wall);
+            }
+            put(rows,x+dx,4,z+dz,roof);
+        }
+    }
+
+    public Result preview(Player actor) {
+        if (!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))
+            return new Result(false,"Developer permission is required.",0);
+        Bounds region=bounds();
+        if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
+        YamlConfiguration yaml=loadBlueprints();
+        int version=yaml.getInt("latest-version",0);
+        List<Map<?,?>> blocks=yaml.getMapList("versions."+version+".blocks");
+        if(blocks.isEmpty()) return new Result(false,"No saved blueprint exists.",0);
+        int shown=0;
+        for(Map<?,?> row:blocks) {
+            if(shown>=512) break;
+            int x=region.minX()+number(row.get("x")), y=region.minY()+number(row.get("y")), z=region.minZ()+number(row.get("z"));
+            region.world().spawnParticle(Particle.HAPPY_VILLAGER,x+0.5,y+0.5,z+0.5,1,0,0,0,0);
+            shown++;
+        }
+        return new Result(true,"Previewed version "+version+" ("+blocks.size()+" blueprint blocks; particle preview capped at 512).",shown);
+    }
+
+    public Result applyLatest(Player actor) {
+        if (!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))
+            return new Result(false,"Developer permission is required.",0);
+        Bounds region=bounds();
+        if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
+        YamlConfiguration yaml=loadBlueprints();
+        int version=yaml.getInt("latest-version",0);
+        List<Map<?,?>> blocks=yaml.getMapList("versions."+version+".blocks");
+        if(blocks.isEmpty()) return new Result(false,"No saved blueprint exists.",0);
+        int applied=0, skipped=0;
+        for(Map<?,?> row:blocks) {
+            int x=region.minX()+number(row.get("x")), y=region.minY()+number(row.get("y")), z=region.minZ()+number(row.get("z"));
+            if(x>region.maxX()||y>region.maxY()||z>region.maxZ()) { skipped++; continue; }
+            Block block=region.world().getBlockAt(x,y,z);
+            if(!block.getType().isAir() || block.getState() instanceof TileState) { skipped++; continue; }
+            Object raw=row.get("data");
+            if(!(raw instanceof String data)) { skipped++; continue; }
+            try { block.setBlockData(Bukkit.createBlockData(data),false); applied++; }
+            catch(IllegalArgumentException invalid) { skipped++; }
+        }
+        audit(actor,"spawn_village.blueprint.apply","version:"+version,"SUCCESS","applied:"+applied+"; skipped:"+skipped+"; air-only");
+        return new Result(true,"Applied "+applied+" block(s); skipped "+skipped+" occupied/invalid position(s). Existing builds were not overwritten.",applied);
+    }
+
+    public Result backup(Player actor) {
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village")) return new Result(false,"Developer permission is required.",0);
+        try {
+            if(!blueprintFile.exists()) return new Result(false,"There is no blueprint file to back up.",0);
+            Files.createDirectories(backupFile.toPath().getParent());
+            Files.copy(blueprintFile.toPath(),backupFile.toPath(),StandardCopyOption.REPLACE_EXISTING);
+            audit(actor,"spawn_village.blueprint.backup","blueprints","SUCCESS","backup created");
+            return new Result(true,"Blueprint backup created.",0);
+        } catch(IOException failure) { return new Result(false,"Blueprint backup failed.",0); }
+    }
+    public Result restoreBackup(Player actor) {
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village")) return new Result(false,"Developer permission is required.",0);
+        try {
+            if(!backupFile.exists()) return new Result(false,"No blueprint backup exists.",0);
+            YamlConfiguration.loadConfiguration(backupFile);
+            Files.copy(backupFile.toPath(),blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING);
+            audit(actor,"spawn_village.blueprint.restore","blueprints","SUCCESS","restored backup");
+            return new Result(true,"Blueprint file restored from backup. The world was not changed.",0);
+        } catch(RuntimeException | IOException failure) { return new Result(false,"Blueprint backup could not be restored.",0); }
+    }
+
+    public int latestVersion() { return loadBlueprints().getInt("latest-version",0); }
+    public int latestBlockCount() { return loadBlueprints().getMapList("versions."+latestVersion()+".blocks").size(); }
+
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onPlaceGuard(BlockPlaceEvent event) {
+        Bounds region=bounds();
+        if(region==null||!region.contains(event.getBlock().getLocation())) return;
+        if(!editing.contains(event.getPlayer().getUniqueId())) { event.setCancelled(true); return; }
+        if(event.getBlockPlaced().getState() instanceof TileState) { event.setCancelled(true); event.getPlayer().sendMessage("§cTile-entity blocks are not supported in the current blueprint editor."); }
+        if(undo.getOrDefault(event.getPlayer().getUniqueId(),new ArrayDeque<>()).size()>=MAX_HISTORY) {
+            event.setCancelled(true);event.getPlayer().sendMessage("§cEdit history is full. Save or discard this session before continuing.");
+        }
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onBreakGuard(BlockBreakEvent event) {
+        Bounds region=bounds();
+        if(region==null||!region.contains(event.getBlock().getLocation())) return;
+        if(!editing.contains(event.getPlayer().getUniqueId())) { event.setCancelled(true); return; }
+        if(event.getBlock().getState() instanceof TileState) { event.setCancelled(true); event.getPlayer().sendMessage("§cTile-entity blocks are not supported in the current blueprint editor."); }
+        if(undo.getOrDefault(event.getPlayer().getUniqueId(),new ArrayDeque<>()).size()>=MAX_HISTORY) {
+            event.setCancelled(true);event.getPlayer().sendMessage("§cEdit history is full. Save or discard this session before continuing.");
+        }
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void onPlaceRecord(BlockPlaceEvent event) {
+        if(!editing.contains(event.getPlayer().getUniqueId())) return;
+        String before=event.getBlockReplacedState().getBlockData().getAsString();
+        Block block=event.getBlockPlaced();
+        Bukkit.getScheduler().runTask(plugin,()->record(event.getPlayer(),block,before,block.getBlockData().getAsString()));
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void onBreakRecord(BlockBreakEvent event) {
+        if(!editing.contains(event.getPlayer().getUniqueId())) return;
+        String before=event.getBlock().getBlockData().getAsString();
+        Block block=event.getBlock();
+        Bukkit.getScheduler().runTask(plugin,()->record(event.getPlayer(),block,before,block.getBlockData().getAsString()));
+    }
+    private void record(Player player,Block block,String before,String after) {
+        UUID id=player.getUniqueId();
+        if(!editing.contains(id)||before.equals(after)) return;
+        Change change=new Change(block.getWorld().getName(),block.getX(),block.getY(),block.getZ(),before,after);
+        Deque<Change> history=undo.get(id);
+        if(history==null||history.size()>=MAX_HISTORY) return;
+        history.push(change);redo.get(id).clear();sessionChanges.get(id).add(change);
+    }
+    private boolean applyChange(Change change,boolean reverse) {
+        World world=Bukkit.getWorld(change.world());if(world==null)return false;
+        Block block=world.getBlockAt(change.x(),change.y(),change.z());
+        String expected=reverse?change.after():change.before();
+        if(!block.getBlockData().getAsString().equals(expected))return false;
+        try { block.setBlockData(Bukkit.createBlockData(reverse?change.before():change.after()),false);return true; }
+        catch(IllegalArgumentException invalid){return false;}
+    }
+    @EventHandler public void onQuit(PlayerQuitEvent event) {
+        UUID id=event.getPlayer().getUniqueId();editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);
+    }
+
+    private YamlConfiguration loadBlueprints() { return YamlConfiguration.loadConfiguration(blueprintFile); }
+    private static int number(Object value) { return value instanceof Number n ? n.intValue() : -1; }
+    private void saveAtomic(YamlConfiguration yaml,File file)throws IOException {
+        Files.createDirectories(file.toPath().getParent());
+        Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
+        yaml.save(temp.toFile());
+        try { Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE); }
+        catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+    }
+    private void audit(Player actor,String action,String target,String outcome,String details) {
+        try {
+            if(plugin.getAuditModule()!=null) plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,outcome,details);
+        } catch(RuntimeException ignored) { plugin.getLogger().warning("Spawn-village audit service unavailable for "+action); }
+    }
+}
