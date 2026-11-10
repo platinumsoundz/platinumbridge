@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.junit.jupiter.api.extension.ExtendWith(org.mockbukkit.mockbukkit.MockBukkitExtension.class)
 class MarketplaceLedgerTest {
     @TempDir Path temporaryDirectory;
 
