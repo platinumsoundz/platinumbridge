@@ -67,6 +67,20 @@ class MarketplaceLedgerTest {
     }
 
     @Test
+    void duplicateOfferIdentifierCannotOverwriteAnExistingOffer() throws Exception {
+        UUID seller = UUID.randomUUID(), firstBuyer = UUID.randomUUID(), secondBuyer = UUID.randomUUID();
+        String listingId = UUID.randomUUID().toString(), offerId = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(listingId, seller, "Seller", "misc", new BigDecimal("20.00"),
+                100L, 10_000L, 2, new ItemStack(Material.EMERALD));
+        ledger.activate(listingId);
+        ledger.addOffer(listingId, offerId, firstBuyer, new BigDecimal("15.00"), 200L, 9_000L);
+        assertThrows(IllegalArgumentException.class, () -> ledger.addOffer(listingId, offerId,
+                secondBuyer, new BigDecimal("18.00"), 300L, 9_000L));
+        assertEquals(firstBuyer, ledger.offer(listingId, offerId).buyer());
+    }
+
+    @Test
     void cancellingListingReturnsEscrowedItemThroughMailbox() throws Exception {
         UUID seller = UUID.randomUUID();
         String id = UUID.randomUUID().toString();
