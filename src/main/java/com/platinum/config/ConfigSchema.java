@@ -17,6 +17,22 @@ public final class ConfigSchema {
     private record Rule(String path, Kind kind, double minimum, double maximum, Object fallback) { }
 
     private static final List<Rule> RULES = List.of(
+            // Adventure and vehicle module services may load while their gameplay remains opt-in.
+            new Rule("core.adventure.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.adventure.bestiary.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.adventure.pets.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.adventure.pets.maximum-per-player", Kind.INTEGER, 1, 10, 3),
+            new Rule("core.adventure.exploration.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.adventure.exploration.maximum-biomes", Kind.INTEGER, 1, 512, 256),
+            new Rule("core.adventure.activities.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.adventure.activities.interval-minutes", Kind.INTEGER, 5, 10_080, 60),
+            new Rule("core.adventure.activities.duration-minutes", Kind.INTEGER, 1, 1_440, 20),
+            new Rule("core.adventure.activities.kills-to-complete", Kind.INTEGER, 1, 1_000, 10),
+            new Rule("core.adventure.activities.reward-xp", Kind.LONG, 0, 1_000_000, 50L),
+            new Rule("core.vehicles.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.vehicles.garage.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.vehicles.racing.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.vehicles.racing.reward-xp", Kind.LONG, 0, 1_000_000, 25L),
             new Rule("core.progression.base-xp-per-level", Kind.LONG, 1, 1_000_000_000L, 100L),
             new Rule("core.progression.increment-per-level", Kind.LONG, 0, 1_000_000_000L, 50L),
             new Rule("core.progression.maximum-level", Kind.INTEGER, 1, 1_000_000, 1_000_000),
