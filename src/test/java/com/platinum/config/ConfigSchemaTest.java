@@ -201,6 +201,8 @@ class ConfigSchemaTest {
         config.set("core.vehicles.garage.enabled", false);
         config.set("core.vehicles.racing.enabled", false);
         config.set("core.vehicles.racing.reward-xp", 25L);
+        config.set("core.dungeons.enabled", false);
+        config.set("core.dungeons.arena.enabled", false);
 
         assertTrue(ConfigSchema.validate(config).isEmpty());
     }
