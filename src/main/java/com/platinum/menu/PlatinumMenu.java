@@ -671,6 +671,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner only)."));
         inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
         if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,ChatColor.RED+"Report a Player","Choose a player and submit a private report for staff review."));
+        if(plugin.getCapabilityService().allows(player,"moderator.reports.review"))inventory.setItem(25,button(Material.WRITABLE_BOOK,ChatColor.DARK_RED+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityClick(Player player,int slot){
@@ -690,6 +691,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
         if(slot==22){openCommunityPlayers(player,"mail");return;}
         if(slot==24&&plugin.getConfig().getBoolean("core.community.reports.enabled",true)){openCommunityPlayers(player,"report");return;}
+        if(slot==25&&plugin.getCapabilityService().allows(player,"moderator.reports.review")){openReports(player);return;}
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
     private void openCommunityPlayers(Player player,String action){
@@ -879,7 +881,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
     private void handleReportsClick(Player player,String payload,int slot){
         if(!plugin.getCapabilityService().allows(player,"moderator.reports.review")){openMain(player);return;}
-        if(slot==49){openDeveloperCentre(player);return;}
+        if(slot==49){if(plugin.getCapabilityService().allows(player,"admin.panel")||plugin.getCapabilityService().allows(player,"developer.tools"))openDeveloperCentre(player);else openCommunity(player);return;}
         int index=slot-9;if(index<0||index>=36||payload==null)return;
         List<String> ids=payload.isBlank()?List.of():List.of(payload.split(","));
         if(index>=ids.size())return;
