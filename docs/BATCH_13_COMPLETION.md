@@ -21,4 +21,4 @@ Focused test sources were added or extended for pure rules, including the restar
 
 **Not performed:** merge, release, deployment, MineKeep changes, live configuration changes, player-data migration or legacy-plugin removal.
 
-**Next source batch:** Batch 14 — companions and vehicles.
+**Next source batch:** Batch 15 is now source-complete; Batch 16 is next. Batch 14 — companions and vehicles — remains ON HOLD by Owner decision.
