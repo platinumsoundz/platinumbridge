@@ -20,8 +20,8 @@ public final class ModerationStore {
     public static YamlConfiguration load(File primary) throws IOException {
         Path primaryPath = primary.toPath();
         Path backupPath = backupPath(primaryPath);
-        if (!Files.exists(primaryPath)) {
-            if (!Files.exists(backupPath)) return new YamlConfiguration();
+        if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            if (!Files.exists(backupPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return new YamlConfiguration();
             YamlConfiguration recovered = loadFile(backupPath);
             restoreBackup(backupPath, primaryPath);
             return recovered;
