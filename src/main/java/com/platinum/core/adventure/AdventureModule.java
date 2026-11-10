@@ -110,27 +110,28 @@ public final class AdventureModule implements PlatinumModule, Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onMobDeath(EntityDeathEvent event) {
-        if (!(event.getEntity() instanceof Monster monster) || event.getEntity().getKiller() == null
-                || !enabled("bestiary.enabled")) return;
+        if (!(event.getEntity() instanceof Monster monster) || event.getEntity().getKiller() == null) return;
         Player killer = event.getEntity().getKiller();
         String species = monster.getType().name().toLowerCase(Locale.ROOT);
-        PlayerProfile bestiaryProfile = null;
-        long previous = 0L, previousDiscoveries = 0L;
-        try {
-            bestiaryProfile = profile(killer);
-            String key = "adventure.bestiary." + species;
-            previous = bestiaryProfile.longStatistic(key);
-            previousDiscoveries = bestiaryProfile.longStatistic("adventure.bestiary.discovered");
-            bestiaryProfile.addLongStatistic(key, 1L);
-            if (previous == 0L) bestiaryProfile.addLongStatistic("adventure.bestiary.discovered", 1L);
-            save(killer, bestiaryProfile);
-            if (previous == 0L) killer.sendMessage(ChatColor.LIGHT_PURPLE + "Bestiary discovery: " + species.replace('_', ' ') + "!");
-        } catch (RuntimeException failure) {
-            if (bestiaryProfile != null) {
-                bestiaryProfile.setLongStatistic("adventure.bestiary." + species, previous);
-                bestiaryProfile.setLongStatistic("adventure.bestiary.discovered", previousDiscoveries);
+        if (enabled("bestiary.enabled")) {
+            PlayerProfile bestiaryProfile = null;
+            long previous = 0L, previousDiscoveries = 0L;
+            try {
+                bestiaryProfile = profile(killer);
+                String key = "adventure.bestiary." + species;
+                previous = bestiaryProfile.longStatistic(key);
+                previousDiscoveries = bestiaryProfile.longStatistic("adventure.bestiary.discovered");
+                bestiaryProfile.addLongStatistic(key, 1L);
+                if (previous == 0L) bestiaryProfile.addLongStatistic("adventure.bestiary.discovered", 1L);
+                save(killer, bestiaryProfile);
+                if (previous == 0L) killer.sendMessage(ChatColor.LIGHT_PURPLE + "Bestiary discovery: " + species.replace('_', ' ') + "!");
+            } catch (RuntimeException failure) {
+                if (bestiaryProfile != null) {
+                    bestiaryProfile.setLongStatistic("adventure.bestiary." + species, previous);
+                    bestiaryProfile.setLongStatistic("adventure.bestiary.discovered", previousDiscoveries);
+                }
+                plugin.getLogger().warning("Bestiary progress could not be saved: " + failure.getMessage());
             }
-            plugin.getLogger().warning("Bestiary progress could not be saved: " + failure.getMessage());
         }
         advanceActivity(killer, monster.getType().name());
     }
