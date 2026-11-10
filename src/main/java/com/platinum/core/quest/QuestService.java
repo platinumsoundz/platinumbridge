@@ -68,7 +68,8 @@ public final class QuestService implements Listener {
             new Challenge("daily_crafter","Daily Artisan","Craft ten items today.","craft_item","daily",10,80,Material.CRAFTING_TABLE),
             new Challenge("weekly_event","Community Helper","Contribute to three world events this week.","event_participant","weekly",3,100,Material.CLOCK),
             new Challenge("weekly_archaeology","Careful Excavator","Brush five suspicious blocks this week.","archaeology","weekly",5,120,Material.BRUSH),
-            new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.CHEST));
+            new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.CHEST),
+            new Challenge("weekly_courier","Community Courier","Send five messages through the Platinum Mailbox this week.","deliver_item","weekly",5,75,Material.PAPER));
     private static final Map<String, Set<String>> QUEST_PREREQUISITES = Map.of(
             "archaeology", Set.of("explore_biome"),
             "treasure_hunter", Set.of("archaeology"),
@@ -85,7 +86,8 @@ public final class QuestService implements Listener {
             new Quest("interact_npc","Meet the Locals","Speak with a village resident.",Material.EMERALD,1,25),
             new Quest("survive_night","A Safe Night","Rest through a night in a bed.",Material.RED_BED,1,35),
             new Quest("archaeology","Careful Excavation","Brush three suspicious sand or gravel blocks.",Material.BRUSH,3,80),
-            new Quest("treasure_hunter","Buried Secrets","Discover a buried treasure chest.",Material.TREASURE_CHEST,1,100));
+            new Quest("treasure_hunter","Buried Secrets","Discover a buried treasure chest.",Material.CHEST,1,100),
+            new Quest("deliver_item","Message Runner","Send a message through the Platinum Mailbox.",Material.PAPER,1,45));
     private record AchievementGrant(String id, Achievement achievement, long previousFlag,
                                      long previousTotal, long previousPoints, ContentId cosmetic,
                                      boolean alreadyOwned) { }
