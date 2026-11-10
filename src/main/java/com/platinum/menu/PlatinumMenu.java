@@ -550,6 +550,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         item.setItemMeta(meta);
     }
 
+    /** Opens the standard player-facing menu; available to every player. */
+    public void openPlayerMenu(Player player) {
+        if (player == null || !player.isOnline()) return;
+        openMain(player);
+    }
+
     private void openMain(Player player) {
         Inventory inventory = createInventory(MenuPage.MAIN, legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge");
         boolean tradingEnabled = tradingEnabled();
