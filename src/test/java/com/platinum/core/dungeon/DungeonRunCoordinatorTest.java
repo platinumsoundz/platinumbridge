@@ -43,6 +43,18 @@ class DungeonRunCoordinatorTest {
         assertEquals(DungeonRunCoordinator.State.INTERRUPTED, service.snapshot(second.id()).state());
     }
 
+    @Test void partyCapacityAndLeaderDepartureCancelSafely() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        var run = service.create("party-run", "crypt", leader, 2, 1_000L, 600_000L);
+        for (int index = 0; index < DungeonRunCoordinator.MAXIMUM_PARTICIPANTS - 1; index++) {
+            assertTrue(service.join(run.id(), UUID.randomUUID(), 2_000L));
+        }
+        assertFalse(service.join(run.id(), UUID.randomUUID(), 2_000L));
+        assertTrue(service.leave(run.id(), leader, 3_000L));
+        assertEquals(DungeonRunCoordinator.State.CANCELLED, service.snapshot(run.id()).state());
+    }
+
     @Test void invalidAndOversizedRunsAreRejected() {
         DungeonRunCoordinator service = new DungeonRunCoordinator();
         UUID leader = UUID.randomUUID();
