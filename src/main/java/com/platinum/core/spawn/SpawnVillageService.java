@@ -176,6 +176,24 @@ public final class SpawnVillageService implements Listener {
         return plugin.getConfig().getBoolean("core.spawn-village.enabled", true);
     }
 
+    /** Returns true only when the saved spawn is inside the protected region and passes arrival safety checks. */
+    public boolean isSpawnReady() {
+        if (!enabled()) return false;
+        String path = "core.spawn-village.spawn-location.";
+        String worldName = plugin.getConfig().getString(path + "world", "");
+        World world = worldName == null || worldName.isBlank() ? null : Bukkit.getWorld(worldName);
+        if (world == null || !plugin.getConfig().contains(path + "x")) return false;
+        Bounds region = bounds();
+        if (region == null) return false;
+        Location target = new Location(world,
+                plugin.getConfig().getDouble(path + "x"),
+                plugin.getConfig().getDouble(path + "y"),
+                plugin.getConfig().getDouble(path + "z"),
+                (float) plugin.getConfig().getDouble(path + "yaw"),
+                (float) plugin.getConfig().getDouble(path + "pitch"));
+        return region.contains(target) && safeSpawnLocation(target);
+    }
+
     public Bounds bounds() {
         String worldName = plugin.getConfig().getString("core.spawn-village.region.world", "");
         World world = Bukkit.getWorld(worldName == null ? "" : worldName);
