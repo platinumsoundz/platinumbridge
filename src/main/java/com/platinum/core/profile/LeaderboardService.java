@@ -64,7 +64,8 @@ public final class LeaderboardService {
         long total = 0L;
         for (String id : ids) {
             try {
-                total = Math.addExact(total, profile.longStatistic(prefix + id + ".level"));
+                // Every registered skill/profession starts at level one.
+                total = Math.addExact(total, Math.max(1L, profile.longStatistic(prefix + id + ".level")));
             } catch (ArithmeticException overflow) {
                 return Long.MAX_VALUE;
             }
