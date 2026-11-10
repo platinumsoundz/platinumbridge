@@ -154,7 +154,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
      */
     public boolean showOwnedBossBar(Player player, String ownerId, String title,
                                     BarColor color, BarStyle style, double progress) {
-        if (!enabled || player == null || !player.isOnline() || ownerId == null
+        if (!enabled || !plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)
+                || player == null || !player.isOnline() || ownerId == null
                 || !ownerId.matches("[a-z0-9][a-z0-9_-]{0,31}")
                 || title == null || color == null || style == null
                 || !Double.isFinite(progress)) return false;
