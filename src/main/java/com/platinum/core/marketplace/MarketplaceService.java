@@ -1,0 +1,475 @@
+package com.platinum.core.marketplace;
+
+import com.platinum.Platinum;
+import com.platinum.core.economy.EconomyService;
+import com.platinum.core.economy.EconomyTransferResult;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
+
+/** Player storefronts, fixed-price listings, offers, settlement and durable mailbox. */
+public final class MarketplaceService implements Listener {
+    private static final BigDecimal MAX_PRICE = new BigDecimal("1000000000000.00");
+    private static final UUID FEE_ACCOUNT = UUID.nameUUIDFromBytes(
+            "platinum:economy:marketplace-fees".getBytes(StandardCharsets.UTF_8));
+
+    public record ListingView(String id, UUID seller, String sellerName, String category,
+                              BigDecimal price, long expiresAt, ItemStack item,
+                              int pendingOffers) {
+        public ListingView { item = item.clone(); }
+        @Override public ItemStack item() { return item.clone(); }
+    }
+    public record OfferView(String id, String listingId, UUID buyer, BigDecimal amount,
+                            long expiresAt, String state) { }
+    public record CreateResult(boolean successful, String listingId, String message) { }
+    public record PurchaseResult(boolean successful, String message) { }
+
+    private final Platinum plugin;
+    private final EconomyService economy;
+    private final MarketplaceLedger ledger;
+    private final NamespacedKey escrowKey;
+    private final NamespacedKey deliveryKey;
+
+    public MarketplaceService(Platinum plugin, EconomyService economy) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.economy = Objects.requireNonNull(economy, "economy");
+        try {
+            this.ledger = new MarketplaceLedger(plugin.getDataFolder().toPath().resolve("marketplace/marketplace.yml"));
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not open durable marketplace ledger.", failure);
+        }
+        this.escrowKey = new NamespacedKey(plugin, "marketplace_listing_escrow");
+        this.deliveryKey = new NamespacedKey(plugin, "marketplace_mail_delivery");
+        recoverSettlements();
+    }
+
+    public CreateResult createListing(Player seller, int sourceSlot, BigDecimal rawPrice,
+                                      String rawCategory, long durationHours) {
+        requirePrimaryThread();
+        if (seller == null || !seller.isOnline()) return new CreateResult(false, null, "You must be online.");
+        if (sourceSlot < 0 || sourceSlot >= 36) return new CreateResult(false, null, "Choose an item from your main inventory.");
+        BigDecimal price;
+        try {
+            if (rawPrice == null || rawPrice.signum() <= 0 || rawPrice.compareTo(MAX_PRICE) > 0) {
+                return new CreateResult(false, null, "Price must be positive and within the economy limit.");
+            }
+            price = rawPrice.setScale(2, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException invalid) {
+            return new CreateResult(false, null, "Prices can have at most two decimal places.");
+        }
+        String category = rawCategory == null ? "misc" : rawCategory.trim().toLowerCase(Locale.ROOT);
+        if (!category.matches("[a-z0-9_-]{1,24}")) {
+            return new CreateResult(false, null, "Category must use 1–24 letters, numbers, dashes or underscores.");
+        }
+        long duration = Math.max(1L, Math.min(720L, durationHours));
+        long now = System.currentTimeMillis();
+        long expiresAt = Math.addExact(now, Math.multiplyExact(duration, 3_600_000L));
+        long activeCount = ledger.listingsFor(seller.getUniqueId()).stream()
+                .filter(value -> value.state() == MarketplaceLedger.ListingState.ACTIVE
+                        || value.state() == MarketplaceLedger.ListingState.PREPARED
+                        || value.state() == MarketplaceLedger.ListingState.SETTLING).count();
+        int maxListings = Math.max(1, Math.min(50,
+                plugin.getConfig().getInt("core.marketplace.maximum-listings-per-player", 10)));
+        if (activeCount >= maxListings) return new CreateResult(false, null, "You have reached your active listing limit.");
+        ItemStack original = seller.getInventory().getItem(sourceSlot);
+        if (original == null || original.getType().isAir()) return new CreateResult(false, null, "That inventory slot is empty.");
+        ItemStack snapshot = original.clone();
+        String id = UUID.randomUUID().toString();
+        try {
+            ledger.createListing(id, seller.getUniqueId(), seller.getName(), category,
+                    price, now, expiresAt, sourceSlot, snapshot);
+            ItemStack marked = snapshot.clone();
+            var meta = marked.getItemMeta();
+            if (meta == null) throw new IllegalStateException("Item metadata is unavailable for escrow.");
+            meta.getPersistentDataContainer().set(escrowKey, PersistentDataType.STRING, id);
+            marked.setItemMeta(meta);
+            seller.getInventory().setItem(sourceSlot, marked);
+            seller.getInventory().setItem(sourceSlot, null);
+            ledger.activate(id);
+            seller.updateInventory();
+            return new CreateResult(true, id, "Listing created. The item is held safely until sale, cancellation or expiry.");
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("[Marketplace] Listing " + id + " needs recovery: " + failure.getMessage());
+            seller.sendMessage("§eYour listing is being reconciled. Do not move or discard any marked item.");
+            return new CreateResult(false, id, "The listing could not be fully committed; recovery has been recorded.");
+        }
+    }
+
+    public PurchaseResult buyNow(Player buyer, String listingId) {
+        requirePrimaryThread();
+        if (buyer == null || !buyer.isOnline()) return new PurchaseResult(false, "You must be online to buy.");
+        MarketplaceLedger.Listing listing = ledger.listing(listingId);
+        if (!available(listing, buyer)) return new PurchaseResult(false, "That listing is unavailable.");
+        return settle(listing, buyer.getUniqueId(), listing.price(), null);
+    }
+
+    public boolean offer(Player buyer, String listingId, BigDecimal rawAmount) {
+        requirePrimaryThread();
+        if (buyer == null || !buyer.isOnline()) return false;
+        MarketplaceLedger.Listing listing = ledger.listing(listingId);
+        if (!available(listing, buyer)) return false;
+        BigDecimal amount;
+        try {
+            amount = rawAmount.setScale(2, RoundingMode.UNNECESSARY);
+            if (amount.signum() <= 0 || amount.compareTo(MAX_PRICE) > 0) return false;
+        } catch (RuntimeException invalid) {
+            return false;
+        }
+        BigDecimal balance = economy.balance(buyer.getUniqueId());
+        if (balance == null || balance.compareTo(amount) < 0) return false;
+        long now = System.currentTimeMillis();
+        long offerMinutes = Math.max(5L, Math.min(1440L,
+                plugin.getConfig().getLong("core.marketplace.offer-expiry-minutes", 120L)));
+        String offerId = UUID.randomUUID().toString();
+        try {
+            ledger.addOffer(listingId, offerId, buyer.getUniqueId(), amount, now,
+                    Math.addExact(now, Math.multiplyExact(offerMinutes, 60_000L)));
+            buyer.sendMessage("§aOffer sent. Funds are not reserved; your balance is checked again if the seller accepts.");
+            Player seller = Bukkit.getPlayer(listing.seller());
+            if (seller != null) seller.sendMessage("§6" + buyer.getName() + " offered " + amount
+                    + " for your listing " + listingId + ". Use /platinum market offers.");
+            return true;
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().warning("[Marketplace] Could not save offer: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    public PurchaseResult acceptOffer(Player seller, String listingId, String offerId) {
+        requirePrimaryThread();
+        if (seller == null || !seller.isOnline()) return new PurchaseResult(false, "You must be online.");
+        MarketplaceLedger.Listing listing = ledger.listing(listingId);
+        MarketplaceLedger.Offer offer = ledger.offer(listingId, offerId);
+        if (listing == null || !listing.seller().equals(seller.getUniqueId())
+                || listing.state() != MarketplaceLedger.ListingState.ACTIVE
+                || offer == null || offer.state() != MarketplaceLedger.OfferState.PENDING
+                || offer.expiresAt() <= System.currentTimeMillis()) {
+            return new PurchaseResult(false, "That offer is no longer available.");
+        }
+        return settle(listing, offer.buyer(), offer.amount(), offerId);
+    }
+
+    public boolean declineOffer(Player seller, String listingId, String offerId) {
+        requirePrimaryThread();
+        MarketplaceLedger.Listing listing = ledger.listing(listingId);
+        if (listing == null || seller == null || !listing.seller().equals(seller.getUniqueId())) return false;
+        try {
+            ledger.setOfferState(listingId, offerId, MarketplaceLedger.OfferState.DECLINED);
+            return true;
+        } catch (IOException failure) {
+            plugin.getLogger().warning("[Marketplace] Could not decline offer: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    public boolean cancelListing(Player seller, String listingId) {
+        requirePrimaryThread();
+        MarketplaceLedger.Listing listing = ledger.listing(listingId);
+        if (listing == null || seller == null || !listing.seller().equals(seller.getUniqueId())
+                || listing.state() != MarketplaceLedger.ListingState.ACTIVE) return false;
+        try {
+            ledger.returnListing(listingId, false);
+            deliverMailbox(seller);
+            return true;
+        } catch (IOException failure) {
+            plugin.getLogger().warning("[Marketplace] Could not cancel listing " + listingId + ": " + failure.getMessage());
+            return false;
+        }
+    }
+
+    public List<ListingView> search(String query, String category, int limit) {
+        String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        if (needle.length() > 64) needle = needle.substring(0, 64);
+        String categoryFilter = category == null ? "" : category.trim().toLowerCase(Locale.ROOT);
+        String finalNeedle = needle;
+        return ledger.activeListings().stream()
+                .filter(value -> value.expiresAt() > System.currentTimeMillis())
+                .filter(value -> categoryFilter.isBlank() || value.category().equals(categoryFilter))
+                .filter(value -> finalNeedle.isBlank()
+                        || value.sellerName().toLowerCase(Locale.ROOT).contains(finalNeedle)
+                        || value.item().getType().name().toLowerCase(Locale.ROOT).contains(finalNeedle)
+                        || value.category().contains(finalNeedle))
+                .sorted(Comparator.comparing(MarketplaceLedger.Listing::price)
+                        .thenComparing(Comparator.comparingLong(MarketplaceLedger.Listing::createdAt).reversed()))
+                .limit(Math.max(1, Math.min(100, limit)))
+                .map(value -> new ListingView(value.id(), value.seller(), value.sellerName(),
+                        value.category(), value.price(), value.expiresAt(), value.item(),
+                        (int) ledger.offersForListing(value.id()).stream()
+                                .filter(offer -> offer.state() == MarketplaceLedger.OfferState.PENDING).count()))
+                .toList();
+    }
+
+    public List<ListingView> myListings(Player player) {
+        if (player == null) return List.of();
+        return ledger.listingsFor(player.getUniqueId()).stream()
+                .filter(value -> value.state() == MarketplaceLedger.ListingState.ACTIVE
+                        || value.state() == MarketplaceLedger.ListingState.SETTLING)
+                .map(value -> new ListingView(value.id(), value.seller(), value.sellerName(),
+                        value.category(), value.price(), value.expiresAt(), value.item(),
+                        (int) ledger.offersForListing(value.id()).stream()
+                                .filter(offer -> offer.state() == MarketplaceLedger.OfferState.PENDING).count()))
+                .toList();
+    }
+
+    public List<OfferView> offersFor(Player seller) {
+        if (seller == null) return List.of();
+        return ledger.listingsFor(seller.getUniqueId()).stream()
+                .flatMap(listing -> ledger.offersForListing(listing.id()).stream()
+                        .filter(offer -> offer.state() == MarketplaceLedger.OfferState.PENDING)
+                        .map(offer -> new OfferView(offer.id(), listing.id(), offer.buyer(),
+                                offer.amount(), offer.expiresAt(), offer.state().name())))
+                .toList();
+    }
+
+    public int pendingDeliveries(Player player) {
+        return player == null ? 0 : ledger.pendingParcels(player.getUniqueId()).size();
+    }
+
+    public void deliverMailbox(Player player) {
+        requirePrimaryThread();
+        if (player == null || !player.isOnline()) return;
+        clearResolvedDeliveryMarkers(player);
+        for (MarketplaceLedger.Parcel parcel : ledger.pendingParcels(player.getUniqueId())) {
+            if (hasDeliveryMarker(player, parcel.id())) {
+                markDelivered(player, parcel.id());
+                continue;
+            }
+            ItemStack item = parcel.item();
+            if (item == null || !canFit(player.getInventory(), item)) continue;
+            var meta = item.getItemMeta();
+            if (meta == null) continue;
+            meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, parcel.id());
+            item.setItemMeta(meta);
+            if (!player.getInventory().addItem(item).isEmpty()) continue;
+            markDelivered(player, parcel.id());
+        }
+        player.updateInventory();
+    }
+
+    public void recoverPlayer(Player player) {
+        requirePrimaryThread();
+        if (player == null || !player.isOnline()) return;
+        for (MarketplaceLedger.Listing listing : ledger.listingsFor(player.getUniqueId())) {
+            if (listing.state() != MarketplaceLedger.ListingState.PREPARED) continue;
+            ItemStack marked = findEscrowMarker(player, listing.id());
+            try {
+                if (marked != null) {
+                    removeEscrowMarker(player, listing.id());
+                    ledger.activate(listing.id());
+                } else {
+                    ItemStack source = player.getInventory().getItem(listing.sourceSlot());
+                    if (sameItem(source, listing.item())) ledger.cancelPrepared(listing.id());
+                    else ledger.activate(listing.id());
+                }
+            } catch (IOException | RuntimeException failure) {
+                plugin.getLogger().severe("[Marketplace] Could not recover prepared listing "
+                        + listing.id() + ": " + failure.getMessage());
+            }
+        }
+        recoverSettlements();
+        deliverMailbox(player);
+    }
+
+    public void tick() {
+        requirePrimaryThread();
+        long now = System.currentTimeMillis();
+        for (MarketplaceLedger.Listing listing : ledger.expiredActive(now)) {
+            try {
+                ledger.returnListing(listing.id(), true);
+                Player seller = Bukkit.getPlayer(listing.seller());
+                if (seller != null) deliverMailbox(seller);
+            } catch (IOException failure) {
+                plugin.getLogger().warning("[Marketplace] Could not expire listing " + listing.id()
+                        + ": " + failure.getMessage());
+            }
+        }
+        for (MarketplaceLedger.Listing listing : ledger.listings()) {
+            if (listing.state() != MarketplaceLedger.ListingState.ACTIVE) continue;
+            for (MarketplaceLedger.Offer offer : ledger.offersForListing(listing.id())) {
+                if (offer.state() == MarketplaceLedger.OfferState.PENDING && offer.expiresAt() <= now) {
+                    try { ledger.setOfferState(listing.id(), offer.id(), MarketplaceLedger.OfferState.EXPIRED); }
+                    catch (IOException failure) {
+                        plugin.getLogger().warning("[Marketplace] Could not expire offer " + offer.id());
+                    }
+                }
+            }
+        }
+        recoverSettlements();
+        for (Player player : Bukkit.getOnlinePlayers()) deliverMailbox(player);
+    }
+
+    public List<MarketplaceLedger.Receipt> receipts(Player player, int limit) {
+        return player == null ? List.of() : ledger.receiptsFor(player.getUniqueId(), limit);
+    }
+
+    private PurchaseResult settle(MarketplaceLedger.Listing listing, UUID buyer,
+                                  BigDecimal gross, String offerId) {
+        if (buyer == null || buyer.equals(listing.seller())) return new PurchaseResult(false, "Invalid buyer.");
+        BigDecimal fee = marketplaceFee(gross);
+        String transactionId = "marketplace:settle:" + listing.id();
+        try {
+            ledger.beginSettlement(listing.id(), buyer, gross, transactionId, offerId);
+        } catch (IOException | RuntimeException failure) {
+            return new PurchaseResult(false, "The listing could not be reserved safely.");
+        }
+        EconomyTransferResult transfer = economy.transfer(buyer, listing.seller(), gross, fee,
+                fee.signum() > 0 ? FEE_ACCOUNT : null, transactionId,
+                "Marketplace listing " + listing.id());
+        if (!transfer.successful() && transfer.status() != EconomyTransferResult.Status.DUPLICATE_TRANSACTION) {
+            try { ledger.restoreActive(listing.id()); }
+            catch (IOException failure) {
+                plugin.getLogger().severe("[Marketplace] Payment rejected but listing state needs recovery: " + listing.id());
+            }
+            return new PurchaseResult(false, transfer.message());
+        }
+        try {
+            ledger.completeSettlement(listing.id(), fee, System.currentTimeMillis());
+            Player recipient = Bukkit.getPlayer(buyer);
+            if (recipient != null) deliverMailbox(recipient);
+            Player seller = Bukkit.getPlayer(listing.seller());
+            if (seller != null) seller.sendMessage("§aYour marketplace listing sold for " + gross
+                    + " (fee " + fee + ", net " + gross.subtract(fee) + ").");
+            return new PurchaseResult(true, "Purchase settled. Your item is in your Marketplace Mailbox if it did not fit.");
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("[Marketplace] Payment " + transactionId
+                    + " committed but listing settlement is pending recovery: " + failure.getMessage());
+            return new PurchaseResult(true, "Payment is committed. Your item delivery is being recovered; do not pay again.");
+        }
+    }
+
+    private void recoverSettlements() {
+        for (MarketplaceLedger.Listing listing : ledger.listings()) {
+            if (listing.state() != MarketplaceLedger.ListingState.SETTLING
+                    || listing.transactionId() == null) continue;
+            try {
+                if (economy.hasProcessedTransaction(listing.transactionId())) {
+                    BigDecimal fee = marketplaceFee(listing.settlementAmount());
+                    ledger.completeSettlement(listing.id(), fee, System.currentTimeMillis());
+                } else {
+                    ledger.restoreActive(listing.id());
+                }
+            } catch (IOException | RuntimeException failure) {
+                plugin.getLogger().severe("[Marketplace] Settlement recovery needs manual review for "
+                        + listing.id() + ": " + failure.getMessage());
+            }
+        }
+    }
+
+    private BigDecimal marketplaceFee(BigDecimal gross) {
+        BigDecimal rate;
+        try {
+            rate = new BigDecimal(plugin.getConfig().getString("core.marketplace.fee-percent", "0.05"));
+        } catch (RuntimeException invalid) {
+            rate = new BigDecimal("0.05");
+        }
+        if (rate.signum() < 0 || rate.compareTo(new BigDecimal("0.20")) > 0) {
+            rate = new BigDecimal("0.05");
+        }
+        BigDecimal fee = gross.multiply(rate).setScale(2, RoundingMode.HALF_UP);
+        if (fee.compareTo(gross) >= 0) fee = gross.subtract(new BigDecimal("0.01")).max(BigDecimal.ZERO);
+        return fee;
+    }
+
+    private boolean available(MarketplaceLedger.Listing listing, Player buyer) {
+        return listing != null && listing.state() == MarketplaceLedger.ListingState.ACTIVE
+                && listing.expiresAt() > System.currentTimeMillis()
+                && !listing.seller().equals(buyer.getUniqueId());
+    }
+
+    private void markDelivered(Player player, String parcelId) {
+        try {
+            ledger.markParcelDelivered(parcelId);
+            removeDeliveryMarker(player, parcelId);
+        } catch (IOException failure) {
+            plugin.getLogger().warning("[Marketplace] Delivery receipt remains pending for " + parcelId);
+        }
+    }
+
+    private void clearResolvedDeliveryMarkers(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            String id = item.getItemMeta().getPersistentDataContainer()
+                    .get(deliveryKey, PersistentDataType.STRING);
+            if (id == null) continue;
+            boolean pending = ledger.pendingParcels(player.getUniqueId()).stream()
+                    .anyMatch(parcel -> parcel.id().equals(id));
+            if (!pending) removeDeliveryMarker(player, id);
+        }
+    }
+
+    private boolean hasDeliveryMarker(Player player, String id) {
+        return findMarker(player, deliveryKey, id) != null;
+    }
+    private ItemStack findEscrowMarker(Player player, String id) {
+        return findMarker(player, escrowKey, id);
+    }
+    private ItemStack findMarker(Player player, NamespacedKey key, String id) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.hasItemMeta()) continue;
+            if (id.equals(item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING))) return item;
+        }
+        return null;
+    }
+    private void removeEscrowMarker(Player player, String id) {
+        removeMarkedItem(player, escrowKey, id, false);
+    }
+    private void removeDeliveryMarker(Player player, String id) {
+        removeMarkedItem(player, deliveryKey, id, true);
+    }
+    private void removeMarkedItem(Player player, NamespacedKey key, String id, boolean keepItem) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack item = contents[slot];
+            if (item == null || !item.hasItemMeta()) continue;
+            var meta = item.getItemMeta();
+            if (!id.equals(meta.getPersistentDataContainer().get(key, PersistentDataType.STRING))) continue;
+            if (!keepItem) {
+                player.getInventory().setItem(slot, null);
+            } else {
+                meta.getPersistentDataContainer().remove(key);
+                item.setItemMeta(meta);
+                player.getInventory().setItem(slot, item);
+            }
+        }
+    }
+    private boolean sameItem(ItemStack current, ItemStack snapshot) {
+        return current != null && snapshot != null && current.getAmount() == snapshot.getAmount()
+                && current.isSimilar(snapshot);
+    }
+    private boolean canFit(Inventory inventory, ItemStack item) {
+        int remaining = item.getAmount();
+        for (ItemStack existing : inventory.getStorageContents()) {
+            if (existing == null || existing.getType().isAir()) {
+                remaining -= item.getMaxStackSize();
+            } else if (existing.isSimilar(item)) {
+                remaining -= Math.max(0, existing.getMaxStackSize() - existing.getAmount());
+            }
+            if (remaining <= 0) return true;
+        }
+        return false;
+    }
+    private static void requirePrimaryThread() {
+        if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Marketplace operations must run on the server thread.");
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTask(plugin, () -> recoverPlayer(event.getPlayer()));
+    }
+}
