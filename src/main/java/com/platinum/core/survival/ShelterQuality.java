@@ -8,11 +8,21 @@ public final class ShelterQuality {
 
     private ShelterQuality() { }
 
+    private static void validateCounts(int solidRoofBlocks, int totalRoofBlocks,
+                                       int solidWallBlocks, int totalWallBlocks,
+                                       int insulatingBlocks, int heatSources) {
+        validateCounts(solidRoofBlocks, totalRoofBlocks, solidWallBlocks, totalWallBlocks,
+                insulatingBlocks, heatSources);
+    }
+
     public static Assessment assess(int solidRoofBlocks, int totalRoofBlocks,
                                     int solidWallBlocks, int totalWallBlocks,
                                     boolean roofDirectlyAbovePlayer) {
-        return assess(solidRoofBlocks, totalRoofBlocks, solidWallBlocks, totalWallBlocks,
-                roofDirectlyAbovePlayer, 0, 0, false);
+        validateCounts(solidRoofBlocks, totalRoofBlocks, solidWallBlocks, totalWallBlocks, 0, 0);
+        double roof = (double) solidRoofBlocks / totalRoofBlocks;
+        double enclosure = (double) solidWallBlocks / totalWallBlocks;
+        double quality = Math.max(0.0D, Math.min(100.0D, (roof * 70.0D) + (enclosure * 30.0D)));
+        return new Assessment(quality, roof, enclosure, roofDirectlyAbovePlayer, 0.0D, false);
     }
 
     public static Assessment assess(int solidRoofBlocks, int totalRoofBlocks,
