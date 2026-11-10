@@ -43,6 +43,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleBalance(sender, args);
             return true;
         }
+        if (args.length > 0 && "pay".equalsIgnoreCase(args[0])) {
+            handlePay(sender, args);
+            return true;
+        }
+        if (args.length > 0 && "market".equalsIgnoreCase(args[0])) {
+            handleMarket(sender, args);
+            return true;
+        }
+        if (args.length > 0 && "guildbank".equalsIgnoreCase(args[0])) {
+            handleGuildBank(sender, args);
+            return true;
+        }
         if (args.length > 0 && "economy".equalsIgnoreCase(args[0])) {
             handleEconomyReconciliation(sender, args);
             return true;
@@ -290,6 +302,220 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival [status|give]");
     }
 
+
+    private void handleEconomyReconciliation(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.config")) return;
+        if (args.length != 2 || !("reconcile".equalsIgnoreCase(args[1])
+                || "analytics".equalsIgnoreCase(args[1]))) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum economy reconcile|analytics");
+            return;
+        }
+        try {
+            var summary = plugin.getEconomyModule().service().journalSummary();
+            sender.sendMessage(ChatColor.GOLD + "Platinum Economy • Journal Analytics");
+            sender.sendMessage(ChatColor.WHITE + "Journal transactions: " + summary.transactionCount());
+            sender.sendMessage(ChatColor.GREEN + "Deposits: " + summary.depositCount()
+                    + " • Total: " + summary.depositTotal().toPlainString());
+            sender.sendMessage(ChatColor.YELLOW + "Withdrawals: " + summary.withdrawalCount()
+                    + " • Total: " + summary.withdrawalTotal().toPlainString());
+            sender.sendMessage(ChatColor.AQUA + "Transfers: " + summary.transferCount()
+                    + " • Volume: " + summary.transferVolume().toPlainString());
+            sender.sendMessage(ChatColor.GRAY + "Net creation/destruction (journalled deposits minus withdrawals): "
+                    + summary.depositTotal().subtract(summary.withdrawalTotal()).toPlainString());
+            sender.sendMessage(ChatColor.GRAY + "Read-only totals; player-to-player transfers do not create currency.");
+            if (plugin.getAuditModule() != null) {
+                boolean recorded = plugin.getAuditModule().audit().record(sender.getName(),
+                        sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "economy.reconciliation.view", "native-journal", "SUCCESS",
+                        "transactions=" + summary.transactionCount() + ", transfers=" + summary.transferCount());
+                if (!recorded) plugin.getLogger().warning("Audit queue rejected economy reconciliation view.");
+            }
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(ChatColor.RED + "Economy analytics are unavailable. Check diagnostics.");
+            plugin.getLogger().warning("[Economy] Reconciliation report failed: " + unavailable.getMessage());
+        }
+    }
+
+    private void handlePay(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Player-to-player payments are only available in-game.");
+            return;
+        }
+        if (args.length != 3) {
+            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum pay <online-player> <amount>");
+            return;
+        }
+        Player recipient = Bukkit.getPlayerExact(args[1]);
+        if (recipient == null || recipient.equals(player)) {
+            player.sendMessage(ChatColor.RED + "Choose another player who is currently online.");
+            return;
+        }
+        java.math.BigDecimal amount;
+        try {
+            amount = new java.math.BigDecimal(args[2]).setScale(2, java.math.RoundingMode.UNNECESSARY);
+            if (amount.signum() <= 0 || amount.compareTo(new java.math.BigDecimal("1000000000000.00")) > 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException | ArithmeticException invalid) {
+            player.sendMessage(ChatColor.RED + "Enter a positive amount with no more than two decimal places.");
+            return;
+        }
+        var result = plugin.getEconomyModule().service().transfer(player.getUniqueId(),
+                recipient.getUniqueId(), amount, java.math.BigDecimal.ZERO, null,
+                "player-pay:" + java.util.UUID.randomUUID(), "Player payment");
+        if (!result.successful()) {
+            player.sendMessage(ChatColor.RED + "Payment failed: " + result.message());
+            return;
+        }
+        player.sendMessage(ChatColor.GREEN + "Sent " + amount.toPlainString() + " to " + recipient.getName() + ".");
+        recipient.sendMessage(ChatColor.GREEN + "Received " + amount.toPlainString() + " from " + player.getName() + ".");
+    }
+
+    private void handleGuildBank(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Guild bank actions are only available in-game.");
+            return;
+        }
+        if (args.length < 2 || "help".equalsIgnoreCase(args[1])) {
+            player.sendMessage(ChatColor.GOLD + "Guild Bank");
+            player.sendMessage(ChatColor.YELLOW + "/platinum guildbank balance");
+            player.sendMessage(ChatColor.YELLOW + "/platinum guildbank deposit <amount>");
+            player.sendMessage(ChatColor.YELLOW + "/platinum guildbank withdraw <amount> (owner/officer)");
+            return;
+        }
+        var bank = plugin.getMarketplaceModule().guildBank();
+        if ("balance".equalsIgnoreCase(args[1]) && args.length == 2) {
+            java.math.BigDecimal balance = bank.balance(player.getUniqueId());
+            player.sendMessage(balance == null ? ChatColor.RED + "You must belong to a guild."
+                    : ChatColor.GOLD + "Guild bank balance: " + balance.toPlainString());
+            return;
+        }
+        if (args.length != 3 || !("deposit".equalsIgnoreCase(args[1]) || "withdraw".equalsIgnoreCase(args[1]))) {
+            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum guildbank deposit|withdraw <amount>");
+            return;
+        }
+        java.math.BigDecimal amount;
+        try {
+            amount = new java.math.BigDecimal(args[2]).setScale(2, java.math.RoundingMode.UNNECESSARY);
+            if (amount.signum() <= 0 || amount.compareTo(new java.math.BigDecimal("1000000000000.00")) > 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException | ArithmeticException invalid) {
+            player.sendMessage(ChatColor.RED + "Enter a positive amount with no more than two decimal places.");
+            return;
+        }
+        String transaction = "guild-bank:" + java.util.UUID.randomUUID();
+        var result = "deposit".equalsIgnoreCase(args[1])
+                ? bank.deposit(player.getUniqueId(), amount, transaction)
+                : bank.withdraw(player.getUniqueId(), amount, transaction);
+        player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
+                : ChatColor.RED + "Guild bank transaction failed: " + result.message());
+        if (result.successful()) player.sendMessage(ChatColor.GOLD + "New personal balance: "
+                + result.senderBalanceAfter().toPlainString() + " • Guild bank: "
+                + bank.balance(player.getUniqueId()).toPlainString());
+    }
+
+    private void handleMarket(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("The player marketplace is only available in-game.");
+            return;
+        }
+        var market = plugin.getMarketplaceModule().service();
+        if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
+            player.sendMessage(ChatColor.GOLD + "Player Marketplace");
+            player.sendMessage(ChatColor.YELLOW + "/platinum market list <price> [category] [hours] - list held item");
+            player.sendMessage(ChatColor.YELLOW + "/platinum market search [item/category]");
+            player.sendMessage(ChatColor.YELLOW + "/platinum market buy <listing-id> | offer <listing-id> <amount>");
+            player.sendMessage(ChatColor.YELLOW + "/platinum market my | offers | accept|decline <listing-id> <offer-id>");
+            player.sendMessage(ChatColor.YELLOW + "/platinum market cancel <listing-id> | mailbox | receipts");
+            return;
+        }
+        switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
+            case "list" -> {
+                if (args.length < 3 || args.length > 5) {
+                    player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market list <price> [category] [hours]");
+                    return;
+                }
+                try {
+                    java.math.BigDecimal price = new java.math.BigDecimal(args[2]);
+                    String category = args.length >= 4 ? args[3] : "misc";
+                    long hours = args.length == 5 ? Long.parseLong(args[4]) : 72L;
+                    var result = market.createListing(player, player.getInventory().getHeldItemSlot(),
+                            price, category, hours);
+                    player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
+                            : ChatColor.RED + result.message());
+                    if (result.listingId() != null) player.sendMessage(ChatColor.GRAY + "Listing ID: " + result.listingId());
+                } catch (NumberFormatException invalid) {
+                    player.sendMessage(ChatColor.RED + "Price and duration must be valid numbers.");
+                }
+            }
+            case "search" -> {
+                String query = args.length >= 3 ? args[2] : "";
+                player.sendMessage(ChatColor.GOLD + "Marketplace listings:");
+                var results = market.search(query, "", 15);
+                if (results.isEmpty()) player.sendMessage(ChatColor.GRAY + "No matching active listings.");
+                for (var listing : results) player.sendMessage(ChatColor.YELLOW + listing.id()
+                        + ChatColor.GRAY + " • " + listing.item().getAmount() + "x " + listing.item().getType()
+                        + " • " + listing.price().toPlainString() + " • seller " + listing.sellerName()
+                        + " • " + listing.pendingOffers() + " offer(s)");
+            }
+            case "buy" -> {
+                if (args.length != 3) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market buy <listing-id>"); return; }
+                var result = market.buyNow(player, args[2]);
+                player.sendMessage(result.successful() ? ChatColor.GREEN + result.message() : ChatColor.RED + result.message());
+            }
+            case "offer" -> {
+                if (args.length != 4) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market offer <listing-id> <amount>"); return; }
+                try {
+                    boolean sent = market.offer(player, args[2], new java.math.BigDecimal(args[3]));
+                    player.sendMessage(sent ? ChatColor.GREEN + "Offer sent." : ChatColor.RED + "Offer could not be sent.");
+                } catch (NumberFormatException invalid) {
+                    player.sendMessage(ChatColor.RED + "Enter a valid offer amount.");
+                }
+            }
+            case "my" -> {
+                var listings = market.myListings(player);
+                player.sendMessage(ChatColor.GOLD + "Your active listings: " + listings.size());
+                for (var listing : listings) player.sendMessage(ChatColor.YELLOW + listing.id()
+                        + ChatColor.GRAY + " • " + listing.item().getType() + " • " + listing.price().toPlainString());
+            }
+            case "offers" -> {
+                var offers = market.offersFor(player);
+                player.sendMessage(ChatColor.GOLD + "Pending offers: " + offers.size());
+                for (var offer : offers) player.sendMessage(ChatColor.YELLOW + offer.listingId() + " / " + offer.id()
+                        + ChatColor.GRAY + " • " + offer.amount().toPlainString() + " • buyer " + offer.buyer());
+            }
+            case "accept", "decline" -> {
+                if (args.length != 4) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market accept|decline <listing-id> <offer-id>"); return; }
+                if ("accept".equalsIgnoreCase(args[1])) {
+                    var result = market.acceptOffer(player, args[2], args[3]);
+                    player.sendMessage(result.successful() ? ChatColor.GREEN + result.message() : ChatColor.RED + result.message());
+                } else {
+                    player.sendMessage(market.declineOffer(player, args[2], args[3])
+                            ? ChatColor.GREEN + "Offer declined." : ChatColor.RED + "Offer could not be declined.");
+                }
+            }
+            case "cancel" -> {
+                if (args.length != 3) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market cancel <listing-id>"); return; }
+                player.sendMessage(market.cancelListing(player, args[2])
+                        ? ChatColor.GREEN + "Listing cancelled; item returned to your mailbox."
+                        : ChatColor.RED + "Listing could not be cancelled.");
+            }
+            case "mailbox" -> {
+                int pending = market.pendingDeliveries(player);
+                market.deliverMailbox(player);
+                player.sendMessage(ChatColor.GREEN + "Mailbox checked. " + pending + " pending parcel(s); free inventory space if any remain.");
+            }
+            case "receipts" -> {
+                var receipts = market.receipts(player, 15);
+                player.sendMessage(ChatColor.GOLD + "Recent marketplace receipts: " + receipts.size());
+                for (var receipt : receipts) player.sendMessage(ChatColor.YELLOW + receipt.id()
+                        + ChatColor.GRAY + " • gross " + receipt.gross() + " • fee " + receipt.fee()
+                        + " • net " + receipt.net());
+            }
+            default -> player.sendMessage(ChatColor.YELLOW + "Unknown market action. Use /platinum market help.");
+        }
+    }
 
     private void handleTradeCommand(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
