@@ -1639,7 +1639,7 @@ public final class SurvivalModule implements PlatinumModule {
         BukkitTask task = medicalStationTasks.remove(playerId);
         if (task != null) task.cancel();
         Player player = Bukkit.getPlayer(playerId);
-        if (player != null) player.sendMessage("§e" + message);
+        if (player != null && message != null && !message.isBlank()) player.sendMessage("§e" + message);
     }
 
     private final class SurvivalListener implements Listener {
@@ -1916,8 +1916,14 @@ public final class SurvivalModule implements PlatinumModule {
         @EventHandler(priority = EventPriority.MONITOR)
         public void onDamage(EntityDamageEvent e) {
             if (!(e.getEntity() instanceof Player player)) return;
-            if (e.getFinalDamage() > 0.0D) {
-                cancelMedicalStationTreatment(player.getUniqueId(), "Treatment cancelled because you were hurt.");
+            if (e.getFinalDamage() > 0.0D
+                    && context.plugin().getConfig().getBoolean("core.survival.medical-station.cancel-on-damage", true)) {
+                UUID playerId = player.getUniqueId();
+                if (medicalStationTasks.containsKey(playerId)) {
+                    cancelMedicalStationTreatment(playerId, null);
+                    player.sendActionBar(net.kyori.adventure.text.Component.text(
+                            "Treatment interrupted by damage. Return to the medical station and try again."));
+                }
             }
             if (!isFeatureEnabled("injuries") || player.getGameMode() == GameMode.CREATIVE
                     || player.getGameMode() == GameMode.SPECTATOR) return;
