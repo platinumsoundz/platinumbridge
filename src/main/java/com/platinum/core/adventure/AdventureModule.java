@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Sittable;
 import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTameEvent;
@@ -61,29 +62,73 @@ public final class AdventureModule implements PlatinumModule, Listener {
         activeActivityEndsAt = 0L;
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTame(EntityTameEvent event) {
         if (!enabled("pets.enabled") || !(event.getOwner() instanceof Player owner)
                 || !(event.getEntity() instanceof Tameable tameable)) return;
         int limit = clamp(plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3), 1, 10);
-        if (ownedPetCount(owner.getUniqueId()) >= limit) {
-            event.setCancelled(true);
-            owner.sendMessage(ChatColor.RED + "Your companion limit is " + limit + ". Release a companion before taming another.");
-            return;
-        }
-        tameable.getPersistentDataContainer().set(petKey, PersistentDataType.BYTE, (byte) 1);
-        tameable.getPersistentDataContainer().set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
-        owner.sendMessage(ChatColor.GREEN + "Companion registered. Sneak and interact with your companion to make it sit or follow.");
         PlayerProfile profile = null;
-        long previousTamed = 0L;
+        long previousActive = 0L, previousTamed = 0L;
         try {
             profile = profile(owner);
+            previousActive = profile.longStatistic("adventure.pets.active");
             previousTamed = profile.longStatistic("adventure.pets.tamed");
-            profile.addLongStatistic("adventure.pets.tamed", 1L);
+            if (previousActive >= limit) {
+                event.setCancelled(true);
+                owner.sendMessage(ChatColor.RED + "Your companion limit is " + limit + ". Release a companion before taming another.");
+                return;
+            }
+            profile.setLongStatistic("adventure.pets.active", previousActive + 1L);
+            profile.setLongStatistic("adventure.pets.tamed", previousTamed + 1L);
             save(owner, profile);
+            tameable.getPersistentDataContainer().set(petKey, PersistentDataType.BYTE, (byte) 1);
+            tameable.getPersistentDataContainer().set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
+            owner.sendMessage(ChatColor.GREEN + "Companion registered. Sneak and interact with your companion to make it sit or follow.");
         } catch (RuntimeException failure) {
-            if (profile != null) profile.setLongStatistic("adventure.pets.tamed", previousTamed);
-            plugin.getLogger().warning("Companion statistic could not be saved: " + failure.getMessage());
+            if (profile != null) {
+                profile.setLongStatistic("adventure.pets.active", previousActive);
+                profile.setLongStatistic("adventure.pets.tamed", previousTamed);
+            }
+            event.setCancelled(true);
+            plugin.getLogger().warning("Companion ownership could not be saved; taming was cancelled: " + failure.getMessage());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onTameFinalized(EntityTameEvent event) {
+        if (!event.isCancelled() || !(event.getEntity() instanceof Tameable tameable)) return;
+        var data = tameable.getPersistentDataContainer();
+        if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
+        String owner = data.get(petOwnerKey, PersistentDataType.STRING);
+        try {
+            PlayerProfile profile = profile(UUID.fromString(owner));
+            profile.setLongStatistic("adventure.pets.active",
+                    Math.max(0L, profile.longStatistic("adventure.pets.active") - 1L));
+            profile.setLongStatistic("adventure.pets.tamed",
+                    Math.max(0L, profile.longStatistic("adventure.pets.tamed") - 1L));
+            save(profile);
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Cancelled companion taming rollback failed: " + failure.getMessage());
+        }
+        data.remove(petKey);
+        data.remove(petOwnerKey);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCompanionDeath(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Tameable tameable)) return;
+        var data = tameable.getPersistentDataContainer();
+        if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
+        String owner = data.get(petOwnerKey, PersistentDataType.STRING);
+        try {
+            PlayerProfile profile = profile(UUID.fromString(owner));
+            profile.setLongStatistic("adventure.pets.active",
+                    Math.max(0L, profile.longStatistic("adventure.pets.active") - 1L));
+            save(profile);
+            Player onlineOwner = plugin.getServer().getPlayer(UUID.fromString(owner));
+            if (onlineOwner != null) onlineOwner.sendMessage(ChatColor.RED + "One of your registered companions has died.");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion death could not update its owner profile: " + failure.getMessage());
         }
     }
 
@@ -275,16 +320,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
         } catch (RuntimeException failure) { return java.util.List.of("Exploration data unavailable."); }
     }
 
-    public int ownedPetCount(UUID ownerId) {
-        int count = 0;
-        for (var world : plugin.getServer().getWorlds()) {
-            for (var entity : world.getEntities()) {
-                if (!(entity instanceof Tameable tameable)) continue;
-                String owner = tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING);
-                if (ownerId.toString().equals(owner)) count++;
-            }
-        }
-        return count;
+    public int ownedPetCount(Player player) {
+        try { return (int) Math.min(Integer.MAX_VALUE, profile(player).longStatistic("adventure.pets.active")); }
+        catch (RuntimeException failure) { return 0; }
     }
 
     public String activeActivity() {
@@ -297,14 +335,18 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 && plugin.getConfig().getBoolean("core.adventure." + feature, false);
     }
 
-    private PlayerProfile profile(Player player) {
-        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId()); }
+    private PlayerProfile profile(Player player) { return profile(player.getUniqueId()); }
+
+    private PlayerProfile profile(UUID playerId) {
+        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(playerId); }
         catch (IOException failure) {
             throw new PlayerProfileService.ProfileStorageException("Could not load adventure profile.", failure);
         }
     }
 
-    private void save(Player player, PlayerProfile profile) {
+    private void save(Player player, PlayerProfile profile) { save(profile); }
+
+    private void save(PlayerProfile profile) {
         try { plugin.getPlayerProfileModule().profiles().save(profile); }
         catch (IOException failure) { throw new PlayerProfileService.ProfileStorageException("Could not save adventure profile.", failure); }
     }
