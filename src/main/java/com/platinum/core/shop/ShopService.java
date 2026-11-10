@@ -42,16 +42,20 @@ public final class ShopService implements Listener {
     private final Platinum plugin;
     private final Map<String, ShopProduct> products = new LinkedHashMap<>();
     private final ShopOrderLedger orders;
+    private final ShopSaleLedger sales;
     private final NamespacedKey deliveryKey;
+    private final NamespacedKey saleKey;
 
     public ShopService(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         try {
             this.orders = new ShopOrderLedger(plugin.getDataFolder().toPath().resolve("shop/purchases.yml"));
+            this.sales = new ShopSaleLedger(plugin.getDataFolder().toPath().resolve("shop/sales.yml"));
         } catch (IOException failure) {
             throw new IllegalStateException("Could not open durable shop purchase ledger.", failure);
         }
         this.deliveryKey = new NamespacedKey(plugin, "shop_delivery_order");
+        this.saleKey = new NamespacedKey(plugin, "shop_sale_order");
         reload();
     }
 
@@ -176,9 +180,7 @@ public final class ShopService implements Listener {
     public SaleResult sell(Player player, String productId) {
         requirePrimaryThread();
         Objects.requireNonNull(player, "player");
-        if (!player.isOnline()) {
-            return new SaleResult(false, null, 0, "You must be online to sell items.");
-        }
+        if (!player.isOnline()) return new SaleResult(false, null, 0, "You must be online to sell items.");
         ShopProduct product;
         try {
             product = products.get(normalizeId(productId));
@@ -186,46 +188,71 @@ public final class ShopService implements Listener {
             return new SaleResult(false, null, 0, "That product is unavailable.");
         }
         if (product == null) return new SaleResult(false, null, 0, "That product is unavailable.");
-        if (product.sellPrice().signum() <= 0) {
-            return new SaleResult(false, product, 0, "This item cannot be sold here.");
-        }
+        if (product.sellPrice().signum() <= 0) return new SaleResult(false, product, 0, "This item cannot be sold here.");
+
         Inventory inventory = player.getInventory();
-        ItemStack[] before = cloneContents(inventory.getStorageContents());
+        List<ShopSaleLedger.Line> lines = new ArrayList<>();
         int remaining = product.amount();
         for (int slot = 0; slot < inventory.getStorageContents().length && remaining > 0; slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack == null || stack.getType() != product.material() || stack.hasItemMeta()) continue;
             int take = Math.min(remaining, stack.getAmount());
-            if (take == stack.getAmount()) inventory.setItem(slot, null);
-            else {
-                ItemStack reduced = stack.clone();
-                reduced.setAmount(stack.getAmount() - take);
-                inventory.setItem(slot, reduced);
-            }
+            lines.add(new ShopSaleLedger.Line(slot, stack.clone(), take));
             remaining -= take;
         }
-        int sold = product.amount() - remaining;
         if (remaining > 0) {
-            inventory.setStorageContents(before);
             return new SaleResult(false, product, 0,
                     "You need the full bundle of " + product.amount() + " plain " + product.name() + ".");
         }
-        BigDecimal payout = product.sellPrice();
+
+        String saleId = UUID.randomUUID().toString();
+        String transactionId = "market:sell:" + saleId;
+        try {
+            sales.create(saleId, player.getUniqueId(), transactionId, product.sellPrice(), lines);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Shop] Could not persist sale intent: " + failure.getMessage());
+            return new SaleResult(false, product, 0, "The sale could not be safely started. Please try again.");
+        }
+
+        // Mark the exact source stacks before paying. If the process stops
+        // after the durable credit, the marker and original slot snapshots
+        // let join recovery finish the removal without paying twice.
+        for (ShopSaleLedger.Line line : lines) {
+            ItemStack tagged = line.original().clone();
+            var meta = tagged.getItemMeta();
+            meta.getPersistentDataContainer().set(saleKey, PersistentDataType.STRING, saleId);
+            tagged.setItemMeta(meta);
+            inventory.setItem(line.slot(), tagged);
+        }
+
         EconomyResult credit;
         try {
-            credit = plugin.getEconomyModule().service().deposit(player.getUniqueId(), payout,
-                    "market:sell:" + UUID.randomUUID(), "Marketplace sale: " + product.id() + " x" + sold);
+            credit = plugin.getEconomyModule().service().deposit(player.getUniqueId(), product.sellPrice(),
+                    transactionId, "Marketplace sale: " + product.id() + " x" + product.amount());
         } catch (RuntimeException failure) {
-            inventory.setStorageContents(before);
-            return new SaleResult(false, product, 0, "The sale failed; your items were restored.");
+            clearSaleMarkers(player, saleId);
+            setSaleState(saleId, ShopSaleLedger.State.CANCELLED);
+            return new SaleResult(false, product, 0, "The sale failed; your items were retained.");
         }
-        if (!credit.successful()) {
-            inventory.setStorageContents(before);
-            return new SaleResult(false, product, 0, "The sale payment failed; your items were restored.");
+        if (!credit.successful() && credit.status() != EconomyResult.Status.DUPLICATE_TRANSACTION) {
+            clearSaleMarkers(player, saleId);
+            setSaleState(saleId, ShopSaleLedger.State.CANCELLED);
+            return new SaleResult(false, product, 0, "The sale payment failed; your items were retained.");
         }
-        plugin.getLogger().info("[Shop] " + player.getUniqueId() + " sold " + product.id()
-                + " x" + sold + " for " + payout + ".");
-        return new SaleResult(true, product, sold, "Sold " + sold + " for " + payout + ".");
+
+        if (applySaleRemoval(player, saleId, lines)) {
+            setSaleState(saleId, ShopSaleLedger.State.APPLIED);
+            if (setSaleState(saleId, ShopSaleLedger.State.COMPLETE)) clearSaleMarkers(player, saleId);
+            plugin.getLogger().info("[Shop] " + player.getUniqueId() + " sold " + product.id()
+                    + " x" + product.amount() + " for " + product.sellPrice() + " (sale " + saleId + ").");
+            return new SaleResult(true, product, product.amount(),
+                    "Sold " + product.amount() + " for " + product.sellPrice() + ".");
+        }
+
+        plugin.getLogger().severe("[Shop] Paid sale " + saleId
+                + " requires inventory reconciliation; its receipt markers were retained.");
+        return new SaleResult(true, product, product.amount(),
+                "Sale paid. Your inventory is being reconciled; contact staff if the items remain.");
     }
 
     public PurchaseResult purchase(Player player, String productId) {
@@ -291,6 +318,7 @@ public final class ShopService implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         recoverDeliveries(event.getPlayer());
+        recoverSales(event.getPlayer());
     }
 
     /** Retry paid deliveries and reconcile orders interrupted between charge and receipt. */
@@ -329,6 +357,124 @@ public final class ShopService implements Listener {
             } else {
                 player.sendMessage("§aRecovered a paid shop delivery from your purchase history.");
             }
+        }
+    }
+
+
+    /** Reconcile marketplace sales whose wallet commit and inventory save were interrupted. */
+    public void recoverSales(Player player) {
+        requirePrimaryThread();
+        EconomyService economy = plugin.getEconomyModule().service();
+        for (ShopSaleLedger.Sale sale : sales.salesFor(player.getUniqueId())) {
+            boolean committed = economy.hasProcessedTransaction(sale.transactionId());
+            if (!committed) {
+                if (sale.state() == ShopSaleLedger.State.PREPARED) {
+                    clearSaleMarkers(player, sale.id());
+                    setSaleState(sale.id(), ShopSaleLedger.State.CANCELLED);
+                } else if (sale.state() != ShopSaleLedger.State.CANCELLED) {
+                    plugin.getLogger().severe("[Shop] Sale ledger says " + sale.state()
+                            + " but no committed economy transaction exists for " + sale.id()
+                            + "; manual review required.");
+                }
+                continue;
+            }
+            if (sale.state() == ShopSaleLedger.State.CANCELLED) {
+                plugin.getLogger().severe("[Shop] Committed sale " + sale.id()
+                        + " is marked cancelled; manual economy review required.");
+                continue;
+            }
+            if (sale.state() == ShopSaleLedger.State.COMPLETE) {
+                clearSaleMarkers(player, sale.id());
+                continue;
+            }
+            if (applySaleRemoval(player, sale.id(), sale.lines())) {
+                if (sale.state() == ShopSaleLedger.State.PREPARED) {
+                    setSaleState(sale.id(), ShopSaleLedger.State.APPLIED);
+                }
+                if (setSaleState(sale.id(), ShopSaleLedger.State.COMPLETE)) {
+                    clearSaleMarkers(player, sale.id());
+                    player.sendMessage("§aA pending marketplace sale was safely reconciled.");
+                }
+            } else {
+                player.sendMessage("§eA paid marketplace sale needs inventory reconciliation. Please contact staff.");
+            }
+        }
+    }
+
+    private boolean applySaleRemoval(Player player, String saleId, List<ShopSaleLedger.Line> lines) {
+        Inventory inventory = player.getInventory();
+        for (ShopSaleLedger.Line line : lines) {
+            ItemStack current = inventory.getItem(line.slot());
+            if (current == null || current.getType().isAir()) {
+                // An entirely sold stack may already have been saved as empty.
+                if (line.take() == line.original().getAmount()) continue;
+                continue;
+            }
+            if (current.getType() != line.original().getType()) return false;
+            String marker = current.hasItemMeta()
+                    ? current.getItemMeta().getPersistentDataContainer().get(saleKey, PersistentDataType.STRING)
+                    : null;
+            boolean tagged = saleId.equals(marker);
+            int originalAmount = line.original().getAmount();
+            if (!tagged && current.hasItemMeta()) return false;
+            if (current.getAmount() == originalAmount) {
+                if (!tagged) {
+                    var meta = current.getItemMeta();
+                    meta.getPersistentDataContainer().set(saleKey, PersistentDataType.STRING, saleId);
+                    current.setItemMeta(meta);
+                }
+                if (line.take() >= current.getAmount()) inventory.setItem(line.slot(), null);
+                else {
+                    current.setAmount(current.getAmount() - line.take());
+                    inventory.setItem(line.slot(), current);
+                }
+            } else if (current.getAmount() == originalAmount - line.take()) {
+                // The inventory reduction was saved before the sale ledger
+                // state update; leave the remaining stack for marker cleanup.
+                if (!tagged) {
+                    var meta = current.getItemMeta();
+                    meta.getPersistentDataContainer().set(saleKey, PersistentDataType.STRING, saleId);
+                    current.setItemMeta(meta);
+                    inventory.setItem(line.slot(), current);
+                }
+            } else if (tagged && current.getAmount() < originalAmount
+                    && current.getAmount() > originalAmount - line.take()) {
+                int alreadyRemoved = originalAmount - current.getAmount();
+                int stillToRemove = line.take() - alreadyRemoved;
+                if (stillToRemove >= current.getAmount()) inventory.setItem(line.slot(), null);
+                else {
+                    current.setAmount(current.getAmount() - stillToRemove);
+                    inventory.setItem(line.slot(), current);
+                }
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void clearSaleMarkers(Player player, String saleId) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack item = contents[slot];
+            if (item == null || !item.hasItemMeta()) continue;
+            var meta = item.getItemMeta();
+            String marker = meta.getPersistentDataContainer().get(saleKey, PersistentDataType.STRING);
+            if (!saleId.equals(marker)) continue;
+            meta.getPersistentDataContainer().remove(saleKey);
+            item.setItemMeta(meta);
+            player.getInventory().setItem(slot, item);
+        }
+    }
+
+    private boolean setSaleState(String saleId, ShopSaleLedger.State state) {
+        try {
+            sales.setState(saleId, state);
+            return true;
+        } catch (IOException failure) {
+            plugin.getLogger().severe("[Shop] Could not persist sale " + saleId + " state " + state + ": "
+                    + failure.getMessage());
+            return false;
         }
     }
 
@@ -558,4 +704,107 @@ final class ShopOrderLedger {
     enum State { PREPARED, PAID, DELIVERED, CANCELLED }
     record Order(String id, java.util.UUID owner, String transactionId, java.math.BigDecimal price,
                  State state, org.bukkit.inventory.ItemStack item) { }
+}
+
+
+/** Durable intent journal for marketplace item removals and wallet credits. */
+final class ShopSaleLedger {
+    private final java.nio.file.Path file;
+    private final org.bukkit.configuration.file.YamlConfiguration data =
+            new org.bukkit.configuration.file.YamlConfiguration();
+
+    ShopSaleLedger(java.nio.file.Path file) throws java.io.IOException {
+        this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        java.nio.file.Files.createDirectories(this.file.getParent());
+        if (java.nio.file.Files.exists(this.file)) {
+            try {
+                data.load(this.file.toFile());
+            } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+                throw new java.io.IOException("Shop sale ledger is invalid YAML; refusing to discard sale intents.", invalid);
+            }
+        }
+    }
+
+    synchronized void create(String id, java.util.UUID owner, String transactionId,
+                             java.math.BigDecimal payout, java.util.List<Line> lines) throws java.io.IOException {
+        String path = path(id);
+        if (data.contains(path) || owner == null || transactionId == null || transactionId.isBlank()
+                || payout == null || payout.signum() <= 0 || lines == null || lines.isEmpty()) {
+            throw new IllegalArgumentException("Invalid marketplace sale intent.");
+        }
+        data.set(path + ".id", id);
+        data.set(path + ".owner", owner.toString());
+        data.set(path + ".transaction", transactionId);
+        data.set(path + ".payout", payout.toPlainString());
+        data.set(path + ".state", State.PREPARED.name());
+        for (int index = 0; index < lines.size(); index++) {
+            Line line = lines.get(index);
+            data.set(path + ".items." + index + ".slot", line.slot());
+            data.set(path + ".items." + index + ".original", line.original().clone());
+            data.set(path + ".items." + index + ".take", line.take());
+        }
+        persist();
+    }
+
+    synchronized void setState(String id, State next) throws java.io.IOException {
+        String path = path(id);
+        State current = State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
+        boolean allowed = switch (current) {
+            case PREPARED -> next == State.APPLIED || next == State.CANCELLED;
+            case APPLIED -> next == State.COMPLETE;
+            case COMPLETE, CANCELLED -> false;
+        };
+        if (!allowed) throw new IllegalStateException("Invalid sale transition " + current + " -> " + next + ".");
+        data.set(path + ".state", next.name());
+        persist();
+    }
+
+    synchronized java.util.List<Sale> salesFor(java.util.UUID owner) {
+        org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("sales");
+        if (section == null) return java.util.List.of();
+        java.util.List<Sale> result = new java.util.ArrayList<>();
+        for (String id : section.getKeys(false)) {
+            String path = path(id);
+            if (!owner.toString().equals(data.getString(path + ".owner"))) continue;
+            org.bukkit.configuration.ConfigurationSection itemSection = data.getConfigurationSection(path + ".items");
+            java.util.List<Line> lines = new java.util.ArrayList<>();
+            if (itemSection != null) {
+                for (String index : itemSection.getKeys(false)) {
+                    org.bukkit.inventory.ItemStack original = data.getItemStack(path + ".items." + index + ".original");
+                    if (original == null) throw new IllegalStateException("Sale intent is missing an item snapshot.");
+                    lines.add(new Line(data.getInt(path + ".items." + index + ".slot"),
+                            original.clone(), data.getInt(path + ".items." + index + ".take")));
+                }
+            }
+            result.add(new Sale(id, owner, data.getString(path + ".transaction", ""),
+                    State.valueOf(data.getString(path + ".state", State.PREPARED.name())),
+                    java.util.List.copyOf(lines)));
+        }
+        return java.util.List.copyOf(result);
+    }
+
+    private String path(String id) {
+        if (id == null || !id.matches("[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid sale ID.");
+        return "sales." + id;
+    }
+
+    private void persist() throws java.io.IOException {
+        java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            try {
+                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (java.io.IOException failure) {
+            java.nio.file.Files.deleteIfExists(temporary);
+            throw failure;
+        }
+    }
+
+    enum State { PREPARED, APPLIED, COMPLETE, CANCELLED }
+    record Line(int slot, org.bukkit.inventory.ItemStack original, int take) { }
+    record Sale(String id, java.util.UUID owner, String transactionId, State state, java.util.List<Line> lines) { }
 }
