@@ -72,8 +72,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             leader.sendMessage(ChatColor.RED + "That activity is not available.");
             return false;
         }
-        if (!plugin.getConfig().getBoolean("core.quests.enabled", true) || !encounters.available()) {
-            leader.sendMessage(ChatColor.RED + "Dungeon encounters are currently unavailable.");
+        if (!plugin.getConfig().getBoolean("core.dungeons.enabled", false)
+                || (id.equals("arena") && !plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false))
+                || !plugin.getConfig().getBoolean("core.quests.enabled", true) || !encounters.available()) {
+            leader.sendMessage(ChatColor.RED + "This dungeon activity is disabled or its encounter service is unavailable.");
             return false;
         }
         if (runs.activeCount() >= MAXIMUM_ACTIVE_RUNS || activeMobCount() >= MAXIMUM_SPAWNED_MOBS) {
