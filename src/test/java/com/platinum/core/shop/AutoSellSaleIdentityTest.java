@@ -78,3 +78,23 @@ class ShopOrderLedgerRecoveryTest {
                 () -> ledger.setState("not-an-order-id", ShopOrderLedger.State.PAID));
     }
 }
+
+
+class SpawnerOwnershipRulesTest {
+    private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final UUID OTHER = UUID.fromString("00000000-0000-0000-0000-000000000002");
+
+    @Test
+    void onlyOwnerOrAdministratorCanBreakOwnedSpawner() {
+        assertTrue(SpawnerOwnershipRules.canBreak(OWNER.toString(), OWNER, false));
+        assertFalse(SpawnerOwnershipRules.canBreak(OWNER.toString(), OTHER, false));
+        assertTrue(SpawnerOwnershipRules.canBreak(OWNER.toString(), OTHER, true));
+    }
+
+    @Test
+    void missingOrMalformedOwnerFailsClosed() {
+        assertFalse(SpawnerOwnershipRules.canBreak(null, OWNER, false));
+        assertFalse(SpawnerOwnershipRules.canBreak("not-a-uuid", OWNER, false));
+        assertFalse(SpawnerOwnershipRules.canBreak(OWNER.toString(), null, false));
+    }
+}
