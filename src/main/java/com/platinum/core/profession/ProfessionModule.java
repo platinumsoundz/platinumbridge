@@ -18,6 +18,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.inventory.FurnaceExtractEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -190,6 +193,32 @@ public final class ProfessionModule implements PlatinumModule {
             if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player player)) return;
             String profession = craftProfession(event.getRecipe().getResult());
             if (profession != null) award(player, profession, reward(profession, 2L), null);
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onRefinedItemCollected(FurnaceExtractEvent event) {
+            Material result = event.getItemType();
+            if (isFood(result)) {
+                award(event.getPlayer(), "chef", reward("chef", 2L), null);
+            } else if (result.name().endsWith("_INGOT") || result.name().endsWith("_NUGGET")) {
+                award(event.getPlayer(), "blacksmith", reward("blacksmith", 2L), null);
+            } else if (result == Material.QUARTZ || result == Material.GLASS
+                    || result == Material.AMETHYST_SHARD) {
+                award(event.getPlayer(), "engineer", reward("engineer", 2L), null);
+            }
+        }
+
+        @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+        public void onSpecialistStationUse(InventoryClickEvent event) {
+            if (!(event.getWhoClicked() instanceof org.bukkit.entity.Player player)
+                    || event.getClickedInventory() != event.getView().getTopInventory()
+                    || event.getCurrentItem() == null || event.getCurrentItem().getType().isAir()) return;
+            InventoryType type = event.getView().getTopInventory().getType();
+            if (type == InventoryType.ANVIL && event.getRawSlot() == 2) {
+                award(player, "blacksmith", reward("blacksmith", 3L), null);
+            } else if (type == InventoryType.SMITHING && event.getRawSlot() == 3) {
+                award(player, "blacksmith", reward("blacksmith", 4L), null);
+            }
         }
 
         @EventHandler(ignoreCancelled = true)
