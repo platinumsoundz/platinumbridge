@@ -28,6 +28,8 @@ core:
     maximum-party-size: 5
     maximum-guild-size: 50
     maximum-mailbox-size: 50
+    reports:
+      enabled: true
   properties:
     enabled: true
     maximum-claims-per-player: 1
