@@ -114,7 +114,10 @@ public final class CombatRulesListener implements Listener {
         List<Map<?, ?>> configured = plugin.getConfig().getMapList("core.combat.safe-zones.regions");
         for (Map<?, ?> entry : configured) {
             try {
-                String world = String.valueOf(entry.get("world"));
+                Object worldValue = entry.get("world");
+                if (!(worldValue instanceof String world) || world.isBlank()) {
+                    throw new IllegalArgumentException("Missing safe-zone world name.");
+                }
                 zones.add(new CombatSafeZone(world,
                         number(entry, "min-x"), number(entry, "min-y"), number(entry, "min-z"),
                         number(entry, "max-x"), number(entry, "max-y"), number(entry, "max-z")));
