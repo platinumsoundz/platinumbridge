@@ -216,7 +216,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROFILE -> {
                 if (slot == 12) openSleeves(player);
                 else if (slot == 14) openProgress(player, true);
-                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
+                else if (slot == 10) openCharacterBuild(player);\n                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
                 else if (slot == BACK_SLOT) openMain(player);
             }
             case PROGRESSION -> {
@@ -1831,6 +1831,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Owned content definitions: " + profile.ownedContent().size(),
                 "Unique owned content instances: " + profile.contentInstances().size(),
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None")));
+        inventory.setItem(10, button(moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_DYE,
+                ChatColor.LIGHT_PURPLE + "Character Build", "Skill tree, specialisation and derived attributes."));
         inventory.setItem(12, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Loadout",
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None"),
                 "Select to view your Sleeve collection."));
@@ -1841,6 +1843,122 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "View each skill and its individual progression."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
+    }
+
+    private void openCharacterBuild(Player player) {
+        if (!moduleEnabled("character-build") || plugin.getCharacterBuildModule() == null
+                || !plugin.getCharacterBuildModule().enabled() || !moduleEnabled("profiles")) {
+            unavailable(player, "Character builds are currently unavailable.");
+            return;
+        }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) { unavailable(player, "Your Platinum profile is not loaded yet."); return; }
+        var service = plugin.getCharacterBuildModule().service();
+        Inventory inventory = createInventory(MenuPage.CHARACTER_BUILD, ChatColor.DARK_PURPLE + "Character Build");
+        inventory.setItem(4, button(Material.NETHER_STAR, ChatColor.LIGHT_PURPLE + "Your Build",
+                ChatColor.GRAY + "Available points: " + service.availablePoints(profile),
+                ChatColor.GRAY + "Spent points: " + service.spentPoints(profile),
+                ChatColor.GRAY + "Specialisation: " + (service.specialisation(profile).isEmpty()
+                        ? "Unselected" : service.specialisation(profile)),
+                ChatColor.GRAY + "Prestige: " + profile.longStatistic("build.prestige")));
+        int[] slots = {10, 11, 12, 13, 14, 15};
+        int index = 0;
+        for (var node : service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
+                com.platinum.core.profile.CharacterBuildService.Node::id)).toList()) {
+            boolean unlocked = service.isUnlocked(profile, node.id());
+            boolean canUnlock = service.canUnlock(profile, node.id());
+            List<String> lore = new ArrayList<>();
+            lore.add(ChatColor.GRAY + "Cost: " + node.cost() + " build point");
+            if (node.prerequisite() != null) lore.add(ChatColor.GRAY + "Requires: " + node.prerequisite());
+            node.attributes().forEach((key, value) -> lore.add(ChatColor.GRAY + key + ": +" + value));
+            lore.add(unlocked ? ChatColor.GREEN + "Unlocked"
+                    : canUnlock ? ChatColor.YELLOW + "Click to unlock"
+                    : ChatColor.RED + "Locked / insufficient points");
+            inventory.setItem(slots[index++], button(unlocked ? Material.ENCHANTED_BOOK
+                    : canUnlock ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                    ChatColor.GOLD + node.id().replace('_', ' '), lore.toArray(String[]::new)));
+        }
+        inventory.setItem(19, button(Material.SHIELD, ChatColor.GREEN + "Vanguard",
+                "Health +4", "Defence +0.03", service.specialisation(profile).equals("vanguard")
+                        ? "Currently selected" : "Click to select"));
+        inventory.setItem(20, button(Material.FEATHER, ChatColor.AQUA + "Scout",
+                "Stamina +15", "Damage +0.02", service.specialisation(profile).equals("scout")
+                        ? "Currently selected" : "Click to select"));
+        inventory.setItem(21, button(Material.ANVIL, ChatColor.GOLD + "Artisan",
+                "Gathering yield +0.05", "Mining speed +0.03",
+                service.specialisation(profile).equals("artisan") ? "Currently selected" : "Click to select"));
+        var attributes = service.derivedAttributes(profile);
+        inventory.setItem(23, button(Material.COMPARATOR, ChatColor.LIGHT_PURPLE + "Derived Attributes",
+                "Health: " + attributes.value("health"), "Stamina: " + attributes.value("stamina"),
+                "Mining speed: " + attributes.value("mining_speed"),
+                "Gathering yield: " + attributes.value("gathering_yield"),
+                "Damage: " + attributes.value("damage"), "Defence: " + attributes.value("defence")));
+        inventory.setItem(25, button(Material.BARRIER, ChatColor.RED + "Respec Build",
+                "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
+                "Requires a separate confirmation."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to your profile."));
+        player.openInventory(inventory);
+    }
+
+    private void handleCharacterBuildClick(Player player, int slot) {
+        if (slot == BACK_SLOT) { openProfile(player); return; }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null || !moduleEnabled("character-build")) return;
+        var service = plugin.getCharacterBuildModule().service();
+        if (slot >= 10 && slot <= 15) {
+            var nodes = service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
+                    com.platinum.core.profile.CharacterBuildService.Node::id)).toList();
+            int[] slots = {10, 11, 12, 13, 14, 15};
+            int index = -1;
+            for (int i = 0; i < slots.length; i++) if (slots[i] == slot) index = i;
+            if (index >= 0 && index < nodes.size()) {
+                var result = service.unlock(profile, nodes.get(index).id());
+                player.sendMessage(result == com.platinum.core.profile.CharacterBuildService.PurchaseResult.UNLOCKED
+                        ? ChatColor.GREEN + "Build node unlocked."
+                        : ChatColor.YELLOW + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
+                saveBuildProfile(player, profile);
+            }
+        } else if (slot >= 19 && slot <= 21) {
+            String id = slot == 19 ? "vanguard" : slot == 20 ? "scout" : "artisan";
+            if (service.selectSpecialisation(profile, id)) {
+                player.sendMessage(ChatColor.GREEN + "Specialisation selected: " + id + ".");
+                saveBuildProfile(player, profile);
+            } else player.sendMessage(ChatColor.YELLOW + "Your specialisation is already locked. Use a confirmed respec to change it.");
+        } else if (slot == 25) {
+            Inventory confirm = createInventory(MenuPage.CHARACTER_BUILD_RESPEC_CONFIRM,
+                    ChatColor.DARK_RED + "Confirm Build Respec");
+            confirm.setItem(11, button(Material.RED_CONCRETE, ChatColor.RED + "Confirm Respec",
+                    "Reset skill-tree choices and specialisation."));
+            confirm.setItem(15, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Cancel",
+                    "Keep your current build."));
+            confirm.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+            player.openInventory(confirm);
+            return;
+        } else { openCharacterBuild(player); return; }
+        openCharacterBuild(player);
+    }
+
+    private void handleCharacterBuildRespecClick(Player player, int slot) {
+        if (slot == 15 || slot == BACK_SLOT) { openCharacterBuild(player); return; }
+        if (slot != 11) return;
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null || !moduleEnabled("character-build")) return;
+        var result = plugin.getCharacterBuildModule().service().respec(profile, true);
+        if (result == com.platinum.core.profile.CharacterBuildService.RespecResult.RESET) {
+            saveBuildProfile(player, profile);
+            player.sendMessage(ChatColor.GREEN + "Your build has been reset. Platinum XP, inventory and manual unlocks are untouched.");
+        }
+        openCharacterBuild(player);
+    }
+
+    private void saveBuildProfile(Player player, PlayerProfile profile) {
+        try {
+            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+        } catch (java.io.IOException failure) {
+            player.sendMessage(ChatColor.RED + "Your build change could not be saved. Please contact staff.");
+            plugin.getLogger().warning("[CharacterBuild] Profile save failed for " + player.getUniqueId()
+                    + ": " + failure.getMessage());
+        }
     }
 
     private void openSkills(Player player) {
@@ -2694,7 +2812,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
