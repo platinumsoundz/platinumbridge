@@ -132,6 +132,7 @@ public final class PropertyService implements Listener {
         if(owner==null)return false;YamlConfiguration y=load();String path="homes."+owner;
         World world=Bukkit.getWorld(y.getString(path+".world",""));if(world==null||!y.contains(path+".x"))return false;
         Location location=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"));
+        if(!world.isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4))return false;
         Claim claim=claimAt(location);Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
         return claim!=null&&claim.owner().equals(owner)&&publicVisits(claim)&&world.getWorldBorder().isInside(location)
                 &&feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()&&!floor.isPassable()&&!floor.isLiquid();
@@ -142,6 +143,7 @@ public final class PropertyService implements Listener {
         if(world==null)return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
+        if(!world.isChunkLoaded(target.getBlockX()>>4,target.getBlockZ()>>4))return false;
         Block feet=target.getBlock(),head=target.clone().add(0,1,0).getBlock(),floor=target.clone().subtract(0,1,0).getBlock();
         if(!world.getWorldBorder().isInside(target)||!feet.isPassable()||!head.isPassable()
                 ||feet.isLiquid()||head.isLiquid()||floor.isPassable()||floor.isLiquid())return false;
@@ -162,6 +164,7 @@ public final class PropertyService implements Listener {
         if(world==null||!y.contains(path+".x"))return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
+        if(!world.isChunkLoaded(target.getBlockX()>>4,target.getBlockZ()>>4))return false;
         Claim claim=claimAt(target);
         Block feet=target.getBlock(),head=target.clone().add(0,1,0).getBlock(),floor=target.clone().subtract(0,1,0).getBlock();
         if(claim==null||!canBuild(claim,actor.getUniqueId())||!world.getWorldBorder().isInside(target)
