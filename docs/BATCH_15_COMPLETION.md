@@ -4,7 +4,7 @@
 **Verification:** OPEN — no verified build, executed test suite, JAR or Paper runtime acceptance  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
-**Latest source checkpoint:** `d2d0406493a5ea10375b4694db37d1323b7be27e`  
+**Latest source checkpoint:** `ad5ea0b94e97e7601acbbe833b80f0ff187ef227`  
 **Roadmap decision:** Batch 14 remains ON HOLD; Batch 16 is next.
 
 Batch 15 adds a shared activity layer rather than separate one-off progression systems:
