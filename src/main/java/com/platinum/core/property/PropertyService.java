@@ -124,7 +124,7 @@ public final class PropertyService implements Listener {
         if(world==null||!y.contains(path+".x"))return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
-        return actor.teleport(target);
+        boolean teleported=actor.teleport(target);if(teleported)try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");}catch(RuntimeException ignored){}\n        return teleported;
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
     public synchronized boolean placeFurniture(Player actor,String style){
@@ -144,7 +144,7 @@ public final class PropertyService implements Listener {
         display.getPersistentDataContainer().set(furnitureKey,PersistentDataType.STRING,style.toLowerCase(java.util.Locale.ROOT));
         display.getPersistentDataContainer().set(furnitureOwnerKey,PersistentDataType.STRING,actor.getUniqueId().toString());
         stack.setAmount(stack.getAmount()-1);if(stack.getAmount()==0)actor.getInventory().setItem(slot,null);
-        achievement(actor,"decorator");return true;
+        achievement(actor,"decorator");audit(actor,"property.furniture.place",style,"SUCCESS","material:"+material);return true;
     }
     public synchronized boolean removeNearestFurniture(Player actor){
         if(!actor.isSneaking())return false;
@@ -163,7 +163,7 @@ public final class PropertyService implements Listener {
         display.remove();org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
         var leftovers=actor.getInventory().addItem(returned);
         leftovers.values().forEach(item->actor.getWorld().dropItemNaturally(actor.getLocation(),item));
-        return true;
+        audit(actor,"property.furniture.remove",style,"SUCCESS","material:"+material);return true;
     }
 
     private boolean canBuild(Claim claim,UUID player){
@@ -233,7 +233,7 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
-    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
+    private void audit(Player player,String action,String target,String status,String detail){try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(player.getName(),player.getUniqueId(),action,target,status,detail);}catch(RuntimeException ignored){}}\n    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
             Files.createDirectories(file.toPath().getParent());
