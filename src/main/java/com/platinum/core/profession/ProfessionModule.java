@@ -22,6 +22,7 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
@@ -195,6 +196,13 @@ public final class ProfessionModule implements PlatinumModule {
         public void onPotionConsume(PlayerItemConsumeEvent event) {
             if (event.getItem().getType() == Material.POTION) {
                 award(event.getPlayer(), "alchemist", reward("alchemist", 2L), "alchemy");
+            }
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onPotionSplash(PotionSplashEvent event) {
+            if (event.getEntity().getShooter() instanceof org.bukkit.entity.Player player) {
+                award(player, "alchemist", reward("alchemist", 2L), "alchemy");
             }
         }
 
