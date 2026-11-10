@@ -64,6 +64,15 @@ public final class EconomyService {
         return value.setScale(2, RoundingMode.UNNECESSARY);
     }
 
+    /** Durable transaction lookup used by restart recovery for dependent workflows. */
+    public boolean hasProcessedTransaction(String transactionId) {
+        requirePrimaryThread();
+        if (activeProvider instanceof TransactionalEconomyProvider transactional) {
+            return transactional.hasProcessedTransaction(transactionId);
+        }
+        return false;
+    }
+
     public EconomyResult deposit(UUID accountId, BigDecimal amount,
                                  String transactionId, String reason) {
         return transact(accountId, amount, transactionId, reason, true);
