@@ -23,7 +23,7 @@
 - Made prestige awards idempotent per maximum-level milestone so repeated checks cannot grant multiple prestige levels at the same milestone.
 - Added the rotating two-panel HUD sidebar (Player and Survival), driven by the configured rotation interval while retaining existing visibility switches and external-scoreboard protection.
 - Mob profile startup now schedules a bounded pass over already-loaded entities so persisted mob rank/level nameplates are restored after restart, alongside the existing nearby health refresh.
-- Added focused tests for build points, prerequisites, specialisation lock-in, confirmed respec, derived attributes, prestige non-destruction and active-job bonus/validation.
+- Added focused tests for build points, prerequisites, specialisation lock-in, confirmed respec, derived attributes, prestige non-destruction/idempotency, build snapshot rollback and active-job selection/bonus/clear validation.
 
 ## Batch 10 work still open
 
@@ -38,6 +38,6 @@ The batch is **not marked complete** yet. The following exit requirements need s
 
 ## Verification boundary
 
-The focused tests are committed but have not been executed in a verified Gradle run. No clean build, verified JAR/checksum, Paper boot, interactive Java/Bedrock acceptance or MineKeep compatibility is claimed. Runner setup failures do not block further source work, but they are not build evidence.
+The focused tests are committed but have not been executed in a verified Gradle run. Static source review confirms all 46 declared menu pages have central click-dispatch cases; this is not a substitute for compilation or interactive testing. No clean build, verified JAR/checksum, Paper boot, interactive Java/Bedrock acceptance or MineKeep compatibility is claimed. Runner setup failures do not block further source work, but they are not build evidence.
 
 No merge, release, live configuration change, MineKeep deployment, player-data migration or legacy-plugin removal was performed.
