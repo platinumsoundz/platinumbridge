@@ -1125,11 +1125,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openCommunityMail(Player player){openCommunityMail(player,0);}
     private void openCommunityMail(Player player,int page){
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
-        int pageCount=Math.max(1,(messages.size()+35)/36);
-        int safePage=Math.max(0,Math.min(page,pageCount-1));
+        int pageCount=com.platinum.core.community.MailboxPageRules.pageCount(messages.size());
+        int safePage=com.platinum.core.community.MailboxPageRules.clampPage(page,messages.size());
         Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,safePage,ChatColor.DARK_AQUA+"Mailbox",54);
         for(int i=0;i<36;i++){
-            int messageIndex=messages.size()-1-(safePage*36+i);
+            int messageIndex=com.platinum.core.community.MailboxPageRules.messageIndex(safePage,i,messages.size());
             if(messageIndex<0)break;
             var mail=messages.get(messageIndex);
             String sender=mail.from();
@@ -1149,10 +1149,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==49){openCommunity(player);return;}
         if(slot==48){openCommunityMail(player,page-1);return;}
         if(slot==50){openCommunityMail(player,page+1);return;}
-        int visibleIndex=slot-9;if(visibleIndex<0||visibleIndex>=36)return;
+        int visibleIndex=slot-9;
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
-        int messageIndex=messages.size()-1-(page*36+visibleIndex);
-        if(messageIndex<0||messageIndex>=messages.size())return;
+        int messageIndex=com.platinum.core.community.MailboxPageRules.messageIndex(page,visibleIndex,messages.size());
+        if(messageIndex<0)return;
         plugin.getCommunityModule().service().markMailRead(player,messageIndex);openCommunityMail(player,page);
     }
 
