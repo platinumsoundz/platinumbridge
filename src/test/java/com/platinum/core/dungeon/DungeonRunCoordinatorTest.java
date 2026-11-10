@@ -1,0 +1,53 @@
+package com.platinum.core.dungeon;
+
+import org.junit.jupiter.api.Test;
+import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.*;
+
+class DungeonRunCoordinatorTest {
+    @Test void partyLifecycleIsBoundedAndLeaderControlled() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID(), member = UUID.randomUUID(), stranger = UUID.randomUUID();
+        var run = service.create("run-1", "crypt", leader, 3, 1_000L, 600_000L);
+        assertNotNull(run);
+        assertTrue(service.join(run.id(), member, 2_000L));
+        assertFalse(service.join(run.id(), member, 2_000L));
+        assertFalse(service.start(run.id(), stranger, 3_000L));
+        assertTrue(service.start(run.id(), leader, 3_000L));
+        assertTrue(service.advanceWave(run.id(), 0L, 4_000L));
+        assertFalse(service.advanceWave(run.id(), 2L, 5_000L));
+        assertEquals(1, service.snapshot(run.id()).wave());
+    }
+
+    @Test void completionIsOnlyPossibleAfterFinalWaveClears() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        var run = service.create("run-2", "ruins", leader, 2, 1_000L, 600_000L);
+        assertTrue(service.start(run.id(), leader, 2_000L));
+        assertTrue(service.advanceWave(run.id(), 0L, 3_000L));
+        assertTrue(service.advanceWave(run.id(), 0L, 4_000L));
+        assertEquals(DungeonRunCoordinator.State.COMPLETED, service.snapshot(run.id()).state());
+        assertFalse(service.fail(run.id(), 5_000L));
+    }
+
+    @Test void expiryAndRestartInterruptWithoutRewardableCompletion() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        var run = service.create("run-3", "crypt", leader, 1, 1_000L, 60_000L);
+        assertEquals(1, service.expire(61_000L).size());
+        assertEquals(DungeonRunCoordinator.State.INTERRUPTED, service.snapshot(run.id()).state());
+
+        var second = service.create("run-4", "crypt", leader, 1, 70_000L, 60_000L);
+        assertTrue(service.start(second.id(), leader, 71_000L));
+        service.interruptAll(72_000L);
+        assertEquals(DungeonRunCoordinator.State.INTERRUPTED, service.snapshot(second.id()).state());
+    }
+
+    @Test void invalidAndOversizedRunsAreRejected() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        assertNull(service.create("../bad", "crypt", leader, 1, 0L, 60_000L));
+        assertNull(service.create("run", "crypt", leader, 13, 0L, 60_000L));
+        assertNull(service.create("run", "crypt", leader, 1, 0L, Long.MAX_VALUE));
+    }
+}
