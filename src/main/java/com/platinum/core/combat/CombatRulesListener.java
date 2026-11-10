@@ -37,11 +37,12 @@ public final class CombatRulesListener implements Listener {
     public void protectSafeZones(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player target)) return;
         Player attacker = playerDamager(event.getDamager());
-        if (attacker == null) return;
-        if (isSafe(attacker.getLocation()) || isSafe(target.getLocation())) {
+        boolean targetProtected = isSafe(target.getLocation());
+        boolean attackerProtected = attacker != null && isSafe(attacker.getLocation());
+        if (targetProtected || attackerProtected) {
             event.setCancelled(true);
-            if (plugin.getConfig().getBoolean("core.combat.safe-zones.notify", true)) {
-                attacker.sendMessage("§ePvP is disabled inside protected safe zones.");
+            if (attacker != null && plugin.getConfig().getBoolean("core.combat.safe-zones.notify", true)) {
+                attacker.sendMessage("§eCombat is disabled inside protected safe zones.");
             }
         }
     }
@@ -82,7 +83,10 @@ public final class CombatRulesListener implements Listener {
         Player player = event.getEntity();
         tags.clear(player.getUniqueId());
         PlayerProfile profile = profile(player);
-        if (profile != null) profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
+        if (profile != null) {
+            profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
+            saveTagProfile(player);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -93,7 +97,10 @@ public final class CombatRulesListener implements Listener {
         if ("clear-tag".equalsIgnoreCase(policy)) {
             tags.clear(player.getUniqueId());
             PlayerProfile profile = profile(player);
-            if (profile != null) profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
+            if (profile != null) {
+                profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
+                saveTagProfile(player);
+            }
             plugin.getLogger().info("[Combat] Cleared combat tag on logout for " + player.getUniqueId() + ".");
         } else {
             plugin.getLogger().info("[Combat] " + player.getUniqueId()
@@ -106,6 +113,16 @@ public final class CombatRulesListener implements Listener {
         PlayerProfile profile = profile(player);
         if (profile != null) {
             profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, until);
+            saveTagProfile(player);
+        }
+    }
+
+    private void saveTagProfile(Player player) {
+        try {
+            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+        } catch (java.io.IOException | RuntimeException failure) {
+            plugin.getLogger().warning("[Combat] Could not persist combat-tag state for "
+                    + player.getUniqueId() + ": " + failure.getMessage());
         }
     }
 
