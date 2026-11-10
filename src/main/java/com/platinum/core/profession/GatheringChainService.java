@@ -1,0 +1,110 @@
+package com.platinum.core.profession;
+
+import com.platinum.core.module.ModuleContext;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Queue;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Optional bounded chain gathering. Every extra block is broken through
+ * Player.breakBlock so ordinary BlockBreakEvent protection plugins still see
+ * and may cancel each individual block.
+ */
+public final class GatheringChainService implements Listener {
+    private final ModuleContext context;
+    private final boolean veinEnabled;
+    private final boolean treeEnabled;
+    private final boolean requireSneak;
+    private final int maximumBlocks;
+    private final int radius;
+    private final Set<UUID> processing = new HashSet<>();
+
+    public GatheringChainService(ModuleContext context) {
+        this.context = context;
+        var config = context.plugin().getConfig();
+        veinEnabled = config.getBoolean("core.gathering.safe-vein-mining.enabled", false);
+        treeEnabled = config.getBoolean("core.gathering.tree-felling.enabled", false);
+        requireSneak = config.getBoolean("core.gathering.require-sneak", true);
+        maximumBlocks = Math.max(1, Math.min(16, config.getInt("core.gathering.maximum-chain-blocks", 8)));
+        radius = Math.max(1, Math.min(6, config.getInt("core.gathering.maximum-radius", 4)));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        if (processing.contains(player.getUniqueId()) || (requireSneak && !player.isSneaking())) return;
+        Material material = event.getBlock().getType();
+        boolean vein = veinEnabled && isOre(material);
+        boolean tree = treeEnabled && material.name().endsWith("_LOG")
+                || treeEnabled && material.name().endsWith("_WOOD")
+                || treeEnabled && material.name().endsWith("_STEM")
+                || treeEnabled && material.name().endsWith("_HYPHAE");
+        if (!vein && !tree) return;
+        var origin = event.getBlock().getLocation().clone();
+        context.runTaskLater(() -> chain(player, origin, material), 1L);
+    }
+
+    private void chain(Player player, org.bukkit.Location origin, Material material) {
+        if (!player.isOnline() || player.getWorld() != origin.getWorld()) return;
+        UUID playerId = player.getUniqueId();
+        if (!processing.add(playerId)) return;
+        try {
+            Queue<Block> queue = new ArrayDeque<>();
+            Set<Long> visited = new HashSet<>();
+            enqueueNeighbours(queue, visited, origin);
+            int broken = 0;
+            while (!queue.isEmpty() && broken < maximumBlocks && player.isOnline()) {
+                Block block = queue.remove();
+                if (block.getType() != material || !withinRadius(block, origin)) continue;
+                if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) continue;
+                if (player.breakBlock(block)) {
+                    broken++;
+                    enqueueNeighbours(queue, visited, block.getLocation());
+                }
+            }
+        } finally {
+            processing.remove(playerId);
+        }
+    }
+
+    private void enqueueNeighbours(Queue<Block> queue, Set<Long> visited, org.bukkit.Location centre) {
+        var world = centre.getWorld();
+        if (world == null) return;
+        int x = centre.getBlockX(), y = centre.getBlockY(), z = centre.getBlockZ();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    int bx = x + dx, by = y + dy, bz = z + dz;
+                    long key = (((long) bx & 0x3ffffffL) << 38)
+                            | (((long) bz & 0x3ffffffL) << 12)
+                            | ((long) by & 0xfffL);
+                    if (!visited.add(key)) continue;
+                    if (!world.isChunkLoaded(bx >> 4, bz >> 4)) continue;
+                    queue.add(world.getBlockAt(bx, by, bz));
+                }
+            }
+        }
+    }
+
+    private boolean withinRadius(Block block, org.bukkit.Location origin) {
+        return Math.abs(block.getX() - origin.getBlockX()) <= radius
+                && Math.abs(block.getY() - origin.getBlockY()) <= radius
+                && Math.abs(block.getZ() - origin.getBlockZ()) <= radius;
+    }
+
+    private static boolean isOre(Material material) {
+        String name = material.name();
+        return name.endsWith("_ORE") || name.equals("ANCIENT_DEBRIS");
+    }
+}
