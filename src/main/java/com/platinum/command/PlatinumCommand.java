@@ -320,6 +320,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     + " • Total: " + summary.withdrawalTotal().toPlainString());
             sender.sendMessage(ChatColor.AQUA + "Transfers: " + summary.transferCount()
                     + " • Volume: " + summary.transferVolume().toPlainString());
+            sender.sendMessage(ChatColor.LIGHT_PURPLE + "Marketplace fees destroyed: "
+                    + summary.transferFeeBurned().toPlainString());
             sender.sendMessage(ChatColor.GRAY + "Net creation/destruction (journalled deposits minus withdrawals): "
                     + summary.depositTotal().subtract(summary.withdrawalTotal()).toPlainString());
             sender.sendMessage(ChatColor.GRAY + "Read-only totals; player-to-player transfers do not create currency.");
