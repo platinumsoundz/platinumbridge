@@ -2,7 +2,8 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 10 in progress — character-build and active-job source slice delivered; full batch exit criteria and build/JAR/runtime/Java-Bedrock verification remain open
+**Current work:** Batch 10 in progress — character-build UI, persistent profession cooldowns, rotating HUD panels and atomic quest/challenge profile-XP rewards are in source; full batch exit criteria and build/JAR/runtime/Java-Bedrock verification remain open
+**Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -40,7 +41,7 @@
 - Added active profession selection with a matching-action XP bonus and Nether Star selection UI; failed profile saves roll back a newly selected job.
 - Added typed validation for build points-per-level and focused unit tests, including a snapshot rollback regression. Profession cooldown timestamps now persist in profile statistics with linked skill/profession rollback; prestige is idempotent per max-level milestone. HUD sidebar now rotates Player/Survival panels, and mob nameplates restore for loaded entities after startup. Quest and rotating challenge rewards now credit Platinum profile XP and first-completion achievement/cosmetic unlocks atomically with their claim, rolling all changes back on save failure.
 - Handover: [Batch 10 Source Progress](BATCH_10_PROGRESS.md).
-- Remaining Batch 10 exit work: skill-tree/specialisation/respec UI; complete skill/profession action and anti-farm audit; profile/achievement/title/collection/privacy integration; complete HUD coordinator and boss/event source wiring; leaderboards and idempotent objective rewards.
+- Remaining Batch 10 exit work: interactive acceptance of the build UI; audit all eleven skill/profession action loops; complete profile/achievement/title/collection/statistics/privacy integration; finish HUD boss/event ownership, mob preferences and scoreboard cleanup; leaderboards and idempotent objective rewards; focused quest/challenge persistence tests.
 - Tests remain unexecuted; no build/JAR/runtime acceptance is claimed. Batch 10 is not yet marked complete.
 
 ## Owner rules
