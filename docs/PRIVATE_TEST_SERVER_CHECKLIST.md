@@ -171,3 +171,27 @@ Complete this section only after the Paper candidate has passed CI and clean sta
 
 - [ ] Run `/platinum platform` as an administrator on the Paper test server and record the output.
 - [ ] Compare the diagnostic with MineKeep's confirmed proxy-managed Geyser/Floodgate status; do not interpret backend plugin absence as proxy absence.
+
+
+## Batch 8 — backup and restore drill
+
+Complete this on a disposable test server before candidate handover:
+
+1. Stop the test server cleanly after recording the exact commit SHA and candidate JAR checksum.
+2. Copy the entire test server directory to a dated backup location outside the active server directory. Include world folders, `plugins/Platinum`, configuration, server properties and any test-only proxy settings under your control.
+3. Record the backup location, timestamp, candidate commit and checksum in the test log.
+4. Create a separate restore copy from that backup. Do not restore over the original test folder.
+5. Start the restored copy and verify world loading, player profile, progression, economy balances and menu access.
+6. Compare the restored state with the recorded pre-backup state; record any mismatch and stop acceptance if data is missing or duplicated.
+7. Delete or archive the disposable test copy only after the restore result is recorded.
+
+This is a manual whole-server operator procedure. Profile/ledger `.bak` files protect individual data stores but do not replace a complete server backup. Never use a test backup to overwrite MineKeep production or merge test player data into production.
+
+## Batch 8 startup isolation check
+
+- [ ] Confirm the legacy mechanics bootstrap stage appears in diagnostics.
+- [ ] In a disposable development environment, deliberately cause one independent legacy mechanics registration failure and confirm native module startup and later bootstrap stages continue.
+- [ ] Confirm a reward-ledger initialisation failure is reported independently and does not silently appear as a successful reward service.
+- [ ] Confirm the diagnostic report includes the failed stage and that the plugin still shuts down cleanly.
+
+Do not introduce failure injection on the live MineKeep server.
