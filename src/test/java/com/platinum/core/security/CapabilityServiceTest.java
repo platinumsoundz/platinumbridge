@@ -29,6 +29,16 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void vipPermissionDoesNotGrantStaffCapabilities() {
+        CapabilityService service = CapabilityService.standard();
+        assertFalse(service.allows("admin.panel", "platinum.vip"::equals));
+        assertFalse(service.allows("admin.config", "platinum.vip"::equals));
+        assertFalse(service.allows("developer.tools", "platinum.vip"::equals));
+        assertFalse(service.allows("moderator.players.kick", "platinum.vip"::equals));
+        assertFalse(service.capabilities().containsKey("vip.admin"));
+    }
+
+    @Test
     void unknownCapabilitiesFailClosed() {
         CapabilityService service = CapabilityService.standard();
         assertFalse(service.allows("admin.unknown", permission -> true));

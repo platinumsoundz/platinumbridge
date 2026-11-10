@@ -1,0 +1,55 @@
+# PlatinumBridge v1.2 consolidation status
+
+**Working branch:** `feature/standalone-core`  
+**Status:** Source consolidation in progress. Do not build or install v1.2 until the remaining review and verification gates are closed.
+
+## Consolidated into the working branch
+
+- Preserved the current standalone core and the latest player-first command routing:
+  - `/platinum`, `/platinum menu`, and `/menu` open the player menu.
+  - `/platinum admin` remains capability-gated.
+- Added a read-only plugin inventory. It catalogues all Bukkit plugins visible to the server, including version, enabled state, main class, hard/soft dependencies, load-before metadata, commands, declared permissions, and registered services where Bukkit exposes them.
+- Added a protected `/platinum plugins` staff command to inspect that inventory.
+- Added world profile and feature ownership foundations:
+  - `legacy` and `platinum` profiles are defined.
+  - Unassigned worlds fall back to `legacy`.
+  - No world is automatically assigned to Platinum.
+  - Feature ownership is empty by default; no provider is inferred.
+- Added read-only legacy adapter contracts and a ViaVersion metadata observation adapter.
+- Added focused tests for plugin inventory data, adapter isolation, world profile resolution, and feature ownership.
+- Kept the duplicate `core.modules` mapping fixed, the trade module disabled pending escrow recovery acceptance, and the corrected module startup order.
+- Added a VIP permission regression test: VIP-only permission checks do not satisfy admin, developer, or moderator capabilities.
+
+## Explicit safety boundaries
+
+Plugin discovery is not proof of API compatibility. A detected plugin is not automatically safe to replace. The inventory does not disable plugins, alter service registrations, or transfer ownership.
+
+Automatic handover remains a future guarded capability. It may only occur after Platinum has a verified replacement for the specific feature, migration and dependency checks pass, and rollback is available. Unknown plugins remain untouched.
+
+Existing worlds remain legacy-owned by default. A server operator must explicitly assign a world profile and feature provider after staging acceptance.
+
+## Reviewed but not blindly ported
+
+- Explorer/World Atlas is a separate feature set with persistence, rewards, waypoints, scanning limits, protection policy and command wiring. It has not been imported as a half-wired module; it remains a separate integration task.
+- The compile-fix branch's alternate ShopSaleLedger changes use a different persisted line format. They require an explicit compatibility migration before adoption.
+- The alternate SpawnVillageService adds spawn-selection/config mutation behaviour and needs dedicated staging acceptance before adoption.
+- Older MobProfileModule and SurvivalModule variants are behind the current feature branch and were not used to overwrite newer implementations.
+- Batch 14 companions and vehicles remains on hold.
+
+## Verification boundary
+
+- Source changes are committed to `feature/standalone-core`.
+- The GitHub Actions workflow that repeatedly fails before useful test execution remains excluded from the acceptance process.
+- No fresh v1.2 Gradle build or Paper runtime test has yet been performed after these changes.
+- The previously reported deprecation warnings still need source-level cleanup; compiler warnings must not be hidden or suppressed.
+- No JAR has been produced, copied, installed, or deployed as v1.2.
+
+## Remaining gates before the Termux build
+
+1. Finish the permission and command/menu action audit, including player, VIP, moderator, administrator and developer access.
+2. Complete the source-level deprecated API cleanup while retaining `-Xlint:deprecation`.
+3. Review remaining branch-only features and document any deliberately deferred work.
+4. Recheck configuration keys, module ordering, registrations and tests.
+5. Then perform one fresh Termux `clean build`, inspect the JAR, and copy it as `PlatinumBridge-v1.2.jar` into Android Documents.
+
+No MineKeep installation, plugin shutdown, live configuration change, data migration, merge or release is authorised by this consolidation work.

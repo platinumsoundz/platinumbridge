@@ -58,9 +58,9 @@ public final class PluginInventoryService {
                     description.getVersion(),
                     enabled,
                     description.getMain(),
-                    description.getDepend(),
-                    description.getSoftDepend(),
-                    description.getLoadBefore(),
+                    safeList(description.getDepend()),
+                    safeList(description.getSoftDepend()),
+                    safeList(description.getLoadBefore()),
                     commands,
                     permissions,
                     services.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), List.of()),
@@ -98,6 +98,10 @@ public final class PluginInventoryService {
         } catch (RuntimeException | LinkageError ignored) {
             // A broken service provider must not hide other plugins from the inventory.
         }
+    }
+
+    private static List<String> safeList(List<String> values) {
+        return values == null ? List.of() : values;
     }
 
     private static String safe(String value, String fallback) {
