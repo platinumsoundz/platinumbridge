@@ -3,7 +3,7 @@ package com.platinum.core.ui;
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
@@ -18,8 +18,12 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
+import org.bukkit.scoreboard.Criteria;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.scheduler.BukkitTask;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -278,8 +282,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         ownedBoards.put(player.getUniqueId(), board);
         player.setScoreboard(board);
         if (plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)) {
-            Objective objective = board.registerNewObjective("platinum_hud", "dummy",
-                    ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "PLATINUM");
+            Objective objective = board.registerNewObjective("platinum_hud", Criteria.DUMMY,
+                    Component.text("PLATINUM", NamedTextColor.DARK_PURPLE).decorate(TextDecoration.BOLD));
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         }
         refreshHealthObjective(board, player);
@@ -314,7 +318,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         }
         Objective objective = board.getObjective("platinum_hud");
         if (objective == null) {
-            objective = board.registerNewObjective("platinum_hud", "dummy", ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "PLATINUM");
+            objective = board.registerNewObjective("platinum_hud", Criteria.DUMMY,
+                    Component.text("PLATINUM", NamedTextColor.DARK_PURPLE).decorate(TextDecoration.BOLD));
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             lastFrames.remove(player.getUniqueId());
         }
@@ -334,37 +339,37 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         int rotateSeconds = Math.max(5, Math.min(300,
                 plugin.getConfig().getInt("core.hud.sidebar.rotate-seconds", 10)));
         int panel = (int) ((System.currentTimeMillis() / 1_000L / rotateSeconds) % 2L);
-        lines.add(ChatColor.DARK_AQUA + (panel == 0 ? "PLAYER" : "SURVIVAL"));
+        lines.add(legacy(NamedTextColor.DARK_AQUA, panel == 0 ? "PLAYER" : "SURVIVAL"));
         if (panel == 0) {
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-level", true)) {
-                lines.add(ChatColor.GRAY + "Level: " + ChatColor.WHITE + level);
-                lines.add(ChatColor.GRAY + "XP: " + ChatColor.WHITE + xp);
+                lines.add(legacy(NamedTextColor.GRAY, "Level: ") + legacy(NamedTextColor.WHITE, Integer.toString(level)));
+                lines.add(legacy(NamedTextColor.GRAY, "XP: ") + legacy(NamedTextColor.WHITE, Long.toString(xp)));
             }
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-balance", true)) {
-                lines.add(ChatColor.GRAY + "Cash: " + ChatColor.GREEN + balance.toPlainString());
+                lines.add(legacy(NamedTextColor.GRAY, "Cash: ") + legacy(NamedTextColor.GREEN, balance.toPlainString()));
             }
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(ChatColor.GRAY + "Health: " + healthColour(player.getHealth(), player.getMaxHealth())
-                        + formatHealth(player.getHealth()) + ChatColor.DARK_GRAY + "/" + ChatColor.WHITE
-                        + formatHealth(player.getMaxHealth()));
+                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + healthColour(player.getHealth(), maxHealth(player))
+                        + formatHealth(player.getHealth()) + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, "")
+                        + formatHealth(maxHealth(player)));
             }
         } else {
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(ChatColor.GRAY + "Health: " + healthColour(player.getHealth(), player.getMaxHealth())
-                        + formatHealth(player.getHealth()) + ChatColor.DARK_GRAY + "/" + ChatColor.WHITE
-                        + formatHealth(player.getMaxHealth()));
+                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + healthColour(player.getHealth(), maxHealth(player))
+                        + formatHealth(player.getHealth()) + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, "")
+                        + formatHealth(maxHealth(player)));
             }
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
-                lines.add(ChatColor.GRAY + "Agility: " + ChatColor.WHITE + skillLevel(profile, "agility"));
+                lines.add(legacy(NamedTextColor.GRAY, "Agility: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "agility"))));
                 var survival = plugin.getSurvivalModule();
                 if (survival == null || survival.isFeatureEnabled("thirst")) {
-                    lines.add(ChatColor.GRAY + "Thirst: " + ChatColor.WHITE + stat(profile, "survival.thirst", 100));
+                    lines.add(legacy(NamedTextColor.GRAY, "Thirst: ") + legacy(NamedTextColor.WHITE, stat(profile, "survival.thirst", 100)));
                 }
                 if (survival == null || survival.isFeatureEnabled("stamina")) {
-                    lines.add(ChatColor.GRAY + "Stamina: " + ChatColor.WHITE + stat(profile, "survival.stamina", 100));
+                    lines.add(legacy(NamedTextColor.GRAY, "Stamina: ") + legacy(NamedTextColor.WHITE, stat(profile, "survival.stamina", 100)));
                 }
                 if (survival != null && survival.isFeatureEnabled("temperature")) {
-                    lines.add(ChatColor.GRAY + "Temperature: " + ChatColor.WHITE
+                    lines.add(legacy(NamedTextColor.GRAY, "Temperature: ") + legacy(NamedTextColor.WHITE, "")
                             + String.format(java.util.Locale.ROOT, "%.1f°C", profile == null ? 37.0D
                             : profile.statistic("survival.temperature")));
                 }
@@ -378,11 +383,11 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                     }
                     if (survival.isFeatureEnabled("food-illness")
                             && profile.statistic("survival.food_poisoning") > 0.0D) conditions++;
-                    if (conditions > 0) lines.add(ChatColor.GRAY + "Conditions: " + ChatColor.RED + conditions);
+                    if (conditions > 0) lines.add(legacy(NamedTextColor.GRAY, "Conditions: ") + legacy(NamedTextColor.RED, Integer.toString(conditions)));
                 }
             }
         }
-        lines.add(ChatColor.DARK_PURPLE + "Platinum Survival");
+        lines.add(legacy(NamedTextColor.DARK_PURPLE, "Platinum Survival"));
         String frame = String.join("|", lines);
         if (frame.equals(lastFrames.get(player.getUniqueId()))) return;
         lastFrames.put(player.getUniqueId(), frame);
@@ -400,29 +405,38 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
             return;
         }
         if (objective == null) {
-            objective = board.registerNewObjective("pl_hp", "health", ChatColor.RED + "❤",
-                    org.bukkit.scoreboard.RenderType.HEARTS);
+            objective = board.registerNewObjective("pl_hp", Criteria.HEALTH,
+                    Component.text("❤", NamedTextColor.RED), org.bukkit.scoreboard.RenderType.HEARTS);
             objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
         } else if (objective.getDisplaySlot() != DisplaySlot.BELOW_NAME) {
             objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
         }
     }
 
+    private static String legacy(NamedTextColor color, String value) {
+        return LegacyComponentSerializer.legacySection().serialize(Component.text(value, color));
+    }
+
+    private static double maxHealth(Player player) {
+        var attribute = player.getAttribute(Attribute.MAX_HEALTH);
+        return attribute == null ? 20.0D : attribute.getValue();
+    }
+
     private String formatHealth(double health) {
         return String.format(java.util.Locale.ROOT, "%.1f", Math.max(0.0D, health));
     }
 
-    private ChatColor healthColour(double health, double maximum) {
+    private NamedTextColor healthColour(double health, double maximum) {
         double ratio = maximum <= 0.0D ? 0.0D : health / maximum;
-        return ratio > 0.6D ? ChatColor.GREEN : ratio > 0.3D ? ChatColor.YELLOW : ChatColor.RED;
+        return ratio > 0.6D ? NamedTextColor.GREEN : ratio > 0.3D ? NamedTextColor.YELLOW : NamedTextColor.RED;
     }
 
     private void updateNameplate(Player player, Scoreboard board) {
         String teamName = "pl_" + player.getUniqueId().toString().replace("-", "").substring(0, 12);
         Team team = board.getTeam(teamName);
         if (team == null) team = board.registerNewTeam(teamName);
-        String prefix = ChatColor.GOLD + "[Lv" + profileLevel(player) + "] " + ChatColor.RESET;
-        if (!prefix.equals(team.getPrefix())) team.setPrefix(prefix);
+        Component prefix = Component.text("[Lv" + profileLevel(player) + "] ", NamedTextColor.GOLD);
+        if (!prefix.equals(team.prefix())) team.prefix(prefix);
         if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
     }
 
