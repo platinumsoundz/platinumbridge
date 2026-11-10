@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 12–13 verification planning and Batch 15 preparation; Batch 14 (companions and vehicles) is ON HOLD and deferred to a later feature phase. Batch 13 source is complete; build, test, JAR, Paper runtime and Java/Bedrock verification remain open
+**Current work:** Batch 15 source complete; Batch 14 (companions and vehicles) remains ON HOLD and deferred to a later feature phase. Batch 12/13/15 build, test, JAR, Paper runtime and Java/Bedrock verification remain open. Next source batch: Batch 16
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
 **Latest Batch 13 source checkpoint:** `061a5ec0091e52f426bff2c4607b25a6a6269b93`  
@@ -22,8 +22,8 @@
 - Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
 - Latest available Gradle run 42778043519 and source-triggered Maven run 42778444752 (followed by documentation-triggered Maven run 42778562551) failed before any job steps were exposed; the latest inspected job returned an empty step list and its log artifact was unavailable (404). No compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
 - Batch 9 source scope is complete: Adventure/Vehicle typed config and parent-child toggle safety; module-vs-feature readiness diagnostics; spawn-village bounds, saved-destination and hazard checks; diagnostics permission/null hardening; static 44-page dispatch audit; Adventure status-card click feedback. A real build/JAR and disposable Paper boot remain open release gates.
-- The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23.
-- Owner roadmap decision (2026-11-10): Batch 14 — Companions, mounts, traversal and vehicles — is ON HOLD and deferred to a later feature phase. Do not start it or pull its scope into another batch without approval. Batch 15 — Quests, exploration, dungeons and activity content — is the next planned source-development batch. Keep Batch 12/13 verification as a separate priority/release gate; do not claim it passed.
+- The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23. Batch 15 is source-complete; Batch 14 remains on hold; Batch 16 is next.
+- Owner roadmap decision (2026-11-10): Batch 14 — Companions, mounts, traversal and vehicles — is ON HOLD and deferred to a later feature phase. Do not start it or pull its scope into another batch without approval. Batch 15 — Quests, exploration, dungeons and activity content — is source-complete for its initial engine/content scope; see [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) and [BATCH_15_COMPLETION.md](BATCH_15_COMPLETION.md). Batch 16 is the next source batch. Keep Batch 12/13/15 verification as separate release gates; do not claim any passed.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
 
 ## Batch 9 — SOURCE COMPLETE (verification open)
