@@ -234,11 +234,12 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] No automatic provider switching.
 
 ### Batch D — one adapter proof of concept
-- [ ] Select one low-risk, well-documented integration after the audit.
-- [ ] Implement read-only detection first.
-- [ ] Add adapter contract and isolated failure tests.
-- [ ] Verify no duplicate events, rewards or writes.
-- [ ] Keep legacy provider authoritative.
+- [x] Select ViaVersion as the first low-risk infrastructure observation adapter. A user-shared MineKeep console log previously reported ViaVersion 5.12.2; the full live plugin inventory is still not available through the current Termalin connection.
+- [x] Add a provider-neutral, read-only adapter contract and Bukkit metadata lookup; no ViaVersion API dependency is introduced.
+- [x] Add isolated detection for present, absent, disabled and failing adapters.
+- [x] Wire the observation into startup logging; adapter failure is isolated and does not block core startup.
+- [x] Keep the legacy protocol provider authoritative: no protocol settings, plugin configuration, listeners, rewards, player data or ownership are changed.
+- [ ] Verify a clean build and startup on the target Paper server. GitHub Actions runner assignment is being skipped by Owner direction; no compile/test result is claimed.
 
 ### Batch E — dual-world staging proof
 - [ ] Use a disposable staging server and copies/backups of worlds.
@@ -281,4 +282,4 @@ This architecture does not:
 
 ## 13. Next action
 
-Complete the Batch C clean build and test gate. Then begin Batch D by confirming the current MineKeep installed-plugin inventory and versions, selecting one low-risk read-only adapter, and reviewing its scope before implementation. The repository-only Batch B audit is complete; actual installed-plugin scope remains unverified. Do not change MineKeep or transfer feature ownership.
+Batch C source implementation is retained with its clean build/test gate unverified by Owner direction. Batch D now contains a ViaVersion read-only observation proof of concept; runtime presence/version and startup behaviour still need confirmation on a build of this branch. The full MineKeep plugin inventory and per-world/global scopes remain unverified. Next: obtain the exact branch in Termux, run one local build, then confirm startup in a disposable test environment. Do not change MineKeep, transfer feature ownership, merge or deploy.
