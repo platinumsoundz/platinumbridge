@@ -1071,31 +1071,48 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         Inventory inventory = createInventory(MenuPage.SURVIVAL, ChatColor.DARK_GREEN + "Platinum Survival");
-        inventory.setItem(10, button(Material.POTION, ChatColor.AQUA + "Hydration",
-                ChatColor.GRAY + "Thirst: " + Math.round(profile.statistic("survival.thirst")) + "%",
-                ChatColor.GRAY + "Drink clean water to recover."));
-        inventory.setItem(12, button(Material.SUGAR, ChatColor.YELLOW + "Stamina",
-                ChatColor.GRAY + "Stamina: " + Math.round(profile.statistic("survival.stamina")) + "%",
-                ChatColor.GRAY + "Sprinting consumes stamina."));
-        inventory.setItem(14, button(Material.CLOCK, ChatColor.GOLD + "Body Temperature",
-                ChatColor.GRAY + "Temperature: " + String.format(java.util.Locale.ROOT, "%.1f", profile.statistic("survival.temperature")),
-                ChatColor.GRAY + "Seek shelter from extreme conditions."));
-        inventory.setItem(16, button(Material.RED_DYE, ChatColor.RED + "Injuries & Conditions",
-                ChatColor.GRAY + "Bleeding: " + condition(profile, "survival.bleeding"),
-                ChatColor.GRAY + "Broken leg: " + condition(profile, "survival.fracture"),
-                ChatColor.GRAY + "Broken arm: " + condition(profile, "survival.broken_arm"),
-                ChatColor.GRAY + "Sprain: " + condition(profile, "survival.sprain"),
-                ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection"),
-                ChatColor.GRAY + "Food poisoning: " + condition(profile, "survival.food_poisoning"),
-                ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion")));
         var survival = plugin.getSurvivalModule();
-        boolean bloodMoon = survival.isBloodMoonActive(player.getWorld());
-        boolean acidRain = survival.isAcidRainActive(player.getWorld());
-        inventory.setItem(19, button(Material.REDSTONE_TORCH, ChatColor.DARK_RED + "Blood Moon",
-                bloodMoon ? ChatColor.RED + "ACTIVE • Hostile mobs are empowered"
+        boolean thirstEnabled = survival == null || survival.isFeatureEnabled("thirst");
+        boolean staminaEnabled = survival == null || survival.isFeatureEnabled("stamina");
+        boolean temperatureEnabled = survival == null || survival.isFeatureEnabled("temperature");
+        boolean injuriesEnabled = survival == null || survival.isFeatureEnabled("injuries");
+        boolean eventsEnabled = survival == null || survival.isFeatureEnabled("world-events");
+        inventory.setItem(10, button(thirstEnabled ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.AQUA + "Hydration",
+                thirstEnabled ? ChatColor.GRAY + "Thirst: " + Math.round(profile.statistic("survival.thirst")) + "%"
+                        : ChatColor.RED + "Disabled by server configuration.",
+                ChatColor.GRAY + "Drink clean water to recover."));
+        inventory.setItem(12, button(staminaEnabled ? Material.SUGAR : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.YELLOW + "Stamina",
+                staminaEnabled ? ChatColor.GRAY + "Stamina: " + Math.round(profile.statistic("survival.stamina")) + "%"
+                        : ChatColor.RED + "Disabled by server configuration.",
+                ChatColor.GRAY + "Sprinting consumes stamina."));
+        inventory.setItem(14, button(temperatureEnabled ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.GOLD + "Body Temperature",
+                temperatureEnabled ? ChatColor.GRAY + "Temperature: " + String.format(java.util.Locale.ROOT, "%.1f°C", profile.statistic("survival.temperature"))
+                        : ChatColor.RED + "Disabled by server configuration.",
+                ChatColor.GRAY + "Seek shelter from extreme conditions."));
+        inventory.setItem(16, button(injuriesEnabled ? Material.RED_DYE : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.RED + "Injuries & Conditions",
+                injuriesEnabled ? ChatColor.GRAY + "Bleeding: " + condition(profile, "survival.bleeding")
+                        : ChatColor.RED + "Disabled by server configuration.",
+                injuriesEnabled ? ChatColor.GRAY + "Broken leg: " + condition(profile, "survival.fracture") : "",
+                injuriesEnabled ? ChatColor.GRAY + "Broken arm: " + condition(profile, "survival.broken_arm") : "",
+                injuriesEnabled ? ChatColor.GRAY + "Sprain: " + condition(profile, "survival.sprain") : "",
+                injuriesEnabled ? ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection") : "",
+                injuriesEnabled ? ChatColor.GRAY + "Food poisoning: " + condition(profile, "survival.food_poisoning") : "",
+                injuriesEnabled ? ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion") : ""));
+        boolean bloodMoon = survival != null && survival.isBloodMoonActive(player.getWorld());
+        boolean acidRain = survival != null && survival.isAcidRainActive(player.getWorld());
+        inventory.setItem(19, button(eventsEnabled ? Material.REDSTONE_TORCH : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.DARK_RED + "Blood Moon",
+                !eventsEnabled ? ChatColor.RED + "Disabled by server configuration."
+                        : bloodMoon ? ChatColor.RED + "ACTIVE • Hostile mobs are empowered"
                         : ChatColor.GRAY + "Inactive • Watch the night sky."));
-        inventory.setItem(21, button(Material.WATER_BUCKET, ChatColor.GREEN + "Acid Rain",
-                acidRain ? ChatColor.RED + "ACTIVE • Take shelter immediately"
+        inventory.setItem(21, button(eventsEnabled ? Material.WATER_BUCKET : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.GREEN + "Acid Rain",
+                !eventsEnabled ? ChatColor.RED + "Disabled by server configuration."
+                        : acidRain ? ChatColor.RED + "ACTIVE • Take shelter immediately"
                         : ChatColor.GRAY + "Inactive • Shelter protects you during storms."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
