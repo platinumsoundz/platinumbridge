@@ -11,7 +11,7 @@ class SpawnVillageSafetyRulesTest {
         for (Material material : new Material[]{
                 Material.FIRE, Material.SOUL_FIRE, Material.MAGMA_BLOCK,
                 Material.CAMPFIRE, Material.SOUL_CAMPFIRE, Material.CACTUS,
-                Material.SWEET_BERRY_BUSH, Material.WITHER_ROSE, Material.POWDER_SNOW
+                Material.SWEET_BERRY_BUSH, Material.WITHER_ROSE, Material.POINTED_DRIPSTONE, Material.POWDER_SNOW
         }) {
             assertTrue(SpawnVillageSafetyRules.isHazardous(material), material.name());
         }
