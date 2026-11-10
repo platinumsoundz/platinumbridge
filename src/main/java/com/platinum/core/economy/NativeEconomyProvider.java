@@ -230,9 +230,10 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                     && recipient.toString().equals(data.getString(path + ".recipient"))
                     && normalized.toPlainString().equals(data.getString(path + ".amount"))
                     && normalizedFee.toPlainString().equals(data.getString(path + ".fee"))
-                    && (feeAccount == null
-                        ? !data.contains(path + ".fee_account")
-                        : feeAccount.toString().equals(data.getString(path + ".fee_account")));
+                    && (normalizedFee.signum() == 0
+                        || (feeAccount == null
+                            ? !data.contains(path + ".fee_account")
+                            : feeAccount.toString().equals(data.getString(path + ".fee_account"))));
             if (!same) throw new IllegalArgumentException("Transfer ID was already used with different details.");
             return new EconomyTransferOutcome(EconomyTransferOutcome.Status.DUPLICATE,
                     balance(sender), balance(recipient),
