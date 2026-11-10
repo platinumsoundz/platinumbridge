@@ -380,7 +380,7 @@ The spawn-village editor, property claims/protection/homes/furniture, quests/cha
 
 See [Batch 6 Completion](BATCH_6_COMPLETION.md) for the full implementation inventory, evidence labels and acceptance checklist.
 
-**Next source batch:** Batch 7 — world/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities. Build/test execution, Paper runtime acceptance, JAR creation, merge/release and MineKeep changes remain separate and are not authorised by Batch 6 completion.
+**Batch 6 handoff (superseded):** Batch 7 has since been source-completed; see the Batch 7 completion entry below. Build/test execution, Paper runtime acceptance, JAR creation, merge/release and MineKeep changes remain separate and are not authorised by Batch 6 completion.
 
 
 ## Batch 7 source completion — 2026-11-10
