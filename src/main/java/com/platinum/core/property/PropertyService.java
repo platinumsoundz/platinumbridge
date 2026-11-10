@@ -126,7 +126,7 @@ public final class PropertyService implements Listener {
         if(material==null)return false;
         org.bukkit.block.Block target=actor.getTargetBlockExact(5);
         if(target==null)return false;org.bukkit.block.Block place=target.getRelative(BlockFace.UP);
-        if(!place.getType().isAir()||claimAt(place.getLocation())==null)return false;
+        Claim targetClaim=claimAt(place.getLocation());\n        if(!place.getType().isAir()||targetClaim==null||!canBuild(targetClaim,actor.getUniqueId()))return false;
         int slot=actor.getInventory().first(material);if(slot<0)return false;
         org.bukkit.inventory.ItemStack stack=actor.getInventory().getItem(slot);if(stack==null||stack.getAmount()<1)return false;
         stack.setAmount(stack.getAmount()-1);if(stack.getAmount()==0)actor.getInventory().setItem(slot,null);
