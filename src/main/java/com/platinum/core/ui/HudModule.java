@@ -207,8 +207,27 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         }
         if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
             lines.add(ChatColor.GRAY + "Agility: " + ChatColor.WHITE + skillLevel(profile, "agility"));
-            lines.add(ChatColor.GRAY + "Thirst: " + ChatColor.WHITE + stat(profile, "survival.thirst", 100));
-            lines.add(ChatColor.GRAY + "Stamina: " + ChatColor.WHITE + stat(profile, "survival.stamina", 100));
+            var survival = plugin.getSurvivalModule();
+            if (survival == null || survival.isFeatureEnabled("thirst")) {
+                lines.add(ChatColor.GRAY + "Thirst: " + ChatColor.WHITE + stat(profile, "survival.thirst", 100));
+            }
+            if (survival == null || survival.isFeatureEnabled("stamina")) {
+                lines.add(ChatColor.GRAY + "Stamina: " + ChatColor.WHITE + stat(profile, "survival.stamina", 100));
+            }
+            if (survival != null && survival.isFeatureEnabled("temperature")) {
+                lines.add(ChatColor.GRAY + "Temperature: " + ChatColor.WHITE
+                        + String.format(java.util.Locale.ROOT, "%.1f°C", profile == null ? 37.0D
+                        : profile.statistic("survival.temperature")));
+            }
+            if (survival != null && survival.isFeatureEnabled("injuries") && profile != null) {
+                int conditions = 0;
+                for (String key : List.of("survival.bleeding", "survival.fracture", "survival.infection",
+                        "survival.broken_arm", "survival.sprain", "survival.concussion",
+                        "survival.food_poisoning")) {
+                    if (profile.statistic(key) > 0.0D) conditions++;
+                }
+                if (conditions > 0) lines.add(ChatColor.GRAY + "Conditions: " + ChatColor.RED + conditions);
+            }
         }
         lines.add(ChatColor.DARK_PURPLE + "Platinum Survival");
         String frame = String.join("|", lines);
