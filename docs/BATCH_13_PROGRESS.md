@@ -37,4 +37,4 @@
 
 ## Verification boundary
 
-Latest inspected Maven run `42791902907` and Gradle run `42791903167` failed before any job steps were exposed (empty step lists); no compiler/test diagnostics or artifacts are available. No successful clean build, executed tests, verified JAR/checksum, Paper runtime acceptance or MineKeep compatibility is claimed. The Batch 12 verification gate remains open. No merge, release, deployment, production setting change or live MineKeep modification was performed.
+Latest inspected Maven run `42792032842` and Gradle run `42792032961` failed before any job steps were exposed (empty step lists); no compiler/test diagnostics or artifacts are available. No successful clean build, executed tests, verified JAR/checksum, Paper runtime acceptance or MineKeep compatibility is claimed. The Batch 12 verification gate remains open. No merge, release, deployment, production setting change or live MineKeep modification was performed.
