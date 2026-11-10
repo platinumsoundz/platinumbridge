@@ -8,6 +8,9 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
+import org.bukkit.entity.Villager;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -67,6 +70,7 @@ public final class SpawnVillageService implements Listener {
     private final Platinum plugin;
     private final File blueprintFile;
     private final File backupFile;
+    private final NamespacedKey npcRoleKey;
     private final Set<UUID> editing = new HashSet<>();
     private final Map<UUID, Deque<Change>> undo = new HashMap<>();
     private final Map<UUID, Deque<Change>> redo = new HashMap<>();
@@ -77,6 +81,7 @@ public final class SpawnVillageService implements Listener {
         File directory = new File(plugin.getDataFolder(), "spawn-village");
         this.blueprintFile = new File(directory, "blueprints.yml");
         this.backupFile = new File(directory, "blueprints.yml.bak");
+        this.npcRoleKey = new NamespacedKey(plugin, "spawn_npc_role");
     }
 
     public boolean enabled() {
@@ -265,6 +270,53 @@ public final class SpawnVillageService implements Listener {
             }
             put(rows,x+dx,4,z+dz,roof);
         }
+    }
+
+    public Result spawnVillageNpcs(Player actor) {
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))
+            return new Result(false,"Developer permission is required.",0);
+        Bounds region=bounds();
+        if(region==null||region.maxX()-region.minX()+1<40||region.maxZ()-region.minZ()+1<40)
+            return new Result(false,"Configure a spawn-village region at least 40×40 blocks first.",0);
+        int cx=region.minX()+(region.maxX()-region.minX())/2;
+        int cz=region.minZ()+(region.maxZ()-region.minZ())/2;
+        Object[][] roles={
+                {"quest_board","Village Guide",Villager.Profession.LIBRARIAN,0,0},
+                {"market","Market Trader",Villager.Profession.FISHERMAN,-4,0},
+                {"blacksmith","Village Blacksmith",Villager.Profession.WEAPONSMITH,4,0},
+                {"adventurers_guild","Adventurers' Guild",Villager.Profession.CLERIC,0,-4},
+                {"stable","Stable Keeper",Villager.Profession.LEATHERWORKER,0,4}
+        };
+        int created=0,existing=0;
+        for(Object[] row:roles){
+            String role=(String)row[0],name=(String)row[1];Villager.Profession profession=(Villager.Profession)row[2];
+            int x=cx+(int)row[3],z=cz+(int)row[4];
+            int y=Math.max(region.minY()+1,region.world().getHighestBlockYAt(x,z)+1);
+            if(x<region.minX()||x>region.maxX()||z<region.minZ()||z>region.maxZ()||y+1>region.maxY())continue;
+            Location location=new Location(region.world(),x+0.5,y,z+0.5);
+            boolean present=region.world().getNearbyEntities(location,2,2,2).stream()
+                    .anyMatch(entity->entity instanceof Villager villager
+                            && role.equals(villager.getPersistentDataContainer().get(npcRoleKey,PersistentDataType.STRING)));
+            if(present){existing++;continue;}
+            Villager villager=region.world().spawn(location,Villager.class);
+            villager.setAI(false);villager.setInvulnerable(true);villager.setPersistent(true);
+            villager.setRemoveWhenFarAway(false);villager.setSilent(true);villager.setCollidable(false);
+            villager.setProfession(profession);villager.setVillagerLevel(5);villager.setCustomName("§6"+name);
+            villager.setCustomNameVisible(true);
+            villager.getPersistentDataContainer().set(npcRoleKey,PersistentDataType.STRING,role);
+            created++;
+        }
+        audit(actor,"spawn_village.npcs.create","village","SUCCESS","created:"+created+"; existing:"+existing);
+        return new Result(true,"Placed "+created+" village service NPC(s); "+existing+" already existed.",created);
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onVillageNpcInteract(PlayerInteractEntityEvent event){
+        if(!(event.getRightClicked() instanceof Villager villager))return;
+        String role=villager.getPersistentDataContainer().get(npcRoleKey,PersistentDataType.STRING);
+        if(role==null)return;
+        event.setCancelled(true);
+        if(plugin.getPlatinumMenu()!=null)plugin.getPlatinumMenu().openVillageNpc(event.getPlayer(),role);
     }
 
     public Result preview(Player actor) {
