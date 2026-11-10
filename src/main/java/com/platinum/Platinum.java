@@ -5,6 +5,7 @@ import com.platinum.core.module.ModuleRegistry;
 import com.platinum.core.world.WorldProfile;
 import com.platinum.core.world.WorldProfileConfiguration;
 import com.platinum.core.world.WorldProfileRegistry;
+import com.platinum.core.world.WorldProfileContext;
 import com.platinum.core.world.FeatureOwnershipRegistry;
 import com.platinum.core.world.FeatureOwnership;
 import org.bukkit.World;
@@ -378,6 +379,14 @@ public class Platinum extends JavaPlugin implements Listener {
             return getWorldProfileRegistry().fallbackProfile();
         }
         return getWorldProfileRegistry().profileForWorld(world.getName());
+    }
+
+    /** Builds a fresh player/world context; callers must not retain it across world changes. */
+    public WorldProfileContext getWorldProfileContext(Player player) {
+        if (player == null) throw new IllegalArgumentException("Player is required.");
+        World world = player.getWorld();
+        return new WorldProfileContext(player.getUniqueId(), world.getName(),
+                getWorldProfile(world), getFeatureOwnershipRegistry());
     }
 
     /** Returns the explicit provider rule for a feature, or empty when none is configured. */
