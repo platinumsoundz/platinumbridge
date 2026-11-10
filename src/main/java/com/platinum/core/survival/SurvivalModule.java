@@ -135,6 +135,23 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
 
+    private boolean recordActiveEventObjective(Player player, EventDirectorService.Kind kind,
+                                                String actionId, double amount, long cooldownMillis) {
+        for (EventDirectorService.Snapshot event : eventDirector.snapshots()) {
+            if (event.status() != EventDirectorService.Status.ACTIVE || event.plan().kind() != kind) continue;
+            EventDirectorService.Region region = event.plan().region();
+            var location = player.getLocation();
+            boolean inside = location.getWorld() != null
+                    && location.getWorld().getUID().equals(region.worldId())
+                    && location.getBlockX() >= region.minX() && location.getBlockX() <= region.maxX()
+                    && location.getBlockY() >= region.minY() && location.getBlockY() <= region.maxY()
+                    && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
+            if (inside) return recordEventContribution(event.plan().id(), player,
+                    actionId, amount, cooldownMillis);
+        }
+        return false;
+    }
+
     /** Pays an eligible event reward through the same atomic profile claim transaction as quests. */
     public boolean claimEventReward(Player player, UUID eventId) {
         if (moduleContext == null || player == null || !player.isOnline()) return false;
@@ -1186,9 +1203,25 @@ public final class SurvivalModule implements PlatinumModule {
                 double thirstAfter = Math.min(100.0D, thirstBefore + Math.max(0.0D, hydration));
                 p.setStatistic(THIRST, thirstAfter);
                 SurvivalStatistics.recordHydration(p, Math.round(thirstAfter - thirstBefore));
+                if (recordActiveEventObjective(e.getPlayer(), EventDirectorService.Kind.HEATWAVE,
+                        "heatwave.water", 5.0D, 60_000L)) {
+                    e.getPlayer().sendMessage("§eYour water supplies help you endure the heatwave (+5 contribution).");
+                }
                 e.getPlayer().sendMessage("§bYou drink clean water. Hydration restored.");
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Hydration update failed: " + ex.getMessage());
+            }
+        }
+
+        @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
+        public void onBlizzardCampfireUse(PlayerInteractEvent event) {
+            if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND
+                    || event.getClickedBlock() == null) return;
+            if (!(event.getClickedBlock().getBlockData()
+                    instanceof org.bukkit.block.data.type.Campfire campfire) || !campfire.isLit()) return;
+            if (recordActiveEventObjective(event.getPlayer(), EventDirectorService.Kind.BLIZZARD,
+                    "blizzard.campfire", 5.0D, 60_000L)) {
+                event.getPlayer().sendMessage("§bYou maintain a warm shelter during the blizzard (+5 contribution).");
             }
         }
 
