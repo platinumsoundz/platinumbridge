@@ -2,6 +2,12 @@ package com.platinum;
 
 import com.platinum.config.ConfigurationEngine;
 import com.platinum.core.module.ModuleRegistry;
+import com.platinum.core.world.WorldProfile;
+import com.platinum.core.world.WorldProfileConfiguration;
+import com.platinum.core.world.WorldProfileRegistry;
+import com.platinum.core.world.FeatureOwnershipRegistry;
+import com.platinum.core.world.FeatureOwnership;
+import org.bukkit.World;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
@@ -63,6 +69,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private static Platinum instance;
 
     private ConfigurationEngine configEngine;
+    private WorldProfileConfiguration worldProfileConfiguration;
     private MechanicsManager mechanicsManager;
     private RewardsManager rewardsManager;
     private ModuleRegistry moduleRegistry;
@@ -113,6 +120,15 @@ public class Platinum extends JavaPlugin implements Listener {
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
+            try {
+                worldProfileConfiguration = WorldProfileConfiguration.load(getConfig());
+            } catch (RuntimeException invalidWorldProfiles) {
+                worldProfileConfiguration = WorldProfileConfiguration.safeDefaults();
+                diagnosticService.record(DiagnosticSeverity.ERROR, "world-profiles",
+                        DiagnosticPhase.VALIDATION,
+                        "World profile configuration is invalid; safe legacy fallback applied and no feature provider was selected.",
+                        invalidWorldProfiles);
+            }
 
             // Keep legacy mechanics and the reward ledger as independent startup
             // stages. A failure in either must not prevent the native module
@@ -340,6 +356,35 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ConfigurationEngine getConfigEngine() {
         return configEngine;
+    }
+
+    public WorldProfileRegistry getWorldProfileRegistry() {
+        if (worldProfileConfiguration == null) {
+            throw new IllegalStateException("World profile configuration is not initialized.");
+        }
+        return worldProfileConfiguration.worldProfiles();
+    }
+
+    public FeatureOwnershipRegistry getFeatureOwnershipRegistry() {
+        if (worldProfileConfiguration == null) {
+            throw new IllegalStateException("Feature ownership configuration is not initialized.");
+        }
+        return worldProfileConfiguration.featureOwnership();
+    }
+
+    /** Resolves the current world context without caching stale player/world state. */
+    public WorldProfile getWorldProfile(World world) {
+        if (world == null) {
+            return getWorldProfileRegistry().fallbackProfile();
+        }
+        return getWorldProfileRegistry().profileForWorld(world.getName());
+    }
+
+    /** Returns the explicit provider rule for a feature, or empty when none is configured. */
+    public java.util.Optional<FeatureOwnership> resolveFeatureOwnership(String featureId, World world) {
+        WorldProfile profile = getWorldProfile(world);
+        String worldName = world == null ? "unknown" : world.getName();
+        return getFeatureOwnershipRegistry().resolve(featureId, worldName, profile.id());
     }
 
     public ProgressionService getProgressionService() {
