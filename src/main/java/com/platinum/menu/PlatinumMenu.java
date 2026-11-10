@@ -52,15 +52,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private static final int MENU_SIZE = 27;
     private static final int SHOP_SLOT = 10;
-    private static final int SKILLS_SLOT = 11;
-    private static final int PROFILE_SLOT = 12;
-    private static final int PROGRESS_SLOT = 14;
+    private static final int SKILLS_SLOT = 14;
+    private static final int PROFILE_SLOT = 13;
+    private static final int PROGRESS_SLOT = 27;
     private static final int SURVIVAL_SLOT = 15;
-    private static final int SLEEVE_COLLECTION_SLOT = 16;
-    private static final int FORGE_SLOT = 5;
-    private static final int TRADE_SLOT = 6;
-    private static final int SWORD_SLOT = 7;
-    private static final int SLEEVE_TEST_SLOT = 8;
+    private static final int SLEEVE_COLLECTION_SLOT = 25;
+    private static final int FORGE_SLOT = 22;
+    private static final int TRADE_SLOT = 23;
+    private static final int SWORD_SLOT = 34;
+    private static final int SLEEVE_TEST_SLOT = 35;
     private static final int BACK_SLOT = 22;
     private static final int UNEQUIP_SLOT = 16;
     private static final int[] SLEEVE_SLOTS = {10, 11, 12, 13, 14};
@@ -227,7 +227,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             case SURVIVAL -> {
                 if (slot == BACK_SLOT) openMain(player);
+                else if (slot == 23) openSuicideConfirm(player);
             }
+            case SUICIDE_CONFIRM -> handleSuicideConfirmClick(player, slot);
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
             case PROFESSIONS -> handleProfessionsClick(player, slot);
             case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, slot);
@@ -249,47 +251,99 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
             case 17 -> openHandbook(player);
-            case 20 -> { if (moduleEnabled("adventure")) openAdventure(player); else unavailable(player, "Adventure services are unavailable."); }
-            case 18 -> { if (moduleEnabled("quests")) openQuestBoard(player); else unavailable(player, "The quest board is unavailable."); }
-            case 19 -> { if (moduleEnabled("community")) openCommunity(player); else unavailable(player, "Community services are unavailable."); }
-            case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
-            case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(ChatColor.RED+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
-            case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
-            case 27 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
-                    && plugin.getConfig().getBoolean("core.marketplace.enabled", true)) openMarketplace(player, 0);
-                else unavailable(player, "The player marketplace is unavailable."); }
-            case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
-            case PROFILE_SLOT -> { if (moduleEnabled("profiles")) openProfile(player); else unavailable(player, "Your profile service is unavailable."); }
-            case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
-            case SURVIVAL_SLOT -> { if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player); else unavailable(player, "Survival is currently unavailable."); }
-            case SLEEVE_COLLECTION_SLOT -> { if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player); else unavailable(player, "The Sleeve development profile is disabled."); }
-            case 23 -> {
+            case 16 -> {
+                if (moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled", true))
+                    openQuestBoard(player);
+                else unavailable(player, "The quest board is unavailable.");
+            }
+            case 18 -> {
+                if (moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled", true))
+                    openCommunity(player);
+                else unavailable(player, "Community services are unavailable.");
+            }
+            case 19 -> {
+                if (moduleEnabled("adventure")) openAdventure(player);
+                else unavailable(player, "Adventure services are unavailable.");
+            }
+            case 20 -> {
+                if (moduleEnabled("properties")) openProperty(player, 0);
+                else unavailable(player, "Property services are unavailable.");
+            }
+            case 21 -> {
+                if (!spawnConfigured()) {
+                    player.sendMessage(ChatColor.YELLOW
+                            + "The safe server spawn is not configured yet. Staff must set its protected region and arrival point.");
+                } else if (!plugin.getSpawnVillageModule().service().teleportToSpawn(player)) {
+                    player.sendMessage(ChatColor.RED
+                            + "The configured spawn failed its safety checks. Staff need to review the arrival point.");
+                }
+            }
+            case SHOP_SLOT, 11 -> {
+                if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player);
+                else unavailable(player, "The shop is not ready yet.");
+            }
+            case 12 -> {
+                if (moduleEnabled("marketplace") && moduleEnabled("economy")
+                        && plugin.getConfig().getBoolean("core.marketplace.enabled", true))
+                    openMarketplace(player, 0);
+                else unavailable(player, "The player marketplace is unavailable.");
+            }
+            case SKILLS_SLOT -> {
+                if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player);
+                else unavailable(player, "Skills are currently unavailable.");
+            }
+            case PROFILE_SLOT -> {
+                if (moduleEnabled("profiles")) openProfile(player);
+                else unavailable(player, "Your profile service is unavailable.");
+            }
+            case PROGRESS_SLOT -> {
+                if (moduleEnabled("profiles")) openProgress(player);
+                else unavailable(player, "Progression is currently unavailable.");
+            }
+            case SURVIVAL_SLOT -> {
+                if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player);
+                else unavailable(player, "Survival is currently unavailable.");
+            }
+            case SLEEVE_COLLECTION_SLOT -> {
+                if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player);
+                else unavailable(player, "The Sleeve development profile is disabled.");
+            }
+            case FORGE_SLOT -> {
+                if (moduleEnabled("forge")) openForge(player);
+                else unavailable(player, "The Forge module is unavailable.");
+            }
+            case TRADE_SLOT -> {
+                if (tradingEnabled()) openTradePlayers(player, 0);
+                else unavailable(player, "Player trading is not enabled yet.");
+            }
+            case 24 -> {
+                if (tradingEnabled()) openTradeRequests(player, 0);
+                else unavailable(player, "Player trading is not enabled yet.");
+            }
+            case 26 -> {
                 if (moduleEnabled("movement-abilities")) openMovement(player);
                 else unavailable(player, "Movement abilities are currently unavailable.");
             }
-            case 24 -> {
+            case 28 -> {
                 if (moduleEnabled("hud")) openHudSettings(player);
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
-            case 25 -> { if (plugin.getCapabilityService().allows(player, "developer.tools")
-                    || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCentre(player); }
-            case 26 -> { if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, ""); }
-            case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
-            case TRADE_SLOT -> {
-                if (tradingEnabled()) openTradePlayers(player, 0);
+            case 29 -> openVipEnderChest(player);
+            case 32 -> {
+                if (plugin.getCapabilityService().allows(player, "developer.tools")
+                        || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCentre(player);
             }
-            case 4 -> {
-                if (tradingEnabled()) openTradeRequests(player, 0);
+            case 33 -> {
+                if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, "");
             }
             case SWORD_SLOT -> {
-                if (plugin.getCapabilityService().allows(player, "developer.tools") && moduleEnabled("items") && moduleEnabled("combat")) {
-                    givePlatinumSword(player);
-                } else {
-                    player.sendMessage(ChatColor.YELLOW + "Platinum Sword test grants are unavailable.");
-                }
+                if (plugin.getCapabilityService().allows(player, "developer.tools")
+                        && moduleEnabled("items") && moduleEnabled("combat")) givePlatinumSword(player);
+                else player.sendMessage(ChatColor.YELLOW + "Platinum Sword test grants are unavailable.");
             }
             case SLEEVE_TEST_SLOT -> {
-                if (plugin.getCapabilityService().allows(player, "developer.tools") && sleevesEnabled()) giveSleevePrototype(player);
+                if (plugin.getCapabilityService().allows(player, "developer.tools") && sleevesEnabled())
+                    giveSleevePrototype(player);
                 else player.sendMessage(ChatColor.YELLOW + "Sleeve prototype grants are disabled on this server profile.");
             }
             default -> { }
@@ -551,6 +605,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.DARK_PURPLE + "PlatinumBridge", 36);
         boolean tradingEnabled = tradingEnabled();
         boolean shopReady = moduleEnabled("shop") && moduleEnabled("economy");
+        boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy")
+                && plugin.getConfig().getBoolean("core.marketplace.enabled", true);
         boolean skillsReady = moduleEnabled("skills") && moduleEnabled("profiles");
         boolean profileReady = moduleEnabled("profiles");
         boolean survivalReady = moduleEnabled("survival") && profileReady;
@@ -559,7 +615,73 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         boolean swordReady = moduleEnabled("items") && moduleEnabled("combat");
         int incomingTrades = tradingEnabled
                 ? plugin.getTradeModule().service().incomingRequests(player.getUniqueId()).size() : 0;
-        inventory.setItem(4, button(tradingEnabled
+
+        inventory.setItem(4, button(Material.PLAYER_HEAD,
+                ChatColor.LIGHT_PURPLE + player.getName() + "'s Platinum Hub",
+                "Your player dashboard and quick access menu.",
+                "Account access: " + (player.hasPermission("platinum.vip")
+                        ? ChatColor.GOLD + "VIP" : ChatColor.GRAY + "Standard"),
+                "Choose a category below to continue."));
+        inventory.setItem(SHOP_SLOT, button(shopReady ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                shopReady ? ChatColor.GREEN + "Server Shop" : ChatColor.GRAY + "Server Shop • Unavailable",
+                shopReady ? "Browse server goods and equipment." : "Shop and economy services are unavailable."));
+        inventory.setItem(11, button(shopReady ? Material.GOLD_INGOT : Material.GRAY_STAINED_GLASS_PANE,
+                shopReady ? ChatColor.GOLD + "Sell Items" : ChatColor.GRAY + "Selling • Unavailable",
+                shopReady ? "Open the catalogue and right-click eligible items to sell."
+                        : "Shop and economy services are unavailable.",
+                "The required bundle and sale price are shown on each product."));
+        inventory.setItem(12, button(marketplaceReady ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
+                marketplaceReady ? ChatColor.GOLD + "Player Marketplace" : ChatColor.GRAY + "Marketplace • Unavailable",
+                marketplaceReady ? "Browse items listed by other players."
+                        : "The player marketplace is unavailable.",
+                "Purchases use the protected marketplace transaction system."));
+        inventory.setItem(PROFILE_SLOT, button(profileReady ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                profileReady ? ChatColor.AQUA + "My Profile" : ChatColor.GRAY + "My Profile • Unavailable",
+                profileReady ? "Your Platinum profile and character details."
+                        : "The player profile service is unavailable."));
+        inventory.setItem(SKILLS_SLOT, button(skillsReady ? Material.IRON_PICKAXE : Material.GRAY_STAINED_GLASS_PANE,
+                skillsReady ? ChatColor.YELLOW + "Skills" : ChatColor.GRAY + "Skills • Unavailable",
+                skillsReady ? "View your skills and progression."
+                        : "Skills require the profile and progression modules."));
+        inventory.setItem(SURVIVAL_SLOT, button(survivalReady ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
+                survivalReady ? ChatColor.AQUA + "Survival & Health" : ChatColor.GRAY + "Survival • Unavailable",
+                survivalReady ? "Hydration, stamina, injuries and conditions."
+                        : "Survival services are unavailable."));
+        boolean questsReady = moduleEnabled("quests")
+                && plugin.getConfig().getBoolean("core.quests.enabled", true);
+        inventory.setItem(16, button(questsReady ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                questsReady ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
+                "Starter quests, objectives and rewards."));
+        inventory.setItem(17, button(Material.BOOK, ChatColor.YELLOW + "Player Handbook",
+                "Getting started, quests, skills, community, property and hub services."));
+        boolean communityReady = moduleEnabled("community")
+                && plugin.getConfig().getBoolean("core.community.enabled", true);
+        inventory.setItem(18, button(communityReady ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                communityReady ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",
+                "Friends, parties, guilds and mailbox."));
+        inventory.setItem(19, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("adventure") ? ChatColor.AQUA + "Adventure & Bestiary"
+                        : ChatColor.GRAY + "Adventure • Unavailable",
+                "Explore biomes, discover creatures and visit the garage."));
+        boolean propertiesReady = moduleEnabled("properties")
+                && plugin.getConfig().getBoolean("core.properties.enabled", true);
+        inventory.setItem(20, button(propertiesReady ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
+                propertiesReady ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",
+                "Claim land, set your home and manage trusted visitors."));
+        boolean spawnConfigured = spawnConfigured();
+        inventory.setItem(21, button(spawnConfigured ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
+                spawnConfigured ? ChatColor.GREEN + "Return to Spawn"
+                        : ChatColor.GRAY + "Return to Spawn • Setup Needed",
+                spawnConfigured ? "Teleport to the configured safe Platinum hub."
+                        : "Staff must configure the protected hub region and safe arrival point first."));
+        inventory.setItem(FORGE_SLOT, button(forgeReady ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
+                forgeReady ? ChatColor.GOLD + "Platinum Forge" : ChatColor.GRAY + "Platinum Forge • Unavailable",
+                "View equipment upgrade paths and requirements."));
+        inventory.setItem(TRADE_SLOT, button(tradingEnabled ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading • Coming Soon",
+                tradingEnabled ? "Browse online players and send secure trade requests."
+                        : "Trading remains disabled until escrow recovery passes staging tests."));
+        inventory.setItem(24, button(tradingEnabled
                         ? (incomingTrades > 0 ? Material.WRITABLE_BOOK : Material.BOOK)
                         : Material.GRAY_STAINED_GLASS_PANE,
                 tradingEnabled
@@ -567,90 +689,72 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : ChatColor.YELLOW + "Trade Requests")
                         : ChatColor.GRAY + "Trade Requests • Coming Soon",
                 tradingEnabled ? "Review incoming player trade invitations."
-                        : "Durable escrow and restart recovery are being completed.",
-                tradingEnabled ? "Accept or decline without using chat commands."
                         : "Player trading is not available in this test build."));
-        inventory.setItem(SHOP_SLOT, button(shopReady ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                shopReady ? ChatColor.GREEN + "Server Shop" : ChatColor.GRAY + "Server Shop • Coming Soon",
-                shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
-        boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy")
-                && plugin.getConfig().getBoolean("core.marketplace.enabled", true);
-        inventory.setItem(27, button(marketplaceReady ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
-                marketplaceReady ? ChatColor.GOLD + "Player Marketplace" : ChatColor.GRAY + "Player Marketplace • Unavailable",
-                marketplaceReady ? "Browse player listings and buy safely through escrow."
-                        : "The marketplace service is unavailable.",
-                "List items with /platinum market list <price> [category] [hours]."));
-        inventory.setItem(SKILLS_SLOT, button(skillsReady ? Material.IRON_PICKAXE : Material.GRAY_STAINED_GLASS_PANE,
-                skillsReady ? ChatColor.YELLOW + "Skills" : ChatColor.GRAY + "Skills • Unavailable",
-                skillsReady ? "View your independent Platinum skills." : "Skills require the profile and progression modules."));
-        inventory.setItem(PROFILE_SLOT, button(profileReady ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                profileReady ? ChatColor.AQUA + "My Profile" : ChatColor.GRAY + "My Profile • Unavailable",
-                profileReady ? "Your Platinum profile and Sleeve loadout." : "The player profile service is unavailable."));
+        inventory.setItem(SLEEVE_COLLECTION_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
+                sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Collection"
+                        : ChatColor.GRAY + "Sleeve Collection • Coming Soon",
+                sleevesReady ? "View owned and equipped Sleeve prototypes."
+                        : "The Sleeve development module is disabled on this server profile."));
+        inventory.setItem(26, button(moduleEnabled("movement-abilities") ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.GREEN + "Movement & Freerunning",
+                "View your Agility-gated movement abilities and unlock levels."));
         inventory.setItem(PROGRESS_SLOT, button(profileReady ? Material.EXPERIENCE_BOTTLE : Material.GRAY_STAINED_GLASS_PANE,
                 profileReady ? ChatColor.GOLD + "Progression" : ChatColor.GRAY + "Progression • Unavailable",
-                profileReady ? "Your Platinum level and XP progress." : "The player profile service is unavailable."));
-        inventory.setItem(SURVIVAL_SLOT, button(survivalReady ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
-                survivalReady ? ChatColor.AQUA + "Survival & Health" : ChatColor.GRAY + "Survival • Unavailable",
-                survivalReady ? "Hydration, stamina, injuries and conditions." : "Survival services are unavailable."));
-        inventory.setItem(SLEEVE_COLLECTION_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
-                sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Collection" : ChatColor.GRAY + "Sleeve Collection • Coming Soon",
-                sleevesReady ? "View owned and equipped Sleeve prototypes." : "The Sleeve development module is disabled on this server profile."));
-        inventory.setItem(FORGE_SLOT, button(forgeReady ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
-                forgeReady ? ChatColor.GOLD + "Platinum Forge" : ChatColor.GRAY + "Platinum Forge • Unavailable",
-                forgeReady ? "View equipment upgrade paths and requirements." : "The Forge module is unavailable."));
-        inventory.setItem(TRADE_SLOT, button(tradingEnabled ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                tradingEnabled ? ChatColor.GREEN + "Player Trading" : ChatColor.GRAY + "Player Trading • Coming Soon",
-                tradingEnabled ? "Browse online players and send secure trade requests."
-                        : "Durable escrow and restart recovery are being completed."));
+                "Your Platinum level and XP progress."));
+        inventory.setItem(28, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings"
+                        : ChatColor.GRAY + "HUD Settings • Disabled",
+                "Toggle your personal sidebar and player nameplate."));
+        boolean vipChestEnabled = plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true);
+        inventory.setItem(29, button(vipChestEnabled && player.hasPermission("platinum.vip")
+                        ? Material.ENDER_CHEST : Material.GRAY_STAINED_GLASS_PANE,
+                vipChestEnabled && player.hasPermission("platinum.vip")
+                        ? ChatColor.GOLD + "VIP Ender Chest" : ChatColor.GRAY + "VIP Ender Chest • VIP",
+                vipChestEnabled ? "Open your personal Ender Chest from anywhere."
+                        : "This VIP convenience feature is disabled.",
+                "Requires platinum.vip; grants no staff or admin access."));
+        if (plugin.getCapabilityService().allows(player, "developer.tools")
+                || plugin.getCapabilityService().allows(player, "admin.panel")) {
+            inventory.setItem(32, button(Material.COMPARATOR, ChatColor.GOLD + "Developer Centre",
+                    "Spawn Village editor, versioned blueprints and administration tools."));
+        }
+        if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) {
+            inventory.setItem(33, button(Material.REPEATER, ChatColor.LIGHT_PURPLE + "System Diagnostics",
+                    "Review collected errors, warnings and recovery status."));
+        }
         if (plugin.getCapabilityService().allows(player, "developer.tools")) {
             inventory.setItem(SWORD_SLOT, button(swordReady ? Material.DIAMOND_SWORD : Material.GRAY_STAINED_GLASS_PANE,
                     swordReady ? ChatColor.GOLD + "Platinum Sword Test" : ChatColor.GRAY + "Platinum Sword • Unavailable",
-                    swordReady ? "Developer test item." : "Item identity or combat service is unavailable."));
+                    "Developer test item."));
             inventory.setItem(SLEEVE_TEST_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
-                    sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Prototype Test" : ChatColor.GRAY + "Sleeve Prototype • Disabled",
-                    sleevesReady ? "Developer test item; neutral prototype only." : "Enable the Sleeve module on a dedicated development profile first."));
-        } else {
-            inventory.setItem(SWORD_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
-                    ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
-            inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
-                    ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
-        }
-        inventory.setItem(17, button(Material.BOOK, ChatColor.YELLOW + "Player Handbook", "Getting started, quests, skills, community, property and hub services."));
-        inventory.setItem(20, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("adventure") ? ChatColor.AQUA + "Adventure & Bestiary" : ChatColor.GRAY + "Adventure • Unavailable",
-                "Explore biomes, discover creatures, manage companions and visit the garage."));
-        inventory.setItem(18, button(moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
-                "Starter quests, objectives and rewards."));
-        inventory.setItem(19, button(moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",
-                "Friends, parties, guilds and mailbox."));
-        boolean spawnReady=moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true);
-        inventory.setItem(22, button(spawnReady?Material.COMPASS:Material.GRAY_STAINED_GLASS_PANE, spawnReady?ChatColor.GREEN+"Return to Spawn":ChatColor.GRAY+"Return to Spawn • Unavailable", "Teleport to the configured Platinum Survival hub."));
-        inventory.setItem(21, button(moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",
-                "Claim land, set your home and manage trusted visitors."));
-        inventory.setItem(23, button(moduleEnabled("movement-abilities")
-                        && plugin.getConfig().getBoolean("core.movement.enabled", true)
-                        && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
-                        ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.GREEN + "Movement & Freerunning",
-                "View your Agility-gated movement abilities and unlock levels."));
-        inventory.setItem(24, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("hud") ? ChatColor.AQUA + "HUD & Display Settings" : ChatColor.GRAY + "HUD Settings • Disabled",
-                "Toggle your personal sidebar and player nameplate."));
-        if (plugin.getCapabilityService().allows(player, "developer.tools")
-                || plugin.getCapabilityService().allows(player, "admin.panel")) {
-            inventory.setItem(25, button(Material.COMPARATOR, ChatColor.GOLD + "Developer Centre",
-                    "Spawn Village editor, versioned blueprints and administration tools."));
-        }
-        if (plugin.getCapabilityService().allows(player, "developer.tools")) {
-            inventory.setItem(26, button(Material.REPEATER,
-                    ChatColor.LIGHT_PURPLE + "System Diagnostics",
-                    "Review collected errors, warnings and recovery status.",
-                    "Latest conditions are grouped by system."));
+                    sleevesReady ? ChatColor.LIGHT_PURPLE + "Sleeve Prototype Test"
+                            : ChatColor.GRAY + "Sleeve Prototype • Disabled",
+                    "Developer test item; neutral prototype only."));
         }
         player.openInventory(inventory);
+    }
+
+    private boolean spawnConfigured() {
+        if (!moduleEnabled("spawn-village")
+                || !plugin.getConfig().getBoolean("core.spawn-village.enabled", true)
+                || plugin.getSpawnVillageModule() == null) return false;
+        String worldName = plugin.getConfig().getString("core.spawn-village.spawn-location.world", "");
+        if (worldName == null || worldName.isBlank()
+                || plugin.getServer().getWorld(worldName) == null
+                || !plugin.getConfig().contains("core.spawn-village.spawn-location.x")) return false;
+        return plugin.getSpawnVillageModule().service().bounds() != null;
+    }
+
+    private void openVipEnderChest(Player player) {
+        if (!plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true)) {
+            unavailable(player, "The VIP Ender Chest feature is disabled.");
+            return;
+        }
+        if (!player.hasPermission("platinum.vip")) {
+            player.sendMessage(ChatColor.GOLD + "VIP perk: the remote Ender Chest requires platinum.vip.");
+            return;
+        }
+        player.openInventory(player.getEnderChest());
     }
 
     private void openAdventure(Player player) {
@@ -2418,8 +2522,36 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 !eventsEnabled ? ChatColor.RED + "Disabled by server configuration."
                         : acidRain ? ChatColor.RED + "ACTIVE • Take shelter immediately"
                         : ChatColor.GRAY + "Inactive • Shelter protects you during storms."));
+        inventory.setItem(23, button(Material.SKELETON_SKULL, ChatColor.RED + "End Life / Respawn",
+                "If you are stuck and need to trigger a normal death.",
+                "A confirmation screen prevents accidental use.",
+                "Your inventory follows the server's normal death rules."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
+    }
+
+    private void openSuicideConfirm(Player player) {
+        Inventory inventory = createInventory(MenuPage.SUICIDE_CONFIRM, 0,
+                ChatColor.DARK_RED + "Confirm End Life", 27);
+        inventory.setItem(13, button(Material.SKELETON_SKULL, ChatColor.RED + "End your life?",
+                "This will kill your character immediately.",
+                "Normal server death and inventory-drop rules will apply.",
+                "Use this only if you are stuck or need to respawn."));
+        inventory.setItem(11, button(Material.RED_CONCRETE, ChatColor.RED + "Confirm",
+                "End your life and trigger the normal death/respawn flow."));
+        inventory.setItem(15, button(Material.LIME_CONCRETE, ChatColor.GREEN + "Cancel",
+                "Return to your survival status."));
+        player.openInventory(inventory);
+    }
+
+    private void handleSuicideConfirmClick(Player player, int slot) {
+        if (slot == 15 || slot == BACK_SLOT) {
+            openSurvival(player);
+            return;
+        }
+        if (slot != 11) return;
+        player.closeInventory();
+        if (player.isOnline() && !player.isDead()) player.setHealth(0.0D);
     }
 
     private String condition(PlayerProfile profile, String key) {
@@ -2883,7 +3015,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
         List<String> categories = shop.categories();
-        Inventory inventory = createInventory(MenuPage.SHOP, 0, ChatColor.DARK_GREEN + "Platinum Marketplace", 54);
+        Inventory inventory = createInventory(MenuPage.SHOP, 0, ChatColor.DARK_GREEN + "Server Shop • Buy & Sell", 54);
+        inventory.setItem(4, button(Material.EMERALD, ChatColor.GOLD + "Buying & Selling",
+                "Left-click a product to buy it.",
+                "Right-click a product to sell its configured bundle.",
+                "The product page shows the required quantity and sale price."));
         Material[] icons = {Material.GRASS_BLOCK, Material.COOKED_BEEF, Material.DIAMOND,
                 Material.IRON_SWORD, Material.REDSTONE, Material.ENDER_PEARL, Material.NETHERRACK,
                 Material.SPAWNER};
@@ -3054,7 +3190,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, SUICIDE_CONFIRM, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
