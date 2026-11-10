@@ -70,4 +70,22 @@ class ConfigSchemaTest {
         assertFalse(config.getBoolean("core.survival.features.world-events"));
     }
 
+
+    @Test
+    void economyMonitoringThresholdsAndTradeVerificationAreValidated() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.trade.escrow-verified", "yes");
+        config.set("core.economy.monitor.large-transaction-threshold", -5.0);
+        config.set("core.economy.monitor.rapid-transaction-limit", 1);
+        config.set("core.economy.monitor.window-seconds", 0L);
+
+        var issues = ConfigSchema.validate(config);
+
+        assertEquals(4, issues.size());
+        assertFalse(config.getBoolean("core.trade.escrow-verified"));
+        assertEquals(10_000.0D, config.getDouble("core.economy.monitor.large-transaction-threshold"));
+        assertEquals(8, config.getInt("core.economy.monitor.rapid-transaction-limit"));
+        assertEquals(60L, config.getLong("core.economy.monitor.window-seconds"));
+    }
+
 }
