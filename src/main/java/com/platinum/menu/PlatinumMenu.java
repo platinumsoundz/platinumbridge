@@ -181,6 +181,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
             case ADVENTURE -> handleAdventureClick(player, slot);
+            case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case MOVEMENT -> { if (slot == 26) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
@@ -1551,6 +1552,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Config gate: " + path, "Click to toggle and save.",
                     "Reserved scaling and weather gates do not activate unfinished mechanics."));
         }
+        inventory.setItem(22, button(Material.COMPASS, ChatColor.AQUA + "Adventure & Vehicles",
+                "Configure the native bestiary, companions, exploration, activities, garage and racing."));
         inventory.setItem(25, button(Material.ARROW, ChatColor.YELLOW + "Previous: Flight & Mob Behaviours"));
         inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
         player.openInventory(inventory);
@@ -1560,6 +1563,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgAdvancedSettings(player); return; }
+        if (slot == 22) { openAdventureSettings(player); return; }
         if (slot == 10) {
             String[] presets = {"relaxed", "standard", "challenging", "brutal", "adaptive"};
             String current = plugin.getConfig().getString("core.mobs.difficulty-preset", "standard");
@@ -1579,6 +1583,54 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             plugin.saveConfig();
             refreshMobNameplates();
             openRpgWorldSettings(player);
+            return;
+        }
+    }
+
+    private static final String[] ADVENTURE_SETTING_PATHS = {
+            "core.adventure.enabled", "core.adventure.bestiary.enabled",
+            "core.adventure.pets.enabled", "core.adventure.exploration.enabled",
+            "core.adventure.activities.enabled", "core.vehicles.enabled",
+            "core.vehicles.garage.enabled", "core.vehicles.racing.enabled"
+    };
+    private static final String[] ADVENTURE_SETTING_LABELS = {
+            "Adventure Systems", "Bestiary", "Companion Pets", "Biome Exploration",
+            "Wildlife Activities", "Vehicles", "Vehicle Garage", "Checkpoint Racing"
+    };
+    private static final int[] ADVENTURE_SETTING_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17};
+
+    private void openAdventureSettings(Player player) {
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
+        Inventory inventory = createInventory(MenuPage.ADVENTURE_SETTINGS, ChatColor.DARK_GREEN + "Adventure & Vehicle Controls");
+        for (int i = 0; i < ADVENTURE_SETTING_PATHS.length; i++) {
+            String path = ADVENTURE_SETTING_PATHS[i];
+            boolean active = plugin.getConfig().getBoolean(path, false);
+            inventory.setItem(ADVENTURE_SETTING_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + ADVENTURE_SETTING_LABELS[i] + ": "
+                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config gate: " + path, "Click to toggle and save.",
+                    "All new features remain disabled by default until staging acceptance."));
+        }
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleAdventureSettingsClick(Player player, int slot) {
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
+        if (slot == 26) { openRpgWorldSettings(player); return; }
+        for (int i = 0; i < ADVENTURE_SETTING_SLOTS.length; i++) {
+            if (ADVENTURE_SETTING_SLOTS[i] != slot) continue;
+            String path = ADVENTURE_SETTING_PATHS[i];
+            boolean previous = plugin.getConfig().getBoolean(path, false);
+            plugin.getConfig().set(path, !previous);
+            try {
+                plugin.saveConfig();
+            } catch (RuntimeException failure) {
+                plugin.getConfig().set(path, previous);
+                player.sendMessage(ChatColor.RED + "The setting could not be saved; the previous value was restored.");
+                plugin.getLogger().warning("Adventure setting save failed for " + path + ": " + failure.getMessage());
+            }
+            openAdventureSettings(player);
             return;
         }
     }
@@ -2504,7 +2556,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
