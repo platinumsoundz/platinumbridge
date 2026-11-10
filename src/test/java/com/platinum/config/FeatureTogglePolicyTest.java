@@ -13,9 +13,14 @@ class FeatureTogglePolicyTest {
         config.set("core.adventure.pets.enabled", true);
         config.set("core.vehicles.enabled", false);
         config.set("core.vehicles.garage.enabled", true);
+        config.set("core.dungeons.enabled", false);
+        config.set("core.dungeons.arena.enabled", true);
 
         assertTrue(FeatureTogglePolicy.isBlocked(config, "core.adventure.pets.enabled"));
         assertTrue(FeatureTogglePolicy.isBlocked(config, "core.vehicles.garage.enabled"));
+        assertTrue(FeatureTogglePolicy.isBlocked(config, "core.dungeons.arena.enabled"));
+        config.set("core.dungeons.enabled", true);
+        assertFalse(FeatureTogglePolicy.isBlocked(config, "core.dungeons.arena.enabled"));
         config.set("core.adventure.enabled", true);
         assertFalse(FeatureTogglePolicy.isBlocked(config, "core.adventure.pets.enabled"));
         assertFalse(FeatureTogglePolicy.isBlocked(config, "core.adventure.enabled"));
@@ -25,6 +30,7 @@ class FeatureTogglePolicyTest {
     void parentSwitchesExposeOnlyTheirOwnChildren() {
         assertEquals(4, FeatureTogglePolicy.childrenOf("core.adventure.enabled").size());
         assertEquals(2, FeatureTogglePolicy.childrenOf("core.vehicles.enabled").size());
+        assertEquals(1, FeatureTogglePolicy.childrenOf("core.dungeons.enabled").size());
         assertTrue(FeatureTogglePolicy.childrenOf("core.unknown.enabled").isEmpty());
         assertEquals("core.adventure.enabled",
                 FeatureTogglePolicy.requiredParent("core.adventure.bestiary.enabled"));
