@@ -193,9 +193,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         long depth = Math.max(0L, (long) monster.getWorld().getSeaLevel() - monster.getLocation().getBlockY());
         double depthFactor = config.getBoolean("core.mobs.scaling.by-depth", false)
                 ? 1.0D + Math.min(0.25D, (depth / 64.0D) * 0.02D) : 1.0D;
-        double event = 1.0D;
+        double event = config.getBoolean("core.mobs.scaling.by-events", false)
+                ? config.getDouble("core.mobs.scaling.event-multiplier", 1.0D) : 1.0D;
         if (config.getBoolean("core.mobs.scaling.by-events", false)) {
-            double eventFallback = config.getDouble("core.mobs.scaling.event-multiplier", 1.0D);
+            double eventFallback = event;
             try {
                 var platinum = (Platinum) plugin;
                 for (var active : platinum.getSurvivalModule().eventDirector().snapshots()) {
