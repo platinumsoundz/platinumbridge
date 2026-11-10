@@ -116,7 +116,7 @@ public final class CommunityService implements Listener {
         y.set("mutes."+id,null);recordModeration(y,moderator,"UNMUTE",id.toString(),"Mute removed by staff.",0L);
         if(!saveModeration(y))return false;activeMutes.remove(id);
         Player target=Bukkit.getPlayer(id);if(target!=null)target.sendMessage(ChatColor.GREEN+"Your chat mute has been removed.");
-        audit(moderator,"moderation.unmute",id.toString(),"SUCCESS","");return true;
+        audit(moderator,"moderation.unmute",id.toString(),"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+"Chat mute removed for "+targetName+".");return true;
     }
     public synchronized boolean kick(Player moderator,Player target,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
@@ -126,7 +126,8 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"KICK",target.getUniqueId().toString(),clean,0L);
         if(!saveModeration(y))return false;
         audit(moderator,"moderation.kick",target.getUniqueId().toString(),"SUCCESS",clean);
-        target.kickPlayer(ChatColor.RED+"You were kicked by staff. Reason: "+clean);return true;
+        target.kickPlayer(ChatColor.RED+"You were kicked by staff. Reason: "+clean);
+        moderator.sendMessage(ChatColor.GREEN+"Kick recorded for "+target.getName()+".");return true;
     }
     public synchronized boolean tempBan(Player moderator,String targetName,long hours,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
