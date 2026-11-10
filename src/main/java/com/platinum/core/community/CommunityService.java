@@ -102,8 +102,11 @@ public final class CommunityService implements Listener {
         return plugin.getCapabilityService().allows(moderator,"admin.panel")||plugin.getCapabilityService().allows(moderator,capability);
     }
     private boolean protectedStaffTarget(Player moderator,Player target){
-        return target==null||(!plugin.getCapabilityService().allows(moderator,"admin.panel")
-                &&(target.isOp()||target.hasPermission("platinum.admin")||target.hasPermission("platinum.developer")));
+        if(target==null)return true;
+        boolean protectedStaff=ModerationTargetRules.isProtectedStaff(target.isOp(),
+                target.hasPermission("platinum.admin"),target.hasPermission("platinum.developer"),
+                target.hasPermission("platinum.moderator"));
+        return !ModerationTargetRules.mayAct(plugin.getCapabilityService().allows(moderator,"admin.panel"),protectedStaff);
     }
     public synchronized boolean warn(Player moderator,Player target,String reason){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
