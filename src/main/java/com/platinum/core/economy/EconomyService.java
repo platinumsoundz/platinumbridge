@@ -26,10 +26,16 @@ public final class EconomyService {
     private final Map<String, EconomyProvider> providers = new HashMap<>();
     private final Map<String, EconomyResult> completedTransactions = new HashMap<>();
     private final AuditLogService audit;
+    private final EconomyRiskMonitor riskMonitor;
     private EconomyProvider activeProvider;
 
     public EconomyService(AuditLogService audit) {
+        this(audit, null);
+    }
+
+    public EconomyService(AuditLogService audit, EconomyRiskMonitor riskMonitor) {
         this.audit = Objects.requireNonNull(audit, "audit");
+        this.riskMonitor = riskMonitor;
     }
 
     public void registerProvider(EconomyProvider provider) {
@@ -134,6 +140,7 @@ public final class EconomyService {
                         providerId, amount, outcome.balanceAfter(), "Transaction completed.");
                 completedTransactions.put(transactionId, success);
                 auditSafely(deposit, accountId, transactionId, amount, providerId, reason);
+                monitorSafely(accountId, transactionId, amount, deposit, reason);
                 return success;
             }
 
@@ -153,10 +160,21 @@ public final class EconomyService {
                     providerId, amount, after, "Transaction completed.");
             completedTransactions.put(transactionId, success);
             auditSafely(deposit, accountId, transactionId, amount, providerId, reason);
+            monitorSafely(accountId, transactionId, amount, deposit, reason);
             return success;
         } catch (RuntimeException exception) {
             return result(EconomyResult.Status.PROVIDER_ERROR, transactionId, amount, null,
                     "Economy provider error: " + exception.getClass().getSimpleName());
+        }
+    }
+
+    private void monitorSafely(UUID accountId, String transactionId, BigDecimal amount,
+                               boolean deposit, String reason) {
+        if (riskMonitor == null) return;
+        try {
+            riskMonitor.observe(accountId, transactionId, amount, deposit, reason);
+        } catch (RuntimeException monitorFailure) {
+            // Monitoring is advisory and must never change a committed payment outcome.
         }
     }
 
