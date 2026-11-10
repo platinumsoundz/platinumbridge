@@ -524,14 +524,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
                     ChatColor.DARK_GRAY + "Developer Items", "Unavailable."));
         }
-        inventory.setItem(18, button(moduleEnabled("quests") ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("quests") ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
+        inventory.setItem(18, button(moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? ChatColor.GREEN + "Quest Board" : ChatColor.GRAY + "Quest Board • Unavailable",
                 "Starter quests, objectives and rewards."));
-        inventory.setItem(19, button(moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("community") ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",
+        inventory.setItem(19, button(moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",
                 "Friends, parties, guilds and mailbox."));
-        inventory.setItem(21, button(moduleEnabled("properties") ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("properties") ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",
+        inventory.setItem(21, button(moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",
                 "Claim land, set your home and manage trusted visitors."));
         inventory.setItem(23, button(moduleEnabled("movement-abilities")
                         && plugin.getConfig().getBoolean("core.movement.enabled", true)
@@ -712,7 +712,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleDeveloperCentreClick(Player player,int slot){
-        if(!plugin.getCapabilityService().allows(player,"developer.tools")\n                && !plugin.getCapabilityService().allows(player,"admin.panel")){openMain(player);return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.tools")
+                && !plugin.getCapabilityService().allows(player,"admin.panel")){openMain(player);return;}
         if(slot==26){openMain(player);return;}
         if(slot==10){openSpawnVillage(player,0);return;}
         if(slot==12&&plugin.getCapabilityService().allows(player,"admin.panel")){openRpgSystems(player);return;}
