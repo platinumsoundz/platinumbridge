@@ -1072,9 +1072,12 @@ public final class SurvivalModule implements PlatinumModule {
             if (!targetInside) existing.setTarget(null);
         }
         if (participants.isEmpty()) return 0;
-        int available = Math.min(MAX_HORDE_MOBS_PER_EVENT - current,
-                MAX_HORDE_MOBS_GLOBAL - global);
-        int amount = Math.min(HORDE_MOBS_PER_WAVE * snapshot.plan().intensity(), available);
+        int requested = Math.max(0, Math.min(64,
+                HORDE_MOBS_PER_WAVE * snapshot.plan().intensity()));
+        int eventBudget = com.platinum.core.mob.MobSpawnBudget.allowedWaveSize(
+                requested, current, MAX_HORDE_MOBS_PER_EVENT, requested);
+        int amount = com.platinum.core.mob.MobSpawnBudget.allowedWaveSize(
+                eventBudget, global, MAX_HORDE_MOBS_GLOBAL, eventBudget);
         if (amount <= 0) return 0;
         EventDirectorService.Region region = snapshot.plan().region();
         int spawned = 0;
