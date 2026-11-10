@@ -3,7 +3,7 @@
 **Status:** SOURCE COMPLETE — build, test execution, JAR, Paper runtime and cross-platform acceptance remain open.  
 **Branch:** `feature/standalone-core`  
 **Completion date:** 2026-11-10  
-**Source checkpoint:** `e039a863a027d39ae6ded35ddfb2c750776079fc`
+**Source checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`
 
 ## Delivered
 
@@ -36,7 +36,7 @@
 ### Configuration and tests
 - Added typed validation for marketplace enablement, listing limits, offer expiry and fee rate.
 - Added focused test source for atomic transfers, fee burns, journal recovery/idempotency, economy summaries and receipt history. Repository checkpoint contains 167 main Java source files and 60 Java test source files.
-- Added marketplace ledger test source for sale settlement/receipt/mailbox creation, offers, cancellation returns, duplicate reservation, simultaneous buyers, backup recovery and delivery idempotency.
+- Added marketplace ledger test source for sale settlement/receipt/mailbox creation, offers, cancellation returns, duplicate reservation, simultaneous buyers, backup recovery and delivery idempotency, duplicate-offer ID protection and concurrent single-listing reservation.
 
 ## Scope boundaries and deliberate deferrals
 
@@ -48,7 +48,7 @@
 ## Verification boundary
 
 - Tests are committed as source but have **not** been verified as executed.
-- Latest Gradle run 42778043519 and Maven run 42778043841 for this source checkpoint failed before job steps were exposed; the jobs returned no step logs and no artifacts. This is runner/setup failure, not a compiler/test result.
+- Latest available Gradle run 42778043519 and Maven run 42778043841 were attempted before the final audit-only corrections and failed before job steps were exposed; no step logs or artifacts were returned. This is runner/setup failure, not a compiler/test result. The final source/test corrections have not been re-run in CI.
 - No verified clean build, JAR/checksum, disposable Paper startup, disconnect/full-inventory/restart runtime drill, Java/Bedrock client acceptance or MineKeep compatibility is claimed.
 - No merge, release, live server change, production config change, player-data migration or deployment was performed.
 
