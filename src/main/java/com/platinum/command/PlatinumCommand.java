@@ -325,6 +325,60 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
 
     private void handleEventDirector(CommandSender sender, String[] args) {
+        if ((args.length == 2 && "nearby".equalsIgnoreCase(args[1]))
+                || (args.length == 3 && "status".equalsIgnoreCase(args[1]))) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Nearby event status is only available in-game.");
+                return;
+            }
+            var survivalStatus = plugin.getSurvivalModule();
+            if (survivalStatus == null) {
+                player.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+                return;
+            }
+            var directorStatus = survivalStatus.eventDirector();
+            if ("nearby".equalsIgnoreCase(args[1])) {
+                var location = player.getLocation();
+                int shown = 0;
+                for (var event : directorStatus.snapshots()) {
+                    var region = event.plan().region();
+                    boolean inside = location.getWorld() != null
+                            && location.getWorld().getUID().equals(region.worldId())
+                            && location.getBlockX() >= region.minX() && location.getBlockX() <= region.maxX()
+                            && location.getBlockY() >= region.minY() && location.getBlockY() <= region.maxY()
+                            && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
+                    if (!inside || event.status() == com.platinum.core.survival.EventDirectorService.Status.SCHEDULED
+                            || event.status() == com.platinum.core.survival.EventDirectorService.Status.CANCELLED) continue;
+                    player.sendMessage(ChatColor.YELLOW + event.plan().kind().name() + ChatColor.WHITE
+                            + " • " + event.status().name() + " • " + event.plan().id());
+                    shown++;
+                }
+                if (shown == 0) player.sendMessage(ChatColor.GRAY + "No current or recently completed events in your region.");
+                return;
+            }
+            java.util.UUID eventId;
+            try {
+                eventId = java.util.UUID.fromString(args[2]);
+                var event = directorStatus.eventDirector().get(eventId);
+                double contribution = directorStatus.eventDirector().contribution(eventId, player.getUniqueId());
+                double minimum = plugin.getConfig().getDouble(
+                        "core.survival.event-director.minimum-reward-contribution", 10.0D);
+                player.sendMessage(ChatColor.GOLD + event.plan().kind().name() + ChatColor.WHITE
+                        + " • " + event.status().name());
+                player.sendMessage(ChatColor.WHITE + "Your contribution: " + contribution
+                        + " / " + minimum + " required");
+                if (directorStatus.eventDirector().rewardClaimed(eventId, player.getUniqueId())) {
+                    player.sendMessage(ChatColor.GREEN + "Reward already claimed.");
+                } else if (directorStatus.eventDirector().canClaimReward(eventId, player.getUniqueId(), minimum)) {
+                    player.sendMessage(ChatColor.GREEN + "Reward ready: /platinum event claim " + eventId);
+                } else {
+                    player.sendMessage(ChatColor.GRAY + "Keep participating during the active phase to qualify.");
+                }
+            } catch (IllegalArgumentException invalid) {
+                player.sendMessage(ChatColor.RED + "Unknown event ID. Use /platinum event nearby while inside an event region.");
+            }
+            return;
+        }
         if (args.length == 3 && "claim".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage("Event reward claims are only available in-game.");
@@ -355,6 +409,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         var director = survival.eventDirector();
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
             sender.sendMessage(ChatColor.GOLD + "World Event Director");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event nearby (player)");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event status <event-id> (player)");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event list");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event claim <event-id> (player)");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event type <type> on|off");
