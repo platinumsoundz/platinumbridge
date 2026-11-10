@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Phase 1 Batches 0–8 source scope complete; Phase 2 Batch 9 in progress (Adventure/Vehicle config validation slice committed); build, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Overall status:** Phase 1 Batches 0–8 source scope complete; Phase 2 Batch 9 in progress (Adventure/Vehicle schema validation, parent-child toggle safety and truthful menu status committed); build, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
 **Latest handover:** [Batch 8 Completion](docs/BATCH_8_COMPLETION.md).
 
