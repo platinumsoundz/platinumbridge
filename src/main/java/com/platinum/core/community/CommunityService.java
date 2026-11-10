@@ -9,10 +9,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.BanList;
 import org.bukkit.ChatColor;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Date;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -28,13 +30,124 @@ public final class CommunityService implements Listener {
     public record Report(String id,String reporter,String target,String reason,long createdAt,String status,String reviewedBy,long reviewedAt) { }
     private final Platinum plugin;
     private final File file;
+    private final File moderationFile;
+    private final java.util.concurrent.ConcurrentHashMap<UUID,Long> activeMutes=new java.util.concurrent.ConcurrentHashMap<>();
     private YamlConfiguration cache;
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingReports=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,Long> lastReportNanos=new java.util.concurrent.ConcurrentHashMap<>();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
+        this.moderationFile=new File(dir,"moderation.yml");loadActiveMutes();
     }
+    private void loadActiveMutes(){
+        YamlConfiguration y=YamlConfiguration.loadConfiguration(moderationFile);
+        ConfigurationSection section=y.getConfigurationSection("mutes");if(section==null)return;
+        long now=System.currentTimeMillis();
+        for(String key:section.getKeys(false))try{
+            UUID id=UUID.fromString(key);long until=y.getLong("mutes."+key+".until",0L);
+            if(until>now)activeMutes.put(id,until);
+        }catch(IllegalArgumentException ignored){}
+    }
+    private String cleanModerationReason(String reason){
+        String clean=reason==null?"":ChatColor.stripColor(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
+        return clean.length()>=10&&clean.length()<=300?clean:null;
+    }
+    private boolean saveModeration(YamlConfiguration y){
+        try{
+            Files.createDirectories(moderationFile.toPath().getParent());
+            if(moderationFile.exists())Files.copy(moderationFile.toPath(),moderationFile.toPath().resolveSibling(moderationFile.getName()+".bak"),StandardCopyOption.REPLACE_EXISTING);
+            Path temp=moderationFile.toPath().resolveSibling(moderationFile.getName()+".tmp");y.save(temp.toFile());
+            try{Files.move(temp,moderationFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
+            catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,moderationFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+            return true;
+        }catch(IOException failure){plugin.getLogger().severe("Moderation data save failed: "+failure.getMessage());return false;}
+    }
+    private YamlConfiguration moderationCopy(){
+        YamlConfiguration y=YamlConfiguration.loadConfiguration(moderationFile);
+        return y;
+    }
+    private void recordModeration(YamlConfiguration y,Player actor,String action,String target,String reason,long expiresAt){
+        List<Map<?,?>> old=y.getMapList("actions");List<Map<String,Object>> rows=new ArrayList<>();
+        for(Map<?,?> row:old){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));rows.add(copy);}
+        Map<String,Object> row=new java.util.LinkedHashMap<>();row.put("actor",actor.getUniqueId().toString());row.put("action",action);
+        row.put("target",target);row.put("reason",reason);row.put("created-at",System.currentTimeMillis());row.put("expires-at",expiresAt);
+        rows.add(row);if(rows.size()>1000)rows= new ArrayList<>(rows.subList(rows.size()-1000,rows.size()));y.set("actions",rows);
+    }
+    public synchronized boolean warn(Player moderator,Player target,String reason){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.warn")
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId()))return false;
+        String clean=cleanModerationReason(reason);if(clean==null)return false;
+        YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"WARN",target.getUniqueId().toString(),clean,0L);
+        if(!saveModeration(y))return false;
+        audit(moderator,"moderation.warn",target.getUniqueId().toString(),"SUCCESS",clean);
+        target.sendMessage(ChatColor.RED+"You have received a staff warning: "+ChatColor.WHITE+clean);
+        moderator.sendMessage(ChatColor.GREEN+"Warning recorded for "+target.getName()+".");return true;
+    }
+    public synchronized boolean mute(Player moderator,Player target,long minutes,String reason){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.mute")
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||minutes<1||minutes>10080)return false;
+        String clean=cleanModerationReason(reason);if(clean==null)return false;
+        long now=System.currentTimeMillis(),duration=minutes*60_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
+        YamlConfiguration y=moderationCopy();String path="mutes."+target.getUniqueId();
+        y.set(path+".until",until);y.set(path+".by",moderator.getUniqueId().toString());y.set(path+".reason",clean);
+        recordModeration(y,moderator,"MUTE",target.getUniqueId().toString(),clean,until);
+        if(!saveModeration(y))return false;
+        activeMutes.put(target.getUniqueId(),until);audit(moderator,"moderation.mute",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
+        target.sendMessage(ChatColor.RED+"You are muted for "+minutes+" minute(s). Reason: "+clean);
+        moderator.sendMessage(ChatColor.GREEN+"Chat mute applied to "+target.getName()+".");return true;
+    }
+    public synchronized boolean unmute(Player moderator,String targetName){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.mute")
+                ||targetName==null||targetName.isBlank())return false;
+        UUID id=Bukkit.getOfflinePlayer(targetName).getUniqueId();YamlConfiguration y=moderationCopy();
+        if(!y.contains("mutes."+id)&&!activeMutes.containsKey(id))return false;
+        y.set("mutes."+id,null);recordModeration(y,moderator,"UNMUTE",id.toString(),"Mute removed by staff.",0L);
+        if(!saveModeration(y))return false;activeMutes.remove(id);
+        Player target=Bukkit.getPlayer(id);if(target!=null)target.sendMessage(ChatColor.GREEN+"Your chat mute has been removed.");
+        audit(moderator,"moderation.unmute",id.toString(),"SUCCESS","");return true;
+    }
+    public synchronized boolean kick(Player moderator,Player target,String reason){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.kick")
+                ||target==null||moderator.getUniqueId().equals(target.getUniqueId()))return false;
+        String clean=cleanModerationReason(reason);if(clean==null)return false;
+        YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"KICK",target.getUniqueId().toString(),clean,0L);
+        if(!saveModeration(y))return false;
+        audit(moderator,"moderation.kick",target.getUniqueId().toString(),"SUCCESS",clean);
+        target.kickPlayer(ChatColor.RED+"You were kicked by staff. Reason: "+clean);return true;
+    }
+    public synchronized boolean tempBan(Player moderator,String targetName,long hours,String reason){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
+                ||targetName==null||targetName.isBlank()||hours<1||hours>720
+                ||targetName.equalsIgnoreCase(moderator.getName()))return false;
+        String clean=cleanModerationReason(reason);if(clean==null)return false;
+        long now=System.currentTimeMillis(),duration=hours*3_600_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
+        Date expires=new Date(until);var banList=Bukkit.getBanList(BanList.Type.NAME);
+        banList.addBan(targetName,clean,expires,moderator.getName());
+        YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"TEMPBAN",targetName,clean,until);
+        if(!saveModeration(y)){banList.pardon(targetName);return false;}
+        audit(moderator,"moderation.tempban",targetName,"SUCCESS","until:"+until+"; "+clean);
+        Player target=Bukkit.getPlayerExact(targetName);if(target!=null)target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
+        moderator.sendMessage(ChatColor.GREEN+targetName+" has been temporarily banned.");return true;
+    }
+    public synchronized boolean unban(Player moderator,String targetName){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
+                ||targetName==null||targetName.isBlank())return false;
+        var banList=Bukkit.getBanList(BanList.Type.NAME);if(!banList.isBanned(targetName))return false;
+        banList.pardon(targetName);audit(moderator,"moderation.unban",targetName,"SUCCESS","");return true;
+    }
+    public boolean isMuted(UUID player){
+        Long until=activeMutes.get(player);if(until==null)return false;
+        if(until>System.currentTimeMillis())return true;
+        activeMutes.remove(player,until);return false;
+    }
+
     public synchronized List<UUID> friends(UUID player){
         List<UUID> result=new ArrayList<>();
         for(String value:load().getStringList("friends."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
@@ -260,7 +373,8 @@ public final class CommunityService implements Listener {
     }
     @EventHandler
     public void onMailCompose(AsyncPlayerChatEvent event){
-        UUID sender=event.getPlayer().getUniqueId();UUID reportTarget=pendingReports.remove(sender);
+        UUID sender=event.getPlayer().getUniqueId();
+        if(isMuted(sender)){event.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->event.getPlayer().sendMessage("§cYou are muted and cannot send chat messages."));return;}UUID reportTarget=pendingReports.remove(sender);
         UUID recipient=reportTarget==null?pendingMail.remove(sender):null;
         if(reportTarget==null&&recipient==null)return;
         event.setCancelled(true);String body=event.getMessage()==null?"":event.getMessage().trim();
@@ -276,6 +390,7 @@ public final class CommunityService implements Listener {
             Player target=Bukkit.getPlayer(recipient);if(sent&&target!=null)target.sendMessage("§eYou have new mail. Open Nether Star → Community → Mailbox.");
         });
     }
+    @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
     @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());pendingReports.remove(event.getPlayer().getUniqueId());}
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(subject==null||subject.isBlank()||subject.length()>60||body==null||body.isBlank()||body.length()>300)return false;
