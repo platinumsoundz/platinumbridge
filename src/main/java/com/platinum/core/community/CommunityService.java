@@ -76,7 +76,14 @@ public final class CommunityService implements Listener {
     }
 
     private void loadActiveMutes(){
-        YamlConfiguration y=YamlConfiguration.loadConfiguration(moderationFile);
+        YamlConfiguration y;
+        try {
+            y = ModerationStore.load(moderationFile);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("Moderation data could not be loaded safely; moderation actions are held: "
+                    + failure.getMessage());
+            return;
+        }
         ConfigurationSection section=y.getConfigurationSection("mutes");if(section==null)return;
         long now=System.currentTimeMillis();
         for(String key:section.getKeys(false))try{
@@ -91,7 +98,7 @@ public final class CommunityService implements Listener {
     private boolean saveModeration(YamlConfiguration y){
         try{
             Files.createDirectories(moderationFile.toPath().getParent());
-            if(moderationFile.exists())Files.copy(moderationFile.toPath(),moderationFile.toPath().resolveSibling(moderationFile.getName()+".bak"),StandardCopyOption.REPLACE_EXISTING);
+            ModerationStore.rotateBackup(moderationFile);
             Path temp=moderationFile.toPath().resolveSibling(moderationFile.getName()+".tmp");y.save(temp.toFile());
             try{Files.move(temp,moderationFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
             catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,moderationFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
@@ -99,8 +106,12 @@ public final class CommunityService implements Listener {
         }catch(IOException failure){plugin.getLogger().severe("Moderation data save failed: "+failure.getMessage());return false;}
     }
     private YamlConfiguration moderationCopy(){
-        YamlConfiguration y=YamlConfiguration.loadConfiguration(moderationFile);
-        return y;
+        try {
+            return ModerationStore.load(moderationFile);
+        } catch (IOException failure) {
+            plugin.getLogger().severe("Moderation data is unavailable; refusing to overwrite it: " + failure.getMessage());
+            throw new IllegalStateException("Moderation data could not be recovered safely.", failure);
+        }
     }
     private void recordModeration(YamlConfiguration y,Player actor,String action,String target,String reason,long expiresAt){
         List<Map<?,?>> old=y.getMapList("actions");List<Map<String,Object>> rows=new ArrayList<>();
