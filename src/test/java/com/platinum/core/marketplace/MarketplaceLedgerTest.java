@@ -1,0 +1,84 @@
+package com.platinum.core.marketplace;
+
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class MarketplaceLedgerTest {
+    @TempDir Path temporaryDirectory;
+
+    private MarketplaceLedger open() throws Exception {
+        return new MarketplaceLedger(temporaryDirectory.resolve("marketplace.yml"));
+    }
+
+    @Test
+    void listingSettlementCreatesOneDurableMailboxParcelAndReceipt() throws Exception {
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(id, seller, "Seller", "building", new BigDecimal("50.00"),
+                100L, 10_000L, 3, new ItemStack(Material.DIAMOND, 4));
+        ledger.activate(id);
+        ledger.beginSettlement(id, buyer, new BigDecimal("45.00"), new BigDecimal("2.25"),
+                "marketplace:settle:" + id, null);
+        ledger.completeSettlement(id, 500L);
+
+        MarketplaceLedger reopened = open();
+        assertEquals(MarketplaceLedger.ListingState.SOLD, reopened.listing(id).state());
+        var parcels = reopened.pendingParcels(buyer);
+        assertEquals(1, parcels.size());
+        assertEquals(Material.DIAMOND, parcels.getFirst().item().getType());
+        assertEquals(4, parcels.getFirst().item().getAmount());
+        assertEquals(1, reopened.receiptsFor(buyer, 10).size());
+        assertEquals(new BigDecimal("42.75"), reopened.receiptsFor(seller, 10).getFirst().net());
+    }
+
+    @Test
+    void pendingOfferCanBeAcceptedAndOtherOffersAreClosedOnSettlement() throws Exception {
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID(), other = UUID.randomUUID();
+        String id = UUID.randomUUID().toString(), offerId = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("100.00"),
+                100L, 10_000L, 2, new ItemStack(Material.EMERALD));
+        ledger.activate(id);
+        ledger.addOffer(id, offerId, buyer, new BigDecimal("75.00"), 200L, 9_000L);
+        ledger.addOffer(id, UUID.randomUUID().toString(), other, new BigDecimal("80.00"), 200L, 9_000L);
+        ledger.beginSettlement(id, buyer, new BigDecimal("75.00"), new BigDecimal("3.75"),
+                "marketplace:settle:" + id, offerId);
+        ledger.completeSettlement(id, 600L);
+
+        assertEquals(MarketplaceLedger.OfferState.ACCEPTED, ledger.offer(id, offerId).state());
+        assertEquals(1, ledger.offersForListing(id).stream()
+                .filter(value -> value.state() == MarketplaceLedger.OfferState.DECLINED).count());
+    }
+
+    @Test
+    void cancellingListingReturnsEscrowedItemThroughMailbox() throws Exception {
+        UUID seller = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.IRON_INGOT, 12));
+        ledger.activate(id);
+        ledger.returnListing(id, false);
+
+        var returned = ledger.pendingParcels(seller);
+        assertEquals(1, returned.size());
+        assertEquals(12, returned.getFirst().item().getAmount());
+        assertEquals(MarketplaceLedger.ListingState.CANCELLED, ledger.listing(id).state());
+    }
+
+    @Test
+    void refusesInvalidListingPriceAndMalformedIds() throws Exception {
+        MarketplaceLedger ledger = open();
+        assertThrows(IllegalArgumentException.class, () -> ledger.createListing("bad", UUID.randomUUID(),
+                "Seller", "misc", BigDecimal.ZERO, 100L, 200L, 0, new ItemStack(Material.STONE)));
+    }
+}
