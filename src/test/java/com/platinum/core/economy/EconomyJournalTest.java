@@ -114,6 +114,22 @@ class EconomyJournalTest {
     }
 
     @Test
+    void atomicTransferCanBurnFeeWithoutCreatingSpendableCurrency() throws Exception {
+        Path file = temporaryDirectory.resolve("transactions.log");
+        UUID sender = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID recipient = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        var entry = EconomyJournal.Entry.transfer("market:burn-fee", new BigDecimal("10.00"), List.of(
+                new EconomyJournal.AccountChange(sender, new BigDecimal("20.00"), new BigDecimal("10.00")),
+                new EconomyJournal.AccountChange(recipient, new BigDecimal("0.00"), new BigDecimal("9.50"))));
+        EconomyJournal journal = new EconomyJournal(file);
+        assertTrue(journal.append(entry));
+        assertEquals(entry, new EconomyJournal(file).entries().getFirst());
+        BigDecimal burned = entry.amount().subtract(
+                entry.changes().get(1).balanceAfter().subtract(entry.changes().get(1).balanceBefore()));
+        assertEquals(new BigDecimal("0.50"), burned);
+    }
+
+    @Test
     void atomicTransferMustConserveEveryCent() throws Exception {
         Path file = temporaryDirectory.resolve("transactions.log");
         EconomyJournal journal = new EconomyJournal(file);
