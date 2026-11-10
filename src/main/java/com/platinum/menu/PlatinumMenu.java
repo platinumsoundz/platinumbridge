@@ -231,8 +231,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             case SUICIDE_CONFIRM -> handleSuicideConfirmClick(player, slot);
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
-            case PROFESSIONS -> handleProfessionsClick(player, slot);
-            case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, slot);
+            case PROFESSIONS -> handleProfessionsClick(player, holder.pageIndex == 1, slot);
+            case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, holder.pageIndex == 1, slot);
             case SKILL_DETAIL -> {
                 if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1);
             }
@@ -2234,7 +2234,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
-        if (slot == 24) { openProfessions(player); return; }
+        if (slot == 24) { openProfessions(player, true); return; }
         if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openMain(player); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = -1;
@@ -2274,6 +2274,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openProfessions(Player player) {
+        openProfessions(player, false);
+    }
+
+    private void openProfessions(Player player, boolean returnToSkills) {
         if (!moduleEnabled("professions") || !plugin.getProfessionModule().enabled() || !moduleEnabled("profiles")) {
             unavailable(player, "Professions are currently unavailable.");
             return;
@@ -2284,7 +2288,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         var service = plugin.getProfessionModule().service();
-        Inventory inventory = createInventory(MenuPage.PROFESSIONS, 0,
+        Inventory inventory = createInventory(MenuPage.PROFESSIONS, returnToSkills ? 1 : 0,
                 ChatColor.DARK_GREEN + "Jobs & Professions", 54);
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = 0;
@@ -2313,10 +2317,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
-    private void handleProfessionsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openSkills(player); return; }
+    private void handleProfessionsClick(Player player, boolean returnToSkills, int slot) {
+        if (slot == BACK_SLOT) {
+            if (returnToSkills) openSkills(player);
+            else openMain(player);
+            return;
+        }
         if (slot == 25) {
-            Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM,
+            Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM, returnToSkills ? 1 : 0,
                     ChatColor.DARK_RED + "Clear Active Job?");
             confirm.setItem(11, button(Material.RED_CONCRETE, ChatColor.RED + "Confirm Clear",
                     "Remove active job selection; keep all profession XP."));
@@ -2353,15 +2361,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         openProfessions(player);
     }
 
-    private void handleProfessionJobConfirmClick(Player player, int slot) {
-        if (slot == 15 || slot == BACK_SLOT) { openProfessions(player); return; }
+    private void handleProfessionJobConfirmClick(Player player, boolean returnToSkills, int slot) {
+        if (slot == 15 || slot == BACK_SLOT) { openProfessions(player, returnToSkills); return; }
         if (slot != 11 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your profession profile is not ready."); return; }
         var service = plugin.getProfessionModule().service();
         String previous = service.activeJob(profile);
-        if (previous.isEmpty()) { openProfessions(player); return; }
-        if (!service.clearActiveJob(profile, true)) { openProfessions(player); return; }
+        if (previous.isEmpty()) { openProfessions(player, returnToSkills); return; }
+        if (!service.clearActiveJob(profile, true)) { openProfessions(player, returnToSkills); return; }
         try {
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
             player.sendMessage(ChatColor.GREEN + "Active job cleared. Your profession XP is unchanged.");
@@ -2371,7 +2379,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             plugin.getLogger().warning("[Professions] Could not save active job reset for "
                     + player.getUniqueId() + ": " + failure.getMessage());
         }
-        openProfessions(player);
+        openProfessions(player, returnToSkills);
     }
 
     private static final int[] FORGE_UPGRADE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25};
