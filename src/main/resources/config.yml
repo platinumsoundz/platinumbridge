@@ -78,6 +78,10 @@ core:
   vip:
     ender-chest:
       enabled: true
+    # Names are matched case-insensitively; the configured Bedrock prefix is stripped first.
+    bedrock-name-prefix: "."
+    players:
+      - platinumsndz294
   economy:
     monitor:
       # Advisory signals only; no transaction is automatically blocked or punished.
@@ -149,6 +153,7 @@ core:
       fisher: 3
       explorer: 2
       forager: 1
+      woodcutter: 2
       merchant: 1
   modules:
     profiles:
