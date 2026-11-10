@@ -2,12 +2,12 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 13 in progress — deterministic mob difficulty composition first slice committed; Batch 12 and Batch 13 build/test/JAR/runtime/Java-Bedrock verification remain open
+**Current work:** Batch 14 — companions and vehicles; Batch 13 source complete, with Batch 12/13 build, test, JAR, Paper runtime and Java/Bedrock verification still open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
 **Latest Batch 13 source checkpoint:** `be3f3df42c5f44f5a2203bd98f9704d55d764605`  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
-**Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md)  
+**Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md) · [Source completion record](BATCH_13_COMPLETION.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
@@ -72,7 +72,7 @@
 - Focused test sources are committed but have not been executed in a verified build.
 - Latest inspected Gradle run `42788430786` and Maven run `42788362663` failed before exposing any job steps (empty step lists); no compiler/test diagnostics or JAR artifact exists.
 - No clean build, JAR/checksum, Paper runtime acceptance, Java/Bedrock acceptance or MineKeep compatibility is claimed. No live server changes were made.
-- Completion record: [BATCH_12_COMPLETION.md](BATCH_12_COMPLETION.md). Next source package: **Batch 13 — Combat, mobs, crafting and encounter director**.
+- Completion record: [BATCH_12_COMPLETION.md](BATCH_12_COMPLETION.md). Next source package: **Batch 13 — Combat, mobs, crafting and encounter director**. Source completion is recorded in [BATCH_13_COMPLETION.md](BATCH_13_COMPLETION.md); verification remains open. Next: Batch 14 — companions and vehicles.
 
 ## Owner rules
 
