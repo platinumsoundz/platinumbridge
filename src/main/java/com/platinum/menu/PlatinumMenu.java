@@ -187,6 +187,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
             case RPG_SYSTEMS_WORLD -> handleRpgWorldSettingsClick(player, slot);
             case RPG_SYSTEMS_HUD -> handleRpgHudSettingsClick(player, slot);
+            case RPG_SYSTEMS_SURVIVAL -> handleRpgSurvivalSettingsClick(player, slot);
             case TRADE_PLAYERS -> handleTradePlayerClick(player, holder.pageIndex, slot);
             case TRADE_REQUESTS -> handleTradeRequestClick(player, holder.pageIndex, slot);
             case TRADE_SENT_REQUESTS -> handleSentTradeRequestClick(player, holder.pageIndex, slot);
@@ -550,6 +551,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int[] RPG_SETTING_SLOTS = {
             10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
     };
+    private static final String[] RPG_SURVIVAL_PATHS = {
+            "core.survival.features.thirst", "core.survival.features.stamina",
+            "core.survival.features.temperature", "core.survival.features.injuries",
+            "core.survival.features.food-illness", "core.survival.features.world-events",
+            "core.survival.events.blood-moon-enabled", "core.survival.events.acid-rain-enabled",
+            "core.survival.medical-recipes.enabled"
+    };
+    private static final String[] RPG_SURVIVAL_LABELS = {
+            "Thirst & Hydration", "Stamina", "Body Temperature", "Injuries & Treatment",
+            "Food Illness", "World Events", "Blood Moon", "Acid Rain", "Medical Crafting Recipes"
+    };
+    private static final int[] RPG_SURVIVAL_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17, 18};
     private static final String[] RPG_MOB_PATHS = {
             "core.mobs.enabled", "core.mobs.ranks.hardened", "core.mobs.ranks.veteran",
             "core.mobs.ranks.elite", "core.mobs.ranks.champion", "core.mobs.rank-scaling.enabled",
@@ -609,6 +622,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Config gate: " + path, "Click to toggle and save.",
                     "Only implemented mechanics respond to these switches."));
         }
+        inventory.setItem(8, button(Material.CAMPFIRE, ChatColor.GREEN + "Survival & Environment",
+                "Configure thirst, stamina, temperature, injuries and world events."));
         inventory.setItem(9, button(Material.HEART_OF_THE_SEA, ChatColor.AQUA + "Health & Combat Feedback",
                 "Configure player/mob HP displays and ability notices."));
         inventory.setItem(25, button(Material.ZOMBIE_HEAD, ChatColor.GOLD + "Mob Difficulty & AI",
@@ -622,6 +637,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
         if (slot == 9) { openRpgHudSettings(player); return; }
+        if (slot == 8) { openRpgSurvivalSettings(player); return; }
         for (int i = 0; i < RPG_SETTING_SLOTS.length; i++) {
             if (RPG_SETTING_SLOTS[i] != slot) continue;
             String path = RPG_SETTING_PATHS[i];
@@ -629,6 +645,57 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             plugin.saveConfig();
             refreshMobNameplates();
             openRpgSystems(player);
+            return;
+        }
+    }
+
+    private void openRpgSurvivalSettings(Player player) {
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_SURVIVAL,
+                ChatColor.DARK_GREEN + "Survival & Environment Controls");
+        for (int i = 0; i < RPG_SURVIVAL_PATHS.length; i++) {
+            String path = RPG_SURVIVAL_PATHS[i];
+            boolean active = plugin.getConfig().getBoolean(path, true);
+            inventory.setItem(RPG_SURVIVAL_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + RPG_SURVIVAL_LABELS[i] + ": "
+                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config: " + path, "Click to toggle and save.",
+                    "Changes apply live; recipe changes are reconciled immediately."));
+        }
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back",
+                "Return to Admin & Developer systems."));
+        player.openInventory(inventory);
+    }
+
+    private void handleRpgSurvivalSettingsClick(Player player, int slot) {
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
+        if (slot == 26) { openRpgSystems(player); return; }
+        for (int i = 0; i < RPG_SURVIVAL_SLOTS.length; i++) {
+            if (RPG_SURVIVAL_SLOTS[i] != slot) continue;
+            String path = RPG_SURVIVAL_PATHS[i];
+            boolean previous = plugin.getConfig().getBoolean(path, true);
+            plugin.getConfig().set(path, !previous);
+            try {
+                plugin.saveConfig();
+                if (path.equals("core.survival.features.injuries")
+                        || path.equals("core.survival.medical-recipes.enabled")) {
+                    if (plugin.getSurvivalModule() != null) plugin.getSurvivalModule().refreshMedicalRecipes();
+                }
+            } catch (RuntimeException failure) {
+                plugin.getConfig().set(path, previous);
+                if (path.equals("core.survival.features.injuries")
+                        || path.equals("core.survival.medical-recipes.enabled")) {
+                    try {
+                        if (plugin.getSurvivalModule() != null) plugin.getSurvivalModule().refreshMedicalRecipes();
+                    } catch (RuntimeException rollbackFailure) {
+                        plugin.getLogger().warning("Could not restore medical recipe state after a settings save failure: "
+                                + rollbackFailure.getMessage());
+                    }
+                }
+                player.sendMessage(ChatColor.RED + "The survival setting could not be saved. The previous value was restored.");
+                return;
+            }
+            openRpgSurvivalSettings(player);
             return;
         }
     }
@@ -1666,7 +1733,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
