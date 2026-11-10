@@ -1,4 +1,4 @@
-# Batch 13 — Combat, Mobs, Crafting and Encounter Director
+# Verification Addendum\n\n> **Verification update — 2026-11-10:** The current branch baseline `457b0f4` has now passed the user's clean Gradle build and full automated test task. This supersedes the older statements below that tests/build had not been executed. Paper runtime, JAR inspection/checksum and gameplay acceptance remain open; see [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md).\n\n---\n\n# Batch 13 — Combat, Mobs, Crafting and Encounter Director
 
 **Status:** SOURCE COMPLETE — build, test and runtime verification remain open.  
 **Branch:** `feature/standalone-core`  
