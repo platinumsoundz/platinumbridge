@@ -17,6 +17,7 @@ import org.bukkit.block.TileState;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -86,6 +87,42 @@ public final class SpawnVillageService implements Listener {
     private final Map<UUID, Deque<Change>> undo = new HashMap<>();
     private final Map<UUID, Deque<Change>> redo = new HashMap<>();
     private final Map<UUID, List<Change>> sessionChanges = new HashMap<>();
+    private final Map<UUID,Integer> previewedVersion = new HashMap<>();
+    private final Map<UUID,ApplyJob> applyJobs = new HashMap<>();
+    private record AppliedBlock(World world,int x,int y,int z,String before,String after) { }
+    private final class ApplyJob {
+        private final Player actor; private final int version; private final Bounds region;
+        private final List<Map<?,?>> blocks; private final List<AppliedBlock> applied=new ArrayList<>();
+        private final int perTick; private int index; private int skipped; private BukkitTask task;
+        private ApplyJob(Player actor,int version,Bounds region,List<Map<?,?>> blocks,int perTick){this.actor=actor;this.version=version;this.region=region;this.blocks=blocks;this.perTick=perTick;}
+        private void tick(){
+            int processed=0;
+            try{
+                while(index<blocks.size()&&processed<perTick){
+                    Map<?,?> row=blocks.get(index++);processed++;
+                    int x=region.minX()+number(row.get("x")),y=region.minY()+number(row.get("y")),z=region.minZ()+number(row.get("z"));
+                    if(x<region.minX()||x>region.maxX()||y<region.minY()||y>region.maxY()||z<region.minZ()||z>region.maxZ()){skipped++;continue;}
+                    Object raw=row.get("data");if(!(raw instanceof String data)){skipped++;continue;}
+                    Block block=region.world().getBlockAt(x,y,z);
+                    if(!block.getType().isAir()||block.getState() instanceof TileState){skipped++;continue;}
+                    org.bukkit.block.data.BlockData desired=Bukkit.createBlockData(data);
+                    if(desired.getMaterial().isAir()){skipped++;continue;}
+                    String before=block.getBlockData().getAsString();
+                    block.setBlockData(desired,false);
+                    applied.add(new AppliedBlock(region.world(),x,y,z,before,desired.getAsString()));
+                }
+                if(index>=blocks.size())finish(true,null);
+            }catch(RuntimeException|LinkageError failure){finish(false,failure);}
+        }
+        private void finish(boolean success,Throwable failure){
+            if(task!=null)task.cancel();applyJobs.remove(actor.getUniqueId());
+            if(!success){int reverted=rollback(applied);audit(actor,"spawn_village.blueprint.apply","version:"+version,"FAILED",
+                    "applied:"+applied.size()+"; reverted:"+reverted+"; cause:"+(failure==null?"unknown":failure.getClass().getSimpleName()));
+                actor.sendMessage("§cVillage apply failed. Reverted "+reverted+" of "+applied.size()+" block changes; inspect diagnostics if any block could not be restored.");
+            }else{audit(actor,"spawn_village.blueprint.apply","version:"+version,"SUCCESS","applied:"+applied.size()+"; skipped:"+skipped+"; air-only; per-tick:"+perTick);
+                actor.sendMessage("§aVillage blueprint v"+version+" applied: "+applied.size()+" block(s); "+skipped+" occupied/invalid positions skipped.");}
+        }
+    }
 
     public SpawnVillageService(Platinum plugin) {
         this.plugin = plugin;
@@ -382,7 +419,8 @@ public final class SpawnVillageService implements Listener {
             region.world().spawnParticle(Particle.HAPPY_VILLAGER,x+0.5,y+0.5,z+0.5,1,0,0,0,0);
             shown++;
         }
-        return new Result(true,"Previewed version "+version+" ("+blocks.size()+" blueprint blocks; particle preview capped at 512).",shown);
+        previewedVersion.put(actor.getUniqueId(),version);
+        return new Result(true,"Previewed version "+version+" ("+blocks.size()+" blueprint blocks; particle preview capped at 512). You can now confirm Apply.",shown);
     }
 
     public Result applyLatest(Player actor) {
@@ -392,21 +430,37 @@ public final class SpawnVillageService implements Listener {
         if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
         YamlConfiguration yaml=loadBlueprints();
         int version=yaml.getInt("latest-version",0);
+        if(!java.util.Objects.equals(previewedVersion.get(actor.getUniqueId()),version))
+            return new Result(false,"Preview the latest blueprint before confirming Apply.",0);
+        if(applyJobs.containsKey(actor.getUniqueId()))return new Result(false,"A village apply is already running.",0);
         List<Map<?,?>> blocks=yaml.getMapList("versions."+version+".blocks");
         if(blocks.isEmpty()) return new Result(false,"No saved blueprint exists.",0);
-        int applied=0, skipped=0;
-        for(Map<?,?> row:blocks) {
-            int x=region.minX()+number(row.get("x")), y=region.minY()+number(row.get("y")), z=region.minZ()+number(row.get("z"));
-            if(x>region.maxX()||y>region.maxY()||z>region.maxZ()) { skipped++; continue; }
-            Block block=region.world().getBlockAt(x,y,z);
-            if(!block.getType().isAir() || block.getState() instanceof TileState) { skipped++; continue; }
-            Object raw=row.get("data");
-            if(!(raw instanceof String data)) { skipped++; continue; }
-            try { block.setBlockData(Bukkit.createBlockData(data),false); applied++; }
-            catch(IllegalArgumentException invalid) { skipped++; }
+        int perTick=Math.max(1,Math.min(500,plugin.getConfig().getInt("core.spawn-village.apply-blocks-per-tick",100)));
+        ApplyJob job=new ApplyJob(actor,version,region,blocks,perTick);
+        applyJobs.put(actor.getUniqueId(),job);previewedVersion.remove(actor.getUniqueId());
+        job.task=Bukkit.getScheduler().runTaskTimer(plugin,job::tick,1L,1L);
+        return new Result(true,"Apply scheduled. Up to "+perTick+" blocks are processed per tick; only air is filled. Progress and rollback status will be reported in chat.",0);
+    }
+
+    private int rollback(List<AppliedBlock> applied){
+        int reverted=0;
+        for(int i=applied.size()-1;i>=0;i--){
+            AppliedBlock change=applied.get(i);Block block=change.world().getBlockAt(change.x(),change.y(),change.z());
+            if(!block.getBlockData().getAsString().equals(change.after()))continue;
+            try{block.setBlockData(Bukkit.createBlockData(change.before()),false);reverted++;}
+            catch(RuntimeException ignored){}
         }
-        audit(actor,"spawn_village.blueprint.apply","version:"+version,"SUCCESS","applied:"+applied+"; skipped:"+skipped+"; air-only");
-        return new Result(true,"Applied "+applied+" block(s); skipped "+skipped+" occupied/invalid position(s). Existing builds were not overwritten.",applied);
+        return reverted;
+    }
+    private void cancelApply(UUID actorId){
+        ApplyJob job=applyJobs.remove(actorId);if(job==null)return;
+        if(job.task!=null)job.task.cancel();
+        int reverted=rollback(job.applied);
+        job.actor.sendMessage("§eVillage apply cancelled; reverted "+reverted+" block change(s).");
+        audit(job.actor,"spawn_village.blueprint.apply","version:"+job.version,"CANCELLED","reverted:"+reverted);
+    }
+    public void shutdown(){
+        for(UUID actorId:new ArrayList<>(applyJobs.keySet()))cancelApply(actorId);
     }
 
     public Result backup(Player actor) {
@@ -494,7 +548,7 @@ public final class SpawnVillageService implements Listener {
     private boolean isRegionWand(ItemStack item){return item!=null&&item.getType()==Material.GOLDEN_HOE&&item.getItemMeta()!=null
             &&item.getItemMeta().getPersistentDataContainer().has(regionWandKey,org.bukkit.persistence.PersistentDataType.BYTE);}
     @EventHandler(priority=EventPriority.MONITOR) public void onQuit(PlayerQuitEvent event) {
-        UUID id=event.getPlayer().getUniqueId();cornerOne.remove(id);cornerTwo.remove(id);
+        UUID id=event.getPlayer().getUniqueId();cancelApply(id);previewedVersion.remove(id);cornerOne.remove(id);cornerTwo.remove(id);
         List<Change> pending=sessionChanges.get(id);
         if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
         editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);
