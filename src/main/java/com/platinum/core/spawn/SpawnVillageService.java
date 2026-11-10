@@ -16,9 +16,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.io.IOException;
@@ -103,8 +101,10 @@ public final class SpawnVillageService implements Listener {
             return new Result(false, "Developer permission is required.", 0);
         }
         if (editing.contains(player.getUniqueId())) {
-            editing.remove(player.getUniqueId());
-            return new Result(true, "Edit mode exited. Use Discard to reverse unsaved edits.", 0);
+            List<Change> pending = sessionChanges.get(player.getUniqueId());
+            if (pending != null && !pending.isEmpty()) return new Result(false, "Save Changes or Discard this edit session before exiting.", 0);
+            editing.remove(player.getUniqueId()); undo.remove(player.getUniqueId()); redo.remove(player.getUniqueId()); sessionChanges.remove(player.getUniqueId());
+            return new Result(true, "Edit mode exited.", 0);
         }
         Bounds region = bounds();
         if (region == null) return new Result(false,
@@ -186,6 +186,7 @@ public final class SpawnVillageService implements Listener {
             versions.sort((a,b) -> Integer.compare(Integer.parseInt(b), Integer.parseInt(a)));
             for (int i=MAX_VERSIONS; i<versions.size(); i++) yaml.set("versions."+versions.get(i), null);
             saveAtomic(yaml, blueprintFile);
+            if (editing.contains(actor.getUniqueId())) { sessionChanges.get(actor.getUniqueId()).clear(); undo.get(actor.getUniqueId()).clear(); redo.get(actor.getUniqueId()).clear(); }
             audit(actor, "spawn_village.blueprint.save", "version:"+version, "SUCCESS", "blocks:"+blocks.size());
             return new Result(true, "Saved blueprint version " + version + ". The world was not changed by saving.", blocks.size());
         } catch (IOException | RuntimeException failure) {
@@ -215,7 +216,7 @@ public final class SpawnVillageService implements Listener {
         building(blocks, ox+27, oz+27, 8, 7, Material.SPRUCE_PLANKS, Material.OAK_PLANKS);
         // Stall counters in the market square; no inventories or tile entities are generated.
         for (int x=ox+14; x<ox+19; x+=2) {
-            put(blocks,x,1,oz+12,Material.BARREL);
+            put(blocks,x,1,oz+12,Material.SPRUCE_SLAB);
             put(blocks,x,2,oz+12,Material.OAK_FENCE);
         }
         // Keep the generated starter template within the selected cuboid.
