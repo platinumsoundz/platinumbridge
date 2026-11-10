@@ -18,6 +18,15 @@ class CombatTagServiceTest {
     }
 
     @Test
+    void restoredTimestampCannotExtendBeyondConfiguredDuration() {
+        CombatTagService service = new CombatTagService(15_000L);
+        UUID player = UUID.randomUUID();
+        assertEquals(25_000L, service.restore(player, Long.MAX_VALUE, 10_000L));
+        assertTrue(service.isTagged(player, 24_999L));
+        assertFalse(service.isTagged(player, 25_000L));
+    }
+
+    @Test
     void expiredOrZeroProfileTimestampDoesNotCreateTag() {
         CombatTagService service = new CombatTagService(15_000L);
         UUID player = UUID.randomUUID();
