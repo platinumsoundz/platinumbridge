@@ -22,6 +22,7 @@ import java.util.UUID;
  * the native economy journal and reconciled against its idempotency key.
  */
 final class MarketplaceLedger {
+    private static final long MAX_FILE_BYTES = 64L * 1024 * 1024;
     private static final int MAX_LISTINGS = 20_000;
     private static final int MAX_OFFERS = 100_000;
     private static final int MAX_PARCELS = 100_000;
@@ -57,6 +58,12 @@ final class MarketplaceLedger {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         Files.createDirectories(this.file.getParent());
         Path backup = this.file.resolveSibling(this.file.getFileName() + ".bak");
+        if (Files.isRegularFile(this.file) && Files.size(this.file) > MAX_FILE_BYTES) {
+            throw new IOException("Marketplace ledger exceeds its 64 MiB safety limit.");
+        }
+        if (Files.isRegularFile(backup) && Files.size(backup) > MAX_FILE_BYTES) {
+            throw new IOException("Marketplace backup ledger exceeds its 64 MiB safety limit.");
+        }
         if (Files.isRegularFile(this.file)) {
             try {
                 data.load(this.file.toFile());
@@ -529,6 +536,7 @@ final class MarketplaceLedger {
         try {
             mutation.run();
             byte[] bytes = data.saveToString().getBytes(StandardCharsets.UTF_8);
+            if (bytes.length > MAX_FILE_BYTES) throw new IOException("Marketplace ledger reached its 64 MiB safety limit.");
             try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(temporary,
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
                     java.nio.file.StandardOpenOption.WRITE)) {
