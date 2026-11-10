@@ -75,6 +75,7 @@ public final class SurvivalModule implements PlatinumModule {
     private NamespacedKey eventMobKey;
     private NamespacedKey eventDropKey;
     private NamespacedKey eventDropExpiryKey;
+    private NamespacedKey contaminatedWaterKey;
     private final Set<UUID> supplyDropSpawnAttempted = new HashSet<>();
     private static final long SUPPLY_DROP_LIFETIME_MILLIS = 600_000L;
     private static final int MAX_SUPPLY_DROP_ITEMS = 3;
@@ -224,6 +225,7 @@ public final class SurvivalModule implements PlatinumModule {
         this.eventMobKey = new NamespacedKey(context.plugin(), "event-mob-id");
         this.eventDropKey = new NamespacedKey(context.plugin(), "event-drop-id");
         this.eventDropExpiryKey = new NamespacedKey(context.plugin(), "event-drop-expiry");
+        this.contaminatedWaterKey = new NamespacedKey(context.plugin(), "contaminated-water");
         for (EventDirectorService.Snapshot snapshot : eventDirector.snapshots()) {
             if (snapshot.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP
                     && snapshot.status() != EventDirectorService.Status.WARNING
@@ -1507,6 +1509,49 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
+        @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+        public void onCollectWater(PlayerInteractEvent event) {
+            if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() == null
+                    || event.getClickedBlock() == null || event.getItem() == null
+                    || event.getItem().getType() != Material.GLASS_BOTTLE
+                    || event.getClickedBlock().getType() != Material.WATER) return;
+            if (event.getClickedBlock().getBlockData() instanceof org.bukkit.block.data.Levelled levelled
+                    && levelled.getLevel() != 0) return;
+            event.setCancelled(true);
+            Player player = event.getPlayer();
+            Material handMaterial = event.getHand() == EquipmentSlot.OFF_HAND
+                    ? player.getInventory().getItemInOffHand().getType()
+                    : player.getInventory().getItemInMainHand().getType();
+            if (handMaterial != Material.GLASS_BOTTLE) return;
+            ItemStack bottle = new ItemStack(Material.POTION);
+            PotionMeta meta = (PotionMeta) bottle.getItemMeta();
+            meta.setBasePotionType(PotionType.WATER);
+            org.bukkit.block.Block source = event.getClickedBlock();
+            boolean contaminated = WaterSafety.isPotentiallyContaminated(
+                    source.getWorld().getBiome(source.getX(), source.getY(), source.getZ()));
+            if (contaminated) {
+                meta.getPersistentDataContainer().set(contaminatedWaterKey,
+                        org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+                meta.setDisplayName("§cUnfiltered Water");
+                meta.setLore(List.of("§7Collected from a potentially contaminated source", "§8Boil or filter before drinking"));
+            } else {
+                meta.setDisplayName("§bFresh Water");
+                meta.setLore(List.of("§7Collected from a low-risk natural source"));
+            }
+            bottle.setItemMeta(meta);
+            ItemStack held = event.getHand() == EquipmentSlot.OFF_HAND
+                    ? player.getInventory().getItemInOffHand() : player.getInventory().getItemInMainHand();
+            if (held.getAmount() <= 1) {
+                if (event.getHand() == EquipmentSlot.OFF_HAND) player.getInventory().setItemInOffHand(null);
+                else player.getInventory().setItemInMainHand(null);
+            } else held.setAmount(held.getAmount() - 1);
+            Map<Integer, ItemStack> leftovers = player.getInventory().addItem(bottle);
+            leftovers.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+            player.sendMessage(contaminated
+                    ? "§cYou collected unfiltered water. Drinking it may cause illness."
+                    : "§aYou collected water from a lower-risk source.");
+        }
+
         @EventHandler(ignoreCancelled = true) public void onDrink(PlayerItemConsumeEvent e) {
             if (!isFeatureEnabled("thirst")) return;
             if (e.getItem().getType() != Material.POTION
@@ -1520,6 +1565,13 @@ public final class SurvivalModule implements PlatinumModule {
                 double thirstAfter = Math.min(100.0D, thirstBefore + Math.max(0.0D, hydration));
                 p.setStatistic(THIRST, thirstAfter);
                 SurvivalStatistics.recordHydration(p, Math.round(thirstAfter - thirstBefore));
+                boolean contaminated = meta.getPersistentDataContainer().has(contaminatedWaterKey,
+                        org.bukkit.persistence.PersistentDataType.BYTE);
+                if (contaminated && isFeatureEnabled("food-illness")) {
+                    p.setStatistic(FOOD_POISONING, Math.min(1.0D, p.statistic(FOOD_POISONING) + 0.5D));
+                    SurvivalStatistics.recordFoodIllness(p);
+                    e.getPlayer().sendMessage("§cThe unfiltered water has made you ill. Use activated charcoal and rest.");
+                }
                 if (recordActiveEventObjective(e.getPlayer(), EventDirectorService.Kind.HEATWAVE,
                         "heatwave.water", 5.0D, 60_000L)) {
                     e.getPlayer().sendMessage("§eYour water supplies help you endure the heatwave (+5 contribution).");
