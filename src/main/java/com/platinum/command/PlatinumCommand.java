@@ -234,9 +234,30 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleSurvival(CommandSender sender, String[] args) {
+        if (args.length == 2 && "shelter".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.YELLOW + "Shelter assessment is only available in-game.");
+                return;
+            }
+            var survival = plugin.getSurvivalModule();
+            if (survival == null) {
+                player.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+                return;
+            }
+            var assessment = survival.assessShelter(player);
+            player.sendMessage(ChatColor.GOLD + "SHELTER ASSESSMENT");
+            player.sendMessage(ChatColor.WHITE + "Overall: " + Math.round(assessment.quality()) + "%");
+            player.sendMessage(ChatColor.WHITE + "Roof: " + Math.round(assessment.roofCoverage() * 100) + "% • Walls: "
+                    + Math.round(assessment.enclosureCoverage() * 100) + "%");
+            player.sendMessage(ChatColor.WHITE + "Warmth: " + Math.round(assessment.warmth() * 100)
+                    + "% • Water: " + (assessment.waterAvailable() ? ChatColor.GREEN + "Nearby" : ChatColor.GRAY + "Not found"));
+            player.sendMessage(assessment.protectedFromRain() ? ChatColor.GREEN + "Roof protection confirmed."
+                    : ChatColor.YELLOW + "Improve the roof for rain protection.");
+            return;
+        }
         if (args.length == 1 || "status".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit> [amount]");
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit|charcoal> [amount]");
                 return;
             }
             try {
@@ -282,7 +303,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
             if (args.length < 4 || args.length > 5) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit> [amount]");
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit|charcoal> [amount]");
                 return;
             }
             Player target = Bukkit.getPlayerExact(args[2]);
@@ -296,6 +317,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 case "antiseptic" -> com.platinum.core.survival.MedicalItemFactory.ANTISEPTIC;
                 case "antibiotics" -> com.platinum.core.survival.MedicalItemFactory.ANTIBIOTICS;
                 case "kit" -> com.platinum.core.survival.MedicalItemFactory.MEDICAL_KIT;
+                case "charcoal" -> com.platinum.core.survival.MedicalItemFactory.ACTIVATED_CHARCOAL;
                 default -> null;
             };
             if (itemId == null) {
@@ -441,7 +463,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if ("type".equals(action) && args.length == 4) {
             String typeKey = args[2].toLowerCase(java.util.Locale.ROOT).replace('_', '-');
-            if (!java.util.Set.of("zombie-horde", "blizzard", "heatwave").contains(typeKey)) {
+            if (!java.util.Set.of("zombie-horde", "blizzard", "heatwave", "toxic-fog", "supply-drop").contains(typeKey)) {
                 sender.sendMessage(ChatColor.RED + "Unknown or unsupported event type.");
                 return;
             }
