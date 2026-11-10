@@ -45,7 +45,8 @@ public final class PropertyService implements Listener {
     private final File file;
     private final NamespacedKey furnitureKey;
     private final NamespacedKey furnitureOwnerKey;
-    public PropertyService(Platinum plugin){this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"properties");this.file=new File(dir,"properties.yml");\n        this.furnitureKey=new NamespacedKey(plugin,"property_furniture");this.furnitureOwnerKey=new NamespacedKey(plugin,"property_furniture_owner");}
+    public PropertyService(Platinum plugin){this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"properties");this.file=new File(dir,"properties.yml");
+        this.furnitureKey=new NamespacedKey(plugin,"property_furniture");this.furnitureOwnerKey=new NamespacedKey(plugin,"property_furniture_owner");}
     private String key(World world,int x,int z){return world.getUID()+"_"+x+"_"+z;}
     private YamlConfiguration load(){return YamlConfiguration.loadConfiguration(file);}
     private int maximumClaims(){return Math.max(1,Math.min(10,plugin.getConfig().getInt("core.properties.maximum-claims-per-player",1)));}
@@ -57,7 +58,8 @@ public final class PropertyService implements Listener {
         if(owner==null)return null;
         try{
             List<UUID> members=new ArrayList<>();for(String value:y.getStringList(path+".members"))try{members.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
-            String guildRaw=y.getString(path+".guild-id");UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);\n            return new Claim(key,UUID.fromString(owner),guildId,y.getString(path+".world",location.getWorld().getName()),
+            String guildRaw=y.getString(path+".guild-id");UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
+            return new Claim(key,UUID.fromString(owner),guildId,y.getString(path+".world",location.getWorld().getName()),
                     y.getInt(path+".chunk-x"),y.getInt(path+".chunk-z"),List.copyOf(members),y.getString(path+".name","Player Property"));
         }catch(IllegalArgumentException corrupt){return null;}
     }
@@ -76,7 +78,9 @@ public final class PropertyService implements Listener {
         String path="claims."+key;
         y.set(path+".owner",actor.getUniqueId().toString());y.set(path+".world",world.getName());
         y.set(path+".chunk-x",cx);y.set(path+".chunk-z",cz);y.set(path+".name",actor.getName()+"'s Property");
-        y.set(path+".members",List.of());\n        try { var guild=plugin.getCommunityModule().service().guildId(actor.getUniqueId()); if(guild!=null)y.set(path+".guild-id",guild.toString()); } catch(RuntimeException ignored) { }\n        y.set(path+".public-visit",true);y.set(path+".created-at",System.currentTimeMillis());
+        y.set(path+".members",List.of());
+        try { var guild=plugin.getCommunityModule().service().guildId(actor.getUniqueId()); if(guild!=null)y.set(path+".guild-id",guild.toString()); } catch(RuntimeException ignored) { }
+        y.set(path+".public-visit",true);y.set(path+".created-at",System.currentTimeMillis());
         return save(y,actor,"property.claim",key);
     }
     public synchronized boolean unclaim(Player actor){
@@ -142,7 +146,11 @@ public final class PropertyService implements Listener {
         return false;
     }
 
-    private boolean canBuild(Claim claim,UUID player){\n        if(claim.owner().equals(player)||claim.members().contains(player))return true;\n        if(claim.guildId()!=null)try{return claim.guildId().equals(plugin.getCommunityModule().service().guildId(player));}catch(RuntimeException ignored){}\n        return false;\n    }
+    private boolean canBuild(Claim claim,UUID player){
+        if(claim.owner().equals(player)||claim.members().contains(player))return true;
+        if(claim.guildId()!=null)try{return claim.guildId().equals(plugin.getCommunityModule().service().guildId(player));}catch(RuntimeException ignored){}
+        return false;
+    }
     private void protect(Player player,Block block,org.bukkit.event.Cancellable event){
         Claim claim=claimAt(block.getLocation());if(claim!=null&&!canBuild(claim,player.getUniqueId())){
             event.setCancelled(true);player.sendMessage("§cThis property belongs to "+Bukkit.getOfflinePlayer(claim.owner()).getName()+".");
