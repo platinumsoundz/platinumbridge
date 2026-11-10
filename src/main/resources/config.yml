@@ -12,6 +12,8 @@ core:
   combat:
     # Player-vs-player combat tag; tag expiry survives reconnect through player profiles.
     tag-duration-ms: 15000
+    # keep-tag enforces the remaining timer after reconnect; clear-tag removes it on disconnect.
+    logout-policy: keep-tag
     allow-plugin-teleports-while-tagged: false
     safe-zones:
       enabled: true
@@ -70,6 +72,7 @@ core:
       fisher: 3
       explorer: 2
       forager: 1
+      merchant: 1
   modules:
     profiles:
       enabled: true
