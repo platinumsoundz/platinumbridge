@@ -22,6 +22,7 @@ public final class ExplorerModule implements PlatinumModule {
     private AtlasScanScheduler<org.bukkit.Chunk> scanScheduler;
     private AtlasLandmarkCatalog landmarkCatalog;
     private AtlasRewardLedger rewardLedger;
+    private AtlasWaypointStore waypointStore;
 
     @Override
     public String id() {
@@ -70,6 +71,15 @@ public final class ExplorerModule implements PlatinumModule {
                         + failure.getMessage());
             }
             rewardLedger = null;
+        }
+        waypointStore = new AtlasWaypointStore(context.plugin().getDataFolder().toPath(),
+                context.plugin().getLogger());
+        try {
+            waypointStore.load();
+        } catch (IOException failure) {
+            context.plugin().getLogger().severe("[Atlas] Waypoint storage unavailable; original file preserved: "
+                    + failure.getMessage());
+            waypointStore = null;
         }
         scanBudget = AtlasScanBudget.conservativeDefaults();
         scanScheduler = new AtlasScanScheduler<>(
@@ -133,6 +143,11 @@ public final class ExplorerModule implements PlatinumModule {
     public AtlasScanScheduler<org.bukkit.Chunk> scanScheduler() {
         if (scanScheduler == null) throw new IllegalStateException("Explorer module is not enabled.");
         return scanScheduler;
+    }
+
+    public AtlasWaypointStore waypointStore() {
+        if (waypointStore == null) throw new IllegalStateException("Atlas waypoint storage is unavailable.");
+        return waypointStore;
     }
 
     public AtlasRewardLedger rewardLedger() {
