@@ -46,7 +46,7 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 ## Verification and release boundary
 
 - Focused tests are committed but **not verified as executed**.
-- Latest Maven Paper Build run `42774993687` and Gradle Paper plugin build run `42774993764` failed before job steps/logs were available; Maven produced no artifact. This is runner/setup failure, not a compiler/test result.
+- Latest available Batch 11 Gradle run `42778043519` and Maven run `42778043841` failed before job steps/logs were available; no artifacts were produced. Those attempts predate the final audit corrections. This is runner/setup failure, not a compiler/test result.
 - No successful clean build, verified JAR or checksum is available.
 - No disposable Paper startup/enable-disable/restart acceptance is recorded.
 - No interactive Java/Bedrock acceptance or MineKeep compatibility is claimed.
