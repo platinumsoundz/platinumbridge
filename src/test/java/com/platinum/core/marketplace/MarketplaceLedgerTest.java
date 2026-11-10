@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -73,6 +74,51 @@ class MarketplaceLedgerTest {
         assertEquals(1, returned.size());
         assertEquals(12, returned.getFirst().item().getAmount());
         assertEquals(MarketplaceLedger.ListingState.CANCELLED, ledger.listing(id).state());
+    }
+
+    @Test
+    void settlementReservationCannotBeClaimedTwice() throws Exception {
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.GOLD_INGOT));
+        ledger.activate(id);
+        ledger.beginSettlement(id, buyer, new BigDecimal("10.00"), new BigDecimal("0.50"),
+                "marketplace:settle:" + id, null);
+        assertThrows(IllegalStateException.class, () -> ledger.beginSettlement(id, buyer,
+                new BigDecimal("10.00"), new BigDecimal("0.50"), "marketplace:settle:" + id, null));
+    }
+
+    @Test
+    void corruptPrimaryRecoversLastKnownGoodBackup() throws Exception {
+        UUID seller = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.IRON_INGOT));
+        ledger.activate(id);
+        Files.writeString(file, "listings: [this is not valid yaml");
+        MarketplaceLedger recovered = new MarketplaceLedger(file);
+        assertEquals(MarketplaceLedger.ListingState.PREPARED, recovered.listing(id).state());
+    }
+
+    @Test
+    void deliveredMailboxParcelIsNoLongerPendingAfterRestart() throws Exception {
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = open();
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.IRON_INGOT));
+        ledger.activate(id);
+        ledger.beginSettlement(id, buyer, new BigDecimal("10.00"), new BigDecimal("0.50"),
+                "marketplace:settle:" + id, null);
+        ledger.completeSettlement(id, 500L);
+        String parcelId = "sale-" + id;
+        ledger.markParcelDelivered(parcelId);
+        ledger.markParcelDelivered(parcelId);
+        assertTrue(open().pendingParcels(buyer).isEmpty());
     }
 
     @Test
