@@ -105,13 +105,17 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 player.sendMessage(ChatColor.RED + "The garage can only deploy a minecart on a clear, existing rail.");
                 return false;
             }
-            for (Entity entity : player.getWorld().getEntities()) {
-                if (!(entity instanceof Minecart cart) || !cart.isValid()) continue;
-                String owner = cart.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
-                if (player.getUniqueId().toString().equals(owner)) {
-                    cart.addPassenger(player);
-                    player.sendMessage(ChatColor.GREEN + "Your existing minecart has been recalled.");
-                    return true;
+            for (var world : plugin.getServer().getWorlds()) {
+                for (Entity entity : world.getEntities()) {
+                    if (!(entity instanceof Minecart cart) || !cart.isValid()) continue;
+                    String owner = cart.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
+                    if (!player.getUniqueId().toString().equals(owner)) continue;
+                    if (world == player.getWorld()) {
+                        cart.addPassenger(player);
+                        player.sendMessage(ChatColor.GREEN + "Your existing minecart has been recalled.");
+                        return true;
+                    }
+                    cart.remove();
                 }
             }
             Location spawn = rail.getLocation().add(0.5D, 0.15D, 0.5D);
