@@ -52,6 +52,11 @@ import com.platinum.core.community.CommunityModule;
 import com.platinum.core.property.PropertyModule;
 import com.platinum.core.adventure.AdventureModule;
 import com.platinum.core.vehicle.VehicleModule;
+import com.platinum.core.integration.AdapterObservation;
+import com.platinum.core.integration.AdapterStatus;
+import com.platinum.core.integration.BukkitPluginLookup;
+import com.platinum.core.integration.LegacyIntegrationRegistry;
+import com.platinum.core.integration.ViaVersionAdapter;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -61,6 +66,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Standalone Platinum Paper plugin entry point.
@@ -122,6 +128,7 @@ public class Platinum extends JavaPlugin implements Listener {
         instance = this;
         diagnosticService = new DiagnosticService(getLogger(), getDataFolder().toPath());
         capabilityService = CapabilityService.standard();
+        inspectLegacyPluginsReadOnly();
 
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
@@ -253,6 +260,37 @@ public class Platinum extends JavaPlugin implements Listener {
                         + failure.getClass().getSimpleName());
             }
             getServer().getPluginManager().disablePlugin(this);
+        }
+    }
+
+    /**
+     * Observes the first low-risk legacy integration through Bukkit metadata only.
+     * This does not call third-party APIs, register events, change configuration,
+     * or transfer feature ownership.
+     */
+    private void inspectLegacyPluginsReadOnly() {
+        try {
+            List<AdapterObservation> observations = LegacyIntegrationRegistry.inspectAll(
+                    new BukkitPluginLookup(getServer().getPluginManager()),
+                    List.of(new ViaVersionAdapter()));
+            for (AdapterObservation observation : observations) {
+                String message = "Legacy adapter " + observation.adapterId()
+                        + ": " + observation.status()
+                        + ", plugin=" + observation.pluginName()
+                        + ", version=" + observation.detectedVersion()
+                        + ", enabled=" + observation.enabled()
+                        + " (read-only; no ownership change).";
+                getLogger().info(message);
+                if (observation.status() == AdapterStatus.FAILED) {
+                    diagnosticService.record(DiagnosticSeverity.WARNING, observation.adapterId(),
+                            DiagnosticPhase.BOOTSTRAP,
+                            "Read-only legacy plugin inspection failed: " + observation.detail(), null);
+                }
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            diagnosticService.record(DiagnosticSeverity.WARNING, "legacy-integrations",
+                    DiagnosticPhase.BOOTSTRAP,
+                    "Read-only legacy plugin inspection was unavailable; core startup will continue.", failure);
         }
     }
 
