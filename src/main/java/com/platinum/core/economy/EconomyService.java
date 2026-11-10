@@ -172,7 +172,12 @@ public final class EconomyService {
                                boolean deposit, String reason) {
         if (riskMonitor == null) return;
         try {
-            riskMonitor.observe(accountId, transactionId, amount, deposit, reason);
+            for (EconomyRiskMonitor.Signal signal : riskMonitor.observe(
+                    accountId, transactionId, amount, deposit, reason)) {
+                audit.record("SYSTEM", null, "economy.suspicious." + signal.type(),
+                        accountId.toString(), "REVIEW_REQUIRED",
+                        "transaction=" + transactionId + ", " + signal.details());
+            }
         } catch (RuntimeException monitorFailure) {
             // Monitoring is advisory and must never change a committed payment outcome.
         }
