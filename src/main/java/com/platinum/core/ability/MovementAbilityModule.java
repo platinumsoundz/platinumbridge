@@ -259,7 +259,6 @@ public final class MovementAbilityModule implements PlatinumModule {
             if (!survival.consumeStamina(player, "wall running", cost)) {
                 wallRunningPlayers.remove(id);
                 wallRunUpkeep.remove(id);
-                player.sendActionBar(net.kyori.adventure.text.Component.text("You're too exhausted to keep wall running."));
                 return;
             }
             wallRunUpkeep.put(id, now);
@@ -359,9 +358,9 @@ public final class MovementAbilityModule implements PlatinumModule {
             event.setCancelled(true);
             AbilityResult result = abilities.activate(player, "double_jump");
             if (result == AbilityResult.LOCKED) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Double jump unlocks at a higher Platinum level."));
+                plugin.getUiModule().service().actionBar(player, "Double jump unlocks at a higher Platinum level.", 60, 40L);
             } else if (result == AbilityResult.REQUIREMENTS_NOT_MET) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Not enough stamina to double jump."));
+                plugin.getUiModule().service().actionBar(player, "Not enough stamina to double jump.", 75, 40L);
             }
         }
 
@@ -387,11 +386,11 @@ public final class MovementAbilityModule implements PlatinumModule {
         private void activate(Player player, String id) {
             AbilityResult result = abilities.activate(player, id);
             if (result == AbilityResult.LOCKED) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("That movement ability is locked by your Platinum progression."));
+                plugin.getUiModule().service().actionBar(player, "That movement ability is locked by your Platinum progression.", 60, 40L);
             } else if (result == AbilityResult.REQUIREMENTS_NOT_MET) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Not enough stamina or the movement conditions are not met."));
+                plugin.getUiModule().service().actionBar(player, "Not enough stamina or the movement conditions are not met.", 75, 40L);
             } else if (result == AbilityResult.EXECUTION_FAILED) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("That movement ability could not be completed."));
+                plugin.getUiModule().service().actionBar(player, "That movement ability could not be completed.", 60, 40L);
             }
         }
     }
