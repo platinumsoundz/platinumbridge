@@ -97,6 +97,9 @@ public final class MarketplaceService implements Listener {
             // The durable listing snapshot is committed before the source slot is cleared.
             // A restart between these operations is resolved from PREPARED state on join.
             seller.getInventory().setItem(sourceSlot, null);
+            // Persist the removal before making the listing visible. If this save
+            // fails or the server stops, PREPARED recovery can still cancel safely.
+            seller.saveData();
             ledger.activate(id);
             seller.updateInventory();
             return new CreateResult(true, id, "Listing created. The item is held safely until sale, cancellation or expiry.");
@@ -267,6 +270,7 @@ public final class MarketplaceService implements Listener {
             try {
                 if (marked != null) {
                     removeEscrowMarker(player, listing.id());
+                    player.saveData();
                     ledger.activate(listing.id());
                 } else {
                     ItemStack source = player.getInventory().getItem(listing.sourceSlot());
@@ -419,10 +423,14 @@ public final class MarketplaceService implements Listener {
 
     private void markDelivered(Player player, String parcelId) {
         try {
+            // Persist the tagged item before closing the durable mailbox parcel.
+            // If saving fails, the parcel stays pending and can be retried safely.
+            player.saveData();
             ledger.markParcelDelivered(parcelId);
             removeDeliveryMarker(player, parcelId);
-        } catch (IOException failure) {
-            plugin.getLogger().warning("[Marketplace] Delivery receipt remains pending for " + parcelId);
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().warning("[Marketplace] Delivery receipt remains pending for " + parcelId
+                    + ": " + failure.getClass().getSimpleName());
         }
     }
 
