@@ -207,6 +207,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == BACK_SLOT) openMain(player);
             }
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
+            case PROFESSIONS -> handleProfessionsClick(player, slot);
             case SKILL_DETAIL -> {
                 if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1);
             }
@@ -991,11 +992,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
                     ChatColor.AQUA + "Click for skill details"));
         }
+        inventory.setItem(24, button(moduleEnabled("professions") ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
+                moduleEnabled("professions") ? ChatColor.GREEN + "Professions" : ChatColor.GRAY + "Professions • Unavailable",
+                "Gathering, crafting and specialist progression."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
+        if (slot == 24) { openProfessions(player); return; }
         if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openMain(player); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = -1;
@@ -1032,6 +1037,40 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.GOLD + "Skill Progress", details.toArray(String[]::new)));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to all skills."));
         player.openInventory(inventory);
+    }
+
+    private void openProfessions(Player player) {
+        if (!moduleEnabled("professions") || !moduleEnabled("profiles")) {
+            unavailable(player, "Professions are currently unavailable.");
+            return;
+        }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) {
+            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            return;
+        }
+        var service = plugin.getProfessionModule().service();
+        Inventory inventory = createInventory(MenuPage.PROFESSIONS, ChatColor.DARK_GREEN + "Professions");
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int index = 0;
+        for (String profession : service.professions().stream().sorted().toList()) {
+            if (index >= slots.length) break;
+            var snapshot = service.snapshot(profile, profession);
+            inventory.setItem(slots[index++], button(Material.EXPERIENCE_BOTTLE,
+                    ChatColor.GOLD + profession.substring(0, 1).toUpperCase() + profession.substring(1),
+                    ChatColor.GRAY + "Level " + snapshot.level(),
+                    ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
+                    progressBar(snapshot.percentComplete()),
+                    snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
+                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level"));
+        }
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
+                "Return to your skills."));
+        player.openInventory(inventory);
+    }
+
+    private void handleProfessionsClick(Player player, int slot) {
+        if (slot == BACK_SLOT) openSkills(player);
     }
 
     private static final int[] FORGE_UPGRADE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25};
@@ -1741,7 +1780,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
