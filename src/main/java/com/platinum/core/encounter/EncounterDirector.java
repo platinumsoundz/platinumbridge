@@ -61,6 +61,15 @@ public final class EncounterDirector implements AutoCloseable {
         if (!available || entity == null || type == null || !entity.isValid() || entity.isDead()) return false;
         MutableEncounter existing = encounters.get(id);
         if (existing != null) {
+            if (EncounterRules.mayResume(type, existing.state) && existing.type == type) {
+                existing.state = State.ACTIVE;
+                existing.updatedAt = System.currentTimeMillis();
+                dirty = true;
+                if (!persist()) {
+                    existing.state = State.INTERRUPTED;
+                    return false;
+                }
+            }
             if (existing.state != State.ACTIVE || existing.type != type) return false;
             entity.getPersistentDataContainer().set(encounterKey, PersistentDataType.STRING, id);
             return true;
