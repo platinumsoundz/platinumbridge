@@ -34,6 +34,21 @@ public final class ProfessionProgressionService {
         return java.util.Collections.unmodifiableSet(new LinkedHashSet<>(professions));
     }
 
+    /** Selects one active job; the numeric code is stable because it is based on a sorted catalogue. */
+    public boolean selectActiveJob(PlayerProfile profile, String professionId) {
+        String id = require(professionId);
+        long selected = jobCode(id);
+        long current = profile.longStatistic("professions.active-job");
+        if (current != 0L && current != selected) return false;
+        profile.setLongStatistic("professions.active-job", selected);
+        return true;
+    }
+
+    public String activeJob(PlayerProfile profile) {
+        long selected = profile.longStatistic("professions.active-job");
+        return professions.stream().filter(id -> jobCode(id) == selected).findFirst().orElse("");
+    }
+
     public Snapshot snapshot(PlayerProfile profile, String professionId) {
         String id = require(professionId);
         long xp = profile.longStatistic("professions." + id + ".experience");
@@ -50,11 +65,15 @@ public final class ProfessionProgressionService {
     public Change award(PlayerProfile profile, String professionId, long amount) {
         if (amount < 0L) throw new IllegalArgumentException("Profession XP cannot be negative.");
         Snapshot before = snapshot(profile, professionId);
-        long updated = Math.addExact(before.totalExperience(), amount);
+        long adjustedAmount = amount;
+        if (before.id().equals(activeJob(profile)) && amount > 0L) {
+            adjustedAmount = Math.addExact(amount, Math.max(1L, amount / 4L));
+        }
+        long updated = Math.addExact(before.totalExperience(), adjustedAmount);
         profile.setLongStatistic("professions." + before.id() + ".experience", updated);
         Snapshot after = snapshot(profile, before.id());
         profile.setLongStatistic("professions." + before.id() + ".level", after.level());
-        return new Change(before, after, amount);
+        return new Change(before, after, adjustedAmount);
     }
 
     public int levelForExperience(long xp) {
@@ -76,6 +95,10 @@ public final class ProfessionProgressionService {
         BigInteger growth = completed.multiply(completed.subtract(BigInteger.ONE))
                 .divide(BigInteger.TWO).multiply(BigInteger.valueOf(incrementXp));
         return base.add(growth).min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
+    }
+
+    private long jobCode(String id) {
+        return professions.stream().sorted().toList().indexOf(id) + 1L;
     }
 
     private String require(String id) {
