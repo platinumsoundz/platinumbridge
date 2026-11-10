@@ -120,7 +120,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean unmute(Player moderator,String targetName){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
-                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.mute")
+                ||!canModerate(moderator,"moderator.players.mute")
                 ||targetName==null||targetName.isBlank())return false;
         UUID id=Bukkit.getOfflinePlayer(targetName).getUniqueId();YamlConfiguration y=moderationCopy();
         if(!y.contains("mutes."+id)&&!activeMutes.containsKey(id))return false;
@@ -167,7 +167,7 @@ public final class CommunityService implements Listener {
     }
     public synchronized boolean unban(Player moderator,String targetName){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
-                ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
+                ||!canModerate(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank())return false;
         var offline=Bukkit.getOfflinePlayer(targetName);UUID id=offline.getUniqueId();
         YamlConfiguration y=moderationCopy();String banPath="bans."+id;
