@@ -10,7 +10,7 @@
   - `/platinum admin` remains capability-gated.
 - Added a read-only plugin inventory. It catalogues all Bukkit plugins visible to the server, including version, enabled state, main class, hard/soft dependencies, load-before metadata, commands, declared permissions, and registered services where Bukkit exposes them.
 - Added a protected `/platinum plugins` staff command to inspect that inventory.
-- Added world profile and feature ownership foundations:
+- Added world profile and feature ownership foundations, exposed through `ModuleContext` so future modules can resolve the active world/player profile and query explicit ownership:
   - `legacy` and `platinum` profiles are defined.
   - Unassigned worlds fall back to `legacy`; world assignments use stable namespaced world keys rather than display names.
   - No world is automatically assigned to Platinum.
@@ -22,7 +22,7 @@
 
 ## Explicit safety boundaries
 
-Plugin discovery is not proof of API compatibility. A detected plugin is not automatically safe to replace. The inventory does not disable plugins, alter service registrations, or transfer ownership. The `/platinum plugins` command is restricted to staff with `admin.panel`.
+Plugin discovery is not proof of API compatibility. A detected plugin is not automatically safe to replace. The inventory does not disable plugins, alter service registrations, or transfer ownership. Ownership guards are currently policy foundations, not yet wired to shut off active gameplay modules; the default legacy fallback therefore does not change current module behaviour. The `/platinum plugins` command is restricted to staff with `admin.panel`.
 
 Automatic handover remains a future guarded capability. It may only occur after Platinum has a verified replacement for the specific feature, migration and dependency checks pass, and rollback is available. Unknown plugins remain untouched.
 
@@ -41,7 +41,7 @@ Existing worlds remain legacy-owned by default. A server operator must explicitl
 - Source changes are committed to `feature/standalone-core`.
 - The GitHub Actions workflow that repeatedly fails before useful test execution remains excluded from the acceptance process.
 - No fresh v1.2 Gradle build or Paper runtime test has yet been performed after these changes.
-- Source-level API modernization has been applied to the menu, survival, mob-profile, movement, adventure, vehicle and community moderation paths. The deprecated string titles, item metadata, custom-name, biome-key, ChatColor, player-ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
+- Source-level API modernization has been applied to the menu, survival, mob-profile, movement, adventure, vehicle and community moderation paths, including migration from the deprecated string-based chat event to Paper `AsyncChatEvent`. The deprecated string titles, item metadata, custom-name, biome-key, ChatColor, player-ground-state and legacy name-ban calls found in those paths have been replaced. A fresh build is still required to identify any remaining warnings; `-Xlint:deprecation` must remain enabled.
 - No JAR has been produced, copied, installed, or deployed as v1.2.
 
 ## Remaining gates before the Termux build
