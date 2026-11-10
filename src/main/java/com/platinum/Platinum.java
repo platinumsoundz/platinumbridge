@@ -91,6 +91,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ForgeModule forgeModule;
     private TradeModule tradeModule;
     private ProfessionModule professionModule;
+    private PlatinumMenu platinumMenu;
     private SpawnVillageModule spawnVillageModule;
     private QuestModule questModule;
     private CommunityModule communityModule;
@@ -180,7 +181,7 @@ public class Platinum extends JavaPlugin implements Listener {
                                 this, diagnosticService, "commands");
                     }),
                     new BootstrapStageRunner.Stage("menus", () -> {
-                        PlatinumMenu platinumMenu = new PlatinumMenu(this);
+                        platinumMenu = new PlatinumMenu(this);
                         bindCommand("menu", platinumMenu);
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumMenu,
                                 this, diagnosticService, "menus");
@@ -410,6 +411,8 @@ public class Platinum extends JavaPlugin implements Listener {
     public SkillProgressionModule getSkillProgressionModule() {
         return skillProgressionModule;
     }
+
+    public PlatinumMenu getPlatinumMenu() { return platinumMenu; }
 
     public ProfessionModule getProfessionModule() {
         if (professionModule == null) throw new IllegalStateException("Profession module is not initialized.");
