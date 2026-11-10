@@ -360,12 +360,14 @@ public final class SurvivalModule implements PlatinumModule {
                         player.damage(config.getDouble("core.survival.injuries.infection-damage-per-stage", 0.5D)
                                 * Math.max(1.0D, p.statistic(INFECTION)));
                     }
-                    if (infectionMinutes >= config.getDouble("core.survival.injuries.infection-stage-minutes", 15.0D)
-                            && p.statistic(INFECTION) < 3.0D) {
+                    double stageMinutes = config.getDouble("core.survival.injuries.infection-stage-minutes", 15.0D);
+                    while (infectionMinutes >= stageMinutes && p.statistic(INFECTION) < 3.0D) {
                         p.setStatistic(INFECTION, p.statistic(INFECTION) + 1.0D);
-                        p.setStatistic(INFECTION_MINUTES, 0.0D);
+                        infectionMinutes -= stageMinutes;
                         player.sendMessage("§4Your infection has worsened. Find antibiotics immediately.");
                     }
+                    p.setStatistic(INFECTION_MINUTES,
+                            p.statistic(INFECTION) >= 3.0D ? 0.0D : infectionMinutes);
                 }
                 }
             } catch (IOException | RuntimeException ex) {
