@@ -736,13 +736,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private boolean spawnConfigured() {
         if (!moduleEnabled("spawn-village")
-                || !plugin.getConfig().getBoolean("core.spawn-village.enabled", true)
                 || plugin.getSpawnVillageModule() == null) return false;
-        String worldName = plugin.getConfig().getString("core.spawn-village.spawn-location.world", "");
-        if (worldName == null || worldName.isBlank()
-                || plugin.getServer().getWorld(worldName) == null
-                || !plugin.getConfig().contains("core.spawn-village.spawn-location.x")) return false;
-        return plugin.getSpawnVillageModule().service().bounds() != null;
+        return plugin.getSpawnVillageModule().service().isSpawnReady();
     }
 
     private void openVipEnderChest(Player player) {
