@@ -992,8 +992,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
                     ChatColor.AQUA + "Click for skill details"));
         }
-        inventory.setItem(24, button(moduleEnabled("professions") ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("professions") ? ChatColor.GREEN + "Professions" : ChatColor.GRAY + "Professions • Unavailable",
+        boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled();
+        inventory.setItem(24, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
+                professionsReady ? ChatColor.GREEN + "Professions" : ChatColor.GRAY + "Professions • Unavailable",
                 "Gathering, crafting and specialist progression."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
         player.openInventory(inventory);
@@ -1040,7 +1041,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openProfessions(Player player) {
-        if (!moduleEnabled("professions") || !moduleEnabled("profiles")) {
+        if (!moduleEnabled("professions") || !plugin.getProfessionModule().enabled() || !moduleEnabled("profiles")) {
             unavailable(player, "Professions are currently unavailable.");
             return;
         }
