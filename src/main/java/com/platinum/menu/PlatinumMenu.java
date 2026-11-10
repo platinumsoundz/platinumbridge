@@ -591,7 +591,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     public void openQuestBoard(Player player) {
         if(!moduleEnabled("quests")||!plugin.getConfig().getBoolean("core.quests.enabled",true)){unavailable(player,"The quest board is unavailable.");return;}
-        Inventory inventory=createInventory(MenuPage.QUESTS,ChatColor.GOLD+"Village Quest Board");
+        Inventory inventory=createInventory(MenuPage.QUESTS,ChatColor.GOLD+"Village Quest Board & Challenges");
         try {
             var states=plugin.getQuestModule().service().states(player);
             int[] slots={11,13,15};
@@ -604,12 +604,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         state.completed()?"Already completed":state.accepted()?"Click to abandon":"Click to accept"));
             }
         }catch(RuntimeException failure){player.sendMessage(ChatColor.RED+"Your quest data could not be loaded.");}
-        inventory.setItem(22,button(Material.NETHER_STAR,ChatColor.LIGHT_PURPLE+"Achievements","View your unlocked milestones."));
+        try {
+            var challenges=plugin.getQuestModule().service().challengeStates(player);int[] challengeSlots={18,20,22};
+            for(int i=0;i<challenges.size()&&i<challengeSlots.length;i++){
+                var state=challenges.get(i);var challenge=state.challenge();
+                inventory.setItem(challengeSlots[i],button(state.completed()?Material.LIME_DYE:challenge.icon(),
+                        ChatColor.AQUA+challenge.title(),challenge.description(),
+                        "Progress: "+state.progress()+"/"+challenge.target(),
+                        "Reward: "+challenge.rewardXp()+" vanilla XP",state.completed()?"COMPLETED":"ACTIVE"));
+            }
+        }catch(RuntimeException failure){player.sendMessage(ChatColor.RED+"Challenge data could not be loaded.");}
+        inventory.setItem(24,button(Material.NETHER_STAR,ChatColor.LIGHT_PURPLE+"Achievements","View your unlocked milestones."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleQuestClick(Player player,int slot){
         if(slot==26){openMain(player);return;}
-        if(slot==22){openAchievements(player);return;}
+        if(slot==24){openAchievements(player);return;}
         int[] slots={11,13,15};var states=plugin.getQuestModule().service().states(player);
         for(int i=0;i<slots.length&&i<states.size();i++)if(slot==slots[i]){
             var state=states.get(i);if(state.completed())return;
