@@ -25,6 +25,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockCanBuildEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
@@ -120,8 +121,11 @@ public final class SpawnVillageService implements Listener {
                     ApplyPlacement marker=new ApplyPlacement(actor.getUniqueId(),region.world().getUID(),x,y,z);
                     applyingPlacements.add(marker);
                     try{
+                        BlockCanBuildEvent buildEvent=new BlockCanBuildEvent(block,actor,desired,true,EquipmentSlot.HAND);
+                        Bukkit.getPluginManager().callEvent(buildEvent);
+                        if(!buildEvent.isBuildable()){skipped++;continue;}
                         BlockPlaceEvent placeEvent=new BlockPlaceEvent(block,block.getState(),block.getRelative(BlockFace.DOWN),
-                                new ItemStack(desired.getMaterial()),actor,true,EquipmentSlot.HAND);
+                                new ItemStack(desired.getMaterial()),actor,buildEvent.isBuildable(),EquipmentSlot.HAND);
                         Bukkit.getPluginManager().callEvent(placeEvent);
                         if(placeEvent.isCancelled()||!placeEvent.canBuild()||!block.getType().isAir()){skipped++;continue;}
                         block.setBlockData(desired,false);
