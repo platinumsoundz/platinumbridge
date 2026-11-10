@@ -85,9 +85,8 @@ public final class PlayerProfileService {
         for (PlayerProfile profile : loaded.values()) {
             try {
                 save(profile.playerId());
-            } catch (IOException exception) {
-                plugin.getLogger().severe("Could not save player profile " + profile.playerId()
-                        + ": " + exception.getMessage());
+            } catch (IOException ignored) {
+                // save() already logged and recorded the failure in diagnostics.
             }
         }
     }
