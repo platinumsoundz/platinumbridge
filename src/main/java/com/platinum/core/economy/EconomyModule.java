@@ -39,7 +39,6 @@ public final class EconomyModule implements PlatinumModule {
         }
         try {
             service = new EconomyService(auditModule.audit(), new EconomyRiskMonitor(
-                    auditModule.audit(),
                     new java.math.BigDecimal(plugin.getConfig().getString(
                             "core.economy.monitor.large-transaction-threshold", "10000.00")),
                     plugin.getConfig().getInt("core.economy.monitor.rapid-transaction-limit", 8),
