@@ -30,8 +30,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Server-authoritative item escrow trading. Offers are held in a shared,
- * non-persistent GUI inventory until both participants confirm.
+ * Server-authoritative item escrow trading. The GUI is only a view; item
+ * offers and delivery receipts are persisted before inventory mutations.
  *
  * Currency is intentionally excluded from this first release: the economy
  * currently has single-account transactions, not an atomic two-account transfer.
