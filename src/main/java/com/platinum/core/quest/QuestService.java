@@ -116,6 +116,7 @@ public final class QuestService implements Listener {
                 try{plugin.getCommunityModule().service().awardGuildXp(player,5L);}catch(RuntimeException ignored){}
             }
         }
+        try{plugin.getCommunityModule().service().advanceGuildChallenge(player,objective);}catch(RuntimeException ignored){}
     }
 
     public void awardAchievement(Player player,String id){
