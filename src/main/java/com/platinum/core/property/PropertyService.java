@@ -45,22 +45,24 @@ public final class PropertyService implements Listener {
     private final File file;
     private final NamespacedKey furnitureKey;
     private final NamespacedKey furnitureOwnerKey;
+    private YamlConfiguration cache;
     public PropertyService(Platinum plugin){this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"properties");this.file=new File(dir,"properties.yml");
         this.furnitureKey=new NamespacedKey(plugin,"property_furniture");this.furnitureOwnerKey=new NamespacedKey(plugin,"property_furniture_owner");}
     private String key(World world,int x,int z){return world.getUID()+"_"+x+"_"+z;}
-    private YamlConfiguration load(){return YamlConfiguration.loadConfiguration(file);}
+    private synchronized YamlConfiguration load(){if(cache==null)cache=YamlConfiguration.loadConfiguration(file);return cache;}
+    private synchronized YamlConfiguration copy(){YamlConfiguration result=new YamlConfiguration();try{result.loadFromString(load().saveToString());}catch(org.bukkit.configuration.InvalidConfigurationException impossible){throw new IllegalStateException("Cached property data became invalid.",impossible);}return result;}
     private int maximumClaims(){return Math.max(1,Math.min(10,plugin.getConfig().getInt("core.properties.maximum-claims-per-player",1)));}
     public synchronized Claim current(Player player){return claimAt(player.getLocation());}
     public synchronized Claim claimAt(Location location){
         if(location==null||location.getWorld()==null)return null;
         String key=key(location.getWorld(),location.getBlockX()>>4,location.getBlockZ()>>4);
-        YamlConfiguration y=load();String path="claims."+key;String owner=y.getString(path+".owner");
+        YamlConfiguration y=copy();String path="claims."+key;String owner=load().getString(path+".owner");
         if(owner==null)return null;
         try{
-            List<UUID> members=new ArrayList<>();for(String value:y.getStringList(path+".members"))try{members.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
-            String guildRaw=y.getString(path+".guild-id");UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
-            return new Claim(key,UUID.fromString(owner),guildId,y.getString(path+".world",location.getWorld().getName()),
-                    y.getInt(path+".chunk-x"),y.getInt(path+".chunk-z"),List.copyOf(members),y.getString(path+".name","Player Property"));
+            List<UUID> members=new ArrayList<>();for(String value:load().getStringList(path+".members"))try{members.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
+            String guildRaw=load().getString(path+".guild-id");UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
+            return new Claim(key,UUID.fromString(owner),guildId,load().getString(path+".world",location.getWorld().getName()),
+                    load().getInt(path+".chunk-x"),load().getInt(path+".chunk-z"),List.copyOf(members),load().getString(path+".name","Player Property"));
         }catch(IllegalArgumentException corrupt){return null;}
     }
     public synchronized boolean claim(Player actor){
@@ -206,6 +208,7 @@ public final class PropertyService implements Listener {
             catch(java.nio.file.AtomicMoveNotSupportedException ignored){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
             try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,"SUCCESS","");}
             catch(RuntimeException ignored){}
+            cache=y;
             return true;
         }catch(IOException failure){plugin.getLogger().severe("Property save failed: "+failure.getMessage());return false;}
     }
