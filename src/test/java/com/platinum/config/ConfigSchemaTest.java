@@ -96,19 +96,23 @@ class ConfigSchemaTest {
         config.set("core.adventure.pets.maximum-per-player", 99);
         config.set("core.adventure.exploration.maximum-biomes", 0);
         config.set("core.adventure.activities.interval-minutes", 0);
+        config.set("core.adventure.activities.duration-minutes", 999);
+        config.set("core.adventure.activities.kills-to-complete", 101);
         config.set("core.adventure.activities.reward-xp", -1L);
         config.set("core.vehicles.enabled", "yes");
         config.set("core.vehicles.garage.enabled", false);
         config.set("core.vehicles.racing.enabled", false);
-        config.set("core.vehicles.racing.reward-xp", -5L);
+        config.set("core.vehicles.racing.reward-xp", 251L);
 
         List<ConfigSchema.ValidationIssue> issues = ConfigSchema.validate(config);
 
-        assertEquals(7, issues.size());
+        assertEquals(9, issues.size());
         assertFalse(config.getBoolean("core.adventure.enabled"));
         assertEquals(3, config.getInt("core.adventure.pets.maximum-per-player"));
         assertEquals(256, config.getInt("core.adventure.exploration.maximum-biomes"));
         assertEquals(60, config.getInt("core.adventure.activities.interval-minutes"));
+        assertEquals(20, config.getInt("core.adventure.activities.duration-minutes"));
+        assertEquals(10, config.getInt("core.adventure.activities.kills-to-complete"));
         assertEquals(50L, config.getLong("core.adventure.activities.reward-xp"));
         assertFalse(config.getBoolean("core.vehicles.enabled"));
         assertFalse(config.getBoolean("core.vehicles.garage.enabled"));
