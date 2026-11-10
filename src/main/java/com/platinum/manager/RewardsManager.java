@@ -219,7 +219,7 @@ public class RewardsManager {
         String message = failure == null ? "Unknown error" : failure.getMessage();
         if (message == null || message.isBlank()) message = failure == null
                 ? "Unknown error" : failure.getClass().getSimpleName();
-        message = message.replaceAll("(?i)(password|passwd|token|secret|api[_-]?key|authorization)(\\\\s*[:=]\\\\s*)([^\\\\s,;]+)",
+        message = message.replaceAll("(?i)(password|passwd|token|secret|api[_-]?key|authorization)(\\s*[:=]\\s*)([^\\s,;]+)",
                 "$1$2[REDACTED]");
         return message.length() > 240 ? message.substring(0, 240) : message;
     }
