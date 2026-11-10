@@ -183,7 +183,7 @@ The current branch now has an elapsed-time survival simulation and a typed confi
 - `core.survival.tick-seconds`: 5–300 seconds; default 10. Per-minute values are scaled to this interval. This cadence is read at module startup and requires restart to change.
 - `core.survival.features.*`: independent `thirst`, `stamina`, `temperature`, `injuries`, `food-illness` and `world-events` switches. All default to true. The whole module remains separately controlled by `core.modules.survival.enabled`.
 - Existing recipe and event toggles remain separate: `medical-recipes.enabled`, `events.blood-moon-enabled` and `events.acid-rain-enabled`.
-- Per-minute thirst drain, temperature change, injury recovery, infection exposure, food-poisoning recovery and dehydration damage now scale with the configured simulation interval. Bleeding and Acid Rain use explicit independent damage intervals.
+- Per-minute thirst drain, temperature change, injury recovery, infection exposure, food-poisoning recovery and dehydration damage now scale with the configured simulation interval. Bleeding uses its own one-second scheduler and configurable damage interval; Acid Rain uses an explicit independent damage interval.
 - Configuration validation now covers survival cadence, rates, probabilities, thresholds, durations, protection caps and independent switches. Invalid known values are corrected in memory and reported; YAML is not silently rewritten.
 - Medical treatment persists the changed condition state before consuming a supply; failed persistence restores the in-memory condition snapshot and leaves the supply untouched.
 - Survival player/world tick errors and event HUD failures feed diagnostics. Individual Acid Rain exposure and per-world event processing are isolated.
