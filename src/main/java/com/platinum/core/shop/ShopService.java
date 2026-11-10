@@ -308,7 +308,7 @@ public final class ShopService implements Listener {
         }
         if (!deliver(player, orderId, delivery)) {
             return new PurchaseResult(Status.PENDING_DELIVERY, product,
-                    "Payment received. Your item is waiting in purchase deliveries; make room and rejoin to receive it.");
+                    "Payment received. Your item is waiting in purchase deliveries; make room and open the Marketplace again to receive it.");
         }
         plugin.getLogger().info("[Shop] " + player.getUniqueId() + " purchased "
                 + product.id() + " for " + product.price() + " (order " + orderId + ").");
@@ -317,8 +317,14 @@ public final class ShopService implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        recoverDeliveries(event.getPlayer());
-        recoverSales(event.getPlayer());
+        recoverPending(event.getPlayer());
+    }
+
+    /** Shared recovery entry point for login and Marketplace GUI access. */
+    public void recoverPending(Player player) {
+        requirePrimaryThread();
+        recoverDeliveries(player);
+        recoverSales(player);
     }
 
     /** Retry paid deliveries and reconcile orders interrupted between charge and receipt. */
