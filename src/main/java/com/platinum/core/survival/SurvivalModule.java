@@ -17,6 +17,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
@@ -37,7 +38,9 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Random;
@@ -1178,6 +1181,24 @@ public final class SurvivalModule implements PlatinumModule {
         }
 
 
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        public void onEventMobDeath(EntityDeathEvent event) {
+            if (!(event.getEntity() instanceof org.bukkit.entity.Zombie zombie) || eventMobKey == null) return;
+            String eventIdText = zombie.getPersistentDataContainer().get(eventMobKey,
+                    org.bukkit.persistence.PersistentDataType.STRING);
+            Player killer = zombie.getKiller();
+            if (eventIdText == null || killer == null) return;
+            try {
+                UUID eventId = UUID.fromString(eventIdText);
+                String actionId = "horde.kill." + zombie.getUniqueId().toString().replace("-", "");
+                if (recordEventContribution(eventId, killer, actionId, 1.0D)) {
+                    killer.sendMessage("§a+1 event contribution for defeating a horde zombie.");
+                }
+            } catch (IllegalArgumentException invalidEventId) {
+                context.plugin().getLogger().warning("[Survival] Ignored horde mob with invalid event ID.");
+            }
+        }
 
         @EventHandler(ignoreCancelled = true) public void onSpawn(CreatureSpawnEvent e) {
             if (!isFeatureEnabled("world-events")) return;
