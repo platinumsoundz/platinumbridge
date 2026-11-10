@@ -141,6 +141,10 @@ core:
   modules:
     profiles:
       enabled: true
+    adventure:
+      enabled: true
+    vehicles:
+      enabled: true
     spawn-village:
       enabled: true
     quests:
