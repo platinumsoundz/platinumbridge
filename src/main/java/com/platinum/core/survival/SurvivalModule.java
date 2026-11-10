@@ -89,6 +89,66 @@ public final class SurvivalModule implements PlatinumModule {
         return eventDirector;
     }
 
+    /** Records objective progress from a future event adapter using configured anti-AFK limits. */
+    public boolean recordEventContribution(UUID eventId, Player player, String actionId, double amount) {
+        if (moduleContext == null || player == null || !player.isOnline()
+                || !isFeatureEnabled("world-events")
+                || !moduleContext.plugin().getConfig().getBoolean("core.survival.event-director.enabled", false)) {
+            return false;
+        }
+        try {
+            EventDirectorService.Snapshot event = eventDirector.get(eventId);
+            String typeKey = event.plan().kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+            if (!moduleContext.plugin().getConfig().getBoolean("core.survival.event-types." + typeKey, false)) {
+                return false;
+            }
+            long cooldown = moduleContext.plugin().getConfig().getLong(
+                    "core.survival.event-director.action-cooldown-ms", 2_000L);
+            return eventDirector.recordContribution(eventId, player.getUniqueId(), actionId, amount,
+                    System.currentTimeMillis(), cooldown);
+        } catch (RuntimeException failure) {
+            reportFailure("event participation", player, failure);
+            return false;
+        }
+    }
+
+    /** Pays an eligible event reward through the same atomic profile claim transaction as quests. */
+    public boolean claimEventReward(Player player, UUID eventId) {
+        if (moduleContext == null || player == null || !player.isOnline()) return false;
+        try {
+            double minimum = moduleContext.plugin().getConfig().getDouble(
+                    "core.survival.event-director.minimum-reward-contribution", 10.0D);
+            if (!eventDirector.canClaimReward(eventId, player.getUniqueId(), minimum)) return false;
+            PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+            long rewardXp = moduleContext.plugin().getConfig().getLong(
+                    "core.survival.event-director.reward-xp", 50L);
+            String claimKey = "survival.event.reward." + eventId.toString().replace("-", "");
+            var result = com.platinum.core.quest.ProfileRewardTransaction.commit(
+                    profile, claimKey, rewardXp,
+                    ((com.platinum.Platinum) moduleContext.plugin()).getProgressionService(),
+                    () -> null, ignored -> { }, () -> {
+                        try {
+                            profiles.profiles().save(player.getUniqueId());
+                            return true;
+                        } catch (IOException | RuntimeException saveFailure) {
+                            reportFailure("event reward profile save", player, saveFailure);
+                            return false;
+                        }
+                    });
+            if (!result.committed()) return false;
+            // The profile claim marker is authoritative if a crash occurs before the event ledger save.
+            if (!eventDirector.claimReward(eventId, player.getUniqueId(), minimum)) {
+                reportFailure("event reward ledger claim", player,
+                        new IllegalStateException("Profile reward committed but event claim marker was already present."));
+            }
+            saveEventDirectorState();
+            return true;
+        } catch (IOException | RuntimeException failure) {
+            reportFailure("event reward claim", player, failure);
+            return false;
+        }
+    }
+
     /** Forces the event schedule and reward-claim history to durable storage. */
     public void saveEventDirectorState() {
         if (eventDirectorStore == null) return;
