@@ -401,17 +401,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             java.util.UUID eventId;
             try {
                 eventId = java.util.UUID.fromString(args[2]);
-                var event = directorStatus.eventDirector().get(eventId);
-                double contribution = directorStatus.eventDirector().contribution(eventId, player.getUniqueId());
+                var event = directorStatus.get(eventId);
+                double contribution = directorStatus.contribution(eventId, player.getUniqueId());
                 double minimum = plugin.getConfig().getDouble(
                         "core.survival.event-director.minimum-reward-contribution", 10.0D);
                 player.sendMessage(ChatColor.GOLD + event.plan().kind().name() + ChatColor.WHITE
                         + " • " + event.status().name());
                 player.sendMessage(ChatColor.WHITE + "Your contribution: " + contribution
                         + " / " + minimum + " required");
-                if (directorStatus.eventDirector().rewardClaimed(eventId, player.getUniqueId())) {
+                if (directorStatus.rewardClaimed(eventId, player.getUniqueId())) {
                     player.sendMessage(ChatColor.GREEN + "Reward already claimed.");
-                } else if (directorStatus.eventDirector().canClaimReward(eventId, player.getUniqueId(), minimum)) {
+                } else if (directorStatus.canClaimReward(eventId, player.getUniqueId(), minimum)) {
                     player.sendMessage(ChatColor.GREEN + "Reward ready: /platinum event claim " + eventId);
                 } else {
                     player.sendMessage(ChatColor.GRAY + "Keep participating during the active phase to qualify.");
@@ -469,7 +469,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(ChatColor.GOLD + "World Events • " + snapshots.size());
             if (snapshots.isEmpty()) sender.sendMessage(ChatColor.GRAY + "No scheduled or recent events.");
             for (var snapshot : snapshots) {
-                sender.sendMessage(ChatColor.YELLOW + snapshot.plan().id() + ChatColor.WHITE + " • "
+                sender.sendMessage(ChatColor.YELLOW + snapshot.plan().id().toString() + ChatColor.WHITE + " • "
                         + snapshot.plan().kind().name() + " • " + snapshot.status().name()
                         + " • " + snapshot.participants() + " participants");
             }
@@ -1990,7 +1990,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private Inventory inventory(int size, String title, String page) {
-        return Bukkit.createInventory(new PanelHolder(page), size, title);
+        return Bukkit.createInventory(new PanelHolder(page, 0), size, title);
     }
 
     private static ItemStack item(Material material, String name, String... lore) {
