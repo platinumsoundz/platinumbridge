@@ -6,6 +6,12 @@ package com.platinum.core.mob;
  */
 public final class MobDifficultyRules {
     public record Multipliers(double health, double damage) { }
+    public record ContextFactors(double world, double biome, double depth,
+                                 double event, double progression, double party) {
+        public static ContextFactors neutral() {
+            return new ContextFactors(1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+        }
+    }
 
     private MobDifficultyRules() { }
 
@@ -22,10 +28,30 @@ public final class MobDifficultyRules {
         double safePerLevel = clamp(perLevel, 0.0D, 0.05D, 0.0D);
         double levelCap = clamp(maximumLevelMultiplier, 1.0D, 2.0D, 1.25D);
         double levelMultiplier = Math.min(levelCap, 1.0D + ((safeLevel - 1) * safePerLevel));
+        return compose(rank, level, preset, rankHealth, rankDamage, perLevel,
+                maximumLevelMultiplier, ContextFactors.neutral());
+    }
+
+    public static Multipliers compose(String rank, int level, String preset,
+                                      double rankHealth, double rankDamage,
+                                      double perLevel, double maximumLevelMultiplier,
+                                      ContextFactors factors) {
+        ContextFactors safe = factors == null ? ContextFactors.neutral() : factors;
+        String safeRank = rank == null ? "common" : rank.trim().toLowerCase(java.util.Locale.ROOT);
+        boolean knownRank = java.util.Set.of("common", "hardened", "veteran", "elite", "champion", "boss")
+                .contains(safeRank);
+        if (!knownRank) safeRank = "common";
+        int safeLevel = Math.max(1, Math.min(100, level));
+        double safeRankHealth = knownRank ? clamp(rankHealth, 0.1D, 4.0D, 1.0D) : 1.0D;
+        double safeRankDamage = knownRank ? clamp(rankDamage, 0.1D, 3.0D, 1.0D) : 1.0D;
+        double safePerLevel = clamp(perLevel, 0.0D, 0.05D, 0.0D);
+        double levelCap = clamp(maximumLevelMultiplier, 1.0D, 2.0D, 1.25D);
+        double levelMultiplier = Math.min(levelCap, 1.0D + ((safeLevel - 1) * safePerLevel));
+        double contextMultiplier = contextMultiplier(safe);
         double presetMultiplier = presetMultiplier(preset);
         return new Multipliers(
-                clamp(safeRankHealth * levelMultiplier * presetMultiplier, 0.1D, 8.0D, 1.0D),
-                clamp(safeRankDamage * levelMultiplier * presetMultiplier, 0.1D, 5.0D, 1.0D));
+                clamp(safeRankHealth * levelMultiplier * presetMultiplier * contextMultiplier, 0.1D, 8.0D, 1.0D),
+                clamp(safeRankDamage * levelMultiplier * presetMultiplier * contextMultiplier, 0.1D, 5.0D, 1.0D));
     }
 
     public static int calculateLevel(int baseLevel, int maximumLevel,
@@ -53,6 +79,17 @@ public final class MobDifficultyRules {
             case "brutal" -> 1.20D;
             default -> 1.0D;
         };
+    }
+
+    public static double contextMultiplier(ContextFactors factors) {
+        if (factors == null) return 1.0D;
+        double world = clamp(factors.world(), 0.75D, 1.50D, 1.0D);
+        double biome = clamp(factors.biome(), 0.75D, 1.50D, 1.0D);
+        double depth = clamp(factors.depth(), 0.90D, 1.25D, 1.0D);
+        double event = clamp(factors.event(), 0.80D, 1.50D, 1.0D);
+        double progression = clamp(factors.progression(), 0.90D, 1.25D, 1.0D);
+        double party = clamp(factors.party(), 0.80D, 1.0D, 1.0D);
+        return clamp(world * biome * depth * event * progression * party, 0.60D, 2.50D, 1.0D);
     }
 
     private static double clamp(double value, double minimum, double maximum, double fallback) {
