@@ -68,6 +68,8 @@ public final class ConfigSchema {
             new Rule("core.spawn-village.spawn-location.yaw", Kind.DECIMAL, -360, 360, 0.0D),
             new Rule("core.spawn-village.spawn-location.pitch", Kind.DECIMAL, -90, 90, 0.0D),
             new Rule("core.quests.enabled", Kind.BOOLEAN, 0, 1, true),
+            new Rule("core.dungeons.enabled", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.dungeons.arena.enabled", Kind.BOOLEAN, 0, 1, false),
             new Rule("core.community.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.community.maximum-party-size", Kind.INTEGER, 2, 10, 5),
             new Rule("core.community.maximum-guild-size", Kind.INTEGER, 2, 100, 50),
