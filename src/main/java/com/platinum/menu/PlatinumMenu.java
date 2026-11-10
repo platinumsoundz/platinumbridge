@@ -365,7 +365,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             String message = entry.message().length() > 90
                     ? entry.message().substring(0, 87) + "..." : entry.message();
             inventory.setItem(index + 9, button(material, ChatColor.WHITE + entry.id(),
-                    ChatColor.GRAY + entry.severity() + " • " + entry.system(),
+                    ChatColor.GRAY.toString() + entry.severity() + " • " + entry.system(),
                     "Phase: " + entry.phase(), "Occurrences: " + entry.occurrences(),
                     message, entry.recovered() ? ChatColor.GREEN + "Recovery recorded"
                             : ChatColor.YELLOW + "Click for details"));
@@ -428,7 +428,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.DARK_RED + "Diagnostic • " + entry.id(), 54, id + "\n" + (query == null ? "" : query));
         inventory.setItem(4, button(entry.severity() == com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL
                         ? Material.REDSTONE_BLOCK : Material.REDSTONE,
-                ChatColor.RED + entry.severity() + " • " + entry.id(),
+                ChatColor.RED.toString() + entry.severity() + " • " + entry.id(),
                 "System: " + entry.system(), "Phase: " + entry.phase(),
                 "Occurrences: " + entry.occurrences()));
         inventory.setItem(20, button(Material.BOOK, ChatColor.WHITE + "Failure details",
@@ -855,7 +855,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
                 "Click to create/leave; use the player list to invite."));
         var guildInfo=service.guildInfo(player.getUniqueId());
-        inventory.setItem(14,button(Material.BANNER,ChatColor.GOLD+"Guild",
+        inventory.setItem(14,button(Material.WHITE_BANNER,ChatColor.GOLD+"Guild",
                 guildInfo==null?"Not in a guild":"Guild: "+guildInfo.name()+" • Level "+guildInfo.level(),
                 guildInfo==null?"Pending invites: "+service.pendingGuildInvites(player.getUniqueId()).size():
                         "Rank: "+guildInfo.role()+" • Guild XP: "+guildInfo.xp()+"/"+guildInfo.nextLevelXp(),
@@ -1962,7 +1962,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openCharacterBuild(Player player) {
         if (!moduleEnabled("character-build") || plugin.getCharacterBuildModule() == null
-                || !plugin.getCharacterBuildModule().enabled() || !moduleEnabled("profiles")) {
+                || !moduleEnabled("profiles")) {
             unavailable(player, "Character builds are currently unavailable.");
             return;
         }
@@ -2110,7 +2110,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
                     progress,
                     snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
-                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
+                            : ChatColor.YELLOW.toString() + snapshot.experienceRemaining() + " XP to next level",
                     ChatColor.AQUA + "Click for skill details"));
         }
         boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled();
@@ -2275,7 +2275,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ? "None" : upgrade.requiredSkill() + " " + upgrade.requiredSkillLevel()));
             lore.add(ChatColor.GRAY + "Currency: " + upgrade.currencyCost().toPlainString());
             upgrade.ingredients().forEach((material, amount) ->
-                    lore.add(ChatColor.GRAY + amount + "x " + material));
+                    lore.add(ChatColor.GRAY.toString() + amount + "x " + material));
             lore.add(upgrade.enabled() && forge.enabled()
                     ? ChatColor.GREEN + "Click to review this upgrade"
                     : ChatColor.YELLOW + "Blueprint • Not yet enabled");
@@ -2445,7 +2445,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (snapshot.maximumLevelReached()) {
             lore.add(ChatColor.GREEN + "Maximum level reached.");
         } else {
-            lore.add(ChatColor.YELLOW + snapshot.experienceIntoLevel() + " / "
+            lore.add(ChatColor.YELLOW.toString() + snapshot.experienceIntoLevel() + " / "
                     + (snapshot.experienceIntoLevel() + snapshot.experienceRemaining()) + " XP");
             lore.add(ChatColor.GRAY + snapshot.experienceRemaining() + " XP to next level");
         }
@@ -2859,7 +2859,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         Inventory inventory = createInventory(MenuPage.MARKETPLACE_CONFIRM, 0,
                 ChatColor.DARK_GREEN + "Confirm Marketplace Purchase", 27, listingId);
-        inventory.setItem(13, button(listing.item().getType(), ChatColor.GOLD + listing.item().getAmount()
+        inventory.setItem(13, button(listing.item().getType(), ChatColor.GOLD.toString() + listing.item().getAmount()
                         + "x " + listing.item().getType(),
                 "Seller: " + listing.sellerName(), "Price: " + listing.price().toPlainString(),
                 "The item will be sent to your mailbox if inventory space is unavailable."));
@@ -2891,7 +2891,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(MARKET_CATEGORY_SLOTS[index], button(
                     index < icons.length ? icons[index] : Material.CHEST,
                     ChatColor.GREEN + marketCategoryName(category),
-                    ChatColor.GRAY + shop.products(category).size() + " products",
+                    ChatColor.GRAY.toString() + shop.products(category).size() + " products",
                     ChatColor.YELLOW + "Click to browse"));
         }
         if (categories.isEmpty()) {
