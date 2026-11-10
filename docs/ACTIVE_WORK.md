@@ -1,5 +1,7 @@
 # PlatinumBridge — Active Work Handover
 
+> **Current checkpoint (2026-11-10):** The authoritative status and revised remaining batches are in [CHECKPOINT_SNAPSHOT_2026-11-10.md](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [ROADMAP_REBASELINE_2026-11-10.md](ROADMAP_REBASELINE_2026-11-10.md). These supersede older statements below that tests/builds were never run or that Batch 16 was still next. Batch 16 source is complete; the user's clean Gradle build and full test task passed at baseline commit `457b0f4`. Runtime acceptance remains open.
+
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
 **Current work:** Source batches 0–13 and 15–16 are complete for their documented boundaries; Batch 14 (companions and vehicles) remains ON HOLD. The current branch has a user-confirmed successful clean Gradle build and full test run. Paper runtime, JAR inspection/checksum, Java/Bedrock and feature acceptance remain open.
@@ -10,11 +12,11 @@
 **Latest Batch 15 integration checkpoint:** `83d1a743a4764e110cdde23ae8f0cd2603b510bc`  
 **Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
-**Batch 16 progress:** [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md) (in progress)  
+**Batch 16 progress:** [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md) (source complete; runtime acceptance open)  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
 **Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md) · [Source completion record](BATCH_13_COMPLETION.md)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
-**Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
+**Saved checkpoint:** [Current Checkpoint](CHECKPOINT_SNAPSHOT_2026-11-10.md) · [Revised Roadmap](ROADMAP_REBASELINE_2026-11-10.md)
 **Release status:** Not release-ready — build and tests passed, but JAR inspection/checksum and Paper runtime/feature acceptance remain open
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
