@@ -246,7 +246,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (moduleEnabled("hud")) openHudSettings(player);
                 else unavailable(player, "HUD settings are currently unavailable.");
             }
-            case 25 -> { if (plugin.getCapabilityService().allows(player, "developer.tools")) openDeveloperCentre(player); }
+            case 25 -> { if (plugin.getCapabilityService().allows(player, "developer.tools")\n                    || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCentre(player); }
             case 26 -> { if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, ""); }
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
@@ -547,7 +547,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openQuestBoard(Player player) {
-        if(!moduleEnabled("quests")){unavailable(player,"The quest board is unavailable.");return;}
+        if(!moduleEnabled("quests")||!plugin.getConfig().getBoolean("core.quests.enabled",true)){unavailable(player,"The quest board is unavailable.");return;}
         Inventory inventory=createInventory(MenuPage.QUESTS,ChatColor.GOLD+"Village Quest Board");
         try {
             var states=plugin.getQuestModule().service().states(player);
@@ -575,7 +575,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openCommunity(Player player){
-        if(!moduleEnabled("community")){unavailable(player,"Community services are unavailable.");return;}
+        if(!moduleEnabled("community")||!plugin.getConfig().getBoolean("core.community.enabled",true)){unavailable(player,"Community services are unavailable.");return;}
         var service=plugin.getCommunityModule().service();
         Inventory inventory=createInventory(MenuPage.COMMUNITY,ChatColor.DARK_AQUA+"Community Hub");
         var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
@@ -658,7 +658,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openProperty(Player player,int confirm){
-        if(!moduleEnabled("properties")){unavailable(player,"Property services are unavailable.");return;}
+        if(!moduleEnabled("properties")||!plugin.getConfig().getBoolean("core.properties.enabled",true)){unavailable(player,"Property services are unavailable.");return;}
         var service=plugin.getPropertyModule().service();var claim=service.current(player);
         Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,ChatColor.DARK_GREEN+"My Property");
         if(claim==null)inventory.setItem(4,button(Material.MAP,ChatColor.YELLOW+"No claimed property",
@@ -691,7 +691,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openDeveloperCentre(Player player){
-        if(!plugin.getCapabilityService().allows(player,"developer.tools")){player.sendMessage(ChatColor.RED+"Developer permission required.");return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.tools")\n                && !plugin.getCapabilityService().allows(player,"admin.panel")){player.sendMessage(ChatColor.RED+"Developer permission required.");return;}
         Inventory inventory=createInventory(MenuPage.DEVELOPER_CENTRE,ChatColor.DARK_PURPLE+"Developer Centre");
         if(plugin.getCapabilityService().allows(player,"developer.spawn-village"))
             inventory.setItem(10,button(Material.VILLAGER_SPAWN_EGG,ChatColor.LIGHT_PURPLE+"Spawn Village Editor","Edit Mode, versioned blueprints, preview and safe apply."));
@@ -702,7 +702,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleDeveloperCentreClick(Player player,int slot){
-        if(!plugin.getCapabilityService().allows(player,"developer.tools")){openMain(player);return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.tools")\n                && !plugin.getCapabilityService().allows(player,"admin.panel")){openMain(player);return;}
         if(slot==26){openMain(player);return;}
         if(slot==10){openSpawnVillage(player,0);return;}
         if(slot==12&&plugin.getCapabilityService().allows(player,"admin.panel")){openRpgSystems(player);return;}
