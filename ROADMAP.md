@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batch 0 through Batch 6 source implementation complete; Batch 7 world/adventure systems is next; build/runtime/feature verification remains outstanding; release not ready.  
+**Overall status:** Batch 0 through Batch 7 source implementation complete for their documented scopes; Batch 8 integration/staging verification is next; build/runtime/feature verification remains outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
 
 ## Product goal
@@ -36,12 +36,13 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] **Batch 3 — Survival, RPG and environment systems** (source implementation complete).
 - [x] **Batch 4 — Economy, shops, trading and durable transactions** (source implementation complete).
 - [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).\n- [x] **Batch 6 — Player journey, spawn village, quests, community and property** (source implementation complete; verification pending; see [Batch 6 Completion](docs/BATCH_6_COMPLETION.md)).
+- [x] **Batch 7 — World/adventure first vertical slice** (bestiary, biome discovery, tameable companions, wildlife activities, starter minecart garage and checkpoint racing; verification pending; see [Batch 7 World & Adventure](docs/BATCH_7_WORLD_ADVENTURE.md)).
 
 Batch 3 closes the survival source tranche: elapsed-time simulation math, bounded typed survival configuration, independent thirst/stamina/temperature/injury/food-illness/world-event switches, live Nether Star Admin controls, survival HUD/menu status, persistent-before-consume medical treatment, configurable bleeding and recovery, event cleanup and per-player/world diagnostics isolation. Nine focused tests were added/extended but have not been executed in a verified build. This is source completion, not runtime verification.
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current source batch:** Batch 7 — World/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities.
+**Current work package:** Batch 8 — integration hardening and disposable staging acceptance.
 
 ## Phase A — Stabilise the foundation (P0, current)
 
@@ -486,3 +487,16 @@ Two deliberate deferrals preserve transaction and presentation safety:
 The property, community, spawn editor and title GUI workflows still require disposable Paper staging acceptance. The focused Batch 6 tests are committed but not executed in a verified build. No clean build, JAR, runtime verification, merge, release or MineKeep change is claimed. See [Batch 6 Completion](docs/BATCH_6_COMPLETION.md).
 
 **Next source batch:** Batch 7 — world/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities.
+
+
+## Batch 7 source completion — 2026-11-10
+
+Batch 7's first playable world/adventure vertical slice is implemented on `feature/standalone-core`. It adds profile-backed hostile-creature bestiary discoveries, biome exploration, registered vanilla tameable companions with owner checks and a configurable cap, rotating Wildlife Survey activities, a profile-owned rail-bound starter minecart garage, and start/checkpoint/finish racing with persistent results and save-before-reward handling.
+
+The Nether Star now exposes Adventure & Bestiary and Garage access. Admin & Developer → RPG Systems → Weather & Scaling Sources → Adventure & Vehicles exposes the master and individual feature switches. All new Batch 7 features default OFF pending staging acceptance.
+
+**Scope boundary:** this is not the full future creature/ecology/vehicle vision. Custom mob models and spawn tables, pet storage/recall/loyalty/abilities, habitat migration/seasons, invasions/meteor events, free-driving cars/boats/aircraft and their physics/fuel/upgrades, course editor and race leaderboards remain planned in the [Master Feature Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md). The current vehicle is a rail-bound minecart.
+
+**Focused test added:** `RaceCourseRulesTest` has three checkpoint-order cases. It is committed but not executed in a verified build. No clean Gradle build, full test suite, Paper boot, Java/Bedrock acceptance or JAR is claimed. No merge, release, production config change, MineKeep edit or deployment was performed.
+
+**Next work package:** Batch 8 — integration hardening and disposable staging acceptance. See [Batch 7 World & Adventure](docs/BATCH_7_WORLD_ADVENTURE.md) for the full inventory and test checklist.
