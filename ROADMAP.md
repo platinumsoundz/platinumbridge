@@ -1,4 +1,4 @@
-# PlatinumBridge Master Roadmap
+> **Current roadmap:** [Roadmap Rebaseline — 2026-11-10](docs/ROADMAP_REBASELINE_2026-11-10.md). This supersedes the earlier remaining-batch sequence in the historical phased roadmap. [Current Checkpoint](docs/CHECKPOINT_SNAPSHOT_2026-11-10.md).\n\n# PlatinumBridge Master Roadmap
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
