@@ -441,7 +441,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if ("type".equals(action) && args.length == 4) {
             String typeKey = args[2].toLowerCase(java.util.Locale.ROOT).replace('_', '-');
-            if (!java.util.Set.of("zombie-horde").contains(typeKey)) {
+            if (!java.util.Set.of("zombie-horde", "blizzard", "heatwave").contains(typeKey)) {
                 sender.sendMessage(ChatColor.RED + "Unknown or unsupported event type.");
                 return;
             }
@@ -484,7 +484,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
             String typeKey = kind.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
-            if (kind != com.platinum.core.survival.EventDirectorService.Kind.ZOMBIE_HORDE) {
+            if (kind != com.platinum.core.survival.EventDirectorService.Kind.ZOMBIE_HORDE
+                    && kind != com.platinum.core.survival.EventDirectorService.Kind.BLIZZARD
+                    && kind != com.platinum.core.survival.EventDirectorService.Kind.HEATWAVE) {
                 sender.sendMessage(ChatColor.RED + "That event type is planned but has no runtime adapter yet.");
                 return;
             }
