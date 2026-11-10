@@ -230,6 +230,8 @@ core:
       show-boss-health: true
     mob-tracker:
       enabled: true
+    action-bars:
+      enabled: true
   movement:
     enabled: true
     freerunning:
