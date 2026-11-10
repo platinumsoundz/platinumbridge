@@ -32,8 +32,14 @@ public final class DungeonRunCoordinator {
 
     public synchronized Snapshot create(String id, String dungeonId, UUID leader,
                                          int totalWaves, long now, long timeoutMillis) {
-        String safeId = normalize(id);
-        String safeDungeon = normalize(dungeonId);
+        final String safeId;
+        final String safeDungeon;
+        try {
+            safeId = normalize(id);
+            safeDungeon = normalize(dungeonId);
+        } catch (IllegalArgumentException invalidId) {
+            return null;
+        }
         if (leader == null || totalWaves < 1 || totalWaves > MAXIMUM_WAVES
                 || now < 0L || timeoutMillis < MINIMUM_TIMEOUT_MILLIS
                 || timeoutMillis > MAXIMUM_TIMEOUT_MILLIS
