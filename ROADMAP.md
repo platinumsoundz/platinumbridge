@@ -36,7 +36,8 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] **Batch 2 — Player journey, persistence and shared content-instance contracts** (source implementation complete).
 - [x] **Batch 3 — Survival, RPG and environment systems** (source implementation complete).
 - [x] **Batch 4 — Economy, shops, trading and durable transactions** (source implementation complete).
-- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).\n- [x] **Batch 6 — Player journey, spawn village, quests, community and property** (source implementation complete; verification pending; see [Batch 6 Completion](docs/BATCH_6_COMPLETION.md)).
+- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).
+- [x] **Batch 6 — Player journey, spawn village, quests, community and property** (source implementation complete; verification pending; see [Batch 6 Completion](docs/BATCH_6_COMPLETION.md)).
 - [x] **Batch 7 — World/adventure first vertical slice** (bestiary, biome discovery, tameable companions, wildlife activities, starter minecart garage and checkpoint racing; verification pending; see [Batch 7 World & Adventure](docs/BATCH_7_WORLD_ADVENTURE.md)).
 - [x] **Batch 8 — Startup isolation and private-candidate preparation** (source/docs complete; build/runtime verification pending; see [Batch 8 Completion](docs/BATCH_8_COMPLETION.md)).
 - [x] **Batch 9 — Configuration, readiness, spawn safety and menu audit closure** (source implementation complete; build/runtime/feature verification pending; see [Batch 9 Completion](docs/BATCH_9_COMPLETION.md)).
