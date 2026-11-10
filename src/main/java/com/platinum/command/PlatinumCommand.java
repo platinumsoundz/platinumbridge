@@ -421,6 +421,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         || minY < world.getMinHeight() || maxY >= world.getMaxHeight()) {
                     throw new IllegalArgumentException("Bounds or delay outside limits.");
                 }
+                org.bukkit.WorldBorder border = world.getWorldBorder();
+                if (!border.isInside(new org.bukkit.Location(world, minX, minY, minZ))
+                        || !border.isInside(new org.bukkit.Location(world, maxX, maxY, maxZ))) {
+                    throw new IllegalArgumentException("Event region must remain inside the world border.");
+                }
                 long now = System.currentTimeMillis();
                 long scheduledAt = Math.addExact(now, Math.multiplyExact(delayMinutes, 60_000L));
                 var plan = new com.platinum.core.survival.EventDirectorService.Plan(
