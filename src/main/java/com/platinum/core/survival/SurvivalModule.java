@@ -588,7 +588,8 @@ public final class SurvivalModule implements PlatinumModule {
             case COMPLETED -> {
                 title = "§aEvent complete";
                 subtitle = "§fThank you for participating";
-                message = "§aThe event has ended. Eligible players can claim their reward.";
+                message = "§aThe event has ended. Eligible players can claim with /platinum event claim "
+                        + snapshot.plan().id() + ".";
             }
             case CANCELLED -> {
                 title = "§7Event cancelled";
