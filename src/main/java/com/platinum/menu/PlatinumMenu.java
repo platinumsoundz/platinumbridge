@@ -1143,6 +1143,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         boolean staminaEnabled = survival == null || survival.isFeatureEnabled("stamina");
         boolean temperatureEnabled = survival == null || survival.isFeatureEnabled("temperature");
         boolean injuriesEnabled = survival == null || survival.isFeatureEnabled("injuries");
+        boolean foodIllnessEnabled = survival == null || survival.isFeatureEnabled("food-illness");
         boolean eventsEnabled = survival == null || survival.isFeatureEnabled("world-events");
         inventory.setItem(10, button(thirstEnabled ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
                 ChatColor.AQUA + "Hydration",
@@ -1166,7 +1167,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             injuryLore.add(ChatColor.GRAY + "Broken arm: " + condition(profile, "survival.broken_arm"));
             injuryLore.add(ChatColor.GRAY + "Sprain: " + condition(profile, "survival.sprain"));
             injuryLore.add(ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection"));
-            injuryLore.add(ChatColor.GRAY + "Food poisoning: " + condition(profile, "survival.food_poisoning"));
             injuryLore.add(ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion"));
         } else {
             injuryLore.add(ChatColor.RED + "Disabled by server configuration.");
@@ -1175,6 +1175,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 ChatColor.RED + "Injuries & Conditions", injuryLore.toArray(String[]::new)));
         boolean bloodMoon = survival != null && survival.isBloodMoonActive(player.getWorld());
         boolean acidRain = survival != null && survival.isAcidRainActive(player.getWorld());
+        inventory.setItem(18, button(foodIllnessEnabled ? Material.ROTTEN_FLESH : Material.GRAY_STAINED_GLASS_PANE,
+                ChatColor.DARK_GREEN + "Food Illness",
+                foodIllnessEnabled ? ChatColor.GRAY + "Status: " + condition(profile, "survival.food_poisoning")
+                        : ChatColor.RED + "Disabled by server configuration.",
+                ChatColor.GRAY + "Unsafe food can cause temporary illness."));
         inventory.setItem(19, button(eventsEnabled ? Material.REDSTONE_TORCH : Material.GRAY_STAINED_GLASS_PANE,
                 ChatColor.DARK_RED + "Blood Moon",
                 !eventsEnabled ? ChatColor.RED + "Disabled by server configuration."
