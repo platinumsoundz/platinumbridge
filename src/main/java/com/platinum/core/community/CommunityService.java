@@ -28,6 +28,7 @@ public final class CommunityService implements Listener {
     public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
     public record GuildInfo(UUID id,String name,int level,long xp,String role,long nextLevelXp) { }
     public record Report(String id,String reporter,String target,String reason,long createdAt,String status,String reviewedBy,long reviewedAt) { }
+    public record ModerationEntry(String actor,String action,String target,String reason,long createdAt,long expiresAt) { }
     private final Platinum plugin;
     private final File file;
     private final File moderationFile;
@@ -155,6 +156,20 @@ public final class CommunityService implements Listener {
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
         audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(ChatColor.GREEN+targetName+" has been unbanned.");return true;
     }
+    public synchronized List<ModerationEntry> moderationHistory(int limit){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return List.of();
+        List<Map<?,?>> rows=moderationCopy().getMapList("actions");List<ModerationEntry> result=new ArrayList<>();
+        int start=Math.max(0,rows.size()-Math.max(1,Math.min(100,limit)));
+        for(int i=rows.size()-1;i>=start;i--){
+            Map<?,?> row=rows.get(i);Object actor=row.get("actor"),action=row.get("action"),target=row.get("target"),reason=row.get("reason"),created=row.get("created-at"),expires=row.get("expires-at");
+            if(actor instanceof String a&&action instanceof String act&&target instanceof String t){
+                result.add(new ModerationEntry(a,act,t,reason instanceof String r?r:"",created instanceof Number n?n.longValue():0L,
+                        expires instanceof Number n?n.longValue():0L));
+            }
+        }
+        return List.copyOf(result);
+    }
+
     public boolean isMuted(UUID player){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return false;
         Long until=activeMutes.get(player);if(until==null)return false;
