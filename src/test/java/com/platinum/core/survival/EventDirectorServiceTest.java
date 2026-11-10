@@ -55,10 +55,13 @@ class EventDirectorServiceTest {
         director.schedule(plan(id, UUID.randomUUID(), 0, 15));
         director.startNow(id, 10L * MINUTE);
         assertTrue(director.pause(id, 12L * MINUTE));
-        assertTrue(director.resume(id, 20L * MINUTE));
-        assertEquals(EventDirectorService.Status.WARNING, director.get(id).status());
-        director.tick(21L * MINUTE);
         assertEquals(EventDirectorService.Status.ACTIVE, director.get(id).status());
+        assertTrue(director.resume(id, 20L * MINUTE));
+        assertEquals(EventDirectorService.Status.ACTIVE, director.get(id).status());
+        director.tick(23L * MINUTE);
+        assertEquals(EventDirectorService.Status.ACTIVE, director.get(id).status());
+        director.tick(24L * MINUTE);
+        assertEquals(EventDirectorService.Status.RESOLUTION, director.get(id).status());
     }
 
     @Test
