@@ -211,16 +211,18 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         outer:
         for (var viewer : plugin.getServer().getOnlinePlayers()) {
             for (var entity : viewer.getNearbyEntities(viewDistance, viewDistance, viewDistance)) {
-                if (++scanned > 256 || updated >= 64) break outer;
+                if (++scanned > 256) break outer;
                 if (!(entity instanceof Monster monster) || !monster.isValid()
                         || monster.isDead() || !seen.add(monster.getUniqueId())) continue;
+                if (updated >= 64) continue;
                 updateNameplate(monster);
                 updated++;
             }
         }
         for (Monster previouslyTracked : new java.util.ArrayList<>(trackedNameplates.values())) {
             if (!previouslyTracked.isValid() || previouslyTracked.isDead()
-                    || !seen.contains(previouslyTracked.getUniqueId())) {
+                    || (!seen.contains(previouslyTracked.getUniqueId())
+                    && !hasViewerWithinNameplateRange(previouslyTracked))) {
                 if (previouslyTracked.isValid() && !previouslyTracked.isDead()) {
                     clearOwnedNameplate(previouslyTracked);
                 } else {
