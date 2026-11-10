@@ -31,6 +31,7 @@ import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -668,6 +669,8 @@ public final class SpawnVillageService implements Listener {
         if(!editing.contains(event.getPlayer().getUniqueId())||event.getClickedBlock().getState() instanceof TileState)
             event.setCancelled(true);
     }
+    @EventHandler(ignoreCancelled=true)
+    public void onEntityChangeBlock(EntityChangeBlockEvent event){Bounds region=bounds();if(region!=null&&region.contains(event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
     public void onBurn(BlockBurnEvent event){Bounds region=bounds();if(region!=null&&region.contains(event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
