@@ -588,6 +588,7 @@ public final class SurvivalModule implements PlatinumModule {
                     }
                     case BLIZZARD -> applyBlizzard(snapshot);
                     case HEATWAVE -> applyHeatwave(snapshot);
+                    case TOXIC_FOG -> applyToxicFog(snapshot);
                     default -> { }
                 }
             }
@@ -707,6 +708,37 @@ public final class SurvivalModule implements PlatinumModule {
                 reportFailure("heatwave survival effect", player, failure);
             }
         }
+    }
+
+    private void applyToxicFog(EventDirectorService.Snapshot snapshot) {
+        World world = Bukkit.getWorld(snapshot.plan().region().worldId());
+        if (world == null) return;
+        double intensity = snapshot.plan().intensity();
+        for (Player player : playersInEventRegion(world, snapshot.plan().region())) {
+            try {
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                boolean sheltered = isUnderSolidRoof(player);
+                double exposure = sheltered ? 0.002D : 0.025D * intensity;
+                profile.setStatistic(INFECTION,
+                        Math.max(0.0D, Math.min(100.0D, profile.statistic(INFECTION) + exposure)));
+                if (!sheltered) {
+                    profile.setStatistic(THIRST,
+                            Math.max(0.0D, profile.statistic(THIRST) - (0.01D * intensity)));
+                }
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("toxic fog survival effect", player, failure);
+            }
+        }
+    }
+
+    private boolean isUnderSolidRoof(Player player) {
+        var location = player.getLocation();
+        int x = location.getBlockX();
+        int y = location.getBlockY();
+        int z = location.getBlockZ();
+        if (!player.getWorld().isChunkLoaded(x >> 4, z >> 4)) return false;
+        var roof = player.getWorld().getBlockAt(x, y + 2, z);
+        return roof.getType().isSolid() && !roof.isLiquid();
     }
 
     private boolean isNearLitCampfire(Player player) {
@@ -1214,6 +1246,13 @@ public final class SurvivalModule implements PlatinumModule {
                 e.getPlayer().sendMessage("§cYou feel sick after eating that. Find treatment and rest.");
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Food illness update failed: " + ex.getMessage());
+            }
+        }
+
+        @EventHandler(ignoreCancelled = true) public void onToxicFogCountermeasure(PlayerItemConsumeEvent e) {
+            if (e.getItem().getType() == Material.MILK_BUCKET) {
+                recordActiveEventObjective(e.getPlayer(), EventDirectorService.Kind.TOXIC_FOG,
+                        "toxic-fog.milk-countermeasure", 5.0D, 60_000L);
             }
         }
 
