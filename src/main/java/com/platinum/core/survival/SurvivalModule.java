@@ -18,6 +18,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
@@ -1219,6 +1220,29 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
+        @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+        public void onEventMobTarget(EntityTargetLivingEntityEvent event) {
+            if (!(event.getEntity() instanceof org.bukkit.entity.Zombie zombie) || eventMobKey == null) return;
+            String eventIdText = zombie.getPersistentDataContainer().get(eventMobKey,
+                    org.bukkit.persistence.PersistentDataType.STRING);
+            if (eventIdText == null) return;
+            if (!(event.getTarget() instanceof Player target) || !isFeatureEnabled("world-events")) {
+                event.setCancelled(true);
+                return;
+            }
+            try {
+                EventDirectorService.Snapshot owner = eventDirector.get(UUID.fromString(eventIdText));
+                EventDirectorService.Region region = owner.plan().region();
+                var location = target.getLocation();
+                boolean inside = location.getBlockX() >= region.minX() && location.getBlockX() <= region.maxX()
+                        && location.getBlockY() >= region.minY() && location.getBlockY() <= region.maxY()
+                        && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
+                if (owner.status() != EventDirectorService.Status.ACTIVE || !inside) event.setCancelled(true);
+            } catch (IllegalArgumentException unknownEvent) {
+                event.setCancelled(true);
+            }
+        }
+
         @EventHandler
         public void onChunkLoad(ChunkLoadEvent event) {
             if (eventMobKey == null) return;
@@ -1235,6 +1259,7 @@ public final class SurvivalModule implements PlatinumModule {
                             && owner.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE
                             && moduleContext.plugin().getConfig().getBoolean(
                                     "core.survival.event-director.enabled", false)
+                            && isFeatureEnabled("world-events")
                             && moduleContext.plugin().getConfig().getBoolean(
                                     "core.survival.event-types." + typeKey, false);
                 } catch (IllegalArgumentException unknownEvent) {
