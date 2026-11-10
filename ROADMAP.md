@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batch 0 through Batch 5 source implementation complete; build/runtime/feature verification remains outstanding; release not ready.  
+**Overall status:** Batch 0 through Batch 5 source implementation complete; Batch 6 player journey/community/property source work is in progress; build/runtime/feature verification remains outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
 
 ## Product goal
@@ -35,13 +35,13 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] **Batch 2 — Player journey, persistence and shared content-instance contracts** (source implementation complete).
 - [x] **Batch 3 — Survival, RPG and environment systems** (source implementation complete).
 - [x] **Batch 4 — Economy, shops, trading and durable transactions** (source implementation complete).
-- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).
+- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).\n- [ ] **Batch 6 — Player journey, spawn village, quests, community and property** (source work in progress; see current checkpoint below).
 
 Batch 3 closes the survival source tranche: elapsed-time simulation math, bounded typed survival configuration, independent thirst/stamina/temperature/injury/food-illness/world-event switches, live Nether Star Admin controls, survival HUD/menu status, persistent-before-consume medical treatment, configurable bleeding and recovery, event cleanup and per-player/world diagnostics isolation. Nine focused tests were added/extended but have not been executed in a verified build. This is source completion, not runtime verification.
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Next source batch:** Batch 6 — Player journey, spawn village, quests, community and property.
+**Current source batch:** Batch 6 — Player journey, spawn village, quests, community and property.
 
 ## Phase A — Stabilise the foundation (P0, current)
 
@@ -460,3 +460,14 @@ Professions receive configurable XP from relevant block gathering, mature crops,
 **Deliberate safe defaults:** safe-zone coordinates are empty until configured; vein mining, tree felling and armour bonuses are disabled; boss-rank spawning is disabled; boss loot tables are empty; elemental multipliers are neutral. Combat logout defaults to retaining the remaining tag until expiry, with an optional clear-on-logout setting; no death/item-loss penalty is applied.
 
 Focused tests have been added but not executed. There is no verified clean Gradle build, Paper staging acceptance, Java/Bedrock runtime proof or JAR. Batch 5 source implementation is not a release-readiness claim. Production and MineKeep remain untouched.
+
+
+### Batch 6 continuation checkpoint — 2026-11-10
+
+Batch 6 source work is in progress. The branch now includes the developer-only spawn editor and versioned blueprints; bounded region editing with save/undo/redo/discard/preview/confirmed air-only apply; backup and previous-version recovery; automatic unsaved-edit rollback on session end; safe configurable spawn routing; starter village layout and service NPCs; first-join handbook onboarding; three starter quests; daily/weekly/monthly UTC challenges; achievement milestones; friends, parties, guild owner/officer ranks and shared XP; private mail and reports; a least-privilege moderator report-review permission; and chunk claims, trusted builders, homes and furniture.
+
+Additional safety work validates blueprint world/footprint before apply, checks loaded chunks before block access, respects claim/build protection, prevents claims from overlapping any part of the spawn footprint, and rejects unsafe home/spawn teleport destinations. Guild-shared property access is revoked when the owner leaves the linked guild.
+
+Pure unit tests have been added for guild XP thresholds, challenge period boundaries and moderator permission separation; they are committed but unexecuted.
+
+**Batch 6 is not complete yet.** Remaining source scope includes the full moderator warning/mute/kick/time-limited-ban workflow, guild bank/shared guild challenges, broader achievement rewards such as titles/cosmetics, and GUI/property end-to-end acceptance. Build, runtime and feature verification remain separate. No JAR, release, merge or live MineKeep change is authorised.
