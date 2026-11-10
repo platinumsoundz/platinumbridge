@@ -1,0 +1,78 @@
+package com.platinum.core.explorer;
+
+import com.platinum.core.module.ModuleContext;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.RayTraceResult;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Main-hand spyglass interaction for the safe, visible-target Scope feature. */
+public final class ExplorerScopeListener implements Listener {
+    private final ModuleContext context;
+    private final ExplorerScopeService scope;
+    private final double maximumRange;
+    private final long cooldownMillis;
+    private final Map<UUID, Long> lastUse = new HashMap<>();
+
+    public ExplorerScopeListener(ModuleContext context, ExplorerScopeService scope,
+                                 double maximumRange, long cooldownMillis) {
+        this.context = context;
+        this.scope = scope;
+        this.maximumRange = Math.max(1.0, Math.min(64.0, maximumRange));
+        this.cooldownMillis = Math.max(250L, Math.min(10_000L, cooldownMillis));
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        if (event.getAction() != Action.RIGHT_CLICK_AIR
+                && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        ItemStack item = event.getItem();
+        if (item == null || item.getType() != Material.SPYGLASS) return;
+
+        Player player = event.getPlayer();
+        if (!player.hasPermission("platinum.explorer.scope")
+                || !context.isPlatinumFeatureEnabled("explorer.scope", player)) return;
+
+        long now = System.currentTimeMillis();
+        Long previous = lastUse.get(player.getUniqueId());
+        if (previous != null && now - previous < cooldownMillis) return;
+        lastUse.put(player.getUniqueId(), now);
+
+        RayTraceResult trace = player.getWorld().rayTraceEntities(
+                player.getEyeLocation(), player.getEyeLocation().getDirection(),
+                maximumRange, 0.25, entity -> entity != player);
+        Entity target = trace == null ? null : trace.getHitEntity();
+        if (target == null) {
+            player.sendMessage(ChatColor.GRAY + "Explorer's Scope: no visible target in range.");
+            return;
+        }
+
+        scope.inspect(player, target, maximumRange).ifPresentOrElse(observation ->
+                player.sendMessage(ChatColor.AQUA + "Scope: " + ChatColor.WHITE
+                        + observation.entityType().name().toLowerCase(java.util.Locale.ROOT)
+                        + ChatColor.GRAY + " | " + String.format(java.util.Locale.ROOT, "%.1f", observation.distance())
+                        + " blocks | " + String.format(java.util.Locale.ROOT, "%.1f", observation.health())
+                        + "/" + String.format(java.util.Locale.ROOT, "%.1f", observation.maximumHealth()) + " HP"),
+                () -> player.sendMessage(ChatColor.GRAY
+                        + "Explorer's Scope: target is not available for inspection."));
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        lastUse.remove(event.getPlayer().getUniqueId());
+    }
+}
