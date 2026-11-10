@@ -111,11 +111,21 @@ public class Platinum extends JavaPlugin implements Listener {
             configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
 
-            // Initialise first-party mechanics and the native reward ledger.
+            // Keep legacy mechanics and the reward ledger as independent startup
+            // stages. A failure in either must not prevent the native module
+            // registry, menus, diagnostics or unrelated gameplay systems starting.
             mechanicsManager = new MechanicsManager(this);
-            mechanicsManager.init();
+            BootstrapStageRunner.runAll(diagnosticService,
+                    new BootstrapStageRunner.Stage("legacy-mechanics", mechanicsManager::init));
 
-            rewardsManager = new RewardsManager(this);
+            try {
+                rewardsManager = new RewardsManager(this);
+            } catch (RuntimeException | LinkageError failure) {
+                rewardsManager = null;
+                diagnosticService.record(DiagnosticSeverity.ERROR, "rewards",
+                        DiagnosticPhase.BOOTSTRAP,
+                        "Native reward ledger could not initialise; independent modules will continue.", failure);
+            }
 
             // Standalone mode: no third-party plugin bridges are loaded or required.
             // Native replacements are registered through first-party modules.
