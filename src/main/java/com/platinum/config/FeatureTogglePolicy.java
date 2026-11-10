@@ -16,6 +16,7 @@ public final class FeatureTogglePolicy {
                     "core.adventure.pets.enabled",
                     "core.adventure.exploration.enabled",
                     "core.adventure.activities.enabled"),
+            "core.dungeons.enabled", List.of("core.dungeons.arena.enabled"),
             "core.vehicles.enabled", List.of(
                     "core.vehicles.garage.enabled",
                     "core.vehicles.racing.enabled")
@@ -26,6 +27,7 @@ public final class FeatureTogglePolicy {
             "core.adventure.pets.enabled", "core.adventure.enabled",
             "core.adventure.exploration.enabled", "core.adventure.enabled",
             "core.adventure.activities.enabled", "core.adventure.enabled",
+            "core.dungeons.arena.enabled", "core.dungeons.enabled",
             "core.vehicles.garage.enabled", "core.vehicles.enabled",
             "core.vehicles.racing.enabled", "core.vehicles.enabled"
     );
