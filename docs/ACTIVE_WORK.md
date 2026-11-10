@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 6 source implementation complete; Batch 7 world/adventure systems is next (verification remains outstanding)
+**Current work:** Batch 8 source hardening and release-preparation scope complete; private candidate verification remains outstanding
 **Release status:** Not release-ready
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -402,3 +402,18 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 **Verification remains outstanding:** clean Gradle build, full tests, disposable Paper 26.1.2 boot, Java/Bedrock acceptance and a verified JAR. No merge, release, production config change or MineKeep deployment was made.
 
 **Next work package:** Batch 8 — cross-platform polish, operations and private release candidate, beginning with integration hardening and disposable staging acceptance. Keep release and live-server operations separate and Owner-approved.
+
+
+## Batch 8 source completion — 2026-11-10
+
+**Status: source hardening and release-preparation documentation complete; verification remains open.**
+
+- Legacy mechanics startup now runs as an isolated bootstrap stage; its failure is recorded without suppressing the native module registry or later startup stages.
+- Native reward-ledger construction is independently guarded and diagnosed so unrelated modules can continue if it fails.
+- Reviewed module wiring, feature defaults, menu/permission safety boundaries, profile/economy recovery notes, pack tooling and the private build workflow.
+- Added [Batch 8 Completion](BATCH_8_COMPLETION.md) with the integration audit, cross-platform boundaries, backup/restore procedure, private candidate acceptance gates and explicit deferrals.
+- Updated the master roadmap and release-readiness handover to reflect Batch 7 and Batch 8.
+
+**Not claimed:** successful clean build/test, verified JAR/checksum, Paper runtime acceptance, Java/Bedrock device acceptance, or automated whole-server backup orchestration. The workflow is prepared to retain evidence when a runner executes successfully; a runner setup failure with no job steps is skipped as infrastructure noise, not treated as a code result.
+
+**Release status remains NOT READY.** No merge, release, public publication, production config change, player-data migration or MineKeep deployment was performed or authorised.
