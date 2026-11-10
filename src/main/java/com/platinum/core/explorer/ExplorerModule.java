@@ -19,6 +19,7 @@ public final class ExplorerModule implements PlatinumModule {
     private ExplorerScopeService scopeService;
     private DiscoveryStore discoveryStore;
     private DiscoveryService discoveryService;
+    private AtlasScanScheduler<org.bukkit.Chunk> scanScheduler;
 
     @Override
     public String id() {
@@ -53,6 +54,14 @@ public final class ExplorerModule implements PlatinumModule {
         discoveryService = new DiscoveryService(discoveries, discoveryStore,
                 context.plugin().getLogger());
         scanBudget = AtlasScanBudget.conservativeDefaults();
+        scanScheduler = new AtlasScanScheduler<>(
+                new BukkitLoadedChunkSource(world ->
+                        context.worldProfile(world).kind()
+                                == com.platinum.core.world.WorldProfile.Kind.PLATINUM
+                                && context.isPlatinumFeatureEnabled("atlas.discovery", world)),
+                DiscoveryProtection.denyAll(),
+                chunk -> { /* No scanner is activated until a verified protection adapter exists. */ },
+                scanBudget, System::nanoTime, context.plugin().getLogger());
         scopeService = new ExplorerScopeService();
     }
 
@@ -74,6 +83,11 @@ public final class ExplorerModule implements PlatinumModule {
     public AtlasScanBudget scanBudget() {
         if (scanBudget == null) throw new IllegalStateException("Explorer module is not enabled.");
         return scanBudget;
+    }
+
+    public AtlasScanScheduler<org.bukkit.Chunk> scanScheduler() {
+        if (scanScheduler == null) throw new IllegalStateException("Explorer module is not enabled.");
+        return scanScheduler;
     }
 
     public ExplorerScopeService scopeService() {
