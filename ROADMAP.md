@@ -410,7 +410,7 @@ Two deliberate deferrals preserve transaction and presentation safety:
 
 The property, community, spawn editor and title GUI workflows still require disposable Paper staging acceptance. The focused Batch 6 tests are committed but not executed in a verified build. No clean build, JAR, runtime verification, merge, release or MineKeep change is claimed. See [Batch 6 Completion](docs/BATCH_6_COMPLETION.md).
 
-**Next work package:** Batch 8 — cross-platform polish, operations, security, backup/restore, staging and private release candidate.
+**Next work package:** Batch 10 — unified progression, skills/professions and HUD. Batch 9 build/runtime evidence remains a separate release gate.
 
 
 ## Batch 7 source completion — 2026-11-10
