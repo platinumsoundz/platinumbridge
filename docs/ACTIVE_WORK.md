@@ -11,7 +11,7 @@
 **Latest Batch 15 source checkpoint:** `519591fb22500acb9b2d2b9368bab1e97f7ac6f8`  
 **Latest Batch 15 integration checkpoint:** `83d1a743a4764e110cdde23ae8f0cd2603b510bc`  
 **Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`
-**Current branch head (documentation checkpoint):** `80f79e6067d7166709b44f5efe13983bf272f0d7`
+**Batch 17 static-audit source checkpoint:** `80f79e6067d7166709b44f5efe13983bf272f0d7`
 **Batch 17 current progress:** [BATCH_17_PROGRESS.md](BATCH_17_PROGRESS.md) (source review complete; current-head build, JAR and disposable Paper gates remain) · [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)  
 **Batch 18 current progress:** [BATCH_18_PROGRESS.md](BATCH_18_PROGRESS.md) (first source-hardening slice committed; full journeys and runtime acceptance open)  
 **Batch 19 current progress:** [BATCH_19_PROGRESS.md](BATCH_19_PROGRESS.md) (moderation backup recovery and forced atomic write slice committed with eight focused tests; restart and recovery drills open)  
