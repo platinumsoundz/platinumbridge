@@ -2284,8 +2284,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         var service = plugin.getProfessionModule().service();
-        Inventory inventory = createInventory(MenuPage.PROFESSIONS, ChatColor.DARK_GREEN + "Professions");
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        Inventory inventory = createInventory(MenuPage.PROFESSIONS, 0,
+                ChatColor.DARK_GREEN + "Jobs & Professions", 54);
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = 0;
         for (String profession : service.professions().stream().sorted().toList()) {
             if (index >= slots.length) break;
@@ -2324,7 +2325,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.openInventory(confirm);
             return;
         }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
