@@ -270,9 +270,19 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             notifyParticipants(snapshot, ChatColor.RED + "A dungeon enemy was defeated by someone outside the expedition. The run was cancelled.");
             return;
         }
-        encounters.contribute(runId + ":wave:" + wave, killer.getUniqueId(), 1.0D);
+        if (!encounters.contribute(runId + ":wave:" + wave, killer.getUniqueId(), 1.0D)) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(snapshot, ChatColor.RED + "Encounter records could not be saved. The run ended without a reward.");
+            return;
+        }
         if (!remaining.isEmpty()) return;
-        encounters.complete(runId + ":wave:" + wave, EncounterDirector.State.COMPLETED);
+        if (!encounters.complete(runId + ":wave:" + wave, EncounterDirector.State.COMPLETED)) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(snapshot, ChatColor.RED + "Encounter completion could not be saved. The run ended without a reward.");
+            return;
+        }
         if (!runs.advanceWave(runId, 0L, System.currentTimeMillis())) {
             cleanupRun(runId);
             return;
