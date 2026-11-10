@@ -1,5 +1,27 @@
 # PlatinumBridge Core Modules
 core:
+  spawn-village:
+    enabled: true
+    # Leave unset until a dedicated staging world and cuboid have been chosen.
+    region:
+      world: ""
+      min-x: 0
+      min-y: 0
+      min-z: 0
+      max-x: -1
+      max-y: -1
+      max-z: -1
+    maximum-blueprint-blocks: 32768
+  quests:
+    enabled: true
+  community:
+    enabled: true
+    maximum-party-size: 5
+    maximum-guild-size: 50
+    maximum-mailbox-size: 50
+  properties:
+    enabled: true
+    maximum-claims-per-player: 1
   trade:
     # Set true only after persistent escrow passes staging restart/dupe acceptance.
     escrow-verified: false
@@ -77,6 +99,14 @@ core:
       merchant: 1
   modules:
     profiles:
+      enabled: true
+    spawn-village:
+      enabled: true
+    quests:
+      enabled: true
+    community:
+      enabled: true
+    properties:
       enabled: true
     abilities:
       enabled: true
