@@ -1,10 +1,10 @@
 # PlatinumBridge — Active Work Handover
 
-**Last updated:** 2026-11-09  
+**Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 2 — player journey, persistence and shared content-instance contracts
+**Current work:** Batch 3 — survival, RPG and environment systems (next)
 **Release status:** Not release-ready
-**Latest implementation commit before this handover update:** `69d1ca7b6d7d3052739d7664dd118699dfca4e58`
+**Batch 2 final source commit:** `0973c7f68e8f03d6f6f8adac829856404e6e7447`
 
 ## Owner rules
 
@@ -61,7 +61,7 @@ Repository navigation, agent operating guidance, generated indexes and repositor
 
 Batch 1 source implementation and test additions are committed. The tests have not been run in a verified build, and no clean Paper boot or player acceptance test is claimed. Runtime testing remains a separate verification step; it does not hold up the next source-development batch.
 
-## Batch 2 — IN PROGRESS
+## Batch 2 — COMPLETE (source implementation)
 
 ### Completed in this source slice
 - Added schema 6 exact `long` profile counters, generic owned-content IDs and unique per-player content instances alongside existing decimal statistics.
@@ -70,7 +70,7 @@ Batch 1 source implementation and test additions are committed. The tests have n
 - Profile saves retain a `.yml.bak` copy before replacing the primary file; a failed backup prevents replacement of the only known-good file. Isolated tests now cover schema 6 round-trip, corrupt/missing primary recovery, backup preservation, failed backup rotation and future-schema rejection.
 - Profile loading can recover from a missing or invalid primary YAML file by reading the backup while preserving a damaged primary for inspection.
 - Backup rotation validates the existing primary identity/schema first, so a damaged primary cannot overwrite the known-good backup.
-- Added 33 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata, generic ownership, item/content dependency and backup-aware profile deletion.
+- Added 35 focused test cases for exact long counters, overflow rejection, nested counter restoration, safe legacy migration, profile backup-source validation, reward-ledger validation, content metadata, generic ownership, item/content dependency and backup-aware profile deletion.
 - Reward transaction ledger now validates canonical transaction IDs/states and keeps a `.bak` recovery copy; a damaged primary cannot overwrite a valid backup. Isolated tests cover state reload, duplicate protection, recovery of uncertain STARTED transactions without automatic replay and preservation of the good backup while replacing a damaged primary.
 - The Nether Star profile now links to progression and skills; skill entries open a detail page, and the route safely reports when the skills module is disabled.
 - Canonical content definitions now support namespaced IDs, kind (including a dedicated Sleeve category), schema version, display name, tags, finite numeric attributes, platform asset references and validated canonical behaviour/interaction/progression/reward extension references.
@@ -89,16 +89,19 @@ Batch 1 source implementation and test additions are committed. The tests have n
 - Added tests for schema 4 counter migration, invalid negative schemas, backup-aware deletion and the item module's content dependency.
 - A YAML content loader scans `plugins/Platinum/content/*.yml`; malformed or duplicate files are rejected individually while later definitions continue loading. The field contract is documented in `docs/CONTENT_DEFINITION_SCHEMA.md`.
 
-### Remaining in Batch 2
-1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey; skill action sources are now connected but still need runtime balance/anti-exploit verification.
-2. Expand simulated write-failure coverage and broaden real schema 0–4 migration fixtures; current tests include backup-rotation failure, a schema 4 skill-counter fixture, schema 6 ownership/instance round-trip and conservative legacy numeric boundaries.
-3. Trace every XP/reward mutation through save, rollback and audit, including all failure paths.
-4. Add restart/recovery coverage and typed per-content progression/behaviour/reward engines before expanding creatures and vehicles.
-5. Check every player-facing Nether Star destination for working navigation and clear disabled states.
+### Final integration completed in Batch 2
+- Completed the source-level player journey across profile, action awards, progression/skills, reward transaction handling, canonical item/content identity, Nether Star profile/skills GUI, autosave/session persistence and audit/diagnostics.
+- The Nether Star profile summary now displays the number of owned canonical content definitions and unique owned content instances; the skill menu exposes all 11 registered skills with individual detail pages.
+- Reward-provider execution now isolates each provider failure and continues to the next independent provider. If any provider fails, the transaction is marked FAILED, the outcome is audited, and automatic replay remains blocked because a provider may already have applied a side effect.
+- Economy audit-writer exceptions no longer convert an already-persisted balance transaction into a reported failure that could prompt a duplicate retry.
+- Profile load/save failures are added to the diagnostics collector. Failed unload saves keep the profile loaded; autosave intervals are bounded to 30–3,600 seconds.
+- Added an unversioned schema-0 migration fixture and a failed-reward non-replay test. Batch 2 now contains 35 focused test cases added or extended.
+- Per-content behaviour/progression/reward engines and creature/vehicle lifecycle implementation remain future shared-content work (Batch 7), not a hidden Batch 2 dependency.
+- Reward-ledger compaction is deliberately not automatic: pruning idempotency keys without a safe event horizon could allow old reward triggers to pay twice.
 
-**Verification:** source changes and focused tests are committed; no tests have been executed in a verified build, and no JAR or runtime verification is claimed.
+**Batch 2 source exit:** COMPLETE. The source journey is implemented and statically reviewed. The 35 focused tests are committed but have not been executed in a verified build. No clean build, verified JAR, Paper runtime boot, Java/Bedrock acceptance test or live-server change is claimed.
 
-## Preserved data and release boundary
+## Next batch — Batch 3\n\nBuild out survival/RPG/environment systems on the completed profile and progression contracts: thirst, stamina, temperature, injuries, treatment, environmental hazards, event lifecycles, persistence and Nether Star access. Preserve independent module toggles and the diagnostics/error-isolation pattern. Keep economy/trade hardening and public trading disabled until their own transaction/recovery gates are met.\n\n## Preserved data and release boundary
 
 - `server/`: 182 tracked files including three world folders. Preserve until a verified backup and separate Owner decision.
 - `libs/`: 52 JARs plus two non-JAR files. Not declared as Gradle dependencies or packaged. Provenance/licences remain unverified; do not bundle or redistribute.
