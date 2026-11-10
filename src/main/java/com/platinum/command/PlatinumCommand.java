@@ -162,7 +162,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return true;
         }
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Use /platinum in-game to open the control panel.");
+            sender.sendMessage("Use /platinum in-game to open the player menu.");
+            return true;
+        }
+        if (args.length == 0 || "menu".equalsIgnoreCase(args[0])) {
+            plugin.getPlatinumMenu().openPlayerMenu(player);
+            return true;
+        }
+        if ("admin".equalsIgnoreCase(args[0])) {
+            if (!requireCapability(player, "admin.panel")) {
+                return true;
+            }
+            openMain(player);
             return true;
         }
         if (!requireCapability(player, "admin.panel")) {
