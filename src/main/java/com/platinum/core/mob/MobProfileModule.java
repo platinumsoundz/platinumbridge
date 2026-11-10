@@ -1,12 +1,16 @@
 package com.platinum.core.mob;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
+
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.Platinum;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.NamespacedKey;
-import org.bukkit.ChatColor;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
@@ -23,6 +27,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.time.Duration;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -72,7 +77,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
         // Preserve named/custom entities owned by other plugins. Existing Platinum-tagged
         // entities remain eligible for refresh and profile migration.
-        if (monster.getCustomName() != null
+        if (monster.customName() != null
                 && !monster.getPersistentDataContainer().has(nameplateKey, PersistentDataType.STRING)) return;
 
         if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.NATURAL
@@ -311,8 +316,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         };
         if (effect != null) {
             target.addPotionEffect(new PotionEffect(effect, 40, 0, true, true, true));
-            target.sendMessage(ChatColor.RED + "Elite ability: " + ChatColor.GOLD
-                    + template.replace('_', ' ') + ChatColor.GRAY + ".");
+            target.sendMessage(Component.text("Elite ability: ", NamedTextColor.RED)
+                    .append(Component.text(template.replace('_', ' '), NamedTextColor.GOLD))
+                    .append(Component.text(".", NamedTextColor.GRAY)));
         }
     }
 
@@ -328,8 +334,10 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 abilityTelegraphKey, PersistentDataType.LONG, 0L);
         if (now - previous < 10_000L) return;
         mob.getPersistentDataContainer().set(abilityTelegraphKey, PersistentDataType.LONG, now);
-        target.sendTitle(ChatColor.DARK_RED + "Elite " + mob.getType().name().replace('_', ' '),
-                ChatColor.YELLOW + "Preparing " + template.replace('_', ' ') + " ability", 2, 24, 5);
+        target.showTitle(Title.title(
+                Component.text("Elite " + mob.getType().name().replace('_', ' '), NamedTextColor.DARK_RED),
+                Component.text("Preparing " + template.replace('_', ' ') + " ability", NamedTextColor.YELLOW),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1_200), Duration.ofMillis(250))));
     }
 
     public void refreshLoadedEntities() {
@@ -341,7 +349,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         for (var world : plugin.getServer().getWorlds()) {
             for (var entity : world.getEntities()) {
                 if (!(entity instanceof Monster monster)) continue;
-                if (monster.getCustomName() != null
+                if (monster.customName() != null
                         && !monster.getPersistentDataContainer().has(nameplateKey, PersistentDataType.STRING)) continue;
                 if (profilesEnabled) ensureProfile(monster);
                 if (visible) updateNameplate(monster);
@@ -443,23 +451,28 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             return;
         }
         String existingOwned = monster.getPersistentDataContainer().get(nameplateKey, PersistentDataType.STRING);
-        if (monster.getCustomName() != null && !monster.getCustomName().equals(existingOwned)) return;
-        ChatColor rankColor = switch (rank.toLowerCase()) {
-            case "hardened" -> ChatColor.GREEN;
-            case "veteran" -> ChatColor.BLUE;
-            case "elite" -> ChatColor.LIGHT_PURPLE;
-            case "champion" -> ChatColor.GOLD;
-            default -> ChatColor.GRAY;
+        if (monster.customName() != null && !monster.customName().equals(existingOwned)) return;
+        String rankColor = switch (rank.toLowerCase()) {
+            case "hardened" -> "§a";
+            case "veteran" -> "§9";
+            case "elite" -> "§d";
+            case "champion" -> "§6";
+            default -> "§7";
         };
         String generated = rankColor + (rank.equals("common") ? "" : title(rank) + " ")
                 + monster.getType().name().replace('_', ' ')
-                + ChatColor.DARK_GRAY + " [Lv. " + level(monster) + "]"
+                + "§8 [Lv. " + level(monster) + "]"
                 + (plugin.getConfig().getBoolean("core.hud.health.mobs", true)
-                ? ChatColor.RED + " ❤ " + formatHealth(monster.getHealth()) + ChatColor.DARK_GRAY
+                ? "§c ❤ " + formatHealth(monster.getHealth()) + "§8"
                 + "/" + formatHealth(maxHealth(monster)) : "");
-        monster.setCustomName(generated);
+        monster.customName(LEGACY.deserialize(generated));
         monster.setCustomNameVisible(true);
         monster.getPersistentDataContainer().set(nameplateKey, PersistentDataType.STRING, generated);
+    }
+
+    private static String legacyName(Monster monster) {
+        Component name = monster.customName();
+        return name == null ? null : LEGACY.serialize(name);
     }
 
     private double maxHealth(Monster monster) {
@@ -473,8 +486,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     private void clearOwnedNameplate(Monster monster) {
         String owned = monster.getPersistentDataContainer().get(nameplateKey, PersistentDataType.STRING);
-        if (owned != null && owned.equals(monster.getCustomName())) {
-            monster.setCustomName(null);
+        if (owned != null && owned.equals(legacyName(monster))) {
+            monster.customName(null);
             monster.setCustomNameVisible(false);
         }
         monster.getPersistentDataContainer().remove(nameplateKey);
