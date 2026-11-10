@@ -86,7 +86,10 @@ class EventDirectorServiceTest {
         assertFalse(director.recordContribution(id, player, "defend.wave.1", 10.0D, 11L * MINUTE + 500L));
         assertTrue(director.recordContribution(id, player, "defend.wave.1", 10.0D, 11L * MINUTE + 2_500L));
         director.tick(16L * MINUTE);
+        assertFalse(director.canClaimReward(id, UUID.randomUUID(), 0.0D));
+        assertTrue(director.canClaimReward(id, player, 15.0D));
         assertTrue(director.claimReward(id, player, 15.0D));
+        assertFalse(director.canClaimReward(id, player, 15.0D));
         assertFalse(director.claimReward(id, player, 15.0D));
     }
 
