@@ -103,12 +103,12 @@ public final class PropertyService implements Listener {
     }
     public synchronized boolean untrust(Player owner,UUID target){
         Claim claim=current(owner);if(claim==null||!claim.owner().equals(owner.getUniqueId()))return false;
-        YamlConfiguration y=load();String path="claims."+claim.key()+".members";List<String> members=new ArrayList<>(y.getStringList(path));
+        YamlConfiguration y=copy();String path="claims."+claim.key()+".members";List<String> members=new ArrayList<>(y.getStringList(path));
         if(!members.remove(target.toString()))return false;y.set(path,members);return save(y,owner,"property.untrust",target.toString());
     }
     public synchronized boolean setHome(Player actor){
         Claim claim=current(actor);if(claim==null||!canBuild(claim,actor.getUniqueId()))return false;
-        Location l=actor.getLocation();YamlConfiguration y=load();String path="homes."+actor.getUniqueId();
+        Location l=actor.getLocation();YamlConfiguration y=copy();String path="homes."+actor.getUniqueId();
         y.set(path+".world",l.getWorld().getName());y.set(path+".x",l.getX());y.set(path+".y",l.getY());y.set(path+".z",l.getZ());
         y.set(path+".yaw",l.getYaw());y.set(path+".pitch",l.getPitch());
         return save(y,actor,"property.home.set",claim.key());
@@ -202,7 +202,9 @@ public final class PropertyService implements Listener {
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
-            Files.createDirectories(file.toPath().getParent());Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
+            Files.createDirectories(file.toPath().getParent());
+            if(file.exists())Files.copy(file.toPath(),file.toPath().resolveSibling(file.getName()+".bak"),StandardCopyOption.REPLACE_EXISTING);
+            Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
             y.save(temp.toFile());
             try{Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
             catch(java.nio.file.AtomicMoveNotSupportedException ignored){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
