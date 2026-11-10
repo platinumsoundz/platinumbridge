@@ -92,7 +92,7 @@ public final class PropertyService implements Listener {
         y.set(path+".chunk-x",cx);y.set(path+".chunk-z",cz);y.set(path+".name",actor.getName()+"'s Property");
         y.set(path+".members",List.of());
         try { var guild=plugin.getCommunityModule().service().guildId(actor.getUniqueId()); if(guild!=null)y.set(path+".guild-id",guild.toString()); } catch(RuntimeException ignored) { }
-        y.set(path+".public-visit",true);y.set(path+".created-at",System.currentTimeMillis());
+        y.set(path+".public-visit",false);y.set(path+".created-at",System.currentTimeMillis());
         boolean saved=save(y,actor,"property.claim",key);if(saved)achievement(actor,"property_owner");return saved;
     }
     public synchronized boolean unclaim(Player actor){
@@ -120,12 +120,12 @@ public final class PropertyService implements Listener {
         if(!members.remove(target.toString()))return false;y.set(path,members);return save(y,owner,"property.untrust",target.toString());
     }
     public synchronized boolean publicVisits(Claim claim){
-        return claim!=null&&load().getBoolean("claims."+claim.key()+".public-visit",true);
+        return claim!=null&&load().getBoolean("claims."+claim.key()+".public-visit",false);
     }
     public synchronized boolean togglePublicVisits(Player owner){
         Claim claim=current(owner);if(claim==null||!claim.owner().equals(owner.getUniqueId()))return false;
         YamlConfiguration y=copy();String path="claims."+claim.key()+".public-visit";
-        boolean enabled=!y.getBoolean(path,true);y.set(path,enabled);
+        boolean enabled=!y.getBoolean(path,false);y.set(path,enabled);
         return save(y,owner,"property.public_visits",claim.key());
     }
     public synchronized boolean hasPublicHome(UUID owner){
