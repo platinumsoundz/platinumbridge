@@ -324,7 +324,7 @@ public final class MarketplaceService implements Listener {
         BigDecimal fee = marketplaceFee(gross);
         String transactionId = "marketplace:settle:" + listing.id();
         try {
-            ledger.beginSettlement(listing.id(), buyer, gross, transactionId, offerId);
+            ledger.beginSettlement(listing.id(), buyer, gross, fee, transactionId, offerId);
         } catch (IOException | RuntimeException failure) {
             return new PurchaseResult(false, "The listing could not be reserved safely.");
         }
@@ -339,7 +339,7 @@ public final class MarketplaceService implements Listener {
             return new PurchaseResult(false, transfer.message());
         }
         try {
-            ledger.completeSettlement(listing.id(), fee, System.currentTimeMillis());
+            ledger.completeSettlement(listing.id(), System.currentTimeMillis());
             Player recipient = Bukkit.getPlayer(buyer);
             if (recipient != null) deliverMailbox(recipient);
             Player seller = Bukkit.getPlayer(listing.seller());
@@ -359,8 +359,7 @@ public final class MarketplaceService implements Listener {
                     || listing.transactionId() == null) continue;
             try {
                 if (economy.hasProcessedTransaction(listing.transactionId())) {
-                    BigDecimal fee = marketplaceFee(listing.settlementAmount());
-                    ledger.completeSettlement(listing.id(), fee, System.currentTimeMillis());
+                    ledger.completeSettlement(listing.id(), System.currentTimeMillis());
                 } else {
                     ledger.restoreActive(listing.id());
                 }
