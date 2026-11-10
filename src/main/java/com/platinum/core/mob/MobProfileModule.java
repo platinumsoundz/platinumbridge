@@ -178,14 +178,19 @@ public final class MobProfileModule implements PlatinumModule, Listener {
      */
     private void refreshViewerMobTrackers(Platinum platinum) {
         var hud = platinum.getHudModule();
+        var uiModule = platinum.getUiModule();
+        if (uiModule == null) return;
+        var ui = uiModule.service();
         if (hud == null || !plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) {
-            if (hud != null) hud.removeOwnedBossBars("mob-tracker");
+            for (var viewer : plugin.getServer().getOnlinePlayers()) {
+                ui.clearBossBar(viewer, "mob-tracker");
+            }
             return;
         }
         for (var viewer : plugin.getServer().getOnlinePlayers()) {
             if (!hud.mobTrackerEnabled(viewer)) {
-                hud.removeOwnedBossBar(viewer, "mob-tracker");
+                ui.clearBossBar(viewer, "mob-tracker");
                 continue;
             }
             Monster nearest = null;
@@ -201,7 +206,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 }
             }
             if (nearest == null) {
-                hud.removeOwnedBossBar(viewer, "mob-tracker");
+                ui.clearBossBar(viewer, "mob-tracker");
                 continue;
             }
             String rank = rank(nearest);
@@ -218,7 +223,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             };
             double progress = Math.max(0.0D, Math.min(1.0D,
                     nearest.getHealth() / Math.max(1.0D, maxHealth(nearest))));
-            hud.showOwnedBossBar(viewer, "mob-tracker", label, color, BarStyle.SOLID, progress);
+            ui.bossBarOwned(viewer, "mob-tracker", label, progress, color, BarStyle.SOLID, 30, 40L);
         }
     }
 
