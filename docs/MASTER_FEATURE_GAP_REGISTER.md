@@ -100,12 +100,12 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 | Flood | Planned | Region-scoped staged water rise, overflow, lowland inundation, warnings, safe routes and recovery. |
 | Meteor shower | Planned | Forecast and impact zones, bounded terrain changes, rare resources and protected-player-build rules. |
 | Mob migration | Planned | Region/biome movement or spawn-pressure shifts with strict entity budgets. |
-| Survival statistics/history | Planned | Exposure, events survived, medical treatment, hydration/temperature records and personal bests. |
-| Shelter quality | Planned | Configurable shelter scoring using enclosure/material/heat/water criteria; transparent feedback. |
+| Survival statistics/history | Partially implemented | Profile-backed survival time, dehydration/temperature/injury/infection exposure, medical treatments, food illness and hydration restored are recorded and shown in survival status; event history and personal-best views remain. |
+| Shelter quality | Partially implemented | Initial roof/enclosure score protects against Acid Rain and checks only loaded neighbouring chunks; configurable material/heat/water scoring and player feedback remain. |
 | Medical stations | Planned | Treatment time, recipes, station ownership, progression and safe cancellation/refund. |
 | Contamination / disease | Planned | Food/water contamination, outbreaks, fever, immunity/recovery; balanced and clearly communicated. |
-| Event Director | Planned | Staff preview/start/stop/schedule, world/region selection, intensity, phase, participation and audit. |
-| Event rewards/history | Planned | Contribution-aware, anti-AFK, idempotent rewards and event records. |
+| Event Director | Partially implemented | Bounded event plans/regions, preview/schedule/start/pause/resume/cancel, phase lifecycle, persistence/backup, staff commands and Nether Star master toggle exist; actual event effects, player objective integration and audit/reward wiring remain. |
+| Event rewards/history | Partially implemented | Capped participation, per-action anti-AFK cooldowns, persisted contribution history and one-time reward-claim markers exist; atomic reward payout integration and player-facing event history remain. |
 | Wildlife Survey activity | Partially implemented | Batch 7 adds an opt-in rotating hostile-species hunt with per-player profile progress and save-before-XP completion; a full Event Director and broader activities remain planned. |
 
 ### Drought and flood safety contract
