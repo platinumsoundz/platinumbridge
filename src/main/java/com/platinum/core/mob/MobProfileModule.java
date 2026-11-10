@@ -160,6 +160,13 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 plugin.getConfig().getDouble("core.mobs.rank-scaling.health-per-level", 0.01D),
                 plugin.getConfig().getDouble("core.mobs.rank-scaling.maximum-level-multiplier", 1.25D),
                 factors);
+        if (plugin.getConfig().getBoolean("core.mobs.scaling.by-mob-type", false)) {
+            String typePath = "core.mobs.scaling.mob-type-multipliers."
+                    + monster.getType().name().toLowerCase(java.util.Locale.ROOT);
+            multipliers = MobDifficultyRules.applyMobTypeOverrides(multipliers,
+                    plugin.getConfig().getDouble(typePath + ".health", 1.0D),
+                    plugin.getConfig().getDouble(typePath + ".damage", 1.0D));
+        }
         double healthMultiplier = multipliers.health();
         double damageMultiplier = multipliers.damage();
         var health = monster.getAttribute(Attribute.MAX_HEALTH);
