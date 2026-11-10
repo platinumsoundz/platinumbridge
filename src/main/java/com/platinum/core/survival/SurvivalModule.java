@@ -616,6 +616,13 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
 
+    private void clearAllEventDirectorBars() {
+        for (EventDirectorService.Snapshot snapshot : eventDirector.snapshots()) {
+            String ownerKey = "event:director:" + snapshot.plan().id().toString().replace("-", "");
+            for (Player player : Bukkit.getOnlinePlayers()) clearEventBar(player, ownerKey);
+        }
+    }
+
     private void updateEventDirectorHud(EventDirectorService.Snapshot snapshot, long now) {
         UUID eventId = snapshot.plan().id();
         EventDirectorService.Region region = snapshot.plan().region();
@@ -1026,6 +1033,7 @@ public final class SurvivalModule implements PlatinumModule {
         if (!isFeatureEnabled("world-events")) {
             cleanupAllEventMobs();
             cleanupAllSupplyDrops();
+            clearAllEventDirectorBars();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 clearEventBar(player, "event:blood-moon");
                 clearEventBar(player, "event:acid-rain");
@@ -1048,6 +1056,7 @@ public final class SurvivalModule implements PlatinumModule {
         } else {
             cleanupAllEventMobs();
             cleanupAllSupplyDrops();
+            clearAllEventDirectorBars();
         }
         if (!context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)) {
             bloodMoons.clear();
