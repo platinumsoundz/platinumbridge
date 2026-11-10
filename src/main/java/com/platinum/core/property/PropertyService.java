@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.World;
@@ -28,6 +29,10 @@ import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.event.hanging.HangingPlaceEvent;
+import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 
 import java.io.File;
 import java.io.IOException;
@@ -177,10 +182,22 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityDamage(EntityDamageByEntityEvent event){
-        if(!(event.getDamager() instanceof Player player))return;
+        Player player=null;
+        if(event.getDamager() instanceof Player direct)player=direct;
+        else if(event.getDamager() instanceof Projectile projectile&&projectile.getShooter() instanceof Player shooter)player=shooter;
+        if(player==null)return;
         Claim claim=claimAt(event.getEntity().getLocation());
         if(claim!=null&&!canBuild(claim,player.getUniqueId()))event.setCancelled(true);
     }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onBucketEmpty(PlayerBucketEmptyEvent event){Block target=event.getBlockClicked().getRelative(event.getBlockFace());Claim claim=claimAt(target.getLocation());if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onBucketFill(PlayerBucketFillEvent event){Claim claim=claimAt(event.getBlockClicked().getLocation());if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onHangingPlace(HangingPlaceEvent event){Claim claim=claimAt(event.getBlock().getLocation());if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onHangingBreak(HangingBreakByEntityEvent event){if(!(event.getRemover() instanceof Player player))return;Claim claim=claimAt(event.getEntity().getLocation());if(claim!=null&&!canBuild(claim,player.getUniqueId()))event.setCancelled(true);}
+
     @EventHandler(ignoreCancelled=true)
     public void onBlockExplosion(BlockExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
     @EventHandler(ignoreCancelled=true)
