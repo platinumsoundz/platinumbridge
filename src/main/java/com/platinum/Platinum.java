@@ -9,6 +9,8 @@ import com.platinum.core.diagnostics.RuntimeHealthMonitor;
 import com.platinum.core.diagnostics.GuardedEventRegistrar;
 import com.platinum.core.diagnostics.BootstrapStageRunner;
 import com.platinum.core.security.CapabilityService;
+import com.platinum.core.integration.PluginInventoryEntry;
+import com.platinum.core.integration.PluginInventoryService;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.core.profile.CharacterBuildModule;
@@ -69,6 +71,8 @@ public class Platinum extends JavaPlugin implements Listener {
     private DiagnosticService diagnosticService;
     private RuntimeHealthMonitor runtimeHealthMonitor;
     private CapabilityService capabilityService;
+    private PluginInventoryService pluginInventoryService;
+    private java.util.List<PluginInventoryEntry> pluginInventory = java.util.List.of();
     private PlayerProfileModule playerProfileModule;
     private ProgressionService progressionService;
     private ProgressionUnlockService progressionUnlockService;
@@ -215,6 +219,8 @@ public class Platinum extends JavaPlugin implements Listener {
                     null);
             writeDiagnosticReport();
             getLogger().info("Standalone Platinum core enabled; no external plugins are required.");
+            // Scan on the next tick so plugins later in the enable order have reported their final state.
+            getServer().getScheduler().runTaskLater(this, this::refreshPluginInventory, 1L);
         } catch (Exception | LinkageError failure) {
             if (diagnosticService != null) {
                 diagnosticService.record(DiagnosticSeverity.CRITICAL, "core", DiagnosticPhase.BOOTSTRAP,
@@ -331,6 +337,32 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public DiagnosticService getDiagnosticService() {
         return diagnosticService;
+    }
+
+    /** Read-only snapshot of every Bukkit plugin discovered at the last inventory scan. */
+    public java.util.List<PluginInventoryEntry> getPluginInventory() {
+        return pluginInventory;
+    }
+
+    private void refreshPluginInventory() {
+        if (pluginInventoryService == null || !isEnabled()) return;
+        try {
+            pluginInventory = pluginInventoryService.scan();
+            long enabled = pluginInventory.stream().filter(PluginInventoryEntry::enabled).count();
+            String names = pluginInventory.stream().map(PluginInventoryEntry::name)
+                    .collect(java.util.stream.Collectors.joining(", "));
+            getLogger().info("Read-only plugin inventory: " + pluginInventory.size() + " detected, "
+                    + enabled + " enabled. No third-party plugins were changed. [" + names + "]");
+            for (PluginInventoryEntry entry : pluginInventory) {
+                if (!entry.inspectionError().isBlank()) {
+                    getLogger().warning("Plugin inventory could not fully inspect "
+                            + entry.name() + ": " + entry.inspectionError());
+                }
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            getLogger().log(java.util.logging.Level.WARNING,
+                    "Read-only plugin inventory scan failed; no plugins were changed.", failure);
+        }
     }
 
     public CapabilityService getCapabilityService() {
