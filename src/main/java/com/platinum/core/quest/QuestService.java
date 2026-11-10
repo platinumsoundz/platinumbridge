@@ -18,7 +18,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.time.temporal.WeekFields;
+
 
 /** Profile-backed starter quest board with event-driven objectives and automatic rewards. */
 public final class QuestService implements Listener {
@@ -91,15 +91,7 @@ public final class QuestService implements Listener {
         }
         return List.copyOf(states);
     }
-    private long currentPeriod(String period){
-        LocalDate date=LocalDate.now(ZoneOffset.UTC);
-        return switch(period){
-            case "daily"->date.toEpochDay();
-            case "weekly"->(long)WeekFields.ISO.weekBasedYear().getFrom(date)*100L+WeekFields.ISO.weekOfWeekBasedYear().getFrom(date);
-            case "monthly"->(long)date.getYear()*100L+date.getMonthValue();
-            default->0L;
-        };
-    }
+    private long currentPeriod(String period){return ChallengePeriods.key(LocalDate.now(ZoneOffset.UTC),period);}
     private void advanceChallenges(Player player,String objective){
         PlayerProfile p;
         try{p=profile(player);}catch(RuntimeException failure){return;}
