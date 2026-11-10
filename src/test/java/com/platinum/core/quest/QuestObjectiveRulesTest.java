@@ -1,0 +1,24 @@
+package com.platinum.core.quest;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class QuestObjectiveRulesTest {
+    @Test void objectiveIdsAreNormalizedAndAllowlisted() {
+        assertTrue(QuestObjectiveRules.isSupported("  MINE_ORE "));
+        assertTrue(QuestObjectiveRules.isSupported("complete_dungeon"));
+        assertFalse(QuestObjectiveRules.isSupported("give_admin"));
+        assertFalse(QuestObjectiveRules.isSupported(null));
+    }
+
+    @Test void progressIsBoundedAndCannotOverflow() {
+        assertEquals(10L, QuestObjectiveRules.nextProgress(Long.MAX_VALUE, 10L, 5L));
+        assertEquals(7L, QuestObjectiveRules.nextProgress(5L, 7L, Long.MAX_VALUE > 10_000L ? 10_000L : 1L));
+        assertEquals(0L, QuestObjectiveRules.nextProgress(-4L, 10L, 0L));
+    }
+
+    @Test void invalidTargetsAndIncrementsFailClosed() {
+        assertThrows(IllegalArgumentException.class, () -> QuestObjectiveRules.nextProgress(0, 0, 1));
+        assertThrows(IllegalArgumentException.class, () -> QuestObjectiveRules.nextProgress(0, 10, 10_001));
+    }
+}
