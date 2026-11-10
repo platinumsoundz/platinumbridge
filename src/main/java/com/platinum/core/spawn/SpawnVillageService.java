@@ -494,6 +494,7 @@ public final class SpawnVillageService implements Listener {
             int y=Math.max(region.minY()+1,region.world().getHighestBlockYAt(x,z)+1);
             if(x<region.minX()||x>region.maxX()||z<region.minZ()||z>region.maxZ()||y+1>region.maxY())continue;
             Location location=new Location(region.world(),x+0.5,y,z+0.5);
+            if(!safeSpawnLocation(location))continue;
             boolean present=region.world().getNearbyEntities(location,2,2,2).stream()
                     .anyMatch(entity->entity instanceof Villager villager
                             && role.equals(villager.getPersistentDataContainer().get(npcRoleKey,PersistentDataType.STRING)));
