@@ -355,6 +355,7 @@ public final class SpawnVillageService implements Listener {
         for (int x = region.minX(); x <= region.maxX(); x++) {
             for (int y = region.minY(); y <= region.maxY(); y++) {
                 for (int z = region.minZ(); z <= region.maxZ(); z++) {
+                    if(!region.world().isChunkLoaded(x>>4,z>>4))return new Result(false,"Load every chunk in the configured spawn region before saving a blueprint.",0);
                     Block block = region.world().getBlockAt(x, y, z);
                     if (block.getType().isAir()) continue;
                     if (block.getState() instanceof TileState) continue;
@@ -543,6 +544,8 @@ public final class SpawnVillageService implements Listener {
         for(Map<?,?> row:blocks) {
             if(shown>=512) break;
             int x=region.minX()+number(row.get("x")), y=region.minY()+number(row.get("y")), z=region.minZ()+number(row.get("z"));
+            if(x<region.minX()||x>region.maxX()||y<region.minY()||y>region.maxY()||z<region.minZ()||z>region.maxZ())return new Result(false,"Blueprint contains coordinates outside the configured region.",0);
+            if(!region.world().isChunkLoaded(x>>4,z>>4))return new Result(false,"Load every chunk touched by the blueprint before previewing it.",0);
             region.world().spawnParticle(Particle.HAPPY_VILLAGER,x+0.5,y+0.5,z+0.5,1,0,0,0,0);
             shown++;
         }
