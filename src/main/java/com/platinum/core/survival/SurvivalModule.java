@@ -1683,6 +1683,26 @@ public final class SurvivalModule implements PlatinumModule {
         }
 
         @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+        public void onPurifyWater(PlayerInteractEvent event) {
+            if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND
+                    || event.getClickedBlock() == null || event.getItem() == null
+                    || !(event.getItem().getItemMeta() instanceof PotionMeta meta)
+                    || meta.getBasePotionType() != PotionType.WATER
+                    || !meta.getPersistentDataContainer().has(contaminatedWaterKey,
+                    org.bukkit.persistence.PersistentDataType.BYTE)) return;
+            if (!(event.getClickedBlock().getBlockData() instanceof org.bukkit.block.data.type.Campfire campfire)
+                    || !campfire.isLit()) return;
+            event.setCancelled(true);
+            meta.getPersistentDataContainer().remove(contaminatedWaterKey);
+            meta.setDisplayName("§bBoiled Water");
+            meta.setLore(List.of("§7Boiled over a lit campfire", "§8Platinum Survival Water"));
+            ItemStack purified = event.getItem().clone();
+            purified.setItemMeta(meta);
+            event.getPlayer().getInventory().setItemInMainHand(purified);
+            event.getPlayer().sendMessage("§aYou boiled the water. It is now safe to drink.");
+        }
+
+        @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
         public void onCollectWater(PlayerInteractEvent event) {
             if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() == null
                     || event.getClickedBlock() == null || event.getItem() == null
