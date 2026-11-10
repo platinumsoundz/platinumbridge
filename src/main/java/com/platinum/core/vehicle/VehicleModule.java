@@ -17,7 +17,6 @@ import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
@@ -141,6 +140,12 @@ public final class VehicleModule implements PlatinumModule, Listener {
             player.sendMessage(ChatColor.RED + "The garage could not deploy your vehicle.");
             return false;
         }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        races.remove(event.getPlayer().getUniqueId());
+        lastMarkers.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(ignoreCancelled = true)
