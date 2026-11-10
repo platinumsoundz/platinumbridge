@@ -259,7 +259,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
             case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(legacy(NamedTextColor.RED, "")+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
-            case 27 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
+            case 9 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
                     && plugin.getConfig().getBoolean("core.marketplace.enabled", true)) openMarketplace(player, 0);
                 else unavailable(player, "The player marketplace is unavailable."); }
             case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
@@ -584,7 +584,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
         boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy")
                 && plugin.getConfig().getBoolean("core.marketplace.enabled", true);
-        inventory.setItem(27, button(marketplaceReady ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(9, button(marketplaceReady ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
                 marketplaceReady ? legacy(NamedTextColor.GOLD, "") + "Player Marketplace" : legacy(NamedTextColor.GRAY, "") + "Player Marketplace • Unavailable",
                 marketplaceReady ? "Browse player listings and buy safely through escrow."
                         : "The marketplace service is unavailable.",
