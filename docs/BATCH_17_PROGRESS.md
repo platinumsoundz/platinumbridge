@@ -1,6 +1,6 @@
 # Batch 17 — Core stabilisation and Paper runtime acceptance
 
-**Status:** source review and first defensive fixes in progress; current-head build and disposable runtime acceptance still open.  
+**Status:** source review and defensive fixes complete; current-head clean build/test, JAR verification and disposable Paper lifecycle acceptance are the remaining exit gates.  
 **Branch:** \`feature/standalone-core\`  
 **Review date:** 2026-11-10
 
@@ -44,7 +44,17 @@ Rechecked the current `PlatinumMenu.java` after the defensive changes:
 
 This is a static source scan. It does not prove each page uses the correct inventory size, that dynamic slot arrays are safe in every state, that clicks behave correctly, or that the GUI renders on a real client.
 
-### 3. Current plugin benchmark
+### 3. Fresh static menu re-audit
+
+Re-ran a brace-aware source scan against the current branch head `f1e1945cc497a18c45c3b83042cb8b95d241deec`:
+- **51/51** `MenuPage` values have a central click-dispatch case.
+- **51/51** declared pages have at least one `createInventory(MenuPage...)` construction path.
+- **214** literal `setItem` calls were found; literal slot values range from 2 to 53, with none outside the global 54-slot maximum.
+- The inventory factory rejects sizes below 9, above 54 or not divisible by 9.
+
+This remains a static source check. It does not validate dynamic slot calculations, actual page-specific inventory sizing, runtime rendering or click outcomes.
+
+### 4. Current plugin benchmark
 
 Added [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md), comparing the design and source foundations against current upstream documentation for:
 - Paper
@@ -67,7 +77,7 @@ Added [PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md](PLATINUMBRIDGE_CUR
 
 The comparison recommends native ownership for Platinum gameplay, but retaining mature specialist infrastructure until replacements pass explicit tests and migration review.
 
-### 4. Repository and architecture observations
+### 5. Repository and architecture observations
 
 - Recursive Git tree at the review point: **1,055 entries**.
 - The tree includes a historical \`server/\` snapshot and reference binaries under \`libs/\`. The Gradle build does not declare \`libs/\` as a dependency and does not package those JARs.
@@ -77,14 +87,16 @@ The comparison recommends native ownership for Platinum gameplay, but retaining 
 - The current plugin descriptor targets API version 26.1.
 - Existing module and event isolation foundations are present; runtime acceptance remains necessary.
 
+**Current source head for the next build:** `f1e1945cc497a18c45c3b83042cb8b95d241deec`. The current branch also contains the first Batch 18 configuration-save transaction and Batch 19 moderation recovery slices. A clean build/test on this head is required to validate all committed source together, not just the original Batch 17 menu changes.
+
 ## Verification evidence
 
 | Gate | Current result |
 |---|---|
-| Source inspection | Completed for the files listed above |
+| Source inspection | Completed for the files listed above; current-head menu scan refreshed |
 | Upstream benchmark | Completed for the named upstream documentation |
 | Baseline clean Gradle build | User-confirmed pass at baseline commit \`457b0f4e92a26a366ed5f310a6590d8a10585e2d\` |
-| Current-head build after menu fixes | **Not yet run** |
+| Current-head build after menu fixes and Batch 18/19 source additions | **Not yet run** |
 | Automated tests on current head | **Not yet run** |
 | JAR contents and checksum | Outstanding |
 | Disposable Paper boot | Outstanding |
