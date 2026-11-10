@@ -63,6 +63,7 @@ public final class SurvivalModule implements PlatinumModule {
     private ItemIdentityService identities;
     private MedicalItemFactory medicalItems;
     private final Random random = new Random();
+    private final EventDirectorService eventDirector = new EventDirectorService();
     private final Map<UUID, Long> bloodMoons = new HashMap<>();
     private final Map<UUID, Long> acidStorms = new HashMap<>();
     private final Map<UUID, Long> bloodMoonStarts = new HashMap<>();
@@ -82,6 +83,10 @@ public final class SurvivalModule implements PlatinumModule {
     @Override public String id() { return "survival"; }
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "items"); }
     @Override public String displayName() { return "Platinum Survival, Health & Events"; }
+
+    public EventDirectorService eventDirector() {
+        return eventDirector;
+    }
 
     public boolean isFeatureEnabled(String feature) {
         if (moduleContext == null || feature == null || !feature.matches("[a-z-]+")) return false;
@@ -420,6 +425,10 @@ public final class SurvivalModule implements PlatinumModule {
             return;
         }
         long now = System.currentTimeMillis();
+        if (context.plugin().getConfig().getBoolean(
+                "core.survival.event-director.enabled", false)) {
+            eventDirector.tick(now);
+        }
         if (!context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)) {
             bloodMoons.clear();
             bloodMoonStarts.clear();
