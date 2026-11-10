@@ -1,7 +1,8 @@
 # PlatinumBridge Core Modules
 core:
   adventure:
-    # New world/adventure systems remain opt-in until staging acceptance.
+    # Module loading (core.modules.adventure.enabled) is separate from gameplay readiness.
+    # Keep gameplay switches off until staging acceptance.
     enabled: false
     bestiary:
       enabled: false
@@ -18,6 +19,7 @@ core:
       kills-to-complete: 10
       reward-xp: 50
   vehicles:
+    # Module loading (core.modules.vehicles.enabled) is separate from garage/racing readiness.
     enabled: false
     garage:
       enabled: false
