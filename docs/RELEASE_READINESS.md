@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0, Batch 1, Batch 2 and Batch 3 source implementation are complete. Batch 3 hardens the existing survival/RPG/environment systems with elapsed-time rate scaling, independent feature switches, bounded survival configuration, safe medical treatment persistence, event lifecycle cleanup, per-player/world failure isolation, survival HUD status and Admin & Developer Nether Star controls. Batch 3 adds 9 focused tests; like the 35 Batch 2 tests and 16 Batch 1 tests, they are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
+Batch 0 through Batch 5 source implementation is complete. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
 
 ## 2. Evidence labels
 
