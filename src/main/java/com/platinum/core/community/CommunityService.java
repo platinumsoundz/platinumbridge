@@ -158,7 +158,7 @@ public final class CommunityService implements Listener {
                 ||targetName==null||targetName.isBlank()||hours<1||hours>720
                 ||targetName.equalsIgnoreCase(moderator.getName()))return false;
         Player target=Bukkit.getPlayerExact(targetName);
-        if(protectedStaffTarget(target)||target==null)return false;
+        if(target==null||protectedStaffTarget(moderator,target))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         long now=System.currentTimeMillis(),duration=hours*3_600_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
         Date expires=new Date(until);var offline=Bukkit.getOfflinePlayer(targetName);
