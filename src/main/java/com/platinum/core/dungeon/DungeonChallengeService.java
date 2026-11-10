@@ -229,7 +229,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             var bounds = plugin.getSpawnVillageModule().service().bounds();
             return bounds != null && bounds.contains(location);
         } catch (RuntimeException unavailable) {
-            return false;
+            // Spawn protection must be readable before hostile waves are allowed.
+            return true;
         }
     }
 
