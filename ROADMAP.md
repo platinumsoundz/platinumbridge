@@ -48,7 +48,7 @@ Batch 3 closes the survival source tranche: elapsed-time simulation math, bounde
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current work package:** Batch 12 — survival depth and world-event director (**source complete; verification open**). Delivered Event Director persistence/staff/player controls, five event adapters, regional contribution HUD, atomic event XP claims, survival history, shelter scoring, natural-water contamination and campfire purification, medical supplies and owner-bound timed Medical Stations. Drought/Flood/Meteor remain safely gated behind a reversible world-change journal. See [Batch 12 Progress](docs/BATCH_12_PROGRESS.md) and [Batch 12 Completion](docs/BATCH_12_COMPLETION.md). **Next:** Batch 13 — Combat, mobs, crafting and encounter director.
+**Current work package:** Batch 13 — Combat, mobs, crafting and encounter director (**in progress**). First slice adds deterministic rank/level/preset mob difficulty composition with hard caps and one-time persistent scaling. See [Batch 13 Progress](docs/BATCH_13_PROGRESS.md). Batch 12 remains source-complete with verification open; see [Batch 12 Completion](docs/BATCH_12_COMPLETION.md).
 
 ## Canonical phased build plan (2026-11-10)
 
