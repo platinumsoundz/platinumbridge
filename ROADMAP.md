@@ -372,3 +372,5 @@ This section refines and supersedes the earlier broad Batch 4–8 labels. The fe
 
 ### Cross-batch quality requirements
 Every feature remains modular and independently configurable, permission-gated, auditable, bounded for performance, safe across restart and exposed through the shared GUI where player-facing. Test failure/retry/disconnect/restart paths. Unfinished features stay disabled or clearly Coming Soon. Native world editing must be region-scoped, previewable, reversible and protective of player builds. These batches do not change the release gate or authorize production changes.
+
+**Spawn village editor acceptance requirement:** Batch 6 must include a Developer Centre Edit Mode toggle, explicit Save Changes, unsaved-change indication, bounded edit region, versioned blueprint snapshots, backups, undo/redo, preview, discard and restore controls. Saving a blueprint must be separate from rebuilding the world. Rebuild/restore requires preview, confirmation, protection validation, per-tick limits and rollback. Only authorised developers receive the dedicated capability; moderator status alone grants no structure-edit permission.
