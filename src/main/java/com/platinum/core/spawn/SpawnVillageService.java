@@ -178,6 +178,31 @@ public final class SpawnVillageService implements Listener {
         player.sendMessage("§e"+reason+". Unsaved edits were reverted ("+reverted+" block(s)).");
     }
     public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
+    public Result setServerSpawn(Player actor){
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
+        Bounds region=bounds();if(region==null||!region.contains(actor.getLocation()))return new Result(false,"Stand inside the configured spawn-village region first.",0);
+        Location l=actor.getLocation();String path="core.spawn-village.spawn-location.";
+        Map<String,Object> previous=new HashMap<>();
+        for(String key:List.of("world","x","y","z","yaw","pitch"))previous.put(key,plugin.getConfig().get(path+key));
+        plugin.getConfig().set(path+"world",l.getWorld().getName());plugin.getConfig().set(path+"x",l.getX());
+        plugin.getConfig().set(path+"y",l.getY());plugin.getConfig().set(path+"z",l.getZ());
+        plugin.getConfig().set(path+"yaw",l.getYaw());plugin.getConfig().set(path+"pitch",l.getPitch());
+        try{plugin.saveConfig();}
+        catch(RuntimeException failure){previous.forEach((key,value)->plugin.getConfig().set(path+key,value));return new Result(false,"Server spawn could not be saved.",0);}
+        audit(actor,"spawn_village.spawn.set","spawn","SUCCESS",l.toString());
+        return new Result(true,"Server spawn saved at your current location.",0);
+    }
+    public boolean teleportToSpawn(Player player){
+        if(!enabled())return false;
+        String path="core.spawn-village.spawn-location.";World world=Bukkit.getWorld(plugin.getConfig().getString(path+"world",""));
+        if(world==null||!plugin.getConfig().contains(path+"x"))return false;
+        Location target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
+                plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
+                (float)plugin.getConfig().getDouble(path+"pitch"));
+        if(!target.getBlock().isPassable()||!target.clone().add(0,1,0).getBlock().isPassable())return false;
+        return player.teleport(target);
+    }
+
     public Result giveRegionWand(Player actor){
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         ItemStack wand=new ItemStack(Material.GOLDEN_HOE);ItemMeta meta=wand.getItemMeta();
@@ -336,7 +361,7 @@ public final class SpawnVillageService implements Listener {
         building(blocks, ox+27, oz+2, 9, 9, Material.COBBLESTONE, Material.DEEPSLATE_BRICKS);
         building(blocks, ox+2, oz+27, 13, 9, Material.OAK_PLANKS, Material.SPRUCE_PLANKS);
         building(blocks, ox+27, oz+27, 8, 7, Material.SPRUCE_PLANKS, Material.OAK_PLANKS);
-        // Stall counters in the market square; no inventories or tile entities are generated.
+        // Fountain, plaza notice board and navigation markers. The board is decorative; it contains no tile entity.\n        fill(blocks,ox+18,1,oz+18,5,1,5,Material.STONE_BRICKS);\n        fill(blocks,ox+19,1,oz+19,3,1,3,Material.WATER);\n        put(blocks,ox+20,2,oz+20,Material.SEA_LANTERN);\n        put(blocks,ox+23,1,oz+16,Material.SPRUCE_FENCE);\n        put(blocks,ox+23,2,oz+16,Material.OAK_PLANKS);\n        put(blocks,ox+23,3,oz+16,Material.BOOKSHELF);\n        put(blocks,ox+15,0,oz+20,Material.BLUE_TERRACOTTA);\n        put(blocks,ox+27,0,oz+20,Material.RED_TERRACOTTA);\n        put(blocks,ox+20,0,oz+15,Material.YELLOW_TERRACOTTA);\n        put(blocks,ox+20,0,oz+27,Material.GREEN_TERRACOTTA);\n        // Stall counters in the market square; no inventories or tile entities are generated.
         for (int x=ox+14; x<ox+19; x+=2) {
             put(blocks,x,1,oz+12,Material.SPRUCE_SLAB);
             put(blocks,x,2,oz+12,Material.OAK_FENCE);
