@@ -250,10 +250,15 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [ ] No live MineKeep or existing-world changes.
 
 ### Batch F — Atlas and Scope vertical slices
-- [ ] Add bounded discovery registry and incremental scan scheduler.
-- [ ] Add first-discovery idempotency and protection-aware filtering.
-- [ ] Add visible-target spyglass inspection.
-- [ ] Test performance, permissions, Java/Bedrock and protected-region boundaries.
+- [x] Add a bounded, profile/world-isolated first-discovery registry with idempotent record results and a hard capacity ceiling.
+- [x] Add conservative scan-budget policy (32 chunks/run, 2 chunks/tick, 250 ms/run) with force-loading explicitly prohibited.
+- [x] Add visible-target inspection service with same-world, line-of-sight and range checks; player targets are never exposed.
+- [x] Add the Explorer module and register it with the native module registry; the services are available but scanning and player-facing activation remain inactive.
+- [x] Author unit tests for idempotency, world/profile isolation, capacity handling and scan-budget enforcement.
+- [ ] Add durable discovery persistence and restart recovery.
+- [ ] Add an incremental scheduler that processes only already-loaded chunks and enforces protection-aware filtering before any scan.
+- [ ] Add player-facing spyglass interaction, permissions and Java/Bedrock presentation.
+- [ ] Test performance, permissions, Java/Bedrock and protected-region boundaries on a disposable staging server.
 
 ## 11. Acceptance gates
 
@@ -282,4 +287,4 @@ This architecture does not:
 
 ## 13. Next action
 
-Batch C source implementation is retained with its clean build/test gate unverified by Owner direction. Batch D now contains a ViaVersion read-only observation proof of concept; runtime presence/version and startup behaviour still need confirmation on a build of this branch. The full MineKeep plugin inventory and per-world/global scopes remain unverified. Next: obtain the exact branch in Termux, run one local build, then confirm startup in a disposable test environment. Do not change MineKeep, transfer feature ownership, merge or deploy.
+Batch C source implementation is retained with its clean build/test gate unverified by Owner direction. Batch D now contains a ViaVersion read-only observation proof of concept. Batch F has a registered Explorer module with bounded Atlas discovery records, conservative no-force-load scan budgets, and line-of-sight/range-limited target inspection. These systems are source implementations only: builds, persistence/restart recovery, protection-aware scanning and staging behaviour remain unverified or outstanding. Batch E still requires a disposable dual-world staging proof. The full MineKeep plugin inventory and per-world/global scopes remain unverified. Do not change MineKeep, transfer feature ownership, merge or deploy.
