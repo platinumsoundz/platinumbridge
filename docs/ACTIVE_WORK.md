@@ -101,7 +101,11 @@ Batch 1 source implementation and test additions are committed. The tests have n
 
 **Batch 2 source exit:** COMPLETE. The source journey is implemented and statically reviewed. The 35 focused tests are committed but have not been executed in a verified build. No clean build, verified JAR, Paper runtime boot, Java/Bedrock acceptance test or live-server change is claimed.
 
-## Next batch — Batch 3\n\nBuild out survival/RPG/environment systems on the completed profile and progression contracts: thirst, stamina, temperature, injuries, treatment, environmental hazards, event lifecycles, persistence and Nether Star access. Preserve independent module toggles and the diagnostics/error-isolation pattern. Keep economy/trade hardening and public trading disabled until their own transaction/recovery gates are met.\n\n## Preserved data and release boundary
+## Next batch — Batch 3
+
+Build out survival/RPG/environment systems on the completed profile and progression contracts: thirst, stamina, temperature, injuries, treatment, environmental hazards, event lifecycles, persistence and Nether Star access. Preserve independent module toggles and the diagnostics/error-isolation pattern. Keep economy/trade hardening and public trading disabled until their own transaction/recovery gates are met.
+
+## Preserved data and release boundary
 
 - `server/`: 182 tracked files including three world folders. Preserve until a verified backup and separate Owner decision.
 - `libs/`: 52 JARs plus two non-JAR files. Not declared as Gradle dependencies or packaged. Provenance/licences remain unverified; do not bundle or redistribute.
