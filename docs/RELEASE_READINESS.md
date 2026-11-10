@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batches 0–11 source implementation scopes complete; Batch 12 is in progress with Event Director lifecycle/persistence, capped Zombie Horde, Blizzard, Heatwave and Toxic Fog runtime adapters, atomic profile XP claims, survival history and shelter foundations. Build/test/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_12_PROGRESS.md` for the current handover.  
+**Latest documented source tranche:** Batches 0–12 source implementation scopes complete. Batch 12 adds the Event Director, five bounded event adapters, contribution HUD, survival history, shelter/water assessment, contaminated-water purification and owner-bound timed Medical Stations. Build/test/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_12_COMPLETION.md` for the current handover.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -14,14 +14,16 @@ The repository contains meaningful native implementations, not just empty plans.
 
 Batch 0 through Batch 11 source/hardening scopes are complete for their documented boundaries. Batch 12 has started but is not complete: it adds a bounded Event Director lifecycle and backup persistence, staff commands/Nether Star master toggle, a loaded-chunk-only capped Zombie Horde adapter, atomic profile XP claims, profile-backed survival history and initial shelter scoring. Supply/weather/plague effects, contamination/disease, medical stations and terrain recovery remain. Batch 10 adds the unified character build/profession journey, atomic quest/challenge profile rewards, live-session privacy-aware leaderboards and coordinated HUD services. Batch 11 adds journalled multi-account transfers, per-account receipts, guild banking, fee destruction, marketplace offers/listings, settlement recovery and a durable item mailbox. These source completions do not close build or runtime verification. Batch 6 adds the spawn-village/player-journey/community/property systems; Batch 7 adds the first world/adventure vertical slice; Batch 8 isolates legacy mechanics and reward-ledger startup failures; Batch 9 closes Adventure/Vehicle configuration, module/feature readiness, spawn-village safety and menu source-audit findings. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
 
-## Batch 12 source progress — not complete
+## Batch 12 source progress — complete (verification open)
 
-- Event Director lifecycle and state persistence are present in source, including region reservation, schedule/preview/start/pause/resume/cancel, phase progression, anti-AFK contribution, one-time claim markers and backup recovery. Zombie Horde, Blizzard, Heatwave and Toxic Fog are the only runtime-enabled event adapters: horde warnings/waves/tagged mobs/in-region kill contribution/cleanup, regional blizzard cooling with campfire counterplay, and regional heatwave temperature/thirst pressure with water-bottle objectives are wired.
-- Staff controls exist through `/platinum event`; the Nether Star staff Survival page includes the Event Director master switch.
-- Survival history counters and initial roof/enclosure shelter scoring are connected to existing survival flows.
-- New event types default off. Supply-drop delivery and all terrain-changing event effects are not implemented; drought/flood/meteor remain gated behind a world-change journal. Zombie Horde spawns entities but does not edit blocks or load chunks.
-- Focused tests are committed but unexecuted. The latest hosted Gradle/Maven attempts failed before job steps/logs were available; no build/JAR/runtime verification is claimed.
-- See [Batch 12 Progress](BATCH_12_PROGRESS.md).
+- Event Director lifecycle/persistence, staff/player commands, Nether Star master toggle, regional contribution boss-bar HUD and atomic profile reward claims are implemented in source.
+- Five bounded adapters are wired: Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop. All new event switches default off.
+- Survival source includes profile history, roof/enclosure/insulation/heat/water shelter scoring and feedback, biome-based water risk identification, campfire boiling, food-illness treatment and owner-bound timed Medical Stations.
+- Drought, Flood and Meteor Shower remain deliberately unavailable until reversible world-change journalling, protection/claim checks, loaded-chunk queues, strict edit budgets and emergency/restart recovery are implemented and tested.
+- Focused test source is committed but unexecuted. Latest inspected Gradle run `42787511077` and Maven run `42787511206` failed before exposing any job steps; no compiler/test diagnostics or artifacts are available.
+- No clean build, JAR/checksum, Paper startup, Java/Bedrock acceptance or MineKeep compatibility is claimed. No live deployment was performed.
+- See [Batch 12 Progress](BATCH_12_PROGRESS.md) and [Batch 12 Completion](BATCH_12_COMPLETION.md).
+
 
 ## 2. Evidence labels
 
@@ -71,7 +73,7 @@ These are source-level observations. They are not a claim that each system has p
 - Durable economy and trade transaction journals with restart recovery.
 - Complete trade currency transfer and escrow recovery.
 - Full skill trees, attributes, perks, unlock/respec journey.
-- Further survival expansion remains: full event phases/rewards/history, zombie hordes, supply drops, shelter-quality scoring, contamination/disease outbreaks and medical stations. Jump/swing stamina hooks exist in source but still need runtime balance/anti-exploit verification.
+- Further survival expansion remains: richer event landing/history/reward workflows, outbreaks/fever/immunity, expanded water treatment and terrain-changing events after reversible world-change safety is delivered. Jump/swing stamina hooks exist in source but still need runtime balance/anti-exploit verification.
 - Full combat tags, safe zones, mob levels, elite mobs, bosses and encounter rewards.
 - Advanced player traversal (wall-running/climbing, ceiling traversal, grappling, gliding and aerial equipment) remains planned; the existing movement ability foundation is not equivalent to these complete systems.
 - Configurable mob movement archetypes, ranks, level scaling and difficulty presets are specified in [Mob Behaviour & Difficulty](MOB_BEHAVIOUR_AND_DIFFICULTY_SPEC.md), but are not yet implemented.
