@@ -1126,8 +1126,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,0,ChatColor.DARK_AQUA+"Mailbox",54);
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
         for(int i=0;i<Math.min(36,messages.size());i++){
-            var mail=messages.get(i);inventory.setItem(9+i,button(mail.read()?Material.BOOK:Material.WRITABLE_BOOK,
-                    ChatColor.YELLOW+mail.subject(),"From: "+mail.from(),mail.body(),"Click to mark read."));
+            var mail=messages.get(i);
+            String sender=mail.from();
+            try { String cachedName=Bukkit.getOfflinePlayer(java.util.UUID.fromString(mail.from())).getName();if(cachedName!=null)sender=cachedName; }
+            catch(IllegalArgumentException ignored) { }
+            inventory.setItem(9+i,button(mail.read()?Material.BOOK:Material.WRITABLE_BOOK,
+                    ChatColor.YELLOW+mail.subject(),"From: "+sender,mail.body(),"Click to mark read."));
         }
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
