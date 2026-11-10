@@ -219,6 +219,17 @@ core:
     trade:
       # Keep player trading unavailable until durable escrow/restart recovery is verified.
       enabled: false
+  world-profiles:
+    # Existing worlds remain legacy-owned unless explicitly assigned.
+    # New Platinum-native worlds must be assigned deliberately after staging.
+    fallback: legacy
+    profiles:
+      legacy:
+        kind: LEGACY
+      platinum:
+        kind: PLATINUM
+    assignments: {}
+  feature-ownership: {}
   hud:
     enabled: true
     update-interval-ticks: 20

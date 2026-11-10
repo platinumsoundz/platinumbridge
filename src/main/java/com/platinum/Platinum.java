@@ -11,6 +11,14 @@ import com.platinum.core.diagnostics.BootstrapStageRunner;
 import com.platinum.core.security.CapabilityService;
 import com.platinum.core.integration.PluginInventoryEntry;
 import com.platinum.core.integration.PluginInventoryService;
+import com.platinum.core.integration.BukkitPluginLookup;
+import com.platinum.core.integration.LegacyIntegrationRegistry;
+import com.platinum.core.integration.AdapterObservation;
+import com.platinum.core.integration.ViaVersionAdapter;
+import com.platinum.core.world.WorldProfileConfiguration;
+import com.platinum.core.world.WorldProfileContext;
+import com.platinum.core.world.WorldProfileContextResolver;
+import com.platinum.core.world.FeatureOwnershipService;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.core.profile.CharacterBuildModule;
@@ -73,6 +81,10 @@ public class Platinum extends JavaPlugin implements Listener {
     private CapabilityService capabilityService;
     private PluginInventoryService pluginInventoryService;
     private java.util.List<PluginInventoryEntry> pluginInventory = java.util.List.of();
+    private java.util.List<AdapterObservation> legacyAdapterObservations = java.util.List.of();
+    private WorldProfileConfiguration worldProfileConfiguration;
+    private WorldProfileContextResolver worldProfileContextResolver;
+    private FeatureOwnershipService featureOwnershipService;
     private PlayerProfileModule playerProfileModule;
     private ProgressionService progressionService;
     private ProgressionUnlockService progressionUnlockService;
@@ -117,6 +129,11 @@ public class Platinum extends JavaPlugin implements Listener {
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
+            worldProfileConfiguration = WorldProfileConfiguration.load(getConfig());
+            worldProfileContextResolver = new WorldProfileContextResolver(
+                    worldProfileConfiguration.worldProfiles(), worldProfileConfiguration.featureOwnership());
+            featureOwnershipService = new FeatureOwnershipService(
+                    worldProfileConfiguration.worldProfiles(), worldProfileConfiguration.featureOwnership());
 
             // Keep legacy mechanics and the reward ledger as independent startup
             // stages. A failure in either must not prevent the native module
@@ -340,6 +357,27 @@ public class Platinum extends JavaPlugin implements Listener {
     }
 
     /** Read-only snapshot of every Bukkit plugin discovered at the last inventory scan. */
+    public WorldProfileContext getWorldProfileContext(Player player) {
+        if (player == null || worldProfileContextResolver == null) {
+            throw new IllegalStateException("World profile context is not initialized.");
+        }
+        return worldProfileContextResolver.resolve(player.getUniqueId(), player.getWorld().getName());
+    }
+
+    public FeatureOwnershipService getFeatureOwnershipService() {
+        if (featureOwnershipService == null) throw new IllegalStateException("Feature ownership is not initialized.");
+        return featureOwnershipService;
+    }
+
+    public WorldProfileConfiguration getWorldProfileConfiguration() {
+        if (worldProfileConfiguration == null) throw new IllegalStateException("World profiles are not initialized.");
+        return worldProfileConfiguration;
+    }
+
+    public java.util.List<AdapterObservation> getLegacyAdapterObservations() {
+        return legacyAdapterObservations;
+    }
+
     public java.util.List<PluginInventoryEntry> getPluginInventory() {
         return pluginInventory;
     }
@@ -348,11 +386,19 @@ public class Platinum extends JavaPlugin implements Listener {
         if (pluginInventoryService == null || !isEnabled()) return;
         try {
             pluginInventory = pluginInventoryService.scan();
+            legacyAdapterObservations = LegacyIntegrationRegistry.inspectAll(
+                    new BukkitPluginLookup(getServer().getPluginManager()),
+                    java.util.List.of(new ViaVersionAdapter()));
             long enabled = pluginInventory.stream().filter(PluginInventoryEntry::enabled).count();
             String names = pluginInventory.stream().map(PluginInventoryEntry::name)
                     .collect(java.util.stream.Collectors.joining(", "));
             getLogger().info("Read-only plugin inventory: " + pluginInventory.size() + " detected, "
                     + enabled + " enabled. No third-party plugins were changed. [" + names + "]");
+            for (AdapterObservation observation : legacyAdapterObservations) {
+                getLogger().info("[Legacy adapter] " + observation.pluginName() + " "
+                        + observation.status() + " (" + observation.detectedVersion() + ") — "
+                        + observation.detail());
+            }
             for (PluginInventoryEntry entry : pluginInventory) {
                 if (!entry.inspectionError().isBlank()) {
                     getLogger().warning("Plugin inventory could not fully inspect "
