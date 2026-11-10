@@ -6,6 +6,8 @@ import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.item.ItemIdentityService;
 import com.platinum.core.item.ItemModule;
+import com.platinum.core.diagnostics.DiagnosticPhase;
+import com.platinum.core.diagnostics.DiagnosticSeverity;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -37,6 +39,8 @@ import org.bukkit.potion.PotionEffectType;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Random;
 import java.util.UUID;
 
@@ -68,6 +72,9 @@ public final class SurvivalModule implements PlatinumModule {
     private final Map<UUID, Long> lastAcidExposure = new HashMap<>();
     private final Map<UUID, Long> lastJumpStaminaCost = new HashMap<>();
     private final Map<UUID, Long> lastSwingStaminaCost = new HashMap<>();
+    private final List<NamespacedKey> registeredRecipes = new ArrayList<>();
+    private ModuleContext moduleContext;
+    private long simulationTickSeconds = 10L;
 
     public SurvivalModule(PlayerProfileModule profiles, ItemModule itemModule) {
         this.profiles = profiles;
@@ -78,6 +85,7 @@ public final class SurvivalModule implements PlatinumModule {
     @Override public String displayName() { return "Platinum Survival, Health & Events"; }
 
     @Override public void enable(ModuleContext context) {
+        this.moduleContext = context;
         this.identities = itemModule.identities();
         this.medicalItems = new MedicalItemFactory(identities);
         if (!context.plugin().getConfig().getBoolean("core.modules.survival.enabled", true)) return;
@@ -85,9 +93,11 @@ public final class SurvivalModule implements PlatinumModule {
             registerMedicalRecipes(context);
         }
         context.registerListener(new SurvivalListener(context));
-        long seconds = Math.max(30L, context.plugin().getConfig().getLong("core.survival.tick-seconds", 60L));
-        context.runTaskTimer(() -> tickPlayers(context), seconds * 20L, seconds * 20L);
-        context.runTaskTimer(this::tickStamina, 20L, 20L);
+        simulationTickSeconds = Math.max(5L, Math.min(300L,
+                context.plugin().getConfig().getLong("core.survival.tick-seconds", 10L)));
+        long simulationTicks = simulationTickSeconds * 20L;
+        context.runTaskTimer(() -> tickPlayers(context), simulationTicks, simulationTicks);
+        context.runTaskTimer(() -> tickStamina(context), 20L, 20L);
         context.runTaskTimer(() -> tickEvents(context), 200L, 200L);
         Bukkit.getOnlinePlayers().forEach(this::initialise);
         context.plugin().getLogger().info("[Survival] Native thirst, injuries and world events enabled.");
@@ -120,6 +130,31 @@ public final class SurvivalModule implements PlatinumModule {
         recipe.shape(shape);
         ingredients.forEach(recipe::setIngredient);
         Bukkit.addRecipe(recipe);
+        registeredRecipes.add(key);
+    }
+
+    @Override
+    public void disable() {
+        if (moduleContext != null) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                try {
+                    moduleContext.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
+                    moduleContext.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+                } catch (RuntimeException failure) {
+                    reportFailure("event HUD cleanup", player, failure);
+                }
+            }
+        }
+        for (NamespacedKey key : registeredRecipes) Bukkit.removeRecipe(key);
+        registeredRecipes.clear();
+        bloodMoons.clear();
+        acidStorms.clear();
+        bloodMoonStarts.clear();
+        acidStormStarts.clear();
+        lastDamage.clear();
+        lastAcidExposure.clear();
+        lastJumpStaminaCost.clear();
+        lastSwingStaminaCost.clear();
     }
 
     private void initialise(Player player) {
@@ -136,6 +171,7 @@ public final class SurvivalModule implements PlatinumModule {
                 p.setStatistic(STAMINA_INITIALISED, 1);
             }
         } catch (IOException | RuntimeException ex) {
+            reportFailure("profile initialisation", player, ex);
             player.sendMessage("§cYour survival profile could not be loaded.");
         }
     }
@@ -194,14 +230,16 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
 
-    private void tickStamina() {
+    private void tickStamina(ModuleContext context) {
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             try {
                 PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
-                double stamina = Math.max(0.0D, Math.min(100.0D, profile.statistic(STAMINA)));
-                if (player.isSprinting()) stamina = Math.max(0.0D, stamina - com.platinum.Platinum.getInstance().getConfig().getDouble("core.survival.stamina.sprint-drain-per-second", 1.0D));
-                else stamina = Math.min(100.0D, stamina + com.platinum.Platinum.getInstance().getConfig().getDouble("core.survival.stamina.recovery-per-second", 2.0D));
+                double stamina = SurvivalTickMath.staminaAfter(
+                        profile.statistic(STAMINA), player.isSprinting(),
+                        context.plugin().getConfig().getDouble("core.survival.stamina.sprint-drain-per-second", 1.0D),
+                        context.plugin().getConfig().getDouble("core.survival.stamina.recovery-per-second", 2.0D),
+                        1.0D);
                 profile.setStatistic(STAMINA, stamina);
                 if (stamina <= 0.0D && player.isSprinting()) {
                     player.setSprinting(false);
@@ -210,7 +248,7 @@ public final class SurvivalModule implements PlatinumModule {
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Stamina: " + Math.round(stamina) + "%"));
                 }
             } catch (IOException | RuntimeException ex) {
-                com.platinum.Platinum.getInstance().getLogger().warning("[Survival] Stamina update failed: " + ex.getMessage());
+                reportFailure("stamina update", player, ex);
             }
         }
     }
@@ -221,10 +259,11 @@ public final class SurvivalModule implements PlatinumModule {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
-                double drain = Math.max(0, config.getDouble("core.survival.thirst.drain-per-minute", 0.8));
-                if (player.isSprinting()) drain *= config.getDouble("core.survival.thirst.sprint-multiplier", 1.8);
-                if (isHot(player)) drain *= config.getDouble("core.survival.thirst.heat-multiplier", 1.5);
-                double thirst = Math.max(0, Math.min(100, p.statistic(THIRST) - drain));
+                double drainPerMinute = Math.max(0.0D, config.getDouble("core.survival.thirst.drain-per-minute", 0.8D));
+                if (player.isSprinting()) drainPerMinute *= config.getDouble("core.survival.thirst.sprint-multiplier", 1.8D);
+                if (isHot(player)) drainPerMinute *= config.getDouble("core.survival.thirst.heat-multiplier", 1.5D);
+                double drain = SurvivalTickMath.scalePerMinute(drainPerMinute, simulationTickSeconds);
+                double thirst = Math.max(0.0D, Math.min(100.0D, p.statistic(THIRST) - drain));
                 p.setStatistic(THIRST, thirst);
                 if (thirst <= 0 && player.getHealth() > 1) {
                     player.damage(config.getDouble("core.survival.thirst.dehydration-damage", 1));
@@ -235,11 +274,15 @@ public final class SurvivalModule implements PlatinumModule {
                 double temperature = p.statistic(TEMPERATURE);
                 boolean hotEnvironment = isHot(player);
                 boolean coldEnvironment = isCold(player);
-                double target = hotEnvironment ? 39 : coldEnvironment ? 34 : 37;
+                double target = hotEnvironment
+                        ? config.getDouble("core.survival.temperature.hot-target", 39.0D)
+                        : coldEnvironment ? config.getDouble("core.survival.temperature.cold-target", 34.0D)
+                        : config.getDouble("core.survival.temperature.normal-target", 37.0D);
                 double insulation = temperatureProtection(player, hotEnvironment, coldEnvironment, config);
-                double temperatureChange = Math.min(0.25D, Math.abs(target - temperature)) * (1.0D - insulation);
-                double nextTemperature = temperature
-                        + Math.signum(target - temperature) * temperatureChange;
+                double temperatureChange = SurvivalTickMath.scalePerMinute(
+                        config.getDouble("core.survival.temperature.change-per-minute", 0.25D), simulationTickSeconds)
+                        * (1.0D - insulation);
+                double nextTemperature = SurvivalTickMath.moveTowards(temperature, target, temperatureChange);
                 p.setStatistic(TEMPERATURE, nextTemperature);
                 if (nextTemperature <= config.getDouble("core.survival.temperature.hypothermia-threshold", 35.0)) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 0, true, false, true));
@@ -262,13 +305,15 @@ public final class SurvivalModule implements PlatinumModule {
                             config.getDouble("core.survival.recovery.broken-arm-per-minute", 0.002D));
                     double concussionRecovery = Math.max(0.0D,
                             config.getDouble("core.survival.recovery.concussion-per-minute", 0.03D));
-                    p.setStatistic(SPRAIN, Math.max(0.0D, p.statistic(SPRAIN) - sprainRecovery));
-                    p.setStatistic(FRACTURE, Math.max(0.0D, p.statistic(FRACTURE) - fractureRecovery));
-                    p.setStatistic(BROKEN_ARM, Math.max(0.0D, p.statistic(BROKEN_ARM) - armRecovery));
-                    p.setStatistic(CONCUSSION, Math.max(0.0D, p.statistic(CONCUSSION) - concussionRecovery));
+                    p.setStatistic(SPRAIN, SurvivalTickMath.recover(p.statistic(SPRAIN), sprainRecovery, simulationTickSeconds));
+                    p.setStatistic(FRACTURE, SurvivalTickMath.recover(p.statistic(FRACTURE), fractureRecovery, simulationTickSeconds));
+                    p.setStatistic(BROKEN_ARM, SurvivalTickMath.recover(p.statistic(BROKEN_ARM), armRecovery, simulationTickSeconds));
+                    p.setStatistic(CONCUSSION, SurvivalTickMath.recover(p.statistic(CONCUSSION), concussionRecovery, simulationTickSeconds));
                 }
                 long now = System.currentTimeMillis();
-                if (p.statistic(BLEEDING) > 0 && now - lastDamage.getOrDefault(player.getUniqueId(), 0L) > 10_000) {
+                long bleedingInterval = Math.max(5L, Math.min(600L,
+                        config.getLong("core.survival.injuries.bleeding-damage-interval-seconds", 60L))) * 1_000L;
+                if (p.statistic(BLEEDING) > 0 && now - lastDamage.getOrDefault(player.getUniqueId(), 0L) >= bleedingInterval) {
                     player.damage(config.getDouble("core.survival.injuries.bleeding-damage", 1));
                     p.setStatistic(BLEEDING, Math.max(0, p.statistic(BLEEDING) - 1));
                     lastDamage.put(player.getUniqueId(), now);
@@ -279,10 +324,11 @@ public final class SurvivalModule implements PlatinumModule {
                 if (p.statistic(BROKEN_ARM) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
                 if (p.statistic(CONCUSSION) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
                 if (p.statistic(INFECTION) > 0) {
-                    double infectionMinutes = p.statistic(INFECTION_MINUTES) + 1.0D;
+                    double previousInfectionMinutes = Math.max(0.0D, p.statistic(INFECTION_MINUTES));
+                    double infectionMinutes = previousInfectionMinutes + simulationTickSeconds / 60.0D;
                     p.setStatistic(INFECTION_MINUTES, infectionMinutes);
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Infection: medical treatment required"));
-                    if (infectionMinutes % 5.0D == 0.0D) {
+                    if (SurvivalTickMath.crossedInterval(previousInfectionMinutes, infectionMinutes, 5.0D)) {
                         player.damage(config.getDouble("core.survival.injuries.infection-damage-per-stage", 0.5D)
                                 * Math.max(1.0D, p.statistic(INFECTION)));
                     }
@@ -294,7 +340,7 @@ public final class SurvivalModule implements PlatinumModule {
                     }
                 }
             } catch (IOException | RuntimeException ex) {
-                context.plugin().getLogger().warning("[Survival] Profile update failed: " + ex.getMessage());
+                reportFailure("player survival update", player, ex);
             }
         }
     }
@@ -324,7 +370,8 @@ public final class SurvivalModule implements PlatinumModule {
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)
                     && world.getTime() >= 13_000 && world.getTime() <= 23_000 && !bloodMoons.containsKey(world.getUID())
-                    && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.blood-moon-chance-per-check", 0.002)) {
+                    && random.nextDouble() < SurvivalTickMath.chance(context.plugin().getConfig()
+                    .getDouble("core.survival.events.blood-moon-chance-per-check", 0.002D))) {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
                 bloodMoonStarts.put(world.getUID(), now);
@@ -332,7 +379,8 @@ public final class SurvivalModule implements PlatinumModule {
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
                     && world.hasStorm() && !world.isThundering() && !acidStorms.containsKey(world.getUID())
-                    && random.nextDouble() < context.plugin().getConfig().getDouble("core.survival.events.acid-rain-chance-per-check", 0.02)) {
+                    && random.nextDouble() < SurvivalTickMath.chance(context.plugin().getConfig()
+                    .getDouble("core.survival.events.acid-rain-chance-per-check", 0.02D))) {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
                 acidStormStarts.put(world.getUID(), now);
@@ -431,6 +479,18 @@ public final class SurvivalModule implements PlatinumModule {
         return end != null && System.currentTimeMillis() < end && world.hasStorm() && !world.isThundering();
     }
 
+    private void reportFailure(String operation, Player player, Throwable failure) {
+        String playerId = player == null ? "unknown" : player.getUniqueId().toString();
+        String message = "Survival " + operation + " failed for player " + playerId + ".";
+        if (moduleContext != null) {
+            moduleContext.plugin().getLogger().warning(message + " " + failure.getMessage());
+            if (moduleContext.diagnostics() != null) {
+                moduleContext.diagnostics().record(DiagnosticSeverity.WARNING, "survival",
+                        DiagnosticPhase.RUNTIME, message, failure);
+            }
+        }
+    }
+
     private boolean isBloodMoon(World world) {
         return isBloodMoonActive(world);
     }
@@ -480,13 +540,18 @@ public final class SurvivalModule implements PlatinumModule {
         return Double.isFinite(value) ? Math.max(0.0D, Math.min(0.25D, value)) : 0.0D;
     }
 
-    private boolean isHot(Player p) {
-        Biome b = p.getLocation().getBlock().getBiome();
-        return b == Biome.DESERT || b == Biome.BADLANDS || b == Biome.SAVANNA;
+    private boolean isHot(Player player) {
+        String biome = player.getLocation().getBlock().getBiome().name();
+        return biome.contains("DESERT") || biome.contains("BADLANDS") || biome.contains("SAVANNA")
+                || biome.contains("NETHER") || biome.contains("BASALT")
+                || biome.contains("CRIMSON_FOREST") || biome.contains("WARPED_FOREST");
     }
-    private boolean isCold(Player p) {
-        String b = p.getLocation().getBlock().getBiome().name();
-        return b.contains("SNOW") || b.contains("FROZEN") || b.contains("GROVE") || b.contains("PEAK");
+
+    private boolean isCold(Player player) {
+        String biome = player.getLocation().getBlock().getBiome().name();
+        return biome.contains("SNOW") || biome.contains("FROZEN") || biome.contains("GROVE")
+                || biome.contains("PEAK") || biome.contains("ICE") || biome.contains("TAIGA")
+                || biome.contains("COLD_OCEAN");
     }
 
     private final class SurvivalListener implements Listener {
@@ -532,7 +597,7 @@ public final class SurvivalModule implements PlatinumModule {
                     .getDouble("core.survival.stamina.swing-cost", 1.5D));
         }
 
-        @EventHandler public void onFood(PlayerItemConsumeEvent e) {
+        @EventHandler(ignoreCancelled = true) public void onFood(PlayerItemConsumeEvent e) {
             Material food = e.getItem().getType();
             double chance = switch (food) {
                 case ROTTEN_FLESH -> 0.40D;
@@ -551,7 +616,7 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
-        @EventHandler public void onDrink(PlayerItemConsumeEvent e) {
+        @EventHandler(ignoreCancelled = true) public void onDrink(PlayerItemConsumeEvent e) {
             if (e.getItem().getType() != Material.POTION
                     || !(e.getItem().getItemMeta() instanceof PotionMeta meta)
                     || meta.getBasePotionType() != PotionType.WATER) return;
@@ -566,7 +631,8 @@ public final class SurvivalModule implements PlatinumModule {
 
         @EventHandler public void onMedicalUse(PlayerInteractEvent e) {
             Action action = e.getAction();
-            if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+            if ((action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK)
+                    || e.getHand() != EquipmentSlot.HAND) return;
             var held = e.getItem();
             if (held == null) return;
             String id = identities.identity(held).orElse("");
@@ -575,6 +641,14 @@ public final class SurvivalModule implements PlatinumModule {
             Player player = e.getPlayer();
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                Map<String, Double> beforeTreatment = Map.of(
+                        BLEEDING, p.statistic(BLEEDING),
+                        FRACTURE, p.statistic(FRACTURE),
+                        BROKEN_ARM, p.statistic(BROKEN_ARM),
+                        SPRAIN, p.statistic(SPRAIN),
+                        CONCUSSION, p.statistic(CONCUSSION),
+                        INFECTION, p.statistic(INFECTION),
+                        INFECTION_MINUTES, p.statistic(INFECTION_MINUTES));
                 boolean treated = switch (id) {
                     case MedicalItemFactory.BANDAGE -> {
                         if (p.statistic(BLEEDING) <= 0) yield false;
@@ -611,14 +685,19 @@ public final class SurvivalModule implements PlatinumModule {
                     player.sendMessage("§7This medical supply cannot treat any current condition.");
                     return;
                 }
+                try {
+                    profiles.profiles().save(player.getUniqueId());
+                } catch (IOException | RuntimeException saveFailure) {
+                    beforeTreatment.forEach(p::setStatistic);
+                    throw saveFailure;
+                }
                 if (held.getAmount() <= 1) {
-                    if (e.getHand() == EquipmentSlot.OFF_HAND) player.getInventory().setItemInOffHand(null);
-                    else player.getInventory().setItemInMainHand(null);
+                    player.getInventory().setItemInMainHand(null);
                 } else held.setAmount(held.getAmount() - 1);
                 player.sendMessage("§aTreatment successful. Your condition has improved.");
                 player.playSound(player.getLocation(), org.bukkit.Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.7f, 1.2f);
             } catch (IOException | RuntimeException ex) {
-                context.plugin().getLogger().warning("[Survival] Medical treatment failed: " + ex.getMessage());
+                reportFailure("medical treatment", player, ex);
                 player.sendMessage("§cTreatment failed. Your supply has not been consumed.");
             }
         }
@@ -666,7 +745,7 @@ public final class SurvivalModule implements PlatinumModule {
                     player.sendMessage("§4Your untreated wound has become infected.");
                 }
             } catch (IOException | RuntimeException ex) {
-                context.plugin().getLogger().warning("[Survival] Injury update failed: " + ex.getMessage());
+                reportFailure("injury update", player, ex);
             }
         }
 
