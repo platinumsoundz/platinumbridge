@@ -73,11 +73,15 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
 
     /** Read-only journal snapshot for staff reconciliation; no balances are changed. */
     public synchronized JournalSummary journalSummary() {
+        return summarize(journal.entries());
+    }
+
+    static JournalSummary summarize(java.util.List<EconomyJournal.Entry> entries) {
         int deposits = 0;
         int withdrawals = 0;
         BigDecimal depositTotal = BigDecimal.ZERO.setScale(2);
         BigDecimal withdrawalTotal = BigDecimal.ZERO.setScale(2);
-        for (EconomyJournal.Entry entry : journal.entries()) {
+        for (EconomyJournal.Entry entry : entries) {
             if (entry.deposit()) {
                 deposits++;
                 depositTotal = depositTotal.add(entry.amount());
@@ -86,8 +90,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 withdrawalTotal = withdrawalTotal.add(entry.amount());
             }
         }
-        return new JournalSummary(journal.entries().size(), deposits, withdrawals,
-                depositTotal, withdrawalTotal);
+        return new JournalSummary(entries.size(), deposits, withdrawals, depositTotal, withdrawalTotal);
     }
 
     public record JournalSummary(int transactionCount, int depositCount, int withdrawalCount,
