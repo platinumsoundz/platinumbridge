@@ -125,9 +125,41 @@ public final class QuestService implements Listener {
         Quest q=find(id);if(q==null)return false;
         PlayerProfile p=profile(player);
         if(p.longStatistic("quests."+id+".completed")==1 || !prerequisitesMet(p,id))return false;
-        long previous=p.longStatistic("quests."+id+".accepted");p.setLongStatistic("quests."+id+".accepted",1);
-        if(!persist(player,p)){p.setLongStatistic("quests."+id+".accepted",previous);return false;}
-        player.sendMessage(ChatColor.GREEN+"Quest accepted: "+q.title());return true;
+        String acceptedKey="quests."+id+".accepted",progressKey="quests."+id+".progress";
+        long previousAccepted=p.longStatistic(acceptedKey),previousProgress=p.longStatistic(progressKey);
+        long carried=Math.min(q.target(),Math.max(previousProgress,historicalProgress(p,id)));
+        p.setLongStatistic(acceptedKey,1L);
+        p.setLongStatistic(progressKey,carried);
+        if(carried>=q.target()){
+            p.setLongStatistic(acceptedKey,0L);
+            var reward=commitReward(player,p,"quests."+id+".completed",q.rewardXp(),"first_quest");
+            if(!reward.committed()){
+                p.setLongStatistic(acceptedKey,previousAccepted);
+                p.setLongStatistic(progressKey,previousProgress);
+                return false;
+            }
+            player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" Platinum XP");
+            notifyAchievement(player,reward.stagedValue());
+            try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
+            return true;
+        }
+        if(!persist(player,p)){
+            p.setLongStatistic(acceptedKey,previousAccepted);
+            p.setLongStatistic(progressKey,previousProgress);
+            return false;
+        }
+        player.sendMessage(ChatColor.GREEN+"Quest accepted: "+q.title());
+        if(carried>previousProgress)player.sendMessage(ChatColor.GRAY+"Previously recorded discoveries carried forward: "+carried+"/"+q.target());
+        return true;
+    }
+    private long historicalProgress(PlayerProfile profile,String questId) {
+        String key = switch (questId) {
+            case "explore_biome" -> "quests.exploration.discovered";
+            case "archaeology" -> "quests.archaeology.discovered";
+            case "treasure_hunter" -> "quests.treasure.discovered";
+            default -> "quests." + questId + ".progress";
+        };
+        return Math.max(0L, profile.longStatistic(key));
     }
     public boolean abandon(Player player,String id){
         Quest q=find(id);if(q==null)return false;
