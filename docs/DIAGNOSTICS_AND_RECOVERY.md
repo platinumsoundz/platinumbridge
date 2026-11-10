@@ -66,7 +66,16 @@
 - Developer-setting changes and denied capability requests are audited where the audit service is available.
 - The Nether Star System Diagnostics entry opens a searchable, paginated dashboard with clickable detail pages.
 - `/platinum diagnostics search <words> [page]` filters the same dashboard; `/platinum diagnostics <page>` navigates unfiltered results; `/platinum diagnostics report` refreshes the saved report.
-- Admin module/health/config checks are permission-gated. Configuration commands are read-only validation or controlled reload; they do not install or deploy anything.
+- `/platinum debug` is the short console-friendly overview. `/platinum debug help` lists the available sections.
+- `/platinum debug core` checks plugin lifecycle, server/API and Java versions, command bindings and menu-service initialisation.
+- `/platinum debug modules [page]` lists module states and their recorded last errors, 10 lines per page.
+- `/platinum debug integrations [page]` lists installed external plugins and enabled/disabled state, 10 lines per page. This is a presence check, not proof of compatibility or safe coexistence.
+- `/platinum debug errors [page]` lists the retained diagnostic collector entries, 10 lines per page, with severity counts and recovery markers. It includes all retained entries (up to the collector's 500-entry bound).
+- `/platinum debug storage` checks data-folder existence/writability and whether the latest diagnostic report exists. It does not write test files or prove that every store can save and reload.
+- `/platinum debug all [page]` combines core, modules, installed plugins, recorded diagnostics and storage checks into 10-line pages. Use the page number shown in the output to continue.
+- `/platinum debug test menu` and `/platinum debug test commands` remain available. Console cannot render a player's inventory or verify per-player permissions.
+- Debug commands are read-only and available to console. Player use requires `developer.diagnostics`. Admin module/health/config actions remain separately permission-gated. Configuration commands do not install or deploy anything.
+- Status labels describe the scope actually checked. Runtime gameplay, GUI rendering, individual player permission outcomes, deep persistence round-trips, integration compatibility and performance under load still require dedicated tests. The collector reports only conditions that code has detected and recorded; it cannot promise to find every latent bug.
 
 ## Automated test coverage added
 
