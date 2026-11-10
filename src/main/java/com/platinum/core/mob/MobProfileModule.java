@@ -43,6 +43,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         scaledKey = new NamespacedKey(plugin, "mob_profile_scaled");
         nameplateKey = new NamespacedKey(plugin, "mob_profile_nameplate");
         context.registerListener(this);
+        context.runTaskLater(this::refreshLoadedEntities, 1L);
         healthNameplateTask = context.runTaskTimer(this::refreshHealthNameplates, 10L, 10L);
     }
 
