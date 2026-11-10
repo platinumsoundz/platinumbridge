@@ -126,7 +126,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         participants.forEach(player -> player.sendMessage(ChatColor.GOLD + "Dungeon started: "
                 + (id.equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves."));
-        if (!spawnWave(runs.snapshot(runId))) {
+        boolean waveSpawned;
+        try { waveSpawned = spawnWave(runs.snapshot(runId)); }
+        catch (RuntimeException failure) {
+            plugin.getLogger().warning("Dungeon wave could not be prepared: " + failure.getMessage());
+            waveSpawned = false;
+        }
+        if (!waveSpawned) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
             leader.sendMessage(ChatColor.RED + "No safe, already-loaded area was available. No world changes were made.");
@@ -197,11 +203,19 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                     || !feet.isPassable() || !head.isPassable()
                     || feet.isLiquid() || head.isLiquid()
                     || hazardous(floor.getType()) || hazardous(feet.getType()) || hazardous(head.getType())
-                    || plugin.getPropertyModule().service().claimAt(candidate) != null
-                    || insideConfiguredSafeZone(candidate) || insideSpawnVillage(candidate)) continue;
+                    || insideClaim(candidate) || insideConfiguredSafeZone(candidate) || insideSpawnVillage(candidate)) continue;
             return candidate;
         }
         return null;
+    }
+
+    private boolean insideClaim(Location location) {
+        try {
+            return plugin.getPropertyModule().service().claimAt(location) != null;
+        } catch (RuntimeException unavailable) {
+            // Do not spawn hostile entities when property-protection state cannot be checked.
+            return true;
+        }
     }
 
     private boolean insideSpawnVillage(Location location) {
