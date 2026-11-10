@@ -31,6 +31,7 @@ class EconomyReconciliationSummaryTest {
         assertEquals(1, summary.withdrawalCount());
         assertEquals(1, summary.transferCount());
         assertEquals(new BigDecimal("4.00"), summary.transferVolume());
+        assertEquals(new BigDecimal("0.00"), summary.transferFeeBurned());
         assertEquals(new BigDecimal("12.00"), summary.depositTotal());
         assertEquals(new BigDecimal("3.25"), summary.withdrawalTotal());
         assertEquals(4, entries.size());
