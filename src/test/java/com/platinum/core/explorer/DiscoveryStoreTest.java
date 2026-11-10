@@ -44,6 +44,27 @@ class DiscoveryStoreTest {
     }
 
     @Test
+    void refusesInvalidRecordsAndPreservesOriginalHistory() throws Exception {
+        Path atlasDirectory = temporaryDirectory.resolve("atlas");
+        java.nio.file.Files.createDirectories(atlasDirectory);
+        Path file = atlasDirectory.resolve("discoveries.yml");
+        String original = """
+                discoveries:
+                  "00001":
+                    world: world
+                    profile: platinum
+                    discovery-id: village
+                    discovered-by: not-a-uuid
+                    discovered-at: invalid
+                """;
+        java.nio.file.Files.writeString(file, original);
+        DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
+
+        assertThrows(java.io.IOException.class, () -> store.load(100));
+        assertEquals(original, java.nio.file.Files.readString(file));
+    }
+
+    @Test
     void saveRejectsSnapshotsBeyondCapacity() {
         DiscoveryStore store = new DiscoveryStore(temporaryDirectory, Logger.getLogger("atlas-test"));
         List<DiscoveryRecord> records = java.util.stream.IntStream.range(0,
