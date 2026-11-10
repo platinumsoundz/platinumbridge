@@ -48,7 +48,7 @@ public final class QuestService implements Listener {
             "first_quest","Village Helper","first_friend","Friendly Face","party_founder","Party Leader",
             "guild_founder","Guild Founder","property_owner","Homesteader","decorator","Interior Designer",
             "challenge_first","Challenge Seeker");
-    public record QuestState(Quest quest,long progress,boolean accepted,boolean completed) {
+    public record QuestState(Quest quest,long progress,boolean accepted,boolean completed,boolean available) {
         public long remaining(){return Math.max(0,quest.target()-progress);}
     }
     private static final List<Achievement> ACHIEVEMENTS=List.of(
@@ -67,7 +67,12 @@ public final class QuestService implements Listener {
             new Challenge("weekly_explorer","Weekly Explorer","Discover ten new biomes this week.","explore_biome","weekly",10,150,Material.COMPASS),
             new Challenge("daily_crafter","Daily Artisan","Craft ten items today.","craft_item","daily",10,80,Material.CRAFTING_TABLE),
             new Challenge("weekly_event","Community Helper","Contribute to three world events this week.","event_participant","weekly",3,100,Material.CLOCK),
-            new Challenge("weekly_archaeology","Careful Excavator","Brush five suspicious blocks this week.","archaeology","weekly",5,120,Material.BRUSH));
+            new Challenge("weekly_archaeology","Careful Excavator","Brush five suspicious blocks this week.","archaeology","weekly",5,120,Material.BRUSH),
+            new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.TREASURE_CHEST));
+    private static final Map<String, Set<String>> QUEST_PREREQUISITES = Map.of(
+            "archaeology", Set.of("explore_biome"),
+            "treasure_hunter", Set.of("archaeology"),
+            "complete_dungeon", Set.of("treasure_hunter"));
     private static final List<Quest> QUESTS=List.of(
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
             new Quest("monster_hunter","Village Protector","Defeat three hostile monsters.",Material.IRON_SWORD,3,50),
@@ -79,7 +84,8 @@ public final class QuestService implements Listener {
             new Quest("event_participant","Community Spirit","Contribute to a world event.",Material.CLOCK,1,60),
             new Quest("interact_npc","Meet the Locals","Speak with a village resident.",Material.EMERALD,1,25),
             new Quest("survive_night","A Safe Night","Rest through a night in a bed.",Material.RED_BED,1,35),
-            new Quest("archaeology","Careful Excavation","Brush three suspicious sand or gravel blocks.",Material.BRUSH,3,80));
+            new Quest("archaeology","Careful Excavation","Brush three suspicious sand or gravel blocks.",Material.BRUSH,3,80),
+            new Quest("treasure_hunter","Buried Secrets","Discover a buried treasure chest.",Material.TREASURE_CHEST,1,100));
     private record AchievementGrant(String id, Achievement achievement, long previousFlag,
                                      long previousTotal, long previousPoints, ContentId cosmetic,
                                      boolean alreadyOwned) { }
@@ -114,12 +120,13 @@ public final class QuestService implements Listener {
         PlayerProfile profile=profile(player);
         return QUESTS.stream().map(q->new QuestState(q,profile.longStatistic("quests."+q.id()+".progress"),
                 profile.longStatistic("quests."+q.id()+".accepted")==1,
-                profile.longStatistic("quests."+q.id()+".completed")==1)).toList();
+                profile.longStatistic("quests."+q.id()+".completed")==1,
+                prerequisitesMet(profile,q.id()))).toList();
     }
     public boolean accept(Player player,String id){
         Quest q=find(id);if(q==null)return false;
         PlayerProfile p=profile(player);
-        if(p.longStatistic("quests."+id+".completed")==1)return false;
+        if(p.longStatistic("quests."+id+".completed")==1 || !prerequisitesMet(p,id))return false;
         long previous=p.longStatistic("quests."+id+".accepted");p.setLongStatistic("quests."+id+".accepted",1);
         if(!persist(player,p)){p.setLongStatistic("quests."+id+".accepted",previous);return false;}
         player.sendMessage(ChatColor.GREEN+"Quest accepted: "+q.title());return true;
@@ -134,6 +141,13 @@ public final class QuestService implements Listener {
         player.sendMessage(ChatColor.YELLOW+"Quest abandoned: "+q.title());return true;
     }
     private Quest find(String id){return QUESTS.stream().filter(q->q.id().equals(id)).findFirst().orElse(null);}
+    private boolean prerequisitesMet(PlayerProfile profile,String questId) {
+        return QUEST_PREREQUISITES.getOrDefault(questId, Set.of()).stream()
+                .allMatch(id -> profile.longStatistic("quests." + id + ".completed") == 1L);
+    }
+    public List<String> prerequisites(String questId) {
+        return List.copyOf(QUEST_PREREQUISITES.getOrDefault(questId, Set.of()));
+    }
     public List<AchievementState> achievements(Player player){
         PlayerProfile p=profile(player);return ACHIEVEMENTS.stream().map(a->new AchievementState(a,p.longStatistic("achievements."+a.id())==1)).toList();
     }
@@ -444,6 +458,36 @@ public final class QuestService implements Listener {
             advance(player, "archaeology");
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Archaeology objective could not be saved: " + failure.getMessage());
+        }
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onTreasureChestDiscover(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
+        Material type = event.getClickedBlock().getType();
+        if (type != Material.CHEST && type != Material.TRAPPED_CHEST) return;
+        org.bukkit.block.BlockState state = event.getClickedBlock().getState();
+        if (!(state instanceof org.bukkit.loot.Lootable lootable) || lootable.getLootTable() == null
+                || !"buried_treasure".equals(lootable.getLootTable().getKey().getKey())) return;
+        Player player = event.getPlayer();
+        try {
+            PlayerProfile profile = profile(player);
+            if (profile.longStatistic("quests.treasure.discovered") >= 64L) return;
+            var block = event.getClickedBlock();
+            String world = block.getWorld().getUID().toString().replace("-", "");
+            String key = "quests.treasure.blocks." + world + "."
+                    + block.getX() + "." + block.getY() + "." + block.getZ();
+            if (profile.longStatistic(key) != 0L) return;
+            long previous = profile.longStatistic("quests.treasure.discovered");
+            profile.setLongStatistic(key, 1L);
+            profile.setLongStatistic("quests.treasure.discovered", previous + 1L);
+            if (!persist(player, profile)) {
+                profile.setLongStatistic(key, 0L);
+                profile.setLongStatistic("quests.treasure.discovered", previous);
+                return;
+            }
+            advance(player, "discover_structure");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Treasure discovery could not be saved: " + failure.getMessage());
         }
     }
     @EventHandler(ignoreCancelled=true)
