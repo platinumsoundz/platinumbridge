@@ -2,9 +2,9 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 12 in progress — Event Director lifecycle/persistence, Zombie Horde/Blizzard/Heatwave adapters, atomic event XP claims, survival history and shelter foundations committed; other event types, contamination, medical stations and runtime acceptance remain. Build/test/JAR/runtime/Java-Bedrock verification remains open
+**Current work:** Batch 12 in progress — Event Director lifecycle/persistence, Zombie Horde/Blizzard/Heatwave/Toxic Fog adapters, atomic event XP claims, survival history and shelter foundations committed; Supply Drop, contamination, medical stations and runtime acceptance remain. Build/test/JAR/runtime/Java-Bedrock verification remains open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
-**Latest Batch 12 source checkpoint:** `8e1631caf2c9f9ef78f73f3a67f07912be8e3986`  
+**Latest Batch 12 source checkpoint:** `0468c262edba94da184a3a3f20796a2899f897d7`  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
@@ -67,11 +67,11 @@
 - Shared Event Director domain service covers ten declared event kinds, bounded/non-overlapping region reservations, preview/schedule/start/pause/resume/cancel, warning/active/resolution phases, capped participation and anti-AFK contribution rules, and one-time reward claim markers. Zombie Horde, Blizzard and Heatwave are the only event types with runtime adapters so far.
 - Event state is exported/restored with validation and persisted to `plugins/Platinum/events/director.yml` using staged writes, forced file contents, atomic replacement, 4 MiB bounds and backup recovery. Survival module loads on startup and saves periodically/shutdown. Zombie Horde warns players in the region, spawns capped waves only in loaded chunks, tags mobs, records in-region kill contribution and cleans up mobs at event end and on later chunk loads. Blizzard applies regional cooling with lit-campfire mitigation/objectives; Heatwave applies regional temperature/thirst pressure with water-bottle objectives.
 - Staff controls: `/platinum event list|preview|schedule|start|pause|resume|cancel` and `/platinum event type <type> on|off`; Nether Star staff Survival controls include the Event Director master toggle and prevent disabling the parent while events remain non-terminal.
-- Event Director and new event types are disabled by default. Zombie Horde, Blizzard and Heatwave are the only staff-enableable types. Zombie Horde spawns mobs but does not edit blocks or load chunks; the weather events apply profile effects only. Player XP claims use the shared atomic profile reward transaction. Supply Drop, Toxic Fog and terrain-event adapters remain unavailable.
+- Event Director and new event types are disabled by default. Zombie Horde, Blizzard, Heatwave and Toxic Fog are the only staff-enableable types. Zombie Horde spawns mobs but does not edit blocks or load chunks; the weather events apply profile effects only. Player XP claims use the shared atomic profile reward transaction. Supply Drop and terrain-event adapters remain unavailable.
 - Added profile-backed survival history counters and status display; added roof/enclosure shelter scoring and conservative Acid Rain exposure checks that do not load neighbouring chunks.
 - Added focused test source for lifecycle, anti-AFK contribution, reward idempotency, persistence/backup, survival history, shelter scoring and configuration bounds. Tests have not been verified as executed.
-- Latest inspected Gradle run `42784254210` and Maven run `42784253856` failed before job steps/logs were exposed; no compiler/test result or artifact exists.
-- Batch 12 is **not complete**. Next: add richer horde/weather objectives and HUD, implement Supply Drop and Toxic Fog adapters, contamination/disease and medical stations, then add terrain journal before any drought/flood/meteor edits. See [Batch 12 Progress](BATCH_12_PROGRESS.md).
+- Latest source-triggered Gradle run `42784671942` and Maven run `42784671936` were queued at the last check; earlier runs failed before job steps/logs were exposed. No compiler/test result or artifact is verified.
+- Batch 12 is **not complete**. Next: add richer event objectives and HUD, implement Supply Drop, contamination/disease and medical stations, then add terrain journal before any drought/flood/meteor edits. See [Batch 12 Progress](BATCH_12_PROGRESS.md).
 
 ## Owner rules
 
