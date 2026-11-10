@@ -143,22 +143,20 @@ public final class QuestService implements Listener {
             if(completed==1)continue;
             long next=Math.min(challenge.target(),progress+1);
             p.setLongStatistic(path+"progress",next);
-            if(next>=challenge.target())p.setLongStatistic(path+"completed",1);
-            long oldExperience=p.experience();int oldLevel=p.level();
+            ProfileRewardTransaction.Result<AchievementGrant> reward = null;
             if(next>=challenge.target()) {
-                try { plugin.getProgressionService().addExperience(p,challenge.rewardXp()); }
-                catch (RuntimeException failure) {
+                reward = commitReward(player,p,path+"completed",challenge.rewardXp(),"challenge_first");
+                if(!reward.committed()) {
                     p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);
-                    p.setLongStatistic(path+"completed",oldCompleted);p.setExperience(oldExperience);p.setLevel(oldLevel);
-                    plugin.getLogger().warning("Challenge XP reward could not be applied: "+failure.getMessage());
+                    p.setLongStatistic(path+"completed",oldCompleted);
                     continue;
                 }
+            } else if(!persist(player,p)) {
+                p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);
+                p.setLongStatistic(path+"completed",oldCompleted);
+                continue;
             }
-            AchievementGrant achievement=next>=challenge.target()?stageAchievement(p,"challenge_first"):null;
-            if(!persist(player,p)){
-                p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);p.setLongStatistic(path+"completed",oldCompleted);
-                p.setExperience(oldExperience);p.setLevel(oldLevel);rollbackAchievement(p,achievement);continue;
-            }
+            AchievementGrant achievement=reward==null?null:reward.stagedValue();
             if(next>=challenge.target()){
                 player.sendMessage(ChatColor.GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
                 notifyAchievement(player,achievement);
@@ -177,9 +175,10 @@ public final class QuestService implements Listener {
         String key="achievements."+id;long previousFlag=profile.longStatistic(key);
         if(previousFlag==1)return null;
         long total=profile.longStatistic("achievements.total"),points=profile.longStatistic("achievements.points");
+        long nextTotal=Math.addExact(total,1L),nextPoints=Math.addExact(points,10L);
         ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);boolean alreadyOwned=profile.ownsContent(cosmetic);
-        profile.setLongStatistic(key,1);profile.setLongStatistic("achievements.total",total+1);
-        profile.setLongStatistic("achievements.points",points+10L);profile.ownContent(cosmetic);
+        profile.setLongStatistic(key,1);profile.setLongStatistic("achievements.total",nextTotal);
+        profile.setLongStatistic("achievements.points",nextPoints);profile.ownContent(cosmetic);
         return new AchievementGrant(id,achievement,previousFlag,total,points,cosmetic,alreadyOwned);
     }
     private void rollbackAchievement(PlayerProfile profile,AchievementGrant grant){
@@ -202,6 +201,13 @@ public final class QuestService implements Listener {
         if(!persist(player,p)){rollbackAchievement(p,grant);return;}
         notifyAchievement(player,grant);
     }
+    private ProfileRewardTransaction.Result<AchievementGrant> commitReward(
+            Player player, PlayerProfile profile, String claimKey, long rewardXp, String achievementId) {
+        return ProfileRewardTransaction.commit(profile, claimKey, rewardXp, plugin.getProgressionService(),
+                () -> stageAchievement(profile, achievementId),
+                grant -> rollbackAchievement(profile, grant),
+                () -> persist(player, profile));
+    }
     private boolean persist(Player player,PlayerProfile profile){
         try{profiles.profiles().save(profile);return true;}
         catch(java.io.IOException failure){plugin.getLogger().warning("Quest/achievement profile save failed: "+failure.getMessage());return false;}
@@ -222,29 +228,21 @@ public final class QuestService implements Listener {
             long current=p.longStatistic("quests."+q.id()+".progress");
             long next=Math.min(q.target(),current+1);
             p.setLongStatistic("quests."+q.id()+".progress",next);
-            if(next>=q.target()){
-                p.setLongStatistic("quests."+q.id()+".completed",1);
-                p.setLongStatistic("quests."+q.id()+".accepted",0);
-            }
-            long oldExperience=p.experience();int oldLevel=p.level();
+            if(next>=q.target()) p.setLongStatistic("quests."+q.id()+".accepted",0);
+            ProfileRewardTransaction.Result<AchievementGrant> reward = null;
             if(next>=q.target()) {
-                try { plugin.getProgressionService().addExperience(p,q.rewardXp()); }
-                catch (RuntimeException failure) {
+                reward = commitReward(player,p,"quests."+q.id()+".completed",q.rewardXp(),"first_quest");
+                if(!reward.committed()) {
                     p.setLongStatistic("quests."+q.id()+".progress",current);
                     p.setLongStatistic("quests."+q.id()+".completed",0);
                     p.setLongStatistic("quests."+q.id()+".accepted",1);
-                    p.setExperience(oldExperience);p.setLevel(oldLevel);
-                    plugin.getLogger().warning("Quest XP reward could not be applied: "+failure.getMessage());
                     return;
                 }
-            }
-            AchievementGrant achievement=next>=q.target()?stageAchievement(p,"first_quest"):null;
-            if(!persist(player,p)){
+            } else if(!persist(player,p)) {
                 p.setLongStatistic("quests."+q.id()+".progress",current);
-                if(next>=q.target()){p.setLongStatistic("quests."+q.id()+".completed",0);p.setLongStatistic("quests."+q.id()+".accepted",1);}
-                p.setExperience(oldExperience);p.setLevel(oldLevel);rollbackAchievement(p,achievement);
                 return;
             }
+            AchievementGrant achievement=reward==null?null:reward.stagedValue();
             if(next>=q.target()){
                 player.sendMessage(ChatColor.GOLD+"Quest complete: "+q.title()+"! "+ChatColor.GREEN+"+"+q.rewardXp()+" Platinum XP");
                 notifyAchievement(player,achievement);
