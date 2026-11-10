@@ -506,6 +506,172 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
 
+    private void processEventDirector(ModuleContext context, long now) {
+        eventDirector.tick(now);
+        List<EventDirectorService.Snapshot> snapshots = eventDirector.snapshots();
+        Set<UUID> currentIds = new HashSet<>();
+        for (EventDirectorService.Snapshot snapshot : snapshots) {
+            UUID id = snapshot.plan().id();
+            currentIds.add(id);
+            EventDirectorService.Status previous = announcedEventStatuses.put(id, snapshot.status());
+            if (previous != snapshot.status()) announceEvent(snapshot, context);
+            if (snapshot.status() == EventDirectorService.Status.RESOLUTION
+                    || snapshot.status() == EventDirectorService.Status.COMPLETED
+                    || snapshot.status() == EventDirectorService.Status.CANCELLED) {
+                if (previous != snapshot.status()) cleanupHordeMobs(id);
+                lastHordeWave.remove(id);
+                continue;
+            }
+            if (snapshot.status() == EventDirectorService.Status.ACTIVE
+                    && snapshot.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE) {
+                spawnHordeWave(snapshot, now, context);
+            }
+        }
+        announcedEventStatuses.keySet().retainAll(currentIds);
+        lastHordeWave.keySet().retainAll(currentIds);
+    }
+
+    private void announceEvent(EventDirectorService.Snapshot snapshot, ModuleContext context) {
+        World world = Bukkit.getWorld(snapshot.plan().region().worldId());
+        if (world == null) return;
+        String title;
+        String subtitle;
+        String message;
+        switch (snapshot.status()) {
+            case WARNING -> {
+                title = "§cIncoming event";
+                subtitle = "§ePrepare your defences";
+                message = "§cA " + snapshot.plan().kind().name().replace('_', ' ')
+                        + " is approaching your area.";
+            }
+            case ACTIVE -> {
+                title = "§4EVENT ACTIVE";
+                subtitle = "§c" + snapshot.plan().kind().name().replace('_', ' ');
+                message = "§cThe event has begun. Work together to survive.";
+            }
+            case RESOLUTION -> {
+                title = "§6Event resolving";
+                subtitle = "§eSecure the area";
+                message = "§6The main event phase has ended. Clear remaining threats.";
+            }
+            case COMPLETED -> {
+                title = "§aEvent complete";
+                subtitle = "§fThank you for participating";
+                message = "§aThe event has ended. Eligible players can claim their reward.";
+            }
+            case CANCELLED -> {
+                title = "§7Event cancelled";
+                subtitle = "§fThe area is being cleared";
+                message = "§7The event was cancelled by staff.";
+            }
+            default -> { return; }
+        }
+        for (Player player : playersInEventRegion(world, snapshot.plan().region())) {
+            player.sendTitle(title, subtitle, 10, 60, 10);
+            player.sendMessage(message);
+        }
+    }
+
+    private List<Player> playersInEventRegion(World world, EventDirectorService.Region region) {
+        return world.getPlayers().stream().filter(player -> {
+            var location = player.getLocation();
+            return location.getBlockX() >= region.minX() && location.getBlockX() <= region.maxX()
+                    && location.getBlockY() >= region.minY() && location.getBlockY() <= region.maxY()
+                    && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
+        }).toList();
+    }
+
+    private void spawnHordeWave(EventDirectorService.Snapshot snapshot, long now, ModuleContext context) {
+        UUID eventId = snapshot.plan().id();
+        if (now - lastHordeWave.getOrDefault(eventId, 0L) < 10_000L) return;
+        World world = Bukkit.getWorld(snapshot.plan().region().worldId());
+        if (world == null) return;
+        List<Player> participants = playersInEventRegion(world, snapshot.plan().region());
+        if (participants.isEmpty()) return;
+        int current = countHordeMobs(world, eventId);
+        int global = countAllHordeMobs();
+        int available = Math.min(MAX_HORDE_MOBS_PER_EVENT - current,
+                MAX_HORDE_MOBS_GLOBAL - global);
+        int amount = Math.min(HORDE_MOBS_PER_WAVE, available);
+        if (amount <= 0) return;
+        EventDirectorService.Region region = snapshot.plan().region();
+        int spawned = 0;
+        for (int attempt = 0; attempt < amount * 8 && spawned < amount; attempt++) {
+            int x = region.minX() + random.nextInt(region.maxX() - region.minX() + 1);
+            int z = region.minZ() + random.nextInt(region.maxZ() - region.minZ() + 1);
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+            int y = world.getHighestBlockYAt(x, z) + 1;
+            if (y < region.minY() || y + 1 > region.maxY()) continue;
+            var ground = world.getBlockAt(x, y - 1, z);
+            var feet = world.getBlockAt(x, y, z);
+            var head = world.getBlockAt(x, y + 1, z);
+            if (!ground.getType().isSolid() || !feet.isPassable() || !head.isPassable()) continue;
+            org.bukkit.Location spawn = new org.bukkit.Location(world, x + 0.5D, y, z + 0.5D);
+            if (participants.stream().anyMatch(player -> player.getLocation().distanceSquared(spawn) < 100.0D)) {
+                continue;
+            }
+            try {
+                org.bukkit.entity.Zombie zombie = (org.bukkit.entity.Zombie) world.spawnEntity(
+                        spawn, org.bukkit.entity.EntityType.ZOMBIE);
+                zombie.getPersistentDataContainer().set(eventMobKey,
+                        org.bukkit.persistence.PersistentDataType.STRING, eventId.toString());
+                zombie.setRemoveWhenFarAway(true);
+                zombie.setCustomName("§cHorde Zombie");
+                zombie.setCustomNameVisible(false);
+                spawned++;
+            } catch (RuntimeException spawnFailure) {
+                reportFailure("zombie horde spawn", null, spawnFailure);
+                break;
+            }
+        }
+        lastHordeWave.put(eventId, now);
+    }
+
+    private int countHordeMobs(World world, UUID eventId) {
+        if (eventMobKey == null) return 0;
+        int count = 0;
+        for (org.bukkit.entity.Zombie zombie : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
+            String owner = zombie.getPersistentDataContainer().get(eventMobKey,
+                    org.bukkit.persistence.PersistentDataType.STRING);
+            if (eventId.toString().equals(owner)) count++;
+        }
+        return count;
+    }
+
+    private int countAllHordeMobs() {
+        int count = 0;
+        for (World world : Bukkit.getWorlds()) {
+            if (eventMobKey == null) break;
+            for (org.bukkit.entity.Zombie zombie : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
+                if (zombie.getPersistentDataContainer().has(eventMobKey,
+                        org.bukkit.persistence.PersistentDataType.STRING)) count++;
+            }
+        }
+        return count;
+    }
+
+    private void cleanupHordeMobs(UUID eventId) {
+        if (eventMobKey == null) return;
+        String id = eventId.toString();
+        for (World world : Bukkit.getWorlds()) {
+            for (org.bukkit.entity.Zombie zombie : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
+                String owner = zombie.getPersistentDataContainer().get(eventMobKey,
+                        org.bukkit.persistence.PersistentDataType.STRING);
+                if (id.equals(owner)) zombie.remove();
+            }
+        }
+    }
+
+    private void cleanupAllEventMobs() {
+        if (eventMobKey == null) return;
+        for (World world : Bukkit.getWorlds()) {
+            for (org.bukkit.entity.Zombie zombie : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
+                if (zombie.getPersistentDataContainer().has(eventMobKey,
+                        org.bukkit.persistence.PersistentDataType.STRING)) zombie.remove();
+            }
+        }
+    }
+
     private void tickEvents(ModuleContext context) {
         if (!isFeatureEnabled("world-events")) {
             for (Player player : Bukkit.getOnlinePlayers()) {
