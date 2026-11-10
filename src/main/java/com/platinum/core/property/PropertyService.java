@@ -124,7 +124,8 @@ public final class PropertyService implements Listener {
         if(world==null||!y.contains(path+".x"))return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
-        boolean teleported=actor.teleport(target);if(teleported)try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");}catch(RuntimeException ignored){}\n        return teleported;
+        boolean teleported=actor.teleport(target);if(teleported)try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");}catch(RuntimeException ignored){}
+        return teleported;
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
     public synchronized boolean placeFurniture(Player actor,String style){
@@ -233,7 +234,8 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
-    private void audit(Player player,String action,String target,String status,String detail){try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(player.getName(),player.getUniqueId(),action,target,status,detail);}catch(RuntimeException ignored){}}\n    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
+    private void audit(Player player,String action,String target,String status,String detail){try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(player.getName(),player.getUniqueId(),action,target,status,detail);}catch(RuntimeException ignored){}}
+    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
             Files.createDirectories(file.toPath().getParent());
