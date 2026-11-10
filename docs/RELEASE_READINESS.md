@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batches 0–10 source implementation scopes complete; Batch 10 source completion is recorded. Build/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_10_COMPLETION.md` for the current handover.  
+**Latest documented source tranche:** Batches 0–11 source implementation scopes complete; Batch 11 adds atomic player transfers, guild treasury and durable player marketplace settlement/mailbox. Build/test/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_11_COMPLETION.md` for the current handover.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0 through Batch 10 source/hardening scopes are complete for their documented boundaries. Batch 10 adds the unified character build/profession journey, atomic quest/challenge profile rewards, live-session privacy-aware leaderboards and coordinated HUD services; its source completion does not close build or runtime verification. Batch 6 adds the spawn-village/player-journey/community/property systems; Batch 7 adds the first world/adventure vertical slice; Batch 8 isolates legacy mechanics and reward-ledger startup failures; Batch 9 closes Adventure/Vehicle configuration, module/feature readiness, spawn-village safety and menu source-audit findings. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
+Batch 0 through Batch 11 source/hardening scopes are complete for their documented boundaries. Batch 10 adds the unified character build/profession journey, atomic quest/challenge profile rewards, live-session privacy-aware leaderboards and coordinated HUD services. Batch 11 adds journalled multi-account transfers, per-account receipts, guild banking, fee destruction, marketplace offers/listings, settlement recovery and a durable item mailbox. These source completions do not close build or runtime verification. Batch 6 adds the spawn-village/player-journey/community/property systems; Batch 7 adds the first world/adventure vertical slice; Batch 8 isolates legacy mechanics and reward-ledger startup failures; Batch 9 closes Adventure/Vehicle configuration, module/feature readiness, spawn-village safety and menu source-audit findings. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
 
 ## 2. Evidence labels
 
@@ -168,7 +168,7 @@ A private test candidate is not public release and does not authorise MineKeep i
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
 2. Harden profile persistence, schema versioning, atomic writes and restart recovery.
 3. Audit Nether Star menu click paths and permission boundaries.
-4. Complete economy/shop transaction safety and durable player trade escrow before enabling public trading.
+4. Complete remaining economy/shop transaction safety and verify durable player trade escrow before enabling public trading; Batch 11 marketplace sales are separate from the still-disabled general item-trade module.
 5. Finish survival, combat and Forge failure handling; keep incomplete features disabled.
 6. Prepare a private test candidate when source and verification evidence are ready, then request Owner approval.
 
