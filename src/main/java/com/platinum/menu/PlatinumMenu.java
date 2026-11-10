@@ -808,6 +808,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Dungeon lobbies/runs: " + activeDungeonRuns,
                 "World-event contributions advance your Community Spirit quest.",
                 "Dungeon templates and live wave adapters remain gated for staging."));
+        inventory.setItem(41, button(Material.COBWEB, ChatColor.GOLD + "Expedition • Forgotten Crypt",
+                "Three cooperative enemy waves.", "Nearby online party members join automatically.",
+                "Uses already-loaded safe ground; no blocks or terrain are changed."));
+        inventory.setItem(42, button(Material.IRON_SWORD, ChatColor.RED + "Arena Trial",
+                "Three cooperative enemy waves with a tougher mix.", "Nearby online party members join automatically.",
+                "Uses already-loaded safe ground; no blocks or terrain are changed."));
         inventory.setItem(43, button(Material.NETHER_STAR, ChatColor.LIGHT_PURPLE + "Achievements",
                 "View your unlocked milestones."));
         inventory.setItem(49, button(Material.ARROW, ChatColor.YELLOW + "Back"));
@@ -817,6 +823,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleQuestClick(Player player, int slot) {
         if (slot == 49) { openMain(player); return; }
         if (slot == 43) { openAchievements(player); return; }
+        if (slot == 41 || slot == 42) {
+            try {
+                plugin.getQuestModule().dungeonService().start(player, slot == 41 ? "crypt" : "arena");
+            } catch (RuntimeException failure) {
+                player.sendMessage(ChatColor.RED + "Dungeon services are unavailable.");
+            }
+            openQuestBoard(player);
+            return;
+        }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 17};
         var states = plugin.getQuestModule().service().states(player);
         for (int i = 0; i < slots.length && i < states.size(); i++) {
