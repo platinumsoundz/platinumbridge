@@ -535,7 +535,8 @@ public final class SurvivalModule implements PlatinumModule {
                 cleanupHordeMobs(id);
                 continue;
             }
-            if (snapshot.status() == EventDirectorService.Status.RESOLUTION
+            if (snapshot.status() == EventDirectorService.Status.PAUSED
+                    || snapshot.status() == EventDirectorService.Status.RESOLUTION
                     || snapshot.status() == EventDirectorService.Status.COMPLETED
                     || snapshot.status() == EventDirectorService.Status.CANCELLED) {
                 if (previous != snapshot.status()) cleanupHordeMobs(id);
@@ -568,6 +569,11 @@ public final class SurvivalModule implements PlatinumModule {
                 title = "§4EVENT ACTIVE";
                 subtitle = "§c" + snapshot.plan().kind().name().replace('_', ' ');
                 message = "§cThe event has begun. Work together to survive.";
+            }
+            case PAUSED -> {
+                title = "§7Event paused";
+                subtitle = "§fAwaiting staff resume";
+                message = "§7The event has been paused by staff.";
             }
             case RESOLUTION -> {
                 title = "§6Event resolving";
