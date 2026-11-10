@@ -18,6 +18,25 @@ core:
       notify: true
       # Empty by default. Add world-space cuboids only after confirming the target world and coordinates.
       regions: []
+    boss-phases:
+      enabled: true
+    elemental-multipliers:
+      fire: 1.0
+      ice: 1.0
+      lightning: 1.0
+      poison: 1.0
+      wither: 1.0
+      water: 1.0
+      arcane: 1.0
+      physical: 1.0
+  gathering:
+    require-sneak: true
+    maximum-chain-blocks: 8
+    maximum-radius: 4
+    safe-vein-mining:
+      enabled: false
+    tree-felling:
+      enabled: false
   equipment:
     armor-set-bonuses:
       # Vanilla armour already has mitigation; additional set bonuses are deliberately off until balanced.
