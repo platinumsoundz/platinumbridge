@@ -1,7 +1,7 @@
 package com.platinum.core.quest;
 
 import com.platinum.Platinum;
-import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.PlayerProfile;\nimport com.platinum.core.content.ContentId;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.ChatColor;
@@ -27,6 +27,11 @@ public final class QuestService implements Listener {
     public record Challenge(String id,String title,String description,String objective,String period,long target,int rewardXp,Material icon) { }
     public record ChallengeState(Challenge challenge,long progress,boolean completed) { }
     public record AchievementState(Achievement achievement,boolean unlocked) { }
+    public record TitleState(String id,String name,boolean unlocked,boolean selected) { }
+    private static final java.util.Map<String,String> TITLES=java.util.Map.of(
+            "first_quest","Village Helper","first_friend","Friendly Face","party_founder","Party Leader",
+            "guild_founder","Guild Founder","property_owner","Homesteader","decorator","Interior Designer",
+            "challenge_first","Challenge Seeker");
     public record QuestState(Quest quest,long progress,boolean accepted,boolean completed) {
         public long remaining(){return Math.max(0,quest.target()-progress);}
     }
@@ -76,6 +81,28 @@ public final class QuestService implements Listener {
     private Quest find(String id){return QUESTS.stream().filter(q->q.id().equals(id)).findFirst().orElse(null);}
     public List<AchievementState> achievements(Player player){
         PlayerProfile p=profile(player);return ACHIEVEMENTS.stream().map(a->new AchievementState(a,p.longStatistic("achievements."+a.id())==1)).toList();
+    }
+    public List<TitleState> titleStates(Player player){
+        PlayerProfile p=profile(player);
+        return TITLES.entrySet().stream().map(entry -> new TitleState(entry.getKey(),entry.getValue(),
+                p.longStatistic("achievements."+entry.getKey())==1,
+                p.longStatistic("titles.selected."+entry.getKey())==1)).toList();
+    }
+    public boolean selectTitle(Player player,String id){
+        if(!TITLES.containsKey(id))return false;
+        PlayerProfile p=profile(player);
+        if(p.longStatistic("achievements."+id)!=1)return false;
+        java.util.Map<String,Long> previous=new java.util.LinkedHashMap<>();
+        for(String titleId:TITLES.keySet()){
+            String key="titles.selected."+titleId;previous.put(key,p.longStatistic(key));p.setLongStatistic(key,titleId.equals(id)?1:0);
+        }
+        if(!persist(player,p)){previous.forEach(p::setLongStatistic);return false;}
+        player.sendMessage(ChatColor.GOLD+"Selected title: "+TITLES.get(id));return true;
+    }
+    public List<ContentId> unlockedCosmetics(Player player){
+        PlayerProfile p=profile(player);
+        return TITLES.keySet().stream().map(id -> ContentId.parse("platinum:cosmetic/"+id))
+                .filter(p::ownsContent).toList();
     }
     public List<ChallengeState> challengeStates(Player player){
         PlayerProfile p=profile(player);List<ChallengeState> states=new java.util.ArrayList<>();
@@ -128,7 +155,7 @@ public final class QuestService implements Listener {
         try{p=profile(player);}catch(RuntimeException failure){return;}
         String key="achievements."+id;if(p.longStatistic(key)==1)return;
         long total=p.longStatistic("achievements.total"),points=p.longStatistic("achievements.points");
-        p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);p.setLongStatistic("achievements.points",points+10L);
+        p.setLongStatistic(key,1);p.setLongStatistic("achievements.total",total+1);p.setLongStatistic("achievements.points",points+10L);\n        ContentId cosmetic=ContentId.parse("platinum:cosmetic/"+id);p.ownContent(cosmetic);
         if(!persist(player,p)){p.setLongStatistic(key,0);p.setLongStatistic("achievements.total",total);p.setLongStatistic("achievements.points",points);return;}
         player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title()+" (+10 points)");
     }
