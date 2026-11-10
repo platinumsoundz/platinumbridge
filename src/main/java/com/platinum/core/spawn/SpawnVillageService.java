@@ -89,7 +89,8 @@ public final class SpawnVillageService implements Listener {
     private final Map<UUID, Deque<Change>> redo = new HashMap<>();
     private final Map<UUID, List<Change>> sessionChanges = new HashMap<>();
     private final Map<UUID,Long> lastActivityNanos = new HashMap<>();
-    private final Map<UUID,Integer> previewedVersion = new HashMap<>();
+    private record Preview(int version,String regionSignature) { }
+    private final Map<UUID,Preview> previewedVersion = new HashMap<>();
     private final Map<UUID,ApplyJob> applyJobs = new HashMap<>();
     private record AppliedBlock(World world,int x,int y,int z,String before,String after) { }
     private final class ApplyJob {
@@ -98,6 +99,7 @@ public final class SpawnVillageService implements Listener {
         private final int perTick; private int index; private int skipped; private BukkitTask task;
         private ApplyJob(Player actor,int version,Bounds region,List<Map<?,?>> blocks,int perTick){this.actor=actor;this.version=version;this.region=region;this.blocks=blocks;this.perTick=perTick;}
         private void tick(){
+            if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")){finish(false,new IllegalStateException("developer permission revoked"));return;}
             int processed=0;
             try{
                 while(index<blocks.size()&&processed<perTick){
@@ -380,6 +382,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result spawnVillageNpcs(Player actor) {
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))
             return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();
@@ -427,6 +430,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result preview(Player actor) {
+        if (!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if (!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))
             return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();
@@ -442,7 +446,7 @@ public final class SpawnVillageService implements Listener {
             region.world().spawnParticle(Particle.HAPPY_VILLAGER,x+0.5,y+0.5,z+0.5,1,0,0,0,0);
             shown++;
         }
-        previewedVersion.put(actor.getUniqueId(),version);touch(actor.getUniqueId());
+        previewedVersion.put(actor.getUniqueId(),new Preview(version,regionSignature(region)));touch(actor.getUniqueId());
         return new Result(true,"Previewed version "+version+" ("+blocks.size()+" blueprint blocks; particle preview capped at 512). You can now confirm Apply.",shown);
     }
 
@@ -453,7 +457,7 @@ public final class SpawnVillageService implements Listener {
         if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
         YamlConfiguration yaml=loadBlueprints();
         int version=yaml.getInt("latest-version",0);
-        if(!java.util.Objects.equals(previewedVersion.get(actor.getUniqueId()),version))
+        if(!java.util.Objects.equals(previewedVersion.get(actor.getUniqueId()),new Preview(version,regionSignature(region))))
             return new Result(false,"Preview the latest blueprint before confirming Apply.",0);
         if(applyJobs.containsKey(actor.getUniqueId()))return new Result(false,"A village apply is already running.",0);
         List<Map<?,?>> blocks=yaml.getMapList("versions."+version+".blocks");
@@ -465,6 +469,7 @@ public final class SpawnVillageService implements Listener {
         return new Result(true,"Apply scheduled. Up to "+perTick+" blocks are processed per tick; only air is filled. Progress and rollback status will be reported in chat.",0);
     }
 
+    private String regionSignature(Bounds b){return b.world().getUID()+":"+b.minX()+":"+b.minY()+":"+b.minZ()+":"+b.maxX()+":"+b.maxY()+":"+b.maxZ();}
     private int rollback(List<AppliedBlock> applied){
         int reverted=0;
         for(int i=applied.size()-1;i>=0;i--){
@@ -597,7 +602,10 @@ public final class SpawnVillageService implements Listener {
     public void onWandDrop(PlayerDropItemEvent event){if(isRegionWand(event.getItemDrop().getItemStack()))event.setCancelled(true);}
     private boolean isRegionWand(ItemStack item){return item!=null&&item.getType()==Material.GOLDEN_HOE&&item.getItemMeta()!=null
             &&item.getItemMeta().getPersistentDataContainer().has(regionWandKey,org.bukkit.persistence.PersistentDataType.BYTE);}
-    @EventHandler(priority=EventPriority.MONITOR) public void onWorldChange(PlayerChangedWorldEvent event){if(editing.contains(event.getPlayer().getUniqueId()))endEditSession(event.getPlayer(),"Edit Mode ended after changing worlds");}
+    @EventHandler(priority=EventPriority.MONITOR) public void onWorldChange(PlayerChangedWorldEvent event){
+        UUID id=event.getPlayer().getUniqueId();cancelApply(id);
+        if(editing.contains(id))endEditSession(event.getPlayer(),"Edit Mode ended after changing worlds");
+    }
     @EventHandler(priority=EventPriority.MONITOR) public void onQuit(PlayerQuitEvent event) {
         UUID id=event.getPlayer().getUniqueId();cancelApply(id);previewedVersion.remove(id);cornerOne.remove(id);cornerTwo.remove(id);
         List<Change> pending=sessionChanges.get(id);
