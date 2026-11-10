@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 10 source scope complete; Batch 11 is next. Build/test/JAR/runtime/Java-Bedrock verification remains open
+**Current work:** Batch 11 source scope complete; Batch 12 is next. Build/test/JAR/runtime/Java-Bedrock verification remains open
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
@@ -15,7 +15,7 @@
 
 - The four-phase, 24-batch plan is now documented in [PHASED_BUILD_ROADMAP.md](PHASED_BUILD_ROADMAP.md); [ROADMAP.md](../ROADMAP.md) links to it as the canonical delivery plan.
 - Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
-- Latest Maven and Gradle workflow runs (42774993687 and 42774993764) failed before job steps/logs were available; no artifact was produced. Treat this as runner/setup failure, not a compiler result.
+- Latest Maven and Gradle workflow runs for Batch 11 (42777603638 and 42777604242) failed before job steps/logs were exposed; no artifact was produced. Treat this as runner/setup failure, not a compiler result.
 - Batch 9 source scope is complete: Adventure/Vehicle typed config and parent-child toggle safety; module-vs-feature readiness diagnostics; spawn-village bounds, saved-destination and hazard checks; diagnostics permission/null hardening; static 44-page dispatch audit; Adventure status-card click feedback. A real build/JAR and disposable Paper boot remain open release gates.
 - The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
@@ -45,6 +45,19 @@
 - Static menu audit: 48/48 declared pages have central dispatch cases. Focused tests were added for leaderboard ranking/privacy, atomic reward claims/rollback/overflow and profile persistence of cooldown/privacy settings.
 - Completion record: [Batch 10 Completion](BATCH_10_COMPLETION.md).
 - Verification remains open: tests have not been verified as executed; latest Maven/Gradle runs failed before steps/logs were available and no artifact was produced. No clean build, JAR/checksum, Paper runtime acceptance, Java/Bedrock device acceptance or MineKeep compatibility is claimed.
+
+## Batch 11 — SOURCE COMPLETE (verification open)
+
+- Native economy transfers are atomic across sender, recipient and optional fee account; marketplace fees can be destroyed in the same journalled transaction. Journal recovery validates saved transition metadata while allowing later transactions to advance live balances.
+- Added per-account player receipt history, /platinum pay and staff economy analytics for deposits, withdrawals, transfer volume and fees destroyed.
+- Added deterministic guild treasury accounts. Deposits and owner/officer withdrawals use one atomic transfer; the final guild departure is blocked if the treasury is non-zero or cannot be verified. Party departure remains unrelated to treasury funds.
+- Added player marketplace listings, search/category filters, buy-now, buyer offers, seller offer management, expiry, fee burn, settlement recovery, receipts and persistent item mailbox.
+- Added Nether Star marketplace browse/confirm UI; player commands for listings, offers, mailbox and receipts; staff analytics and settlement reconciliation.
+- Listing item removal is saved before activation; mailbox items are saved before their parcel is marked delivered. Marketplace ledger writes are rollback-safe, forced to disk, atomically replaced and backed up. File and record counts are bounded.
+- Focused test source covers journal transfers/fee burns/receipt history, summary analytics, listing settlement, offers, cancellations, duplicate and simultaneous reservations, backup recovery and mailbox delivery idempotency. Test execution is not verified.
+- Scope boundaries: physical in-world stalls and a separate reserved-funds global buy-order book are deferred; fixed-price listings and buyer offers provide the initial sell/bid workflow. Seasonal/supply-demand pricing is deferred. General item trading remains separately gated.
+- Completion record: [Batch 11 Completion](BATCH_11_COMPLETION.md).
+- Latest hosted build runs failed before steps/logs were available and produced no artifact. No verified clean build, JAR/checksum, Paper startup, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 
 ## Owner rules
 
