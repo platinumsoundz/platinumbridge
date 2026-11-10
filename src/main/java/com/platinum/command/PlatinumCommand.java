@@ -79,6 +79,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleSurvival(sender, args);
             return true;
         }
+        if (args.length > 0 && "event".equalsIgnoreCase(args[0])) {
+            handleEventDirector(sender, args);
+            return true;
+        }
         if (args.length > 0 && "config".equalsIgnoreCase(args[0])) {
             handleConfigCommand(sender, args);
             return true;
@@ -302,6 +306,133 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival [status|give]");
     }
 
+
+    private void handleEventDirector(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.config")) return;
+        var survival = plugin.getSurvivalModule();
+        if (survival == null || plugin.getModuleRegistry().stateOf("survival")
+                != com.platinum.core.module.ModuleState.ENABLED) {
+            sender.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+            return;
+        }
+        var director = survival.eventDirector();
+        if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(ChatColor.GOLD + "World Event Director");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event list");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event preview <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event schedule <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event start|pause|resume|cancel <event-id>");
+            sender.sendMessage(ChatColor.GRAY + "Events are disabled until core.survival.event-director.enabled is approved.");
+            return;
+        }
+        if (!plugin.getConfig().getBoolean("core.survival.event-director.enabled", false)) {
+            sender.sendMessage(ChatColor.RED + "The Event Director is disabled in configuration.");
+            return;
+        }
+        String action = args[1].toLowerCase(java.util.Locale.ROOT);
+        if ("list".equals(action) && args.length == 2) {
+            var snapshots = director.snapshots();
+            sender.sendMessage(ChatColor.GOLD + "World Events • " + snapshots.size());
+            if (snapshots.isEmpty()) sender.sendMessage(ChatColor.GRAY + "No scheduled or recent events.");
+            for (var snapshot : snapshots) {
+                sender.sendMessage(ChatColor.YELLOW + snapshot.plan().id() + ChatColor.WHITE + " • "
+                        + snapshot.plan().kind().name() + " • " + snapshot.status().name()
+                        + " • " + snapshot.participants() + " participants");
+            }
+            return;
+        }
+        if ("preview".equals(action) || "schedule".equals(action)) {
+            if (args.length != 13) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum event " + action
+                        + " <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
+                return;
+            }
+            com.platinum.core.survival.EventDirectorService.Kind kind;
+            try {
+                kind = com.platinum.core.survival.EventDirectorService.Kind.valueOf(
+                        args[2].toUpperCase(java.util.Locale.ROOT).replace('-', '_'));
+            } catch (IllegalArgumentException invalid) {
+                sender.sendMessage(ChatColor.RED + "Unknown event type.");
+                return;
+            }
+            String typeKey = kind.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+            if (!plugin.getConfig().getBoolean("core.survival.event-types." + typeKey, false)) {
+                sender.sendMessage(ChatColor.RED + "That event type is disabled in configuration.");
+                return;
+            }
+            org.bukkit.World world = Bukkit.getWorld(args[3]);
+            if (world == null) {
+                sender.sendMessage(ChatColor.RED + "The world must already be loaded; events never load chunks to preview.");
+                return;
+            }
+            try {
+                int minX = Integer.parseInt(args[4]);
+                int minY = Integer.parseInt(args[5]);
+                int minZ = Integer.parseInt(args[6]);
+                int maxX = Integer.parseInt(args[7]);
+                int maxY = Integer.parseInt(args[8]);
+                int maxZ = Integer.parseInt(args[9]);
+                long delayMinutes = Long.parseLong(args[10]);
+                int intensity = Integer.parseInt(args[11]);
+                if (args.length != 12 || delayMinutes < 0L || delayMinutes > 10_080L
+                        || minY < world.getMinHeight() || maxY >= world.getMaxHeight()) {
+                    throw new IllegalArgumentException("Bounds or delay outside limits.");
+                }
+                long now = System.currentTimeMillis();
+                long scheduledAt = Math.addExact(now, Math.multiplyExact(delayMinutes, 60_000L));
+                var plan = new com.platinum.core.survival.EventDirectorService.Plan(
+                        java.util.UUID.randomUUID(), kind,
+                        new com.platinum.core.survival.EventDirectorService.Region(
+                                world.getUID(), minX, minY, minZ, maxX, maxY, maxZ),
+                        intensity, scheduledAt, 60_000L, 300_000L, 60_000L);
+                if ("preview".equals(action)) {
+                    director.preview(plan);
+                    sender.sendMessage(ChatColor.GREEN + "Preview valid: " + kind.name()
+                            + " • " + world.getName() + " • intensity " + intensity
+                            + " • " + delayMinutes + " minute delay • bounded non-destructive region.");
+                } else {
+                    director.schedule(plan);
+                    survival.saveEventDirectorState();
+                    sender.sendMessage(ChatColor.GREEN + "Event scheduled. ID: " + plan.id());
+                }
+            } catch (NumberFormatException | ArithmeticException | IllegalArgumentException invalid) {
+                sender.sendMessage(ChatColor.RED + "Invalid region, delay or intensity. Region must be within safe bounds; delay 0–10080 minutes; intensity 1–5.");
+            } catch (IllegalStateException unavailable) {
+                sender.sendMessage(ChatColor.RED + "Event could not be scheduled: " + unavailable.getMessage());
+            }
+            return;
+        }
+        if (args.length != 3) {
+            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum event start|pause|resume|cancel <event-id>");
+            return;
+        }
+        java.util.UUID eventId;
+        try {
+            eventId = java.util.UUID.fromString(args[2]);
+        } catch (IllegalArgumentException invalid) {
+            sender.sendMessage(ChatColor.RED + "Enter the full event ID shown by /platinum event list.");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        boolean changed;
+        try {
+            changed = switch (action) {
+                case "start" -> director.startNow(eventId, now);
+                case "pause" -> director.pause(eventId, now);
+                case "resume" -> director.resume(eventId, now);
+                case "cancel" -> director.cancel(eventId);
+                default -> {
+                    sender.sendMessage(ChatColor.RED + "Unknown Event Director action.");
+                    yield false;
+                }
+            };
+            if (changed) survival.saveEventDirectorState();
+            sender.sendMessage(changed ? ChatColor.GREEN + "Event " + action + " completed."
+                    : ChatColor.RED + "That event cannot perform this action in its current state.");
+        } catch (IllegalArgumentException unknown) {
+            sender.sendMessage(ChatColor.RED + "Event not found. Use /platinum event list.");
+        }
+    }
 
     private void handleEconomyReconciliation(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.config")) return;
