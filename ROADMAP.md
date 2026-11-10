@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batch 0 through Batch 8 source/hardening scopes complete for their documented boundaries; clean build, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Overall status:** Phase 1 Batches 0–8 source scope complete; Phase 2 Batch 9 in progress (Adventure/Vehicle config validation slice committed); build, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
 **Latest handover:** [Batch 8 Completion](docs/BATCH_8_COMPLETION.md).
 
@@ -58,7 +58,7 @@ The phased document is the detailed batch source of truth. The [Master Feature-G
 
 ### Phase 1 audit follow-up
 
-The initial review found no verified JAR or successful build. The latest Gradle workflow run available for the source commit ended before any job steps were reported and produced no artifacts; this is a runner setup failure, not a code compile result. Batch 9 must close the typed configuration coverage gap for Adventure/Vehicle switches, explicitly distinguish module readiness from feature readiness, audit all Nether Star click paths, and produce a real disposable-server test candidate. See the audit findings and common gotchas in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
+The initial review found no verified JAR or successful build. The latest Gradle workflow attempts for Batch 9 changes failed before any job steps/logs were available and produced no artifacts; this is runner setup failure, not a code compile result. Batch 9 has nevertheless added typed Adventure/Vehicle config validation and focused tests (not yet executed). Batch 9 must close the typed configuration coverage gap for Adventure/Vehicle switches, explicitly distinguish module readiness from feature readiness, audit all Nether Star click paths, and produce a real disposable-server test candidate. See the audit findings and common gotchas in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
 
 ## Project rules
 
