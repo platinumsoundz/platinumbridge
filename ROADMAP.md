@@ -381,3 +381,7 @@ Every feature remains modular and independently configurable, permission-gated, 
 **Status: IN PROGRESS — first source slice committed.** The native economy now has a checksummed append-only write-ahead journal. Complete records are forced before success is returned; startup reconciles missing snapshot entries only when the recorded before-balance matches; conflicting records fail closed; and an interrupted final line is discarded without silently skipping complete records. Six focused tests were added but have not been executed in a verified build.
 
 Remaining Batch 4 exit work includes snapshot backup/recovery and reconciliation tooling, crash-safe shop item delivery/compensation, Auto-Sell Chest ownership/stock/overflow/reclaim, spawner ownership/placement/anti-farm, and restart-safe player trade escrow. Public trading must remain disabled until escrow and restart recovery are implemented and verified. Automatic journal compaction is prohibited until a safe retention/idempotency horizon is designed.
+
+
+### Batch 4 implementation note — Auto-Sell Chest recovery
+Auto-Sell Chest payout now uses a stable idempotency key based on chest location, persisted sale sequence and eligible inventory contents. It credits the wallet before clearing stock, treats an already-committed duplicate as a successful retry, and retains stock on uncommitted failure. This closes the obvious duplicate-credit/lost-stock window for a repeated unchanged chest snapshot; Paper world-save/crash acceptance is still required before runtime verification.

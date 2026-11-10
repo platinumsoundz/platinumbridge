@@ -46,6 +46,7 @@ public final class AutoSellChestService implements Listener {
     private final ShopService shop;
     private final ItemIdentityService identities;
     private final NamespacedKey blockKey;
+    private final NamespacedKey saleSequenceKey;
     private final Path registryFile;
     private final YamlConfiguration registry = new YamlConfiguration();
     private final Set<String> locations = new HashSet<>();
@@ -55,6 +56,7 @@ public final class AutoSellChestService implements Listener {
         this.shop = shop;
         this.identities = identities;
         this.blockKey = new NamespacedKey(plugin, "auto_sell_chest");
+        this.saleSequenceKey = new NamespacedKey(plugin, "auto_sell_sale_sequence");
         this.registryFile = plugin.getDataFolder().toPath().resolve("shop/auto-sell-chests.yml");
         loadRegistry();
         registerRecipe();
@@ -245,10 +247,12 @@ public final class AutoSellChestService implements Listener {
             ItemStack current = inventory.getItem(index);
             before[index] = current == null ? null : current.clone();
         }
+
         BigDecimal payout = BigDecimal.ZERO.setScale(2);
         int soldItems = 0;
+        StringBuilder fingerprint = new StringBuilder();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
+            ItemStack stack = before[slot];
             if (stack == null || stack.getAmount() <= 0 || stack.hasItemMeta()) continue;
             BigDecimal unitPrice = shop.products().stream()
                     .filter(product -> product.material() == stack.getType() && product.sellPrice().signum() > 0)
@@ -258,31 +262,49 @@ public final class AutoSellChestService implements Listener {
             payout = payout.add(unitPrice.multiply(BigDecimal.valueOf(stack.getAmount())))
                     .setScale(2, RoundingMode.DOWN);
             soldItems += stack.getAmount();
-            inventory.setItem(slot, null);
+            fingerprint.append(slot).append(':').append(stack.getType().name())
+                    .append(':').append(stack.getAmount()).append(';');
         }
         if (soldItems == 0 || payout.signum() <= 0) return;
+
         UUID owner = ownerId(chest);
         if (owner == null) {
-            inventory.setContents(before);
-            plugin.getLogger().warning("[Shop] Auto-Sell Chest has no valid owner; contents restored.");
+            plugin.getLogger().warning("[Shop] Auto-Sell Chest has no valid owner; contents retained.");
             return;
         }
-        String transactionId = "auto-sell:" + UUID.randomUUID();
+
+        long sequence = Math.max(0L, chest.getPersistentDataContainer()
+                .getOrDefault(saleSequenceKey, PersistentDataType.LONG, 0L));
+        String transactionId = AutoSellSaleIdentity.transactionId(
+                key(chest.getBlock()), sequence, fingerprint.toString());
         EconomyResult result;
         try {
+            // Credit before clearing stock. If the server stops after the
+            // durable wallet commit but before the empty chest state is saved,
+            // the unchanged snapshot retries with the same transaction ID.
             result = plugin.getEconomyModule().service().deposit(
                     owner, payout, transactionId, "Auto-Sell Chest at " + key(chest.getBlock()));
         } catch (RuntimeException failure) {
-            inventory.setContents(before);
-            plugin.getLogger().warning("[Shop] Auto-Sell Chest payout failed; contents restored: " + failure.getMessage());
+            plugin.getLogger().warning("[Shop] Auto-Sell Chest payout failed; contents retained: "
+                    + failure.getMessage());
             return;
         }
-        if (!result.successful()) {
-            inventory.setContents(before);
-            plugin.getLogger().warning("[Shop] Auto-Sell Chest payout rejected; contents restored.");
+        if (!result.successful() && result.status() != EconomyResult.Status.DUPLICATE_TRANSACTION) {
+            plugin.getLogger().warning("[Shop] Auto-Sell Chest payout rejected; contents retained.");
             return;
         }
-        plugin.getLogger().fine("[Shop] Auto-Sell Chest sold " + soldItems + " item(s) for " + payout + ".");
+
+        inventory.clear();
+        chest.getPersistentDataContainer().set(saleSequenceKey, PersistentDataType.LONG, sequence + 1L);
+        if (!chest.update(true, false)) {
+            inventory.setContents(before);
+            chest.getPersistentDataContainer().set(saleSequenceKey, PersistentDataType.LONG, sequence);
+            plugin.getLogger().severe("[Shop] Auto-Sell Chest could not save its post-sale state; "
+                    + "stock restored for idempotent reconciliation.");
+            return;
+        }
+        plugin.getLogger().fine("[Shop] Auto-Sell Chest sold " + soldItems + " item(s) for "
+                + payout + " using transaction " + transactionId + ".");
     }
 
     // Chest ownership is assigned on first successful placement and persisted in tile metadata.

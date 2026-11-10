@@ -176,3 +176,11 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Spawner ownership, placement, reclaim and anti-farm controls need transaction-level verification.
 - Two-player trade remains an in-memory session and must stay disabled until durable escrow and restart recovery are implemented and verified.
 - No verified build, test execution, JAR, runtime or live-server change is claimed.
+
+
+### Batch 4 — Auto-Sell Chest payout recovery hardening
+- Auto-Sell Chest now computes a deterministic transaction ID from its world/block location, persisted sale sequence and eligible inventory fingerprint.
+- Wallet credit occurs before stock removal. If the server stops after the durable credit but before the chest's empty state is saved, the next cycle repeats the same transaction identity; the native economy rejects it as a duplicate and the chest can safely finish clearing without paying twice.
+- A successful or already-committed duplicate outcome is treated as paid; non-committed failures leave stock untouched.
+- The sale sequence advances with the post-sale chest state. If the tile-state update fails, stock is restored in memory and the old sequence is retained so the same durable transaction can be reconciled.
+- Added 3 pure identity tests. They are committed but not executed in a verified build.
