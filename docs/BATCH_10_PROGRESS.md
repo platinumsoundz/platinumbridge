@@ -23,6 +23,7 @@
 - Made prestige awards idempotent per maximum-level milestone so repeated checks cannot grant multiple prestige levels at the same milestone.
 - Added the rotating two-panel HUD sidebar (Player and Survival), driven by the configured rotation interval while retaining existing visibility switches and external-scoreboard protection.
 - Mob profile startup now schedules a bounded pass over already-loaded entities so persisted mob rank/level nameplates are restored after restart, alongside the existing nearby health refresh.
+- Daily/weekly/monthly challenge rewards and starter quest rewards now credit canonical Platinum profile XP in the same profile save as the completed claim. A failed save rolls back completion/progress and XP/level together, avoiding a split claim-versus-reward transaction.
 - Added focused tests for build points, prerequisites, specialisation lock-in, confirmed respec, derived attributes, prestige non-destruction/idempotency, build snapshot rollback and active-job selection/bonus/clear validation.
 
 ## Batch 10 work still open
@@ -31,7 +32,7 @@ The batch is **not marked complete** yet. The following exit requirements need s
 
 1. Complete interactive acceptance of the new Nether Star build interface, including persistence-failure and menu-permission cases.
 2. Finish auditing all eleven skill/profession action loops and test persistent cooldown behavior across restart, plus consistent player feedback.
-3. Connect achievements, titles, collections/bestiary, statistics and privacy controls into one complete profile journey.
+3. Connect remaining achievements, titles, collections/bestiary, statistics and privacy controls into one complete profile journey; add focused tests for quest/challenge reward persistence and retry behavior.
 4. Finish HUD coordinator integration: owner-specific boss/event-bar sources, per-player mob display preferences, external scoreboard coexistence and cleanup, plus interactive validation of rotating panels and mob-nameplate restoration.
 5. Add shared leaderboards and ensure daily/weekly/monthly objective claims use idempotent profile-backed rewards.
 6. Add focused regression tests for the above integrations and run the full build/test/JAR/runtime acceptance gates.
