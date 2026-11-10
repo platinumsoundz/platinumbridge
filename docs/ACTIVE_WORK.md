@@ -2,10 +2,12 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 12 source scope complete; next source package is Batch 13 — Combat, mobs, crafting and encounter director. Batch 12 build/test/JAR/runtime/Java-Bedrock verification remains open
+**Current work:** Batch 13 in progress — deterministic mob difficulty composition first slice committed; Batch 12 and Batch 13 build/test/JAR/runtime/Java-Bedrock verification remain open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
-**Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`  
-**Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)  
+**Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
+**Batch 13 first slice:** `4fff7508ae3fc8f53d56badd245faea1bb775faa`  
+**Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
+**Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
