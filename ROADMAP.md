@@ -2,9 +2,9 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batches 0–10 source implementation scopes complete (11/24 = 45.8% by batch count only). Batch 10 is source-complete; build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
+**Overall status:** Batches 0–11 source implementation scopes complete (12/24 = 50.0% by batch count only). Batch 11 is source-complete; build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
-**Latest handover:** [Batch 10 Completion](docs/BATCH_10_COMPLETION.md).
+**Latest handover:** [Batch 11 Completion](docs/BATCH_11_COMPLETION.md).
 
 ## Product goal
 
@@ -20,7 +20,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 | Player profiles | UUID-keyed profiles; schema 6 exact counters, generic owned-content IDs and unique instances; backup recovery; backup-aware delete/existence; save failures enter diagnostics | Build/test execution, full migration matrix and restart verification |
 | Skills/progression | Native 11-skill catalogue plus 11 profile-backed professions; active-job selection/XP bonus; profile-backed character-build tree, specialisations, derived stats, confirmed respec/prestige; persisted cooldowns; atomic quest/challenge XP claims; privacy-aware live-session leaderboards | Build/test execution, interactive menu/HUD acceptance, offline leaderboard scaling and restart/runtime verification |
 | Nether Star menu | Central menu; profession progress page; Admin & Developer combat/equipment/profession controls; profile/skills/progression | Runtime click-path, role visibility, Java/Bedrock and inventory-safety verification |
-| Economy/shop | Native economy, catalogue, Auto-Sell Chest and spawner items present | Purchase/sell atomicity, inventory rollback, anti-dupe and GUI acceptance |
+| Economy/marketplace | Native journalled balances/transfers, player receipt history, pay command, guild bank, player listings/offers, marketplace fee burn, persistent mailbox, Nether Star browse/confirm and staff analytics/reconciliation | Build/test execution, full-inventory/disconnect/restart and simultaneous purchase runtime drills; physical stalls and reserved-funds global buy-order book remain deferred |
 | Survival | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain; elapsed-time scaling; independent mechanic toggles; diagnostics isolation; Admin GUI controls | Build/test execution, live balance, save/restart and Java/Bedrock acceptance |
 | Combat/items | Platinum Sword Fighting mastery; PvP tags, configurable safe zones, elemental affinities, optional armour set bonus, boss phases/telegraphs/contribution/loot foundations | Damage ordering, safe-zone coordinates, tag reconnect/logout, boss and Java/Bedrock acceptance |
 | Forge/equipment | Upgrade registry and transaction foundation; vanilla anvil/smithing progression hooks; optional armour set modifier disabled | Crash-safe transactions, repair/upgrade permissions, balance and disabled-state GUI |
@@ -42,12 +42,13 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] **Batch 8 — Startup isolation and private-candidate preparation** (source/docs complete; build/runtime verification pending; see [Batch 8 Completion](docs/BATCH_8_COMPLETION.md)).
 - [x] **Batch 9 — Configuration, readiness, spawn safety and menu audit closure** (source implementation complete; build/runtime/feature verification pending; see [Batch 9 Completion](docs/BATCH_9_COMPLETION.md)).
 - [x] **Batch 10 — Unified progression, skills, professions and HUD** (source implementation complete; build/test/runtime verification pending; see [Batch 10 Completion](docs/BATCH_10_COMPLETION.md)).
+- [x] **Batch 11 — Economy and player marketplace** (source implementation complete; build/test/runtime verification pending; see [Batch 11 Completion](docs/BATCH_11_COMPLETION.md)).
 
 Batch 3 closes the survival source tranche: elapsed-time simulation math, bounded typed survival configuration, independent thirst/stamina/temperature/injury/food-illness/world-event switches, live Nether Star Admin controls, survival HUD/menu status, persistent-before-consume medical treatment, configurable bleeding and recovery, event cleanup and per-player/world diagnostics isolation. Nine focused tests were added/extended but have not been executed in a verified build. This is source completion, not runtime verification.
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current work package:** Batch 10 — unified progression, skills/professions and HUD. Character-build UI, persistent profession cooldown and rotating HUD panels are now in source; remaining integrations and verification are tracked in [Batch 10 Progress](docs/BATCH_10_PROGRESS.md). Batch 9 build/runtime verification remains a separate release gate.
+**Current work package:** Batch 12 — survival depth and world-event director. Batch 11's native transfer, player receipts, guild bank, marketplace settlement/mailbox and staff analytics source are complete; build/runtime verification remains a separate release gate. See [Batch 11 Completion](docs/BATCH_11_COMPLETION.md).
 
 ## Canonical phased build plan (2026-11-10)
 
