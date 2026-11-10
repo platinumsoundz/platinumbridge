@@ -35,6 +35,10 @@ public final class CapabilityService {
         service.register(new Capability("admin.platform", "platinum.admin", "Inspect platform compatibility."));
         service.register(new Capability("admin.rewards", "platinum.admin", "Inspect reward processing."));
         service.register(new Capability("moderator.reports.review", "platinum.moderator.reports", "Review and resolve player reports without admin access."));
+        service.register(new Capability("moderator.players.warn", "platinum.moderator.warn", "Issue and record player warnings."));
+        service.register(new Capability("moderator.players.mute", "platinum.moderator.mute", "Apply and remove time-limited chat mutes."));
+        service.register(new Capability("moderator.players.kick", "platinum.moderator.kick", "Kick players with a recorded reason."));
+        service.register(new Capability("moderator.players.tempban", "platinum.moderator.tempban", "Apply and remove time-limited player bans."));
         service.register(new Capability("admin.config", "platinum.admin", "Validate and reload configuration."));
         service.register(new Capability("developer.tools", "platinum.developer", "Open developer tools."));
         service.register(new Capability("developer.settings", "platinum.developer", "Change registered developer settings."));
