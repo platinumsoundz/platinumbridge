@@ -210,6 +210,7 @@ public final class SpawnVillageService implements Listener {
     public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
     public String regionSummary(){Bounds b=bounds();return b==null?"Not configured":b.world().getName()+" | X "+b.minX()+".."+b.maxX()+" | Y "+b.minY()+".."+b.maxY()+" | Z "+b.minZ()+".."+b.maxZ();}
     public Result setServerSpawn(Player actor){
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();if(region==null||!region.contains(actor.getLocation()))return new Result(false,"Stand inside the configured spawn-village region first.",0);
         Location l=actor.getLocation();if(!safeSpawnLocation(l))return new Result(false,"Choose a safe arrival point with solid ground and two clear blocks above it.",0);
@@ -243,6 +244,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result giveRegionWand(Player actor){
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         ItemStack wand=new ItemStack(Material.GOLDEN_HOE);ItemMeta meta=wand.getItemMeta();
         meta.setDisplayName("§dSpawn Village Region Wand");
@@ -253,6 +255,7 @@ public final class SpawnVillageService implements Listener {
         actor.getInventory().addItem(wand);touch(actor.getUniqueId());return new Result(true,"Region wand added. Select two opposite corners, then choose Save Region.",0);
     }
     public Result saveRegionSelection(Player actor){
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         Location a=cornerOne.get(actor.getUniqueId()),b=cornerTwo.get(actor.getUniqueId());
         if(a==null||b==null||a.getWorld()==null||b.getWorld()==null||!a.getWorld().getUID().equals(b.getWorld().getUID()))
@@ -320,6 +323,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result discard(Player player) {
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         UUID id = player.getUniqueId();
         List<Change> changes = sessionChanges.get(id);
         if (!editing.contains(id) || changes == null) return new Result(false, "Enter Edit Mode first.", 0);
@@ -335,6 +339,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result saveChanges(Player actor) {
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if (!plugin.getCapabilityService().allows(actor, "developer.spawn.edit")) {
             return new Result(false, "Developer permission is required.", 0);
         }
@@ -383,6 +388,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result generateStarterBlueprint(Player actor) {
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if (!plugin.getCapabilityService().allows(actor, "developer.spawn.edit"))
             return new Result(false, "Developer permission is required.", 0);
         Bounds region = bounds();
@@ -578,6 +584,8 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result restorePreviousVersion(Player actor){
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
+        if(applyJobs.containsKey(actor.getUniqueId())||pendingChanges(actor.getUniqueId())>0)return new Result(false,"Finish or discard the active edit/apply session before changing blueprint versions.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         YamlConfiguration yaml=loadBlueprints();int current=yaml.getInt("latest-version",0);
         List<Integer> versions=new ArrayList<>();
@@ -600,6 +608,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result backup(Player actor) {
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
             if(!blueprintFile.exists()) return new Result(false,"There is no blueprint file to back up.",0);
@@ -609,6 +618,8 @@ public final class SpawnVillageService implements Listener {
         } catch(IOException failure) { return new Result(false,"Blueprint backup failed.",0); }
     }
     public Result restoreBackup(Player actor) {
+        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
+        if(applyJobs.containsKey(actor.getUniqueId())||pendingChanges(actor.getUniqueId())>0)return new Result(false,"Finish or discard the active edit/apply session before restoring a backup.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
             if(!backupFile.exists()) return new Result(false,"No blueprint backup exists.",0);
