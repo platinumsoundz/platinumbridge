@@ -134,7 +134,7 @@ public final class QuestService implements Listener {
         player.sendMessage(ChatColor.LIGHT_PURPLE+"Achievement unlocked: "+achievement.title());
     }
     private boolean persist(Player player,PlayerProfile profile){
-        try{profiles.profiles().save(player.getUniqueId());return true;}
+        try{profiles.profiles().save(profile);return true;}
         catch(java.io.IOException failure){plugin.getLogger().warning("Quest/achievement profile save failed: "+failure.getMessage());return false;}
     }
     private PlayerProfile profile(Player player){
