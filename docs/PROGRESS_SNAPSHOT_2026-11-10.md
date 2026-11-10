@@ -3,18 +3,19 @@
 **Snapshot date:** 2026-11-10  
 **Repository:** `platinumsoundz/platinumbridge`  
 **Branch:** `feature/standalone-core`  
-**Snapshot base commit:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299` — Batch 11 final source/test audit checkpoint  
+**Snapshot base commit:** `d7957560a4887c30249af9e9e969a8240bb9b120` — Batch 12 latest source checkpoint at this snapshot  
 **Working rule:** Continue on this branch only. No merge, release, live MineKeep changes, deployment, data migration or legacy-plugin removal without explicit approval.
 
 ## Overall progress
 
 - **Completed source batches:** 12 of 24 = **50.0%** by batch count (Batches 0–11).
 - **Phase 1 — Foundation:** 9 of 9 source scopes complete = **100%**; verification gates remain open.
-- **Phase 2 — PlatinumSurvival:** 3 of 8 source batches complete (Batches 9, 10 and 11).
+- **Phase 2 — PlatinumSurvival:** 3 of 8 source batches complete (Batches 9, 10 and 11); Batch 12 is in progress and is not counted as complete.
 - **Phase 3 — The 5 Sleeves:** 0 of 4 batches complete; planned and kept isolated.
 - **Phase 4 — Scale and public release:** 0 of 3 batches complete; planned.
 - **Batch 10:** source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.
-- **Batch 11:** economy, guild treasury, player payments and player marketplace source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.
+- **Batch 11:** economy, guild treasury, player payments and player marketplace source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.  
+- **Batch 12:** Event Director lifecycle/persistence, staff controls, survival history and initial shelter scoring have source slices committed; actual event effects, atomic reward payout, contamination/disease, medical stations and terrain recovery remain.
 
 The 50.0% figure counts completed source batches only. It does not mean the plugin is 50.0% built, tested or ready to install.
 
@@ -43,10 +44,22 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 
 **Batch 11 scope boundaries:** physical in-world stalls, a separate reserved-funds global buy-order book and seasonal/supply-demand pricing remain deferred. Buyer offers do not reserve funds; balance is rechecked when accepted. General item trading remains separately gated. See [Batch 11 Completion](BATCH_11_COMPLETION.md).
 
+## Batch 12 delivered source slices (in progress)
+
+1. Event Director supports ten event kinds, bounded regions, overlap checks, preview/schedule/start/pause/resume/cancel and warning/active/resolution phases.
+2. Participation has per-action anti-AFK cooldowns, capped contribution/participants and one-time reward-claim markers. Actual objective adapters and atomic reward payout are not connected yet.
+3. Event state export/restore validates saved plans, participants, action history and reward claims. YAML persistence uses staged writes, file forcing, atomic replacement, 4 MiB bounds and a backup; startup recovery falls back to the backup.
+4. Staff `/platinum event` commands and a Nether Star Event Director master toggle are present. New event types and the Event Director default off.
+5. Profile-backed survival counters record survival time, dehydration, temperature stress, infection, injury time, medical treatments, food illness and hydration restored. `/platinum survival status` displays the history.
+6. Initial shelter quality scoring covers roof/enclosure; Acid Rain shelter checks use already-loaded neighbouring chunks only.
+7. Focused test source added for event lifecycle, contribution/claims, persistence/backup, survival statistics, shelter quality and config bounds. Tests are not verified as executed.
+
+**Remaining:** event effects and player objectives; reward transaction integration; water/food contamination and disease; medical stations; complete shelter feedback; terrain journal/protection/rollback before any drought/flood/meteor world edits.
+
 ## Verification and release boundary
 
 - Focused tests are committed but **not verified as executed**.
-- Latest available Gradle run `42778043519` and source-triggered Maven run `42778444752` (followed by documentation-triggered Maven run `42778562551`) failed before any job steps were exposed; the latest inspected job returned an empty step list and its log artifact was unavailable (404). No compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
+- Latest inspected Gradle run `42781615102` and Maven run `42781614814` failed before any job steps or logs were exposed; no compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
 - No successful clean build, verified JAR or checksum is available.
 - No disposable Paper startup/enable-disable/restart acceptance is recorded.
 - No interactive Java/Bedrock acceptance or MineKeep compatibility is claimed.
