@@ -2029,7 +2029,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void openPlayers(Player viewer, int page) {
         Inventory inventory = Bukkit.createInventory(new PanelHolder("players", Math.max(0, page)),
-                54, "PlatinumBridge • Online Players");
+                54, Component.text("PlatinumBridge • Online Players"));
         List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
         online.sort(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER));
         int start = Math.max(0, page) * 36;
