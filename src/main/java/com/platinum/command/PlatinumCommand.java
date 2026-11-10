@@ -334,17 +334,15 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
             sender.sendMessage(ChatColor.GOLD + "World Event Director");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event list");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event type <type> on|off");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event preview <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event schedule <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
             sender.sendMessage(ChatColor.YELLOW + "/platinum event start|pause|resume|cancel <event-id>");
             sender.sendMessage(ChatColor.GRAY + "Events are disabled until core.survival.event-director.enabled is approved.");
             return;
         }
-        if (!plugin.getConfig().getBoolean("core.survival.event-director.enabled", false)) {
-            sender.sendMessage(ChatColor.RED + "The Event Director is disabled in configuration.");
-            return;
-        }
         String action = args[1].toLowerCase(java.util.Locale.ROOT);
+        boolean directorEnabled = plugin.getConfig().getBoolean("core.survival.event-director.enabled", false);
         if ("list".equals(action) && args.length == 2) {
             var snapshots = director.snapshots();
             sender.sendMessage(ChatColor.GOLD + "World Events • " + snapshots.size());
@@ -353,6 +351,36 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sender.sendMessage(ChatColor.YELLOW + snapshot.plan().id() + ChatColor.WHITE + " • "
                         + snapshot.plan().kind().name() + " • " + snapshot.status().name()
                         + " • " + snapshot.participants() + " participants");
+            }
+            return;
+        }
+        if ("cancel".equals(action) || "pause".equals(action)) {
+            // Cleanup controls remain available even if an administrator has disabled new event scheduling.
+        } else if (!directorEnabled) {
+            sender.sendMessage(ChatColor.RED + "The Event Director is disabled in configuration.");
+            return;
+        }
+        if ("type".equals(action) && args.length == 4) {
+            String typeKey = args[2].toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+            if (!java.util.Set.of("zombie-horde", "supply-drop", "blizzard", "heatwave",
+                    "toxic-fog", "drought", "flood", "meteor-shower").contains(typeKey)) {
+                sender.sendMessage(ChatColor.RED + "Unknown or unsupported event type.");
+                return;
+            }
+            if (!args[3].equalsIgnoreCase("on") && !args[3].equalsIgnoreCase("off")) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum event type <type> on|off");
+                return;
+            }
+            String path = "core.survival.event-types." + typeKey;
+            boolean previous = plugin.getConfig().getBoolean(path, false);
+            boolean next = args[3].equalsIgnoreCase("on");
+            plugin.getConfig().set(path, next);
+            try {
+                plugin.saveConfig();
+                sender.sendMessage(ChatColor.GREEN + typeKey + " " + (next ? "enabled" : "disabled") + ".");
+            } catch (RuntimeException failure) {
+                plugin.getConfig().set(path, previous);
+                sender.sendMessage(ChatColor.RED + "Event type setting could not be saved; previous value restored.");
             }
             return;
         }
