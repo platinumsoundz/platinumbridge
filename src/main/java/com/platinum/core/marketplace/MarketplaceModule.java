@@ -1,0 +1,36 @@
+package com.platinum.core.marketplace;
+
+import com.platinum.Platinum;
+import com.platinum.core.community.GuildBankService;
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+
+/** Owns player listings, offers, mailbox delivery and guild treasury access. */
+public final class MarketplaceModule implements PlatinumModule {
+    private MarketplaceService service;
+    private GuildBankService guildBank;
+
+    @Override public String id() { return "marketplace"; }
+    @Override public String displayName() { return "Player Marketplace and Guild Bank"; }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("economy", "community"); }
+
+    @Override
+    public void enable(ModuleContext context) {
+        Platinum plugin = (Platinum) context.plugin();
+        service = new MarketplaceService(plugin, plugin.getEconomyModule().service());
+        guildBank = new GuildBankService(plugin, plugin.getEconomyModule().service(),
+                plugin.getCommunityModule().service());
+        if (!plugin.getConfig().getBoolean("core.marketplace.enabled", true)) return;
+        context.registerListener(service);
+        context.runTaskTimer(service::tick, 1_200L, 1_200L);
+    }
+
+    public MarketplaceService service() {
+        if (service == null) throw new IllegalStateException("Marketplace module is not enabled.");
+        return service;
+    }
+    public GuildBankService guildBank() {
+        if (guildBank == null) throw new IllegalStateException("Guild bank service is not enabled.");
+        return guildBank;
+    }
+}
