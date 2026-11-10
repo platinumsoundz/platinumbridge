@@ -15,6 +15,11 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.BanList;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import com.platinum.core.combat.CombatTagService;
+import com.platinum.core.spawn.SpawnVillageSafetyRules;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,6 +42,9 @@ public final class CommunityService implements Listener {
     public record Report(String id,String reporter,String target,String reason,long createdAt,String status,String reviewedBy,long reviewedAt) { }
     public record ModerationEntry(String actor,String action,String target,String reason,long createdAt,long expiresAt) { }
     private record PendingModeration(String action,UUID target,long duration) { }
+    private record PendingTeleport(UUID requester,long expiresAtMillis) { }
+    private final Map<UUID,List<PendingTeleport>> pendingTeleports=new LinkedHashMap<>();
+    private final Map<UUID,Long> lastTeleportRequestNanos=new LinkedHashMap<>();
     private final Platinum plugin;
     private final File file;
     private final File moderationFile;
@@ -570,7 +578,101 @@ public final class CommunityService implements Listener {
         });
     }
     @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
-    @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());pendingReports.remove(event.getPlayer().getUniqueId());pendingModeration.remove(event.getPlayer().getUniqueId());}
+    @EventHandler public void onQuit(PlayerQuitEvent event){
+        UUID id=event.getPlayer().getUniqueId();
+        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);
+        pendingTeleports.remove(id);
+        pendingTeleports.values().forEach(requests->requests.removeIf(request->request.requester().equals(id)));
+        pendingTeleports.entrySet().removeIf(entry->entry.getValue().isEmpty());
+        lastTeleportRequestNanos.remove(id);
+    }
+    private static final long TELEPORT_REQUEST_LIFETIME_MS=60_000L;
+    private static final long TELEPORT_REQUEST_COOLDOWN_NANOS=15_000_000_000L;
+    private static final int MAXIMUM_TELEPORT_REQUESTS=5;
+
+    public synchronized List<UUID> pendingTeleportRequests(UUID target) {
+        if(target==null)return List.of();
+        List<PendingTeleport> requests=pendingTeleports.get(target);
+        if(requests==null)return List.of();
+        long now=System.currentTimeMillis();
+        requests.removeIf(request->request.expiresAtMillis()<=now||Bukkit.getPlayer(request.requester())==null);
+        if(requests.isEmpty()){pendingTeleports.remove(target);return List.of();}
+        return requests.stream().map(PendingTeleport::requester).toList();
+    }
+
+    public synchronized boolean requestTeleport(Player requester,Player target) {
+        if(!plugin.getConfig().getBoolean("core.community.teleport-requests.enabled",true)
+                ||requester==null||target==null||!requester.isOnline()||!target.isOnline()
+                ||requester.getUniqueId().equals(target.getUniqueId())
+                ||isCombatTagged(requester)||isCombatTagged(target))return false;
+        long nowNanos=System.nanoTime();
+        Long last=lastTeleportRequestNanos.get(requester.getUniqueId());
+        if(last!=null&&nowNanos-last<TELEPORT_REQUEST_COOLDOWN_NANOS)return false;
+        List<PendingTeleport> requests=pendingTeleports.computeIfAbsent(target.getUniqueId(),ignored->new ArrayList<>());
+        requests.removeIf(request->request.expiresAtMillis()<=System.currentTimeMillis());
+        if(requests.size()>=MAXIMUM_TELEPORT_REQUESTS
+                ||requests.stream().anyMatch(request->request.requester().equals(requester.getUniqueId())))return false;
+        long now=System.currentTimeMillis();
+        requests.add(new PendingTeleport(requester.getUniqueId(),now>Long.MAX_VALUE-TELEPORT_REQUEST_LIFETIME_MS
+                ?Long.MAX_VALUE:now+TELEPORT_REQUEST_LIFETIME_MS));
+        lastTeleportRequestNanos.put(requester.getUniqueId(),nowNanos);
+        target.sendMessage(ChatColor.YELLOW+requester.getName()+" has requested to teleport to you. Open Community Hub to accept or decline.");
+        requester.sendMessage(ChatColor.GREEN+"Teleport request sent to "+target.getName()+". It expires in 60 seconds.");
+        return true;
+    }
+
+    public synchronized boolean acceptTeleport(Player target,UUID requesterId) {
+        if(target==null||requesterId==null||!target.isOnline())return false;
+        List<PendingTeleport> requests=pendingTeleports.get(target.getUniqueId());
+        if(requests==null)return false;
+        long now=System.currentTimeMillis();
+        PendingTeleport request=requests.stream().filter(value->value.requester().equals(requesterId)).findFirst().orElse(null);
+        if(request==null||request.expiresAtMillis()<=now){requests.remove(request);if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
+        Player requester=Bukkit.getPlayer(requesterId);
+        if(requester==null||isCombatTagged(requester)||isCombatTagged(target)||!safeTeleportDestination(target.getLocation())){
+            return false;
+        }
+        Location destination=target.getLocation().clone();
+        boolean moved=requester.teleport(destination,org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+        if(!moved)return false;
+        requests.remove(request);
+        if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());
+        requester.sendMessage(ChatColor.GREEN+"Teleport request accepted by "+target.getName()+".");
+        target.sendMessage(ChatColor.GREEN+requester.getName()+" has arrived.");
+        return true;
+    }
+
+    public synchronized boolean declineTeleport(Player target,UUID requesterId) {
+        if(target==null||requesterId==null)return false;
+        List<PendingTeleport> requests=pendingTeleports.get(target.getUniqueId());
+        if(requests==null)return false;
+        boolean removed=requests.removeIf(request->request.requester().equals(requesterId));
+        if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());
+        if(removed){Player requester=Bukkit.getPlayer(requesterId);if(requester!=null)requester.sendMessage(ChatColor.RED+"Your teleport request was declined.");}
+        return removed;
+    }
+
+    private boolean isCombatTagged(Player player) {
+        try {
+            var profile=plugin.getPlayerProfileModule().profiles().get(player.getUniqueId()).orElse(null);
+            return profile==null||profile.longStatistic(CombatTagService.PROFILE_EXPIRY_KEY)>System.currentTimeMillis();
+        } catch(RuntimeException unavailable) {
+            return true;
+        }
+    }
+
+    private boolean safeTeleportDestination(Location location) {
+        if(location==null||location.getWorld()==null)return false;
+        World world=location.getWorld();
+        if(!world.isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4)||!world.getWorldBorder().isInside(location))return false;
+        Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
+        return feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()
+                &&!floor.isPassable()&&!floor.isLiquid()
+                &&!SpawnVillageSafetyRules.isHazardous(feet.getType())
+                &&!SpawnVillageSafetyRules.isHazardous(head.getType())
+                &&!SpawnVillageSafetyRules.isHazardous(floor.getType());
+    }
+
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(!plugin.getConfig().getBoolean("core.community.enabled",true)||actor==null||recipient==null
                 ||actor.getUniqueId().equals(recipient)||subject==null||body==null)return false;
