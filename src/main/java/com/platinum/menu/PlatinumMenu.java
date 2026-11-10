@@ -1915,17 +1915,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             int index = -1;
             for (int i = 0; i < slots.length; i++) if (slots[i] == slot) index = i;
             if (index >= 0 && index < nodes.size()) {
+                var before = service.snapshot(profile);
                 var result = service.unlock(profile, nodes.get(index).id());
                 player.sendMessage(result == com.platinum.core.profile.CharacterBuildService.PurchaseResult.UNLOCKED
                         ? ChatColor.GREEN + "Build node unlocked."
                         : ChatColor.YELLOW + "That node cannot be unlocked yet: " + result.name().toLowerCase().replace('_', ' '));
-                saveBuildProfile(player, profile);
+                saveBuildProfile(player, profile, before);
             }
         } else if (slot >= 19 && slot <= 21) {
             String id = slot == 19 ? "vanguard" : slot == 20 ? "scout" : "artisan";
+            var before = service.snapshot(profile);
             if (service.selectSpecialisation(profile, id)) {
                 player.sendMessage(ChatColor.GREEN + "Specialisation selected: " + id + ".");
-                saveBuildProfile(player, profile);
+                saveBuildProfile(player, profile, before);
             } else player.sendMessage(ChatColor.YELLOW + "Your specialisation is already locked. Use a confirmed respec to change it.");
         } else if (slot == 25) {
             Inventory confirm = createInventory(MenuPage.CHARACTER_BUILD_RESPEC_CONFIRM,
@@ -1946,19 +1948,23 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot != 11) return;
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !moduleEnabled("character-build")) return;
-        var result = plugin.getCharacterBuildModule().service().respec(profile, true);
+        var service = plugin.getCharacterBuildModule().service();
+        var before = service.snapshot(profile);
+        var result = service.respec(profile, true);
         if (result == com.platinum.core.profile.CharacterBuildService.RespecResult.RESET) {
-            saveBuildProfile(player, profile);
+            saveBuildProfile(player, profile, before);
             player.sendMessage(ChatColor.GREEN + "Your build has been reset. Platinum XP, inventory and manual unlocks are untouched.");
         }
         openCharacterBuild(player);
     }
 
-    private void saveBuildProfile(Player player, PlayerProfile profile) {
+    private void saveBuildProfile(Player player, PlayerProfile profile,
+                                   com.platinum.core.profile.CharacterBuildService.BuildSnapshot before) {
         try {
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
         } catch (java.io.IOException failure) {
-            player.sendMessage(ChatColor.RED + "Your build change could not be saved. Please contact staff.");
+            plugin.getCharacterBuildModule().service().restore(profile, before);
+            player.sendMessage(ChatColor.RED + "Your build change could not be saved; the unsaved change was rolled back.");
             plugin.getLogger().warning("[CharacterBuild] Profile save failed for " + player.getUniqueId()
                     + ": " + failure.getMessage());
         }
