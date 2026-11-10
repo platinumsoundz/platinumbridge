@@ -62,6 +62,8 @@ The source integration slice is complete. The following checks move into Batch 1
 ## Verification and release boundary
 
 Clean Gradle build and full automated test task: PASSED (user-provided output at `457b0f4`). Gradle JAR task: PASSED; independent JAR inspection/checksum, Paper startup, Java/Bedrock acceptance, load test and MineKeep runtime acceptance remain open. No merge, release, deployment, MineKeep changes, live config changes, player-data migration or legacy-plugin removal was performed.
-\n\n## Verification update — 2026-11-10
+
+
+## Verification update — 2026-11-10
 
 The first full clean Gradle build and automated test run passed after the MockBukkit JUnit extension was registered. This closes the prior build/test uncertainty for the current branch baseline, not the Paper runtime or player acceptance gates. See [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [Roadmap Rebaseline](ROADMAP_REBASELINE_2026-11-10.md).
