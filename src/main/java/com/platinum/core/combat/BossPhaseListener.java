@@ -47,8 +47,7 @@ public final class BossPhaseListener implements Listener {
         var maxHealth = boss.getAttribute(Attribute.MAX_HEALTH);
         if (maxHealth == null || maxHealth.getValue() <= 0.0D) return;
         double projected = Math.max(0.0D, boss.getHealth() - event.getFinalDamage());
-        double percent = projected / maxHealth.getValue();
-        int phase = percent <= 0.25D ? 4 : percent <= 0.50D ? 3 : percent <= 0.75D ? 2 : 1;
+        int phase = BossPhaseRules.phaseForHealth(projected, maxHealth.getValue());
         Integer stored = boss.getPersistentDataContainer().get(phaseKey, PersistentDataType.INTEGER);
         int previous = stored == null ? 0 : stored;
         if (phase <= previous) return;
@@ -107,7 +106,8 @@ public final class BossPhaseListener implements Listener {
                 PlayerProfile profile = plugin.getPlayerProfileModule().profiles().get(entry.getKey()).orElse(null);
                 var skills = plugin.getSkillProgressionModule().service();
                 if (profile == null || !skills.contains("fighting")) continue;
-                long xp = Math.max(1L, Math.min(50L, Math.round(50.0D * entry.getValue() / total)));
+                long xp = BossPhaseRules.contributionExperience(entry.getValue(), total);
+                if (xp <= 0L) continue;
                 skills.addExperience(profile, "fighting", xp);
                 player.sendMessage("§6Boss contribution: §e+" + xp + " Fighting XP§6.");
             } catch (RuntimeException failure) {
