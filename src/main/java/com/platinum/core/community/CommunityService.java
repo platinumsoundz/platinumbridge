@@ -595,23 +595,25 @@ public final class CommunityService implements Listener {
         List<PendingTeleport> requests=pendingTeleports.get(target);
         if(requests==null)return List.of();
         long now=System.currentTimeMillis();
-        requests.removeIf(request->request.expiresAtMillis()<=now||Bukkit.getPlayer(request.requester())==null);
+        requests.removeIf(request->TeleportRequestRules.expired(now,request.expiresAtMillis())||Bukkit.getPlayer(request.requester())==null);
         if(requests.isEmpty()){pendingTeleports.remove(target);return List.of();}
         return requests.stream().map(PendingTeleport::requester).toList();
     }
 
     public synchronized boolean requestTeleport(Player requester,Player target) {
-        if(!plugin.getConfig().getBoolean("core.community.teleport-requests.enabled",true)
-                ||requester==null||target==null||!requester.isOnline()||!target.isOnline()
-                ||requester.getUniqueId().equals(target.getUniqueId())
-                ||isCombatTagged(requester)||isCombatTagged(target))return false;
+        if(requester==null||target==null)return false;
         long nowNanos=System.nanoTime();
         Long last=lastTeleportRequestNanos.get(requester.getUniqueId());
-        if(last!=null&&nowNanos-last<TELEPORT_REQUEST_COOLDOWN_NANOS)return false;
+        boolean cooldownActive=last!=null&&nowNanos-last<TELEPORT_REQUEST_COOLDOWN_NANOS;
         List<PendingTeleport> requests=pendingTeleports.computeIfAbsent(target.getUniqueId(),ignored->new ArrayList<>());
-        requests.removeIf(request->request.expiresAtMillis()<=System.currentTimeMillis());
-        if(requests.size()>=MAXIMUM_TELEPORT_REQUESTS
-                ||requests.stream().anyMatch(request->request.requester().equals(requester.getUniqueId())))return false;
+        long currentTime=System.currentTimeMillis();
+        requests.removeIf(request->TeleportRequestRules.expired(currentTime,request.expiresAtMillis()));
+        boolean duplicate=requests.stream().anyMatch(request->request.requester().equals(requester.getUniqueId()));
+        boolean allowed=TeleportRequestRules.mayRequest(
+                plugin.getConfig().getBoolean("core.community.teleport-requests.enabled",true),
+                requester.getUniqueId().equals(target.getUniqueId()),requester.isOnline()&&target.isOnline(),
+                isCombatTagged(requester)||isCombatTagged(target),cooldownActive,requests.size(),duplicate);
+        if(!allowed)return false;
         long now=System.currentTimeMillis();
         requests.add(new PendingTeleport(requester.getUniqueId(),now>Long.MAX_VALUE-TELEPORT_REQUEST_LIFETIME_MS
                 ?Long.MAX_VALUE:now+TELEPORT_REQUEST_LIFETIME_MS));
@@ -627,7 +629,7 @@ public final class CommunityService implements Listener {
         if(requests==null)return false;
         long now=System.currentTimeMillis();
         PendingTeleport request=requests.stream().filter(value->value.requester().equals(requesterId)).findFirst().orElse(null);
-        if(request==null||request.expiresAtMillis()<=now){requests.remove(request);if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
+        if(request==null||TeleportRequestRules.expired(now,request.expiresAtMillis())){requests.remove(request);if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
         Player requester=Bukkit.getPlayer(requesterId);
         if(requester==null||isCombatTagged(requester)||isCombatTagged(target)||!safeTeleportDestination(target.getLocation())){
             return false;
