@@ -212,7 +212,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                     break;
                 }
             } catch (RuntimeException ignored) {
-                // An unavailable event service leaves the configured neutral/global factor in place.
+                // An unavailable event service leaves the event factor neutral.
             }
         }
         double progression = 1.0D;
