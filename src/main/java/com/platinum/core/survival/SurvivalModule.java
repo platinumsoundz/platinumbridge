@@ -143,8 +143,8 @@ public final class SurvivalModule implements PlatinumModule {
         if (moduleContext != null) {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 try {
-                    moduleContext.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
-                    moduleContext.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+                    clearEventBar(player, "event:blood-moon");
+                    clearEventBar(player, "event:acid-rain");
                 } catch (RuntimeException failure) {
                     reportFailure("event HUD cleanup", player, failure);
                 }
@@ -366,8 +366,8 @@ public final class SurvivalModule implements PlatinumModule {
     private void tickEvents(ModuleContext context) {
         if (!isFeatureEnabled("world-events")) {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                context.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
-                context.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+                clearEventBar(player, "event:blood-moon");
+                clearEventBar(player, "event:acid-rain");
             }
             bloodMoons.clear(); acidStorms.clear(); bloodMoonStarts.clear(); acidStormStarts.clear();
             return;
@@ -378,7 +378,7 @@ public final class SurvivalModule implements PlatinumModule {
             bloodMoonStarts.clear();
             for (World world : Bukkit.getWorlds()) {
                 for (Player player : world.getPlayers()) {
-                    context.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
+                    clearEventBar(player, "event:blood-moon");
                 }
             }
         }
@@ -388,7 +388,7 @@ public final class SurvivalModule implements PlatinumModule {
             lastAcidExposure.clear();
             for (World world : Bukkit.getWorlds()) {
                 for (Player player : world.getPlayers()) {
-                    context.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+                    clearEventBar(player, "event:acid-rain");
                 }
             }
         }
@@ -399,8 +399,7 @@ public final class SurvivalModule implements PlatinumModule {
                 acidStormStarts.remove(world.getUID());
                 world.getPlayers().forEach(p -> {
                     p.sendMessage("§7The acid rain has passed.");
-                    com.platinum.Platinum.getInstance().getUiModule().service()
-                            .clearBossBar(p, "event:acid-rain");
+                    clearEventBar(p, "event:acid-rain");
                 });
             }
             Long end = bloodMoons.get(world.getUID());
@@ -409,8 +408,7 @@ public final class SurvivalModule implements PlatinumModule {
                 bloodMoonStarts.remove(world.getUID());
                 world.getPlayers().forEach(p -> {
                     p.sendMessage("§7The blood moon fades.");
-                    com.platinum.Platinum.getInstance().getUiModule().service()
-                            .clearBossBar(p, "event:blood-moon");
+                    clearEventBar(p, "event:blood-moon");
                 });
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)
@@ -440,8 +438,7 @@ public final class SurvivalModule implements PlatinumModule {
                 if (bloodEnd != null && bloodStart != null && bloodEnd > now) {
                     double progress = (double) (bloodEnd - now) / Math.max(1L, bloodEnd - bloodStart);
                     for (Player player : world.getPlayers()) {
-                        context.plugin().getUiModule().service().bossBarOwned(player,
-                                "event:blood-moon", "§4☾ BLOOD MOON §c• §fHostiles empowered",
+                        showEventBar(player, "event:blood-moon", "§4☾ BLOOD MOON §c• §fHostiles empowered",
                                 progress, org.bukkit.boss.BarColor.RED, org.bukkit.boss.BarStyle.SEGMENTED_10,
                                 55, 240L);
                     }
@@ -452,8 +449,7 @@ public final class SurvivalModule implements PlatinumModule {
                         && world.hasStorm() && !world.isThundering()) {
                     double progress = (double) (acidEnd - now) / Math.max(1L, acidEnd - acidStart);
                     for (Player player : world.getPlayers()) {
-                        context.plugin().getUiModule().service().bossBarOwned(player,
-                                "event:acid-rain", "§2☣ ACID RAIN §a• §fFind shelter",
+                        showEventBar(player, "event:acid-rain", "§2☣ ACID RAIN §a• §fFind shelter",
                                 progress, org.bukkit.boss.BarColor.GREEN, org.bukkit.boss.BarStyle.SEGMENTED_10,
                                 60, 240L);
                     }
@@ -461,8 +457,8 @@ public final class SurvivalModule implements PlatinumModule {
             }
         } else {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                context.plugin().getUiModule().service().clearBossBar(player, "event:blood-moon");
-                context.plugin().getUiModule().service().clearBossBar(player, "event:acid-rain");
+                clearEventBar(player, "event:blood-moon");
+                clearEventBar(player, "event:acid-rain");
             }
         }
     }
@@ -526,6 +522,29 @@ public final class SurvivalModule implements PlatinumModule {
                 .getBoolean("core.survival.events.acid-rain-enabled", true)) return false;
         Long end = acidStorms.get(world.getUID());
         return end != null && System.currentTimeMillis() < end && world.hasStorm() && !world.isThundering();
+    }
+
+    private void clearEventBar(Player player, String eventId) {
+        try {
+            if (moduleContext != null) {
+                moduleContext.plugin().getUiModule().service().clearBossBar(player, eventId);
+            }
+        } catch (RuntimeException failure) {
+            reportFailure("event HUD cleanup", player, failure);
+        }
+    }
+
+    private void showEventBar(Player player, String eventId, String title, double progress,
+                              org.bukkit.boss.BarColor color, org.bukkit.boss.BarStyle style,
+                              int priority, long refreshTicks) {
+        try {
+            if (moduleContext != null) {
+                moduleContext.plugin().getUiModule().service().bossBarOwned(player, eventId, title,
+                        progress, color, style, priority, refreshTicks);
+            }
+        } catch (RuntimeException failure) {
+            reportFailure("event HUD update", player, failure);
+        }
     }
 
     private void reportFailure(String operation, Player player, Throwable failure) {
