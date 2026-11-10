@@ -160,8 +160,17 @@ public final class SurvivalModule implements PlatinumModule {
                     && location.getBlockX() >= region.minX() && location.getBlockX() <= region.maxX()
                     && location.getBlockY() >= region.minY() && location.getBlockY() <= region.maxY()
                     && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
-            if (inside) return recordEventContribution(event.plan().id(), player,
-                    actionId, amount, cooldownMillis);
+            if (inside) {
+                boolean recorded = recordEventContribution(event.plan().id(), player,
+                        actionId, amount, cooldownMillis);
+                if (recorded) {
+                    try {
+                        ((com.platinum.Platinum) moduleContext.plugin()).getQuestModule()
+                                .service().recordActivity(player, "event_participant");
+                    } catch (RuntimeException ignored) { }
+                }
+                return recorded;
+            }
         }
         return false;
     }
