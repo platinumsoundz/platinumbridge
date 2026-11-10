@@ -41,7 +41,7 @@ public final class GuildBankService {
     public EconomyTransferResult withdraw(UUID memberId, BigDecimal amount, String transactionId) {
         CommunityService.GuildInfo guild = community.guildInfo(memberId);
         if (guild == null) return unavailable(transactionId, amount, "You must belong to a guild.");
-        if (!"owner".equalsIgnoreCase(guild.role()) && !"officer".equalsIgnoreCase(guild.role())) {
+        if (!GuildRoleRules.canWithdraw(guild.role())) {
             return unavailable(transactionId, amount, "Only guild owners and officers may withdraw guild funds.");
         }
         return economy.transfer(accountId(guild.id()), memberId, amount, BigDecimal.ZERO, null,
