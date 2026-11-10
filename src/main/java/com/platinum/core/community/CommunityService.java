@@ -420,7 +420,6 @@ public final class CommunityService implements Listener {
     public synchronized boolean awardGuildXp(Player member,long amount){
         if(amount<=0||!plugin.getConfig().getBoolean("core.community.enabled",true))return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
         YamlConfiguration y=copy();String path="guilds."+id;long xp=Math.max(0,y.getLong(path+".xp",0));
-        int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));
         long next=GuildProgression.addXp(xp,amount);
         int newLevel=GuildProgression.levelFor(next);
         y.set(path+".xp",next);y.set(path+".level",newLevel);
