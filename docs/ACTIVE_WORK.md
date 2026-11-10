@@ -206,3 +206,11 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Marketplace sales still need durable sale-intent/recovery handling; current in-memory inventory restoration alone is not sufficient for crash safety.
 - Tests added for journal, Auto-Sell identity and shop order ledger state/persistence. None are claimed as executed.
 - No verified build, JAR, Paper runtime, Java/Bedrock acceptance, or live-server modification.
+
+
+### Batch 4 — latest implementation update
+- Marketplace pending paid deliveries now appear in yellow in the Nether Star menu, not as failed purchases.
+- ShopModule registers the player-join delivery recovery listener. Purchase receipt markers remain attached until the DELIVERED state is durably saved.
+- Native spawners resist entity/block explosions, fire and piston movement. Missing or malformed owner metadata fails closed; only the recorded owner or a Platinum administrator may reclaim a tagged spawner.
+- Added tests for shop order reload/state transitions and spawner ownership rules. Tests remain unexecuted.
+- Player trading remains disabled in config and unregistered. Marketplace sale crash recovery, durable two-player escrow, economy snapshot backup/reconciliation and journal retention/compaction remain unfinished Batch 4 exit work.
