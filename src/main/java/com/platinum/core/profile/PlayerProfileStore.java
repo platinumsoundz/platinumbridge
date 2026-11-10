@@ -278,6 +278,11 @@ public final class PlayerProfileStore {
         Path backup = profileDirectory.resolve(profile.playerId() + ".yml.bak");
         try {
             Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
+            if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    || Files.isSymbolicLink(backup))) {
+                throw new IOException("Refusing to replace a non-regular profile backup: " + backup);
+            }
             if (Files.isRegularFile(target)) {
                 if (isValidProfileFile(target, profile.playerId())) {
                     Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
