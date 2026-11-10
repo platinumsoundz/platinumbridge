@@ -191,3 +191,22 @@ The current branch now has an elapsed-time survival simulation and a typed confi
 - 9 focused test cases were added/extended for elapsed-time arithmetic and survival config validation. They are committed but not executed in a verified build.
 
 See [Platinum Survival System](PLATINUM_SURVIVAL_SYSTEM.md) and [Survival Core Batch 7](SURVIVAL_CORE_BATCH_7.md). This does not imply full weather ecology, shelter scoring, disease outbreaks, treatment stations or all planned events are implemented.
+
+## Planned spawn village and world-structure configuration
+
+The native spawn-village feature is assigned to Batch 6 and is not implemented yet. The following are design-level configuration families, not active YAML keys:
+
+- `core.spawn.enabled`: master switch for spawn routing/hub services.
+- `core.spawn.world`: explicitly selected hub world.
+- `core.spawn.location`: configured spawn anchor and orientation.
+- `core.spawn.new-player-routing`: whether first-time joins route to the hub.
+- `core.spawn.return-shortcut`: whether the Nether Star offers return-to-spawn.
+- `core.spawn.protection`: hub safe-zone policy and optional protection adapter.
+- `core.spawn.structure.enabled`: independently controls village generation.
+- `core.spawn.structure.blueprint`: first-party versioned blueprint identifier.
+- `core.spawn.structure.anchor`: structure placement origin, separate from player spawn.
+- `core.spawn.structure.blocks-per-tick`: bounded placement budget.
+- `core.spawn.structure.preview-required`: requires preview and staff confirmation.
+- `core.spawn.structure.rollback-enabled`: records original states and safe restoration policy.
+
+No config key should be added as active until its service and safe behaviour exist. The structure generator must validate a designated footprint, never silently overwrite player builds, avoid forced chunk loads, respect protection, and provide pause/cancel/repair/rollback. Spawn routing must remain usable if structure generation is disabled or unavailable.
