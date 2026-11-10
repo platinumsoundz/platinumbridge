@@ -235,8 +235,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         switch (section) {
             case "menu" -> debugMenu(sender, false);
-            case "modules" -> handleModuleDiagnostics(sender);
-            case "health" -> handleHealthDiagnostics(sender);
+            case "modules" -> debugModules(sender);
+            case "health" -> debugHealth(sender);
             default -> {
                 sender.sendMessage(LEGACY_GOLD + "PlatinumBridge Debug Summary");
                 debugCommands(sender);
@@ -276,6 +276,48 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_RED + "Menu cannot be considered ready. Check startup logs for menu construction or command binding failures.");
         }
         sender.sendMessage(LEGACY_DARK_GRAY + "Read-only: no inventory opened and no player data changed.");
+    }
+
+    private void debugModules(CommandSender sender) {
+        var registry = plugin.getModuleRegistry();
+        sender.sendMessage(LEGACY_GOLD + "Platinum module states");
+        if (registry == null) {
+            sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
+            return;
+        }
+        for (var module : registry.snapshots()) {
+            String colour = switch (module.state()) {
+                case ENABLED -> LEGACY_GREEN;
+                case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
+                case FAILED -> LEGACY_RED;
+                default -> LEGACY_GRAY;
+            };
+            sender.sendMessage(colour + module.id() + LEGACY_GRAY + " — " + module.state());
+            if (!module.lastError().isBlank()) sender.sendMessage(LEGACY_RED + "  " + module.lastError());
+        }
+    }
+
+    private void debugHealth(CommandSender sender) {
+        sender.sendMessage(LEGACY_GOLD + "Platinum runtime health (read-only)");
+        sender.sendMessage(LEGACY_GRAY + "Server: " + Bukkit.getName()
+                + " | Minecraft/API: " + Bukkit.getBukkitVersion());
+        sender.sendMessage(LEGACY_GRAY + "Java: " + System.getProperty("java.version"));
+        sender.sendMessage((plugin.isEnabled() ? LEGACY_GREEN : LEGACY_RED)
+                + "Plugin enabled: " + plugin.isEnabled());
+        sender.sendMessage((plugin.getPlatinumMenu() != null ? LEGACY_GREEN : LEGACY_RED)
+                + "Menu service: " + (plugin.getPlatinumMenu() != null ? "INITIALIZED" : "MISSING"));
+        var registry = plugin.getModuleRegistry();
+        if (registry == null) {
+            sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
+        } else {
+            long failed = registry.snapshots().stream().filter(m ->
+                    m.state() == com.platinum.core.module.ModuleState.FAILED).count();
+            long blocked = registry.snapshots().stream().filter(m ->
+                    m.state() == com.platinum.core.module.ModuleState.BLOCKED).count();
+            sender.sendMessage(LEGACY_GRAY + "Modules: " + registry.snapshots().size()
+                    + " registered | " + failed + " failed | " + blocked + " blocked");
+        }
+        sender.sendMessage(LEGACY_DARK_GRAY + "No reloads, repairs or configuration changes performed.");
     }
 
     private void debugCommands(CommandSender sender) {
