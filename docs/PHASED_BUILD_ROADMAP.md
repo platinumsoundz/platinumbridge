@@ -1,6 +1,6 @@
 # PlatinumBridge — Canonical Phased Build Roadmap
 
-**Status:** Batches 0–13 source implementation scopes are complete. Batch 14 (companions and vehicles) is ON HOLD by Owner decision and deferred to a later feature phase. Batch 15 is the next planned source batch. Build, test, runtime and feature verification remain open.
+**Status:** Batches 0–13 and 15 source implementation scopes are complete for their documented boundaries. Batch 14 (companions and vehicles) is ON HOLD by Owner decision and deferred to a later feature phase. Batch 16 is next. Build, test, runtime and feature verification remain open.
 **Branch:** `feature/standalone-core`
 **Planning baseline:** 2026-11-10
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
@@ -13,7 +13,7 @@ This document is the canonical phase/batch map. The master feature-gap register 
 | Phase | Batches | Focus | Status |
 |---|---:|---|---|
 | Phase 1 — Foundation | 0–8 (9 batches) | Standalone core, shared services, initial survival/RPG/economy/gameplay, spawn/community/adventure foundations, startup hardening | Source scope complete; build/runtime/feature verification open |
-| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | Source scopes complete through Batch 13; Batch 14 deferred/on hold; Batch 15 queued next; verification gates remain open |
+| Phase 2 — PlatinumSurvival completion | 9–16 (8 batches) | Make the ordinary survival server a complete, coherent and testable experience | Source scopes complete through Batch 13 and 15; Batch 14 deferred/on hold; Batch 16 next; verification gates remain open |
 | Phase 3 — The 5 Sleeves expansion | 17–20 (4 batches) | Isolated Sleeves profile, content, encounters and multiplayer/story systems | Planned |
 | Phase 4 — Scale and public release | 21–23 (3 batches) | Performance, security, operations, compatibility, staged migration and growth | Planned |
 
@@ -127,15 +127,17 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Exit:** owned companions/vehicles cannot be duplicated, stolen or stranded; movement and physics remain within server performance budgets.
 
 ### Batch 15 — Quests, exploration, dungeons and activity content
-**Status: NEXT PLANNED SOURCE BATCH — queued after the Batch 14 deferral. Batch 12/13 verification remains a separate release-readiness priority and must not be represented as passed.**
-- One objective/quest engine for kill, gather, craft, deliver, visit, survive, fish, mine, interact and event objectives.
-- NPC dialogue, branching quests, story chapters, side quests, repeatable contracts, treasure maps and discovery chains.
-- Dungeons, arenas, wave challenges, fishing/mining competitions, archaeology/excavation, structures and exploration rewards.
-- One Activity Board connecting quests, challenges, jobs, bounties, events, guild goals and dungeon queues.
-- Add party/lobby/instance lifecycle, timeout, disconnect handling, cleanup, rewards and replay safety.
-- **Exit:** all activities share the same objective, party, encounter, reward and history services; no bespoke reward loopholes.
+**Status: SOURCE COMPLETE — initial shared activity engine and wave-challenge scope delivered. Verification remains open. See [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) and [BATCH_15_COMPLETION.md](BATCH_15_COMPLETION.md).**
+- Shared profile-backed objective handling now covers kill, gather, craft, mailbox delivery, biome visit, sleeping, fishing, mining, villager interaction, archaeology, buried treasure, event participation and dungeon completion.
+- The Activity Board exposes 13 quests, 10 rotating personal contracts, active profession/job status, event and guild-goal linkage, and Crypt/Arena entry points.
+- Added a branching dialogue graph and starter Village Guide conversation; a prerequisite chain links biome exploration → archaeology → buried treasure → dungeon completion.
+- Added bounded three-wave Forgotten Crypt and Arena Trial sessions using nearby online party members, the shared Encounter Director and idempotent profile rewards. Run lifecycle includes timeout, death/disconnect handling, cleanup and restart interruption.
+- Dungeon/Arena switches default off. Wave sessions use safe already-loaded terrain only; no custom room generation, separate copied world, block edits or chunk generation. Competition progress is personal rotating contracts, not a ranked tournament. Full authored story chapters and custom map items remain future content expansion.
+- Focused tests are committed but unexecuted. No clean build, JAR, Paper boot or Java/Bedrock acceptance is claimed.
+- **Exit:** source scope achieved for this initial activity engine. Full runtime and gameplay acceptance remain open.
 
 ### Batch 16 — Social, land, services, administration and integration
+**Status: NEXT SOURCE BATCH — Batch 15 source scope is complete; verification remains open.**
 - Complete friends, parties, guild ranks/roles, guild progression/challenges, guild bank integration, mailbox and report/moderation workflows.
 - Complete claims, trusted builders, homes, warps, furniture, public visits, spawn protection and rollback boundaries.
 - Add server utilities such as kits, teleport requests, homes/warps, player help, announcements, voting/reward adapters and service integrations where approved.
