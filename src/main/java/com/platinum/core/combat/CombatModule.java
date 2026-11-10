@@ -17,6 +17,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 public final class CombatModule implements PlatinumModule {
 
     private CombatService service;
+    private CombatRulesListener rules;
 
     @Override
     public String id() {
@@ -32,7 +33,7 @@ public final class CombatModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         service = new CombatService(context.plugin());
         if (context.plugin() instanceof Platinum platinum) {
-            service.register(new PlatinumSwordDamageModifier(platinum));
+            service.register(new PlatinumSwordDamageModifier(platinum));\n            service.register(new ArmorSetDamageModifier(platinum));\n            rules = new CombatRulesListener(platinum);\n            context.registerListener(rules);
         }
         context.registerListener(new DamageListener());
     }
