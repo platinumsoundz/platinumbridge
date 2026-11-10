@@ -1,0 +1,281 @@
+package com.platinum.core.vehicle;
+
+import com.platinum.Platinum;
+import com.platinum.core.content.ContentId;
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.PlayerProfileService;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Minecart;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.vehicle.VehicleDamageEvent;
+import org.bukkit.event.vehicle.VehicleDestroyEvent;
+import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * First native garage/vehicle slice. A profile-owned starter minecart is
+ * server-spawned only on existing rails. Optional checkpoint racing uses
+ * operator-placed marker blocks; no terrain is generated or overwritten.
+ */
+public final class VehicleModule implements PlatinumModule, Listener {
+    private static final ContentId STARTER_VEHICLE = ContentId.parse("platinum:vehicle/starter_minecart");
+    private final Map<UUID, RaceState> races = new HashMap<>();
+    private final Map<UUID, String> lastMarkers = new HashMap<>();
+    private Platinum plugin;
+    private NamespacedKey vehicleKey;
+    private NamespacedKey ownerKey;
+
+    private record RaceState(long startedAt, boolean checkpointPassed) { }
+
+    @Override public String id() { return "vehicles"; }
+    @Override public String displayName() { return "Vehicle Garage and Racing"; }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles"); }
+
+    @Override
+    public void enable(ModuleContext context) {
+        plugin = (Platinum) context.plugin();
+        vehicleKey = new NamespacedKey(plugin, "owned_vehicle");
+        ownerKey = new NamespacedKey(plugin, "vehicle_owner");
+        context.registerListener(this);
+    }
+
+    @Override
+    public void disable() {
+        races.clear();
+        lastMarkers.clear();
+    }
+
+    public boolean claimStarterVehicle(Player player) {
+        if (!enabled("garage.enabled")) return false;
+        try {
+            PlayerProfile profile = profile(player);
+            if (profile.ownsContent(STARTER_VEHICLE)) {
+                player.sendMessage(ChatColor.YELLOW + "Your starter minecart is already in your garage.");
+                return true;
+            }
+            profile.ownContent(STARTER_VEHICLE);
+            save(player, profile);
+            player.sendMessage(ChatColor.GREEN + "Starter minecart added to your garage.");
+            return true;
+        } catch (RuntimeException failure) {
+            player.sendMessage(ChatColor.RED + "Your garage could not be saved. No vehicle was granted.");
+            plugin.getLogger().warning("Starter vehicle ownership could not be saved: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    public boolean spawnStarterVehicle(Player player) {
+        if (!enabled("garage.enabled")) return false;
+        try {
+            PlayerProfile profile = profile(player);
+            if (!profile.ownsContent(STARTER_VEHICLE)) {
+                player.sendMessage(ChatColor.RED + "Claim your starter vehicle from the garage first.");
+                return false;
+            }
+            if (player.isInsideVehicle()) {
+                player.sendMessage(ChatColor.YELLOW + "Leave your current vehicle before spawning another.");
+                return false;
+            }
+            Block rail = player.getLocation().getBlock();
+            if (!isRail(rail.getType())) rail = rail.getRelative(0, -1, 0);
+            if (!isRail(rail.getType()) || !rail.getRelative(0, 1, 0).isPassable()) {
+                player.sendMessage(ChatColor.RED + "The garage can only deploy a minecart on a clear, existing rail.");
+                return false;
+            }
+            for (Entity entity : player.getWorld().getEntities()) {
+                if (!(entity instanceof Minecart cart) || !cart.isValid()) continue;
+                String owner = cart.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
+                if (player.getUniqueId().toString().equals(owner)) {
+                    cart.addPassenger(player);
+                    player.sendMessage(ChatColor.GREEN + "Your existing minecart has been recalled.");
+                    return true;
+                }
+            }
+            Location spawn = rail.getLocation().add(0.5D, 0.15D, 0.5D);
+            Entity entity = player.getWorld().spawnEntity(spawn, EntityType.MINECART);
+            if (!(entity instanceof Minecart cart)) {
+                entity.remove();
+                player.sendMessage(ChatColor.RED + "The vehicle could not be deployed.");
+                return false;
+            }
+            cart.getPersistentDataContainer().set(vehicleKey, PersistentDataType.STRING, STARTER_VEHICLE.toString());
+            cart.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, player.getUniqueId().toString());
+            cart.setCustomName(ChatColor.GOLD + player.getName() + "'s Platinum Cart");
+            cart.setCustomNameVisible(true);
+            if (!cart.addPassenger(player)) {
+                cart.remove();
+                player.sendMessage(ChatColor.RED + "The vehicle could not seat you safely.");
+                return false;
+            }
+            player.sendMessage(ChatColor.GREEN + "Starter minecart deployed. Follow the rails to your destination.");
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Vehicle deployment failed safely: " + failure.getMessage());
+            player.sendMessage(ChatColor.RED + "The garage could not deploy your vehicle.");
+            return false;
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onVehicleEnter(VehicleEnterEvent event) {
+        if (!(event.getVehicle() instanceof Minecart cart) || !(event.getEntered() instanceof Player player)
+                || !isOwnedVehicle(cart)) return;
+        if (!owns(cart, player)) {
+            event.setCancelled(true);
+            player.sendMessage(ChatColor.RED + "This vehicle belongs to another player.");
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onVehicleDamage(VehicleDamageEvent event) {
+        if (!(event.getVehicle() instanceof Minecart cart) || !isOwnedVehicle(cart)) return;
+        if (event.getAttacker() instanceof Player player && owns(cart, player)) return;
+        event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onVehicleDestroy(VehicleDestroyEvent event) {
+        if (!(event.getVehicle() instanceof Minecart cart) || !isOwnedVehicle(cart)) return;
+        if (event.getAttacker() instanceof Player player && owns(cart, player)) return;
+        event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onRaceMove(PlayerMoveEvent event) {
+        if (!enabled("racing.enabled") || event.getTo() == null
+                || event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockY() == event.getTo().getBlockY()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) return;
+        Player player = event.getPlayer();
+        if (!(player.getVehicle() instanceof Minecart cart) || !isOwnedVehicle(cart) || !owns(cart, player)) {
+            races.remove(player.getUniqueId());
+            lastMarkers.remove(player.getUniqueId());
+            return;
+        }
+        Marker marker = markerNear(event.getTo());
+        if (marker == null) {
+            lastMarkers.remove(player.getUniqueId());
+            return;
+        }
+        String markerIdentity = marker.name() + ":" + event.getTo().getWorld().getUID() + ":"
+                + event.getTo().getBlockX() + ":" + event.getTo().getBlockY() + ":" + event.getTo().getBlockZ();
+        if (markerIdentity.equals(lastMarkers.put(player.getUniqueId(), markerIdentity))) return;
+        long now = System.currentTimeMillis();
+        switch (marker) {
+            case START -> {
+                races.put(player.getUniqueId(), new RaceState(now, false));
+                player.sendMessage(ChatColor.GOLD + "Platinum Race started! Pass the emerald checkpoint, then reach the finish.");
+            }
+            case CHECKPOINT -> {
+                RaceState state = races.get(player.getUniqueId());
+                if (state != null && !state.checkpointPassed()) {
+                    races.put(player.getUniqueId(), new RaceState(state.startedAt(), true));
+                    player.sendMessage(ChatColor.AQUA + "Checkpoint reached!");
+                }
+            }
+            case FINISH -> finishRace(player, now);
+        }
+    }
+
+    private void finishRace(Player player, long now) {
+        RaceState state = races.get(player.getUniqueId());
+        if (state == null) return;
+        if (!state.checkpointPassed()) {
+            player.sendMessage(ChatColor.RED + "Pass the checkpoint before finishing.");
+            return;
+        }
+        long elapsed = Math.max(1L, now - state.startedAt());
+        races.remove(player.getUniqueId());
+        try {
+            PlayerProfile profile = profile(player);
+            profile.addLongStatistic("adventure.racing.completed", 1L);
+            long best = profile.longStatistic("adventure.racing.best-ms");
+            if (best == 0L || elapsed < best) profile.setLongStatistic("adventure.racing.best-ms", elapsed);
+            save(player, profile);
+            int reward = clamp(plugin.getConfig().getInt("core.vehicles.racing.reward-xp", 25), 1, 250);
+            player.giveExp(reward);
+            player.sendMessage(ChatColor.GOLD + "Race complete in " + formatTime(elapsed) + "! +" + reward + " XP");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Race result could not be saved: " + failure.getMessage());
+            player.sendMessage(ChatColor.RED + "Race completed, but your result could not be saved. Please tell staff.");
+        }
+    }
+
+    private Marker markerNear(Location location) {
+        Material start = material("core.vehicles.racing.start-marker", Material.GOLD_BLOCK);
+        Material checkpoint = material("core.vehicles.racing.checkpoint-marker", Material.EMERALD_BLOCK);
+        Material finish = material("core.vehicles.racing.finish-marker", Material.DIAMOND_BLOCK);
+        int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
+        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            Material found = location.getWorld().getBlockAt(x + dx, y + dy, z + dz).getType();
+            if (found == start) return Marker.START;
+            if (found == checkpoint) return Marker.CHECKPOINT;
+            if (found == finish) return Marker.FINISH;
+        }
+        return null;
+    }
+
+    private Material material(String path, Material fallback) {
+        Material configured = Material.matchMaterial(plugin.getConfig().getString(path, fallback.name()));
+        return configured == null ? fallback : configured;
+    }
+
+    private boolean isOwnedVehicle(Minecart cart) {
+        return cart.getPersistentDataContainer().has(vehicleKey, PersistentDataType.STRING);
+    }
+
+    private boolean owns(Minecart cart, Player player) {
+        String owner = cart.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
+        return player.getUniqueId().toString().equals(owner);
+    }
+
+    private boolean isRail(Material material) {
+        return material == Material.RAIL || material == Material.POWERED_RAIL
+                || material == Material.DETECTOR_RAIL || material == Material.ACTIVATOR_RAIL;
+    }
+
+    private boolean enabled(String feature) {
+        return plugin.getConfig().getBoolean("core.vehicles.enabled", false)
+                && plugin.getConfig().getBoolean("core.vehicles." + feature, false);
+    }
+
+    private PlayerProfile profile(Player player) {
+        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId()); }
+        catch (IOException failure) {
+            throw new PlayerProfileService.ProfileStorageException("Could not load vehicle profile.", failure);
+        }
+    }
+
+    private void save(Player player, PlayerProfile profile) {
+        try { plugin.getPlayerProfileModule().profiles().save(profile); }
+        catch (IOException failure) {
+            throw new PlayerProfileService.ProfileStorageException("Could not save vehicle profile.", failure);
+        }
+    }
+
+    private static String formatTime(long millis) {
+        return String.format(java.util.Locale.ROOT, "%d:%02d.%03d",
+                millis / 60_000L, (millis / 1_000L) % 60L, millis % 1_000L);
+    }
+
+    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+    private enum Marker { START, CHECKPOINT, FINISH }
+}
