@@ -183,7 +183,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onMobDeath(EntityDeathEvent event) {
-        if (!(event.getEntity() instanceof Monster monster) || event.getEntity().getKiller() == null) return;
+        if (!(event.getEntity() instanceof Monster monster) || monster.fromMobSpawner()
+                || event.getEntity().getKiller() == null) return;
         Player killer = event.getEntity().getKiller();
         String species = monster.getType().name().toLowerCase(Locale.ROOT);
         if (enabled("bestiary.enabled")) {
