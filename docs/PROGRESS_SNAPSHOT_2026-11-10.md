@@ -3,21 +3,21 @@
 **Snapshot date:** 2026-11-10  
 **Repository:** `platinumsoundz/platinumbridge`  
 **Branch:** `feature/standalone-core`  
-**Snapshot base commit:** `0468c262edba94da184a3a3f20796a2899f897d7` — Batch 12 latest source checkpoint at this snapshot  
+**Snapshot base commit:** `7905c952425a41c5d57c7a947eb5f6cdf45a8906` — Batch 12 source completion checkpoint  
 **Working rule:** Continue on this branch only. No merge, release, live MineKeep changes, deployment, data migration or legacy-plugin removal without explicit approval.
 
 ## Overall progress
 
-- **Completed source batches:** 12 of 24 = **50.0%** by batch count (Batches 0–11).
+- **Completed source batches:** 13 of 24 = **54.2%** by batch count (Batches 0–12).
 - **Phase 1 — Foundation:** 9 of 9 source scopes complete = **100%**; verification gates remain open.
-- **Phase 2 — PlatinumSurvival:** 3 of 8 source batches complete (Batches 9, 10 and 11); Batch 12 is in progress and is not counted as complete.
+- **Phase 2 — PlatinumSurvival:** 4 of 8 source batches complete (Batches 9–12); Batch 13 is next. Verification gates remain open.
 - **Phase 3 — The 5 Sleeves:** 0 of 4 batches complete; planned and kept isolated.
 - **Phase 4 — Scale and public release:** 0 of 3 batches complete; planned.
 - **Batch 10:** source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.
 - **Batch 11:** economy, guild treasury, player payments and player marketplace source implementation complete; build, tests, JAR, runtime and Java/Bedrock acceptance remain unverified.  
-- **Batch 12:** Event Director lifecycle/persistence, staff controls, capped Zombie Horde, Blizzard, Heatwave and Toxic Fog adapters, atomic profile XP claims, survival history and initial shelter scoring have source slices committed; Supply Drop, contamination/disease, medical stations and terrain recovery remain.
+- **Batch 12:** source scope complete — Event Director persistence/staff/player controls, five event adapters, contribution HUD, atomic event XP claims, survival history, roof/enclosure/insulation/heat/water shelter scoring, source-water contamination and campfire purification, activated charcoal and owner-bound timed Medical Stations. Drought/Flood/Meteor remain safely gated pending reversible world-change journal and protection/recovery controls.
 
-The 50.0% figure counts completed source batches only. It does not mean the plugin is 50.0% built, tested or ready to install.
+The 54.2% figure counts completed source batches only. It does not mean the plugin is 50.0% built, tested or ready to install.
 
 ## Batch 10 delivered source
 
@@ -44,18 +44,18 @@ The 50.0% figure counts completed source batches only. It does not mean the plug
 
 **Batch 11 scope boundaries:** physical in-world stalls, a separate reserved-funds global buy-order book and seasonal/supply-demand pricing remain deferred. Buyer offers do not reserve funds; balance is rechecked when accepted. General item trading remains separately gated. See [Batch 11 Completion](BATCH_11_COMPLETION.md).
 
-## Batch 12 delivered source slices (in progress)
+## Batch 12 delivered source (complete)
 
-1. Event Director supports ten event kinds, bounded regions, overlap checks, preview/schedule/start/pause/resume/cancel and warning/active/resolution phases.
-2. Participation has per-action anti-AFK cooldowns, capped contribution/participants and one-time reward-claim markers. Actual objective adapters and atomic reward payout are not connected yet.
-3. Event state export/restore validates saved plans, participants, action history and reward claims. YAML persistence uses staged writes, file forcing, atomic replacement, 4 MiB bounds and a backup; startup recovery falls back to the backup.
-4. Staff `/platinum event` commands and a Nether Star Event Director master toggle are present. New event types and the Event Director default off.
-5. Profile-backed survival counters record survival time, dehydration, temperature stress, infection, injury time, medical treatments, food illness and hydration restored. `/platinum survival status` displays the history.
-6. Initial shelter quality scoring covers roof/enclosure; Acid Rain shelter checks use already-loaded neighbouring chunks only.
-7. Toxic Fog adapter applies bounded infection pressure; solid-roof shelter mitigates exposure, and milk reduces infection/earns contribution. Staff scheduling is enabled only for the four implemented event adapters.
-8. Focused test source added for event lifecycle, contribution/claims, persistence/backup, survival statistics, shelter quality, Toxic Fog exposure scaling and config bounds. Tests are not verified as executed.
+See [Batch 12 Completion](BATCH_12_COMPLETION.md) for the full scope and boundaries.
 
-**Remaining:** richer event objectives/HUD; Supply Drop; water/food contamination and disease; medical stations; complete shelter feedback; terrain journal/protection/rollback before any drought/flood/meteor world edits.
+1. Bounded Event Director lifecycle, backup persistence, staff/player controls, regional contribution HUD and atomic XP reward claims.
+2. Five bounded adapters: Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop.
+3. Profile-backed survival history; expanded shelter scoring and `/platinum survival shelter`.
+4. Biome-based natural water safety classification, `/platinum survival water`, contaminated-water illness and campfire boiling.
+5. Activated Charcoal treatment and owner-bound Medical Stations with five-second cancellable treatment and save-before-consume supply handling.
+6. Focused test sources for Event Director, survival history, shelter, Toxic Fog, Supply Drop and water safety.
+
+**Batch 12 verification boundary:** tests are committed but unexecuted; latest Gradle/Maven runs failed before steps were exposed; no clean build, JAR/checksum, Paper boot, Java/Bedrock acceptance or MineKeep compatibility is claimed. Drought/Flood/Meteor remain unavailable until the reversible world-change safety system exists.
 
 ## Verification and release boundary
 
