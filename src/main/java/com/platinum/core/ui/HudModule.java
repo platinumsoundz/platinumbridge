@@ -349,15 +349,13 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                 lines.add(legacy(NamedTextColor.GRAY, "Cash: ") + legacy(NamedTextColor.GREEN, balance.toPlainString()));
             }
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + healthColour(player.getHealth(), maxHealth(player))
-                        + formatHealth(player.getHealth()) + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, "")
-                        + formatHealth(maxHealth(player)));
+                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + legacy(healthColour(player.getHealth(), maxHealth(player)), formatHealth(player.getHealth()))
+                        + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, formatHealth(maxHealth(player))));
             }
         } else {
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + healthColour(player.getHealth(), maxHealth(player))
-                        + formatHealth(player.getHealth()) + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, "")
-                        + formatHealth(maxHealth(player)));
+                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + legacy(healthColour(player.getHealth(), maxHealth(player)), formatHealth(player.getHealth()))
+                        + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, formatHealth(maxHealth(player))));
             }
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
                 lines.add(legacy(NamedTextColor.GRAY, "Agility: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "agility"))));
