@@ -267,6 +267,7 @@ public final class SurvivalModule implements PlatinumModule {
             if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                int conditionEffectTicks = (int) Math.min(1_200L, simulationTickSeconds * 20L + 40L);
                 if (isFeatureEnabled("thirst")) {
                 double drainPerMinute = Math.max(0.0D, config.getDouble("core.survival.thirst.drain-per-minute", 0.8D));
                 if (player.isSprinting()) drainPerMinute *= config.getDouble("core.survival.thirst.sprint-multiplier", 1.8D);
@@ -275,7 +276,8 @@ public final class SurvivalModule implements PlatinumModule {
                 double thirst = Math.max(0.0D, Math.min(100.0D, p.statistic(THIRST) - drain));
                 p.setStatistic(THIRST, thirst);
                 if (thirst <= 0 && player.getHealth() > 1) {
-                    player.damage(config.getDouble("core.survival.thirst.dehydration-damage", 1));
+                    player.damage(SurvivalTickMath.scalePerMinute(
+                            config.getDouble("core.survival.thirst.dehydration-damage", 1.0D), simulationTickSeconds));
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Dehydrated! Find safe drinking water."));
                 } else if (thirst <= 20) {
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"));
@@ -296,16 +298,18 @@ public final class SurvivalModule implements PlatinumModule {
                 double nextTemperature = SurvivalTickMath.moveTowards(temperature, target, temperatureChange);
                 p.setStatistic(TEMPERATURE, nextTemperature);
                 if (nextTemperature <= config.getDouble("core.survival.temperature.hypothermia-threshold", 35.0)) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 0, true, false, true));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, conditionEffectTicks, 0, true, false, true));
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Hypothermia: find warmth!"));
                 } else if (nextTemperature >= config.getDouble("core.survival.temperature.heatstroke-threshold", 39.0)) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, conditionEffectTicks, 0, true, false, true));
                     player.sendActionBar(net.kyori.adventure.text.Component.text("Heatstroke: cool down and hydrate!"));
                 }
                 }
                 if (isFeatureEnabled("food-illness") && p.statistic(FOOD_POISONING) > 0) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
-                    p.setStatistic(FOOD_POISONING, Math.max(0, p.statistic(FOOD_POISONING) - 0.1));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, conditionEffectTicks, 0, true, false, true));
+                    p.setStatistic(FOOD_POISONING, SurvivalTickMath.recover(p.statistic(FOOD_POISONING),
+                            config.getDouble("core.survival.recovery.food-poisoning-per-minute", 0.1D),
+                            simulationTickSeconds));
                 }
                 if (isFeatureEnabled("injuries")) {
                 // Serious injuries recover slowly only while the player is genuinely at rest.
@@ -332,7 +336,7 @@ public final class SurvivalModule implements PlatinumModule {
                     lastDamage.put(player.getUniqueId(), now);
                 }
                 if (p.statistic(FRACTURE) > 0 || p.statistic(SPRAIN) > 0) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, p.statistic(FRACTURE) > 0 ? 1 : 0, true, false, true));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, conditionEffectTicks, p.statistic(FRACTURE) > 0 ? 1 : 0, true, false, true));
                 }
                 if (p.statistic(BROKEN_ARM) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
                 if (p.statistic(CONCUSSION) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
