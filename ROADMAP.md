@@ -33,11 +33,15 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] **Batch 0 — Repository navigation and hygiene** (source/docs complete).
 - [x] **Batch 1 — Diagnostics, lifecycle isolation and configuration safety** (source implementation complete).
 - [x] **Batch 2 — Player journey, persistence and shared content-instance contracts** (source implementation complete).
-- [x] **Batch 3 — Survival, RPG and environment systems** (source implementation complete).\n- [x] **Batch 4 — Economy, shops, trading and durable transactions** (source implementation complete).\n- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).
+- [x] **Batch 3 — Survival, RPG and environment systems** (source implementation complete).
+- [x] **Batch 4 — Economy, shops, trading and durable transactions** (source implementation complete).
+- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).
 
 Batch 3 closes the survival source tranche: elapsed-time simulation math, bounded typed survival configuration, independent thirst/stamina/temperature/injury/food-illness/world-event switches, live Nether Star Admin controls, survival HUD/menu status, persistent-before-consume medical treatment, configurable bleeding and recovery, event cleanup and per-player/world diagnostics isolation. Nine focused tests were added/extended but have not been executed in a verified build. This is source completion, not runtime verification.
 
-**Next source batch:** Batch 4 — Economy, shops, trading and durable transactions.
+Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
+
+**Next source batch:** Batch 6 — Player journey, spawn village, quests, community and property.
 
 ## Phase A — Stabilise the foundation (P0, current)
 
