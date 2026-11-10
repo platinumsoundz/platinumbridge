@@ -111,7 +111,10 @@ public final class SurvivalModule implements PlatinumModule {
 
     /** Reconciles medical crafting recipes after an administrator changes the live settings. */
     public void refreshMedicalRecipes() {
-        if (moduleContext == null) return;
+        if (moduleContext == null || !moduleContext.plugin().getConfig()
+                .getBoolean("core.modules.survival.enabled", true)) return;
+        var registry = com.platinum.Platinum.getInstance().getModuleRegistry();
+        if (registry == null || registry.stateOf("survival") != com.platinum.core.module.ModuleState.ENABLED) return;
         for (NamespacedKey key : registeredRecipes) Bukkit.removeRecipe(key);
         registeredRecipes.clear();
         if (isFeatureEnabled("injuries")
