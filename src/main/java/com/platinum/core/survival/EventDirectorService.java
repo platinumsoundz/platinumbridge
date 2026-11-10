@@ -367,6 +367,10 @@ public final class EventDirectorService {
         return snapshot(require(eventId));
     }
 
+    public synchronized Set<UUID> participantIds(UUID eventId) {
+        return Set.copyOf(require(eventId).contributions.keySet());
+    }
+
     public synchronized List<Snapshot> snapshots() {
         return events.values().stream().map(EventDirectorService::snapshot).toList();
     }
