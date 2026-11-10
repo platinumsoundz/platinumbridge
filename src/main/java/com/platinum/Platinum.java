@@ -125,6 +125,8 @@ public class Platinum extends JavaPlugin implements Listener {
         instance = this;
         diagnosticService = new DiagnosticService(getLogger(), getDataFolder().toPath());
         capabilityService = CapabilityService.standard();
+        pluginInventoryService = new PluginInventoryService(
+                getServer().getPluginManager(), getServer().getServicesManager());
 
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
