@@ -42,7 +42,7 @@ Batch 3 closes the survival source tranche: elapsed-time simulation math, bounde
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current work package:** Batch 8 — integration hardening and disposable staging acceptance.
+**Current work package:** Batch 8 — cross-platform polish, operations and private release candidate.
 
 ## Phase A — Stabilise the foundation (P0, current)
 
@@ -499,4 +499,4 @@ The Nether Star now exposes Adventure & Bestiary and Garage access. Admin & Deve
 
 **Focused test added:** `RaceCourseRulesTest` has three checkpoint-order cases. It is committed but not executed in a verified build. No clean Gradle build, full test suite, Paper boot, Java/Bedrock acceptance or JAR is claimed. No merge, release, production config change, MineKeep edit or deployment was performed.
 
-**Next work package:** Batch 8 — integration hardening and disposable staging acceptance. See [Batch 7 World & Adventure](docs/BATCH_7_WORLD_ADVENTURE.md) for the full inventory and test checklist.
+**Next work package:** Batch 8 — cross-platform polish, operations and private release candidate. See [Batch 7 World & Adventure](docs/BATCH_7_WORLD_ADVENTURE.md) for the full inventory and test checklist.
