@@ -306,6 +306,8 @@ public final class SurvivalModule implements PlatinumModule {
     public void disable() {
         saveEventDirectorState();
         cleanupAllEventMobs();
+        cleanupAllSupplyDrops();
+        clearAllEventDirectorBars();
         lastHordeWave.clear();
         announcedEventStatuses.clear();
         if (moduleContext != null) {
@@ -347,6 +349,67 @@ public final class SurvivalModule implements PlatinumModule {
             reportFailure("profile initialisation", player, ex);
             player.sendMessage("§cYour survival profile could not be loaded.");
         }
+    }
+
+    public ShelterQuality.Assessment assessShelter(Player player) {
+        if (player == null || !player.isOnline()) {
+            throw new IllegalArgumentException("An online player is required.");
+        }
+        World world = player.getWorld();
+        org.bukkit.Location feet = player.getLocation();
+        int x = feet.getBlockX();
+        int y = feet.getBlockY();
+        int z = feet.getBlockZ();
+        int roof = 0, walls = 0, insulation = 0, heat = 0;
+        boolean water = false;
+        int roofTotal = 9, wallTotal = 8;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int bx = x + dx, bz = z + dz;
+                if (!world.isChunkLoaded(bx >> 4, bz >> 4)) continue;
+                org.bukkit.block.Block roofBlock = world.getBlockAt(bx, y + 2, bz);
+                if (roofBlock.getType().isSolid()) {
+                    roof++;
+                    if (isShelterInsulation(roofBlock.getType())) insulation++;
+                }
+                if (Math.abs(dx) + Math.abs(dz) == 1 || Math.abs(dx) == 1 && Math.abs(dz) == 1) {
+                    if (dx != 0 || dz != 0) {
+                        org.bukkit.block.Block wall = world.getBlockAt(bx, y + 1, bz);
+                        if (wall.getType().isSolid()) {
+                            walls++;
+                            if (isShelterInsulation(wall.getType())) insulation++;
+                        }
+                    }
+                }
+            }
+        }
+        org.bukkit.block.Block overhead = world.isChunkLoaded(x >> 4, z >> 4)
+                ? world.getBlockAt(x, y + 2, z) : null;
+        boolean directRoof = overhead != null && overhead.getType().isSolid();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    int bx = x + dx, bz = z + dz;
+                    if (!world.isChunkLoaded(bx >> 4, bz >> 4)) continue;
+                    Material type = world.getBlockAt(bx, y + dy, bz).getType();
+                    if (type == Material.WATER) water = true;
+                    if (type == Material.CAMPFIRE || type == Material.SOUL_CAMPFIRE
+                            || type == Material.FURNACE || type == Material.SMOKER || type == Material.BLAST_FURNACE) {
+                        org.bukkit.block.Block candidate = world.getBlockAt(bx, y + dy, bz);
+                        if (candidate.getBlockData() instanceof org.bukkit.block.data.Lightable lightable
+                                && lightable.isLit()) heat++;
+                    }
+                }
+            }
+        }
+        return ShelterQuality.assess(roof, roofTotal, walls, wallTotal, directRoof,
+                Math.min(256, insulation), Math.min(16, heat), water);
+    }
+
+    private boolean isShelterInsulation(Material material) {
+        return material.name().endsWith("_WOOL") || material == Material.HAY_BLOCK
+                || material == Material.MOSS_BLOCK || material == Material.MOSS_CARPET
+                || material == Material.SNOW_BLOCK;
     }
 
     public boolean hasStamina(Player player, double required) {
@@ -584,6 +647,7 @@ public final class SurvivalModule implements PlatinumModule {
                 eventDirector.cancel(id);
                 cleanupHordeMobs(id);
                 cleanupSupplyDrops(id);
+                updateEventDirectorHud(snapshot, now);
                 continue;
             }
             if (snapshot.status() == EventDirectorService.Status.PAUSED
@@ -594,6 +658,7 @@ public final class SurvivalModule implements PlatinumModule {
                 cleanupHordeMobs(id);
                 cleanupSupplyDrops(id);
                 lastHordeWave.remove(id);
+                updateEventDirectorHud(snapshot, now);
                 continue;
             }
             if (snapshot.status() == EventDirectorService.Status.ACTIVE) {
