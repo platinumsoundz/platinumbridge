@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batch 8 integration hardening and private-candidate preparation complete for its documented scope; Batches 6–7 are also source-complete. See `docs/ACTIVE_WORK.md` and `docs/BATCH_8_COMPLETION.md` for the current handover.  
+**Latest documented source tranche:** Batch 9 source implementation and audit scope complete; Batch 10 is next. Build/JAR/runtime/Java-Bedrock verification remains open. See `docs/ACTIVE_WORK.md` and `docs/BATCH_9_COMPLETION.md` for the current handover.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0 through Batch 8 source/hardening scopes are complete for their documented boundaries. Batch 6 adds the spawn-village/player-journey/community/property systems; Batch 7 adds the first world/adventure vertical slice; Batch 8 isolates legacy mechanics and reward-ledger startup failures and prepares the private candidate acceptance process. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
+Batch 0 through Batch 9 source/hardening scopes are complete for their documented boundaries. Batch 6 adds the spawn-village/player-journey/community/property systems; Batch 7 adds the first world/adventure vertical slice; Batch 8 isolates legacy mechanics and reward-ledger startup failures; Batch 9 closes Adventure/Vehicle configuration, module/feature readiness, spawn-village safety and menu source-audit findings. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
 
 ## 2. Evidence labels
 
