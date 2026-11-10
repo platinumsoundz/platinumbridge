@@ -34,7 +34,7 @@ public final class MedicalItemFactory {
             case ANTIBIOTICS -> { material = Material.POTION; name = "§bAntibiotics"; lore = List.of("§7Treats systemic infection", "§8Platinum Medical Supply"); }
             case MEDICAL_KIT -> { material = Material.CHEST; name = "§6Medical Kit"; lore = List.of("§7Treats bleeding and minor fractures", "§8Platinum Medical Supply"); }
             case ACTIVATED_CHARCOAL -> { material = Material.CHARCOAL; name = "§8Activated Charcoal"; lore = List.of("§7Treats food poisoning", "§8Platinum Medical Supply"); }
-            case MEDICAL_STATION -> { material = Material.SMOKER; name = "§bMedical Station"; lore = List.of("§7Place to create an owner-bound treatment station", "§7Treatments take five seconds; moving cancels safely", "§8Platinum Medical Supply"); }
+            case MEDICAL_STATION -> { material = Material.SMOKER; name = "§bMedical Station"; lore = List.of("§7Place to create an owner-bound treatment station", "§7Treatments take five seconds; leaving the station area cancels safely", "§8Platinum Medical Supply"); }
             default -> throw new IllegalArgumentException("Unknown medical item: " + id);
         }
         ItemStack item = new ItemStack(material);
