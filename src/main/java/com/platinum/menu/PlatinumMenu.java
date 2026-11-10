@@ -189,6 +189,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case COMMUNITY_PLAYERS -> handleCommunityPlayersClick(player, holder.payload, slot);
             case COMMUNITY_MAIL -> handleCommunityMailClick(player, holder.pageIndex, slot);
             case PROPERTY -> handlePropertyClick(player, holder.pageIndex, slot);
+            case PROPERTY_FURNITURE -> handlePropertyFurnitureClick(player, slot);
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
             case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
@@ -680,12 +681,32 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(13,button(Material.RED_BED,ChatColor.AQUA+"Set Property Home","Save your current location inside your property."));
         inventory.setItem(15,button(Material.ENDER_PEARL,ChatColor.AQUA+"Go Home","Teleport to your saved property home."));
         inventory.setItem(17,button(Material.PLAYER_HEAD,ChatColor.GREEN+"Trust an Online Player","Give a visitor build permissions on your property."));
+        inventory.setItem(19,button(Material.OAK_STAIRS,ChatColor.GOLD+"Furniture Catalogue","Place decorative furniture using matching items from your inventory."));
         inventory.setItem(22,button(confirm==1?Material.RED_CONCRETE:Material.BARRIER,
                 confirm==1?ChatColor.RED+"Confirm Unclaim":ChatColor.RED+"Unclaim Property",
                 "This removes the claim protection; it does not delete blocks.",
                 confirm==1?"Click again to confirm.":"Click once to review, then confirm."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
+    private void openPropertyFurniture(Player player){
+        Inventory inventory=createInventory(MenuPage.PROPERTY_FURNITURE,ChatColor.DARK_GREEN+"Property Furniture");
+        inventory.setItem(10,button(Material.OAK_STAIRS,ChatColor.GREEN+"Wooden Chair","Consumes one Oak Stairs item.","Aim at a block inside your property and click."));
+        inventory.setItem(12,button(Material.OAK_SLAB,ChatColor.GREEN+"Wooden Table","Consumes one Oak Slab item.","Aim at a block inside your property and click."));
+        inventory.setItem(14,button(Material.LANTERN,ChatColor.GREEN+"Lantern","Consumes one Lantern item.","Aim at a block inside your property and click."));
+        inventory.setItem(16,button(Material.BARRIER,ChatColor.RED+"Remove Nearby Furniture","Sneak close to a piece of Platinum furniture and click."));
+        inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+    private void handlePropertyFurnitureClick(Player player,int slot){
+        if(slot==26){openProperty(player,0);return;}
+        var service=plugin.getPropertyModule().service();boolean success=false;
+        if(slot==10)success=service.placeFurniture(player,"chair");
+        else if(slot==12)success=service.placeFurniture(player,"table");
+        else if(slot==14)success=service.placeFurniture(player,"lamp");
+        else if(slot==16)success=service.removeNearestFurniture(player);
+        player.sendMessage(success?ChatColor.GREEN+"Property furniture updated.":ChatColor.RED+"Could not place/remove furniture. Check your property permissions, target block and inventory.");
+        openPropertyFurniture(player);
+    }
+
     private void handlePropertyClick(Player player,int confirm,int slot){
         var service=plugin.getPropertyModule().service();
         if(slot==26){openMain(player);return;}
@@ -693,6 +714,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?ChatColor.GREEN+"Property home saved.":ChatColor.RED+"Stand inside your property to set its home.");openProperty(player,0);return;}
         if(slot==15){player.sendMessage(service.teleportHome(player)?ChatColor.GREEN+"Welcome home.":ChatColor.RED+"No valid property home is saved.");return;}
         if(slot==17){openCommunityPlayers(player,"trust");return;}
+        if(slot==19){openPropertyFurniture(player);return;}
         if(slot==22){
             if(confirm==0){openProperty(player,1);return;}
             boolean ok=service.unclaim(player);player.sendMessage(ok?ChatColor.YELLOW+"Property unclaimed.":ChatColor.RED+"Only the owner can unclaim this property.");openProperty(player,0);
@@ -2117,7 +2139,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, QUESTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, QUESTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
