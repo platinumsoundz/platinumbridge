@@ -15,9 +15,9 @@ import java.util.UUID;
  * Single transaction gateway for Platinum economy operations.
  *
  * Balance ownership and transaction idempotency are native to Platinum.
- * The transactional provider persists transaction IDs with balance changes,
- * so replay protection survives a normal restart. A separate append-only
- * journal and recovery tooling remain planned hardening work.
+ * The native provider commits each balance mutation to a forced, checksummed
+ * append-only journal before refreshing its YAML snapshot. Startup reconciles
+ * journal records that were committed before an interrupted snapshot write.
  */
 public final class EconomyService {
 

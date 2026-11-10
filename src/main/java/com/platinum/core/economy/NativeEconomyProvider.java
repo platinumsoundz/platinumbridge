@@ -12,15 +12,16 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Base64;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Platinum-owned economy balances.
+ * Platinum-owned economy balances with a durable write-ahead transaction journal.
  *
- * This provider does not require Vault or another economy plugin. Each
- * successful balance mutation is persisted atomically before it is reported
- * as successful. All calls are made on the server thread through EconomyService.
+ * The append-only journal is the recovery source for committed mutations. The
+ * YAML file is a compact operational snapshot; a failed snapshot write does
+ * not undo a transaction whose journal record has already been forced to disk.
  */
 public final class NativeEconomyProvider implements TransactionalEconomyProvider {
 
@@ -28,6 +29,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     private final JavaPlugin plugin;
     private final Path file;
     private final YamlConfiguration data = new YamlConfiguration();
+    private final EconomyJournal journal;
 
     public NativeEconomyProvider(JavaPlugin plugin) throws IOException {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -41,6 +43,8 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 throw new IOException("Native economy balances file is invalid YAML.", invalid);
             }
         }
+        this.journal = new EconomyJournal(directory.resolve("transactions.log"));
+        recoverJournal();
     }
 
     @Override
@@ -65,42 +69,20 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
 
     @Override
     public boolean deposit(UUID accountId, BigDecimal amount, String reason) {
-        Objects.requireNonNull(accountId, "accountId");
-        BigDecimal normalized = normalize(amount);
-        BigDecimal before = balance(accountId);
-        BigDecimal after = before.add(normalized);
-        if (after.compareTo(MAX_BALANCE) > 0) {
-            throw new IllegalArgumentException("Account balance would exceed the Platinum economy limit.");
-        }
-        data.set("balances." + accountId, after.toPlainString());
-        try {
-            persist();
-            return true;
-        } catch (RuntimeException failure) {
-            data.set("balances." + accountId, before.toPlainString());
-            throw failure;
-        }
+        EconomyTransactionOutcome outcome = transact(accountId, amount, "direct:" + UUID.randomUUID(), true);
+        return outcome.status() == EconomyTransactionOutcome.Status.APPLIED;
     }
 
     @Override
     public boolean withdraw(UUID accountId, BigDecimal amount, String reason) {
-        Objects.requireNonNull(accountId, "accountId");
-        BigDecimal normalized = normalize(amount);
-        BigDecimal before = balance(accountId);
-        if (before.compareTo(normalized) < 0) return false;
-        data.set("balances." + accountId, before.subtract(normalized).toPlainString());
-        try {
-            persist();
-            return true;
-        } catch (RuntimeException failure) {
-            data.set("balances." + accountId, before.toPlainString());
-            throw failure;
-        }
+        EconomyTransactionOutcome outcome = transact(accountId, amount, "direct:" + UUID.randomUUID(), false);
+        return outcome.status() == EconomyTransactionOutcome.Status.APPLIED;
     }
 
     private BigDecimal normalize(BigDecimal amount) {
-        if (amount == null || amount.signum() <= 0) {
-            throw new IllegalArgumentException("Amount must be positive.");
+        if (amount == null || amount.signum() <= 0
+                || amount.compareTo(MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException("Amount must be positive and within the Platinum economy limit.");
         }
         return amount.setScale(2, RoundingMode.UNNECESSARY);
     }
@@ -113,9 +95,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             throw new IllegalArgumentException("A valid transaction ID is required.");
         }
         BigDecimal normalized = normalize(amount);
-        String key = java.util.Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(transactionId.getBytes(StandardCharsets.UTF_8));
-        String transactionPath = "transactions." + key;
+        String transactionPath = transactionPath(transactionId);
         if (data.contains(transactionPath + ".id")) {
             String previousId = data.getString(transactionPath + ".id");
             String previousAccount = data.getString(transactionPath + ".account");
@@ -139,20 +119,79 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         if (after.compareTo(MAX_BALANCE) > 0) {
             throw new IllegalArgumentException("Account balance would exceed the Platinum economy limit.");
         }
-        data.set("balances." + accountId, after.toPlainString());
-        data.set(transactionPath + ".id", transactionId);
-        data.set(transactionPath + ".account", accountId.toString());
-        data.set(transactionPath + ".amount", normalized.toPlainString());
-        data.set(transactionPath + ".type", deposit ? "deposit" : "withdraw");
-        data.set(transactionPath + ".balance_after", after.toPlainString());
+
+        EconomyJournal.Entry entry = new EconomyJournal.Entry(
+                transactionId, accountId, normalized, deposit, before, after);
+        try {
+            journal.append(entry);
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not durably append the Platinum economy transaction.", failure);
+        }
+
+        writeTransaction(entry);
         try {
             persist();
-            return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.APPLIED, after);
-        } catch (RuntimeException failure) {
-            data.set("balances." + accountId, before.toPlainString());
-            data.set(transactionPath, null);
-            throw failure;
+        } catch (RuntimeException snapshotFailure) {
+            // The journal record was forced before this point and is the durable
+            // commit. Keep the in-memory result and replay it into the snapshot
+            // on next startup rather than inviting a duplicate retry/refund.
+            plugin.getLogger().severe("[Economy] Transaction " + transactionId
+                    + " is durable in the journal, but the balance snapshot could not be refreshed. "
+                    + "The journal will reconcile it on next startup.");
         }
+        return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.APPLIED, after);
+    }
+
+    private void recoverJournal() throws IOException {
+        boolean changed = false;
+        for (EconomyJournal.Entry entry : journal.entries()) {
+            String path = transactionPath(entry.transactionId());
+            if (data.contains(path + ".id")) {
+                if (!entry.transactionId().equals(data.getString(path + ".id"))
+                        || !entry.accountId().toString().equals(data.getString(path + ".account"))
+                        || !entry.amount().toPlainString().equals(data.getString(path + ".amount"))
+                        || !(entry.deposit() ? "deposit" : "withdraw").equals(data.getString(path + ".type"))
+                        || !entry.balanceAfter().toPlainString().equals(data.getString(path + ".balance_after"))) {
+                    throw new IOException("Economy snapshot conflicts with journal transaction "
+                            + entry.transactionId() + "; refusing to guess a balance.");
+                }
+                continue;
+            }
+
+            BigDecimal current = balance(entry.accountId());
+            if (current.compareTo(entry.balanceBefore()) != 0) {
+                throw new IOException("Cannot safely reconcile economy transaction "
+                        + entry.transactionId() + ": stored balance does not match its recorded before-balance.");
+            }
+            writeTransaction(entry);
+            changed = true;
+        }
+        if (changed) {
+            try {
+                persist();
+                plugin.getLogger().info("[Economy] Reconciled " + journal.entries().size()
+                        + " journal record(s) into the balance snapshot.");
+            } catch (RuntimeException failure) {
+                plugin.getLogger().severe("[Economy] Recovered transactions remain durable in the journal, "
+                        + "but the balance snapshot could not be refreshed. " + failure.getClass().getSimpleName());
+            }
+        }
+    }
+
+    private void writeTransaction(EconomyJournal.Entry entry) {
+        String path = transactionPath(entry.transactionId());
+        data.set("balances." + entry.accountId(), entry.balanceAfter().toPlainString());
+        data.set(path + ".id", entry.transactionId());
+        data.set(path + ".account", entry.accountId().toString());
+        data.set(path + ".amount", entry.amount().toPlainString());
+        data.set(path + ".type", entry.deposit() ? "deposit" : "withdraw");
+        data.set(path + ".balance_after", entry.balanceAfter().toPlainString());
+    }
+
+    private String transactionPath(String transactionId) {
+        String key = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(transactionId.getBytes(StandardCharsets.UTF_8));
+        return "transactions." + key;
     }
 
     private void persist() {

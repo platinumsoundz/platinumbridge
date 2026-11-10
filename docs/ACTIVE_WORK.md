@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 4 — economy, shops, trading and durable transactions (next)
+**Current work:** Batch 4 — economy, shops, trading and durable transactions (in progress)
 **Release status:** Not release-ready
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`
@@ -152,3 +152,25 @@ This is planned for Batch 6, not built yet. Structure placement must be staff-pr
 ### Spawn village editor requirement added
 
 The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit Mode** toggle and **Save Changes** action, plus unsaved-change warnings, versioned blueprint snapshots, backup, undo/redo, preview, discard and restore. Blueprint saving is separate from world rebuilding. Dedicated developer permission is required; moderator role alone does not grant village editing. See the Master Feature-Gap Register.
+
+
+## Batch 4 — IN PROGRESS (first implementation slice)
+
+### Durable native economy journal
+- Added an append-only, SHA-256-checksummed transaction journal at `plugins/Platinum/economy/transactions.log`.
+- Each journal event records a canonical transaction ID, account UUID, direction, amount and exact before/after balances.
+- A complete newline-terminated record is forced to disk before the provider reports the transaction as applied.
+- Exact duplicate journal entries are idempotent; reusing an ID with different details is rejected.
+- Startup replays journal entries missing from the YAML snapshot only when the stored balance exactly matches the recorded before-balance. Conflicting state fails closed instead of guessing.
+- An incomplete final append is truncated to the last complete record. A checksum mismatch or malformed complete record fails closed and is preserved for investigation.
+- If the journal append succeeds but the YAML snapshot refresh fails, the transaction remains committed and in-memory; startup can reconcile the durable journal into the snapshot. This avoids telling a caller that a committed transaction failed and prompting a duplicate retry.
+- Added 6 focused journal tests for ordered reload, duplicate identity, conflicting reuse, torn-tail recovery, checksum corruption and balance-transition validation. Tests are committed but not executed in a verified build.
+
+### Known boundaries / next work
+- Journal compaction is deliberately not automatic. Removing old transaction IDs without a durable retention horizon could re-enable duplicate payments.
+- The current YAML snapshot is not yet backup-rotated; malformed snapshot recovery and operator reconciliation tooling remain to be implemented. Complete journal corruption fails closed.
+- Shop purchase/sale inventory changes still need durable offline-safe item delivery and compensation records; an in-memory inventory rollback is not crash-safe.
+- Auto-Sell Chest ownership/stock/hopper/reclaim lifecycle still needs full restart and overflow acceptance.
+- Spawner ownership, placement, reclaim and anti-farm controls need transaction-level verification.
+- Two-player trade remains an in-memory session and must stay disabled until durable escrow and restart recovery are implemented and verified.
+- No verified build, test execution, JAR, runtime or live-server change is claimed.
