@@ -53,6 +53,15 @@ public final class EconomyService {
         return activeProvider != null;
     }
 
+    /** Returns a read-only summary when the native transactional provider is active. */
+    public NativeEconomyProvider.JournalSummary journalSummary() {
+        requirePrimaryThread();
+        if (!(activeProvider instanceof NativeEconomyProvider nativeProvider)) {
+            throw new IllegalStateException("The active economy provider does not expose native journal reconciliation.");
+        }
+        return nativeProvider.journalSummary();
+    }
+
     public String activeProviderId() {
         requirePrimaryThread();
         return activeProvider == null ? null : normalizeId(activeProvider.id());
