@@ -1023,7 +1023,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service=plugin.getCommunityModule().service();var guild=service.guildInfo(player.getUniqueId());
         if(guild==null){openCommunity(player);return;}
         Inventory inventory=createInventory(MenuPage.GUILD_CHALLENGES,0,ChatColor.DARK_PURPLE+"Guild Challenges",54);
-        inventory.setItem(4,button(Material.BANNER,ChatColor.GOLD+guild.name()+" • Level "+guild.level(),
+        inventory.setItem(4,button(Material.WHITE_BANNER,ChatColor.GOLD+guild.name()+" • Level "+guild.level(),
                 "Shared Guild XP: "+guild.xp()+"/"+guild.nextLevelXp()));
         var states=service.guildChallengeStates(player);
         int[] slots={20,24};
