@@ -272,3 +272,13 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Hardened trade cancellation: the live session and escrow UI are no longer discarded until the cancellation/return state is durably written. Failed writes keep the escrow session locked and schedule bounded retries while the plugin remains enabled; startup recovery remains the final safety net.
 - Added a failure-injection test proving a failed escrow write rolls back the in-memory offer instead of leaving a phantom transfer.
 - This remains advisory monitoring, not a complete admin reconciliation dashboard. The append-only economy journal and YAML ledgers still need a safe, backup-coordinated retention/compaction design; the journal's 64 MiB limit currently fails closed rather than deleting history.
+
+
+### Latest Batch 4 checkpoint — 2026-11-10
+- Economy risk monitor is now wired into successful native transactions. Its thresholds are included in typed ConfigSchema validation, with safe defaults restored in memory if invalid.
+- The separate trade escrow verification switch is also in ConfigSchema and remains false by default.
+- Added tests for monitoring thresholds and safe config fallback.
+- Added a trade cancellation failure-injection test. It verifies that a failed ledger write does not leave a phantom offer in memory.
+- Latest branch HEAD observed: `dfa7225db362f7bf5ed5a5c67827fca8f62afbd9`.
+- Source-level brace/string balance checks were clean for the files touched in this pass. This is not a Java compile or test result.
+- No build/test execution, JAR creation, Paper runtime test, or MineKeep changes are claimed.
