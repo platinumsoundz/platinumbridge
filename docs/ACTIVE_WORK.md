@@ -2,10 +2,10 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 12 in progress — Event Director lifecycle/persistence, Zombie Horde/Blizzard/Heatwave/Toxic Fog/Supply Drop adapters, regional Event Director boss-bar HUD, atomic event XP claims, survival history and shelter foundations committed; contamination/safe-water systems, medical stations, richer objectives and runtime acceptance remain. Build/test/JAR/runtime/Java-Bedrock verification remains open
+**Current work:** Batch 12 source scope complete; next source package is Batch 13 — Combat, mobs, crafting and encounter director. Batch 12 build/test/JAR/runtime/Java-Bedrock verification remains open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
-**Latest Batch 12 source checkpoint:** `6ef64c533505f68a546d854883c961d2134f49d8`  
-**Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md)  
+**Latest Batch 12 source checkpoint:** `7905c952425a41c5d57c7a947eb5f6cdf45a8906`  
+**Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
@@ -62,16 +62,15 @@
 - Completion record: [Batch 11 Completion](BATCH_11_COMPLETION.md).
 - Latest hosted build runs failed before steps/logs were available and produced no artifact. No verified clean build, JAR/checksum, Paper startup, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 
-## Batch 12 — IN PROGRESS (verification open)
+## Batch 12 — SOURCE COMPLETE (verification open)
 
-- Shared Event Director domain service covers ten declared event kinds, bounded/non-overlapping region reservations, preview/schedule/start/pause/resume/cancel, warning/active/resolution phases, capped participation and anti-AFK contribution rules, and one-time reward claim markers. Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop have runtime adapters.
-- Event state is exported/restored with validation and persisted to `plugins/Platinum/events/director.yml` using staged writes, forced file contents, atomic replacement, 4 MiB bounds and backup recovery. Survival module loads on startup and saves periodically/shutdown. Zombie Horde warns players in the region, spawns capped waves only in loaded chunks, tags mobs, records in-region kill contribution and cleans up mobs at event end and on later chunk loads. Blizzard applies regional cooling with lit-campfire mitigation/objectives; Heatwave applies regional temperature/thirst pressure with water-bottle objectives.
-- Staff controls: `/platinum event list|preview|schedule|start|pause|resume|cancel` and `/platinum event type <type> on|off`; Nether Star staff Survival controls include the Event Director master toggle and prevent disabling the parent while events remain non-terminal.
-- Event Director and new event types are disabled by default. Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop are the only staff-enableable types. Zombie Horde spawns mobs but does not edit blocks or load chunks; the weather events apply profile effects only. Player XP claims use the shared atomic profile reward transaction. Terrain-event adapters remain unavailable.
-- Added profile-backed survival history counters and status display; added roof/enclosure shelter scoring and conservative Acid Rain exposure checks that do not load neighbouring chunks.
-- Added focused test source for lifecycle, anti-AFK contribution, reward idempotency, persistence/backup, survival history, shelter scoring and configuration bounds. Tests have not been verified as executed.
-- Latest inspected Maven run `42784796513` failed before job steps/logs were exposed (job steps unavailable, no artifact). No compiler/test result or artifact is verified.
-- Batch 12 is **not complete**. Next: add richer event objectives and HUD, contamination/disease and medical stations, then add a world-change journal before any drought/flood/meteor edits. See [Batch 12 Progress](BATCH_12_PROGRESS.md).
+- Event Director lifecycle/persistence, five runtime adapters (Zombie Horde, Blizzard, Heatwave, Toxic Fog and Supply Drop), player/staff commands, atomic event XP claims and regional contribution boss-bar HUD are implemented in source.
+- Survival depth includes profile-backed survival history; roof/enclosure/insulation/heat/water shelter scoring; biome-based source-water risk identification, campfire boiling and food-illness treatment; and owner-bound Medical Stations with timed, cancellable, save-before-consume treatment.
+- Event Director and all new event types remain disabled by default. Drought, Flood and Meteor Shower remain unavailable until a reversible world-change journal, protection/claim checks, loaded-chunk queue, strict edit budget and emergency/restart restoration are implemented and tested.
+- Focused test sources are committed but have not been executed in a verified build.
+- Latest inspected Gradle run `42787511077` and Maven run `42787511206` failed before exposing any job steps (empty step lists); no compiler/test diagnostics or JAR artifact exists.
+- No clean build, JAR/checksum, Paper runtime acceptance, Java/Bedrock acceptance or MineKeep compatibility is claimed. No live server changes were made.
+- Completion record: [BATCH_12_COMPLETION.md](BATCH_12_COMPLETION.md). Next source package: **Batch 13 — Combat, mobs, crafting and encounter director**.
 
 ## Owner rules
 
