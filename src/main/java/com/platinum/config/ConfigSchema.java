@@ -36,6 +36,7 @@ public final class ConfigSchema {
             new Rule("core.progression.base-xp-per-level", Kind.LONG, 1, 1_000_000_000L, 100L),
             new Rule("core.progression.increment-per-level", Kind.LONG, 0, 1_000_000_000L, 50L),
             new Rule("core.progression.maximum-level", Kind.INTEGER, 1, 1_000_000, 1_000_000),
+            new Rule("core.progression.build.levels-per-point", Kind.INTEGER, 1, 25, 5),
             new Rule("core.hud.update-interval-ticks", Kind.INTEGER, 1, 1_200, 20),
             new Rule("core.movement.costs.double-jump", Kind.DECIMAL, 0, 10_000, 5.0D),
             new Rule("core.movement.costs.air-dash", Kind.DECIMAL, 0, 10_000, 12.0D),
