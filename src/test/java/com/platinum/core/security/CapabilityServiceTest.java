@@ -15,6 +15,15 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void moderatorReportAccessDoesNotImplyAdministratorOrDeveloperAccess() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.moderator.reports", service.find("moderator.reports.review").permission());
+        assertTrue(service.allows("moderator.reports.review", "platinum.moderator.reports"::equals));
+        assertFalse(service.allows("admin.panel", "platinum.moderator.reports"::equals));
+        assertFalse(service.allows("developer.spawn.edit", "platinum.moderator.reports"::equals));
+    }
+
+    @Test
     void unknownCapabilitiesFailClosed() {
         CapabilityService service = CapabilityService.standard();
         assertFalse(service.allows("admin.unknown", permission -> true));
