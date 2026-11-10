@@ -7,7 +7,7 @@
 - Per-minute values are scaled by the configured elapsed interval instead of being applied once per scheduler run. This covers thirst drain, temperature movement, injury recovery, infection exposure time, food-poisoning recovery and dehydration damage.
 - Infection periodic damage uses interval-boundary crossing rather than exact floating-point modulo, so changing the tick interval does not silently skip damage stages.
 - Status-effect durations are derived from the simulation interval, preventing debuffs from expiring halfway between long simulation ticks.
-- Bleeding damage has its own configurable interval (60 seconds by default), independent of the main survival simulation interval.
+- Bleeding damage has its own configurable interval (60 seconds by default) and a separate one-second scheduler, independent of the main survival simulation interval.
 - Stamina continues to update once per second, using bounded elapsed-time arithmetic.
 
 ### Independent survival switches
