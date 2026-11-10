@@ -259,8 +259,10 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] Add an incremental round-robin scheduler that processes only a snapshot of already-loaded chunks; per-tick, per-run and elapsed-time budgets are enforced.
 - [x] Add a fail-closed protection boundary and wire the scheduler to Platinum-profile worlds with explicit `atlas.discovery` ownership only. The default protection gate denies every chunk, and no scan task is started.
 - [ ] Connect a verified WorldGuard/protection adapter and add protected-region boundary tests before enabling scanning.
-- [ ] Add actual structure/landmark discovery extraction and persistent first-discovery rewards.
-- [ ] Add player-facing spyglass interaction, permissions and Java/Bedrock presentation.
+- [x] Add an explicit, bounded landmark catalogue (up to 500 configured points) and per-player proximity discovery records with durable persistence and duplicate suppression.
+- [x] Add opt-in main-hand spyglass inspection for visible non-player living entities, with permission, range and cooldown checks. It remains disabled by default and still requires explicit `explorer.scope` ownership by Platinum.
+- [ ] Add automatic structure/landmark extraction after a verified protection adapter exists.
+- [ ] Add Java/Bedrock presentation review and staging acceptance for the spyglass interaction.
 - [ ] Test performance, permissions, Java/Bedrock and protected-region boundaries on a disposable staging server.
 
 ## 11. Acceptance gates
@@ -290,4 +292,4 @@ This architecture does not:
 
 ## 13. Next action
 
-Batch C source implementation is retained with its clean build/test gate unverified by Owner direction. Batch D now contains a ViaVersion read-only observation proof of concept. Batch F now includes bounded Atlas discovery records, atomic YAML persistence/recovery, a round-robin loaded-chunk scheduler with time and tick budgets, a fail-closed protection boundary, and line-of-sight/range-limited target inspection. Scanning remains inactive: no scheduled task is started and the default protection gate denies all chunks until a verified region-protection adapter is connected. Build/runtime verification remains outstanding. Batch E still requires a disposable dual-world staging proof. The full MineKeep plugin inventory and per-world/global scopes remain unverified. Do not change MineKeep, transfer feature ownership, merge or deploy.
+Batch C source implementation is retained with its clean build/test gate unverified by Owner direction. Batch D now contains a ViaVersion read-only observation proof of concept. Batch F now includes bounded per-player Atlas discovery records, atomic YAML persistence/recovery, a configurable landmark catalogue and proximity discovery, a round-robin loaded-chunk scheduler with time and tick budgets, a fail-closed protection boundary, and an opt-in spyglass inspection listener. The spyglass and landmark triggers are disabled by default and additionally require explicit Platinum feature ownership. Automatic chunk scanning remains inactive: no scheduled task is started and the default protection gate denies all chunks until a verified region-protection adapter is connected. Build/runtime verification remains outstanding. Batch E still requires a disposable dual-world staging proof. The full MineKeep plugin inventory and per-world/global scopes remain unverified. Do not change MineKeep, transfer feature ownership, merge or deploy.
