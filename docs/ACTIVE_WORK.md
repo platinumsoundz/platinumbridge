@@ -245,3 +245,10 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Ledger mutations roll back their in-memory state if the durable write fails, preventing a failed write from creating a phantom offer or partial commit.
 - Added tests for restart cancellation, committed recipient routing, returned-offer exclusion and default-disabled configuration. Tests are committed but not executed.
 - Trade remains disabled in `core.modules.trade.enabled: false` until source tests and Paper crash/restart acceptance are complete.
+
+
+### Trade activation safety gate
+- `core.modules.trade.enabled` defaults to false.
+- `core.trade.escrow-verified` separately defaults to false.
+- TradeModule refuses to start unless both gates are explicitly enabled. This prevents a config toggle alone from exposing unverified item-transfer code.
+- Neither setting has been enabled on the live server.
