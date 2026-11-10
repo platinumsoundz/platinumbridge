@@ -54,6 +54,11 @@ public final class DiscoveryRegistry {
                 .toList();
     }
 
+    /** Returns an immutable snapshot for persistence and administrative reporting. */
+    public synchronized List<DiscoveryRecord> snapshot() {
+        return List.copyOf(records.values());
+    }
+
     public synchronized int size() {
         return records.size();
     }
