@@ -335,8 +335,11 @@ public final class QuestService implements Listener {
         if (!(event.getRightClicked() instanceof Villager) || event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
         ItemStack held = player.getInventory().getItemInMainHand();
-        if (held.getType() == Material.BREAD && profile(player).longStatistic("quests.deliver_item.accepted") == 1L) {
-            if (deliverBread(player, held)) event.setCancelled(true);
+        boolean deliveryAccepted = false;
+        try { deliveryAccepted = profile(player).longStatistic("quests.deliver_item.accepted") == 1L; }
+        catch (RuntimeException ignored) { }
+        if (held.getType() == Material.BREAD && deliveryAccepted && deliverBread(player, held)) {
+            event.setCancelled(true);
         }
         advance(player, "interact_npc");
         startGuideDialogue(player);
