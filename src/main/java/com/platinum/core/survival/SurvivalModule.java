@@ -1748,33 +1748,36 @@ public final class SurvivalModule implements PlatinumModule {
                     : "§aYou collected water from a lower-risk source.");
         }
 
-        @EventHandler(ignoreCancelled = true) public void onDrink(PlayerItemConsumeEvent e) {
-            if (!isFeatureEnabled("thirst")) return;
-            if (e.getItem().getType() != Material.POTION
-                    || !(e.getItem().getItemMeta() instanceof PotionMeta meta)
+        @EventHandler(ignoreCancelled = true)
+        public void onDrink(PlayerItemConsumeEvent event) {
+            if (event.getItem().getType() != Material.POTION
+                    || !(event.getItem().getItemMeta() instanceof PotionMeta meta)
                     || meta.getBasePotionType() != PotionType.WATER) return;
+            Player player = event.getPlayer();
             try {
-                PlayerProfile p = profiles.profiles().getOrLoad(e.getPlayer().getUniqueId());
-                double hydration = context.plugin().getConfig().getDouble(
-                        "core.survival.thirst.water-bottle-hydration", 30.0D);
-                double thirstBefore = Math.max(0.0D, Math.min(100.0D, p.statistic(THIRST)));
-                double thirstAfter = Math.min(100.0D, thirstBefore + Math.max(0.0D, hydration));
-                p.setStatistic(THIRST, thirstAfter);
-                SurvivalStatistics.recordHydration(p, Math.round(thirstAfter - thirstBefore));
+                PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
+                if (isFeatureEnabled("thirst")) {
+                    double hydration = context.plugin().getConfig().getDouble(
+                            "core.survival.thirst.water-bottle-hydration", 30.0D);
+                    double thirstBefore = Math.max(0.0D, Math.min(100.0D, profile.statistic(THIRST)));
+                    double thirstAfter = Math.min(100.0D, thirstBefore + Math.max(0.0D, hydration));
+                    profile.setStatistic(THIRST, thirstAfter);
+                    SurvivalStatistics.recordHydration(profile, Math.round(thirstAfter - thirstBefore));
+                    player.sendMessage("§bYou drink water. Hydration restored.");
+                }
                 boolean contaminated = meta.getPersistentDataContainer().has(contaminatedWaterKey,
                         org.bukkit.persistence.PersistentDataType.BYTE);
                 if (contaminated && isFeatureEnabled("food-illness")) {
-                    p.setStatistic(FOOD_POISONING, Math.min(1.0D, p.statistic(FOOD_POISONING) + 0.5D));
-                    SurvivalStatistics.recordFoodIllness(p);
-                    e.getPlayer().sendMessage("§cThe unfiltered water has made you ill. Use activated charcoal and rest.");
+                    profile.setStatistic(FOOD_POISONING, Math.min(1.0D, profile.statistic(FOOD_POISONING) + 0.5D));
+                    SurvivalStatistics.recordFoodIllness(profile);
+                    player.sendMessage("§cThe unfiltered water has made you ill. Use activated charcoal and rest.");
                 }
-                if (recordActiveEventObjective(e.getPlayer(), EventDirectorService.Kind.HEATWAVE,
+                if (recordActiveEventObjective(player, EventDirectorService.Kind.HEATWAVE,
                         "heatwave.water", 5.0D, 60_000L)) {
-                    e.getPlayer().sendMessage("§eYour water supplies help you endure the heatwave (+5 contribution).");
+                    player.sendMessage("§eYour water supplies help you endure the heatwave (+5 contribution).");
                 }
-                e.getPlayer().sendMessage("§bYou drink clean water. Hydration restored.");
-            } catch (IOException | RuntimeException ex) {
-                context.plugin().getLogger().warning("[Survival] Hydration update failed: " + ex.getMessage());
+            } catch (IOException | RuntimeException failure) {
+                reportFailure("water consumption", player, failure);
             }
         }
 
