@@ -380,12 +380,78 @@ final class MarketplaceLedger {
         if (receipts != null && receipts.getKeys(false).size() > MAX_RECEIPTS) {
             throw new IOException("Marketplace receipt count exceeds its safety limit.");
         }
+        int totalOffers = 0;
         if (listings != null) for (String id : listings.getKeys(false)) {
             String path = listingPath(id);
+            UUID seller = UUID.fromString(data.getString(path + ".seller"));
+            String sellerName = data.getString(path + ".seller_name");
+            BigDecimal price = new BigDecimal(data.getString(path + ".price"));
+            long created = data.getLong(path + ".created_at", -1L);
+            long expires = data.getLong(path + ".expires_at", -1L);
+            int slot = data.getInt(path + ".source_slot", -1);
+            ListingState state = ListingState.valueOf(data.getString(path + ".state"));
+            if (sellerName == null || sellerName.isBlank() || price.signum() <= 0 || price.scale() > 2
+                    || created < 0 || expires <= created || slot < 0 || slot >= 41) {
+                throw new IOException("Marketplace listing metadata is invalid: " + id);
+            }
+            ItemStack item = data.getItemStack(path + ".item");
+            if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
+                throw new IOException("Listing item snapshot missing or invalid: " + id);
+            }
+            if (state == ListingState.SETTLING || state == ListingState.SOLD) {
+                String settlement = path + ".settlement.";
+                UUID buyer = UUID.fromString(data.getString(settlement + "buyer"));
+                BigDecimal amount = new BigDecimal(data.getString(settlement + "amount"));
+                BigDecimal fee = new BigDecimal(data.getString(settlement + "fee"));
+                String transaction = data.getString(settlement + "transaction");
+                if (buyer.equals(seller) || amount.signum() <= 0 || amount.scale() > 2
+                        || fee.signum() < 0 || fee.compareTo(amount) >= 0 || fee.scale() > 2
+                        || transaction == null || transaction.isBlank()) {
+                    throw new IOException("Marketplace settlement metadata is invalid: " + id);
+                }
+            }
+            ConfigurationSection offers = data.getConfigurationSection(path + ".offers");
+            if (offers != null) {
+                if (offers.getKeys(false).size() > 10) throw new IOException("Listing offer limit exceeded: " + id);
+                totalOffers += offers.getKeys(false).size();
+                for (String offerId : offers.getKeys(false)) {
+                    if (!validId(offerId)) throw new IOException("Invalid marketplace offer ID.");
+                    String offer = offerPath(id, offerId);
+                    UUID buyer = UUID.fromString(data.getString(offer + ".buyer"));
+                    BigDecimal amount = new BigDecimal(data.getString(offer + ".amount"));
+                    long offerCreated = data.getLong(offer + ".created_at", -1L);
+                    long offerExpires = data.getLong(offer + ".expires_at", -1L);
+                    OfferState.valueOf(data.getString(offer + ".state"));
+                    if (buyer.equals(seller) || amount.signum() <= 0 || amount.scale() > 2
+                            || offerCreated < 0 || offerExpires <= offerCreated) {
+                        throw new IOException("Marketplace offer metadata is invalid: " + offerId);
+                    }
+                }
+            }
+        }
+        if (totalOffers > MAX_OFFERS) throw new IOException("Marketplace offer count exceeds its safety limit.");
+        if (parcels != null) for (String id : parcels.getKeys(false)) {
+            String path = parcelPath(id);
+            UUID.fromString(data.getString(path + ".recipient"));
+            UUID.fromString(data.getString(path + ".sender"));
+            ParcelState.valueOf(data.getString(path + ".state"));
+            ItemStack item = data.getItemStack(path + ".item");
+            if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
+                throw new IOException("Marketplace parcel item is invalid: " + id);
+            }
+        }
+        if (receipts != null) for (String id : receipts.getKeys(false)) {
+            String path = "receipts." + id;
+            if (!validId(id)) throw new IOException("Invalid marketplace receipt ID.");
             UUID.fromString(data.getString(path + ".seller"));
-            new BigDecimal(data.getString(path + ".price"));
-            ListingState.valueOf(data.getString(path + ".state"));
-            if (data.getItemStack(path + ".item") == null) throw new IOException("Listing item snapshot missing: " + id);
+            UUID.fromString(data.getString(path + ".buyer"));
+            BigDecimal gross = new BigDecimal(data.getString(path + ".gross"));
+            BigDecimal fee = new BigDecimal(data.getString(path + ".fee"));
+            BigDecimal net = new BigDecimal(data.getString(path + ".net"));
+            if (gross.signum() <= 0 || fee.signum() < 0 || net.signum() <= 0
+                    || gross.compareTo(fee.add(net)) != 0) {
+                throw new IOException("Marketplace receipt totals are invalid: " + id);
+            }
         }
     }
 
