@@ -9,6 +9,9 @@ public final class SpawnVillageRegionRules {
         try{return Math.multiplyExact(Math.multiplyExact(x,y),z);}
         catch(ArithmeticException overflow){return Long.MAX_VALUE;}
     }
+    public static boolean withinWorldHeight(int minY,int maxY,int worldMinHeight,int worldMaxHeight) {
+        return maxY>=minY&&minY>=worldMinHeight&&maxY<worldMaxHeight;
+    }
     public static boolean withinLimit(int minX,int minY,int minZ,int maxX,int maxY,int maxZ,int maximum) {
         long volume=volume(minX,minY,minZ,maxX,maxY,maxZ);
         return maximum>0&&volume>0&&volume<=maximum;
