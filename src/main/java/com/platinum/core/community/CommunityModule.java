@@ -13,6 +13,7 @@ public final class CommunityModule implements PlatinumModule {
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new CommunityService(plugin);
+        if(plugin.getConfig().getBoolean("core.community.enabled",true))context.registerListener(service);
     }
     public CommunityService service(){if(service==null)throw new IllegalStateException("Community module unavailable.");return service;}
 }
