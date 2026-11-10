@@ -251,7 +251,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         if (senderBefore.compareTo(normalized) < 0) {
             return new EconomyTransferOutcome(EconomyTransferOutcome.Status.INSUFFICIENT_FUNDS,
                     senderBefore, balance(recipient),
-                    normalizedFee.signum() == 0 ? BigDecimal.ZERO.setScale(2) : balance(feeAccount));
+                    normalizedFee.signum() == 0 || feeAccount == null ? BigDecimal.ZERO.setScale(2) : balance(feeAccount));
         }
         BigDecimal recipientCredit = normalized.subtract(normalizedFee);
         BigDecimal senderAfter = senderBefore.subtract(normalized);
