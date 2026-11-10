@@ -39,7 +39,7 @@ public final class CombatService {
     public double calculate(CombatContext context) {
         requirePrimaryThread();
         Objects.requireNonNull(context, "context");
-        double damage = context.originalDamage();
+        double damage = CombatDamageRules.normalize(context.originalDamage(), 0.0D);
 
         List<CombatModifier> ordered = new ArrayList<>(modifiers.values());
         ordered.sort(Comparator.comparingInt(CombatModifier::priority)
@@ -53,7 +53,7 @@ public final class CombatService {
                             + modifier.id() + ".");
                     continue;
                 }
-                damage = modified;
+                damage = CombatDamageRules.normalize(modified, damage);
             } catch (RuntimeException exception) {
                 plugin.getLogger().severe("Combat modifier '" + modifier.id()
                         + "' failed: " + exception.getMessage());
