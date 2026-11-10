@@ -127,7 +127,7 @@ public final class PropertyService implements Listener {
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
     public synchronized boolean placeFurniture(Player actor,String style){
-        Claim claim=current(actor);if(claim==null||!canBuild(claim,actor.getUniqueId()))return false;
+        Claim currentClaim=current(actor);if(currentClaim==null||!canBuild(currentClaim,actor.getUniqueId()))return false;
         Material material=switch(style==null?"":style.toLowerCase(java.util.Locale.ROOT)){
             case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
         if(material==null)return false;
@@ -137,21 +137,32 @@ public final class PropertyService implements Listener {
         if(!place.getType().isAir()||targetClaim==null||!canBuild(targetClaim,actor.getUniqueId()))return false;
         int slot=actor.getInventory().first(material);if(slot<0)return false;
         org.bukkit.inventory.ItemStack stack=actor.getInventory().getItem(slot);if(stack==null||stack.getAmount()<1)return false;
-        stack.setAmount(stack.getAmount()-1);if(stack.getAmount()==0)actor.getInventory().setItem(slot,null);
         Location location=place.getLocation().add(0.5,0,0.5);
         BlockDisplay display=place.getWorld().spawn(location,BlockDisplay.class);
         display.setBlock(material.createBlockData());display.setPersistent(true);display.setInvulnerable(true);
         display.getPersistentDataContainer().set(furnitureKey,PersistentDataType.STRING,style.toLowerCase(java.util.Locale.ROOT));
         display.getPersistentDataContainer().set(furnitureOwnerKey,PersistentDataType.STRING,actor.getUniqueId().toString());
+        stack.setAmount(stack.getAmount()-1);if(stack.getAmount()==0)actor.getInventory().setItem(slot,null);
         achievement(actor,"decorator");return true;
     }
     public synchronized boolean removeNearestFurniture(Player actor){
+        if(!actor.isSneaking())return false;
         for(org.bukkit.entity.Entity entity:actor.getNearbyEntities(3,3,3)){
             if(!(entity instanceof BlockDisplay display)||!display.getPersistentDataContainer().has(furnitureKey,PersistentDataType.STRING))continue;
             Claim claim=claimAt(display.getLocation());if(claim==null||!canBuild(claim,actor.getUniqueId()))continue;
-            display.remove();return true;
+            return removeFurniture(actor,display);
         }
         return false;
+    }
+    private boolean removeFurniture(Player actor,BlockDisplay display){
+        String style=display.getPersistentDataContainer().get(furnitureKey,PersistentDataType.STRING);
+        Material material=switch(style==null?"":style){
+            case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
+        if(material==null)return false;
+        display.remove();org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
+        var leftovers=actor.getInventory().addItem(returned);
+        leftovers.values().forEach(item->actor.getWorld().dropItemNaturally(actor.getLocation(),item));
+        return true;
     }
 
     private boolean canBuild(Claim claim,UUID player){
@@ -178,7 +189,10 @@ public final class PropertyService implements Listener {
     public void onFurnitureInteract(PlayerInteractEntityEvent event){
         if(!(event.getRightClicked() instanceof BlockDisplay display)||!display.getPersistentDataContainer().has(furnitureKey,PersistentDataType.STRING))return;
         event.setCancelled(true);Claim claim=claimAt(display.getLocation());
-        if(claim!=null&&canBuild(claim,event.getPlayer().getUniqueId())){display.remove();event.getPlayer().sendMessage("§aFurniture removed.");}
+        if(claim!=null&&canBuild(claim,event.getPlayer().getUniqueId())){
+            if(!event.getPlayer().isSneaking()){event.getPlayer().sendMessage("§eSneak while interacting to pick up this furniture.");return;}
+            if(removeFurniture(event.getPlayer(),display))event.getPlayer().sendMessage("§aFurniture picked up.");
+        }
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityDamage(EntityDamageByEntityEvent event){
