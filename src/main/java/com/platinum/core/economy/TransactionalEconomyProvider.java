@@ -9,4 +9,13 @@ public interface TransactionalEconomyProvider extends EconomyProvider {
 
     /** Returns true when a durable provider has already committed this transaction ID. */
     default boolean hasProcessedTransaction(String transactionId) { return false; }
+
+    /**
+     * Moves money between accounts in one durable journal record. A fee account
+     * is optional; when supplied, the fee is credited in the same atomic commit.
+     */
+    default EconomyTransferOutcome transfer(UUID sender, UUID recipient, BigDecimal amount,
+                                             BigDecimal fee, UUID feeAccount, String transactionId) {
+        throw new UnsupportedOperationException("This economy provider does not support atomic transfers.");
+    }
 }
