@@ -2846,7 +2846,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot < 0 || slot >= 36) return;
         ItemStack selected = viewer.getOpenInventory().getTopInventory().getItem(slot);
         if (selected == null || !selected.hasItemMeta() || !selected.getItemMeta().hasDisplayName()) return;
-        String targetName = plainText(selected.getItemMeta().getDisplayName());
+        String targetName = plainText(selected.getItemMeta().displayName());
         Player target = Bukkit.getPlayerExact(targetName);
         if (target == null || target.getUniqueId().equals(viewer.getUniqueId())) {
             viewer.sendMessage(legacy(NamedTextColor.RED, "") + "That player is no longer available.");
