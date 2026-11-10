@@ -22,7 +22,7 @@
 
 ## Explicit safety boundaries
 
-Plugin discovery is not proof of API compatibility. A detected plugin is not automatically safe to replace. The inventory does not disable plugins, alter service registrations, or transfer ownership.
+Plugin discovery is not proof of API compatibility. A detected plugin is not automatically safe to replace. The inventory does not disable plugins, alter service registrations, or transfer ownership. The `/platinum plugins` command is restricted to staff with `admin.panel`.
 
 Automatic handover remains a future guarded capability. It may only occur after Platinum has a verified replacement for the specific feature, migration and dependency checks pass, and rollback is available. Unknown plugins remain untouched.
 
