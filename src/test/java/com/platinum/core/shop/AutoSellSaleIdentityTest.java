@@ -1,6 +1,13 @@
 package com.platinum.core.shop;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,5 +32,49 @@ class AutoSellSaleIdentityTest {
                 () -> AutoSellSaleIdentity.transactionId("", 0, "0:IRON:1;"));
         assertThrows(IllegalArgumentException.class,
                 () -> AutoSellSaleIdentity.transactionId("world:0:0:0", -1, "0:IRON:1;"));
+    }
+}
+
+
+class ShopOrderLedgerRecoveryTest {
+    @TempDir Path directory;
+    private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final String ORDER = "00000000-0000-0000-0000-000000000010";
+
+    @Test
+    void preparedOrderAndItemSnapshotSurviveReload() throws Exception {
+        Path file = directory.resolve("purchases.yml");
+        ShopOrderLedger ledger = new ShopOrderLedger(file);
+        ledger.create(ORDER, OWNER, "shop:" + ORDER, new BigDecimal("12.50"),
+                new ItemStack(Material.DIAMOND, 2));
+        ShopOrderLedger.Order recovered = new ShopOrderLedger(file).ordersFor(OWNER).getFirst();
+        assertEquals(ORDER, recovered.id());
+        assertEquals(ShopOrderLedger.State.PREPARED, recovered.state());
+        assertEquals(new BigDecimal("12.50"), recovered.price());
+        assertEquals(Material.DIAMOND, recovered.item().getType());
+        assertEquals(2, recovered.item().getAmount());
+    }
+
+    @Test
+    void orderMustFollowPreparedPaidDeliveredSequence() throws Exception {
+        ShopOrderLedger ledger = new ShopOrderLedger(directory.resolve("purchases.yml"));
+        ledger.create(ORDER, OWNER, "shop:" + ORDER, new BigDecimal("1.00"), new ItemStack(Material.STONE));
+        assertThrows(IllegalStateException.class,
+                () -> ledger.setState(ORDER, ShopOrderLedger.State.DELIVERED));
+        ledger.setState(ORDER, ShopOrderLedger.State.PAID);
+        ledger.setState(ORDER, ShopOrderLedger.State.DELIVERED);
+        assertEquals(ShopOrderLedger.State.DELIVERED, ledger.ordersFor(OWNER).getFirst().state());
+        assertThrows(IllegalStateException.class,
+                () -> ledger.setState(ORDER, ShopOrderLedger.State.CANCELLED));
+    }
+
+    @Test
+    void duplicateOrderIdsAndMalformedIdsAreRejected() throws Exception {
+        ShopOrderLedger ledger = new ShopOrderLedger(directory.resolve("purchases.yml"));
+        ledger.create(ORDER, OWNER, "shop:" + ORDER, new BigDecimal("1.00"), new ItemStack(Material.STONE));
+        assertThrows(IllegalArgumentException.class,
+                () -> ledger.create(ORDER, OWNER, "shop:" + ORDER, new BigDecimal("1.00"), new ItemStack(Material.STONE)));
+        assertThrows(IllegalArgumentException.class,
+                () -> ledger.setState("not-an-order-id", ShopOrderLedger.State.PAID));
     }
 }
