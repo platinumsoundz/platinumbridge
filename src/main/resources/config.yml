@@ -75,6 +75,9 @@ core:
     offer-expiry-minutes: 120
     # Percentage of the gross sale permanently removed from currency circulation (0–0.20).
     fee-percent: 0.05
+  vip:
+    ender-chest:
+      enabled: true
   economy:
     monitor:
       # Advisory signals only; no transaction is automatically blocked or punished.
@@ -234,6 +237,8 @@ core:
       players: true
       mobs: true
       common-mobs-visible: false
+      # Custom mob names and health are refreshed only inside this radius.
+      mob-visible-distance: 12
     boss-bars:
       enabled: true
       arbitration: true
@@ -409,6 +414,9 @@ core:
       injuries: true
       food-illness: true
       world-events: true
+    server-tips:
+      enabled: true
+      interval-minutes: 5
     medical-recipes:
       enabled: true
     # Simulation runs every 10 seconds; per-minute rates are scaled to elapsed time.
