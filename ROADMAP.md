@@ -425,3 +425,9 @@ The TradeModule requires both `core.modules.trade.enabled: true` and `core.trade
 Trade escrow ledger mutations now restore their prior in-memory state if persistence fails; transfer commits exclude offers already returned; source and delivery receipts are reconciled on owner/recipient login. The TradeModule requires both `core.modules.trade.enabled` and `core.trade.escrow-verified`, each defaulting to false.
 
 Remaining source/release work: economy reconciliation and suspicious-transaction monitoring, safe retention/compaction for the append-only journal and YAML order/sale/trade ledgers, plus automated failure injection and Paper restart/overflow/dupe acceptance. No build or runtime success is claimed.
+
+
+### Batch 4 — anomaly monitoring checkpoint
+A configurable advisory monitor now records large transactions and rapid account transaction bursts to the audit log for staff review. It never blocks a committed transaction or automatically punishes an account. Trade cancellation now keeps escrow locked until the return state is durably saved and retries failed writes a bounded number of times.
+
+Open work remains: admin reconciliation views/tools, backup-coordinated journal and ledger retention/compaction, and full failure-injection plus Paper restart/dupe/overflow acceptance. The journal currently enforces a 64 MiB hard limit and stops safely rather than silently deleting transaction history.
