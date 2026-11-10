@@ -80,7 +80,7 @@ A batch is a coherent, reviewable delivery unit. A batch may include several fea
 
 **Exit:** implementation and focused tests are committed; test execution and Paper runtime acceptance are recorded separately. Content identity and player-profile migration remain follow-on contracts, not falsely marked complete by this tranche.
 
-### Batch 2 — First complete player journey
+### Batch 2 — First complete player journey (complete source tranche)
 
 Build as one integrated vertical slice:
 
@@ -88,7 +88,7 @@ Profile → player action → progression/skill → reward → item/content iden
 
 **Exit:** one or more representative player journeys work end-to-end, including restart and failure handling.
 
-### Batch 3 — Current survival and RPG systems
+### Batch 3 — Current survival and RPG systems (complete source tranche)
 
 - Thirst, stamina, temperature, injuries and medical treatment.
 - Movement abilities and combat stamina.
@@ -98,7 +98,7 @@ Profile → player action → progression/skill → reward → item/content iden
 
 **Exit:** event lifecycle, balance boundaries, permission and persistence tests; bounded entity/task budgets.
 
-### Batch 4 — Economy, shops and trading
+### Batch 4 — Economy, shops and trading (next)
 
 - Durable ledger and idempotent transactions.
 - Shop buy/sell, quantity and confirmation.
