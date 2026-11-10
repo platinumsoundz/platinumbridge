@@ -27,7 +27,9 @@ public final class CombatModule implements PlatinumModule {
         if (context.plugin() instanceof Platinum platinum) {
             service.register(new PlatinumSwordDamageModifier(platinum));
             service.register(new ArmorSetDamageModifier(platinum));
+            service.register(new ElementalDamageModifier(platinum));
             context.registerListener(new CombatRulesListener(platinum));
+            context.registerListener(new BossPhaseListener(platinum));
         }
         context.registerListener(new DamageListener());
     }
