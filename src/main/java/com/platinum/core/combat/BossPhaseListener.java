@@ -32,8 +32,8 @@ public final class BossPhaseListener implements Listener {
         double projected = Math.max(0.0D, boss.getHealth() - event.getFinalDamage());
         double percent = projected / maxHealth.getValue();
         int phase = percent <= 0.25D ? 4 : percent <= 0.50D ? 3 : percent <= 0.75D ? 2 : 1;
-        int previous = boss.getPersistentDataContainer().getOrDefault(
-                phaseKey, PersistentDataType.INTEGER, 0);
+        Integer storedPhase = boss.getPersistentDataContainer().get(phaseKey, PersistentDataType.INTEGER);
+        int previous = storedPhase == null ? 0 : storedPhase;
         if (phase <= previous) return;
         boss.getPersistentDataContainer().set(phaseKey, PersistentDataType.INTEGER, phase);
         if (phase <= 1) return;
