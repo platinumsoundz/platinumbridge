@@ -17,11 +17,12 @@ Added `ModerationStore` and integrated it into `CommunityService`.
 - Loads moderation records through the strict YAML parser rather than silently accepting an empty configuration after a parse failure.
 - Recovers a missing or damaged primary `moderation.yml` from a valid `.bak` file and restores the primary before continuing.
 - Refuses to rotate an invalid primary over the existing backup.
+- Writes new moderation state to a temporary file, forces the file contents, then replaces the primary atomically where supported; temporary files are cleaned up after success or failure.
 - If both primary and backup are invalid, fails closed and logs the condition rather than overwriting either file.
 - Rejects non-regular files and symbolic links for moderation data.
 - Startup mute loading and later moderation actions now share the same validated recovery path.
 
-Added six focused `ModerationStoreTest` cases for valid primary loading, corrupt-primary recovery, missing-primary recovery, backup preservation, both-files-invalid refusal and empty initial state.
+Added eight focused `ModerationStoreTest` cases for valid primary loading, corrupt-primary recovery, missing-primary recovery, backup preservation, both-files-invalid refusal and empty initial state.
 
 **Execution status:** these tests and the full suite have not been run on the current branch head. No compile, restart or Paper recovery pass is claimed.
 
