@@ -143,9 +143,6 @@ core:
       enabled: true
     shop:
       enabled: true
-    # Player-to-player trading stays off until persistent escrow/restart recovery is implemented.
-    trade:
-      enabled: false
     skills:
       enabled: true
     professions:
