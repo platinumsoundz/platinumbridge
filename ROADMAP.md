@@ -18,7 +18,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 |---|---|---|
 | Standalone plugin/bootstrap | Native modules registered; missing TradeModule construction corrected | Successful build, clean Paper boot, enable/disable smoke test |
 | Player profiles | UUID-keyed profiles; schema 6 exact counters, generic owned-content IDs and unique instances; backup recovery; backup-aware delete/existence; save failures enter diagnostics | Build/test execution, full migration matrix and restart verification |
-| Skills/progression | Native 11-skill catalogue plus 11 profile-backed professions; exact long counters; event-driven awards; profile-backed active job selection; character-build tree/specialisation/derived-stat/respec/prestige service added | Complete player build UI, remaining action-loop audit, objective/leaderboard integration, full build/test/runtime verification |ofession progress pages | Runtime balance/anti-exploit checks and autosave recovery verification |
+| Skills/progression | Native 11-skill catalogue plus 11 profile-backed professions; active-job selection/XP bonus; profile-backed character-build tree, specialisations, derived stats, confirmed respec and prestige; persistent profession cooldowns | Interactive acceptance, remaining action-loop audit, objective/leaderboard integration, full build/test/runtime verification |ofession progress pages | Runtime balance/anti-exploit checks and autosave recovery verification |
 | Nether Star menu | Central menu; profession progress page; Admin & Developer combat/equipment/profession controls; profile/skills/progression | Runtime click-path, role visibility, Java/Bedrock and inventory-safety verification |
 | Economy/shop | Native economy, catalogue, Auto-Sell Chest and spawner items present | Purchase/sell atomicity, inventory rollback, anti-dupe and GUI acceptance |
 | Survival | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain; elapsed-time scaling; independent mechanic toggles; diagnostics isolation; Admin GUI controls | Build/test execution, live balance, save/restart and Java/Bedrock acceptance |
@@ -45,7 +45,7 @@ Batch 3 closes the survival source tranche: elapsed-time simulation math, bounde
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current work package:** Batch 10 — unified progression, skills/professions and HUD. Batch 9 build/runtime verification remains a separate release gate.
+**Current work package:** Batch 10 — unified progression, skills/professions and HUD. Character-build UI, persistent profession cooldown and rotating HUD panels are now in source; remaining integrations and verification are tracked in [Batch 10 Progress](docs/BATCH_10_PROGRESS.md). Batch 9 build/runtime verification remains a separate release gate.
 
 ## Canonical phased build plan (2026-11-10)
 
@@ -144,7 +144,7 @@ Do not combine these labels into a misleading single completion percentage.
 - [x] Add paginated admin controls for movement, flight, mob difficulty/ranks, AI archetypes, weather and scaling-source gates (source only; unverified).
 - [x] Add owner-scoped boss-bar priority arbitration, expiry and restoration foundation (source only; unverified).
 - [ ] Build and test all new modules on a clean Paper test server.
-- [ ] Wire boss/event producers to owner-scoped boss-bar requests; finish event HUD, rotating sidebar and full player/mob nameplate coordination.
+- [ ] Wire boss/event producers to owner-scoped boss-bar requests; finish event HUD and full player/mob nameplate coordination. Player/Survival rotating sidebar panels are now implemented in source.
 - [x] Add source-only ground-hunter pursuit, agile-skirmisher dodge and spider climbing-assist behaviours behind independent disabled-by-default switches.
 - [ ] Implement remaining mountaineering, traversal, aquatic, flight equipment/weather and mob special-AI mechanics.
 
