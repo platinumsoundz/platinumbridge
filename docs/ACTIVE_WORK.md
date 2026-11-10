@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 9 in progress — Adventure/Vehicle typed config validation and tests committed; build/JAR/runtime verification still open
+**Current work:** Batch 9 in progress — Adventure/Vehicle config safety, menu toggle policy and spawn-village bounds/teleport validation committed; build/JAR/runtime verification still open
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -28,7 +28,8 @@
 - Added a shared feature-toggle policy used by the Admin menu: child features cannot be enabled while their parent is off; changing a parent clears all child toggles first; failed saves restore the previous parent and child values. Player Adventure menu labels now reflect each individual feature's actual readiness.
 - Cross-checked activity and race reward/interval limits against runtime clamps and aligned the typed schema to avoid accepting settings the gameplay code would silently clamp.
 - These source changes are committed. Tests have not been executed because the latest Gradle workflow attempts (including run 42767991967) failed before any job steps were available; no compiler/test result or JAR is claimed.
-- Remaining Batch 9 work: module/feature readiness visibility, full Nether Star click-path audit, safe spawn-village configuration checks, actual build/JAR and disposable Paper startup evidence.
+- Spawn-village safety follow-up: configured cuboids now reject Y bounds outside the loaded world's height; saved spawn teleport is refused if the current region is missing or the saved destination is outside it. Added pure-rule coverage for inclusive world-height bounds. The editor still leaves the world unchanged until an explicit developer apply action.
+- Remaining Batch 9 work: module/feature readiness visibility, interactive Nether Star click/permission checks, actual build/JAR and disposable Paper startup evidence. Tests remain committed but unexecuted.
 
 ## Owner rules
 
