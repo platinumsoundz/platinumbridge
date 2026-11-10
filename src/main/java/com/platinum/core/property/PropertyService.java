@@ -132,8 +132,9 @@ public final class PropertyService implements Listener {
         if(owner==null)return false;YamlConfiguration y=load();String path="homes."+owner;
         World world=Bukkit.getWorld(y.getString(path+".world",""));if(world==null||!y.contains(path+".x"))return false;
         Location location=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"));
-        Claim claim=claimAt(location);
-        return claim!=null&&claim.owner().equals(owner)&&publicVisits(claim);
+        Claim claim=claimAt(location);Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
+        return claim!=null&&claim.owner().equals(owner)&&publicVisits(claim)&&world.getWorldBorder().isInside(location)
+                &&feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()&&!floor.isPassable()&&!floor.isLiquid();
     }
     public synchronized boolean visitPublicProperty(Player visitor,UUID owner){
         if(visitor==null||owner==null||visitor.getUniqueId().equals(owner)||!hasPublicHome(owner))return false;
