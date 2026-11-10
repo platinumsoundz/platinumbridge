@@ -3,6 +3,7 @@ package com.platinum.core.quest;
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileModule;
+import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
@@ -136,6 +137,6 @@ public final class QuestService implements Listener {
                 event.getPlayer().sendMessage(ChatColor.GOLD+"Welcome to Platinum Survival!");
                 event.getPlayer().sendMessage(ChatColor.GRAY+"Open your Nether Star menu to find the Quest Board, community and property tools.");
             }
-        }catch(RuntimeException|java.io.IOException failure){plugin.getLogger().warning("Player journey welcome could not load profile.");}
+        }catch(RuntimeException failure){plugin.getLogger().warning("Player journey welcome could not load profile.");}
     }
 }
