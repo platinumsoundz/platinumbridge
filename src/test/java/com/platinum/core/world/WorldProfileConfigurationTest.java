@@ -48,11 +48,18 @@ class WorldProfileConfigurationTest {
     }
 
     @Test
-    void rejectsMissingProfileDefinitions() {
+    void usesSafeDefaultsWhenProfileDefinitionsAreMissing() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("core.world-profiles.fallback", "legacy");
+        yaml.set("core.feature-ownership.skills.server", "LEGACY");
 
-        assertThrows(IllegalArgumentException.class, () -> WorldProfileConfiguration.load(yaml));
+        WorldProfileConfiguration config = WorldProfileConfiguration.load(yaml);
+
+        assertEquals(WorldProfile.Kind.LEGACY,
+                config.worldProfiles().profileForWorld("existing_world").kind());
+        assertEquals(FeatureProvider.LEGACY,
+                config.featureOwnership().resolve("skills", "existing_world", "legacy")
+                        .orElseThrow().provider());
     }
 
     @Test
