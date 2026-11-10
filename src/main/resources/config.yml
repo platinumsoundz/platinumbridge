@@ -30,6 +30,8 @@ core:
     maximum-mailbox-size: 50
     reports:
       enabled: true
+    moderation:
+      enabled: true
   properties:
     enabled: true
     maximum-claims-per-player: 1
