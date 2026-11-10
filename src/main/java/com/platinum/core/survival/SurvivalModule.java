@@ -557,7 +557,31 @@ public final class SurvivalModule implements PlatinumModule {
         var feet = player.getLocation().getBlock();
         var head = feet.getRelative(org.bukkit.block.BlockFace.UP);
         if (!feet.isPassable() || !head.isPassable()) return false;
-        return world.getHighestBlockYAt(feet.getX(), feet.getZ()) <= feet.getY();
+
+        int x = feet.getX();
+        int y = feet.getY();
+        int z = feet.getZ();
+        int roofBlocks = 0;
+        int wallBlocks = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (!world.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) return false;
+                if (!world.getBlockAt(x + dx, y + 2, z + dz).isPassable()) roofBlocks++;
+            }
+        }
+        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] direction : directions) {
+            for (int dy = 1; dy <= 2; dy++) {
+                int wallX = x + direction[0];
+                int wallZ = z + direction[1];
+                if (!world.isChunkLoaded(wallX >> 4, wallZ >> 4)) return false;
+                if (!world.getBlockAt(wallX, y + dy, wallZ).isPassable()) wallBlocks++;
+            }
+        }
+        boolean roofAbovePlayer = !world.getBlockAt(x, y + 2, z).isPassable();
+        ShelterQuality.Assessment shelter = ShelterQuality.assess(roofBlocks, 9, wallBlocks, 8,
+                roofAbovePlayer);
+        return !shelter.protectedFromRain();
     }
 
     public org.bukkit.inventory.ItemStack createMedicalItem(String id) {
