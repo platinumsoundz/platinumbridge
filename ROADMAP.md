@@ -55,7 +55,7 @@ Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation
 The former Phase A–G headings are superseded by the canonical four-phase, 24-batch structure in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
 
 - **Phase 1 — Foundation:** Batches 0–8. Source scope complete; build, JAR, Paper runtime and feature verification remain open.
-- **Phase 2 — Ordinary PlatinumSurvival:** Batches 9–16. Batches 9–11 have delivered the current progression and economy foundations. Batch 12 continues with survival depth and the world-event director, followed by combat/mobs, companions/vehicles, quests/exploration and social/administration. The first verified private test JAR remains a separate evidence gate and must not be claimed until a clean build and runtime checks pass.
+- **Phase 2 — Ordinary PlatinumSurvival:** Batches 9–16. Batches 9–12 have delivered the current progression, economy and survival/event foundations. Batch 13 continues with combat/mobs, companions/vehicles, quests/exploration and social/administration. The first verified private test JAR remains a separate evidence gate and must not be claimed until a clean build and runtime checks pass.
 - **Phase 3 — The 5 Sleeves:** Batches 17–20. Isolated profile/content pack, approved Sleeve mechanics, unique creatures/world content, story and multiplayer acceptance.
 - **Phase 4 — Scale and public release:** Batches 21–23. Performance/security, compatibility/operations/migration, private beta and staged public launch.
 
