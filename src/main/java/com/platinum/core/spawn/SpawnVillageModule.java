@@ -13,7 +13,10 @@ public final class SpawnVillageModule implements PlatinumModule {
     @Override public void enable(ModuleContext context) {
         Platinum plugin=(Platinum)context.plugin();
         service=new SpawnVillageService(plugin);
-        if(plugin.getConfig().getBoolean("core.spawn-village.enabled",true)) context.registerListener(service);
+        if(plugin.getConfig().getBoolean("core.spawn-village.enabled",true)) {
+            context.registerListener(service);
+            context.runTaskTimer(service::expireIdleSessions,20L,20L);
+        }
     }
     @Override public void disable() { if(service!=null)service.shutdown(); }
     public SpawnVillageService service() {
