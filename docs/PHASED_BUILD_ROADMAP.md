@@ -35,6 +35,8 @@ This document is the canonical phase/batch map. The master feature-gap register 
 
 ### Phase 1 audit findings to close in Batch 9
 
+**Closed in the first Batch 9 source slice:** typed validation rules now cover Adventure and Vehicle master/sub-feature switches plus bounded pet, biome, wildlife activity and racing reward settings. Focused tests cover malformed values, safe fallbacks and the deliberately disabled defaults. Config comments now explain that module loading is separate from gameplay readiness. These tests are committed but have not been executed in a verified build.
+
 1. **No verified build or JAR exists.** The latest Gradle workflow run inspected (run 42765727337, commit `5f557d2`) ended before any job steps were reported and produced no artifacts. This is runner/infrastructure evidence, not a Java compile failure and not a successful build. The later HEAD is `5ed16c7`; it contains the Batch 8 documentation/handover commit.
 2. **Configuration coverage gap.** The module registry reads `core.modules.<module>.enabled`; Adventure and Vehicle gameplay also require their separate `core.adventure.*` and `core.vehicles.*` switches. The defaults intentionally allow the modules to load while gameplay remains off, but the typed ConfigSchema currently has no explicit rules for the Adventure/Vehicle switches. Add validation, safe defaults and tests before relying on live reload/admin controls.
 3. **Two layers of enablement need a clear contract.** Module enabled means the service/menu may load; feature enabled means the actual gameplay action may run. Keep those meanings separate, expose both states in diagnostics, and make Admin controls unable to turn on a feature whose dependencies/readiness gate is false.
@@ -52,6 +54,8 @@ No finding above authorises a merge, production change, MineKeep deployment, dat
 The priority is a complete, stable ordinary survival experience before expanding The 5 Sleeves. Build shared engines once and connect multiple features to them rather than creating separate quest, reward, market, HUD or encounter systems.
 
 ### Batch 9 — Foundation audit closure and first real test candidate
+**Status: IN PROGRESS — first configuration-hardening slice committed; test/build evidence still outstanding.**
+
 - Close the Phase 1 configuration/schema gaps, including Adventure/Vehicle feature validation and module-vs-feature readiness reporting.
 - Audit the Nether Star menu end-to-end: every visible slot has a working handler or honest unavailable state; consistent Back/Close/pagination; no empty pages, item movement, duplication or permission bypass.
 - Complete the first clean build path: Java 25, Paper 26.1.2 baseline, wrapper validation, tests, descriptor/JAR inspection, checksum and retained reports.
