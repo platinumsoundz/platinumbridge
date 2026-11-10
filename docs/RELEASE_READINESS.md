@@ -54,7 +54,9 @@ These are source-level observations. They are not a claim that each system has p
 - Runtime health monitoring, audit queue/flush diagnostics and a searchable paginated Nether Star diagnostics dashboard.
 - 16 focused unit tests added for diagnostics, search, config validation, capabilities, dependency cycles, handler/task failure gates, cleanup continuation and bootstrap-stage continuation. These tests have not been executed in a verified build.
 
-- **Batch 2 player journey:** schema-6 profiles with exact counters, backup recovery and backup-aware deletion; canonical owned-content IDs and bounded unique instances; content definition YAML loader; legacy-to-canonical item identity; all 11 skill award sources; profile-linked progression/skills GUI; independent reward-provider continuation with at-most-once partial-failure state; profile persistence diagnostics; bounded autosave interval; economy audit failures isolated from committed transactions. These are source-level implementations, not feature-verified claims.\n\n### Partially implemented / not yet suitable to advertise as complete
+- **Batch 2 player journey:** schema-6 profiles with exact counters, backup recovery and backup-aware deletion; canonical owned-content IDs and bounded unique instances; content definition YAML loader; legacy-to-canonical item identity; all 11 skill award sources; profile-linked progression/skills GUI; independent reward-provider continuation with at-most-once partial-failure state; profile persistence diagnostics; bounded autosave interval; economy audit failures isolated from committed transactions. These are source-level implementations, not feature-verified claims.
+
+### Partially implemented / not yet suitable to advertise as complete
 
 - Full shop sell/quantity/confirmation/admin editing and transaction history.
 - Durable economy and trade transaction journals with restart recovery.
