@@ -40,4 +40,32 @@ class ProfessionProgressionServiceTest {
         assertEquals(3, service.levelForExperience(Long.MAX_VALUE));
         assertEquals(3L, service.xpRequiredForLevel(3));
     }
+    @Test
+    void activeJobSelectionIsProfileBackedAndProvidesMatchingActionBonus() {
+        ProfessionProgressionService service = new ProfessionProgressionService(
+                100L, 50L, 100, Set.of("miner", "farmer"));
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertTrue(service.selectActiveJob(profile, "miner"));
+        assertEquals("miner", service.activeJob(profile));
+        assertFalse(service.selectActiveJob(profile, "farmer"));
+        var change = service.award(profile, "miner", 8L);
+        assertEquals(10L, change.awardedExperience());
+        assertEquals(10L, change.after().totalExperience());
+        var other = service.award(profile, "farmer", 8L);
+        assertEquals(8L, other.awardedExperience());
+    }
+
+    @Test
+    void activeJobSelectionRejectsUnknownJobsAndCanBeClearedWithConfirmation() {
+        ProfessionProgressionService service = new ProfessionProgressionService(
+                100L, 50L, 100, Set.of("miner"));
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertThrows(IllegalArgumentException.class, () -> service.selectActiveJob(profile, "wizard"));
+        assertTrue(service.selectActiveJob(profile, "miner"));
+        assertFalse(service.clearActiveJob(profile, false));
+        assertEquals("miner", service.activeJob(profile));
+        assertTrue(service.clearActiveJob(profile, true));
+        assertTrue(service.activeJob(profile).isEmpty());
+    }
+
 }
