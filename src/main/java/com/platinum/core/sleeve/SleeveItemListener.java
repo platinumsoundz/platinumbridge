@@ -59,7 +59,7 @@ public final class SleeveItemListener implements Listener {
         final PlayerProfile profile;
         try {
             profile = profiles.getOrLoad(player.getUniqueId());
-        } catch (RuntimeException unavailable) {
+        } catch (IOException | RuntimeException unavailable) {
             player.sendMessage("§cYour Platinum profile is unavailable. The prototype was not consumed.");
             return;
         }
