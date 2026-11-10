@@ -22,6 +22,8 @@ core:
       regions: []
     boss-phases:
       enabled: true
+    elemental-affinities:
+      enabled: true
     elemental-multipliers:
       fire: 1.0
       ice: 1.0
