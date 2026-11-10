@@ -137,7 +137,7 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Exit:** source scope achieved for this initial activity engine. Full runtime and gameplay acceptance remain open.
 
 ### Batch 16 — Social, land, services, administration and integration
-**Status: NEXT SOURCE BATCH — Batch 15 source scope is complete; verification remains open.**
+**Status: IN PROGRESS — first social, property and service integration slice committed; see [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md).**
 - Complete friends, parties, guild ranks/roles, guild progression/challenges, guild bank integration, mailbox and report/moderation workflows.
 - Complete claims, trusted builders, homes, warps, furniture, public visits, spawn protection and rollback boundaries.
 - Add server utilities such as kits, teleport requests, homes/warps, player help, announcements, voting/reward adapters and service integrations where approved.
