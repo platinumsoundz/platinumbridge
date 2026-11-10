@@ -34,6 +34,16 @@ class EventDirectorServiceTest {
     }
 
     @Test
+    void previewRejectsAnOverlappingReservationWithoutChangingState() {
+        EventDirectorService director = new EventDirectorService();
+        UUID world = UUID.randomUUID();
+        director.schedule(plan(UUID.randomUUID(), world, 0, 15));
+        assertThrows(IllegalStateException.class,
+                () -> director.preview(plan(UUID.randomUUID(), world, 10, 20)));
+        assertEquals(1, director.snapshots().size());
+    }
+
+    @Test
     void scheduledEventAdvancesThroughWarningActiveResolutionAndCompletion() {
         EventDirectorService director = new EventDirectorService();
         UUID id = UUID.randomUUID();
