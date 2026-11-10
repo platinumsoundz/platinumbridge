@@ -973,6 +973,14 @@ public final class SurvivalModule implements PlatinumModule {
             return;
         }
         long now = System.currentTimeMillis();
+        if (eventDropKey != null) {
+            for (World world : Bukkit.getWorlds()) {
+                for (Item item : world.getEntitiesByClass(Item.class)) {
+                    if (item.getPersistentDataContainer().has(eventDropKey,
+                            org.bukkit.persistence.PersistentDataType.STRING)) expireSupplyDrop(item);
+                }
+            }
+        }
         if (context.plugin().getConfig().getBoolean(
                 "core.survival.event-director.enabled", false)) {
             processEventDirector(context, now);
@@ -1572,6 +1580,14 @@ public final class SurvivalModule implements PlatinumModule {
                     event.setCancelled(true); item.remove(); return;
                 }
                 Player player = event.getEntity();
+                EventDirectorService.Region region = owner.plan().region();
+                var location = player.getLocation();
+                boolean inside = location.getWorld() != null
+                        && location.getWorld().getUID().equals(region.worldId())
+                        && location.getBlockX() >= region.minX() && location.getBlockX() <= region.maxX()
+                        && location.getBlockY() >= region.minY() && location.getBlockY() <= region.maxY()
+                        && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
+                if (!inside) { event.setCancelled(true); return; }
                 if (recordEventContribution(eventId, player, "supply.pickup." + item.getUniqueId().toString().replace("-", ""), 1.0D, 60_000L)) {
                     player.sendMessage("§aSupply recovered: +1 event contribution.");
                 }
