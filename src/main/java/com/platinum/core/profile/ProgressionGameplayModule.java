@@ -462,7 +462,6 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             long previousExperience = profile.experience();
             int previousLevel = profile.level();
             double previousKills = profile.statistic(KILLS_STATISTIC);
-            double previousAwardAt = profile.statistic(LAST_KILL_XP_AT_STATISTIC);
             long previousFightingXp = profile.longStatistic("skills.fighting.experience");
             long previousFightingLevel = profile.longStatistic("skills.fighting.level");
             java.util.List<String> newlyUnlocked = java.util.List.of();
