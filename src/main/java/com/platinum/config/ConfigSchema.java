@@ -37,6 +37,7 @@ public final class ConfigSchema {
             new Rule("core.modules.properties.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.spawn-village.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.spawn-village.maximum-blueprint-blocks", Kind.INTEGER, 64, 32768, 32768),
+            new Rule("core.spawn-village.apply-blocks-per-tick", Kind.INTEGER, 1, 500, 100),
             new Rule("core.spawn-village.region.min-x", Kind.INTEGER, -30_000_000, 30_000_000, 0),
             new Rule("core.spawn-village.region.max-x", Kind.INTEGER, -30_000_000, 30_000_000, -1),
             new Rule("core.spawn-village.region.min-y", Kind.INTEGER, -64, 320, 0),
