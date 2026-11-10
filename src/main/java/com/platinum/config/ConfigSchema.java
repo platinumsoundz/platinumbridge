@@ -81,6 +81,7 @@ public final class ConfigSchema {
             new Rule("core.survival.temperature.leather-heat-protection-per-piece", Kind.DECIMAL, 0, 0.25D, 0.05D),
             new Rule("core.survival.temperature.metal-heat-protection-per-piece", Kind.DECIMAL, 0, 0.25D, 0.10D),
             new Rule("core.survival.temperature.netherite-heat-protection-per-piece", Kind.DECIMAL, 0, 0.25D, 0.18D),
+            new Rule("core.survival.recovery.food-poisoning-per-minute", Kind.DECIMAL, 0, 100, 0.1D),
             new Rule("core.survival.recovery.sprain-per-minute", Kind.DECIMAL, 0, 100, 0.05D),
             new Rule("core.survival.recovery.fracture-per-minute", Kind.DECIMAL, 0, 100, 0.002D),
             new Rule("core.survival.recovery.broken-arm-per-minute", Kind.DECIMAL, 0, 100, 0.002D),
