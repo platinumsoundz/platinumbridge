@@ -1,6 +1,6 @@
 # PlatinumBridge Master Feature-Gap Register
 
-**Review date:** 2026-11-09  
+**Review date:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
 **Purpose:** Maintain the complete long-term feature scope identified by the Paper/Bedrock plugin benchmark. This is a design and planning register, not a claim that listed systems are implemented or release-ready.
 
@@ -360,6 +360,6 @@ The community/admin roadmap must provide a least-privilege staff role between pl
 
 ## Batch 5 source implementation note — 2026-11-10
 
-Combat/equipment/crafting/gathering/profession foundations have now been added to `feature/standalone-core`: combat tagging and safe-zone PvP rules, neutral-by-default elemental affinities, optional matching armour bonuses, Platinum Sword Fighting mastery, boss rank/phase/telegraph/contribution/bonus-loot foundations, bounded optional vein mining/tree felling, and eleven profile-backed professions surfaced in the Nether Star Skills UI.
+Combat/equipment/crafting/gathering/profession foundations have now been added to `feature/standalone-core`: combat tagging and safe-zone PvP rules, neutral-by-default elemental affinities, optional matching armour bonuses, Platinum Sword Fighting mastery, boss rank/phase/telegraph/contribution/bonus-loot foundations, bounded optional vein mining/tree felling, and eleven profile-backed professions surfaced in the Nether Star Skills UI. A separate permission-gated Admin & Developer Nether Star page exposes the new feature toggles and logout policy.
 
 This updates the source status only. Safe-zone coordinates are not populated; armour bonuses, chain gathering and boss-rank generation remain disabled; boss loot tables are empty; elemental modifiers remain neutral. Existing Forge upgrades, vanilla repair and enchanting skill hooks are reused rather than creating an unapproved weapon catalogue. The committed tests are unexecuted and Paper staging acceptance remains outstanding.
