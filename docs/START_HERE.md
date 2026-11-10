@@ -40,7 +40,7 @@ If older documents say implementation has not started, use the current branch ev
 
 Active branch: `feature/standalone-core`.
 
-Batch 0 repository navigation/hygiene, Batch 1 diagnostics safety foundations, Batch 2 player journey/persistence, and Batch 3 survival/RPG/environment source implementation are complete. Batch 1 tests have been added but have not been executed in a verified build. Batch 3 added 9 focused tests; none of the committed tests have been executed in a verified build. No packaged JAR, clean Paper boot or player acceptance test has been verified.
+Batch 0 repository navigation/hygiene, Batch 1 diagnostics safety foundations, Batch 2 player journey/persistence, Batch 3 survival/RPG/environment, Batch 4 durable economy/commerce, and Batch 5 combat/equipment/crafting/gathering/professions source implementation are complete. Focused tests have been added across these batches but have not been executed in a verified build. No packaged JAR, clean Paper boot or player acceptance test has been verified.
 
 See [Release Readiness](RELEASE_READINESS.md) for the status matrix and next actions.
 
