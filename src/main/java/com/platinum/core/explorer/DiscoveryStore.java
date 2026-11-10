@@ -26,7 +26,12 @@ public final class DiscoveryStore {
 
     public List<DiscoveryRecord> load(int maximumRecords) throws IOException {
         if (!Files.exists(file)) return List.of();
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(file.toFile());
+        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+            throw new IOException("Atlas discovery file contains invalid YAML; original file was preserved.", invalid);
+        }
         ConfigurationSection section = yaml.getConfigurationSection(ROOT);
         if (section == null) return List.of();
 
