@@ -197,6 +197,89 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         return new EconomyTransactionOutcome(EconomyTransactionOutcome.Status.APPLIED, after);
     }
 
+    @Override
+    public synchronized EconomyTransferOutcome transfer(UUID sender, UUID recipient, BigDecimal amount,
+                                                          BigDecimal fee, UUID feeAccount, String transactionId) {
+        Objects.requireNonNull(sender, "sender");
+        Objects.requireNonNull(recipient, "recipient");
+        if (sender.equals(recipient)) throw new IllegalArgumentException("Sender and recipient must be different.");
+        if (transactionId == null || transactionId.isBlank() || transactionId.length() > 128) {
+            throw new IllegalArgumentException("A valid transfer transaction ID is required.");
+        }
+        BigDecimal normalized = normalize(amount);
+        BigDecimal normalizedFee = fee == null ? BigDecimal.ZERO.setScale(2) : fee.setScale(2, RoundingMode.UNNECESSARY);
+        if (normalizedFee.signum() < 0 || normalizedFee.compareTo(normalized) >= 0) {
+            throw new IllegalArgumentException("Transfer fee must be zero or less than the transfer amount.");
+        }
+        if (normalizedFee.signum() > 0 && (feeAccount == null
+                || feeAccount.equals(sender) || feeAccount.equals(recipient))) {
+            throw new IllegalArgumentException("A distinct fee account is required for a positive fee.");
+        }
+        String path = transactionPath(transactionId);
+        if (data.contains(path + ".id")) {
+            boolean same = transactionId.equals(data.getString(path + ".id"))
+                    && "transfer".equals(data.getString(path + ".type"))
+                    && sender.toString().equals(data.getString(path + ".account"))
+                    && recipient.toString().equals(data.getString(path + ".recipient"))
+                    && normalized.toPlainString().equals(data.getString(path + ".amount"))
+                    && normalizedFee.toPlainString().equals(data.getString(path + ".fee"))
+                    && (normalizedFee.signum() == 0
+                        || feeAccount.toString().equals(data.getString(path + ".fee_account")));
+            if (!same) throw new IllegalArgumentException("Transfer ID was already used with different details.");
+            return new EconomyTransferOutcome(EconomyTransferOutcome.Status.DUPLICATE,
+                    balance(sender), balance(recipient),
+                    normalizedFee.signum() == 0 ? BigDecimal.ZERO.setScale(2) : balance(feeAccount));
+        }
+
+        BigDecimal senderBefore = balance(sender);
+        if (senderBefore.compareTo(normalized) < 0) {
+            return new EconomyTransferOutcome(EconomyTransferOutcome.Status.INSUFFICIENT_FUNDS,
+                    senderBefore, balance(recipient),
+                    normalizedFee.signum() == 0 ? BigDecimal.ZERO.setScale(2) : balance(feeAccount));
+        }
+        BigDecimal recipientCredit = normalized.subtract(normalizedFee);
+        BigDecimal senderAfter = senderBefore.subtract(normalized);
+        BigDecimal recipientBefore = balance(recipient);
+        BigDecimal recipientAfter = recipientBefore.add(recipientCredit);
+        if (senderAfter.signum() < 0 || recipientAfter.compareTo(MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException("Transfer would create an invalid account balance.");
+        }
+        java.util.List<EconomyJournal.AccountChange> changes = new java.util.ArrayList<>();
+        changes.add(new EconomyJournal.AccountChange(sender, senderBefore, senderAfter));
+        changes.add(new EconomyJournal.AccountChange(recipient, recipientBefore, recipientAfter));
+        BigDecimal feeAfter = BigDecimal.ZERO.setScale(2);
+        if (normalizedFee.signum() > 0) {
+            BigDecimal feeBefore = balance(feeAccount);
+            feeAfter = feeBefore.add(normalizedFee);
+            if (feeAfter.compareTo(MAX_BALANCE) > 0) {
+                throw new IllegalArgumentException("Fee account would exceed the Platinum economy limit.");
+            }
+            changes.add(new EconomyJournal.AccountChange(feeAccount, feeBefore, feeAfter));
+        }
+
+        EconomyJournal.Entry entry = EconomyJournal.Entry.transfer(transactionId, normalized, changes);
+        try {
+            journal.append(entry);
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not durably append the atomic Platinum transfer.", failure);
+        }
+        writeTransaction(entry);
+        String txPath = transactionPath(transactionId);
+        data.set(txPath + ".type", "transfer");
+        data.set(txPath + ".recipient", recipient.toString());
+        data.set(txPath + ".fee", normalizedFee.toPlainString());
+        if (normalizedFee.signum() > 0) data.set(txPath + ".fee_account", feeAccount.toString());
+        try {
+            persist();
+        } catch (RuntimeException snapshotFailure) {
+            plugin.getLogger().severe("[Economy] Atomic transfer " + transactionId
+                    + " is durable in the journal, but the balance snapshot could not be refreshed. "
+                    + "The journal will reconcile it on next startup.");
+        }
+        return new EconomyTransferOutcome(EconomyTransferOutcome.Status.APPLIED,
+                senderAfter, recipientAfter, feeAfter);
+    }
+
     private void recoverJournal() throws IOException {
         int recoveredCount = 0;
         for (EconomyJournal.Entry entry : journal.entries()) {
@@ -205,18 +288,34 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 if (!entry.transactionId().equals(data.getString(path + ".id"))
                         || !entry.accountId().toString().equals(data.getString(path + ".account"))
                         || !entry.amount().toPlainString().equals(data.getString(path + ".amount"))
-                        || !(entry.deposit() ? "deposit" : "withdraw").equals(data.getString(path + ".type"))
+                        || !(entry.deposit() ? "deposit" : entry.changes().isEmpty() ? "withdraw" : "transfer")
+                                .equals(data.getString(path + ".type"))
                         || !entry.balanceAfter().toPlainString().equals(data.getString(path + ".balance_after"))) {
                     throw new IOException("Economy snapshot conflicts with journal transaction "
                             + entry.transactionId() + "; refusing to guess a balance.");
                 }
+                for (EconomyJournal.AccountChange change : entry.changes()) {
+                    if (balance(change.accountId()).compareTo(change.balanceAfter()) != 0) {
+                        throw new IOException("Economy snapshot conflicts with atomic transfer account "
+                                + change.accountId() + " for transaction " + entry.transactionId() + ".");
+                    }
+                }
                 continue;
             }
 
-            BigDecimal current = balance(entry.accountId());
-            if (current.compareTo(entry.balanceBefore()) != 0) {
-                throw new IOException("Cannot safely reconcile economy transaction "
-                        + entry.transactionId() + ": stored balance does not match its recorded before-balance.");
+            if (entry.changes().isEmpty()) {
+                BigDecimal current = balance(entry.accountId());
+                if (current.compareTo(entry.balanceBefore()) != 0) {
+                    throw new IOException("Cannot safely reconcile economy transaction "
+                            + entry.transactionId() + ": stored balance does not match its recorded before-balance.");
+                }
+            } else {
+                for (EconomyJournal.AccountChange change : entry.changes()) {
+                    if (balance(change.accountId()).compareTo(change.balanceBefore()) != 0) {
+                        throw new IOException("Cannot safely reconcile atomic transfer "
+                                + entry.transactionId() + ": at least one account no longer matches its before-balance.");
+                    }
+                }
             }
             writeTransaction(entry);
             recoveredCount++;
@@ -235,12 +334,22 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
 
     private void writeTransaction(EconomyJournal.Entry entry) {
         String path = transactionPath(entry.transactionId());
-        data.set("balances." + entry.accountId(), entry.balanceAfter().toPlainString());
+        if (entry.changes().isEmpty()) {
+            data.set("balances." + entry.accountId(), entry.balanceAfter().toPlainString());
+        } else {
+            for (EconomyJournal.AccountChange change : entry.changes()) {
+                data.set("balances." + change.accountId(), change.balanceAfter().toPlainString());
+            }
+        }
         data.set(path + ".id", entry.transactionId());
         data.set(path + ".account", entry.accountId().toString());
         data.set(path + ".amount", entry.amount().toPlainString());
-        data.set(path + ".type", entry.deposit() ? "deposit" : "withdraw");
+        data.set(path + ".type", entry.deposit() ? "deposit" : entry.changes().isEmpty() ? "withdraw" : "transfer");
         data.set(path + ".balance_after", entry.balanceAfter().toPlainString());
+        for (EconomyJournal.AccountChange change : entry.changes()) {
+            data.set(path + ".changes." + change.accountId() + ".before", change.balanceBefore().toPlainString());
+            data.set(path + ".changes." + change.accountId() + ".after", change.balanceAfter().toPlainString());
+        }
     }
 
     private String transactionPath(String transactionId) {
