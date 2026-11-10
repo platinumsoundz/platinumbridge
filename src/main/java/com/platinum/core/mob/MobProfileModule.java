@@ -16,7 +16,9 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -36,6 +38,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey nameplateKey;
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
     private long mobTrackerPulse;
+    private final Map<UUID, Monster> trackedNameplates = new HashMap<>();
 
     @Override public java.util.List<String> dependencies() { return java.util.List.of("hud", "ui"); }
 
@@ -60,7 +63,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
 
         ensureProfile(monster);
-        updateNameplate(monster);
+        if (hasViewerWithinNameplateRange(monster)) updateNameplate(monster);
     }
 
     @EventHandler
@@ -73,6 +76,17 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private int mobNameplateDistance() {
         return Math.max(4, Math.min(64,
                 plugin.getConfig().getInt("core.hud.nameplates.mob-visible-distance", 12)));
+    }
+
+    private boolean hasViewerWithinNameplateRange(Monster monster) {
+        double maximumDistanceSquared = (double) mobNameplateDistance() * mobNameplateDistance();
+        for (var viewer : plugin.getServer().getOnlinePlayers()) {
+            if (viewer.getWorld().equals(monster.getWorld())
+                    && viewer.getLocation().distanceSquared(monster.getLocation()) <= maximumDistanceSquared) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void refreshNearbyNameplates(org.bukkit.entity.Player viewer) {
@@ -161,17 +175,15 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     public void refreshLoadedEntities() {
         if (plugin == null || levelKey == null || rankKey == null || nameplateKey == null) return;
         boolean profilesEnabled = plugin.getConfig().getBoolean("core.mobs.enabled", false);
-        boolean visible = profilesEnabled
-                && plugin.getConfig().getBoolean("core.hud.enabled", true)
-                && plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true);
+        // Clear stale global labels first, then re-apply them only to mobs near an online player.
         for (var world : plugin.getServer().getWorlds()) {
             for (var entity : world.getEntities()) {
                 if (!(entity instanceof Monster monster)) continue;
                 if (profilesEnabled) ensureProfile(monster);
-                if (visible) updateNameplate(monster);
-                else clearOwnedNameplate(monster);
+                clearOwnedNameplate(monster);
             }
         }
+        refreshHealthNameplates();
     }
 
     private void refreshHealthNameplates() {
@@ -184,8 +196,14 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         }
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
-                || !plugin.getConfig().getBoolean("core.hud.health.mobs", true)) return;
-        // Refresh only nearby mobs, with hard per-pulse scan/update budgets.
+                || !plugin.getConfig().getBoolean("core.hud.health.mobs", true)) {
+            for (Monster monster : new java.util.ArrayList<>(trackedNameplates.values())) {
+                if (monster.isValid() && !monster.isDead()) clearOwnedNameplate(monster);
+            }
+            trackedNameplates.clear();
+            return;
+        }
+        // Refresh nearby mobs, and remove old labels as soon as no player remains in range.
         Set<UUID> seen = new HashSet<>();
         int scanned = 0;
         int updated = 0;
@@ -198,6 +216,16 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                         || monster.isDead() || !seen.add(monster.getUniqueId())) continue;
                 updateNameplate(monster);
                 updated++;
+            }
+        }
+        for (Monster previouslyTracked : new java.util.ArrayList<>(trackedNameplates.values())) {
+            if (!previouslyTracked.isValid() || previouslyTracked.isDead()
+                    || !seen.contains(previouslyTracked.getUniqueId())) {
+                if (previouslyTracked.isValid() && !previouslyTracked.isDead()) {
+                    clearOwnedNameplate(previouslyTracked);
+                } else {
+                    trackedNameplates.remove(previouslyTracked.getUniqueId());
+                }
             }
         }
     }
@@ -291,6 +319,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         monster.setCustomName(generated);
         monster.setCustomNameVisible(true);
         monster.getPersistentDataContainer().set(nameplateKey, PersistentDataType.STRING, generated);
+        trackedNameplates.put(monster.getUniqueId(), monster);
     }
 
     private double maxHealth(Monster monster) {
@@ -309,6 +338,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
             monster.setCustomNameVisible(false);
         }
         monster.getPersistentDataContainer().remove(nameplateKey);
+        trackedNameplates.remove(monster.getUniqueId());
     }
 
     private String title(String rank) {
