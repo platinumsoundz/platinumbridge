@@ -75,11 +75,15 @@ public final class AdventureModule implements PlatinumModule, Listener {
         tameable.getPersistentDataContainer().set(petKey, PersistentDataType.BYTE, (byte) 1);
         tameable.getPersistentDataContainer().set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
         owner.sendMessage(ChatColor.GREEN + "Companion registered. Sneak and interact with your companion to make it sit or follow.");
+        PlayerProfile profile = null;
+        long previousTamed = 0L;
         try {
-            PlayerProfile profile = profile(owner);
+            profile = profile(owner);
+            previousTamed = profile.longStatistic("adventure.pets.tamed");
             profile.addLongStatistic("adventure.pets.tamed", 1L);
             save(owner, profile);
         } catch (RuntimeException failure) {
+            if (profile != null) profile.setLongStatistic("adventure.pets.tamed", previousTamed);
             plugin.getLogger().warning("Companion statistic could not be saved: " + failure.getMessage());
         }
     }
@@ -110,17 +114,22 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 || !enabled("bestiary.enabled")) return;
         Player killer = event.getEntity().getKiller();
         String species = monster.getType().name().toLowerCase(Locale.ROOT);
+        PlayerProfile bestiaryProfile = null;
+        long previous = 0L, previousDiscoveries = 0L;
         try {
-            PlayerProfile profile = profile(killer);
+            bestiaryProfile = profile(killer);
             String key = "adventure.bestiary." + species;
-            long previous = profile.longStatistic(key);
-            profile.addLongStatistic(key, 1L);
-            if (previous == 0L) {
-                profile.addLongStatistic("adventure.bestiary.discovered", 1L);
-                killer.sendMessage(ChatColor.LIGHT_PURPLE + "Bestiary discovery: " + species.replace('_', ' ') + "!");
-            }
-            save(killer, profile);
+            previous = bestiaryProfile.longStatistic(key);
+            previousDiscoveries = bestiaryProfile.longStatistic("adventure.bestiary.discovered");
+            bestiaryProfile.addLongStatistic(key, 1L);
+            if (previous == 0L) bestiaryProfile.addLongStatistic("adventure.bestiary.discovered", 1L);
+            save(killer, bestiaryProfile);
+            if (previous == 0L) killer.sendMessage(ChatColor.LIGHT_PURPLE + "Bestiary discovery: " + species.replace('_', ' ') + "!");
         } catch (RuntimeException failure) {
+            if (bestiaryProfile != null) {
+                bestiaryProfile.setLongStatistic("adventure.bestiary." + species, previous);
+                bestiaryProfile.setLongStatistic("adventure.bestiary.discovered", previousDiscoveries);
+            }
             plugin.getLogger().warning("Bestiary progress could not be saved: " + failure.getMessage());
         }
         advanceActivity(killer, monster.getType().name());
@@ -143,7 +152,13 @@ public final class AdventureModule implements PlatinumModule, Listener {
             if (discovered >= clamp(plugin.getConfig().getInt("core.adventure.exploration.maximum-biomes", 256), 1, 512)) return;
             profile.setLongStatistic(key, 1L);
             profile.setLongStatistic("adventure.biomes.discovered", discovered + 1L);
-            save(player, profile);
+            try {
+                save(player, profile);
+            } catch (RuntimeException failure) {
+                profile.setLongStatistic(key, 0L);
+                profile.setLongStatistic("adventure.biomes.discovered", discovered);
+                throw failure;
+            }
             player.sendMessage(ChatColor.AQUA + "New biome discovered: " + biome.replace('_', ' ') + "!");
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Biome discovery could not be saved: " + failure.getMessage());
@@ -183,14 +198,24 @@ public final class AdventureModule implements PlatinumModule, Listener {
             PlayerProfile profile = profile(player);
             String prefix = "adventure.activity." + activeActivityToken + ".";
             if (profile.longStatistic(prefix + "completed") == 1L) return;
+            long oldProgress = profile.longStatistic(prefix + "progress");
+            long oldCompleted = profile.longStatistic(prefix + "completed");
+            long oldTotal = profile.longStatistic("adventure.activities.completed");
             long target = activityTarget();
-            long progress = Math.min(target, profile.longStatistic(prefix + "progress") + 1L);
+            long progress = Math.min(target, oldProgress + 1L);
             profile.setLongStatistic(prefix + "progress", progress);
             if (progress >= target) {
                 profile.setLongStatistic(prefix + "completed", 1L);
-                profile.addLongStatistic("adventure.activities.completed", 1L);
+                profile.setLongStatistic("adventure.activities.completed", oldTotal + 1L);
             }
-            save(player, profile);
+            try {
+                save(player, profile);
+            } catch (RuntimeException failure) {
+                profile.setLongStatistic(prefix + "progress", oldProgress);
+                profile.setLongStatistic(prefix + "completed", oldCompleted);
+                profile.setLongStatistic("adventure.activities.completed", oldTotal);
+                throw failure;
+            }
             if (progress >= target) {
                 int reward = clamp(plugin.getConfig().getInt("core.adventure.activities.reward-xp", 50), 1, 500);
                 player.giveExp(reward);
@@ -223,6 +248,31 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public int biomeDiscoveries(Player player) {
         try { return (int) Math.min(Integer.MAX_VALUE, profile(player).longStatistic("adventure.biomes.discovered")); }
         catch (RuntimeException failure) { return 0; }
+    }
+
+    public java.util.List<String> bestiarySummary(Player player) {
+        try {
+            return profile(player).longStatistics().entrySet().stream()
+                    .filter(entry -> entry.getKey().startsWith("adventure.bestiary.")
+                            && !entry.getKey().equals("adventure.bestiary.discovered") && entry.getValue() > 0L)
+                    .sorted(java.util.Map.Entry.comparingByKey())
+                    .limit(7)
+                    .map(entry -> entry.getKey().substring("adventure.bestiary.".length()).replace('_', ' ')
+                            + " × " + entry.getValue())
+                    .toList();
+        } catch (RuntimeException failure) { return java.util.List.of("Bestiary data unavailable."); }
+    }
+
+    public java.util.List<String> explorationSummary(Player player) {
+        try {
+            return profile(player).longStatistics().entrySet().stream()
+                    .filter(entry -> entry.getKey().startsWith("adventure.biomes.")
+                            && !entry.getKey().equals("adventure.biomes.discovered") && entry.getValue() == 1L)
+                    .sorted(java.util.Map.Entry.comparingByKey())
+                    .limit(7)
+                    .map(entry -> entry.getKey().substring("adventure.biomes.".length()).replace('_', ' '))
+                    .toList();
+        } catch (RuntimeException failure) { return java.util.List.of("Exploration data unavailable."); }
     }
 
     public int ownedPetCount(UUID ownerId) {
