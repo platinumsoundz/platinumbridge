@@ -760,6 +760,7 @@ final class TradeEscrowLedger {
         org.bukkit.configuration.ConfigurationSection offers = data.getConfigurationSection(path + ".offers");
         if (offers != null) for (String id : offers.getKeys(false)) {
             String offer = path + ".offers." + id;
+            if (OfferState.valueOf(data.getString(offer + ".state")) != OfferState.OFFERED) continue;
             java.util.UUID owner = java.util.UUID.fromString(data.getString(offer + ".owner"));
             data.set(offer + ".recipient", owner.equals(first) ? second.toString() : first.toString());
             data.set(offer + ".state", OfferState.DELIVERY_PENDING.name());
