@@ -7,7 +7,8 @@ import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
 import com.platinum.menu.PlatinumMenu;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -30,6 +31,16 @@ import java.util.Map;
  * surfaces. Actions are permission-gated and only expose registered services.
  */
 public final class PlatinumCommand implements CommandExecutor, Listener {
+
+    private static final String LEGACY_RED = "§c";
+    private static final String LEGACY_GREEN = "§a";
+    private static final String LEGACY_YELLOW = "§e";
+    private static final String LEGACY_GOLD = "§6";
+    private static final String LEGACY_GRAY = "§7";
+    private static final String LEGACY_WHITE = "§f";
+    private static final String LEGACY_AQUA = "§b";
+    private static final String LEGACY_LIGHT_PURPLE = "§d";
+    private static final String LEGACY_DARK_GRAY = "§8";
 
     private final Platinum plugin;
 
@@ -148,20 +159,20 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return true;
             }
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.RED + "Only a player can confirm a pending setting change.");
+                sender.sendMessage(LEGACY_RED + "Only a player can confirm a pending setting change.");
                 return true;
             }
             try {
                 if ("cancel".equalsIgnoreCase(args[0])) {
                     plugin.getAdminModule().developerSettings().cancel(player);
-                    player.sendMessage(ChatColor.GREEN + "Pending developer change cancelled.");
+                    player.sendMessage(LEGACY_GREEN + "Pending developer change cancelled.");
                 } else {
                     DeveloperSettingsService.ChangeResult result =
                             plugin.getAdminModule().developerSettings().confirm(player);
-                    player.sendMessage(ChatColor.YELLOW + "Developer change: " + result.name());
+                    player.sendMessage(LEGACY_YELLOW + "Developer change: " + result.name());
                 }
             } catch (IllegalStateException unavailable) {
-                player.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
+                player.sendMessage(LEGACY_RED + "Developer settings are currently unavailable.");
             }
             return true;
         }
@@ -189,22 +200,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
 
     private void handleModeration(CommandSender sender,String[] args){
-        if(!(sender instanceof Player moderator)){sender.sendMessage(ChatColor.RED+"Moderation actions must be performed in-game by an authorised staff member.");return;}
+        if(!(sender instanceof Player moderator)){sender.sendMessage(LEGACY_RED+"Moderation actions must be performed in-game by an authorised staff member.");return;}
         if(args.length<2||"help".equalsIgnoreCase(args[1])){
-            sender.sendMessage(ChatColor.GOLD+"Platinum Moderator Tools");
-            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate warn <online-player> <reason>");
-            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");
-            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate unmute <player-name>");
-            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate kick <online-player> <reason>");
-            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <online-player> <hours> <reason>");
-            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate unban <player-name>");
-            sender.sendMessage(ChatColor.GRAY+"Each action requires its own moderator permission and a 10-300 character reason.");
+            sender.sendMessage(LEGACY_GOLD+"Platinum Moderator Tools");
+            sender.sendMessage(LEGACY_YELLOW+"/platinum moderate warn <online-player> <reason>");
+            sender.sendMessage(LEGACY_YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");
+            sender.sendMessage(LEGACY_YELLOW+"/platinum moderate unmute <player-name>");
+            sender.sendMessage(LEGACY_YELLOW+"/platinum moderate kick <online-player> <reason>");
+            sender.sendMessage(LEGACY_YELLOW+"/platinum moderate tempban <online-player> <hours> <reason>");
+            sender.sendMessage(LEGACY_YELLOW+"/platinum moderate unban <player-name>");
+            sender.sendMessage(LEGACY_GRAY+"Each action requires its own moderator permission and a 10-300 character reason.");
             return;
         }
         if(!plugin.getConfig().getBoolean("core.community.enabled",true)
                 ||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||plugin.getModuleRegistry().stateOf("community")!=com.platinum.core.module.ModuleState.ENABLED){
-            moderator.sendMessage(ChatColor.RED+"Community moderation is unavailable.");return;
+            moderator.sendMessage(LEGACY_RED+"Community moderation is unavailable.");return;
         }
         String action=args[1].toLowerCase(java.util.Locale.ROOT);
         var service=plugin.getCommunityModule().service();boolean success=false;
@@ -212,124 +223,124 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             case "warn","kick" -> {
                 String capability=action.equals("warn")?"moderator.players.warn":"moderator.players.kick";
                 if(!requireModerationCapability(moderator,capability))return;
-                if(args.length<4){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate "+action+" <online-player> <reason>");return;}
+                if(args.length<4){moderator.sendMessage(LEGACY_YELLOW+"/platinum moderate "+action+" <online-player> <reason>");return;}
                 Player target=Bukkit.getPlayerExact(args[2]);
-                if(target==null){moderator.sendMessage(ChatColor.RED+"That player must be online.");return;}
+                if(target==null){moderator.sendMessage(LEGACY_RED+"That player must be online.");return;}
                 String reason=String.join(" ",java.util.Arrays.copyOfRange(args,3,args.length));
                 success=action.equals("warn")?service.warn(moderator,target,reason):service.kick(moderator,target,reason);
             }
             case "mute" -> {
                 if(!requireModerationCapability(moderator,"moderator.players.mute"))return;
-                if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");return;}
-                Player target=Bukkit.getPlayerExact(args[2]);if(target==null){moderator.sendMessage(ChatColor.RED+"That player must be online.");return;}
-                long minutes;try{minutes=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(ChatColor.RED+"Enter a whole number of minutes (1-10080).");return;}
+                if(args.length<5){moderator.sendMessage(LEGACY_YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");return;}
+                Player target=Bukkit.getPlayerExact(args[2]);if(target==null){moderator.sendMessage(LEGACY_RED+"That player must be online.");return;}
+                long minutes;try{minutes=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(LEGACY_RED+"Enter a whole number of minutes (1-10080).");return;}
                 String reason=String.join(" ",java.util.Arrays.copyOfRange(args,4,args.length));
                 success=service.mute(moderator,target,minutes,reason);
             }
             case "unmute" -> {
                 if(!requireModerationCapability(moderator,"moderator.players.mute"))return;
-                if(args.length!=3){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate unmute <player-name>");return;}
+                if(args.length!=3){moderator.sendMessage(LEGACY_YELLOW+"/platinum moderate unmute <player-name>");return;}
                 success=service.unmute(moderator,args[2]);
             }
             case "tempban" -> {
                 if(!requireModerationCapability(moderator,"moderator.players.tempban"))return;
-                if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <online-player> <hours> <reason>");return;}
-                long hours;try{hours=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(ChatColor.RED+"Enter a whole number of hours (1-720).");return;}
+                if(args.length<5){moderator.sendMessage(LEGACY_YELLOW+"/platinum moderate tempban <online-player> <hours> <reason>");return;}
+                long hours;try{hours=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(LEGACY_RED+"Enter a whole number of hours (1-720).");return;}
                 String reason=String.join(" ",java.util.Arrays.copyOfRange(args,4,args.length));
                 success=service.tempBan(moderator,args[2],hours,reason);
             }
             case "unban" -> {
                 if(!requireModerationCapability(moderator,"moderator.players.tempban"))return;
-                if(args.length!=3){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate unban <player-name>");return;}
+                if(args.length!=3){moderator.sendMessage(LEGACY_YELLOW+"/platinum moderate unban <player-name>");return;}
                 success=service.unban(moderator,args[2]);
             }
-            default -> {moderator.sendMessage(ChatColor.RED+"Unknown moderation action. Use /platinum moderate help.");return;}
+            default -> {moderator.sendMessage(LEGACY_RED+"Unknown moderation action. Use /platinum moderate help.");return;}
         }
-        if(!success)moderator.sendMessage(ChatColor.RED+"Moderation action was not completed. Check permissions, target, reason length and duration.");
+        if(!success)moderator.sendMessage(LEGACY_RED+"Moderation action was not completed. Check permissions, target, reason length and duration.");
     }
 
     private void handleSurvival(CommandSender sender, String[] args) {
         if (args.length == 2 && "water".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.YELLOW + "Water assessment is only available in-game.");
+                sender.sendMessage(LEGACY_YELLOW + "Water assessment is only available in-game.");
                 return;
             }
             var survival = plugin.getSurvivalModule();
             if (survival == null) {
-                player.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+                player.sendMessage(LEGACY_RED + "Survival services are unavailable.");
                 return;
             }
             var water = survival.assessNearbyWater(player);
             if (!water.sourceFound()) {
-                player.sendMessage(ChatColor.GRAY + "No natural source water found within six blocks in loaded chunks.");
+                player.sendMessage(LEGACY_GRAY + "No natural source water found within six blocks in loaded chunks.");
             } else if (water.safe()) {
-                player.sendMessage(ChatColor.GREEN + "Nearby water source is lower-risk (" + water.biome() + ").");
+                player.sendMessage(LEGACY_GREEN + "Nearby water source is lower-risk (" + water.biome() + ").");
             } else {
-                player.sendMessage(ChatColor.RED + "Nearby water may be contaminated (" + water.biome() + "). Filter or boil before drinking.");
+                player.sendMessage(LEGACY_RED + "Nearby water may be contaminated (" + water.biome() + "). Filter or boil before drinking.");
             }
             return;
         }
         if (args.length == 2 && "shelter".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.YELLOW + "Shelter assessment is only available in-game.");
+                sender.sendMessage(LEGACY_YELLOW + "Shelter assessment is only available in-game.");
                 return;
             }
             var survival = plugin.getSurvivalModule();
             if (survival == null) {
-                player.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+                player.sendMessage(LEGACY_RED + "Survival services are unavailable.");
                 return;
             }
             var assessment = survival.assessShelter(player);
-            player.sendMessage(ChatColor.GOLD + "SHELTER ASSESSMENT");
-            player.sendMessage(ChatColor.WHITE + "Overall: " + Math.round(assessment.quality()) + "%");
-            player.sendMessage(ChatColor.WHITE + "Roof: " + Math.round(assessment.roofCoverage() * 100) + "% • Walls: "
+            player.sendMessage(LEGACY_GOLD + "SHELTER ASSESSMENT");
+            player.sendMessage(LEGACY_WHITE + "Overall: " + Math.round(assessment.quality()) + "%");
+            player.sendMessage(LEGACY_WHITE + "Roof: " + Math.round(assessment.roofCoverage() * 100) + "% • Walls: "
                     + Math.round(assessment.enclosureCoverage() * 100) + "%");
-            player.sendMessage(ChatColor.WHITE + "Warmth: " + Math.round(assessment.warmth() * 100)
-                    + "% • Water: " + (assessment.waterAvailable() ? ChatColor.GREEN + "Nearby" : ChatColor.GRAY + "Not found"));
-            player.sendMessage(assessment.protectedFromRain() ? ChatColor.GREEN + "Roof protection confirmed."
-                    : ChatColor.YELLOW + "Improve the roof for rain protection.");
+            player.sendMessage(LEGACY_WHITE + "Warmth: " + Math.round(assessment.warmth() * 100)
+                    + "% • Water: " + (assessment.waterAvailable() ? LEGACY_GREEN + "Nearby" : LEGACY_GRAY + "Not found"));
+            player.sendMessage(assessment.protectedFromRain() ? LEGACY_GREEN + "Roof protection confirmed."
+                    : LEGACY_YELLOW + "Improve the roof for rain protection.");
             return;
         }
         if (args.length == 1 || "status".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit|charcoal|station> [amount]");
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit|charcoal|station> [amount]");
                 return;
             }
             try {
                 PlayerProfile profile = plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId());
-                sender.sendMessage(ChatColor.AQUA + "PLATINUM SURVIVAL");
-                sender.sendMessage(ChatColor.WHITE + "Thirst: " + ChatColor.AQUA
+                sender.sendMessage(LEGACY_AQUA + "PLATINUM SURVIVAL");
+                sender.sendMessage(LEGACY_WHITE + "Thirst: " + LEGACY_AQUA
                         + Math.round(profile.statistic("survival.thirst")) + "%");
-                sender.sendMessage(ChatColor.WHITE + "Stamina: " + ChatColor.YELLOW
+                sender.sendMessage(LEGACY_WHITE + "Stamina: " + LEGACY_YELLOW
                         + Math.round(profile.statistic("survival.stamina")) + "%");
-                sender.sendMessage(ChatColor.WHITE + "Temperature: " + ChatColor.YELLOW
+                sender.sendMessage(LEGACY_WHITE + "Temperature: " + LEGACY_YELLOW
                         + String.format(java.util.Locale.ROOT, "%.1f", profile.statistic("survival.temperature")));
-                sender.sendMessage(ChatColor.WHITE + "Bleeding: " + (profile.statistic("survival.bleeding") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
-                sender.sendMessage(ChatColor.WHITE + "Fractured leg: " + (profile.statistic("survival.fracture") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
-                sender.sendMessage(ChatColor.WHITE + "Fractured arm: " + (profile.statistic("survival.broken_arm") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
-                sender.sendMessage(ChatColor.WHITE + "Sprain: " + (profile.statistic("survival.sprain") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
-                sender.sendMessage(ChatColor.WHITE + "Concussion: " + (profile.statistic("survival.concussion") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
-                sender.sendMessage(ChatColor.WHITE + "Infection: " + (profile.statistic("survival.infection") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
-                sender.sendMessage(ChatColor.WHITE + "Food poisoning: " + (profile.statistic("survival.food_poisoning") > 0 ? ChatColor.RED + "Yes" : ChatColor.GREEN + "No"));
-                sender.sendMessage(ChatColor.GOLD + "SURVIVAL HISTORY");
-                sender.sendMessage(ChatColor.WHITE + "Time survived: " + formatSurvivalDuration(
+                sender.sendMessage(LEGACY_WHITE + "Bleeding: " + (profile.statistic("survival.bleeding") > 0 ? LEGACY_RED + "Yes" : LEGACY_GREEN + "No"));
+                sender.sendMessage(LEGACY_WHITE + "Fractured leg: " + (profile.statistic("survival.fracture") > 0 ? LEGACY_RED + "Yes" : LEGACY_GREEN + "No"));
+                sender.sendMessage(LEGACY_WHITE + "Fractured arm: " + (profile.statistic("survival.broken_arm") > 0 ? LEGACY_RED + "Yes" : LEGACY_GREEN + "No"));
+                sender.sendMessage(LEGACY_WHITE + "Sprain: " + (profile.statistic("survival.sprain") > 0 ? LEGACY_RED + "Yes" : LEGACY_GREEN + "No"));
+                sender.sendMessage(LEGACY_WHITE + "Concussion: " + (profile.statistic("survival.concussion") > 0 ? LEGACY_RED + "Yes" : LEGACY_GREEN + "No"));
+                sender.sendMessage(LEGACY_WHITE + "Infection: " + (profile.statistic("survival.infection") > 0 ? LEGACY_RED + "Yes" : LEGACY_GREEN + "No"));
+                sender.sendMessage(LEGACY_WHITE + "Food poisoning: " + (profile.statistic("survival.food_poisoning") > 0 ? LEGACY_RED + "Yes" : LEGACY_GREEN + "No"));
+                sender.sendMessage(LEGACY_GOLD + "SURVIVAL HISTORY");
+                sender.sendMessage(LEGACY_WHITE + "Time survived: " + formatSurvivalDuration(
                         profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.TIME_SURVIVED)));
-                sender.sendMessage(ChatColor.WHITE + "Dehydrated: " + formatSurvivalDuration(
+                sender.sendMessage(LEGACY_WHITE + "Dehydrated: " + formatSurvivalDuration(
                         profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.DEHYDRATED_TIME)));
-                sender.sendMessage(ChatColor.WHITE + "Temperature stress: " + formatSurvivalDuration(
+                sender.sendMessage(LEGACY_WHITE + "Temperature stress: " + formatSurvivalDuration(
                         profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.TEMPERATURE_STRESS_TIME)));
-                sender.sendMessage(ChatColor.WHITE + "Injured: " + formatSurvivalDuration(
+                sender.sendMessage(LEGACY_WHITE + "Injured: " + formatSurvivalDuration(
                         profile.longStatistic(com.platinum.core.survival.SurvivalStatistics.INJURED_TIME)));
-                sender.sendMessage(ChatColor.WHITE + "Medical treatments: " + profile.longStatistic(
+                sender.sendMessage(LEGACY_WHITE + "Medical treatments: " + profile.longStatistic(
                         com.platinum.core.survival.SurvivalStatistics.MEDICAL_TREATMENTS));
-                sender.sendMessage(ChatColor.WHITE + "Food illness episodes: " + profile.longStatistic(
+                sender.sendMessage(LEGACY_WHITE + "Food illness episodes: " + profile.longStatistic(
                         com.platinum.core.survival.SurvivalStatistics.FOOD_ILLNESSES));
-                sender.sendMessage(ChatColor.WHITE + "Events survived: " + profile.longStatistic(
+                sender.sendMessage(LEGACY_WHITE + "Events survived: " + profile.longStatistic(
                         com.platinum.core.survival.SurvivalStatistics.EVENTS_SURVIVED));
-                sender.sendMessage(ChatColor.WHITE + "Hydration restored: " + profile.longStatistic(
+                sender.sendMessage(LEGACY_WHITE + "Hydration restored: " + profile.longStatistic(
                         com.platinum.core.survival.SurvivalStatistics.HYDRATION_RESTORED) + " points");
             } catch (Exception failure) {
-                sender.sendMessage(ChatColor.RED + "Could not load your survival profile.");
+                sender.sendMessage(LEGACY_RED + "Could not load your survival profile.");
             }
             return;
         }
@@ -342,7 +353,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             Player target = Bukkit.getPlayerExact(args[2]);
             if (target == null) {
-                sender.sendMessage(ChatColor.RED + "That player must be online.");
+                sender.sendMessage(LEGACY_RED + "That player must be online.");
                 return;
             }
             String itemId = switch (args[3].toLowerCase(java.util.Locale.ROOT)) {
@@ -356,7 +367,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 default -> null;
             };
             if (itemId == null) {
-                sender.sendMessage(ChatColor.RED + "Unknown medical supply.");
+                sender.sendMessage(LEGACY_RED + "Unknown medical supply.");
                 return;
             }
             int amount = 1;
@@ -365,7 +376,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     amount = Integer.parseInt(args[4]);
                     if (amount < 1 || amount > 64) throw new NumberFormatException();
                 } catch (NumberFormatException invalid) {
-                    sender.sendMessage(ChatColor.RED + "Amount must be between 1 and 64.");
+                    sender.sendMessage(LEGACY_RED + "Amount must be between 1 and 64.");
                     return;
                 }
             }
@@ -373,11 +384,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             item.setAmount(amount);
             var leftovers = target.getInventory().addItem(item);
             leftovers.values().forEach(leftover -> target.getWorld().dropItemNaturally(target.getLocation(), leftover));
-            sender.sendMessage(ChatColor.GREEN + "Issued " + amount + " " + args[3] + " to " + target.getName() + ".");
-            target.sendMessage(ChatColor.GREEN + "You received " + amount + " " + args[3] + ".");
+            sender.sendMessage(LEGACY_GREEN + "Issued " + amount + " " + args[3] + " to " + target.getName() + ".");
+            target.sendMessage(LEGACY_GREEN + "You received " + amount + " " + args[3] + ".");
             return;
         }
-        sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival [status|water|shelter|give]");
+        sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum survival [status|water|shelter|give]");
     }
 
 
@@ -390,7 +401,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             var survivalStatus = plugin.getSurvivalModule();
             if (survivalStatus == null) {
-                player.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+                player.sendMessage(LEGACY_RED + "Survival services are unavailable.");
                 return;
             }
             var directorStatus = survivalStatus.eventDirector();
@@ -406,11 +417,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                             && location.getBlockZ() >= region.minZ() && location.getBlockZ() <= region.maxZ();
                     if (!inside || event.status() == com.platinum.core.survival.EventDirectorService.Status.SCHEDULED
                             || event.status() == com.platinum.core.survival.EventDirectorService.Status.CANCELLED) continue;
-                    player.sendMessage(ChatColor.YELLOW + event.plan().kind().name() + ChatColor.WHITE
+                    player.sendMessage(LEGACY_YELLOW + event.plan().kind().name() + LEGACY_WHITE
                             + " • " + event.status().name() + " • " + event.plan().id());
                     shown++;
                 }
-                if (shown == 0) player.sendMessage(ChatColor.GRAY + "No current or recently completed events in your region.");
+                if (shown == 0) player.sendMessage(LEGACY_GRAY + "No current or recently completed events in your region.");
                 return;
             }
             java.util.UUID eventId;
@@ -420,19 +431,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 double contribution = directorStatus.contribution(eventId, player.getUniqueId());
                 double minimum = plugin.getConfig().getDouble(
                         "core.survival.event-director.minimum-reward-contribution", 10.0D);
-                player.sendMessage(ChatColor.GOLD + event.plan().kind().name() + ChatColor.WHITE
+                player.sendMessage(LEGACY_GOLD + event.plan().kind().name() + LEGACY_WHITE
                         + " • " + event.status().name());
-                player.sendMessage(ChatColor.WHITE + "Your contribution: " + contribution
+                player.sendMessage(LEGACY_WHITE + "Your contribution: " + contribution
                         + " / " + minimum + " required");
                 if (directorStatus.rewardClaimed(eventId, player.getUniqueId())) {
-                    player.sendMessage(ChatColor.GREEN + "Reward already claimed.");
+                    player.sendMessage(LEGACY_GREEN + "Reward already claimed.");
                 } else if (directorStatus.canClaimReward(eventId, player.getUniqueId(), minimum)) {
-                    player.sendMessage(ChatColor.GREEN + "Reward ready: /platinum event claim " + eventId);
+                    player.sendMessage(LEGACY_GREEN + "Reward ready: /platinum event claim " + eventId);
                 } else {
-                    player.sendMessage(ChatColor.GRAY + "Keep participating during the active phase to qualify.");
+                    player.sendMessage(LEGACY_GRAY + "Keep participating during the active phase to qualify.");
                 }
             } catch (IllegalArgumentException invalid) {
-                player.sendMessage(ChatColor.RED + "Unknown event ID. Use /platinum event nearby while inside an event region.");
+                player.sendMessage(LEGACY_RED + "Unknown event ID. Use /platinum event nearby while inside an event region.");
             }
             return;
         }
@@ -445,14 +456,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             try {
                 eventId = java.util.UUID.fromString(args[2]);
             } catch (IllegalArgumentException invalid) {
-                player.sendMessage(ChatColor.RED + "Enter the full event ID shown by /platinum event list.");
+                player.sendMessage(LEGACY_RED + "Enter the full event ID shown by /platinum event list.");
                 return;
             }
             var claimService = plugin.getSurvivalModule();
             if (claimService != null && claimService.claimEventReward(player, eventId)) {
-                player.sendMessage(ChatColor.GREEN + "Event reward claimed and saved to your profile.");
+                player.sendMessage(LEGACY_GREEN + "Event reward claimed and saved to your profile.");
             } else {
-                player.sendMessage(ChatColor.RED + "You are not eligible for this event reward, or it was already claimed.");
+                player.sendMessage(LEGACY_RED + "You are not eligible for this event reward, or it was already claimed.");
             }
             return;
         }
@@ -460,31 +471,31 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         var survival = plugin.getSurvivalModule();
         if (survival == null || plugin.getModuleRegistry().stateOf("survival")
                 != com.platinum.core.module.ModuleState.ENABLED) {
-            sender.sendMessage(ChatColor.RED + "Survival services are unavailable.");
+            sender.sendMessage(LEGACY_RED + "Survival services are unavailable.");
             return;
         }
         var director = survival.eventDirector();
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
-            sender.sendMessage(ChatColor.GOLD + "World Event Director");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event nearby (player)");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event status <event-id> (player)");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event list");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event claim <event-id> (player)");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event type <type> on|off");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event preview <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event schedule <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
-            sender.sendMessage(ChatColor.YELLOW + "/platinum event start|pause|resume|cancel <event-id>");
-            sender.sendMessage(ChatColor.GRAY + "Events are disabled until core.survival.event-director.enabled is approved.");
+            sender.sendMessage(LEGACY_GOLD + "World Event Director");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event nearby (player)");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event status <event-id> (player)");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event list");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event claim <event-id> (player)");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event type <type> on|off");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event preview <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event schedule <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum event start|pause|resume|cancel <event-id>");
+            sender.sendMessage(LEGACY_GRAY + "Events are disabled until core.survival.event-director.enabled is approved.");
             return;
         }
         String action = args[1].toLowerCase(java.util.Locale.ROOT);
         boolean directorEnabled = plugin.getConfig().getBoolean("core.survival.event-director.enabled", false);
         if ("list".equals(action) && args.length == 2) {
             var snapshots = director.snapshots();
-            sender.sendMessage(ChatColor.GOLD + "World Events • " + snapshots.size());
-            if (snapshots.isEmpty()) sender.sendMessage(ChatColor.GRAY + "No scheduled or recent events.");
+            sender.sendMessage(LEGACY_GOLD + "World Events • " + snapshots.size());
+            if (snapshots.isEmpty()) sender.sendMessage(LEGACY_GRAY + "No scheduled or recent events.");
             for (var snapshot : snapshots) {
-                sender.sendMessage(ChatColor.YELLOW + snapshot.plan().id().toString() + ChatColor.WHITE + " • "
+                sender.sendMessage(LEGACY_YELLOW + snapshot.plan().id().toString() + LEGACY_WHITE + " • "
                         + snapshot.plan().kind().name() + " • " + snapshot.status().name()
                         + " • " + snapshot.participants() + " participants");
             }
@@ -493,17 +504,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if ("cancel".equals(action) || "pause".equals(action)) {
             // Cleanup controls remain available even if an administrator has disabled new event scheduling.
         } else if (!directorEnabled) {
-            sender.sendMessage(ChatColor.RED + "The Event Director is disabled in configuration.");
+            sender.sendMessage(LEGACY_RED + "The Event Director is disabled in configuration.");
             return;
         }
         if ("type".equals(action) && args.length == 4) {
             String typeKey = args[2].toLowerCase(java.util.Locale.ROOT).replace('_', '-');
             if (!java.util.Set.of("zombie-horde", "blizzard", "heatwave", "toxic-fog", "supply-drop").contains(typeKey)) {
-                sender.sendMessage(ChatColor.RED + "Unknown or unsupported event type.");
+                sender.sendMessage(LEGACY_RED + "Unknown or unsupported event type.");
                 return;
             }
             if (!args[3].equalsIgnoreCase("on") && !args[3].equalsIgnoreCase("off")) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum event type <type> on|off");
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum event type <type> on|off");
                 return;
             }
             String path = "core.survival.event-types." + typeKey;
@@ -513,22 +524,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     snapshot.plan().kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-').equals(typeKey)
                             && snapshot.status() != com.platinum.core.survival.EventDirectorService.Status.COMPLETED
                             && snapshot.status() != com.platinum.core.survival.EventDirectorService.Status.CANCELLED)) {
-                sender.sendMessage(ChatColor.RED + "Cancel or complete events of this type before disabling it.");
+                sender.sendMessage(LEGACY_RED + "Cancel or complete events of this type before disabling it.");
                 return;
             }
             plugin.getConfig().set(path, next);
             try {
                 plugin.saveConfig();
-                sender.sendMessage(ChatColor.GREEN + typeKey + " " + (next ? "enabled" : "disabled") + ".");
+                sender.sendMessage(LEGACY_GREEN + typeKey + " " + (next ? "enabled" : "disabled") + ".");
             } catch (RuntimeException failure) {
                 plugin.getConfig().set(path, previous);
-                sender.sendMessage(ChatColor.RED + "Event type setting could not be saved; previous value restored.");
+                sender.sendMessage(LEGACY_RED + "Event type setting could not be saved; previous value restored.");
             }
             return;
         }
         if ("preview".equals(action) || "schedule".equals(action)) {
             if (args.length != 12) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum event " + action
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum event " + action
                         + " <type> <world> <minX> <minY> <minZ> <maxX> <maxY> <maxZ> <delayMinutes> <intensity>");
                 return;
             }
@@ -537,7 +548,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 kind = com.platinum.core.survival.EventDirectorService.Kind.valueOf(
                         args[2].toUpperCase(java.util.Locale.ROOT).replace('-', '_'));
             } catch (IllegalArgumentException invalid) {
-                sender.sendMessage(ChatColor.RED + "Unknown event type.");
+                sender.sendMessage(LEGACY_RED + "Unknown event type.");
                 return;
             }
             String typeKey = kind.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
@@ -546,16 +557,16 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     && kind != com.platinum.core.survival.EventDirectorService.Kind.HEATWAVE
                     && kind != com.platinum.core.survival.EventDirectorService.Kind.TOXIC_FOG
                     && kind != com.platinum.core.survival.EventDirectorService.Kind.SUPPLY_DROP) {
-                sender.sendMessage(ChatColor.RED + "That event type is planned but has no runtime adapter yet.");
+                sender.sendMessage(LEGACY_RED + "That event type is planned but has no runtime adapter yet.");
                 return;
             }
             if (!plugin.getConfig().getBoolean("core.survival.event-types." + typeKey, false)) {
-                sender.sendMessage(ChatColor.RED + "That event type is disabled in configuration.");
+                sender.sendMessage(LEGACY_RED + "That event type is disabled in configuration.");
                 return;
             }
             org.bukkit.World world = Bukkit.getWorld(args[3]);
             if (world == null) {
-                sender.sendMessage(ChatColor.RED + "The world must already be loaded; events never load chunks to preview.");
+                sender.sendMessage(LEGACY_RED + "The world must already be loaded; events never load chunks to preview.");
                 return;
             }
             try {
@@ -595,30 +606,30 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 }
                 if ("preview".equals(action)) {
                     director.preview(plan);
-                    sender.sendMessage(ChatColor.GREEN + "Preview valid: " + kind.name()
+                    sender.sendMessage(LEGACY_GREEN + "Preview valid: " + kind.name()
                             + " • " + world.getName() + " • intensity " + intensity
                             + " • " + delayMinutes + " minute delay • bounded non-destructive region.");
                 } else {
                     director.schedule(plan);
                     survival.saveEventDirectorState();
-                    sender.sendMessage(ChatColor.GREEN + "Event scheduled. ID: " + plan.id());
+                    sender.sendMessage(LEGACY_GREEN + "Event scheduled. ID: " + plan.id());
                 }
             } catch (IllegalArgumentException | ArithmeticException invalid) {
-                sender.sendMessage(ChatColor.RED + "Invalid region, delay or intensity. Region must be within safe bounds; delay 0–10080 minutes; intensity 1–5.");
+                sender.sendMessage(LEGACY_RED + "Invalid region, delay or intensity. Region must be within safe bounds; delay 0–10080 minutes; intensity 1–5.");
             } catch (IllegalStateException unavailable) {
-                sender.sendMessage(ChatColor.RED + "Event could not be scheduled: " + unavailable.getMessage());
+                sender.sendMessage(LEGACY_RED + "Event could not be scheduled: " + unavailable.getMessage());
             }
             return;
         }
         if (args.length != 3) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum event start|pause|resume|cancel <event-id>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum event start|pause|resume|cancel <event-id>");
             return;
         }
         java.util.UUID eventId;
         try {
             eventId = java.util.UUID.fromString(args[2]);
         } catch (IllegalArgumentException invalid) {
-            sender.sendMessage(ChatColor.RED + "Enter the full event ID shown by /platinum event list.");
+            sender.sendMessage(LEGACY_RED + "Enter the full event ID shown by /platinum event list.");
             return;
         }
         long now = System.currentTimeMillis();
@@ -630,15 +641,15 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 case "resume" -> director.resume(eventId, now);
                 case "cancel" -> director.cancel(eventId);
                 default -> {
-                    sender.sendMessage(ChatColor.RED + "Unknown Event Director action.");
+                    sender.sendMessage(LEGACY_RED + "Unknown Event Director action.");
                     yield false;
                 }
             };
             if (changed) survival.saveEventDirectorState();
-            sender.sendMessage(changed ? ChatColor.GREEN + "Event " + action + " completed."
-                    : ChatColor.RED + "That event cannot perform this action in its current state.");
+            sender.sendMessage(changed ? LEGACY_GREEN + "Event " + action + " completed."
+                    : LEGACY_RED + "That event cannot perform this action in its current state.");
         } catch (IllegalArgumentException unknown) {
-            sender.sendMessage(ChatColor.RED + "Event not found. Use /platinum event list.");
+            sender.sendMessage(LEGACY_RED + "Event not found. Use /platinum event list.");
         }
     }
 
@@ -656,25 +667,25 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (!requireCapability(sender, "admin.config")) return;
         if (args.length != 2 || !("reconcile".equalsIgnoreCase(args[1])
                 || "analytics".equalsIgnoreCase(args[1]))) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum economy reconcile|analytics");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum economy reconcile|analytics");
             return;
         }
         try {
             var summary = plugin.getEconomyModule().service().journalSummary();
-            sender.sendMessage(ChatColor.GOLD + "Platinum Economy • Journal Analytics");
-            sender.sendMessage(ChatColor.WHITE + "Journal transactions: " + summary.transactionCount());
-            sender.sendMessage(ChatColor.GREEN + "Deposits: " + summary.depositCount()
+            sender.sendMessage(LEGACY_GOLD + "Platinum Economy • Journal Analytics");
+            sender.sendMessage(LEGACY_WHITE + "Journal transactions: " + summary.transactionCount());
+            sender.sendMessage(LEGACY_GREEN + "Deposits: " + summary.depositCount()
                     + " • Total: " + summary.depositTotal().toPlainString());
-            sender.sendMessage(ChatColor.YELLOW + "Withdrawals: " + summary.withdrawalCount()
+            sender.sendMessage(LEGACY_YELLOW + "Withdrawals: " + summary.withdrawalCount()
                     + " • Total: " + summary.withdrawalTotal().toPlainString());
-            sender.sendMessage(ChatColor.AQUA + "Transfers: " + summary.transferCount()
+            sender.sendMessage(LEGACY_AQUA + "Transfers: " + summary.transferCount()
                     + " • Volume: " + summary.transferVolume().toPlainString());
-            sender.sendMessage(ChatColor.LIGHT_PURPLE + "Marketplace fees destroyed: "
+            sender.sendMessage(LEGACY_LIGHT_PURPLE + "Marketplace fees destroyed: "
                     + summary.transferFeeBurned().toPlainString());
-            sender.sendMessage(ChatColor.GRAY + "Net creation/destruction (journalled deposits minus withdrawals): "
+            sender.sendMessage(LEGACY_GRAY + "Net creation/destruction (journalled deposits minus withdrawals): "
                     + summary.depositTotal().subtract(summary.withdrawalTotal())
                             .subtract(summary.transferFeeBurned()).toPlainString());
-            sender.sendMessage(ChatColor.GRAY + "Read-only totals; player-to-player transfers do not create currency.");
+            sender.sendMessage(LEGACY_GRAY + "Read-only totals; player-to-player transfers do not create currency.");
             if (plugin.getAuditModule() != null) {
                 boolean recorded = plugin.getAuditModule().audit().record(sender.getName(),
                         sender instanceof Player actor ? actor.getUniqueId() : null,
@@ -683,7 +694,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (!recorded) plugin.getLogger().warning("Audit queue rejected economy reconciliation view.");
             }
         } catch (RuntimeException unavailable) {
-            sender.sendMessage(ChatColor.RED + "Economy analytics are unavailable. Check diagnostics.");
+            sender.sendMessage(LEGACY_RED + "Economy analytics are unavailable. Check diagnostics.");
             plugin.getLogger().warning("[Economy] Reconciliation report failed: " + unavailable.getMessage());
         }
     }
@@ -694,17 +705,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length != 3) {
-            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum pay <online-player> <amount>");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum pay <online-player> <amount>");
             return;
         }
         if (plugin.getModuleRegistry().stateOf("economy")
                 != com.platinum.core.module.ModuleState.ENABLED) {
-            player.sendMessage(ChatColor.RED + "The Platinum economy is unavailable.");
+            player.sendMessage(LEGACY_RED + "The Platinum economy is unavailable.");
             return;
         }
         Player recipient = Bukkit.getPlayerExact(args[1]);
         if (recipient == null || recipient.equals(player)) {
-            player.sendMessage(ChatColor.RED + "Choose another player who is currently online.");
+            player.sendMessage(LEGACY_RED + "Choose another player who is currently online.");
             return;
         }
         java.math.BigDecimal amount;
@@ -714,18 +725,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException | ArithmeticException invalid) {
-            player.sendMessage(ChatColor.RED + "Enter a positive amount with no more than two decimal places.");
+            player.sendMessage(LEGACY_RED + "Enter a positive amount with no more than two decimal places.");
             return;
         }
         var result = plugin.getEconomyModule().service().transfer(player.getUniqueId(),
                 recipient.getUniqueId(), amount, java.math.BigDecimal.ZERO, null,
                 "player-pay:" + java.util.UUID.randomUUID(), "Player payment");
         if (!result.successful()) {
-            player.sendMessage(ChatColor.RED + "Payment failed: " + result.message());
+            player.sendMessage(LEGACY_RED + "Payment failed: " + result.message());
             return;
         }
-        player.sendMessage(ChatColor.GREEN + "Sent " + amount.toPlainString() + " to " + recipient.getName() + ".");
-        recipient.sendMessage(ChatColor.GREEN + "Received " + amount.toPlainString() + " from " + player.getName() + ".");
+        player.sendMessage(LEGACY_GREEN + "Sent " + amount.toPlainString() + " to " + recipient.getName() + ".");
+        recipient.sendMessage(LEGACY_GREEN + "Received " + amount.toPlainString() + " from " + player.getName() + ".");
     }
 
     private void handleGuildBank(CommandSender sender, String[] args) {
@@ -734,26 +745,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length < 2 || "help".equalsIgnoreCase(args[1])) {
-            player.sendMessage(ChatColor.GOLD + "Guild Bank");
-            player.sendMessage(ChatColor.YELLOW + "/platinum guildbank balance");
-            player.sendMessage(ChatColor.YELLOW + "/platinum guildbank deposit <amount>");
-            player.sendMessage(ChatColor.YELLOW + "/platinum guildbank withdraw <amount> (owner/officer)");
+            player.sendMessage(LEGACY_GOLD + "Guild Bank");
+            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank balance");
+            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank deposit <amount>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum guildbank withdraw <amount> (owner/officer)");
             return;
         }
         if (plugin.getModuleRegistry().stateOf("marketplace")
                 != com.platinum.core.module.ModuleState.ENABLED) {
-            player.sendMessage(ChatColor.RED + "Guild bank services are currently unavailable.");
+            player.sendMessage(LEGACY_RED + "Guild bank services are currently unavailable.");
             return;
         }
         var bank = plugin.getMarketplaceModule().guildBank();
         if ("balance".equalsIgnoreCase(args[1]) && args.length == 2) {
             java.math.BigDecimal balance = bank.balance(player.getUniqueId());
-            player.sendMessage(balance == null ? ChatColor.RED + "You must belong to a guild."
-                    : ChatColor.GOLD + "Guild bank balance: " + balance.toPlainString());
+            player.sendMessage(balance == null ? LEGACY_RED + "You must belong to a guild."
+                    : LEGACY_GOLD + "Guild bank balance: " + balance.toPlainString());
             return;
         }
         if (args.length != 3 || !("deposit".equalsIgnoreCase(args[1]) || "withdraw".equalsIgnoreCase(args[1]))) {
-            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum guildbank deposit|withdraw <amount>");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum guildbank deposit|withdraw <amount>");
             return;
         }
         java.math.BigDecimal amount;
@@ -763,16 +774,16 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException | ArithmeticException invalid) {
-            player.sendMessage(ChatColor.RED + "Enter a positive amount with no more than two decimal places.");
+            player.sendMessage(LEGACY_RED + "Enter a positive amount with no more than two decimal places.");
             return;
         }
         String transaction = "guild-bank:" + java.util.UUID.randomUUID();
         var result = "deposit".equalsIgnoreCase(args[1])
                 ? bank.deposit(player.getUniqueId(), amount, transaction)
                 : bank.withdraw(player.getUniqueId(), amount, transaction);
-        player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
-                : ChatColor.RED + "Guild bank transaction failed: " + result.message());
-        if (result.successful()) player.sendMessage(ChatColor.GOLD + "Personal balance: "
+        player.sendMessage(result.successful() ? LEGACY_GREEN + result.message()
+                : LEGACY_RED + "Guild bank transaction failed: " + result.message());
+        if (result.successful()) player.sendMessage(LEGACY_GOLD + "Personal balance: "
                 + plugin.getEconomyModule().service().balance(player.getUniqueId()).toPlainString()
                 + " • Guild bank: " + bank.balance(player.getUniqueId()).toPlainString());
     }
@@ -782,22 +793,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             if (!requireCapability(sender, "admin.config")) return;
             try {
                 var summary = plugin.getMarketplaceModule().service().analyticsSummary();
-                sender.sendMessage(ChatColor.GOLD + "Marketplace • Sales and Pricing");
-                sender.sendMessage(ChatColor.WHITE + "Active listings: " + summary.activeListings()
+                sender.sendMessage(LEGACY_GOLD + "Marketplace • Sales and Pricing");
+                sender.sendMessage(LEGACY_WHITE + "Active listings: " + summary.activeListings()
                         + " • Pending offers: " + summary.pendingOffers());
-                sender.sendMessage(ChatColor.YELLOW + "Completed sales: " + summary.completedSales()
+                sender.sendMessage(LEGACY_YELLOW + "Completed sales: " + summary.completedSales()
                         + " • Gross volume: " + summary.grossSales().toPlainString());
-                sender.sendMessage(ChatColor.GREEN + "Fees removed from circulation: " + summary.fees().toPlainString());
-                sender.sendMessage(ChatColor.AQUA + "Ask prices min / average / max: "
+                sender.sendMessage(LEGACY_GREEN + "Fees removed from circulation: " + summary.fees().toPlainString());
+                sender.sendMessage(LEGACY_AQUA + "Ask prices min / average / max: "
                         + summary.minimumAsk().toPlainString() + " / "
                         + summary.averageAsk().toPlainString() + " / " + summary.maximumAsk().toPlainString());
-                sender.sendMessage(ChatColor.GRAY + "Pending mailbox parcels: " + summary.pendingParcels());
+                sender.sendMessage(LEGACY_GRAY + "Pending mailbox parcels: " + summary.pendingParcels());
                 if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
                         sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
                         "marketplace.analytics.view", "marketplace", "SUCCESS",
                         "sales=" + summary.completedSales() + ", gross=" + summary.grossSales());
             } catch (RuntimeException failure) {
-                sender.sendMessage(ChatColor.RED + "Marketplace analytics are unavailable.");
+                sender.sendMessage(LEGACY_RED + "Marketplace analytics are unavailable.");
                 plugin.getLogger().warning("[Marketplace] Analytics failed: " + failure.getMessage());
             }
             return;
@@ -806,17 +817,17 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             if (!requireCapability(sender, "admin.config")) return;
             try {
                 var result = plugin.getMarketplaceModule().service().reconcilePending();
-                sender.sendMessage(ChatColor.GOLD + "Marketplace reconciliation");
-                sender.sendMessage(ChatColor.WHITE + "Pending before: " + result.pendingBefore()
+                sender.sendMessage(LEGACY_GOLD + "Marketplace reconciliation");
+                sender.sendMessage(LEGACY_WHITE + "Pending before: " + result.pendingBefore()
                         + " • still pending: " + result.pendingAfter());
-                sender.sendMessage(ChatColor.GREEN + "Completed: " + result.completed()
+                sender.sendMessage(LEGACY_GREEN + "Completed: " + result.completed()
                         + " • returned to active: " + result.restored());
                 if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
                         sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
                         "marketplace.reconcile", "marketplace", "SUCCESS",
                         "pending_before=" + result.pendingBefore() + ", pending_after=" + result.pendingAfter());
             } catch (RuntimeException failure) {
-                sender.sendMessage(ChatColor.RED + "Marketplace reconciliation failed. Check diagnostics.");
+                sender.sendMessage(LEGACY_RED + "Marketplace reconciliation failed. Check diagnostics.");
                 plugin.getLogger().warning("[Marketplace] Staff reconciliation failed: " + failure.getMessage());
             }
             return;
@@ -827,28 +838,28 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if (plugin.getModuleRegistry().stateOf("marketplace")
                 != com.platinum.core.module.ModuleState.ENABLED) {
-            player.sendMessage(ChatColor.RED + "The marketplace service is currently unavailable.");
+            player.sendMessage(LEGACY_RED + "The marketplace service is currently unavailable.");
             return;
         }
         if (!plugin.getConfig().getBoolean("core.marketplace.enabled", true)) {
-            player.sendMessage(ChatColor.RED + "The player marketplace is disabled on this server.");
+            player.sendMessage(LEGACY_RED + "The player marketplace is disabled on this server.");
             return;
         }
         var market = plugin.getMarketplaceModule().service();
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
-            player.sendMessage(ChatColor.GOLD + "Player Marketplace");
-            player.sendMessage(ChatColor.YELLOW + "/platinum market list <price> [category] [hours] - list held item");
-            player.sendMessage(ChatColor.YELLOW + "/platinum market search [item/category]");
-            player.sendMessage(ChatColor.YELLOW + "/platinum market buy <listing-id> | offer <listing-id> <amount>");
-            player.sendMessage(ChatColor.YELLOW + "/platinum market my | offers | accept|decline <listing-id> <offer-id>");
-            player.sendMessage(ChatColor.YELLOW + "/platinum market cancel <listing-id> | mailbox | receipts");
-            player.sendMessage(ChatColor.YELLOW + "Staff: /platinum market analytics|reconcile");
+            player.sendMessage(LEGACY_GOLD + "Player Marketplace");
+            player.sendMessage(LEGACY_YELLOW + "/platinum market list <price> [category] [hours] - list held item");
+            player.sendMessage(LEGACY_YELLOW + "/platinum market search [item/category]");
+            player.sendMessage(LEGACY_YELLOW + "/platinum market buy <listing-id> | offer <listing-id> <amount>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum market my | offers | accept|decline <listing-id> <offer-id>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum market cancel <listing-id> | mailbox | receipts");
+            player.sendMessage(LEGACY_YELLOW + "Staff: /platinum market analytics|reconcile");
             return;
         }
         switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
             case "list" -> {
                 if (args.length < 3 || args.length > 5) {
-                    player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market list <price> [category] [hours]");
+                    player.sendMessage(LEGACY_YELLOW + "Usage: /platinum market list <price> [category] [hours]");
                     return;
                 }
                 try {
@@ -857,78 +868,78 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     long hours = args.length == 5 ? Long.parseLong(args[4]) : 72L;
                     var result = market.createListing(player, player.getInventory().getHeldItemSlot(),
                             price, category, hours);
-                    player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
-                            : ChatColor.RED + result.message());
-                    if (result.listingId() != null) player.sendMessage(ChatColor.GRAY + "Listing ID: " + result.listingId());
+                    player.sendMessage(result.successful() ? LEGACY_GREEN + result.message()
+                            : LEGACY_RED + result.message());
+                    if (result.listingId() != null) player.sendMessage(LEGACY_GRAY + "Listing ID: " + result.listingId());
                 } catch (NumberFormatException invalid) {
-                    player.sendMessage(ChatColor.RED + "Price and duration must be valid numbers.");
+                    player.sendMessage(LEGACY_RED + "Price and duration must be valid numbers.");
                 }
             }
             case "search" -> {
                 String query = args.length >= 3 ? args[2] : "";
-                player.sendMessage(ChatColor.GOLD + "Marketplace listings:");
+                player.sendMessage(LEGACY_GOLD + "Marketplace listings:");
                 var results = market.search(query, "", 15);
-                if (results.isEmpty()) player.sendMessage(ChatColor.GRAY + "No matching active listings.");
-                for (var listing : results) player.sendMessage(ChatColor.YELLOW + listing.id()
-                        + ChatColor.GRAY + " • " + listing.item().getAmount() + "x " + listing.item().getType()
+                if (results.isEmpty()) player.sendMessage(LEGACY_GRAY + "No matching active listings.");
+                for (var listing : results) player.sendMessage(LEGACY_YELLOW + listing.id()
+                        + LEGACY_GRAY + " • " + listing.item().getAmount() + "x " + listing.item().getType()
                         + " • " + listing.price().toPlainString() + " • seller " + listing.sellerName()
                         + " • " + listing.pendingOffers() + " offer(s)");
             }
             case "buy" -> {
-                if (args.length != 3) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market buy <listing-id>"); return; }
+                if (args.length != 3) { player.sendMessage(LEGACY_YELLOW + "Usage: /platinum market buy <listing-id>"); return; }
                 var result = market.buyNow(player, args[2]);
-                player.sendMessage(result.successful() ? ChatColor.GREEN + result.message() : ChatColor.RED + result.message());
+                player.sendMessage(result.successful() ? LEGACY_GREEN + result.message() : LEGACY_RED + result.message());
             }
             case "offer" -> {
-                if (args.length != 4) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market offer <listing-id> <amount>"); return; }
+                if (args.length != 4) { player.sendMessage(LEGACY_YELLOW + "Usage: /platinum market offer <listing-id> <amount>"); return; }
                 try {
                     boolean sent = market.offer(player, args[2], new java.math.BigDecimal(args[3]));
-                    player.sendMessage(sent ? ChatColor.GREEN + "Offer sent." : ChatColor.RED + "Offer could not be sent.");
+                    player.sendMessage(sent ? LEGACY_GREEN + "Offer sent." : LEGACY_RED + "Offer could not be sent.");
                 } catch (NumberFormatException invalid) {
-                    player.sendMessage(ChatColor.RED + "Enter a valid offer amount.");
+                    player.sendMessage(LEGACY_RED + "Enter a valid offer amount.");
                 }
             }
             case "my" -> {
                 var listings = market.myListings(player);
-                player.sendMessage(ChatColor.GOLD + "Your active listings: " + listings.size());
-                for (var listing : listings) player.sendMessage(ChatColor.YELLOW + listing.id()
-                        + ChatColor.GRAY + " • " + listing.item().getType() + " • " + listing.price().toPlainString());
+                player.sendMessage(LEGACY_GOLD + "Your active listings: " + listings.size());
+                for (var listing : listings) player.sendMessage(LEGACY_YELLOW + listing.id()
+                        + LEGACY_GRAY + " • " + listing.item().getType() + " • " + listing.price().toPlainString());
             }
             case "offers" -> {
                 var offers = market.offersFor(player);
-                player.sendMessage(ChatColor.GOLD + "Pending offers: " + offers.size());
-                for (var offer : offers) player.sendMessage(ChatColor.YELLOW + offer.listingId() + " / " + offer.id()
-                        + ChatColor.GRAY + " • " + offer.amount().toPlainString() + " • buyer " + offer.buyer());
+                player.sendMessage(LEGACY_GOLD + "Pending offers: " + offers.size());
+                for (var offer : offers) player.sendMessage(LEGACY_YELLOW + offer.listingId() + " / " + offer.id()
+                        + LEGACY_GRAY + " • " + offer.amount().toPlainString() + " • buyer " + offer.buyer());
             }
             case "accept", "decline" -> {
-                if (args.length != 4) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market accept|decline <listing-id> <offer-id>"); return; }
+                if (args.length != 4) { player.sendMessage(LEGACY_YELLOW + "Usage: /platinum market accept|decline <listing-id> <offer-id>"); return; }
                 if ("accept".equalsIgnoreCase(args[1])) {
                     var result = market.acceptOffer(player, args[2], args[3]);
-                    player.sendMessage(result.successful() ? ChatColor.GREEN + result.message() : ChatColor.RED + result.message());
+                    player.sendMessage(result.successful() ? LEGACY_GREEN + result.message() : LEGACY_RED + result.message());
                 } else {
                     player.sendMessage(market.declineOffer(player, args[2], args[3])
-                            ? ChatColor.GREEN + "Offer declined." : ChatColor.RED + "Offer could not be declined.");
+                            ? LEGACY_GREEN + "Offer declined." : LEGACY_RED + "Offer could not be declined.");
                 }
             }
             case "cancel" -> {
-                if (args.length != 3) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum market cancel <listing-id>"); return; }
+                if (args.length != 3) { player.sendMessage(LEGACY_YELLOW + "Usage: /platinum market cancel <listing-id>"); return; }
                 player.sendMessage(market.cancelListing(player, args[2])
-                        ? ChatColor.GREEN + "Listing cancelled; item returned to your mailbox."
-                        : ChatColor.RED + "Listing could not be cancelled.");
+                        ? LEGACY_GREEN + "Listing cancelled; item returned to your mailbox."
+                        : LEGACY_RED + "Listing could not be cancelled.");
             }
             case "mailbox" -> {
                 int pending = market.pendingDeliveries(player);
                 market.deliverMailbox(player);
-                player.sendMessage(ChatColor.GREEN + "Mailbox checked. " + pending + " pending parcel(s); free inventory space if any remain.");
+                player.sendMessage(LEGACY_GREEN + "Mailbox checked. " + pending + " pending parcel(s); free inventory space if any remain.");
             }
             case "receipts" -> {
                 var receipts = market.receipts(player, 15);
-                player.sendMessage(ChatColor.GOLD + "Recent marketplace receipts: " + receipts.size());
-                for (var receipt : receipts) player.sendMessage(ChatColor.YELLOW + receipt.id()
-                        + ChatColor.GRAY + " • gross " + receipt.gross() + " • fee " + receipt.fee()
+                player.sendMessage(LEGACY_GOLD + "Recent marketplace receipts: " + receipts.size());
+                for (var receipt : receipts) player.sendMessage(LEGACY_YELLOW + receipt.id()
+                        + LEGACY_GRAY + " • gross " + receipt.gross() + " • fee " + receipt.fee()
                         + " • net " + receipt.net());
             }
-            default -> player.sendMessage(ChatColor.YELLOW + "Unknown market action. Use /platinum market help.");
+            default -> player.sendMessage(LEGACY_YELLOW + "Unknown market action. Use /platinum market help.");
         }
     }
 
@@ -938,25 +949,25 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
-            player.sendMessage(ChatColor.GOLD + "Platinum Player Trading");
-            player.sendMessage(ChatColor.YELLOW + "/platinum trade <player> - Send a request");
-            player.sendMessage(ChatColor.YELLOW + "/platinum trade accept|deny|cancel");
+            player.sendMessage(LEGACY_GOLD + "Platinum Player Trading");
+            player.sendMessage(LEGACY_YELLOW + "/platinum trade <player> - Send a request");
+            player.sendMessage(LEGACY_YELLOW + "/platinum trade accept|deny|cancel");
             return;
         }
         if (plugin.getModuleRegistry().stateOf("trade") != com.platinum.core.module.ModuleState.ENABLED) {
-            player.sendMessage(ChatColor.RED + "Player trading is currently disabled.");
+            player.sendMessage(LEGACY_RED + "Player trading is currently disabled.");
             return;
         }
         var trades = plugin.getTradeModule().service();
         switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
-            case "accept" -> player.sendMessage(trades.accept(player) ? ChatColor.GREEN + "Trade request accepted." : ChatColor.RED + "No valid trade request was found.");
-            case "deny" -> player.sendMessage(trades.deny(player) ? ChatColor.GRAY + "Trade request declined." : ChatColor.RED + "No trade request was found.");
-            case "cancel" -> player.sendMessage(trades.cancel(player) ? ChatColor.YELLOW + "Trade cancelled." : ChatColor.RED + "You have no pending request or active trade.");
+            case "accept" -> player.sendMessage(trades.accept(player) ? LEGACY_GREEN + "Trade request accepted." : LEGACY_RED + "No valid trade request was found.");
+            case "deny" -> player.sendMessage(trades.deny(player) ? LEGACY_GRAY + "Trade request declined." : LEGACY_RED + "No trade request was found.");
+            case "cancel" -> player.sendMessage(trades.cancel(player) ? LEGACY_YELLOW + "Trade cancelled." : LEGACY_RED + "You have no pending request or active trade.");
             default -> {
-                if (args.length != 2) { player.sendMessage(ChatColor.YELLOW + "Usage: /platinum trade <player>"); return; }
+                if (args.length != 2) { player.sendMessage(LEGACY_YELLOW + "Usage: /platinum trade <player>"); return; }
                 Player target = Bukkit.getPlayerExact(args[1]);
-                if (target == null) { player.sendMessage(ChatColor.RED + "That player must be online."); return; }
-                if (!trades.request(player, target)) player.sendMessage(ChatColor.RED + "A trade could not be started. Check that neither player is already trading.");
+                if (target == null) { player.sendMessage(LEGACY_RED + "That player must be online."); return; }
+                if (!trades.request(player, target)) player.sendMessage(LEGACY_RED + "A trade could not be started. Check that neither player is already trading.");
             }
         }
     }
@@ -965,41 +976,41 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (!requireCapability(sender, "admin.config")) return;
         if (args.length != 2 || !("validate".equalsIgnoreCase(args[1])
                 || "preview".equalsIgnoreCase(args[1]) || "reload".equalsIgnoreCase(args[1]))) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum config <validate|preview|reload>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum config <validate|preview|reload>");
             return;
         }
         if ("preview".equalsIgnoreCase(args[1])) {
             var preview = plugin.getConfigEngine().previewReload();
             if (!preview.parseable()) {
-                sender.sendMessage(ChatColor.RED + preview.message());
+                sender.sendMessage(LEGACY_RED + preview.message());
                 return;
             }
             sender.sendMessage(preview.issues().isEmpty()
-                    ? ChatColor.GREEN + "Config preview: " + preview.message()
-                    : ChatColor.YELLOW + "Config preview: " + preview.issues().size()
+                    ? LEGACY_GREEN + "Config preview: " + preview.message()
+                    : LEGACY_YELLOW + "Config preview: " + preview.issues().size()
                     + " invalid known value(s) will use safe fallbacks; active settings were not changed.");
-            preview.issues().stream().limit(8).forEach(issue -> sender.sendMessage(ChatColor.GRAY
+            preview.issues().stream().limit(8).forEach(issue -> sender.sendMessage(LEGACY_GRAY
                     + issue.path() + " → " + issue.expected() + " (fallback " + issue.fallback() + ")"));
             return;
         }
         if ("validate".equalsIgnoreCase(args[1])) {
             var issues = plugin.getConfigEngine().validateCurrent();
-            sender.sendMessage(issues.isEmpty() ? ChatColor.GREEN + "Configuration validation passed."
-                    : ChatColor.YELLOW + "Configuration validation found " + issues.size()
+            sender.sendMessage(issues.isEmpty() ? LEGACY_GREEN + "Configuration validation passed."
+                    : LEGACY_YELLOW + "Configuration validation found " + issues.size()
                     + " invalid value(s); safe in-memory fallbacks were applied. The file was not rewritten.");
             return;
         }
         if (plugin.getConfigEngine().reloadValidated()) {
-            sender.sendMessage(ChatColor.GREEN + "Configuration parsed and validated. Invalid known values use safe in-memory defaults.");
+            sender.sendMessage(LEGACY_GREEN + "Configuration parsed and validated. Invalid known values use safe in-memory defaults.");
         } else {
-            sender.sendMessage(ChatColor.RED + "Configuration reload failed. Review the diagnostic report before trying again.");
+            sender.sendMessage(LEGACY_RED + "Configuration reload failed. Review the diagnostic report before trying again.");
         }
     }
 
     private boolean requireModerationCapability(CommandSender sender,String capabilityId){
         if(plugin.getCapabilityService().allows(sender,"admin.panel")
                 ||plugin.getCapabilityService().allows(sender,capabilityId))return true;
-        sender.sendMessage(ChatColor.RED + "You don't have permission to do that.");
+        sender.sendMessage(LEGACY_RED + "You don't have permission to do that.");
         return false;
     }
 
@@ -1008,36 +1019,41 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (!requireCapability(sender, "admin.panel")) return;
         java.util.List<com.platinum.core.integration.PluginInventoryEntry> entries =
                 plugin.getPluginInventory();
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge Plugin Inventory "
-                + ChatColor.GRAY + "(read-only)");
-        sender.sendMessage(ChatColor.GRAY + "Detected: " + entries.size()
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge Plugin Inventory "
+                + LEGACY_GRAY + "(read-only)");
+        sender.sendMessage(LEGACY_GRAY + "Detected: " + entries.size()
                 + " | Enabled: " + entries.stream()
                 .filter(com.platinum.core.integration.PluginInventoryEntry::enabled).count());
         if (entries.isEmpty()) {
-            sender.sendMessage(ChatColor.YELLOW + "No Bukkit plugins were returned by the server.");
+            sender.sendMessage(LEGACY_YELLOW + "No Bukkit plugins were returned by the server.");
             return;
         }
         for (var entry : entries) {
-            sender.sendMessage((entry.enabled() ? ChatColor.GREEN : ChatColor.RED)
-                    + entry.name() + ChatColor.GRAY + " v" + entry.version()
-                    + ChatColor.DARK_GRAY + " | "
+            sender.sendMessage((entry.enabled() ? LEGACY_GREEN : LEGACY_RED)
+                    + entry.name() + LEGACY_GRAY + " v" + entry.version()
+                    + LEGACY_DARK_GRAY + " | "
                     + (entry.enabled() ? "enabled" : "disabled"));
-            sender.sendMessage(ChatColor.GRAY + "  Depends: " + entry.hardDependencies().size()
+            sender.sendMessage(LEGACY_GRAY + "  Depends: " + entry.hardDependencies().size()
                     + " | Optional: " + entry.softDependencies().size()
                     + " | Commands: " + entry.commands().size()
                     + " | Permissions: " + entry.permissions().size()
                     + " | Services: " + entry.providedServices().size());
             if (!entry.inspectionError().isBlank()) {
-                sender.sendMessage(ChatColor.RED + "  Metadata inspection issue: " + entry.inspectionError());
+                sender.sendMessage(LEGACY_RED + "  Metadata inspection issue: " + entry.inspectionError());
             }
         }
-        sender.sendMessage(ChatColor.YELLOW
+        sender.sendMessage(LEGACY_YELLOW
                 + "Detection does not prove compatibility. No plugin was disabled or taken over.");
+    }
+
+    private static String plainText(Component component) {
+        return PlainTextComponentSerializer.plainText().serialize(
+                component == null ? Component.empty() : component);
     }
 
     private boolean requireCapability(CommandSender sender, String capabilityId) {
         if (plugin.getCapabilityService().allows(sender, capabilityId)) return true;
-        sender.sendMessage(ChatColor.RED + "You don't have permission to do that.");
+        sender.sendMessage(LEGACY_RED + "You don't have permission to do that.");
         try {
             if (plugin.getAuditModule() != null) {
                 plugin.getAuditModule().audit().record(sender.getName(),
@@ -1059,19 +1075,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length != 2 || !"reload".equalsIgnoreCase(args[1])) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum shop reload");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum shop reload");
             return;
         }
         try {
             if (!plugin.getConfigEngine().reloadValidated()) {
-                sender.sendMessage(ChatColor.RED + "Shop reload rejected because config.yml could not be parsed.");
+                sender.sendMessage(LEGACY_RED + "Shop reload rejected because config.yml could not be parsed.");
                 return;
             }
             plugin.getShopModule().service().reload();
-            sender.sendMessage(ChatColor.GREEN + "Native shop catalogue reloaded: "
+            sender.sendMessage(LEGACY_GREEN + "Native shop catalogue reloaded: "
                     + plugin.getShopModule().service().products().size() + " product(s).");
         } catch (RuntimeException failure) {
-            sender.sendMessage(ChatColor.RED + "Shop reload failed. Check the server log.");
+            sender.sendMessage(LEGACY_RED + "Shop reload failed. Check the server log.");
             plugin.getLogger().warning("[Shop] Reload failed: " + failure.getMessage());
         }
     }
@@ -1082,12 +1098,12 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
             if (args.length != 5) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum skills give <online-player> <skill> <xp>");
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum skills give <online-player> <skill> <xp>");
                 return;
             }
             Player target = Bukkit.getPlayerExact(args[2]);
             if (target == null) {
-                sender.sendMessage(ChatColor.RED + "That player must be online.");
+                sender.sendMessage(LEGACY_RED + "That player must be online.");
                 return;
             }
             long amount;
@@ -1095,7 +1111,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 amount = Long.parseLong(args[4]);
                 if (amount < 1 || amount > 1_000_000_000L) throw new NumberFormatException();
             } catch (NumberFormatException invalid) {
-                sender.sendMessage(ChatColor.RED + "XP must be a whole number between 1 and 1,000,000,000.");
+                sender.sendMessage(LEGACY_RED + "XP must be a whole number between 1 and 1,000,000,000.");
                 return;
             }
             try {
@@ -1103,16 +1119,16 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 PlayerProfile profile = profiles.getOrLoad(target.getUniqueId());
                 var change = plugin.getSkillProgressionModule().service().addExperience(profile, args[3], amount);
                 profiles.save(target.getUniqueId());
-                sender.sendMessage(ChatColor.GREEN + "Awarded " + amount + " " + change.after().id()
+                sender.sendMessage(LEGACY_GREEN + "Awarded " + amount + " " + change.after().id()
                         + " XP to " + target.getName() + " (level " + change.after().level() + ").");
                 if (change.levelChanged()) {
-                    target.sendMessage(ChatColor.GOLD + "Your " + change.after().id()
+                    target.sendMessage(LEGACY_GOLD + "Your " + change.after().id()
                             + " skill reached level " + change.after().level() + "!");
                 }
             } catch (IllegalArgumentException invalidSkill) {
-                sender.sendMessage(ChatColor.RED + invalidSkill.getMessage());
+                sender.sendMessage(LEGACY_RED + invalidSkill.getMessage());
             } catch (Exception failure) {
-                sender.sendMessage(ChatColor.RED + "Could not award skill XP. Check the server log.");
+                sender.sendMessage(LEGACY_RED + "Could not award skill XP. Check the server log.");
                 plugin.getLogger().warning("[Skills] XP award failed: " + failure.getMessage());
             }
             return;
@@ -1127,28 +1143,28 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } else if (sender instanceof Player player) {
             target = player;
         } else {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum skills <online-player>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum skills <online-player>");
             return;
         }
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         try {
             PlayerProfile profile = plugin.getPlayerProfileModule().profiles().getOrLoad(target.getUniqueId());
             var service = plugin.getSkillProgressionModule().service();
-            sender.sendMessage(ChatColor.GOLD + "Platinum Skills • " + target.getName());
+            sender.sendMessage(LEGACY_GOLD + "Platinum Skills • " + target.getName());
             for (String skill : service.skills()) {
                 var snapshot = service.snapshot(profile, skill);
-                sender.sendMessage(ChatColor.YELLOW + skill + ChatColor.GRAY + " • Level "
+                sender.sendMessage(LEGACY_YELLOW + skill + LEGACY_GRAY + " • Level "
                         + snapshot.level() + " • " + snapshot.experienceIntoLevel() + " XP to next "
                         + "(" + String.format(java.util.Locale.ROOT, "%.1f", snapshot.percentComplete()) + "%)");
             }
             if (sender instanceof Player) {
-                sender.sendMessage(ChatColor.DARK_GRAY + "Use /platinum skills to view your own skills.");
+                sender.sendMessage(LEGACY_DARK_GRAY + "Use /platinum skills to view your own skills.");
             }
         } catch (Exception failure) {
-            sender.sendMessage(ChatColor.RED + "Could not load the skill profile.");
+            sender.sendMessage(LEGACY_RED + "Could not load the skill profile.");
             plugin.getLogger().warning("[Skills] Profile lookup failed: " + failure.getMessage());
         }
     }
@@ -1156,39 +1172,39 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     private void handleBalance(CommandSender sender, String[] args) {
         if (args.length >= 2 && "history".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.YELLOW + "Use /platinum balance history in-game.");
+                sender.sendMessage(LEGACY_YELLOW + "Use /platinum balance history in-game.");
                 return;
             }
             int limit = 10;
             if (args.length == 3) {
                 try { limit = Integer.parseInt(args[2]); }
                 catch (NumberFormatException invalid) {
-                    player.sendMessage(ChatColor.RED + "History limit must be a whole number from 1 to 50.");
+                    player.sendMessage(LEGACY_RED + "History limit must be a whole number from 1 to 50.");
                     return;
                 }
             } else if (args.length > 3) {
-                player.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance history [1-50]");
+                player.sendMessage(LEGACY_YELLOW + "Usage: /platinum balance history [1-50]");
                 return;
             }
             if (limit < 1 || limit > 50) {
-                player.sendMessage(ChatColor.RED + "History limit must be a whole number from 1 to 50.");
+                player.sendMessage(LEGACY_RED + "History limit must be a whole number from 1 to 50.");
                 return;
             }
             var history = plugin.getEconomyModule().service().history(player.getUniqueId(), limit);
-            player.sendMessage(ChatColor.GOLD + "Your Platinum transaction history • " + history.size());
-            if (history.isEmpty()) player.sendMessage(ChatColor.GRAY + "No journalled transactions yet.");
+            player.sendMessage(LEGACY_GOLD + "Your Platinum transaction history • " + history.size());
+            if (history.isEmpty()) player.sendMessage(LEGACY_GRAY + "No journalled transactions yet.");
             for (var receipt : history) {
                 String counterparty = receipt.counterparty() == null ? "System" : receipt.counterparty().toString();
-                player.sendMessage(ChatColor.YELLOW + receipt.direction().name()
-                        + ChatColor.WHITE + " " + receipt.amount().toPlainString()
-                        + (receipt.fee().signum() > 0 ? ChatColor.GRAY + " (fee " + receipt.fee().toPlainString() + ")" : "")
-                        + ChatColor.DARK_GRAY + " • " + receipt.transactionId()
+                player.sendMessage(LEGACY_YELLOW + receipt.direction().name()
+                        + LEGACY_WHITE + " " + receipt.amount().toPlainString()
+                        + (receipt.fee().signum() > 0 ? LEGACY_GRAY + " (fee " + receipt.fee().toPlainString() + ")" : "")
+                        + LEGACY_DARK_GRAY + " • " + receipt.transactionId()
                         + " • " + counterparty);
             }
             return;
         }
         if (args.length > 2) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance [online-player] | history [1-50]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum balance [online-player] | history [1-50]");
             return;
         }
         Player target;
@@ -1200,23 +1216,23 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } else if (sender instanceof Player player) {
             target = player;
         } else {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum balance <online-player>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum balance <online-player>");
             return;
         }
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         try {
             var balance = plugin.getEconomyModule().service().balance(target.getUniqueId());
             if (balance == null) {
-                sender.sendMessage(ChatColor.RED + "The native Platinum economy is unavailable.");
+                sender.sendMessage(LEGACY_RED + "The native Platinum economy is unavailable.");
                 return;
             }
-            sender.sendMessage(ChatColor.GOLD + "Platinum Balance • " + target.getName()
-                    + ChatColor.WHITE + " " + balance.toPlainString());
+            sender.sendMessage(LEGACY_GOLD + "Platinum Balance • " + target.getName()
+                    + LEGACY_WHITE + " " + balance.toPlainString());
         } catch (RuntimeException failure) {
-            sender.sendMessage(ChatColor.RED + "Could not read that balance.");
+            sender.sendMessage(LEGACY_RED + "Could not read that balance.");
             plugin.getLogger().warning("[Economy] Balance lookup failed: " + failure.getMessage());
         }
     }
@@ -1227,12 +1243,12 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if (args.length != 4 || !("add".equalsIgnoreCase(args[2])
                 || "take".equalsIgnoreCase(args[2]))) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum money <online-player> <add|take> <amount>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum money <online-player> <add|take> <amount>");
             return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         java.math.BigDecimal amount;
@@ -1243,7 +1259,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             amount = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);
         } catch (NumberFormatException | ArithmeticException invalid) {
-            sender.sendMessage(ChatColor.RED + "Enter a positive amount with no more than two decimal places.");
+            sender.sendMessage(LEGACY_RED + "Enter a positive amount with no more than two decimal places.");
             return;
         }
         try {
@@ -1253,14 +1269,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     ? economy.deposit(target.getUniqueId(), amount, transactionId, "Admin balance adjustment")
                     : economy.withdraw(target.getUniqueId(), amount, transactionId, "Admin balance adjustment");
             if (!result.successful()) {
-                sender.sendMessage(ChatColor.RED + "Balance adjustment failed: " + result.message());
+                sender.sendMessage(LEGACY_RED + "Balance adjustment failed: " + result.message());
                 return;
             }
-            sender.sendMessage(ChatColor.GREEN + "Updated " + target.getName() + "'s balance to "
+            sender.sendMessage(LEGACY_GREEN + "Updated " + target.getName() + "'s balance to "
                     + result.balanceAfter().toPlainString() + ".");
-            target.sendMessage(ChatColor.GOLD + "Your Platinum balance was updated by an administrator.");
+            target.sendMessage(LEGACY_GOLD + "Your Platinum balance was updated by an administrator.");
         } catch (RuntimeException failure) {
-            sender.sendMessage(ChatColor.RED + "Could not update that balance. Check the server log.");
+            sender.sendMessage(LEGACY_RED + "Could not update that balance. Check the server log.");
             plugin.getLogger().severe("[Economy] Admin balance adjustment failed: " + failure.getMessage());
         }
     }
@@ -1274,49 +1290,49 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
 
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Server Health");
-        sender.sendMessage(ChatColor.GRAY + "Server: " + Bukkit.getServer().getName()
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Server Health");
+        sender.sendMessage(LEGACY_GRAY + "Server: " + Bukkit.getServer().getName()
                 + " | API: " + Bukkit.getServer().getBukkitVersion());
-        sender.sendMessage(ChatColor.GRAY + "Java: " + System.getProperty("java.version")
+        sender.sendMessage(LEGACY_GRAY + "Java: " + System.getProperty("java.version")
                 + " | Runtime: " + System.getProperty("java.vm.name"));
 
-        sender.sendMessage(ChatColor.GOLD + "Native Platinum modules");
+        sender.sendMessage(LEGACY_GOLD + "Native Platinum modules");
         var modules = plugin.getModuleRegistry();
         if (modules == null) {
-            sender.sendMessage(ChatColor.RED + "Module registry: NOT INITIALIZED");
+            sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
         } else {
             for (var module : modules.snapshots()) {
                 ChatColor colour = switch (module.state()) {
-                    case ENABLED -> ChatColor.GREEN;
-                    case DEGRADED, ENABLING, DISABLING, BLOCKED -> ChatColor.YELLOW;
-                    case FAILED -> ChatColor.RED;
-                    default -> ChatColor.GRAY;
+                    case ENABLED -> LEGACY_GREEN;
+                    case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
+                    case FAILED -> LEGACY_RED;
+                    default -> LEGACY_GRAY;
                 };
-                sender.sendMessage(colour + module.id() + ChatColor.GRAY + " — " + module.state());
-                if (!module.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + module.lastError());
+                sender.sendMessage(colour + module.id() + LEGACY_GRAY + " — " + module.state());
+                if (!module.lastError().isBlank()) sender.sendMessage(LEGACY_RED + "  " + module.lastError());
             }
         }
 
 
         var rewards = plugin.getRewardsManager();
         if (rewards == null) {
-            sender.sendMessage(ChatColor.RED + "RewardsManager: NOT INITIALIZED");
+            sender.sendMessage(LEGACY_RED + "RewardsManager: NOT INITIALIZED");
         } else {
-            sender.sendMessage(ChatColor.GREEN + "RewardsManager: READY"
-                    + ChatColor.GRAY + " | Providers: " + rewards.providerSnapshots().size()
+            sender.sendMessage(LEGACY_GREEN + "RewardsManager: READY"
+                    + LEGACY_GRAY + " | Providers: " + rewards.providerSnapshots().size()
                     + " | Ledger: " + (rewards.ledger().isAvailable() ? "available" : "unavailable"));
         }
 
         var moduleRegistry = plugin.getModuleRegistry();
         if (moduleRegistry == null) {
-            sender.sendMessage(ChatColor.RED + "ModuleRegistry: NOT INITIALIZED");
+            sender.sendMessage(LEGACY_RED + "ModuleRegistry: NOT INITIALIZED");
         } else {
             long failed = moduleRegistry.snapshots().stream()
                     .filter(m -> m.state() == com.platinum.core.module.ModuleState.FAILED).count();
-            sender.sendMessage(ChatColor.GRAY + "ModuleRegistry: " + modules.snapshots().size()
+            sender.sendMessage(LEGACY_GRAY + "ModuleRegistry: " + modules.snapshots().size()
                     + " registered, " + failed + " failed");
         }
-        sender.sendMessage(ChatColor.DARK_GRAY + "Read-only report • no reload or configuration changes performed.");
+        sender.sendMessage(LEGACY_DARK_GRAY + "Read-only report • no reload or configuration changes performed.");
     }
 
     private void handlePlatformDiagnostics(CommandSender sender) {
@@ -1324,43 +1340,43 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
 
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Cross-play diagnostics");
-        sender.sendMessage(ChatColor.GRAY + "Backend: " + Bukkit.getName()
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Cross-play diagnostics");
+        sender.sendMessage(LEGACY_GRAY + "Backend: " + Bukkit.getName()
                 + " | Minecraft/API: " + Bukkit.getBukkitVersion());
-        sender.sendMessage(ChatColor.GRAY + "Java runtime: " + System.getProperty("java.version"));
+        sender.sendMessage(LEGACY_GRAY + "Java runtime: " + System.getProperty("java.version"));
 
         var platformModule = plugin.getPlatformModule();
         if (platformModule == null) {
-            sender.sendMessage(ChatColor.RED + "Platform module: NOT INITIALIZED");
+            sender.sendMessage(LEGACY_RED + "Platform module: NOT INITIALIZED");
             return;
         }
 
         var service = platformModule.service();
-        sender.sendMessage(ChatColor.GRAY + "Identity providers: "
+        sender.sendMessage(LEGACY_GRAY + "Identity providers: "
                 + (service.providerIds().isEmpty() ? "none registered" : String.join(", ", service.providerIds())));
 
         if (sender instanceof Player player) {
             var detected = service.resolve(player.getUniqueId());
             ChatColor colour = detected == com.platinum.core.platform.ClientPlatform.UNKNOWN
-                    ? ChatColor.YELLOW : ChatColor.GREEN;
-            sender.sendMessage(ChatColor.GRAY + "Your client platform: " + colour + detected);
+                    ? LEGACY_YELLOW : LEGACY_GREEN;
+            sender.sendMessage(LEGACY_GRAY + "Your client platform: " + colour + detected);
         } else {
-            sender.sendMessage(ChatColor.GRAY + "Client platform: console sender (not applicable)");
+            sender.sendMessage(LEGACY_GRAY + "Client platform: console sender (not applicable)");
         }
 
         boolean geyserBackend = Bukkit.getPluginManager().isPluginEnabled("Geyser-Spigot")
                 || Bukkit.getPluginManager().isPluginEnabled("Geyser");
         boolean floodgateBackend = Bukkit.getPluginManager().isPluginEnabled("floodgate")
                 || Bukkit.getPluginManager().isPluginEnabled("Floodgate");
-        sender.sendMessage(ChatColor.GRAY + "Backend-visible Geyser plugin: "
-                + (geyserBackend ? ChatColor.GREEN + "present" : ChatColor.YELLOW + "not detected"));
-        sender.sendMessage(ChatColor.GRAY + "Backend-visible Floodgate plugin: "
-                + (floodgateBackend ? ChatColor.GREEN + "present" : ChatColor.YELLOW + "not detected"));
-        sender.sendMessage(ChatColor.DARK_GRAY
+        sender.sendMessage(LEGACY_GRAY + "Backend-visible Geyser plugin: "
+                + (geyserBackend ? LEGACY_GREEN + "present" : LEGACY_YELLOW + "not detected"));
+        sender.sendMessage(LEGACY_GRAY + "Backend-visible Floodgate plugin: "
+                + (floodgateBackend ? LEGACY_GREEN + "present" : LEGACY_YELLOW + "not detected"));
+        sender.sendMessage(LEGACY_DARK_GRAY
                 + "A MineKeep proxy-managed Geyser/Floodgate service may not appear in the backend plugin list.");
-        sender.sendMessage(ChatColor.DARK_GRAY
+        sender.sendMessage(LEGACY_DARK_GRAY
                 + "UNKNOWN is intentional when no trusted platform provider is connected; usernames are never guessed.");
-        sender.sendMessage(ChatColor.DARK_GRAY
+        sender.sendMessage(LEGACY_DARK_GRAY
                 + "Read-only report • no settings, packs, mappings or server files changed.");
     }
 
@@ -1370,19 +1386,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         var registry = plugin.getModuleRegistry();
         if (registry == null) {
-            sender.sendMessage(ChatColor.RED + "Module registry is unavailable.");
+            sender.sendMessage(LEGACY_RED + "Module registry is unavailable.");
             return;
         }
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Module health");
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Module health");
         for (var module : registry.snapshots()) {
             ChatColor colour = switch (module.state()) {
-                case ENABLED -> ChatColor.GREEN;
-                case DEGRADED, ENABLING, DISABLING, BLOCKED -> ChatColor.YELLOW;
-                case FAILED -> ChatColor.RED;
-                default -> ChatColor.GRAY;
+                case ENABLED -> LEGACY_GREEN;
+                case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
+                case FAILED -> LEGACY_RED;
+                default -> LEGACY_GRAY;
             };
-            sender.sendMessage(colour + module.id() + ChatColor.GRAY + " — " + module.state());
-            if (!module.lastError().isBlank()) sender.sendMessage(ChatColor.RED + "  " + module.lastError());
+            sender.sendMessage(colour + module.id() + LEGACY_GRAY + " — " + module.state());
+            if (!module.lastError().isBlank()) sender.sendMessage(LEGACY_RED + "  " + module.lastError());
         }
     }
 
@@ -1390,20 +1406,20 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (!requireCapability(sender, "developer.diagnostics")) return;
         var diagnostics = plugin.getDiagnosticService();
         if (diagnostics == null) {
-            sender.sendMessage(ChatColor.RED + "Diagnostic service is unavailable.");
+            sender.sendMessage(LEGACY_RED + "Diagnostic service is unavailable.");
             return;
         }
         if (args.length > 1 && "report".equalsIgnoreCase(args[1])) {
             if (args.length != 2) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics report");
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum diagnostics report");
                 return;
             }
             try {
                 var report = diagnostics.writeReport();
-                sender.sendMessage(ChatColor.GREEN + "Diagnostic report refreshed: "
+                sender.sendMessage(LEGACY_GREEN + "Diagnostic report refreshed: "
                         + plugin.getDataFolder().toPath().relativize(report));
             } catch (java.io.IOException failure) {
-                sender.sendMessage(ChatColor.RED + "Could not write the diagnostic report. Check the server log.");
+                sender.sendMessage(LEGACY_RED + "Could not write the diagnostic report. Check the server log.");
                 diagnostics.record(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR,
                         "diagnostics", com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
                         "Manual diagnostic report write failed.", failure);
@@ -1415,7 +1431,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         int page = 0;
         if (args.length > 1 && "search".equalsIgnoreCase(args[1])) {
             if (args.length < 3) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics search <words> [page]");
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum diagnostics search <words> [page]");
                 return;
             }
             int queryEnd = args.length;
@@ -1436,41 +1452,41 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (requestedPage < 1) throw new NumberFormatException();
                 page = requestedPage - 1;
             } catch (NumberFormatException invalid) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics [page|search <words> [page]|report]");
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum diagnostics [page|search <words> [page]|report]");
                 return;
             }
         } else if (args.length > 1) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum diagnostics [page|search <words> [page]|report]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum diagnostics [page|search <words> [page]|report]");
             return;
         }
 
         int total = diagnostics.searchCount(query, null);
         int pageCount = Math.max(1, (total + 14) / 15);
         if (page >= pageCount) {
-            sender.sendMessage(ChatColor.YELLOW + "That page does not exist. There are " + pageCount + " page(s).");
+            sender.sendMessage(LEGACY_YELLOW + "That page does not exist. There are " + pageCount + " page(s).");
             return;
         }
         var entries = diagnostics.search(query, null, page * 15, 15);
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Diagnostic health • Page "
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Diagnostic health • Page "
                 + (page + 1) + "/" + pageCount);
-        sender.sendMessage(ChatColor.GRAY + "Matching: " + total
+        sender.sendMessage(LEGACY_GRAY + "Matching: " + total
                 + " | Warnings: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.WARNING)
                 + " | Errors: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR)
                 + " | Critical: " + diagnostics.count(com.platinum.core.diagnostics.DiagnosticSeverity.CRITICAL)
                 + " | Omitted: " + diagnostics.droppedEntries());
         for (var entry : entries) {
             ChatColor colour = switch (entry.severity()) {
-                case INFO -> ChatColor.GRAY;
-                case WARNING -> ChatColor.YELLOW;
-                case ERROR, CRITICAL -> ChatColor.RED;
+                case INFO -> LEGACY_GRAY;
+                case WARNING -> LEGACY_YELLOW;
+                case ERROR, CRITICAL -> LEGACY_RED;
             };
-            sender.sendMessage(colour + entry.id() + ChatColor.GRAY + " • "
+            sender.sendMessage(colour + entry.id() + LEGACY_GRAY + " • "
                     + entry.system() + " / " + entry.phase() + " • x" + entry.occurrences());
-            sender.sendMessage(ChatColor.WHITE + "  " + entry.message());
-            if (entry.recovered()) sender.sendMessage(ChatColor.GREEN + "  Recovered: " + entry.recoveryMessage());
+            sender.sendMessage(LEGACY_WHITE + "  " + entry.message());
+            if (entry.recovered()) sender.sendMessage(LEGACY_GREEN + "  Recovered: " + entry.recoveryMessage());
         }
-        if (entries.isEmpty()) sender.sendMessage(ChatColor.GREEN + "No matching diagnostics.");
-        sender.sendMessage(ChatColor.GRAY + "Use the Nether Star menu for the clickable dashboard.");
+        if (entries.isEmpty()) sender.sendMessage(LEGACY_GREEN + "No matching diagnostics.");
+        sender.sendMessage(LEGACY_GRAY + "Use the Nether Star menu for the clickable dashboard.");
         if (sender instanceof Player player) new PlatinumMenu(plugin).showDiagnostics(player, page, query);
     }
 
@@ -1480,42 +1496,42 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         var rewards = plugin.getRewardsManager();
         if (rewards == null) {
-            sender.sendMessage(ChatColor.RED + "Reward manager is unavailable.");
+            sender.sendMessage(LEGACY_RED + "Reward manager is unavailable.");
             return;
         }
         var ledger = rewards.ledger();
-        sender.sendMessage(ChatColor.GOLD + "PlatinumBridge • Reward diagnostics");
-        sender.sendMessage(ChatColor.GRAY + "Ledger: "
-                + (ledger.isAvailable() ? ChatColor.GREEN + "available" : ChatColor.RED + "UNAVAILABLE")
-                + ChatColor.GRAY + " | Transactions: " + ledger.size());
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Reward diagnostics");
+        sender.sendMessage(LEGACY_GRAY + "Ledger: "
+                + (ledger.isAvailable() ? LEGACY_GREEN + "available" : LEGACY_RED + "UNAVAILABLE")
+                + LEGACY_GRAY + " | Transactions: " + ledger.size());
         var counts = ledger.stateCounts();
-        sender.sendMessage(ChatColor.GRAY + "Started: " + counts.get(RewardTransactionLedger.State.STARTED)
+        sender.sendMessage(LEGACY_GRAY + "Started: " + counts.get(RewardTransactionLedger.State.STARTED)
                 + " | Completed: " + counts.get(RewardTransactionLedger.State.COMPLETED)
                 + " | Failed: " + counts.get(RewardTransactionLedger.State.FAILED));
         var providers = rewards.providerSnapshots();
-        sender.sendMessage(ChatColor.GRAY + "Registered providers: " + providers.size());
+        sender.sendMessage(LEGACY_GRAY + "Registered providers: " + providers.size());
         for (var provider : providers) {
-            sender.sendMessage(ChatColor.YELLOW + "• " + provider.id()
-                    + ChatColor.DARK_GRAY + " (" + provider.implementation() + ")");
-            sender.sendMessage(ChatColor.GRAY + "  Calls " + provider.invocations()
+            sender.sendMessage(LEGACY_YELLOW + "• " + provider.id()
+                    + LEGACY_DARK_GRAY + " (" + provider.implementation() + ")");
+            sender.sendMessage(LEGACY_GRAY + "  Calls " + provider.invocations()
                     + " | Eligible " + provider.eligible() + " | Success " + provider.successes()
                     + " | Failures " + provider.failures() + " | Last: " + provider.lastOutcome());
             if (!provider.lastError().isBlank()) {
-                sender.sendMessage(ChatColor.RED + "  Last error: " + provider.lastError());
+                sender.sendMessage(LEGACY_RED + "  Last error: " + provider.lastError());
             }
         }
-        if (providers.isEmpty()) sender.sendMessage(ChatColor.RED + "No reward providers registered.");
-        sender.sendMessage(ChatColor.GRAY + "STARTED/FAILED entries are not replayed automatically.");
+        if (providers.isEmpty()) sender.sendMessage(LEGACY_RED + "No reward providers registered.");
+        sender.sendMessage(LEGACY_GRAY + "STARTED/FAILED entries are not replayed automatically.");
         if (args.length >= 3 && "inspect".equalsIgnoreCase(args[1])) {
             try {
                 RewardTransactionLedger.State state = ledger.state(args[2]);
-                sender.sendMessage(ChatColor.GOLD + "Transaction " + args[2] + ": "
-                        + (state == null ? ChatColor.GRAY + "NOT FOUND" : ChatColor.YELLOW + state.name()));
+                sender.sendMessage(LEGACY_GOLD + "Transaction " + args[2] + ": "
+                        + (state == null ? LEGACY_GRAY + "NOT FOUND" : LEGACY_YELLOW + state.name()));
             } catch (IllegalArgumentException invalid) {
-                sender.sendMessage(ChatColor.RED + "Invalid transaction ID.");
+                sender.sendMessage(LEGACY_RED + "Invalid transaction ID.");
             }
         } else if (args.length > 1) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum rewards [inspect <transaction-id>]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum rewards [inspect <transaction-id>]");
         }
     }
 
@@ -1524,8 +1540,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length != 3) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum setting <setting-id> <value>");
-            sender.sendMessage(ChatColor.GRAY + "Example: /platinum setting movement.air-dash.multiplier 1.8");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum setting <setting-id> <value>");
+            sender.sendMessage(LEGACY_GRAY + "Example: /platinum setting movement.air-dash.multiplier 1.8");
             return;
         }
         double value;
@@ -1533,29 +1549,29 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             value = Double.parseDouble(args[2]);
             if (!Double.isFinite(value)) throw new NumberFormatException();
         } catch (NumberFormatException invalid) {
-            sender.sendMessage(ChatColor.RED + "Enter a valid finite number.");
+            sender.sendMessage(LEGACY_RED + "Enter a valid finite number.");
             return;
         }
         try {
             DeveloperSettingsService.ChangeResult result =
                     plugin.getAdminModule().developerSettings().request(sender, args[1], value);
             switch (result) {
-                case CONFIRMATION_REQUIRED -> sender.sendMessage(ChatColor.YELLOW
+                case CONFIRMATION_REQUIRED -> sender.sendMessage(LEGACY_YELLOW
                         + "Change staged for 30 seconds. Run /platinum confirm to apply or /platinum cancel to discard.");
-                case APPLIED -> sender.sendMessage(ChatColor.GREEN + "Developer setting applied.");
-                case DENIED -> sender.sendMessage(ChatColor.RED + "Permission denied.");
-                case INVALID -> sender.sendMessage(ChatColor.RED + "Unknown setting or value outside its allowed range.");
-                case FAILED -> sender.sendMessage(ChatColor.RED + "Setting could not be applied; check the server log.");
-                case NO_PENDING_CHANGE -> sender.sendMessage(ChatColor.RED + "No pending change.");
+                case APPLIED -> sender.sendMessage(LEGACY_GREEN + "Developer setting applied.");
+                case DENIED -> sender.sendMessage(LEGACY_RED + "Permission denied.");
+                case INVALID -> sender.sendMessage(LEGACY_RED + "Unknown setting or value outside its allowed range.");
+                case FAILED -> sender.sendMessage(LEGACY_RED + "Setting could not be applied; check the server log.");
+                case NO_PENDING_CHANGE -> sender.sendMessage(LEGACY_RED + "No pending change.");
             }
         } catch (IllegalStateException unavailable) {
-            sender.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
+            sender.sendMessage(LEGACY_RED + "Developer settings are currently unavailable.");
         }
     }
 
     private void handleProgressCommand(CommandSender sender, String[] args) {
         if (args.length > 2) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum progress [online-player]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum progress [online-player]");
             return;
         }
         Player target;
@@ -1567,43 +1583,43 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } else if (sender instanceof Player player) {
             target = player;
         } else {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum progress <online-player>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum progress <online-player>");
             return;
         }
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         try {
             PlayerProfile profile = plugin.getPlayerProfileModule().profiles()
                     .get(target.getUniqueId()).orElse(null);
             if (profile == null) {
-                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                sender.sendMessage(LEGACY_RED + "The player's Platinum profile is not loaded.");
                 return;
             }
             ProgressionService.ProgressSnapshot progress =
                     plugin.getProgressionService().snapshot(profile);
-            sender.sendMessage(ChatColor.GOLD + "Platinum Progress • " + target.getName());
-            sender.sendMessage(ChatColor.YELLOW + "Level " + progress.level()
-                    + ChatColor.GRAY + "  |  Total XP: "
+            sender.sendMessage(LEGACY_GOLD + "Platinum Progress • " + target.getName());
+            sender.sendMessage(LEGACY_YELLOW + "Level " + progress.level()
+                    + LEGACY_GRAY + "  |  Total XP: "
                     + String.format(java.util.Locale.US, "%,d", progress.totalExperience()));
             if (progress.maximumLevelReached()) {
-                sender.sendMessage(ChatColor.GREEN + "Maximum Platinum level reached.");
+                sender.sendMessage(LEGACY_GREEN + "Maximum Platinum level reached.");
                 return;
             }
             long required = progress.nextLevelThreshold() - progress.currentLevelThreshold();
             int filled = (int) Math.round(progress.percentComplete() / 5.0D);
             filled = Math.max(0, Math.min(20, filled));
-            String bar = ChatColor.GREEN + "■".repeat(filled)
-                    + ChatColor.DARK_GRAY + "■".repeat(20 - filled);
-            sender.sendMessage(bar + ChatColor.YELLOW + " "
+            String bar = LEGACY_GREEN + "■".repeat(filled)
+                    + LEGACY_DARK_GRAY + "■".repeat(20 - filled);
+            sender.sendMessage(bar + LEGACY_YELLOW + " "
                     + String.format(java.util.Locale.US, "%.1f%%", progress.percentComplete()));
-            sender.sendMessage(ChatColor.GRAY + String.format(java.util.Locale.US, "%,d / %,d XP",
+            sender.sendMessage(LEGACY_GRAY + String.format(java.util.Locale.US, "%,d / %,d XP",
                     progress.experienceIntoLevel(), required)
                     + "  •  " + String.format(java.util.Locale.US, "%,d XP to Level %d",
                     progress.experienceRemaining(), progress.level() + 1));
         } catch (RuntimeException failure) {
-            sender.sendMessage(ChatColor.RED + "Could not read Platinum progression right now.");
+            sender.sendMessage(LEGACY_RED + "Could not read Platinum progression right now.");
             plugin.getLogger().warning("Progress display failed: " + failure.getMessage());
         }
     }
@@ -1613,12 +1629,12 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length != 4) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum xp <online-player> <add|set> <amount>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum xp <online-player> <add|set> <amount>");
             return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         long amount;
@@ -1626,14 +1642,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             amount = Long.parseLong(args[3]);
             if (amount < 0 || amount > 1_000_000_000_000L) throw new NumberFormatException();
         } catch (NumberFormatException invalid) {
-            sender.sendMessage(ChatColor.RED + "Enter a whole XP amount between 0 and 1,000,000,000,000.");
+            sender.sendMessage(LEGACY_RED + "Enter a whole XP amount between 0 and 1,000,000,000,000.");
             return;
         }
         try {
             var profiles = plugin.getPlayerProfileModule().profiles();
             PlayerProfile profile = profiles.get(target.getUniqueId()).orElse(null);
             if (profile == null) {
-                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                sender.sendMessage(LEGACY_RED + "The player's Platinum profile is not loaded.");
                 return;
             }
             long before = profile.experience();
@@ -1643,7 +1659,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             } else if ("set".equalsIgnoreCase(args[2])) {
                 progression.setExperience(profile, amount);
             } else {
-                sender.sendMessage(ChatColor.YELLOW + "Mode must be add or set.");
+                sender.sendMessage(LEGACY_YELLOW + "Mode must be add or set.");
                 return;
             }
             long after = profile.experience();
@@ -1660,13 +1676,13 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     "mode=" + args[2].toLowerCase(java.util.Locale.ROOT)
                             + ", before=" + before + ", after=" + after + ", level=" + resultingLevel);
             if (!audited) plugin.getLogger().severe("Audit record rejected for XP change to " + target.getUniqueId());
-            sender.sendMessage(ChatColor.GREEN + "Updated " + target.getName()
+            sender.sendMessage(LEGACY_GREEN + "Updated " + target.getName()
                     + "'s Platinum XP: " + before + " -> " + after + " (Level " + resultingLevel + ").");
-            target.sendMessage(ChatColor.YELLOW + "Your Platinum XP and level were updated by staff.");
+            target.sendMessage(LEGACY_YELLOW + "Your Platinum XP and level were updated by staff.");
         } catch (ArithmeticException overflow) {
-            sender.sendMessage(ChatColor.RED + "That XP adjustment would exceed the supported limit.");
+            sender.sendMessage(LEGACY_RED + "That XP adjustment would exceed the supported limit.");
         } catch (Exception failure) {
-            sender.sendMessage(ChatColor.RED + "Could not save the XP change. Check the server log.");
+            sender.sendMessage(LEGACY_RED + "Could not save the XP change. Check the server log.");
             plugin.getLogger().severe("XP adjustment failed for " + target.getUniqueId()
                     + ": " + failure.getMessage());
         }
@@ -1678,12 +1694,12 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         int maximumLevel = plugin.getProgressionService().maximumLevel();
         if (args.length != 4 || !"set".equalsIgnoreCase(args[2])) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum level <online-player> set <1-" + maximumLevel + ">");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum level <online-player> set <1-" + maximumLevel + ">");
             return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         try {
@@ -1692,7 +1708,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             var profiles = plugin.getPlayerProfileModule().profiles();
             PlayerProfile profile = profiles.get(target.getUniqueId()).orElse(null);
             if (profile == null) {
-                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                sender.sendMessage(LEGACY_RED + "The player's Platinum profile is not loaded.");
                 return;
             }
             int beforeLevel = profile.level();
@@ -1710,12 +1726,12 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     "before_level=" + beforeLevel + ", after_level=" + level
                             + ", resulting_xp=" + profile.experience());
             if (!audited) plugin.getLogger().severe("Audit record rejected for level change to " + target.getUniqueId());
-            sender.sendMessage(ChatColor.GREEN + "Set " + target.getName() + "'s Platinum level to "
+            sender.sendMessage(LEGACY_GREEN + "Set " + target.getName() + "'s Platinum level to "
                     + level + " (XP: " + profile.experience() + ").");
         } catch (NumberFormatException invalid) {
-            sender.sendMessage(ChatColor.RED + "Level must be a whole number from 1 to " + maximumLevel + ".");
+            sender.sendMessage(LEGACY_RED + "Level must be a whole number from 1 to " + maximumLevel + ".");
         } catch (Exception failure) {
-            sender.sendMessage(ChatColor.RED + "Could not save the level change. Check the server log.");
+            sender.sendMessage(LEGACY_RED + "Could not save the level change. Check the server log.");
             plugin.getLogger().severe("Level adjustment failed: " + failure.getMessage());
         }
     }
@@ -1729,13 +1745,13 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length < 2 || args.length > 3) {
-            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum sleeves <status|give> [01-05]");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum sleeves <status|give> [01-05]");
             return;
         }
 
         var modules = plugin.getModuleRegistry();
         if (modules == null || modules.stateOf("sleeves") != com.platinum.core.module.ModuleState.ENABLED) {
-            player.sendMessage(ChatColor.RED + "The Sleeve sandbox is disabled. Enable core.modules.sleeves.enabled on a development server and restart.");
+            player.sendMessage(LEGACY_RED + "The Sleeve sandbox is disabled. Enable core.modules.sleeves.enabled on a development server and restart.");
             return;
         }
 
@@ -1746,37 +1762,37 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         : profile.ownedSleeves().stream().map(Object::toString)
                         .sorted().collect(java.util.stream.Collectors.joining(", "));
                 String equipped = profile.equippedSleeve().map(Object::toString).orElse("none");
-                player.sendMessage(ChatColor.LIGHT_PURPLE + "Sleeves owned: " + ChatColor.WHITE + owned);
-                player.sendMessage(ChatColor.LIGHT_PURPLE + "Equipped: " + ChatColor.WHITE + equipped);
+                player.sendMessage(LEGACY_LIGHT_PURPLE + "Sleeves owned: " + LEGACY_WHITE + owned);
+                player.sendMessage(LEGACY_LIGHT_PURPLE + "Equipped: " + LEGACY_WHITE + equipped);
             } catch (java.io.IOException | RuntimeException failure) {
-                player.sendMessage(ChatColor.RED + "Could not load your Sleeve test profile.");
+                player.sendMessage(LEGACY_RED + "Could not load your Sleeve test profile.");
             }
             return;
         }
 
         if (!"give".equalsIgnoreCase(args[1]) || args.length != 3) {
-            player.sendMessage(ChatColor.YELLOW + "Usage: /platinum sleeves <status|give> [01-05]");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum sleeves <status|give> [01-05]");
             return;
         }
 
         String number = args[2].trim();
         if (!number.matches("0[1-5]")) {
-            player.sendMessage(ChatColor.RED + "Choose a prototype number from 01 to 05.");
+            player.sendMessage(LEGACY_RED + "Choose a prototype number from 01 to 05.");
             return;
         }
         int index = Integer.parseInt(number) - 1;
         var sleeveId = com.platinum.core.sleeve.SleeveIds.all().get(index);
         int emptySlot = player.getInventory().firstEmpty();
         if (emptySlot < 0) {
-            player.sendMessage(ChatColor.RED + "Free an inventory slot before requesting a prototype.");
+            player.sendMessage(LEGACY_RED + "Free an inventory slot before requesting a prototype.");
             return;
         }
         try {
             player.getInventory().setItem(emptySlot, plugin.getSleeveModule().items().createPrototype(sleeveId));
-            player.sendMessage(ChatColor.GREEN + "Issued developer prototype " + number
+            player.sendMessage(LEGACY_GREEN + "Issued developer prototype " + number
                     + " (" + sleeveId + "). Right-click it to equip.");
         } catch (RuntimeException failure) {
-            player.sendMessage(ChatColor.RED + "Could not create that Sleeve prototype.");
+            player.sendMessage(LEGACY_RED + "Could not create that Sleeve prototype.");
             plugin.getLogger().warning("Sleeve prototype issue failed for " + player.getUniqueId()
                     + ": " + failure.getMessage());
         }
@@ -1784,7 +1800,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleAbilitiesList(CommandSender sender, String[] args) {
         if (args.length > 2) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum abilities [online-player]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum abilities [online-player]");
             return;
         }
         Player target;
@@ -1796,40 +1812,40 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } else if (sender instanceof Player player) {
             target = player;
         } else {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum abilities <online-player>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum abilities <online-player>");
             return;
         }
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         try {
             PlayerProfile profile = plugin.getPlayerProfileModule().profiles()
                     .get(target.getUniqueId()).orElse(null);
             if (profile == null) {
-                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                sender.sendMessage(LEGACY_RED + "The player's Platinum profile is not loaded.");
                 return;
             }
             var definitions = plugin.getAbilityModule().service().definitions();
             var unlockRules = plugin.getProgressionUnlockService().configuredUnlocks();
-            sender.sendMessage(ChatColor.GOLD + "Platinum Abilities • " + target.getName());
+            sender.sendMessage(LEGACY_GOLD + "Platinum Abilities • " + target.getName());
             if (definitions.isEmpty()) {
-                sender.sendMessage(ChatColor.GRAY + "No abilities are currently registered.");
+                sender.sendMessage(LEGACY_GRAY + "No abilities are currently registered.");
                 return;
             }
             for (String abilityId : definitions.keySet()) {
                 Integer requiredLevel = unlockRules.get(abilityId);
                 if (requiredLevel != null && !profile.hasAbility(abilityId)) {
-                    sender.sendMessage(ChatColor.RED + "LOCKED " + ChatColor.GRAY + abilityId
-                            + ChatColor.DARK_GRAY + " • Requires level " + requiredLevel);
+                    sender.sendMessage(LEGACY_RED + "LOCKED " + LEGACY_GRAY + abilityId
+                            + LEGACY_DARK_GRAY + " • Requires level " + requiredLevel);
                 } else if (profile.hasAbility(abilityId) || requiredLevel == null) {
-                    sender.sendMessage(ChatColor.GREEN + "AVAILABLE " + ChatColor.GRAY + abilityId);
+                    sender.sendMessage(LEGACY_GREEN + "AVAILABLE " + LEGACY_GRAY + abilityId);
                 } else {
-                    sender.sendMessage(ChatColor.GRAY + "UNAVAILABLE " + abilityId);
+                    sender.sendMessage(LEGACY_GRAY + "UNAVAILABLE " + abilityId);
                 }
             }
         } catch (RuntimeException unavailable) {
-            sender.sendMessage(ChatColor.RED + "The ability system is currently unavailable.");
+            sender.sendMessage(LEGACY_RED + "The ability system is currently unavailable.");
             plugin.getLogger().warning("Ability list failed: " + unavailable.getMessage());
         }
     }
@@ -1839,30 +1855,30 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length != 4 || !("unlock".equalsIgnoreCase(args[2]) || "revoke".equalsIgnoreCase(args[2]))) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum ability <online-player> <unlock|revoke> <ability-id>");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum ability <online-player> <unlock|revoke> <ability-id>");
             return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "That player must be online.");
+            sender.sendMessage(LEGACY_RED + "That player must be online.");
             return;
         }
         try {
             String abilityId = args[3].trim().toLowerCase(java.util.Locale.ROOT);
             if (!abilityId.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
-                sender.sendMessage(ChatColor.RED + "Use a valid ability ID (letters, numbers, dot, underscore or hyphen).");
+                sender.sendMessage(LEGACY_RED + "Use a valid ability ID (letters, numbers, dot, underscore or hyphen).");
                 return;
             }
             var profiles = plugin.getPlayerProfileModule().profiles();
             PlayerProfile profile = profiles.get(target.getUniqueId()).orElse(null);
             if (profile == null) {
-                sender.sendMessage(ChatColor.RED + "The player's Platinum profile is not loaded.");
+                sender.sendMessage(LEGACY_RED + "The player's Platinum profile is not loaded.");
                 return;
             }
             boolean unlock = "unlock".equalsIgnoreCase(args[2]);
             boolean already = profile.hasAbility(abilityId);
             if (already == unlock) {
-                sender.sendMessage(ChatColor.YELLOW + "That ability is already " + (unlock ? "unlocked." : "locked."));
+                sender.sendMessage(LEGACY_YELLOW + "That ability is already " + (unlock ? "unlocked." : "locked."));
                 return;
             }
             boolean wasExplicitlyLocked = profile.isAbilityLocked(abilityId);
@@ -1883,38 +1899,38 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     unlock ? "admin.profile.ability_unlock" : "admin.profile.ability_revoke",
                     target.getUniqueId().toString(), "SUCCESS", "ability=" + abilityId);
             if (!audited) plugin.getLogger().severe("Audit record rejected for ability change to " + target.getUniqueId());
-            sender.sendMessage(ChatColor.GREEN + (unlock ? "Unlocked " : "Revoked ") + abilityId
+            sender.sendMessage(LEGACY_GREEN + (unlock ? "Unlocked " : "Revoked ") + abilityId
                     + (unlock ? " for " : " from ") + target.getName() + ".");
         } catch (Exception failure) {
-            sender.sendMessage(ChatColor.RED + "Could not save the ability change. Check the server log.");
+            sender.sendMessage(LEGACY_RED + "Could not save the ability change. Check the server log.");
             plugin.getLogger().severe("Ability adjustment failed: " + failure.getMessage());
         }
     }
 
     private void openMain(Player player) {
         Inventory inventory = inventory(27, "PlatinumBridge", "main");
-        inventory.setItem(11, item(Material.COMPASS, ChatColor.AQUA + "Admin Mode",
+        inventory.setItem(11, item(Material.COMPASS, LEGACY_AQUA + "Admin Mode",
                 "Server overview and administration tools."));
-        inventory.setItem(15, item(Material.REDSTONE, ChatColor.LIGHT_PURPLE + "Developer Mode",
+        inventory.setItem(15, item(Material.REDSTONE, LEGACY_LIGHT_PURPLE + "Developer Mode",
                 "Validated technical settings and diagnostics.",
                 player.hasPermission("platinum.developer") ? "Access available" : "Requires platinum.developer"));
-        inventory.setItem(22, item(Material.BARRIER, ChatColor.GRAY + "Close", "Close this panel."));
+        inventory.setItem(22, item(Material.BARRIER, LEGACY_GRAY + "Close", "Close this panel."));
         player.openInventory(inventory);
     }
 
     private void openAdmin(Player player) {
         Inventory inventory = inventory(27, "PlatinumBridge • Admin", "admin");
-        inventory.setItem(10, item(Material.BOOK, ChatColor.AQUA + "Module foundation",
+        inventory.setItem(10, item(Material.BOOK, LEGACY_AQUA + "Module foundation",
                 "Profiles, abilities, combat, items, UI, audit, economy and admin."));
-        inventory.setItem(13, item(Material.GOLD_INGOT, ChatColor.GOLD + "Economy gateway",
+        inventory.setItem(13, item(Material.GOLD_INGOT, LEGACY_GOLD + "Economy gateway",
                 "Native Platinum balances are stored in the plugin data folder.",
                 "Legacy balances are not imported automatically."));
-        inventory.setItem(15, item(Material.PLAYER_HEAD, ChatColor.AQUA + "Online players",
+        inventory.setItem(15, item(Material.PLAYER_HEAD, LEGACY_AQUA + "Online players",
                 "Inspect loaded Platinum profiles."));
-        inventory.setItem(16, item(Material.SHIELD, ChatColor.GREEN + "Safety",
+        inventory.setItem(16, item(Material.SHIELD, LEGACY_GREEN + "Safety",
                 "Existing mechanics and external providers remain active.",
                 "No live configuration is changed by this panel."));
-        inventory.setItem(22, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to the main panel."));
+        inventory.setItem(22, item(Material.ARROW, LEGACY_YELLOW + "Back", "Return to the main panel."));
         player.openInventory(inventory);
     }
 
@@ -1928,24 +1944,24 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             settings = plugin.getAdminModule().developerSettings().descriptions();
         } catch (IllegalStateException unavailable) {
             player.closeInventory();
-            player.sendMessage(ChatColor.RED + "Developer settings are currently unavailable.");
+            player.sendMessage(LEGACY_RED + "Developer settings are currently unavailable.");
             return;
         }
-        inventory.setItem(4, item(Material.REDSTONE_TORCH, ChatColor.LIGHT_PURPLE + "Developer Mode",
+        inventory.setItem(4, item(Material.REDSTONE_TORCH, LEGACY_LIGHT_PURPLE + "Developer Mode",
                 "Only code-registered settings can be changed.",
                 "Sensitive settings require /platinum confirm."));
         int slot = 10;
         for (Map.Entry<String, String> setting : settings.entrySet()) {
             if (slot >= 44) break;
-            inventory.setItem(slot++, item(Material.PAPER, ChatColor.WHITE + setting.getKey(),
+            inventory.setItem(slot++, item(Material.PAPER, LEGACY_WHITE + setting.getKey(),
                     setting.getValue()));
         }
         if (settings.isEmpty()) {
-            inventory.setItem(22, item(Material.GRAY_DYE, ChatColor.GRAY + "No settings registered yet",
+            inventory.setItem(22, item(Material.GRAY_DYE, LEGACY_GRAY + "No settings registered yet",
                     "The validated settings service is ready.",
                     "Gameplay controls will appear here when registered."));
         }
-        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to the main panel."));
+        inventory.setItem(49, item(Material.ARROW, LEGACY_YELLOW + "Back", "Return to the main panel."));
         player.openInventory(inventory);
     }
 
@@ -1976,7 +1992,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     ItemStack clicked = event.getCurrentItem();
                     if (clicked != null && clicked.getType() == Material.PLAYER_HEAD
                             && clicked.hasItemMeta() && clicked.getItemMeta().hasDisplayName()) {
-                        String playerName = ChatColor.stripColor(clicked.getItemMeta().getDisplayName());
+                        String playerName = plainText(clicked.getItemMeta().customName());
                         Player target = Bukkit.getPlayerExact(playerName);
                         if (target != null) openPlayerProfile(player, target);
                     }
@@ -1998,13 +2014,13 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         int start = Math.max(0, page) * 36;
         for (int index = start; index < Math.min(online.size(), start + 36); index++) {
             Player target = online.get(index);
-            inventory.setItem(index - start, item(Material.PLAYER_HEAD, ChatColor.AQUA + target.getName(),
+            inventory.setItem(index - start, item(Material.PLAYER_HEAD, LEGACY_AQUA + target.getName(),
                     "Click to inspect Platinum profile.", "UUID: " + target.getUniqueId()));
         }
-        if (online.isEmpty()) inventory.setItem(22, item(Material.GRAY_DYE, ChatColor.GRAY + "No players online"));
-        if (page > 0) inventory.setItem(45, item(Material.ARROW, ChatColor.YELLOW + "Previous page"));
-        if (start + 36 < online.size()) inventory.setItem(53, item(Material.ARROW, ChatColor.YELLOW + "Next page"));
-        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to Admin Mode."));
+        if (online.isEmpty()) inventory.setItem(22, item(Material.GRAY_DYE, LEGACY_GRAY + "No players online"));
+        if (page > 0) inventory.setItem(45, item(Material.ARROW, LEGACY_YELLOW + "Previous page"));
+        if (start + 36 < online.size()) inventory.setItem(53, item(Material.ARROW, LEGACY_YELLOW + "Next page"));
+        inventory.setItem(49, item(Material.ARROW, LEGACY_YELLOW + "Back", "Return to Admin Mode."));
         viewer.openInventory(inventory);
     }
 
@@ -2014,25 +2030,25 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         try {
             profile = plugin.getPlayerProfileModule().profiles().get(target.getUniqueId()).orElse(null);
         } catch (IllegalStateException unavailable) {
-            viewer.sendMessage(ChatColor.RED + "Player profile service is unavailable.");
+            viewer.sendMessage(LEGACY_RED + "Player profile service is unavailable.");
             return;
         }
-        inventory.setItem(4, item(Material.PLAYER_HEAD, ChatColor.AQUA + target.getName(),
+        inventory.setItem(4, item(Material.PLAYER_HEAD, LEGACY_AQUA + target.getName(),
                 "UUID: " + target.getUniqueId(), "Online: " + target.isOnline()));
         if (profile == null) {
-            inventory.setItem(22, item(Material.BARRIER, ChatColor.RED + "Profile not loaded",
+            inventory.setItem(22, item(Material.BARRIER, LEGACY_RED + "Profile not loaded",
                     "No profile values are displayed until loading succeeds."));
         } else {
-            inventory.setItem(20, item(Material.EXPERIENCE_BOTTLE, ChatColor.GREEN + "Platinum XP",
+            inventory.setItem(20, item(Material.EXPERIENCE_BOTTLE, LEGACY_GREEN + "Platinum XP",
                     "XP: " + profile.experience(), "Level: " + profile.level()));
-            inventory.setItem(24, item(Material.ENCHANTED_BOOK, ChatColor.LIGHT_PURPLE + "Unlocked abilities",
+            inventory.setItem(24, item(Material.ENCHANTED_BOOK, LEGACY_LIGHT_PURPLE + "Unlocked abilities",
                     profile.unlockedAbilities().isEmpty() ? "None unlocked"
                             : String.join(", ", profile.unlockedAbilities())));
-            inventory.setItem(31, item(Material.PAPER, ChatColor.YELLOW + "Profile statistics",
+            inventory.setItem(31, item(Material.PAPER, LEGACY_YELLOW + "Profile statistics",
                     "Tracked stats: " + profile.statistics().size(),
                     "Values are Platinum-owned only."));
         }
-        inventory.setItem(49, item(Material.ARROW, ChatColor.YELLOW + "Back", "Return to online players."));
+        inventory.setItem(49, item(Material.ARROW, LEGACY_YELLOW + "Back", "Return to online players."));
         viewer.openInventory(inventory);
     }
 
@@ -2045,7 +2061,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         ItemMeta meta = stack.getItemMeta();
         meta.setDisplayName(name);
         List<String> lines = new ArrayList<>();
-        for (String line : lore) lines.add(ChatColor.GRAY + line);
+        for (String line : lore) lines.add(LEGACY_GRAY + line);
         meta.setLore(lines);
         stack.setItemMeta(meta);
         return stack;
