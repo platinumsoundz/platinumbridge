@@ -1,0 +1,175 @@
+package com.platinum.core.community;
+
+import com.platinum.Platinum;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Durable friends, party, guild and mailbox foundation. */
+public final class CommunityService {
+    public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
+    private final Platinum plugin;
+    private final File file;
+    public CommunityService(Platinum plugin){
+        this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
+    }
+    public synchronized List<UUID> friends(UUID player){
+        List<UUID> result=new ArrayList<>();
+        for(String value:load().getStringList("friends."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
+        return List.copyOf(result);
+    }
+    public synchronized List<UUID> pendingFriendRequests(UUID player){
+        List<UUID> result=new ArrayList<>();
+        for(String value:load().getStringList("friend-requests."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
+        return List.copyOf(result);
+    }
+    public synchronized boolean requestFriend(Player actor,UUID target){
+        if(target.equals(actor.getUniqueId())||friends(actor.getUniqueId()).contains(target))return false;
+        YamlConfiguration y=load();String path="friend-requests."+target;
+        List<String> requests=new ArrayList<>(y.getStringList(path));
+        if(requests.contains(actor.getUniqueId().toString()))return false;
+        if(requests.size()>=50)return false;
+        requests.add(actor.getUniqueId().toString());y.set(path,requests);
+        return save(y,actor,"community.friend.request",target.toString());
+    }
+    public synchronized boolean acceptFriend(Player actor,UUID requester){
+        YamlConfiguration y=load();String requestPath="friend-requests."+actor.getUniqueId();
+        List<String> requests=new ArrayList<>(y.getStringList(requestPath));
+        if(!requests.remove(requester.toString()))return false;
+        addUnique(y,"friends."+actor.getUniqueId(),requester.toString());
+        addUnique(y,"friends."+requester,actor.getUniqueId().toString());
+        y.set(requestPath,requests);
+        return save(y,actor,"community.friend.accept",requester.toString());
+    }
+    public synchronized boolean removeFriend(Player actor,UUID target){
+        YamlConfiguration y=load();removeValue(y,"friends."+actor.getUniqueId(),target.toString());
+        removeValue(y,"friends."+target,actor.getUniqueId().toString());
+        return save(y,actor,"community.friend.remove",target.toString());
+    }
+    public synchronized UUID partyLeader(UUID member){
+        YamlConfiguration y=load();ConfigurationSection section=y.getConfigurationSection("parties");
+        if(section==null)return null;
+        for(String leader:section.getKeys(false)){
+            List<String> members=y.getStringList("parties."+leader+".members");
+            if(members.contains(member.toString()))try{return UUID.fromString(leader);}catch(IllegalArgumentException ignored){}
+        }
+        return null;
+    }
+    public synchronized boolean createParty(Player actor){
+        YamlConfiguration y=load();if(partyLeader(actor.getUniqueId())!=null)return false;
+        String leader=actor.getUniqueId().toString();y.set("parties."+leader+".members",List.of(leader));
+        return save(y,actor,"community.party.create",leader);
+    }
+    public synchronized boolean inviteParty(Player leader,UUID target){
+        YamlConfiguration y=load();UUID owner=partyLeader(leader.getUniqueId());
+        if(owner==null||!owner.equals(leader.getUniqueId())||target.equals(leader.getUniqueId())
+                ||partyLeader(target)!=null)return false;
+        String path="party-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
+        if(invites.size()>=20||invites.contains(owner.toString()))return false;
+        invites.add(owner.toString());y.set(path,invites);
+        return save(y,leader,"community.party.invite",target.toString());
+    }
+    public synchronized boolean acceptPartyInvite(Player actor,UUID leader){
+        YamlConfiguration y=load();String invitePath="party-invites."+actor.getUniqueId();
+        List<String> invites=new ArrayList<>(y.getStringList(invitePath));
+        if(!invites.remove(leader.toString()))return false;
+        String partyPath="parties."+leader;
+        List<String> members=new ArrayList<>(y.getStringList(partyPath+".members"));
+        if(members.isEmpty()||members.size()>=5)return false;
+        if(partyLeader(actor.getUniqueId())!=null)return false;
+        members.add(actor.getUniqueId().toString());y.set(partyPath+".members",members);y.set(invitePath,invites);
+        return save(y,actor,"community.party.join",leader.toString());
+    }
+    public synchronized boolean leaveParty(Player actor){
+        YamlConfiguration y=load();UUID leader=partyLeader(actor.getUniqueId());if(leader==null)return false;
+        String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
+        members.remove(actor.getUniqueId().toString());
+        if(members.isEmpty())y.set(path,null);
+        else {
+            if(leader.equals(actor.getUniqueId())){
+                String next=members.remove(0);y.set(path+".members",members);
+                List<String> remaining=new ArrayList<>(members);remaining.add(next);y.set("parties."+next+".members",remaining);y.set(path,null);
+            }else y.set(path+".members",members);
+        }
+        return save(y,actor,"community.party.leave",leader.toString());
+    }
+    public synchronized UUID guildId(UUID member){
+        YamlConfiguration y=load();ConfigurationSection section=y.getConfigurationSection("guilds");if(section==null)return null;
+        for(String id:section.getKeys(false))if(y.getStringList("guilds."+id+".members").contains(member.toString()))
+            try{return UUID.fromString(id);}catch(IllegalArgumentException ignored){}
+        return null;
+    }
+    public synchronized boolean createGuild(Player actor,String name){
+        if(guildId(actor.getUniqueId())!=null||name==null||name.isBlank()||name.length()>24)return false;
+        YamlConfiguration y=load();String id=UUID.randomUUID().toString();
+        y.set("guilds."+id+".name",name.trim());y.set("guilds."+id+".owner",actor.getUniqueId().toString());
+        y.set("guilds."+id+".members",List.of(actor.getUniqueId().toString()));
+        return save(y,actor,"community.guild.create",id);
+    }
+    public synchronized boolean inviteGuild(Player owner,UUID target){
+        UUID id=guildId(owner.getUniqueId());if(id==null||target.equals(owner.getUniqueId())||guildId(target)!=null)return false;
+        YamlConfiguration y=load();String path="guild-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
+        if(invites.size()>=20||invites.contains(id.toString()))return false;
+        invites.add(id.toString());y.set(path,invites);return save(y,owner,"community.guild.invite",target.toString());
+    }
+    public synchronized boolean acceptGuildInvite(Player actor,UUID guild){
+        YamlConfiguration y=load();String path="guild-invites."+actor.getUniqueId();List<String> invites=new ArrayList<>(y.getStringList(path));
+        if(!invites.remove(guild.toString())||guildId(actor.getUniqueId())!=null)return false;
+        String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
+        if(members.isEmpty()||members.size()>=50)return false;
+        members.add(actor.getUniqueId().toString());y.set(membersPath,members);y.set(path,invites);
+        return save(y,actor,"community.guild.join",guild.toString());
+    }
+    public synchronized String guildName(UUID member){
+        UUID id=guildId(member);return id==null?null:load().getString("guilds."+id+".name");
+    }
+    public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
+        if(subject==null||subject.isBlank()||subject.length()>60||body==null||body.isBlank()||body.length()>300)return false;
+        YamlConfiguration y=load();String path="mail."+recipient;List<Map<?,?>> old=y.getMapList(path);
+        if(old.size()>=50)return false;
+        List<Map<String,Object>> messages=new ArrayList<>();
+        for(Map<?,?> row:old){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));messages.add(copy);}
+        Map<String,Object> message=new java.util.LinkedHashMap<>();message.put("from",actor.getUniqueId().toString());
+        message.put("subject",subject.trim());message.put("body",body.trim());message.put("sent-at",System.currentTimeMillis());message.put("read",false);
+        messages.add(message);y.set(path,messages);return save(y,actor,"community.mail.send",recipient.toString());
+    }
+    public synchronized List<Mail> inbox(UUID recipient){
+        List<Mail> result=new ArrayList<>();
+        for(Map<?,?> row:load().getMapList("mail."+recipient)){
+            Object from=row.get("from"),subject=row.get("subject"),body=row.get("body"),time=row.get("sent-at"),read=row.get("read");
+            if(from instanceof String f&&subject instanceof String s&&body instanceof String b)
+                result.add(new Mail(f,s,b,time instanceof Number n?n.longValue():0L,Boolean.TRUE.equals(read)));
+        }
+        return List.copyOf(result);
+    }
+    public synchronized boolean markMailRead(Player actor,int index){
+        YamlConfiguration y=load();String path="mail."+actor.getUniqueId();List<Map<?,?>> rows=y.getMapList(path);
+        if(index<0||index>=rows.size())return false;
+        List<Map<String,Object>> updated=new ArrayList<>();
+        for(Map<?,?> row:rows){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));updated.add(copy);}
+        updated.get(index).put("read",true);y.set(path,updated);return save(y,actor,"community.mail.read",Integer.toString(index));
+    }
+    private static void addUnique(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));if(!list.contains(value))list.add(value);y.set(path,list);}
+    private static void removeValue(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));list.remove(value);y.set(path,list);}
+    private YamlConfiguration load(){return YamlConfiguration.loadConfiguration(file);}
+    private boolean save(YamlConfiguration y,Player actor,String action,String target){
+        try{
+            Files.createDirectories(file.toPath().getParent());Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
+            y.save(temp.toFile());
+            try{Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
+            catch(java.nio.file.AtomicMoveNotSupportedException ignored){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+            try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,"SUCCESS","");}
+            catch(RuntimeException ignored){}
+            return true;
+        }catch(IOException failure){plugin.getLogger().severe("Community data save failed: "+failure.getMessage());return false;}
+    }
+}
