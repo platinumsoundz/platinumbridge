@@ -221,8 +221,8 @@ public final class SurvivalModule implements PlatinumModule {
     private void showSurvivalActionBar(Player player, String ownerId, String message, int priority) {
         if (player == null || !player.isOnline()) return;
         if (moduleContext != null && moduleContext.plugin() instanceof com.platinum.Platinum platinum
-                && platinum.getHudModule() != null) {
-            platinum.getHudModule().showOwnedActionBar(player, ownerId, message, priority, 40L);
+                && platinum.getUiModule() != null) {
+            platinum.getUiModule().service().actionBar(player, message, priority, 40L);
             return;
         }
         player.sendActionBar(net.kyori.adventure.text.Component.text(message));
