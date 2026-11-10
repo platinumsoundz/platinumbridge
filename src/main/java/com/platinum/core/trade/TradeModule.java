@@ -20,11 +20,11 @@ public final class TradeModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
-        // The legacy session inventory is memory-only. Fail closed even if
-        // someone accidentally flips the module config on; public trading
-        // must not start until durable escrow and restart recovery replace it.
-        throw new IllegalStateException(
-                "Player trading is intentionally unavailable until persistent two-player escrow is implemented and verified.");
+        service = new PlayerTradeService(context.plugin());
+        context.registerListener(service);
+        context.runTaskTimer(service::expireInvitations, 20L, 20L);
+        context.runTaskTimer(service::recoverOnlinePlayers, 100L, 100L);
+        context.track(service);
     }
 
     public PlayerTradeService service() {
