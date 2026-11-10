@@ -443,6 +443,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         + summary.minimumAsk().toPlainString() + " / "
                         + summary.averageAsk().toPlainString() + " / " + summary.maximumAsk().toPlainString());
                 sender.sendMessage(ChatColor.GRAY + "Pending mailbox parcels: " + summary.pendingParcels());
+                if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                        sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "marketplace.analytics.view", "marketplace", "SUCCESS",
+                        "sales=" + summary.completedSales() + ", gross=" + summary.grossSales());
             } catch (RuntimeException failure) {
                 sender.sendMessage(ChatColor.RED + "Marketplace analytics are unavailable.");
                 plugin.getLogger().warning("[Marketplace] Analytics failed: " + failure.getMessage());
@@ -458,6 +462,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         + " • still pending: " + result.pendingAfter());
                 sender.sendMessage(ChatColor.GREEN + "Completed: " + result.completed()
                         + " • returned to active: " + result.restored());
+                if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                        sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "marketplace.reconcile", "marketplace", "SUCCESS",
+                        "pending_before=" + result.pendingBefore() + ", pending_after=" + result.pendingAfter());
             } catch (RuntimeException failure) {
                 sender.sendMessage(ChatColor.RED + "Marketplace reconciliation failed. Check diagnostics.");
                 plugin.getLogger().warning("[Marketplace] Staff reconciliation failed: " + failure.getMessage());
