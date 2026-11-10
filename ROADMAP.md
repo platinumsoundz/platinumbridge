@@ -4,7 +4,7 @@
 **Last status review:** 2026-11-10  
 **Overall status:** Batches 0–10 source implementation scopes complete (11/24 = 45.8% by batch count only). Batch 10 is source-complete; build, tests, JAR, runtime and Java/Bedrock feature verification remain outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
-**Latest handover:** [Batch 10 Source Progress](docs/BATCH_10_PROGRESS.md).
+**Latest handover:** [Batch 10 Completion](docs/BATCH_10_COMPLETION.md).
 
 ## Product goal
 
@@ -18,7 +18,7 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 |---|---|---|
 | Standalone plugin/bootstrap | Native modules registered; missing TradeModule construction corrected | Successful build, clean Paper boot, enable/disable smoke test |
 | Player profiles | UUID-keyed profiles; schema 6 exact counters, generic owned-content IDs and unique instances; backup recovery; backup-aware delete/existence; save failures enter diagnostics | Build/test execution, full migration matrix and restart verification |
-| Skills/progression | Native 11-skill catalogue plus 11 profile-backed professions; active-job selection/XP bonus; profile-backed character-build tree, specialisations, derived stats, confirmed respec/prestige; persisted cooldowns; atomic quest/challenge XP claims; privacy-aware live-session leaderboards | Build/test execution, interactive menu/HUD acceptance, offline leaderboard scaling and restart/runtime verification |ofession progress pages | Runtime balance/anti-exploit checks and autosave recovery verification |
+| Skills/progression | Native 11-skill catalogue plus 11 profile-backed professions; active-job selection/XP bonus; profile-backed character-build tree, specialisations, derived stats, confirmed respec/prestige; persisted cooldowns; atomic quest/challenge XP claims; privacy-aware live-session leaderboards | Build/test execution, interactive menu/HUD acceptance, offline leaderboard scaling and restart/runtime verification |
 | Nether Star menu | Central menu; profession progress page; Admin & Developer combat/equipment/profession controls; profile/skills/progression | Runtime click-path, role visibility, Java/Bedrock and inventory-safety verification |
 | Economy/shop | Native economy, catalogue, Auto-Sell Chest and spawner items present | Purchase/sell atomicity, inventory rollback, anti-dupe and GUI acceptance |
 | Survival | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain; elapsed-time scaling; independent mechanic toggles; diagnostics isolation; Admin GUI controls | Build/test execution, live balance, save/restart and Java/Bedrock acceptance |
