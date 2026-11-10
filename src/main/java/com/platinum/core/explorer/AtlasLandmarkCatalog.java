@@ -22,15 +22,24 @@ public final class AtlasLandmarkCatalog {
             throw new IllegalArgumentException("Atlas landmark catalogue exceeds " + MAXIMUM_LANDMARKS + " entries.");
         }
         List<AtlasLandmark> loaded = new ArrayList<>();
+        java.util.Set<String> identifiers = new java.util.HashSet<>();
         for (Map<?, ?> entry : configured) {
             try {
-                loaded.add(new AtlasLandmark(
+                AtlasLandmark landmark = new AtlasLandmark(
                         string(entry, "world"),
                         stringOr(entry, "profile", "platinum"),
                         string(entry, "id"),
                         stringOr(entry, "name", string(entry, "id")),
                         number(entry, "x"), number(entry, "y"), number(entry, "z"),
-                        numberOr(entry, "radius", 8.0)));
+                        numberOr(entry, "radius", 8.0));
+                String key = landmark.worldName().toLowerCase(java.util.Locale.ROOT) + "|"
+                        + landmark.profileId().toLowerCase(java.util.Locale.ROOT) + "|"
+                        + landmark.discoveryId().toLowerCase(java.util.Locale.ROOT);
+                if (!identifiers.add(key)) {
+                    throw new IllegalArgumentException("Duplicate landmark ID for the same world/profile: "
+                            + landmark.discoveryId());
+                }
+                loaded.add(landmark);
             } catch (RuntimeException invalid) {
                 throw new IllegalArgumentException("Invalid Atlas landmark entry " + loaded.size()
                         + ": " + invalid.getMessage(), invalid);
