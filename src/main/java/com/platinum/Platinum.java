@@ -239,6 +239,7 @@ public class Platinum extends JavaPlugin implements Listener {
                     new BootstrapStageRunner.Stage("commands", () -> {
                         PlatinumCommand platinumCommand = new PlatinumCommand(this);
                         bindCommand("platinum", platinumCommand);
+                        bindCommand("atlas", new AtlasCommand(this));
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
                                 this, diagnosticService, "commands");
                     }),
