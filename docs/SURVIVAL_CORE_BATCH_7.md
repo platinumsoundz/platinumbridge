@@ -1,4 +1,6 @@
-# Survival Core Batch 7 — Elapsed-Time Simulation and Safe Player Treatment
+# Survival Core Sub-batch 7 — Elapsed-Time Simulation and Safe Player Treatment
+
+> Historical naming note: this is item 7 in the Survival Core sub-series, completed within Master Roadmap Batch 3. It is separate from Master Roadmap Batch 7 (World & Adventure), documented in [BATCH_7_WORLD_ADVENTURE.md](BATCH_7_WORLD_ADVENTURE.md).
 
 ## Implemented in source
 
