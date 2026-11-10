@@ -11,6 +11,9 @@ permissions:
   platinum.developer:
     description: Access validated Platinum developer tools.
     default: op
+  platinum.moderator.reports:
+    description: Review and resolve player reports without administrator or developer access.
+    default: false
 
 commands:
   platinum:
