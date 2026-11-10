@@ -186,7 +186,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return true;
         }
         if (args.length == 0 || "menu".equalsIgnoreCase(args[0])) {
-            plugin.getPlatinumMenu().openPlayerMenu(player);
+            PlatinumMenu menu = plugin.getPlatinumMenu();
+            if (menu == null) {
+                sender.sendMessage(LEGACY_RED
+                        + "The Platinum player menu is unavailable because its service did not initialise.");
+                var diagnostics = plugin.getDiagnosticService();
+                if (diagnostics != null) {
+                    diagnostics.record(com.platinum.core.diagnostics.DiagnosticSeverity.ERROR,
+                            "menus", com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                            "The /platinum menu command was used while PlatinumMenu was not initialised.", null);
+                }
+                return true;
+            }
+            menu.openPlayerMenu(player);
             return true;
         }
         if ("admin".equalsIgnoreCase(args[0])) {
