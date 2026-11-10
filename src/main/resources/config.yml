@@ -452,6 +452,9 @@ core:
       world-events: true
     medical-recipes:
       enabled: true
+    medical-station:
+      # When enabled, taking damage interrupts treatment. Supplies are only consumed on successful completion.
+      cancel-on-damage: true
     # Simulation runs every 10 seconds; per-minute rates are scaled to elapsed time.
     tick-seconds: 10
     thirst:
