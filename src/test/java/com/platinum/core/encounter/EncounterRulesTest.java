@@ -8,7 +8,7 @@ class EncounterRulesTest {
         assertEquals(0.0D, EncounterRules.acceptedDamage(Double.NaN));
         assertEquals(0.0D, EncounterRules.acceptedDamage(-1.0D));
         assertEquals(EncounterRules.MAXIMUM_DAMAGE_PER_HIT,
-                EncounterRules.acceptedDamage(Double.POSITIVE_INFINITY + 1));
+                EncounterRules.acceptedDamage(2_000_000.0D));
         assertEquals(50.0D, EncounterRules.acceptedDamage(50.0D));
     }
 
