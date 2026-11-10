@@ -804,8 +804,10 @@ public final class SurvivalModule implements PlatinumModule {
                 PlayerProfile p = profiles.profiles().getOrLoad(e.getPlayer().getUniqueId());
                 double hydration = context.plugin().getConfig().getDouble(
                         "core.survival.thirst.water-bottle-hydration", 30.0D);
-                p.setStatistic(THIRST, Math.min(100, Math.max(0, p.statistic(THIRST)) + hydration));
-                SurvivalStatistics.recordHydration(p, Math.round(Math.max(0.0D, Math.min(100.0D, hydration))));
+                double thirstBefore = Math.max(0.0D, Math.min(100.0D, p.statistic(THIRST)));
+                double thirstAfter = Math.min(100.0D, thirstBefore + Math.max(0.0D, hydration));
+                p.setStatistic(THIRST, thirstAfter);
+                SurvivalStatistics.recordHydration(p, Math.round(thirstAfter - thirstBefore));
                 e.getPlayer().sendMessage("§bYou drink clean water. Hydration restored.");
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Hydration update failed: " + ex.getMessage());
