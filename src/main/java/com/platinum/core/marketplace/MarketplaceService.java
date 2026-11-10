@@ -36,6 +36,9 @@ public final class MarketplaceService implements Listener {
                             long expiresAt, String state) { }
     public record CreateResult(boolean successful, String listingId, String message) { }
     public record PurchaseResult(boolean successful, String message) { }
+    public record AnalyticsSummary(int activeListings, int pendingOffers, int pendingParcels,
+                                   int completedSales, BigDecimal grossSales, BigDecimal fees,
+                                   BigDecimal minimumAsk, BigDecimal averageAsk, BigDecimal maximumAsk) { }
 
     private final Platinum plugin;
     private final EconomyService economy;
@@ -311,9 +314,12 @@ public final class MarketplaceService implements Listener {
         return player == null ? List.of() : ledger.receiptsFor(player.getUniqueId(), limit);
     }
 
-    public MarketplaceLedger.Summary analyticsSummary() {
+    public AnalyticsSummary analyticsSummary() {
         requirePrimaryThread();
-        return ledger.summary();
+        MarketplaceLedger.Summary summary = ledger.summary();
+        return new AnalyticsSummary(summary.activeListings(), summary.pendingOffers(),
+                summary.pendingParcels(), summary.completedSales(), summary.grossSales(),
+                summary.fees(), summary.minimumAsk(), summary.averageAsk(), summary.maximumAsk());
     }
 
     public record ReconciliationResult(int pendingBefore, int pendingAfter, int completed, int restored) { }
