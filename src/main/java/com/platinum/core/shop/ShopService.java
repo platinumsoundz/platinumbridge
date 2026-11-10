@@ -684,13 +684,14 @@ final class ShopOrderLedger {
         if (section != null && section.getKeys(false).size() >= MAX_ORDERS) {
             throw new java.io.IOException("Shop order ledger reached its safety limit.");
         }
+        String snapshot = data.saveToString();
         data.set(path + ".id", id);
         data.set(path + ".owner", owner.toString());
         data.set(path + ".transaction", transactionId);
         data.set(path + ".price", price.toPlainString());
         data.set(path + ".item", item.clone());
         data.set(path + ".state", State.PREPARED.name());
-        persist();
+        persistOrRestore(snapshot);
         pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
     }
 
@@ -705,8 +706,9 @@ final class ShopOrderLedger {
             case DELIVERED, CANCELLED -> false;
         };
         if (!allowed) throw new IllegalStateException("Invalid shop order transition " + previous + " -> " + state + ".");
+        String snapshot = data.saveToString();
         data.set(path + ".state", state.name());
-        persist();
+        persistOrRestore(snapshot);
         java.util.UUID owner = java.util.UUID.fromString(data.getString(path + ".owner"));
         if (state == State.DELIVERED || state == State.CANCELLED) removePending(owner, id);
         else pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
@@ -764,6 +766,19 @@ final class ShopOrderLedger {
     private String path(String id) {
         if (id == null || !id.matches("[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid shop order ID.");
         return "orders." + id;
+    }
+
+    private void persistOrRestore(String snapshot) throws java.io.IOException {
+        try {
+            persist();
+        } catch (java.io.IOException failure) {
+            try {
+                data.loadFromString(snapshot);
+            } catch (org.bukkit.configuration.InvalidConfigurationException restoreFailure) {
+                failure.addSuppressed(restoreFailure);
+            }
+            throw failure;
+        }
     }
 
     private void persist() throws java.io.IOException {
@@ -827,6 +842,7 @@ final class ShopSaleLedger {
                 throw new IllegalArgumentException("Invalid marketplace sale item snapshot.");
             }
         }
+        String snapshot = data.saveToString();
         data.set(path + ".id", id);
         data.set(path + ".owner", owner.toString());
         data.set(path + ".transaction", transactionId);
@@ -838,7 +854,7 @@ final class ShopSaleLedger {
             data.set(path + ".items." + index + ".original", line.original().clone());
             data.set(path + ".items." + index + ".take", line.take());
         }
-        persist();
+        persistOrRestore(snapshot);
         pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
     }
 
@@ -851,8 +867,9 @@ final class ShopSaleLedger {
             case COMPLETE, CANCELLED -> false;
         };
         if (!allowed) throw new IllegalStateException("Invalid sale transition " + current + " -> " + next + ".");
+        String snapshot = data.saveToString();
         data.set(path + ".state", next.name());
-        persist();
+        persistOrRestore(snapshot);
         java.util.UUID owner = java.util.UUID.fromString(data.getString(path + ".owner"));
         if (next == State.COMPLETE || next == State.CANCELLED) removePending(owner, id);
         else pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
@@ -917,6 +934,19 @@ final class ShopSaleLedger {
     private String path(String id) {
         if (id == null || !id.matches("[a-fA-F0-9-]{36}")) throw new IllegalArgumentException("Invalid sale ID.");
         return "sales." + id;
+    }
+
+    private void persistOrRestore(String snapshot) throws java.io.IOException {
+        try {
+            persist();
+        } catch (java.io.IOException failure) {
+            try {
+                data.loadFromString(snapshot);
+            } catch (org.bukkit.configuration.InvalidConfigurationException restoreFailure) {
+                failure.addSuppressed(restoreFailure);
+            }
+            throw failure;
+        }
     }
 
     private void persist() throws java.io.IOException {
