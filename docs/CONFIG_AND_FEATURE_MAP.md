@@ -187,7 +187,7 @@ The current branch now has an elapsed-time survival simulation and a typed confi
 - Configuration validation now covers survival cadence, rates, probabilities, thresholds, durations, protection caps and independent switches. Invalid known values are corrected in memory and reported; YAML is not silently rewritten.
 - Medical treatment persists the changed condition state before consuming a supply; failed persistence restores the in-memory condition snapshot and leaves the supply untouched.
 - Survival player/world tick errors and event HUD failures feed diagnostics. Individual Acid Rain exposure and per-world event processing are isolated.
-- The Nether Star survival page and sidebar HUD show current enabled feature values and indicate disabled mechanics.
+- The Nether Star survival page and sidebar HUD show current enabled feature values and indicate disabled mechanics. Admins can toggle all six feature switches, Blood Moon, Acid Rain and medical crafting recipes from Admin & Developer → Survival & Environment in the Nether Star menu.
 - 9 focused test cases were added/extended for elapsed-time arithmetic and survival config validation. They are committed but not executed in a verified build.
 
 See [Platinum Survival System](PLATINUM_SURVIVAL_SYSTEM.md) and [Survival Core Batch 7](SURVIVAL_CORE_BATCH_7.md). This does not imply full weather ecology, shelter scoring, disease outbreaks, treatment stations or all planned events are implemented.
