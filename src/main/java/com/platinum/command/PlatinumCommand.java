@@ -374,6 +374,13 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             String path = "core.survival.event-types." + typeKey;
             boolean previous = plugin.getConfig().getBoolean(path, false);
             boolean next = args[3].equalsIgnoreCase("on");
+            if (!next && director.snapshots().stream().anyMatch(snapshot ->
+                    snapshot.plan().kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-').equals(typeKey)
+                            && snapshot.status() != com.platinum.core.survival.EventDirectorService.Status.COMPLETED
+                            && snapshot.status() != com.platinum.core.survival.EventDirectorService.Status.CANCELLED)) {
+                sender.sendMessage(ChatColor.RED + "Cancel or complete events of this type before disabling it.");
+                return;
+            }
             plugin.getConfig().set(path, next);
             try {
                 plugin.saveConfig();
@@ -433,6 +440,16 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         new com.platinum.core.survival.EventDirectorService.Region(
                                 world.getUID(), minX, minY, minZ, maxX, maxY, maxZ),
                         intensity, scheduledAt, 60_000L, 300_000L, 60_000L);
+                int maximumEvents = plugin.getConfig().getInt(
+                        "core.survival.event-director.max-scheduled-events", 32);
+                long maximumBlocks = plugin.getConfig().getLong(
+                        "core.survival.event-director.maximum-region-blocks", 65_536L);
+                if (director.nonTerminalCount() >= maximumEvents) {
+                    throw new IllegalStateException("The configured scheduled-event limit has been reached.");
+                }
+                if (plan.region().volume() > maximumBlocks) {
+                    throw new IllegalArgumentException("Region exceeds the configured event block limit.");
+                }
                 if ("preview".equals(action)) {
                     director.preview(plan);
                     sender.sendMessage(ChatColor.GREEN + "Preview valid: " + kind.name()
