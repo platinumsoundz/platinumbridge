@@ -1087,7 +1087,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(ChatColor.RED + "Enter a valid Java/Bedrock player name (1–16 letters, numbers or underscores).");
             return;
         }
-        List<String> configured = new ArrayList<>(plugin.getConfig().getStringList("core.vip.players"));
+        List<String> previousNames = new ArrayList<>(plugin.getConfig().getStringList("core.vip.players"));
+        List<String> configured = new ArrayList<>(previousNames);
         boolean grant = args[1].equalsIgnoreCase("grant");
         configured.removeIf(existing -> normaliseVipName(existing).equals(normaliseVipName(requestedName)));
         if (grant) configured.add(requestedName);
@@ -1095,6 +1096,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         try {
             plugin.saveConfig();
         } catch (RuntimeException failure) {
+            plugin.getConfig().set("core.vip.players", previousNames);
             sender.sendMessage(ChatColor.RED + "Could not save VIP access. No live permission was changed.");
             plugin.getLogger().warning("Could not save VIP allow-list: " + failure.getMessage());
             return;
