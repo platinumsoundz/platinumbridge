@@ -63,6 +63,11 @@ public final class ExplorerModule implements PlatinumModule {
                 chunk -> { /* No scanner is activated until a verified protection adapter exists. */ },
                 scanBudget, System::nanoTime, context.plugin().getLogger());
         scopeService = new ExplorerScopeService();
+        if (context.plugin().getConfig().getBoolean("core.explorer.scope.enabled", false)) {
+            double range = context.plugin().getConfig().getDouble("core.explorer.scope.maximum-range", 24.0);
+            long cooldown = context.plugin().getConfig().getLong("core.explorer.scope.cooldown-ms", 1200L);
+            context.registerListener(new ExplorerScopeListener(context, scopeService, range, cooldown));
+        }
     }
 
     public DiscoveryRegistry discoveries() {
