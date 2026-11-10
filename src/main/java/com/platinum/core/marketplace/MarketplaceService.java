@@ -314,6 +314,25 @@ public final class MarketplaceService implements Listener {
         return player == null ? List.of() : ledger.receiptsFor(player.getUniqueId(), limit);
     }
 
+    public record ReconciliationResult(int pendingBefore, int pendingAfter, int completed, int restored) { }
+
+    /** Staff-triggered, read-only-to-player-data reconciliation of reserved sales. */
+    public ReconciliationResult reconcilePending() {
+        requirePrimaryThread();
+        List<MarketplaceLedger.Listing> pending = ledger.listings().stream()
+                .filter(value -> value.state() == MarketplaceLedger.ListingState.SETTLING).toList();
+        int completedBefore = (int) pending.stream()
+                .filter(value -> value.transactionId() != null
+                        && economy.hasProcessedTransaction(value.transactionId())).count();
+        int pendingBefore = pending.size();
+        recoverSettlements();
+        int pendingAfter = (int) ledger.listings().stream()
+                .filter(value -> value.state() == MarketplaceLedger.ListingState.SETTLING).count();
+        int completed = completedBefore;
+        int restored = Math.max(0, pendingBefore - pendingAfter - completed);
+        return new ReconciliationResult(pendingBefore, pendingAfter, completed, restored);
+    }
+
     private PurchaseResult settle(MarketplaceLedger.Listing listing, UUID buyer,
                                   BigDecimal gross, String offerId) {
         if (buyer == null || buyer.equals(listing.seller())) return new PurchaseResult(false, "Invalid buyer.");
