@@ -560,7 +560,13 @@ public final class CommunityService implements Listener {
         for(Map<?,?> row:old){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));messages.add(copy);}
         Map<String,Object> message=new java.util.LinkedHashMap<>();message.put("from",actor.getUniqueId().toString());
         message.put("subject",subject.trim());message.put("body",body.trim());message.put("sent-at",System.currentTimeMillis());message.put("read",false);
-        messages.add(message);y.set(path,messages);return save(y,actor,"community.mail.send",recipient.toString());
+        messages.add(message);y.set(path,messages);
+        boolean saved = save(y,actor,"community.mail.send",recipient.toString());
+        if (saved) {
+            try { plugin.getQuestModule().service().recordActivity(actor, "deliver_item"); }
+            catch (RuntimeException ignored) { }
+        }
+        return saved;
     }
     public synchronized List<Mail> inbox(UUID recipient){
         List<Mail> result=new ArrayList<>();
