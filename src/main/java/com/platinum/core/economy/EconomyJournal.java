@@ -45,6 +45,11 @@ public final class EconomyJournal {
         return List.copyOf(entries.values());
     }
 
+    /** Constant-time durable idempotency lookup for dependent recovery workflows. */
+    public synchronized boolean containsTransaction(String transactionId) {
+        return transactionId != null && entries.containsKey(transactionId);
+    }
+
     /**
      * Appends and forces one transaction record. Returns false only when the
      * exact same transaction is already present; conflicting reuse is rejected.
