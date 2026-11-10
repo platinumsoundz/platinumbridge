@@ -11,12 +11,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTradeConfigTest {
     @Test
-    void nativePlayerTradingIsDisabledByDefaultUntilReleaseVerification() throws Exception {
+    void normalProfileKeepsCoreModulesEnabledAndUnsafeFeaturesDisabled() throws Exception {
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertNotNull(stream, "config.yml must be present on the test classpath");
             YamlConfiguration config = new YamlConfiguration();
             config.loadFromString(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            assertTrue(config.getBoolean("core.modules.profiles.enabled"));
+            assertTrue(config.getBoolean("core.modules.spawn-village.enabled"));
+            assertTrue(config.getBoolean("core.modules.adventure.enabled"));
+            assertTrue(config.getBoolean("core.modules.vehicles.enabled"));
+            assertTrue(config.getBoolean("core.modules.forge.enabled"));
             assertFalse(config.getBoolean("core.modules.trade.enabled"));
+            assertFalse(config.getBoolean("core.modules.sleeves.enabled"));
             assertFalse(config.getBoolean("core.trade.escrow-verified"));
         }
     }
