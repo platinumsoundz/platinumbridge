@@ -41,7 +41,10 @@ public final class AtlasWaypointStore {
             throw new IOException("Atlas waypoint file contains invalid YAML; original file was preserved.", invalid);
         }
         ConfigurationSection section = yaml.getConfigurationSection("waypoints");
-        if (section == null) return;
+        if (section == null) {
+            if (yaml.getKeys(false).isEmpty()) return;
+            throw new IOException("Waypoint storage has an unexpected structure; original file was preserved.");
+        }
         for (String id : section.getKeys(false)) {
             if (waypoints.size() >= MAXIMUM_TOTAL) {
                 logger.warning("[Atlas] Waypoint file reached its record limit; remaining entries were ignored.");
