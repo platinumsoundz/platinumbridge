@@ -42,6 +42,23 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         // The root command is the ordinary player entry point. Administration
         // remains available only through the explicitly permission-gated
         // /platinum admin subcommand.
+        if (args.length == 1 && "help".equalsIgnoreCase(args[0])) {
+            sender.sendMessage(ChatColor.LIGHT_PURPLE + "Platinum Player Commands");
+            sender.sendMessage(ChatColor.YELLOW + "/menu " + ChatColor.GRAY + "Open the player menu");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum " + ChatColor.GRAY + "Open the player menu");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum balance [history] " + ChatColor.GRAY + "View your balance and recent transactions");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum pay <player> <amount> " + ChatColor.GRAY + "Send money");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum progress " + ChatColor.GRAY + "View your progression");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum skills " + ChatColor.GRAY + "View your skills");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum abilities " + ChatColor.GRAY + "List available abilities");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum survival status|water|shelter " + ChatColor.GRAY + "View survival information");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum event nearby|claim <id> " + ChatColor.GRAY + "Check nearby events or claim an eligible reward");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum market help " + ChatColor.GRAY + "Player marketplace commands");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum guildbank help " + ChatColor.GRAY + "Guild bank commands");
+            sender.sendMessage(ChatColor.YELLOW + "/platinum trade help " + ChatColor.GRAY + "Player trading status and commands");
+            sender.sendMessage(ChatColor.DARK_GRAY + "Staff only: /platinum admin and /platinum moderate help");
+            return true;
+        }
         if (args.length > 0 && "admin".equalsIgnoreCase(args[0])) {
             if (!(sender instanceof Player admin)) {
                 sender.sendMessage("The Platinum admin panel can only be opened in-game.");
