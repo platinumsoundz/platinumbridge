@@ -2,9 +2,10 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 3 — survival, RPG and environment systems (next)
+**Current work:** Batch 4 — economy, shops, trading and durable transactions (next)
 **Release status:** Not release-ready
-**Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`
+**Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
+**Batch 3 final source commit:** `5b90179584f7e41289e78b32e245f7ac2c38375e`
 
 ## Owner rules
 
@@ -101,9 +102,26 @@ Batch 1 source implementation and test additions are committed. The tests have n
 
 **Batch 2 source exit:** COMPLETE. The source journey is implemented and statically reviewed. The 35 focused tests are committed but have not been executed in a verified build. No clean build, verified JAR, Paper runtime boot, Java/Bedrock acceptance test or live-server change is claimed.
 
-## Next batch — Batch 3
+## Batch 3 — COMPLETE (source implementation)
 
-Build out survival/RPG/environment systems on the completed profile and progression contracts: thirst, stamina, temperature, injuries, treatment, environmental hazards, event lifecycles, persistence and Nether Star access. Preserve independent module toggles and the diagnostics/error-isolation pattern. Keep economy/trade hardening and public trading disabled until their own transaction/recovery gates are met.
+### Survival, RPG and environment integration
+- Existing thirst, stamina, body temperature, injury/condition, medical item, Blood Moon and Acid Rain foundations are now driven by elapsed-time-safe simulation calculations. The simulation interval is configurable from 5–300 seconds (10-second default); per-minute rates are scaled consistently rather than assuming each scheduler run represents one minute.
+- Infection exposure and stage progression preserve elapsed time across configured stage boundaries; periodic infection damage uses interval crossing instead of floating-point modulo. Food-poisoning recovery, injury recovery, temperature changes, dehydration damage and thirst drain are time-scaled. Bleeding has its own configurable damage interval.
+- Added independent switches for thirst, stamina, temperature, injuries, food illness and world events. Blood Moon, Acid Rain and medical recipes retain separate switches.
+- Added 9 focused test cases: 7 survival simulation math cases and 2 survival configuration validation cases. Tests are committed but not executed in a verified build.
+- Added typed configuration validation for survival rates, thresholds, probabilities, intervals, durations, protection values and feature switches. Invalid known values use safe in-memory fallbacks; no silent YAML rewrite.
+- Survival event/player failures are reported through diagnostics. Per-player Acid Rain checks, per-world event processing and event HUD updates are isolated so an individual failure does not cancel the whole simulation task.
+- Medical treatment now uses main-hand-only interactions, ignores cancelled events, snapshots affected conditions, persists the treated profile before consuming a supply, and restores in-memory condition values when saving fails.
+- Medical recipes are tracked and removed at module shutdown. The Admin & Developer → Survival & Environment Nether Star page can toggle all six feature switches, Blood Moon, Acid Rain and medical recipes; recipe registration is reconciled immediately.
+- The Survival menu shows disabled features clearly. The HUD now shows temperature and active condition count alongside enabled thirst/stamina values.
+- Hot/cold biome classification covers Nether heat and additional ice/taiga/cold-ocean biomes. Temperature is bounded before simulation to recover safely from out-of-range stored values.
+- Documentation added/updated: docs/SURVIVAL_CORE_BATCH_7.md, docs/PLATINUM_SURVIVAL_SYSTEM.md, docs/CONFIG_AND_FEATURE_MAP.md, ROADMAP.md, README.md, docs/START_HERE.md and this handover.
+
+**Batch 3 source exit:** COMPLETE. The 9 focused tests are committed but have not been executed in a verified build. No clean build, verified JAR, Paper runtime boot, Java/Bedrock gameplay acceptance or live-server change is claimed.
+
+## Next batch — Batch 4
+
+Complete the native economy and commerce journey: durable transaction journal and idempotency, shop purchase/sale rollback, inventory delivery safety, Auto-Sell Chest and spawner transactions, and restart-safe two-player trade escrow. Keep public trading disabled until the transaction and restart recovery paths are implemented and verified.
 
 ## Preserved data and release boundary
 
