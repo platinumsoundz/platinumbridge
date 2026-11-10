@@ -1,0 +1,264 @@
+package com.platinum.core.adventure;
+
+import com.platinum.Platinum;
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.PlayerProfileService;
+import org.bukkit.ChatColor;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.AnimalTamer;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Sittable;
+import org.bukkit.entity.Tameable;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityTameEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Native adventure progression: bestiary discoveries, biome exploration,
+ * player-owned tameable companions and a bounded rotating wildlife activity.
+ * All durable player progress uses the shared profile store.
+ */
+public final class AdventureModule implements PlatinumModule, Listener {
+    private static final Set<String> ACTIVITY_TARGETS = Set.of("ZOMBIE", "SKELETON", "SPIDER", "CREEPER", "DROWNED");
+    private Platinum plugin;
+    private NamespacedKey petKey;
+    private NamespacedKey petOwnerKey;
+    private String activeActivityTarget;
+    private long activeActivityToken;
+    private long activeActivityEndsAt;
+    private long nextActivityAt;
+
+    @Override public String id() { return "adventure"; }
+    @Override public String displayName() { return "Adventure, Bestiary and Companions"; }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles"); }
+
+    @Override
+    public void enable(ModuleContext context) {
+        plugin = (Platinum) context.plugin();
+        petKey = new NamespacedKey(plugin, "platinum_companion");
+        petOwnerKey = new NamespacedKey(plugin, "platinum_companion_owner");
+        context.registerListener(this);
+        nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
+        context.runTaskTimer(this::tickActivity, 1200L, 1200L);
+    }
+
+    @Override
+    public void disable() {
+        activeActivityTarget = null;
+        activeActivityToken = 0L;
+        activeActivityEndsAt = 0L;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTame(EntityTameEvent event) {
+        if (!enabled("pets.enabled") || !(event.getOwner() instanceof Player owner)
+                || !(event.getEntity() instanceof Tameable tameable)) return;
+        int limit = clamp(plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3), 1, 10);
+        if (ownedPetCount(owner.getUniqueId()) >= limit) {
+            event.setCancelled(true);
+            owner.sendMessage(ChatColor.RED + "Your companion limit is " + limit + ". Release a companion before taming another.");
+            return;
+        }
+        tameable.getPersistentDataContainer().set(petKey, PersistentDataType.BYTE, (byte) 1);
+        tameable.getPersistentDataContainer().set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
+        owner.sendMessage(ChatColor.GREEN + "Companion registered. Sneak and interact with your companion to make it sit or follow.");
+        try {
+            PlayerProfile profile = profile(owner);
+            profile.addLongStatistic("adventure.pets.tamed", 1L);
+            save(owner, profile);
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion statistic could not be saved: " + failure.getMessage());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCompanionInteract(PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        if (!enabled("pets.enabled") || !player.isSneaking()
+                || !(event.getRightClicked() instanceof Tameable tameable)
+                || !(event.getRightClicked() instanceof Sittable sittable)) return;
+        var data = tameable.getPersistentDataContainer();
+        if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
+        String owner = data.get(petOwnerKey, PersistentDataType.STRING);
+        if (!player.getUniqueId().toString().equals(owner)) {
+            player.sendMessage(ChatColor.RED + "This companion belongs to another player.");
+            return;
+        }
+        event.setCancelled(true);
+        sittable.setSitting(!sittable.isSitting());
+        player.sendMessage(sittable.isSitting()
+                ? ChatColor.YELLOW + "Your companion will stay here."
+                : ChatColor.GREEN + "Your companion will follow you.");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMobDeath(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Monster monster) || event.getEntity().getKiller() == null
+                || !enabled("bestiary.enabled")) return;
+        Player killer = event.getEntity().getKiller();
+        String species = monster.getType().name().toLowerCase(Locale.ROOT);
+        try {
+            PlayerProfile profile = profile(killer);
+            String key = "adventure.bestiary." + species;
+            long previous = profile.longStatistic(key);
+            profile.addLongStatistic(key, 1L);
+            if (previous == 0L) {
+                profile.addLongStatistic("adventure.bestiary.discovered", 1L);
+                killer.sendMessage(ChatColor.LIGHT_PURPLE + "Bestiary discovery: " + species.replace('_', ' ') + "!");
+            }
+            save(killer, profile);
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Bestiary progress could not be saved: " + failure.getMessage());
+        }
+        advanceActivity(killer, monster.getType().name());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBiomeEnter(PlayerMoveEvent event) {
+        if (!enabled("exploration.enabled") || event.getTo() == null) return;
+        if (event.getFrom().getWorld() != event.getTo().getWorld()
+                || (event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockY() == event.getTo().getBlockY()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ())) return;
+        Player player = event.getPlayer();
+        String biome = event.getTo().getBlock().getBiome().name().toLowerCase(Locale.ROOT);
+        String key = "adventure.biomes." + biome;
+        try {
+            PlayerProfile profile = profile(player);
+            if (profile.longStatistic(key) != 0L) return;
+            long discovered = profile.longStatistic("adventure.biomes.discovered");
+            if (discovered >= clamp(plugin.getConfig().getInt("core.adventure.exploration.maximum-biomes", 256), 1, 512)) return;
+            profile.setLongStatistic(key, 1L);
+            profile.setLongStatistic("adventure.biomes.discovered", discovered + 1L);
+            save(player, profile);
+            player.sendMessage(ChatColor.AQUA + "New biome discovered: " + biome.replace('_', ' ') + "!");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Biome discovery could not be saved: " + failure.getMessage());
+        }
+    }
+
+    private void tickActivity() {
+        if (!enabled("activities.enabled")) {
+            activeActivityTarget = null;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (activeActivityTarget != null && now >= activeActivityEndsAt) {
+            broadcast(ChatColor.GRAY + "Wildlife Survey has ended.");
+            activeActivityTarget = null;
+            activeActivityToken = 0L;
+        }
+        if (activeActivityTarget == null && now >= nextActivityAt) startActivity(now);
+    }
+
+    private void startActivity(long now) {
+        String[] targets = ACTIVITY_TARGETS.toArray(String[]::new);
+        activeActivityTarget = targets[ThreadLocalRandom.current().nextInt(targets.length)];
+        activeActivityToken = now;
+        long durationMinutes = clamp(plugin.getConfig().getLong("core.adventure.activities.duration-minutes", 20L), 5L, 60L);
+        activeActivityEndsAt = now + durationMinutes * 60_000L;
+        nextActivityAt = activeActivityEndsAt + activityIntervalMillis();
+        broadcast(ChatColor.GOLD + "Wildlife Survey: hunt " + activeActivityTarget.toLowerCase(Locale.ROOT)
+                + " for " + durationMinutes + " minutes. First to " + activityTarget() + " earns a bonus!");
+    }
+
+    private void advanceActivity(Player player, String species) {
+        if (!enabled("activities.enabled") || activeActivityTarget == null
+                || !activeActivityTarget.equalsIgnoreCase(species)
+                || System.currentTimeMillis() >= activeActivityEndsAt) return;
+        try {
+            PlayerProfile profile = profile(player);
+            String prefix = "adventure.activity." + activeActivityToken + ".";
+            if (profile.longStatistic(prefix + "completed") == 1L) return;
+            long target = activityTarget();
+            long progress = Math.min(target, profile.longStatistic(prefix + "progress") + 1L);
+            profile.setLongStatistic(prefix + "progress", progress);
+            if (progress >= target) {
+                profile.setLongStatistic(prefix + "completed", 1L);
+                profile.addLongStatistic("adventure.activities.completed", 1L);
+            }
+            save(player, profile);
+            if (progress >= target) {
+                int reward = clamp(plugin.getConfig().getInt("core.adventure.activities.reward-xp", 50), 1, 500);
+                player.giveExp(reward);
+                player.sendMessage(ChatColor.GOLD + "Wildlife Survey complete! +" + reward + " XP");
+            } else {
+                player.sendMessage(ChatColor.GRAY + "Wildlife Survey: " + progress + "/" + target);
+            }
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Wildlife Survey progress could not be saved: " + failure.getMessage());
+        }
+    }
+
+    private long activityTarget() {
+        return clamp(plugin.getConfig().getLong("core.adventure.activities.kills-to-complete", 10L), 1L, 100L);
+    }
+
+    private long activityIntervalMillis() {
+        return clamp(plugin.getConfig().getLong("core.adventure.activities.interval-minutes", 60L), 10L, 1440L) * 60_000L;
+    }
+
+    private void broadcast(String message) {
+        for (Player player : plugin.getServer().getOnlinePlayers()) player.sendMessage(message);
+    }
+
+    public int bestiaryDiscoveries(Player player) {
+        try { return (int) Math.min(Integer.MAX_VALUE, profile(player).longStatistic("adventure.bestiary.discovered")); }
+        catch (RuntimeException failure) { return 0; }
+    }
+
+    public int biomeDiscoveries(Player player) {
+        try { return (int) Math.min(Integer.MAX_VALUE, profile(player).longStatistic("adventure.biomes.discovered")); }
+        catch (RuntimeException failure) { return 0; }
+    }
+
+    public int ownedPetCount(UUID ownerId) {
+        int count = 0;
+        for (var world : plugin.getServer().getWorlds()) {
+            for (var entity : world.getEntities()) {
+                if (!(entity instanceof Tameable tameable)) continue;
+                String owner = tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING);
+                if (ownerId.toString().equals(owner)) count++;
+            }
+        }
+        return count;
+    }
+
+    public String activeActivity() {
+        return activeActivityTarget == null ? "No active activity"
+                : "Wildlife Survey: " + activeActivityTarget.toLowerCase(Locale.ROOT);
+    }
+
+    private boolean enabled(String feature) {
+        return plugin.getConfig().getBoolean("core.adventure.enabled", false)
+                && plugin.getConfig().getBoolean("core.adventure." + feature, false);
+    }
+
+    private PlayerProfile profile(Player player) {
+        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId()); }
+        catch (IOException failure) {
+            throw new PlayerProfileService.ProfileStorageException("Could not load adventure profile.", failure);
+        }
+    }
+
+    private void save(Player player, PlayerProfile profile) {
+        try { plugin.getPlayerProfileModule().profiles().save(profile); }
+        catch (IOException failure) { throw new PlayerProfileService.ProfileStorageException("Could not save adventure profile.", failure); }
+    }
+
+    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+    private static long clamp(long value, long min, long max) { return Math.max(min, Math.min(max, value)); }
+}
