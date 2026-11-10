@@ -228,6 +228,8 @@ core:
       arbitration: true
       show-events: true
       show-boss-health: true
+    mob-tracker:
+      enabled: true
   movement:
     enabled: true
     freerunning:
