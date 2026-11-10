@@ -104,9 +104,24 @@ public final class MarketplaceService implements Listener {
             seller.updateInventory();
             return new CreateResult(true, id, "Listing created. The item is held safely until sale, cancellation or expiry.");
         } catch (IOException | RuntimeException failure) {
+            try {
+                MarketplaceLedger.Listing pending = ledger.listing(id);
+                if (pending != null && pending.state() == MarketplaceLedger.ListingState.PREPARED) {
+                    ItemStack current = seller.getInventory().getItem(sourceSlot);
+                    if (current == null || current.getType().isAir()) {
+                        seller.getInventory().setItem(sourceSlot, snapshot.clone());
+                        seller.saveData();
+                        ledger.cancelPrepared(id);
+                    } else if (sameItem(current, snapshot)) {
+                        ledger.cancelPrepared(id);
+                    }
+                }
+            } catch (IOException | RuntimeException recoveryFailure) {
+                failure.addSuppressed(recoveryFailure);
+            }
             plugin.getLogger().severe("[Marketplace] Listing " + id + " needs recovery: " + failure.getMessage());
-            seller.sendMessage("§eYour listing is being reconciled. Do not move or discard any marked item.");
-            return new CreateResult(false, id, "The listing could not be fully committed; recovery has been recorded.");
+            seller.sendMessage("§eThe listing could not be completed. Check your inventory and Marketplace Mailbox before retrying.");
+            return new CreateResult(false, id, "The listing could not be fully committed; recovery was attempted.");
         }
     }
 
