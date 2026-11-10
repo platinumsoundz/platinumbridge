@@ -33,7 +33,7 @@ public final class SleeveRegistry {
         if (definition == null) {
             throw new IllegalArgumentException("definition cannot be null");
         }
-        if (!definitions.replace(definition.id(), definition)) {
+        if (definitions.replace(definition.id(), definition) == null) {
             throw new IllegalArgumentException("Sleeve is not registered: " + definition.id());
         }
     }
