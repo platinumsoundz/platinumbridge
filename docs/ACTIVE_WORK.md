@@ -56,7 +56,7 @@
 - Added Nether Star marketplace browse/confirm UI; player commands for listings, offers, mailbox and receipts; staff analytics and settlement reconciliation.
 - Listing item removal is saved before activation; mailbox items are saved before their parcel is marked delivered. Marketplace ledger writes are rollback-safe, forced to disk, atomically replaced and backed up. File and record counts are bounded.
 - Focused test source covers journal transfers/fee burns/receipt history, summary analytics, listing settlement, offers, cancellations, duplicate offer IDs, duplicate and simultaneous reservations, backup recovery and mailbox delivery idempotency. Test execution is not verified.
-- Scope boundaries: physical in-world stalls and a separate reserved-funds global buy-order book are deferred; fixed-price listings and buyer offers provide the initial sell/bid workflow. Seasonal/supply-demand pricing is deferred. General item trading remains separately gated.
+- Scope boundaries: physical in-world stalls and a separate reserved-funds global buy-order book are deferred; fixed-price listings and buyer offers provide the initial sell/bid workflow. Buyer offers do not reserve funds; balance is rechecked at acceptance. Seasonal/supply-demand pricing is deferred. General item trading remains separately gated.
 - Completion record: [Batch 11 Completion](BATCH_11_COMPLETION.md).
 - Latest hosted build runs failed before steps/logs were available and produced no artifact. No verified clean build, JAR/checksum, Paper startup, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 
