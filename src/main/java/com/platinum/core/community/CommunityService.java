@@ -91,7 +91,7 @@ public final class CommunityService {
         if(!invites.remove(leader.toString()))return false;
         String partyPath="parties."+leader;
         List<String> members=new ArrayList<>(y.getStringList(partyPath+".members"));
-        if(members.isEmpty()||members.size()>=5)return false;
+        if(members.isEmpty()||members.size()>=Math.max(2,Math.min(10,plugin.getConfig().getInt("core.community.maximum-party-size",5))))return false;
         if(partyLeader(actor.getUniqueId())!=null)return false;
         members.add(actor.getUniqueId().toString());y.set(partyPath+".members",members);y.set(invitePath,invites);
         return save(y,actor,"community.party.join",leader.toString());
@@ -133,7 +133,7 @@ public final class CommunityService {
         YamlConfiguration y=load();String path="guild-invites."+actor.getUniqueId();List<String> invites=new ArrayList<>(y.getStringList(path));
         if(!invites.remove(guild.toString())||guildId(actor.getUniqueId())!=null)return false;
         String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
-        if(members.isEmpty()||members.size()>=50)return false;
+        if(members.isEmpty()||members.size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
         members.add(actor.getUniqueId().toString());y.set(membersPath,members);y.set(path,invites);
         return save(y,actor,"community.guild.join",guild.toString());
     }
@@ -143,7 +143,7 @@ public final class CommunityService {
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(subject==null||subject.isBlank()||subject.length()>60||body==null||body.isBlank()||body.length()>300)return false;
         YamlConfiguration y=load();String path="mail."+recipient;List<Map<?,?>> old=y.getMapList(path);
-        if(old.size()>=50)return false;
+        if(old.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-mailbox-size",50))))return false;
         List<Map<String,Object>> messages=new ArrayList<>();
         for(Map<?,?> row:old){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));messages.add(copy);}
         Map<String,Object> message=new java.util.LinkedHashMap<>();message.put("from",actor.getUniqueId().toString());
@@ -171,7 +171,9 @@ public final class CommunityService {
     private YamlConfiguration load(){return YamlConfiguration.loadConfiguration(file);}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
-            Files.createDirectories(file.toPath().getParent());Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
+            Files.createDirectories(file.toPath().getParent());
+            if(file.exists())Files.copy(file.toPath(),file.toPath().resolveSibling(file.getName()+".bak"),StandardCopyOption.REPLACE_EXISTING);
+            Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
             y.save(temp.toFile());
             try{Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
             catch(java.nio.file.AtomicMoveNotSupportedException ignored){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
