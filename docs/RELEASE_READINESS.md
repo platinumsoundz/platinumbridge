@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batch 3 survival/RPG/environment integration complete in source; see `docs/ACTIVE_WORK.md` for exact branch HEAD.  
+**Latest documented source tranche:** Batch 5 combat/equipment/crafting/gathering/profession integration complete in source; see `docs/ACTIVE_WORK.md` for exact branch HEAD.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
