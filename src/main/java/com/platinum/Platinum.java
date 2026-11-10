@@ -150,7 +150,6 @@ public class Platinum extends JavaPlugin implements Listener {
             itemModule = moduleRegistry.registerSafely("items", ItemModule::new);
             platformModule = moduleRegistry.registerSafely("platform", PlatformModule::new);
             uiModule = moduleRegistry.registerSafely("ui", UIModule::new);
-            mobProfileModule = moduleRegistry.registerSafely("mob-profiles", MobProfileModule::new);
             mobBehaviourModule = moduleRegistry.registerSafely("mob-behaviours", MobBehaviourModule::new);
             auditModule = moduleRegistry.registerSafely("audit", AuditModule::new);
             economyModule = moduleRegistry.registerSafely("economy", EconomyModule::new);
@@ -162,6 +161,9 @@ public class Platinum extends JavaPlugin implements Listener {
             professionModule = moduleRegistry.registerSafely("professions",
                     () -> new ProfessionModule(this, playerProfileModule, skillProgressionModule));
             hudModule = moduleRegistry.registerSafely("hud", HudModule::new);
+            // Mob profiles consume HUD preferences and the shared UI service.
+            // Register them only after both dependencies are available at startup.
+            mobProfileModule = moduleRegistry.registerSafely("mob-profiles", MobProfileModule::new);
             adminModule = moduleRegistry.registerSafely("admin", AdminModule::new);
             sleeveModule = moduleRegistry.registerSafely(
                     "sleeves", () -> new SleeveModule(playerProfileModule));
