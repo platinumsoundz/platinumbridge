@@ -362,7 +362,9 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             return;
         }
         if (!runs.advanceWave(runId, 0L, System.currentTimeMillis())) {
+            runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
+            notifyParticipants(snapshot, ChatColor.RED + "The next encounter transition could not be saved. The run ended without a reward.");
             return;
         }
         var updated = runs.snapshot(runId);
