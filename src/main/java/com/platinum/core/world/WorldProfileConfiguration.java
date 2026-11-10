@@ -25,13 +25,12 @@ public record WorldProfileConfiguration(WorldProfileRegistry worldProfiles,
     public static WorldProfileConfiguration load(FileConfiguration config) {
         Objects.requireNonNull(config, "config");
         ConfigurationSection core = config.getConfigurationSection("core");
-        if (core == null) {
-            throw new IllegalArgumentException("Missing core configuration section.");
-        }
-
-        ConfigurationSection profileSection = core.getConfigurationSection("world-profiles");
+        ConfigurationSection profileSection = core == null
+                ? null : core.getConfigurationSection("world-profiles");
         if (profileSection == null) {
-            throw new IllegalArgumentException("Missing core.world-profiles configuration.");
+            // Existing installations keep their own config.yml when the plugin updates.
+            // Missing new keys therefore receive safe defaults instead of breaking startup.
+            return safeDefaults();
         }
 
         ConfigurationSection definitions = profileSection.getConfigurationSection("profiles");
@@ -69,6 +68,16 @@ public record WorldProfileConfiguration(WorldProfileRegistry worldProfiles,
         FeatureOwnershipRegistry ownershipRegistry = new FeatureOwnershipRegistry(
                 parseOwnership(core.getConfigurationSection("feature-ownership")));
         return new WorldProfileConfiguration(worldRegistry, ownershipRegistry);
+    }
+
+    public static WorldProfileConfiguration safeDefaults() {
+        WorldProfileRegistry profiles = new WorldProfileRegistry(
+                List.of(
+                        new WorldProfile("legacy", WorldProfile.Kind.LEGACY),
+                        new WorldProfile("platinum", WorldProfile.Kind.PLATINUM)),
+                Map.of(),
+                "legacy");
+        return new WorldProfileConfiguration(profiles, new FeatureOwnershipRegistry(List.of()));
     }
 
     private static List<FeatureOwnership> parseOwnership(ConfigurationSection root) {
