@@ -145,7 +145,15 @@ public final class QuestService implements Listener {
             p.setLongStatistic(path+"progress",next);
             if(next>=challenge.target())p.setLongStatistic(path+"completed",1);
             long oldExperience=p.experience();int oldLevel=p.level();
-            if(next>=challenge.target())plugin.getProgressionService().addExperience(p,challenge.rewardXp());
+            if(next>=challenge.target()) {
+                try { plugin.getProgressionService().addExperience(p,challenge.rewardXp()); }
+                catch (RuntimeException failure) {
+                    p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);
+                    p.setLongStatistic(path+"completed",oldCompleted);p.setExperience(oldExperience);p.setLevel(oldLevel);
+                    plugin.getLogger().warning("Challenge XP reward could not be applied: "+failure.getMessage());
+                    continue;
+                }
+            }
             AchievementGrant achievement=next>=challenge.target()?stageAchievement(p,"challenge_first"):null;
             if(!persist(player,p)){
                 p.setLongStatistic(path+"period",oldPeriod);p.setLongStatistic(path+"progress",oldProgress);p.setLongStatistic(path+"completed",oldCompleted);
@@ -219,7 +227,17 @@ public final class QuestService implements Listener {
                 p.setLongStatistic("quests."+q.id()+".accepted",0);
             }
             long oldExperience=p.experience();int oldLevel=p.level();
-            if(next>=q.target())plugin.getProgressionService().addExperience(p,q.rewardXp());
+            if(next>=q.target()) {
+                try { plugin.getProgressionService().addExperience(p,q.rewardXp()); }
+                catch (RuntimeException failure) {
+                    p.setLongStatistic("quests."+q.id()+".progress",current);
+                    p.setLongStatistic("quests."+q.id()+".completed",0);
+                    p.setLongStatistic("quests."+q.id()+".accepted",1);
+                    p.setExperience(oldExperience);p.setLevel(oldLevel);
+                    plugin.getLogger().warning("Quest XP reward could not be applied: "+failure.getMessage());
+                    return;
+                }
+            }
             AchievementGrant achievement=next>=q.target()?stageAchievement(p,"first_quest"):null;
             if(!persist(player,p)){
                 p.setLongStatistic("quests."+q.id()+".progress",current);
