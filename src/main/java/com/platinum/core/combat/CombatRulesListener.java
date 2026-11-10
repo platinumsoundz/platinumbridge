@@ -90,12 +90,16 @@ public final class CombatRulesListener implements Listener {
             profile.setLongStatistic(CombatTagService.PROFILE_EXPIRY_KEY, 0L);
             saveTagProfile(player, true);
         }
+        lastPersistedTag.remove(player.getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        if (!tags.isTagged(player.getUniqueId(), System.currentTimeMillis())) return;
+        if (!tags.isTagged(player.getUniqueId(), System.currentTimeMillis())) {
+            lastPersistedTag.remove(player.getUniqueId());
+            return;
+        }
         String policy = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
         if ("clear-tag".equalsIgnoreCase(policy)) {
             tags.clear(player.getUniqueId());
