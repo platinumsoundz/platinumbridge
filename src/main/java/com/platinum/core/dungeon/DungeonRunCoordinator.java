@@ -1,0 +1,185 @@
+package com.platinum.core.dungeon;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Bounded, server-authoritative lifecycle for cooperative dungeon runs.
+ * The coordinator owns no world blocks or entities; encounter adapters attach
+ * their spawned mobs to the shared Encounter Director. Active runs are never
+ * resumed after a restart and therefore cannot replay a reward.
+ */
+public final class DungeonRunCoordinator {
+    public enum State { LOBBY, ACTIVE, COMPLETED, FAILED, CANCELLED, INTERRUPTED }
+    public record Snapshot(String id, String dungeonId, UUID leader, Set<UUID> participants,
+                           int wave, int totalWaves, State state, long createdAt,
+                           long updatedAt, long expiresAt) {
+        public Snapshot { participants = Set.copyOf(participants); }
+    }
+
+    public static final int MAXIMUM_ACTIVE_RUNS = 64;
+    public static final int MAXIMUM_PARTICIPANTS = 5;
+    public static final int MAXIMUM_WAVES = 12;
+    public static final long MINIMUM_TIMEOUT_MILLIS = 60_000L;
+    public static final long MAXIMUM_TIMEOUT_MILLIS = 7_200_000L;
+
+    private final Map<String, MutableRun> runs = new LinkedHashMap<>();
+
+    public synchronized Snapshot create(String id, String dungeonId, UUID leader,
+                                         int totalWaves, long now, long timeoutMillis) {
+        String safeId = normalize(id);
+        String safeDungeon = normalize(dungeonId);
+        if (leader == null || totalWaves < 1 || totalWaves > MAXIMUM_WAVES
+                || now < 0L || timeoutMillis < MINIMUM_TIMEOUT_MILLIS
+                || timeoutMillis > MAXIMUM_TIMEOUT_MILLIS
+                || runs.containsKey(safeId) || activeCount() >= MAXIMUM_ACTIVE_RUNS) return null;
+        long expiresAt;
+        try { expiresAt = Math.addExact(now, timeoutMillis); }
+        catch (ArithmeticException overflow) { return null; }
+        MutableRun run = new MutableRun(safeId, safeDungeon, leader, totalWaves, now, expiresAt);
+        run.participants.add(leader);
+        runs.put(safeId, run);
+        return run.snapshot();
+    }
+
+    public synchronized boolean join(String id, UUID player, long now) {
+        MutableRun run = find(id);
+        if (run == null || player == null || now < 0L || now >= run.expiresAt
+                || run.state != State.LOBBY || run.participants.size() >= MAXIMUM_PARTICIPANTS) return false;
+        return run.participants.add(player);
+    }
+
+    public synchronized boolean leave(String id, UUID player, long now) {
+        MutableRun run = find(id);
+        if (run == null || player == null || now < 0L || run.state == State.COMPLETED
+                || run.state == State.FAILED || run.state == State.CANCELLED
+                || run.state == State.INTERRUPTED || !run.participants.contains(player)) return false;
+        if (player.equals(run.leader)) {
+            run.state = State.CANCELLED;
+            run.updatedAt = now;
+            return true;
+        }
+        run.participants.remove(player);
+        run.updatedAt = now;
+        return true;
+    }
+
+    public synchronized boolean start(String id, UUID actor, long now) {
+        MutableRun run = find(id);
+        if (run == null || actor == null || !actor.equals(run.leader)
+                || run.state != State.LOBBY || now < run.createdAt || now >= run.expiresAt) return false;
+        run.state = State.ACTIVE;
+        run.updatedAt = now;
+        return true;
+    }
+
+    public synchronized boolean advanceWave(String id, long remainingHostiles, long now) {
+        MutableRun run = find(id);
+        if (run == null || run.state != State.ACTIVE || remainingHostiles != 0L
+                || now < run.updatedAt || now >= run.expiresAt || run.wave >= run.totalWaves) return false;
+        run.wave++;
+        run.updatedAt = now;
+        if (run.wave >= run.totalWaves) run.state = State.COMPLETED;
+        return true;
+    }
+
+    public synchronized boolean fail(String id, long now) {
+        MutableRun run = find(id);
+        if (run == null || run.state != State.ACTIVE || now < run.updatedAt) return false;
+        run.state = State.FAILED;
+        run.updatedAt = now;
+        return true;
+    }
+
+    public synchronized List<Snapshot> expire(long now) {
+        if (now < 0L) return List.of();
+        List<Snapshot> expired = new ArrayList<>();
+        for (MutableRun run : runs.values()) {
+            if ((run.state == State.LOBBY || run.state == State.ACTIVE) && now >= run.expiresAt) {
+                run.state = State.INTERRUPTED;
+                run.updatedAt = now;
+                expired.add(run.snapshot());
+            }
+        }
+        prune();
+        return List.copyOf(expired);
+    }
+
+    public synchronized Snapshot snapshot(String id) {
+        MutableRun run = find(id);
+        return run == null ? null : run.snapshot();
+    }
+
+    public synchronized List<Snapshot> activeRuns() {
+        return runs.values().stream()
+                .filter(run -> run.state == State.LOBBY || run.state == State.ACTIVE)
+                .map(MutableRun::snapshot).toList();
+    }
+
+    public synchronized int activeCount() {
+        return (int) runs.values().stream()
+                .filter(run -> run.state == State.LOBBY || run.state == State.ACTIVE).count();
+    }
+
+    /** Clean shutdown interrupts active runs; terminal states remain available for audit. */
+    public synchronized void interruptAll(long now) {
+        for (MutableRun run : runs.values()) {
+            if (run.state == State.LOBBY || run.state == State.ACTIVE) {
+                run.state = State.INTERRUPTED;
+                run.updatedAt = Math.max(run.updatedAt, now);
+            }
+        }
+        prune();
+    }
+
+    private MutableRun find(String id) {
+        try { return runs.get(normalize(id)); }
+        catch (IllegalArgumentException invalid) { return null; }
+    }
+
+    private void prune() {
+        if (runs.size() <= MAXIMUM_ACTIVE_RUNS * 4) return;
+        runs.entrySet().removeIf(entry -> {
+            State state = entry.getValue().state;
+            return state != State.LOBBY && state != State.ACTIVE
+                    && runs.size() > MAXIMUM_ACTIVE_RUNS * 3;
+        });
+    }
+
+    private static String normalize(String value) {
+        if (value == null) throw new IllegalArgumentException("ID is required.");
+        String normalized = value.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!normalized.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
+            throw new IllegalArgumentException("Invalid ID.");
+        }
+        return normalized;
+    }
+
+    private static final class MutableRun {
+        final String id;
+        final String dungeonId;
+        final UUID leader;
+        final int totalWaves;
+        final long createdAt;
+        final long expiresAt;
+        final Set<UUID> participants = new LinkedHashSet<>();
+        int wave;
+        State state = State.LOBBY;
+        long updatedAt;
+
+        MutableRun(String id, String dungeonId, UUID leader, int totalWaves, long createdAt, long expiresAt) {
+            this.id = id; this.dungeonId = dungeonId; this.leader = leader;
+            this.totalWaves = totalWaves; this.createdAt = createdAt;
+            this.updatedAt = createdAt; this.expiresAt = expiresAt;
+        }
+        Snapshot snapshot() {
+            return new Snapshot(id, dungeonId, leader, participants, wave, totalWaves,
+                    state, createdAt, updatedAt, expiresAt);
+        }
+    }
+}
