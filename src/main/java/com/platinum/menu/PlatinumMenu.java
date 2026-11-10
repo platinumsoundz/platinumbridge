@@ -1568,6 +1568,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
+        shop.recoverPending(player);
         List<String> categories = shop.categories();
         Inventory inventory = createInventory(MenuPage.SHOP, 0, ChatColor.DARK_GREEN + "Platinum Marketplace", 54);
         Material[] icons = {Material.GRASS_BLOCK, Material.COOKED_BEEF, Material.DIAMOND,
@@ -1621,6 +1622,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openShopCategory(Player player, int categoryIndex, int page) {
         var shop = plugin.getShopModule().service();
+        shop.recoverPending(player);
         List<String> categories = shop.categories();
         if (categoryIndex < 0 || categoryIndex >= categories.size()) {
             openShop(player);
