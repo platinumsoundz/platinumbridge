@@ -39,6 +39,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // The root command is the ordinary player entry point. Administration
+        // remains available only through the explicitly permission-gated
+        // /platinum admin subcommand.
+        if (args.length > 0 && "admin".equalsIgnoreCase(args[0])) {
+            if (!(sender instanceof Player admin)) {
+                sender.sendMessage("The Platinum admin panel can only be opened in-game.");
+                return true;
+            }
+            if (!requireCapability(admin, "admin.panel")) return true;
+            if (args.length > 1) {
+                admin.sendMessage(ChatColor.YELLOW + "Usage: /platinum admin");
+                return true;
+            }
+            openMain(admin);
+            return true;
+        }
         if (args.length > 0 && "balance".equalsIgnoreCase(args[0])) {
             handleBalance(sender, args);
             return true;
@@ -162,13 +178,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return true;
         }
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Use /platinum in-game to open the control panel.");
+            sender.sendMessage("Use /menu in-game to open the Platinum player menu.");
             return true;
         }
-        if (!requireCapability(player, "admin.panel")) {
+        if (args.length == 0) {
+            player.performCommand("menu");
             return true;
         }
-        openMain(player);
+        player.sendMessage(ChatColor.YELLOW + "Unknown Platinum command. Use /platinum help or /menu.");
         return true;
     }
 
