@@ -174,3 +174,20 @@ This is a deliberately explicit schema allowlist, not validation of every key in
 - Economy audit-write exceptions no longer change the result of an already durable balance transaction. Audit failure is not a reason to report a committed payment as failed and invite a duplicate retry.
 - Focused test additions now total 35 for Batch 2. The additions include unversioned schema-0 profile migration and the rule that FAILED reward transactions remain non-replayable. Tests are committed but not executed in a verified build.
 - Reward-ledger retention/compaction is intentionally not automatic: deleting old idempotency keys could allow old events to pay twice. A future retention design needs a durable event horizon or explicit reconciliation policy.
+
+
+## Batch 3 survival/RPG/environment integration
+
+The current branch now has an elapsed-time survival simulation and a typed configuration allowlist for its safety-sensitive settings.
+
+- `core.survival.tick-seconds`: 5–300 seconds; default 10. Per-minute values are scaled to this interval. This cadence is read at module startup and requires restart to change.
+- `core.survival.features.*`: independent `thirst`, `stamina`, `temperature`, `injuries`, `food-illness` and `world-events` switches. All default to true. The whole module remains separately controlled by `core.modules.survival.enabled`.
+- Existing recipe and event toggles remain separate: `medical-recipes.enabled`, `events.blood-moon-enabled` and `events.acid-rain-enabled`.
+- Per-minute thirst drain, temperature change, injury recovery, infection exposure, food-poisoning recovery and dehydration damage now scale with the configured simulation interval. Bleeding and Acid Rain use explicit independent damage intervals.
+- Configuration validation now covers survival cadence, rates, probabilities, thresholds, durations, protection caps and independent switches. Invalid known values are corrected in memory and reported; YAML is not silently rewritten.
+- Medical treatment persists the changed condition state before consuming a supply; failed persistence restores the in-memory condition snapshot and leaves the supply untouched.
+- Survival player/world tick errors and event HUD failures feed diagnostics. Individual Acid Rain exposure and per-world event processing are isolated.
+- The Nether Star survival page and sidebar HUD show current enabled feature values and indicate disabled mechanics.
+- 9 focused test cases were added/extended for elapsed-time arithmetic and survival config validation. They are committed but not executed in a verified build.
+
+See [Platinum Survival System](PLATINUM_SURVIVAL_SYSTEM.md) and [Survival Core Batch 7](SURVIVAL_CORE_BATCH_7.md). This does not imply full weather ecology, shelter scoring, disease outbreaks, treatment stations or all planned events are implemented.
