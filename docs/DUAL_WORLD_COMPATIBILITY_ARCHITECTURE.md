@@ -204,7 +204,7 @@ Safety and fairness constraints:
 - [x] Define world profiles, scope classes, feature ownership states and safety constraints.
 - [x] Define candidate service boundaries and future Atlas/Scope requirements.
 - [x] Review against current source/config and existing architecture documents.
-- [ ] Owner review before runtime implementation.
+- [x] Owner review before runtime implementation — dual-world and gradual-replacement decisions confirmed.
 
 ### Batch B — read-only inventory and scope audit
 - [x] Inspect current plugin descriptor, configuration and available integration classes.
@@ -220,8 +220,8 @@ See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 - [x] Add explicit world/profile/server provider resolution; missing ownership remains unresolved rather than guessed.
 - [x] Add YAML parsing for profile definitions, world assignments and explicit provider rules.
 - [x] Add safe packaged defaults: unassigned worlds fall back to legacy; no provider ownership is transferred.
-- [x] Author tests for fallback, unknown profiles/providers, duplicate assignments/rules, scope validation and provider precedence.
-- [ ] Run clean build and tests for the exact architecture branch.
+- [x] Author tests for fallback, unknown profiles/providers, duplicate assignments/rules, scope validation, provider precedence, player UUID rules and YAML parsing.
+- [ ] Run clean build and tests for the exact architecture branch (GitHub Actions currently fails before runner assignment; no compile/test result is available).
 - [x] Load validated profiles during plugin startup; old config files without the new keys receive safe legacy defaults.
 - [x] Expose current world profile and explicit ownership lookup to native code without caching stale world context.
 - [x] Add an immutable per-player world context snapshot; callers request a fresh snapshot after world changes.
@@ -281,4 +281,4 @@ This architecture does not:
 
 ## 13. Next action
 
-Complete Batch B as a read-only repository/configuration audit, then present the actual plugin-scope matrix and proposed first adapter for Owner review. Do not start runtime implementation until that review is accepted.
+Complete the Batch C clean build and test gate. Then begin Batch D by confirming the current MineKeep installed-plugin inventory and versions, selecting one low-risk read-only adapter, and reviewing its scope before implementation. The repository-only Batch B audit is complete; actual installed-plugin scope remains unverified. Do not change MineKeep or transfer feature ownership.
