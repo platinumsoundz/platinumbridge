@@ -143,7 +143,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     }
 
     private void recoverJournal() throws IOException {
-        boolean changed = false;
+        int recoveredCount = 0;
         for (EconomyJournal.Entry entry : journal.entries()) {
             String path = transactionPath(entry.transactionId());
             if (data.contains(path + ".id")) {
@@ -164,13 +164,13 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                         + entry.transactionId() + ": stored balance does not match its recorded before-balance.");
             }
             writeTransaction(entry);
-            changed = true;
+            recoveredCount++;
         }
-        if (changed) {
+        if (recoveredCount > 0) {
             try {
                 persist();
-                plugin.getLogger().info("[Economy] Reconciled " + journal.entries().size()
-                        + " journal record(s) into the balance snapshot.");
+                plugin.getLogger().info("[Economy] Reconciled " + recoveredCount
+                        + " missing journal record(s) into the balance snapshot.");
             } catch (RuntimeException failure) {
                 plugin.getLogger().severe("[Economy] Recovered transactions remain durable in the journal, "
                         + "but the balance snapshot could not be refreshed. " + failure.getClass().getSimpleName());
