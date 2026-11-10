@@ -756,6 +756,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(15,button(Material.ARROW,ChatColor.YELLOW+"Undo Last Edit"));
         inventory.setItem(16,button(Material.SPECTRAL_ARROW,ChatColor.YELLOW+"Redo Last Edit"));
         inventory.setItem(17,button(Material.BARRIER,ChatColor.RED+"Discard Edit Session","Reverse edits made since the last Save Changes."));
+        inventory.setItem(18,button(Material.VILLAGER_SPAWN_EGG,ChatColor.GOLD+"Place Village NPCs","Place the quest guide, market trader, blacksmith, guild guide and stable keeper."));
         inventory.setItem(19,button(Material.CHEST,ChatColor.AQUA+"Backup Blueprint","Copy the current blueprint file to a backup."));
         inventory.setItem(20,button(Material.ENDER_CHEST,ChatColor.AQUA+"Restore Blueprint Backup","Restore the saved blueprint file; world blocks are untouched."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
@@ -773,6 +774,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if(slot==15)result=service.undo(player);
         else if(slot==16)result=service.redo(player);
         else if(slot==17)result=service.discard(player);
+        else if(slot==18)result=service.spawnVillageNpcs(player);
         else if(slot==19)result=service.backup(player);
         else if(slot==20)result=service.restoreBackup(player);
         if(result!=null)player.sendMessage((result.success()?ChatColor.GREEN:ChatColor.RED)+result.message());
