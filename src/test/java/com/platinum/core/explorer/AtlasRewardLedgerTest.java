@@ -13,6 +13,19 @@ class AtlasRewardLedgerTest {
     @TempDir Path temporary;
 
     @Test
+    void refusesUnexpectedYamlStructureWithoutOverwritingIt() throws Exception {
+        Path directory = temporary.resolve("atlas");
+        java.nio.file.Files.createDirectories(directory);
+        Path file = directory.resolve("rewards.yml");
+        String original = "other-root: preserve-me\n";
+        java.nio.file.Files.writeString(file, original);
+        AtlasRewardLedger ledger = new AtlasRewardLedger(temporary, Logger.getLogger("AtlasRewardLedgerTest"));
+
+        assertThrows(java.io.IOException.class, ledger::load);
+        assertEquals(original, java.nio.file.Files.readString(file));
+    }
+
+    @Test
     void awardsOnceAndKeepsWorldProfilesSeparate() throws Exception {
         UUID player = UUID.randomUUID();
         AtlasRewardLedger ledger = new AtlasRewardLedger(temporary, Logger.getLogger("AtlasRewardLedgerTest"));
