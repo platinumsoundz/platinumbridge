@@ -1939,13 +1939,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (String profession : service.professions().stream().sorted().toList()) {
             if (index >= slots.length) break;
             var snapshot = service.snapshot(profile, profession);
-            inventory.setItem(slots[index++], button(Material.EXPERIENCE_BOTTLE,
-                    ChatColor.GOLD + profession.substring(0, 1).toUpperCase() + profession.substring(1),
+            String activeJob = service.activeJob(profile);
+            boolean active = profession.equals(activeJob);
+            inventory.setItem(slots[index++], button(active ? Material.GOLDEN_CARROT : Material.EXPERIENCE_BOTTLE,
+                    (active ? ChatColor.GREEN : ChatColor.GOLD)
+                            + profession.substring(0, 1).toUpperCase() + profession.substring(1),
+                    active ? ChatColor.GREEN + "Selected active job" : ChatColor.YELLOW + "Click to select as your active job",
                     ChatColor.GRAY + "Level " + snapshot.level(),
                     ChatColor.GRAY + "Total XP: " + snapshot.totalExperience(),
                     progressBar(snapshot.percentComplete()),
                     snapshot.maximumLevelReached() ? ChatColor.GREEN + "Maximum level"
-                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level"));
+                            : ChatColor.YELLOW + snapshot.experienceRemaining() + " XP to next level",
+                    ChatColor.GRAY + "Active job earns a 25% XP bonus (minimum +1)."));
         }
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back",
                 "Return to your skills."));
@@ -1953,7 +1958,29 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleProfessionsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) openSkills(player);
+        if (slot == BACK_SLOT) { openSkills(player); return; }
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int index = -1;
+        for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
+        if (index < 0 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) { unavailable(player, "Your profession profile is not ready."); return; }
+        var professions = plugin.getProfessionModule().service().professions().stream().sorted().toList();
+        if (index >= professions.size()) return;
+        String selected = professions.get(index);
+        if (plugin.getProfessionModule().service().selectActiveJob(profile, selected)) {
+            try {
+                plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+                player.sendMessage(ChatColor.GREEN + "Active job selected: " + selected + ".");
+            } catch (java.io.IOException failure) {
+                player.sendMessage(ChatColor.RED + "Could not save your active job. Please try again.");
+                plugin.getLogger().warning("[Professions] Could not save active job for "
+                        + player.getUniqueId() + ": " + failure.getMessage());
+            }
+        } else {
+            player.sendMessage(ChatColor.YELLOW + "Your active job is already set. Use a confirmed respec to change your build.");
+        }
+        openProfessions(player);
     }
 
     private static final int[] FORGE_UPGRADE_SLOTS = {10, 12, 14, 16, 19, 21, 23, 25};
