@@ -16,7 +16,7 @@ class FeatureOwnershipRegistryTest {
         FeatureOwnership platinumProfile = FeatureOwnership.profile(
                 "economy", "platinum", FeatureProvider.PLATINUM);
         FeatureOwnership oneWorld = FeatureOwnership.world(
-                "economy", "special_test_world", FeatureProvider.DISABLED);
+                "economy", "special test world", FeatureProvider.DISABLED);
 
         FeatureOwnershipRegistry registry = new FeatureOwnershipRegistry(
                 List.of(server, legacyProfile, platinumProfile, oneWorld));
