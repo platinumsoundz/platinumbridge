@@ -92,3 +92,15 @@ No production or public release action is implied by a development task.
 - Upstream documentation review is recorded in [Third-Party Documentation Review](THIRD_PARTY_DOCUMENTATION_REVIEW.md).
 - Jump and weapon-swing stamina costs have been added to the survival source alongside sprint drain. Config defaults are documented in `src/main/resources/config.yml`; helper tests are added but have not been run.
 - Owner preference: continue meaningful source implementation independently of hosted build automation; keep verification evidence separate and never label untested code as verified or provide an unbuilt JAR.
+
+
+## Reconfigured remaining batches — 2026-11-10
+
+The current remaining delivery order is now explicit:
+- Batch 4 — Economy, shops, marketplace and durable transactions.
+- Batch 5 — Combat, equipment, crafting, gathering and professions.
+- Batch 6 — Onboarding, spawn village, quests, achievements, community, guilds and housing.
+- Batch 7 — World/adventure systems, original creatures, pets, ecology, vehicles and activities.
+- Batch 8 — Java/Bedrock polish, admin/security/operations, backup/restore and private release preparation.
+
+The spawn village is a planned native Paper-world feature for Batch 6. It can place blocks from a first-party blueprint without WorldEdit, but generation must be previewed, confirmed, bounded, protection-aware and reversible. See the Master Roadmap and Master Feature-Gap Register.
