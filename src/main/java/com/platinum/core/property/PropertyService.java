@@ -2,6 +2,7 @@ package com.platinum.core.property;
 
 import com.platinum.Platinum;
 import com.platinum.core.spawn.SpawnVillageSafetyRules;
+import com.platinum.core.combat.CombatTagService;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -139,6 +140,15 @@ public final class PropertyService implements Listener {
         boolean enabled=!y.getBoolean(path,false);y.set(path,enabled);
         return save(y,owner,"property.public_visits",claim.key());
     }
+    private boolean isCombatTagged(Player player) {
+        try {
+            var profile=plugin.getPlayerProfileModule().profiles().get(player.getUniqueId()).orElse(null);
+            return profile==null||profile.longStatistic(CombatTagService.PROFILE_EXPIRY_KEY)>System.currentTimeMillis();
+        } catch(RuntimeException unavailable) {
+            return true;
+        }
+    }
+
     private boolean safeHome(Location location) {
         if(location==null||location.getWorld()==null)return false;
         World world=location.getWorld();
@@ -159,7 +169,8 @@ public final class PropertyService implements Listener {
         return claim!=null&&claim.owner().equals(owner)&&publicVisits(claim)&&safeHome(location);
     }
     public synchronized boolean visitPublicProperty(Player visitor,UUID owner){
-        if(visitor==null||owner==null||visitor.getUniqueId().equals(owner)||!hasPublicHome(owner))return false;
+        if(visitor==null||owner==null||visitor.getUniqueId().equals(owner)
+                ||isCombatTagged(visitor)||!hasPublicHome(owner))return false;
         YamlConfiguration y=load();String path="homes."+owner;World world=Bukkit.getWorld(y.getString(path+".world",""));
         if(world==null)return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
@@ -179,6 +190,7 @@ public final class PropertyService implements Listener {
         return save(y,actor,"property.home.set",claim.key());
     }
     public synchronized boolean teleportHome(Player actor){
+        if(actor==null||isCombatTagged(actor))return false;
         YamlConfiguration y=load();String path="homes."+actor.getUniqueId();World world=Bukkit.getWorld(y.getString(path+".world",""));
         if(world==null||!y.contains(path+".x"))return false;
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
