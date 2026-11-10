@@ -8,6 +8,12 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.block.Block;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -88,8 +94,8 @@ public final class NativeSpawnerService implements Listener {
         EntityType type = parseAllowed(rawType);
         if (type == null) return;
         String owner = state.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
-        if (owner != null && !owner.equals(event.getPlayer().getUniqueId().toString())
-                && !event.getPlayer().hasPermission("platinum.admin")) {
+        if (!SpawnerOwnershipRules.canBreak(owner, event.getPlayer().getUniqueId(),
+                event.getPlayer().hasPermission("platinum.admin"))) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cYou cannot break another player's Platinum spawner.");
             return;
@@ -99,6 +105,37 @@ public final class NativeSpawnerService implements Listener {
         event.setExpToDrop(0);
         event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), createItem(type));
         event.getPlayer().sendMessage("§7Your " + pretty(type) + " spawner has been reclaimed.");
+    }
+
+
+    @EventHandler(ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        event.blockList().removeIf(this::isProtectedSpawner);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        event.blockList().removeIf(this::isProtectedSpawner);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBurn(BlockBurnEvent event) {
+        if (isProtectedSpawner(event.getBlock())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPistonExtend(BlockPistonExtendEvent event) {
+        if (event.getBlocks().stream().anyMatch(this::isProtectedSpawner)) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPistonRetract(BlockPistonRetractEvent event) {
+        if (event.getBlocks().stream().anyMatch(this::isProtectedSpawner)) event.setCancelled(true);
+    }
+
+    private boolean isProtectedSpawner(Block block) {
+        if (block.getType() != Material.SPAWNER || !(block.getState() instanceof TileState state)) return false;
+        return state.getPersistentDataContainer().has(blockTypeKey, PersistentDataType.STRING);
     }
 
     private ItemStack createItem(EntityType type) {
@@ -124,5 +161,21 @@ public final class NativeSpawnerService implements Listener {
     private String pretty(EntityType type) {
         String value = type.name().toLowerCase(java.util.Locale.ROOT);
         return Character.toUpperCase(value.charAt(0)) + value.substring(1);
+    }
+}
+
+
+/** Fail-closed ownership check for tagged Platinum spawners. */
+final class SpawnerOwnershipRules {
+    private SpawnerOwnershipRules() { }
+
+    static boolean canBreak(String owner, java.util.UUID actor, boolean administrator) {
+        if (administrator) return true;
+        if (owner == null || owner.isBlank() || actor == null) return false;
+        try {
+            return java.util.UUID.fromString(owner).equals(actor);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 }
