@@ -462,6 +462,11 @@ public final class SpawnVillageService implements Listener {
     }
     public void shutdown(){
         for(UUID actorId:new ArrayList<>(applyJobs.keySet()))cancelApply(actorId);
+        for(UUID actorId:new ArrayList<>(sessionChanges.keySet())){
+            List<Change> pending=sessionChanges.get(actorId);
+            if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
+        }
+        editing.clear();undo.clear();redo.clear();sessionChanges.clear();cornerOne.clear();cornerTwo.clear();previewedVersion.clear();
     }
 
     public Result backup(Player actor) {
