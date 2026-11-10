@@ -147,6 +147,20 @@ public final class CommunityService implements Listener {
         members.add(actor.getUniqueId().toString());y.set(membersPath,members);y.set(path,invites);
         return save(y,actor,"community.guild.join",guild.toString());
     }
+    public synchronized boolean leaveGuild(Player actor){
+        UUID id=guildId(actor.getUniqueId());if(id==null)return false;
+        YamlConfiguration y=copy();String path="guilds."+id;
+        List<String> members=new ArrayList<>(y.getStringList(path+".members"));
+        members.remove(actor.getUniqueId().toString());
+        if(members.isEmpty())y.set(path,null);
+        else {
+            if(actor.getUniqueId().toString().equals(y.getString(path+".owner"))){
+                String next=members.get(0);y.set(path+".owner",next);
+            }
+            y.set(path+".members",members);
+        }
+        return save(y,actor,"community.guild.leave",id.toString());
+    }
     public synchronized String guildName(UUID member){
         UUID id=guildId(member);return id==null?null:load().getString("guilds."+id+".name");
     }
