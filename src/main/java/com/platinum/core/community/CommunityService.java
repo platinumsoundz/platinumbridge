@@ -368,7 +368,7 @@ public final class CommunityService implements Listener {
         boolean saved=save(y,reporter,"community.report.submit",id);
         if(saved){
             lastReportNanos.put(reporter.getUniqueId(),System.nanoTime());
-            for(Player staff:Bukkit.getOnlinePlayers())if(plugin.getCapabilityService().allows(staff,"moderator.reports.review"))
+            for(Player staff:Bukkit.getOnlinePlayers())if(plugin.getCapabilityService().allows(staff,"moderator.reports.review")||plugin.getCapabilityService().allows(staff,"admin.panel"))
                 staff.sendMessage("§cA new player report is awaiting review in Developer Centre → Player Reports.");
         }
         return saved;
@@ -386,7 +386,7 @@ public final class CommunityService implements Listener {
         return List.copyOf(reports);
     }
     public synchronized boolean resolveReport(Player staff,String id){
-        if(!plugin.getCapabilityService().allows(staff,"moderator.reports.review")||id==null)return false;
+        if((!plugin.getCapabilityService().allows(staff,"moderator.reports.review")&&!plugin.getCapabilityService().allows(staff,"admin.panel"))||id==null)return false;
         YamlConfiguration y=copy();List<Map<?,?>> old=y.getMapList("reports");List<Map<String,Object>> reports=new ArrayList<>();boolean found=false;
         for(Map<?,?> item:old){Map<String,Object> row=new LinkedHashMap<>();item.forEach((k,v)->row.put(String.valueOf(k),v));
             if(id.equals(row.get("id"))&&"OPEN".equalsIgnoreCase(String.valueOf(row.get("status")))){
