@@ -98,10 +98,13 @@ public final class PropertyService implements Listener {
     public synchronized boolean unclaim(Player actor){
         Claim claim=current(actor);if(claim==null||!claim.owner().equals(actor.getUniqueId()))return false;
         YamlConfiguration y=copy();y.set("claims."+claim.key(),null);
-        String homePath="homes."+actor.getUniqueId();
-        if(claim.world().equals(y.getString(homePath+".world"))){
-            double hx=y.getDouble(homePath+".x"),hz=y.getDouble(homePath+".z");
-            if((((int)Math.floor(hx))>>4)==claim.chunkX()&&(((int)Math.floor(hz))>>4)==claim.chunkZ())y.set(homePath,null);
+        ConfigurationSection homes=y.getConfigurationSection("homes");
+        if(homes!=null)for(String playerId:new ArrayList<>(homes.getKeys(false))){
+            String homePath="homes."+playerId;
+            if(claim.world().equals(y.getString(homePath+".world"))){
+                double hx=y.getDouble(homePath+".x"),hz=y.getDouble(homePath+".z");
+                if((((int)Math.floor(hx))>>4)==claim.chunkX()&&(((int)Math.floor(hz))>>4)==claim.chunkZ())y.set(homePath,null);
+            }
         }
         return save(y,actor,"property.unclaim",claim.key());
     }
