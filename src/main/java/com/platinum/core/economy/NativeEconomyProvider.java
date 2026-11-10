@@ -244,7 +244,7 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             if (!same) throw new IllegalArgumentException("Transfer ID was already used with different details.");
             return new EconomyTransferOutcome(EconomyTransferOutcome.Status.DUPLICATE,
                     balance(sender), balance(recipient),
-                    normalizedFee.signum() == 0 ? BigDecimal.ZERO.setScale(2) : balance(feeAccount));
+                    normalizedFee.signum() == 0 || feeAccount == null ? BigDecimal.ZERO.setScale(2) : balance(feeAccount));
         }
 
         BigDecimal senderBefore = balance(sender);
