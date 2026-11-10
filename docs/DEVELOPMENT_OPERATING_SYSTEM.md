@@ -268,3 +268,20 @@ Every batch report must include:
 5. Complete the current player-facing vertical slice.
 6. Expand the current survival/RPG/economy systems.
 7. Introduce vehicles and collectible creatures on the shared content/entity foundation.
+
+
+## Reconfigured delivery batches — 2026-11-10
+
+This refined sequence supersedes the earlier high-level Batch 4–8 labels. See [ROADMAP.md](../ROADMAP.md) and [MASTER_FEATURE_GAP_REGISTER.md](MASTER_FEATURE_GAP_REGISTER.md) for the complete scope.
+
+| Batch | Delivery focus | Main outcomes |
+|---|---|---|
+| 4 | Economy & commerce | Durable ledger, atomic shops, Auto-Sell Chest/spawners, escrow trading, marketplace foundations, economic monitoring |
+| 5 | Combat, equipment & professions | Combat rules, approved gear mastery, armour/repair, bosses, crafting/gathering, professions and anti-exploit |
+| 6 | Player journey & community | Onboarding, handbook, configurable spawn village, quests, achievements, parties/guilds, housing and property |
+| 7 | World, creatures & vehicles | Dungeons/events/exploration, original collectible creatures, pets, ecology, vehicles/garages/racing |
+| 8 | Cross-platform & release operations | Java/Bedrock, touch/accessibility, admin/security, backups/restore, performance, staging and private candidate |
+
+Cross-batch gates: independently configurable features, capability permissions, auditability, GUI integration, bounded performance, persistence/restart recovery, tests and rollback. Keep unfinished transactions and unsafe world mutations disabled until their acceptance criteria pass.
+
+The spawn-village generator is planned for Batch 6. Use native Paper block placement and a versioned first-party blueprint, not a mandatory third-party world-edit dependency. Preview and confirm the footprint, preserve existing builds, enforce per-tick block budgets, respect protection, track original state and provide rollback. Do not build on the live server as part of source development.
