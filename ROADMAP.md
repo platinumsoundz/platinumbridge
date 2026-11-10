@@ -2,7 +2,7 @@
 
 **Current branch:** `feature/standalone-core`  
 **Last status review:** 2026-11-10  
-**Overall status:** Batch 0 through Batch 5 source implementation complete; Batch 6 player journey/community/property source work is in progress; build/runtime/feature verification remains outstanding; release not ready.  
+**Overall status:** Batch 0 through Batch 6 source implementation complete; Batch 7 world/adventure systems is next; build/runtime/feature verification remains outstanding; release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).
 
 ## Product goal
@@ -35,13 +35,13 @@ This roadmap tracks actual code and evidence, not just design documents. A class
 - [x] **Batch 2 — Player journey, persistence and shared content-instance contracts** (source implementation complete).
 - [x] **Batch 3 — Survival, RPG and environment systems** (source implementation complete).
 - [x] **Batch 4 — Economy, shops, trading and durable transactions** (source implementation complete).
-- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).\n- [ ] **Batch 6 — Player journey, spawn village, quests, community and property** (source work in progress; see current checkpoint below).
+- [x] **Batch 5 — Combat, equipment, crafting, gathering and professions** (source implementation complete).\n- [x] **Batch 6 — Player journey, spawn village, quests, community and property** (source implementation complete; verification pending; see [Batch 6 Completion](docs/BATCH_6_COMPLETION.md)).
 
 Batch 3 closes the survival source tranche: elapsed-time simulation math, bounded typed survival configuration, independent thirst/stamina/temperature/injury/food-illness/world-event switches, live Nether Star Admin controls, survival HUD/menu status, persistent-before-consume medical treatment, configurable bleeding and recovery, event cleanup and per-player/world diagnostics isolation. Nine focused tests were added/extended but have not been executed in a verified build. This is source completion, not runtime verification.
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current source batch:** Batch 6 — Player journey, spawn village, quests, community and property.
+**Current source batch:** Batch 7 — World/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities.
 
 ## Phase A — Stabilise the foundation (P0, current)
 
@@ -473,3 +473,16 @@ Pure unit tests have been added for guild XP thresholds, challenge period bounda
 The moderator workflow now includes a `platinum.moderator` parent role with opt-in warn/mute/kick/tempban/report child permissions, reason-recorded actions, persistent mutes, Paper profile time-limited bans, staff activity history, and a Nether Star report/history view. Moderator sanctions cannot target operators, administrators or developers; administrator capability is the explicit override. Moderators can select a target and sanction from the Nether Star GUI, then enter the reason privately in chat; `/platinum moderate` remains a staff shortcut.
 
 **Batch 6 is not complete yet.** Remaining source scope includes guild bank, title unlocks/selections and cosmetic achievement rewards, and GUI/property end-to-end acceptance. Guild bank is held until the economy supports an atomic two-account transfer; separate withdraw/deposit calls are not safe enough for a crash-resilient bank. Build, runtime and feature verification remain separate. No JAR, release, merge or live MineKeep change is authorised.
+
+
+## Batch 6 completion — 2026-11-10
+
+Batch 6 source implementation is complete for its scoped player journey, configurable spawn village/editor, quests/challenges/achievements, friends/parties/guilds, mailbox/reports/moderation and property systems. Achievement title unlocks and selection are now profile-backed and exposed through the Nether Star Title Collection. Achievement cosmetic entitlements are persisted as canonical owned-content IDs.
+
+Two deliberate deferrals preserve transaction and presentation safety:
+- **Guild bank:** move to the economy transaction extension. Do not chain a withdraw and deposit; a guild bank requires one durable atomic two-account transfer with replay/recovery tests.
+- **Cosmetic visuals/equipping:** move to the presentation/resource-pack batch. Current achievement rewards grant persistent collection ownership only.
+
+The property, community, spawn editor and title GUI workflows still require disposable Paper staging acceptance. The focused Batch 6 tests are committed but not executed in a verified build. No clean build, JAR, runtime verification, merge, release or MineKeep change is claimed. See [Batch 6 Completion](docs/BATCH_6_COMPLETION.md).
+
+**Next source batch:** Batch 7 — world/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities.
