@@ -59,7 +59,7 @@
 
 ## Next
 
-Batch 14 — companions and vehicles. Batch 13 can be treated as source-complete, but not runtime-verified or release-ready.
+Batch 15 is now source-complete; Batch 16 is next. Batch 14 — companions and vehicles — remains ON HOLD. Batch 13 can be treated as source-complete, but not runtime-verified or release-ready.
 
 
 **Source status:** complete. **Verification remains open:** no successful build, executed test suite, JAR, or Paper runtime acceptance is claimed. No deployment, merge, or MineKeep change was made.
