@@ -61,4 +61,18 @@ class CharacterBuildServiceTest {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         assertThrows(IllegalArgumentException.class, () -> builds.unlock(profile, "not-real"));
     }
+    @Test void failedSaveSnapshotCanRestoreOnlyBuildOwnedChoices() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLevel(11);
+        profile.setLongStatistic("manual.ability.unlock", 1L);
+        var before = builds.snapshot(profile);
+        builds.unlock(profile, "endurance");
+        builds.selectSpecialisation(profile, "scout");
+        builds.respec(profile, true);
+        builds.restore(profile, before);
+        assertFalse(builds.isUnlocked(profile, "endurance"));
+        assertTrue(builds.specialisation(profile).isEmpty());
+        assertEquals(1L, profile.longStatistic("manual.ability.unlock"));
+    }
+
 }
