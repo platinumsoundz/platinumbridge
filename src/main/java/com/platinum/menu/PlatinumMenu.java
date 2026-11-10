@@ -672,7 +672,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner only)."));
         inventory.setItem(22,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Send Mail","Choose an online player, then type a short message in chat."));
         if(plugin.getConfig().getBoolean("core.community.reports.enabled",true))inventory.setItem(24,button(Material.PAPER,ChatColor.RED+"Report a Player","Choose a player and submit a private report for staff review."));
-        if(plugin.getCapabilityService().allows(player,"moderator.reports.review"))inventory.setItem(25,button(Material.WRITABLE_BOOK,ChatColor.DARK_RED+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
+        if(canReviewReports(player))inventory.setItem(25,button(Material.WRITABLE_BOOK,ChatColor.DARK_RED+"Moderator • Review Reports","Private report inbox. This does not grant admin or developer access."));
         if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,ChatColor.GOLD+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
@@ -693,7 +693,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
         if(slot==22){openCommunityPlayers(player,"mail");return;}
         if(slot==24&&plugin.getConfig().getBoolean("core.community.reports.enabled",true)){openCommunityPlayers(player,"report");return;}
-        if(slot==25&&plugin.getCapabilityService().allows(player,"moderator.reports.review")){openReports(player);return;}
+        if(slot==25&&canReviewReports(player)){openReports(player);return;}
         if(slot==18&&canViewModerationHistory(player)){openModerationHistory(player);return;}
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
@@ -852,7 +852,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(12,button(Material.COMPARATOR,ChatColor.GOLD+"Admin & RPG Systems","Open feature and server controls."));
         if(plugin.getCapabilityService().allows(player,"developer.diagnostics"))
             inventory.setItem(14,button(Material.REDSTONE,ChatColor.RED+"Diagnostics","Review warnings, errors and recovery status."));
-        if(plugin.getCapabilityService().allows(player,"moderator.reports.review")&&moduleEnabled("community")
+        if(canReviewReports(player)&&moduleEnabled("community")
                 &&plugin.getConfig().getBoolean("core.community.reports.enabled",true))
             inventory.setItem(16,button(Material.PAPER,ChatColor.RED+"Player Reports","Review and resolve private player reports."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
@@ -864,7 +864,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==10&&moduleEnabled("spawn-village")){openSpawnVillage(player,0);return;}
         if(slot==12&&plugin.getCapabilityService().allows(player,"admin.panel")){openRpgSystems(player);return;}
         if(slot==14&&plugin.getCapabilityService().allows(player,"developer.diagnostics")){openDiagnostics(player,0,"");}
-        if(slot==16&&plugin.getCapabilityService().allows(player,"moderator.reports.review")&&moduleEnabled("community"))openReports(player);
+        if(slot==16&&canReviewReports(player)&&moduleEnabled("community"))openReports(player);
+    }
+    private boolean canReviewReports(Player player){
+        return plugin.getCapabilityService().allows(player,"admin.panel")
+                ||plugin.getCapabilityService().allows(player,"moderator.reports.review");
     }
     private boolean canViewModerationHistory(Player player){
         return plugin.getCapabilityService().allows(player,"admin.panel")
@@ -892,7 +896,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openReports(Player player){
-        if(!plugin.getCapabilityService().allows(player,"moderator.reports.review")||!moduleEnabled("community")){openMain(player);return;}
+        if(!canReviewReports(player)||!moduleEnabled("community")){openMain(player);return;}
         var reports=plugin.getCommunityModule().service().openReports();
         List<String> ids=new ArrayList<>();for(var report:reports)ids.add(report.id());
         Inventory inventory=createInventory(MenuPage.REPORTS,0,ChatColor.DARK_RED+"Open Player Reports",54,String.join(",",ids));
@@ -910,7 +914,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         catch(IllegalArgumentException failure){return raw;}
     }
     private void handleReportsClick(Player player,String payload,int slot){
-        if(!plugin.getCapabilityService().allows(player,"moderator.reports.review")){openMain(player);return;}
+        if(!canReviewReports(player)){openMain(player);return;}
         if(slot==49){if(plugin.getCapabilityService().allows(player,"admin.panel")||plugin.getCapabilityService().allows(player,"developer.tools"))openDeveloperCentre(player);else openCommunity(player);return;}
         int index=slot-9;if(index<0||index>=36||payload==null)return;
         List<String> ids=payload.isBlank()?List.of():List.of(payload.split(","));
