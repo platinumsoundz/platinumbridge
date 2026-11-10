@@ -247,7 +247,10 @@ public final class SpawnVillageService implements Listener {
         if(location==null||location.getWorld()==null||!location.getWorld().getWorldBorder().isInside(location))return false;
         Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
         return feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()
-                &&!floor.isPassable()&&!floor.isLiquid();
+                &&!floor.isPassable()&&!floor.isLiquid()
+                &&!SpawnVillageSafetyRules.isHazardous(feet.getType())
+                &&!SpawnVillageSafetyRules.isHazardous(head.getType())
+                &&!SpawnVillageSafetyRules.isHazardous(floor.getType());
     }
 
     public Result giveRegionWand(Player actor){
