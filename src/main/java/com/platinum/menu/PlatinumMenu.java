@@ -878,6 +878,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Platinum Level: " + profile.level(),
                 "Total Platinum XP: " + profile.experience(),
                 "Owned Sleeves: " + profile.ownedSleeves().size(),
+                "Owned content definitions: " + profile.ownedContent().size(),
+                "Unique owned content instances: " + profile.contentInstances().size(),
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None")));
         inventory.setItem(12, button(Material.PAPER, ChatColor.LIGHT_PURPLE + "Sleeve Loadout",
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None"),
