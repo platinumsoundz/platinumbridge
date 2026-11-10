@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Durable friends, party, guild and mailbox foundation. */
+/** Durable social, guild, moderation and mailbox services. */
 public final class CommunityService implements Listener {
     public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
     public record GuildInfo(UUID id,String name,int level,long xp,String role,long nextLevelXp) { }
