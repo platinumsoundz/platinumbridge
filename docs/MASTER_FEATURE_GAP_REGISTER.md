@@ -356,3 +356,10 @@ The Batch 6 spawn-village scope must include a dedicated Nether Star Developer C
 ### Staff roles and moderator workflow — explicit design direction
 
 The community/admin roadmap must provide a least-privilege staff role between player and administrator. A moderator may handle player reports, chat/player conduct, warnings, mutes, kicks and time-limited bans where authorised; review evidence and staff history; and help host approved community events. Moderators do not automatically receive owner, operator, console, file, economy-edit, configuration, world-backup/restore or Developer Centre permissions. Spawn-village editing remains a dedicated developer capability. All staff actions are permission-checked, reason-recorded and audited; sensitive/permanent actions can require senior review. Roles are configurable and revocable, and staff activity is visible to the owner.
+
+
+## Batch 5 source implementation note — 2026-11-10
+
+Combat/equipment/crafting/gathering/profession foundations have now been added to `feature/standalone-core`: combat tagging and safe-zone PvP rules, neutral-by-default elemental affinities, optional matching armour bonuses, Platinum Sword Fighting mastery, boss rank/phase/telegraph/contribution/bonus-loot foundations, bounded optional vein mining/tree felling, and eleven profile-backed professions surfaced in the Nether Star Skills UI.
+
+This updates the source status only. Safe-zone coordinates are not populated; armour bonuses, chain gathering and boss-rank generation remain disabled; boss loot tables are empty; elemental modifiers remain neutral. Existing Forge upgrades, vanilla repair and enchanting skill hooks are reused rather than creating an unapproved weapon catalogue. The committed tests are unexecuted and Paper staging acceptance remains outstanding.
