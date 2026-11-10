@@ -244,7 +244,8 @@ public final class SpawnVillageService implements Listener {
         }
         changes.clear();
         undo.get(id).clear();
-        redo.get(id).clear();
+        redo.get(id).clear();touch(id);
+        audit(player,"spawn_village.edit.discard","edit-session","SUCCESS","reverted:"+reverted);
         return new Result(true, "Discarded the current edit session; " + reverted + " block change(s) reversed.", reverted);
     }
 
@@ -270,6 +271,7 @@ public final class SpawnVillageService implements Listener {
             }
         }
         try {
+            backupExistingBlueprint();
             YamlConfiguration yaml = loadBlueprints();
             int version = yaml.getInt("latest-version", 0) + 1;
             yaml.set("latest-version", version);
@@ -322,6 +324,7 @@ public final class SpawnVillageService implements Listener {
                 || (int)row.get("z") >= region.maxZ()-region.minZ()+1
                 || (int)row.get("y") >= region.maxY()-region.minY()+1);
         try {
+            backupExistingBlueprint();
             YamlConfiguration yaml=loadBlueprints();
             int version=yaml.getInt("latest-version",0)+1;
             yaml.set("latest-version",version);
@@ -467,6 +470,28 @@ public final class SpawnVillageService implements Listener {
             if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
         }
         editing.clear();undo.clear();redo.clear();sessionChanges.clear();cornerOne.clear();cornerTwo.clear();previewedVersion.clear();
+    }
+
+    public Result restorePreviousVersion(Player actor){
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
+        YamlConfiguration yaml=loadBlueprints();int current=yaml.getInt("latest-version",0);
+        List<Integer> versions=new ArrayList<>();
+        var section=yaml.getConfigurationSection("versions");if(section!=null)for(String key:section.getKeys(false))try{int value=Integer.parseInt(key);if(value<current)versions.add(value);}catch(NumberFormatException ignored){}
+        if(versions.isEmpty())return new Result(false,"No earlier blueprint version is available.",0);
+        int previous=versions.stream().max(Integer::compareTo).orElse(0);
+        yaml.set("latest-version",previous);
+        try{saveAtomic(yaml,blueprintFile);previewedVersion.remove(actor.getUniqueId());
+            audit(actor,"spawn_village.blueprint.restore_previous","version:"+previous,"SUCCESS","previous version selected; world unchanged");
+            return new Result(true,"Blueprint version "+previous+" selected. Preview it before applying; the world was not changed.",0);
+        }catch(IOException failure){return new Result(false,"Previous blueprint version could not be selected.",0);}
+    }
+    private void backupExistingBlueprint()throws IOException{
+        if(!blueprintFile.exists())return;
+        Files.createDirectories(backupFile.toPath().getParent());
+        Path temp=backupFile.toPath().resolveSibling(backupFile.getName()+".tmp");
+        Files.copy(blueprintFile.toPath(),temp,StandardCopyOption.REPLACE_EXISTING);
+        try{Files.move(temp,backupFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
+        catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temp,backupFile.toPath(),StandardCopyOption.REPLACE_EXISTING);}
     }
 
     public Result backup(Player actor) {
