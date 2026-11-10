@@ -14,6 +14,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -51,6 +56,8 @@ public final class PropertyService implements Listener {
     public synchronized boolean claim(Player actor){
         if(!plugin.getConfig().getBoolean("core.properties.enabled",true))return false;
         if(current(actor)!=null)return false;
+        try { var spawn=plugin.getSpawnVillageModule().service().bounds(); if(spawn!=null&&spawn.contains(actor.getLocation()))return false; }
+        catch(RuntimeException ignored) { }
         YamlConfiguration y=load();ConfigurationSection claims=y.getConfigurationSection("claims");
         int owned=0;
         if(claims!=null)for(String id:claims.getKeys(false))
@@ -66,7 +73,7 @@ public final class PropertyService implements Listener {
     }
     public synchronized boolean unclaim(Player actor){
         Claim claim=current(actor);if(claim==null||!claim.owner().equals(actor.getUniqueId()))return false;
-        YamlConfiguration y=load();y.set("claims."+claim.key(),null);return save(y,actor,"property.unclaim",claim.key());
+        YamlConfiguration y=load();y.set("claims."+claim.key(),null);\n        String homePath="homes."+actor.getUniqueId();\n        if(claim.world().equals(y.getString(homePath+".world"))){\n            double hx=y.getDouble(homePath+".x"),hz=y.getDouble(homePath+".z");\n            if((((int)Math.floor(hx))>>4)==claim.chunkX()&&(((int)Math.floor(hz))>>4)==claim.chunkZ())y.set(homePath,null);\n        }\n        return save(y,actor,"property.unclaim",claim.key());
     }
     public synchronized boolean trust(Player owner,UUID target){
         Claim claim=current(owner);if(claim==null||!claim.owner().equals(owner.getUniqueId())||target.equals(owner.getUniqueId()))return false;
@@ -118,6 +125,20 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onBlockExplosion(BlockExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
+    @EventHandler(ignoreCancelled=true)
+    public void onBurn(BlockBurnEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
+    @EventHandler(ignoreCancelled=true)
+    public void onSpread(BlockSpreadEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
+    @EventHandler(ignoreCancelled=true)
+    public void onFluid(BlockFromToEvent event){if(claimAt(event.getToBlock().getLocation())!=null)event.setCancelled(true);}
+    @EventHandler(ignoreCancelled=true)
+    public void onPistonExtend(BlockPistonExtendEvent event){
+        for(Block block:event.getBlocks())if(claimAt(block.getLocation())!=null||claimAt(block.getRelative(event.getDirection()).getLocation())!=null){event.setCancelled(true);return;}
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onPistonRetract(BlockPistonRetractEvent event){
+        for(Block block:event.getBlocks())if(claimAt(block.getLocation())!=null||claimAt(block.getRelative(event.getDirection()).getLocation())!=null){event.setCancelled(true);return;}
+    }
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
