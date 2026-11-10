@@ -51,6 +51,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "debug".equalsIgnoreCase(args[0])) {
+            handleDebug(sender, args);
+            return true;
+        }
         if (args.length > 0 && "plugins".equalsIgnoreCase(args[0])) {
             handlePluginInventory(sender);
             return true;
@@ -199,6 +203,92 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    /** Console-first, read-only diagnostics. Player use requires developer diagnostics access. */
+    private void handleDebug(CommandSender sender, String[] args) {
+        if (sender instanceof Player && !requireCapability(sender, "developer.diagnostics")) return;
+        if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(LEGACY_GOLD + "PlatinumBridge Debug (read-only)");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug menu");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug modules");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug health");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug test menu");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum debug test commands");
+            sender.sendMessage(LEGACY_GRAY + "Console can run these checks without joining the server.");
+            return;
+        }
+        String section = args[1].toLowerCase(java.util.Locale.ROOT);
+        if ("test".equals(section)) {
+            if (args.length != 3) {
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum debug test <menu|commands>");
+                return;
+            }
+            if ("menu".equalsIgnoreCase(args[2])) {
+                debugMenu(sender, true);
+            } else if ("commands".equalsIgnoreCase(args[2])) {
+                debugCommands(sender);
+            } else {
+                sender.sendMessage(LEGACY_YELLOW + "Unknown test. Use menu or commands.");
+            }
+            return;
+        }
+        switch (section) {
+            case "menu" -> debugMenu(sender, false);
+            case "modules" -> handleModuleDiagnostics(sender);
+            case "health" -> handleHealthDiagnostics(sender);
+            default -> {
+                sender.sendMessage(LEGACY_GOLD + "PlatinumBridge Debug Summary");
+                debugCommands(sender);
+                debugMenu(sender, false);
+                var registry = plugin.getModuleRegistry();
+                if (registry == null) {
+                    sender.sendMessage(LEGACY_RED + "Module registry: NOT INITIALIZED");
+                } else {
+                    long failed = registry.snapshots().stream().filter(m ->
+                            m.state() == com.platinum.core.module.ModuleState.FAILED).count();
+                    long blocked = registry.snapshots().stream().filter(m ->
+                            m.state() == com.platinum.core.module.ModuleState.BLOCKED).count();
+                    sender.sendMessage(LEGACY_GRAY + "Modules: " + registry.snapshots().size()
+                            + " registered | " + failed + " failed | " + blocked + " blocked");
+                }
+                sender.sendMessage(LEGACY_GRAY + "Use /platinum debug help for individual checks.");
+            }
+        }
+    }
+
+    private void debugMenu(CommandSender sender, boolean test) {
+        PlatinumMenu menu = plugin.getPlatinumMenu();
+        boolean menuReady = menu != null;
+        org.bukkit.command.PluginCommand root = plugin.getCommand("platinum");
+        boolean commandReady = root != null && root.getExecutor() != null;
+        sender.sendMessage(LEGACY_GOLD + (test ? "Menu practice test" : "Menu diagnostics"));
+        sender.sendMessage((menuReady ? LEGACY_GREEN : LEGACY_RED) + "Menu service: "
+                + (menuReady ? "INITIALIZED" : "MISSING"));
+        sender.sendMessage((commandReady ? LEGACY_GREEN : LEGACY_RED) + "/platinum command binding: "
+                + (commandReady ? "REGISTERED" : "MISSING"));
+        sender.sendMessage(LEGACY_GRAY + "Main inventory target: 27 slots (valid indices 0-26)");
+        sender.sendMessage(LEGACY_GRAY + "Marketplace button: slot 9 (valid)");
+        if (menuReady && commandReady) {
+            sender.sendMessage(LEGACY_GREEN + "Static menu prerequisites passed.");
+            sender.sendMessage(LEGACY_YELLOW + "A console cannot open a player inventory; final GUI rendering still requires an in-game check.");
+        } else {
+            sender.sendMessage(LEGACY_RED + "Menu cannot be considered ready. Check startup logs for menu construction or command binding failures.");
+        }
+        sender.sendMessage(LEGACY_DARK_GRAY + "Read-only: no inventory opened and no player data changed.");
+    }
+
+    private void debugCommands(CommandSender sender) {
+        sender.sendMessage(LEGACY_GOLD + "Platinum command registration");
+        for (String name : List.of("platinum", "menu")) {
+            org.bukkit.command.PluginCommand registered = plugin.getCommand(name);
+            boolean ready = registered != null && registered.getExecutor() != null;
+            sender.sendMessage((ready ? LEGACY_GREEN : LEGACY_RED) + "/" + name + ": "
+                    + (registered == null ? "NOT DECLARED IN plugin.yml"
+                    : registered.getExecutor() == null ? "NO EXECUTOR" : "REGISTERED"));
+        }
+        sender.sendMessage(LEGACY_GRAY + "This checks Bukkit command binding, not player permissions.");
+    }
 
     private void handleModeration(CommandSender sender,String[] args){
         if(!(sender instanceof Player moderator)){sender.sendMessage(LEGACY_RED+"Moderation actions must be performed in-game by an authorised staff member.");return;}
