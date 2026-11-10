@@ -21,6 +21,7 @@ public final class ExplorerModule implements PlatinumModule {
     private DiscoveryService discoveryService;
     private AtlasScanScheduler<org.bukkit.Chunk> scanScheduler;
     private AtlasLandmarkCatalog landmarkCatalog;
+    private AtlasRewardLedger rewardLedger;
 
     @Override
     public String id() {
@@ -54,6 +55,22 @@ public final class ExplorerModule implements PlatinumModule {
         }
         discoveryService = new DiscoveryService(discoveries, discoveryStore,
                 context.plugin().getLogger());
+        rewardLedger = new AtlasRewardLedger(context.plugin().getDataFolder().toPath(),
+                context.plugin().getLogger());
+        try {
+            rewardLedger.load();
+        } catch (IOException failure) {
+            if (context.diagnostics() != null) {
+                context.diagnostics().record(DiagnosticSeverity.ERROR, id(),
+                        DiagnosticPhase.BOOTSTRAP,
+                        "Atlas reward ledger could not be loaded; rewards are disabled for this session.",
+                        failure);
+            } else {
+                context.plugin().getLogger().severe("[Atlas] Reward ledger could not be loaded: "
+                        + failure.getMessage());
+            }
+            rewardLedger = null;
+        }
         scanBudget = AtlasScanBudget.conservativeDefaults();
         scanScheduler = new AtlasScanScheduler<>(
                 new BukkitLoadedChunkSource(world ->
@@ -69,7 +86,9 @@ public final class ExplorerModule implements PlatinumModule {
             try {
                 landmarkCatalog = AtlasLandmarkCatalog.load(
                         context.plugin().getConfig().getConfigurationSection("core.atlas"));
-                context.registerListener(new AtlasLandmarkListener(context, landmarkCatalog, discoveryService));
+                context.registerListener(new AtlasLandmarkListener(context, landmarkCatalog, discoveryService, rewardLedger,
+                        Math.max(0L, Math.min(1_000_000L, context.plugin().getConfig()
+                                .getLong("core.atlas.reward-points-per-discovery", 1L)))));
                 context.plugin().getLogger().info("[Atlas] Loaded " + landmarkCatalog.size()
                         + " configured landmarks; discovery still requires explicit Platinum ownership.");
             } catch (RuntimeException invalidCatalog) {
@@ -114,6 +133,11 @@ public final class ExplorerModule implements PlatinumModule {
     public AtlasScanScheduler<org.bukkit.Chunk> scanScheduler() {
         if (scanScheduler == null) throw new IllegalStateException("Explorer module is not enabled.");
         return scanScheduler;
+    }
+
+    public AtlasRewardLedger rewardLedger() {
+        if (rewardLedger == null) throw new IllegalStateException("Atlas reward ledger is unavailable.");
+        return rewardLedger;
     }
 
     public AtlasLandmarkCatalog landmarkCatalog() {
