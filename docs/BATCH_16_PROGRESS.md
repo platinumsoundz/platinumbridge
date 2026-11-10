@@ -3,7 +3,7 @@
 **Status:** IN PROGRESS — first integration slice committed; source review and remaining feature work continue.  
 **Branch:** `feature/standalone-core`  
 **Date:** 2026-11-10  
-**Latest source checkpoint:** `1d38f14d167e3f957152f20d6cb9c345b1fa8040`  
+**Latest source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`  
 **Batch 14:** ON HOLD by Owner decision. Do not start companions or vehicles.
 
 ## Delivered in the first slice
@@ -33,6 +33,7 @@
 ### Property protection and integration
 - Property claims now declare their Community module dependency, required for guild-linked claim access.
 - Added claim fire-ignition protection: unattributed fire and fire started by untrusted players cannot ignite blocks inside claims; trusted builders retain normal use.
+- Centralized property-home/public-visit destination checks for loaded chunks, world borders, safe footing and hazard materials. Property-home and public-visit teleports are blocked while the moving player is combat tagged.
 - Unclaiming is refused while persistent furniture displays remain in the chunk, preventing furniture from being orphaned outside claim protection.
 - Added focused tests for claim ignition policy.
 - Nether Star property UI explains the furniture cleanup requirement.
