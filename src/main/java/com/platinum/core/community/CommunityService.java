@@ -173,7 +173,7 @@ public final class CommunityService implements Listener {
         UUID id=guildId(member);if(id==null)return null;YamlConfiguration y=load();String path="guilds."+id;
         String role=y.getString(path+".roles."+member,y.getString(path+".owner","").equals(member.toString())?"owner":"member");
         int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));long xp=Math.max(0,y.getLong(path+".xp",0));
-        return new GuildInfo(id,y.getString(path+".name","Guild"),level,xp,role,level*100L);
+        return new GuildInfo(id,y.getString(path+".name","Guild"),level,xp,role,GuildProgression.nextLevelThreshold(level));
     }
     public synchronized boolean toggleGuildOfficer(Player owner,UUID target){
         UUID id=guildId(owner.getUniqueId());if(id==null||!owner.getUniqueId().toString().equals(load().getString("guilds."+id+".owner")))return false;
@@ -187,9 +187,8 @@ public final class CommunityService implements Listener {
         if(amount<=0||!plugin.getConfig().getBoolean("core.community.enabled",true))return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
         YamlConfiguration y=copy();String path="guilds."+id;long xp=Math.max(0,y.getLong(path+".xp",0));
         int level=Math.max(1,Math.min(10,y.getInt(path+".level",1)));
-        long boundedXp=Math.min(1_000_000_000L,xp);long addition=Math.min(1000,amount);
-        long next=boundedXp>1_000_000_000L-addition?1_000_000_000L:boundedXp+addition;int newLevel=level;
-        while(newLevel<10&&next>=newLevel*100L)newLevel++;
+        long next=GuildProgression.addXp(xp,amount);
+        int newLevel=GuildProgression.levelFor(next);
         y.set(path+".xp",next);y.set(path+".level",newLevel);
         return save(y,member,"community.guild.progress",id.toString());
     }
