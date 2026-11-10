@@ -19,6 +19,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.entity.Item;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
@@ -71,6 +73,11 @@ public final class SurvivalModule implements PlatinumModule {
     private final EventDirectorService eventDirector = new EventDirectorService();
     private EventDirectorStore eventDirectorStore;
     private NamespacedKey eventMobKey;
+    private NamespacedKey eventDropKey;
+    private NamespacedKey eventDropExpiryKey;
+    private final Set<UUID> supplyDropSpawnAttempted = new HashSet<>();
+    private static final long SUPPLY_DROP_LIFETIME_MILLIS = 600_000L;
+    private static final int MAX_SUPPLY_DROP_ITEMS = 3;
     private final Map<UUID, Long> lastHordeWave = new HashMap<>();
     private final Map<UUID, EventDirectorService.Status> announcedEventStatuses = new HashMap<>();
     private static final int MAX_HORDE_MOBS_PER_EVENT = 20;
@@ -215,6 +222,13 @@ public final class SurvivalModule implements PlatinumModule {
         this.identities = itemModule.identities();
         this.eventDirectorStore = new EventDirectorStore(context.plugin().getDataFolder().toPath());
         this.eventMobKey = new NamespacedKey(context.plugin(), "event-mob-id");
+        this.eventDropKey = new NamespacedKey(context.plugin(), "event-drop-id");
+        this.eventDropExpiryKey = new NamespacedKey(context.plugin(), "event-drop-expiry");
+        for (EventDirectorService.Snapshot snapshot : eventDirector.snapshots()) {
+            if (snapshot.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP
+                    && snapshot.status() != EventDirectorService.Status.WARNING
+                    && snapshot.status() != EventDirectorService.Status.SCHEDULED) supplyDropSpawnAttempted.add(snapshot.plan().id());
+        }
         try {
             if (eventDirectorStore.loadInto(eventDirector)) {
                 context.plugin().getLogger().info("[Survival] Restored event director schedule and participation history.");
@@ -566,13 +580,14 @@ public final class SurvivalModule implements PlatinumModule {
                     && !context.plugin().getConfig().getBoolean("core.survival.event-types." + typeKey, false)) {
                 eventDirector.cancel(id);
                 cleanupHordeMobs(id);
+                cleanupSupplyDrops(id);
                 continue;
             }
             if (snapshot.status() == EventDirectorService.Status.PAUSED
                     || snapshot.status() == EventDirectorService.Status.RESOLUTION
                     || snapshot.status() == EventDirectorService.Status.COMPLETED
                     || snapshot.status() == EventDirectorService.Status.CANCELLED) {
-                if (previous != snapshot.status()) cleanupHordeMobs(id);
+                if (previous != snapshot.status()) { cleanupHordeMobs(id); cleanupSupplyDrops(id); }
                 lastHordeWave.remove(id);
                 continue;
             }
@@ -589,12 +604,14 @@ public final class SurvivalModule implements PlatinumModule {
                     case BLIZZARD -> applyBlizzard(snapshot);
                     case HEATWAVE -> applyHeatwave(snapshot);
                     case TOXIC_FOG -> applyToxicFog(snapshot);
+                    case SUPPLY_DROP -> spawnSupplyDrop(snapshot);
                     default -> { }
                 }
             }
         }
         announcedEventStatuses.keySet().retainAll(currentIds);
         lastHordeWave.keySet().retainAll(currentIds);
+        supplyDropSpawnAttempted.retainAll(currentIds);
     }
 
     private void announceEvent(EventDirectorService.Snapshot snapshot, ModuleContext context) {
@@ -783,6 +800,48 @@ public final class SurvivalModule implements PlatinumModule {
         }).toList();
     }
 
+
+    private void spawnSupplyDrop(EventDirectorService.Snapshot snapshot) {
+        UUID eventId = snapshot.plan().id();
+        if (!supplyDropSpawnAttempted.add(eventId)) return;
+        EventDirectorService.Region region = snapshot.plan().region();
+        World world = Bukkit.getWorld(region.worldId());
+        if (world == null) return;
+        int x = region.minX() + (region.maxX() - region.minX()) / 2;
+        int z = region.minZ() + (region.maxZ() - region.minZ()) / 2;
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) return;
+        int y = Math.max(region.minY(), Math.min(region.maxY(), world.getHighestBlockYAt(x, z) + 1));
+        if (y <= world.getMinHeight() || y >= world.getMaxHeight()) return;
+        org.bukkit.Location location = new org.bukkit.Location(world, x + 0.5D, y, z + 0.5D);
+        Material[] supplies = {Material.CHEST, Material.WATER_BUCKET, Material.GOLDEN_APPLE};
+        for (int i = 0; i < Math.min(MAX_SUPPLY_DROP_ITEMS, supplies.length); i++) {
+            try {
+                Item dropped = world.dropItem(location, new ItemStack(supplies[i], 1));
+                dropped.setPickupDelay(20);
+                dropped.getPersistentDataContainer().set(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING, eventId.toString());
+                dropped.getPersistentDataContainer().set(eventDropExpiryKey, org.bukkit.persistence.PersistentDataType.LONG,
+                        System.currentTimeMillis() + SUPPLY_DROP_LIFETIME_MILLIS);
+            } catch (RuntimeException failure) { reportFailure("supply drop spawn", null, failure); break; }
+        }
+    }
+    private void cleanupSupplyDrops(UUID eventId) {
+        if (eventDropKey == null) return;
+        String id = eventId.toString();
+        for (World world : Bukkit.getWorlds()) for (Item item : world.getEntitiesByClass(Item.class)) {
+            if (id.equals(item.getPersistentDataContainer().get(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING))) item.remove();
+        }
+    }
+    private void cleanupAllSupplyDrops() {
+        if (eventDropKey == null) return;
+        for (World world : Bukkit.getWorlds()) for (Item item : world.getEntitiesByClass(Item.class)) {
+            if (item.getPersistentDataContainer().has(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING)) item.remove();
+        }
+    }
+    private void expireSupplyDrop(Item item) {
+        Long expires = item.getPersistentDataContainer().get(eventDropExpiryKey, org.bukkit.persistence.PersistentDataType.LONG);
+        if (expires != null && expires <= System.currentTimeMillis()) item.remove();
+    }
+
     private int spawnHordeWave(EventDirectorService.Snapshot snapshot, long now, ModuleContext context,
                                int current, int global) {
         UUID eventId = snapshot.plan().id();
@@ -905,6 +964,7 @@ public final class SurvivalModule implements PlatinumModule {
     private void tickEvents(ModuleContext context) {
         if (!isFeatureEnabled("world-events")) {
             cleanupAllEventMobs();
+            cleanupAllSupplyDrops();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 clearEventBar(player, "event:blood-moon");
                 clearEventBar(player, "event:acid-rain");
@@ -918,6 +978,7 @@ public final class SurvivalModule implements PlatinumModule {
             processEventDirector(context, now);
         } else {
             cleanupAllEventMobs();
+            cleanupAllSupplyDrops();
         }
         if (!context.plugin().getConfig().getBoolean("core.survival.events.blood-moon-enabled", true)) {
             bloodMoons.clear();
@@ -1495,8 +1556,49 @@ public final class SurvivalModule implements PlatinumModule {
             }
         }
 
+
+        @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+        public void onSupplyDropPickup(EntityPickupItemEvent event) {
+            Item item = event.getItem();
+            if (eventDropKey == null) return;
+            String ownerText = item.getPersistentDataContainer().get(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING);
+            if (ownerText == null) return;
+            expireSupplyDrop(item);
+            if (!item.isValid()) { event.setCancelled(true); return; }
+            try {
+                UUID eventId = UUID.fromString(ownerText);
+                EventDirectorService.Snapshot owner = eventDirector.get(eventId);
+                if (owner.status() != EventDirectorService.Status.ACTIVE || owner.plan().kind() != EventDirectorService.Kind.SUPPLY_DROP) {
+                    event.setCancelled(true); item.remove(); return;
+                }
+                Player player = event.getEntity();
+                if (recordEventContribution(eventId, player, "supply.pickup." + item.getUniqueId().toString().replace("-", ""), 1.0D, 60_000L)) {
+                    player.sendMessage("§aSupply recovered: +1 event contribution.");
+                }
+            } catch (IllegalArgumentException invalidId) { event.setCancelled(true); item.remove(); }
+        }
+
         @EventHandler
         public void onChunkLoad(ChunkLoadEvent event) {
+            if (eventDropKey != null) {
+                for (org.bukkit.entity.Entity entity : event.getChunk().getEntities()) {
+                    if (!(entity instanceof Item item)) continue;
+                    String ownerText = item.getPersistentDataContainer().get(eventDropKey, org.bukkit.persistence.PersistentDataType.STRING);
+                    if (ownerText == null) continue;
+                    expireSupplyDrop(item);
+                    if (!item.isValid()) continue;
+                    boolean keep = false;
+                    try {
+                        EventDirectorService.Snapshot owner = eventDirector.get(UUID.fromString(ownerText));
+                        keep = owner.status() == EventDirectorService.Status.ACTIVE
+                                && owner.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP
+                                && moduleContext.plugin().getConfig().getBoolean("core.survival.event-director.enabled", false)
+                                && isFeatureEnabled("world-events")
+                                && moduleContext.plugin().getConfig().getBoolean("core.survival.event-types.supply-drop", false);
+                    } catch (IllegalArgumentException ignored) { }
+                    if (!keep) item.remove();
+                }
+            }
             if (eventMobKey == null) return;
             for (org.bukkit.entity.Entity entity : event.getChunk().getEntities()) {
                 if (!(entity instanceof org.bukkit.entity.Zombie zombie)) continue;
