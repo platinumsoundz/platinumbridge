@@ -94,12 +94,8 @@ public final class MarketplaceService implements Listener {
         try {
             ledger.createListing(id, seller.getUniqueId(), seller.getName(), category,
                     price, now, expiresAt, sourceSlot, snapshot);
-            ItemStack marked = snapshot.clone();
-            var meta = marked.getItemMeta();
-            if (meta == null) throw new IllegalStateException("Item metadata is unavailable for escrow.");
-            meta.getPersistentDataContainer().set(escrowKey, PersistentDataType.STRING, id);
-            marked.setItemMeta(meta);
-            seller.getInventory().setItem(sourceSlot, marked);
+            // The durable listing snapshot is committed before the source slot is cleared.
+            // A restart between these operations is resolved from PREPARED state on join.
             seller.getInventory().setItem(sourceSlot, null);
             ledger.activate(id);
             seller.updateInventory();
