@@ -27,6 +27,22 @@ public final class MobDifficultyRules {
                 clamp(safeRankDamage * levelMultiplier * presetMultiplier, 0.1D, 5.0D, 1.0D));
     }
 
+    public static int calculateLevel(int baseLevel, int maximumLevel,
+                                     double distanceFromSpawn, int blocksPerLevel,
+                                     long depthBelowSeaLevel, int depthBlocksPerLevel) {
+        int base = Math.max(1, Math.min(100, baseLevel));
+        int maximum = Math.max(base, Math.min(100, maximumLevel));
+        int distanceStep = Math.max(1, Math.min(1_000_000, blocksPerLevel));
+        int depthStep = Math.max(1, Math.min(1_000_000, depthBlocksPerLevel));
+        long remaining = maximum - (long) base;
+        double safeDistance = Double.isFinite(distanceFromSpawn)
+                ? Math.max(0.0D, distanceFromSpawn) : 0.0D;
+        long distanceBonus = Math.min(remaining, (long) Math.floor(safeDistance / distanceStep));
+        remaining -= distanceBonus;
+        long depthBonus = Math.min(remaining, Math.max(0L, depthBelowSeaLevel) / depthStep);
+        return (int) (base + distanceBonus + depthBonus);
+    }
+
     public static double presetMultiplier(String preset) {
         if (preset == null) return 1.0D;
         return switch (preset.trim().toLowerCase(java.util.Locale.ROOT)) {
