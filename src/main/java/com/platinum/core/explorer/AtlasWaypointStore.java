@@ -93,6 +93,15 @@ public final class AtlasWaypointStore {
         return true;
     }
 
+    public synchronized java.util.Optional<AtlasWaypoint> find(
+            String world, String profile, UUID playerId, String name) {
+        if (playerId == null) return java.util.Optional.empty();
+        String normalized = AtlasWaypoint.normalizeName(name);
+        String key = world.toLowerCase(java.util.Locale.ROOT) + "|"
+                + profile.toLowerCase(java.util.Locale.ROOT) + "|" + playerId + "|" + normalized;
+        return java.util.Optional.ofNullable(waypoints.get(key));
+    }
+
     public synchronized List<AtlasWaypoint> list(String world, String profile, UUID playerId) {
         return waypoints.values().stream().filter(item -> item.playerId().equals(playerId)
                 && item.world().equalsIgnoreCase(world)
