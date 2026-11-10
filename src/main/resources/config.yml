@@ -13,6 +13,7 @@ core:
       max-z: -1
     maximum-blueprint-blocks: 32768
     apply-blocks-per-tick: 100
+    edit-idle-timeout-seconds: 600
   quests:
     enabled: true
   community:
