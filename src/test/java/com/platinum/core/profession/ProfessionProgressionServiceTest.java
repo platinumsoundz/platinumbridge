@@ -10,6 +10,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ProfessionProgressionServiceTest {
     @Test
+    void defaultProfessionCatalogueIncludesEnchantingProgression() {
+        ProfessionProgressionService service = new ProfessionProgressionService(
+                100L, 50L, 100, ProfessionProgressionService.DEFAULT_PROFESSIONS);
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertTrue(service.professions().contains("enchanting"));
+        var change = service.award(profile, "enchanting", 3L);
+        assertEquals(3L, change.after().totalExperience());
+    }
+
+    @Test
     void awardsProfileBackedXpAndCalculatesLevelProgress() {
         ProfessionProgressionService service = new ProfessionProgressionService(
                 100L, 50L, 100, Set.of("miner"));
