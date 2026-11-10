@@ -17,7 +17,7 @@ PlatinumBridge is the shared gameplay and integration foundation for **Platinum 
 
 The intended delivery is **one plugin JAR with internally separated modules**. This is an active development project, not a published or production-ready release.
 
-> **Current status:** Batch 0–3 source implementation is complete on `feature/standalone-core`; Batch 4 is in progress (durable economy journal, restart-aware shop purchases/sales, Auto-Sell Chest retry identity, spawner protection and persistent trade escrow source committed). The committed tests have not been executed in a verified build, and there is no verified JAR or clean target-server boot. Do not install an unverified build on the live MineKeep server.
+> **Current status:** Batch 0–5 source implementation is complete on `feature/standalone-core`, including durable economy/trade foundations and the first connected combat, equipment, gathering and profession systems. Focused tests are committed but have not been executed in a verified build; there is no verified JAR or clean target-server boot. Several safety-sensitive options remain disabled or neutral by default. Do not install an unverified build on the live MineKeep server.
 
 ---
 
