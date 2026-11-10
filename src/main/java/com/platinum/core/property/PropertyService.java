@@ -76,8 +76,9 @@ public final class PropertyService implements Listener {
     public synchronized boolean claim(Player actor){
         if(!plugin.getConfig().getBoolean("core.properties.enabled",true))return false;
         if(current(actor)!=null)return false;
+        World world=actor.getWorld();int cx=actor.getLocation().getBlockX()>>4,cz=actor.getLocation().getBlockZ()>>4;
         if(plugin.getConfig().getBoolean("core.modules.spawn-village.enabled",true)&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){
-            try { var spawn=plugin.getSpawnVillageModule().service().bounds(); if(spawn!=null&&spawn.contains(actor.getLocation()))return false; }
+            try { var spawn=plugin.getSpawnVillageModule().service().bounds(); if(spawn!=null&&spawn.intersectsChunk(world,cx,cz))return false; }
             catch(RuntimeException unavailable) { return false; }
         }
         YamlConfiguration y=copy();ConfigurationSection claims=y.getConfigurationSection("claims");
@@ -85,7 +86,6 @@ public final class PropertyService implements Listener {
         if(claims!=null)for(String id:claims.getKeys(false))
             if(actor.getUniqueId().toString().equals(y.getString("claims."+id+".owner")))owned++;
         if(owned>=maximumClaims())return false;
-        World world=actor.getWorld();int cx=actor.getLocation().getBlockX()>>4,cz=actor.getLocation().getBlockZ()>>4;
         String key=key(world,cx,cz);if(y.contains("claims."+key))return false;
         String path="claims."+key;
         y.set(path+".owner",actor.getUniqueId().toString());y.set(path+".world",world.getName());
