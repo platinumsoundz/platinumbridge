@@ -9,9 +9,9 @@ import java.io.IOException;
 import java.util.logging.Logger;
 
 /**
- * Owns the safe foundations for Atlas discovery and Explorer's Scope.
- * Scanning and player-facing activation remain disabled until world ownership
- * and staging acceptance are verified.
+ * Owns Atlas persistence, explicit landmark discovery and Explorer's Scope.
+ * Player-facing listeners are opt-in and ownership-gated. Automatic chunk
+ * scanning remains inactive until a verified protection adapter is available.
  */
 public final class ExplorerModule implements PlatinumModule {
     private DiscoveryRegistry discoveries;
