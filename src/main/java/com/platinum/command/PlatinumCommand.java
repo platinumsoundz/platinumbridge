@@ -59,6 +59,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleTradeCommand(sender, args);
             return true;
         }
+        if (args.length > 0 && "moderate".equalsIgnoreCase(args[0])) {
+            handleModeration(sender,args);
+            return true;
+        }
         if (args.length > 0 && "survival".equalsIgnoreCase(args[0])) {
             handleSurvival(sender, args);
             return true;
@@ -152,6 +156,66 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+    private void handleModeration(CommandSender sender,String[] args){
+        if(!(sender instanceof Player moderator)){sender.sendMessage(ChatColor.RED+"Moderation actions must be performed in-game by an authorised staff member.");return;}
+        if(args.length<2||"help".equalsIgnoreCase(args[1])){
+            sender.sendMessage(ChatColor.GOLD+"Platinum Moderator Tools");
+            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate warn <online-player> <reason>");
+            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");
+            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate unmute <player-name>");
+            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate kick <online-player> <reason>");
+            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <player-name> <hours> <reason>");
+            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate unban <player-name>");
+            sender.sendMessage(ChatColor.GRAY+"Each action requires its own moderator permission and a 10-300 character reason.");
+            return;
+        }
+        if(!plugin.getConfig().getBoolean("core.community.enabled",true)
+                ||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+                ||plugin.getModuleRegistry().stateOf("community")!=com.platinum.core.module.ModuleState.ENABLED){
+            moderator.sendMessage(ChatColor.RED+"Community moderation is unavailable.");return;
+        }
+        String action=args[1].toLowerCase(java.util.Locale.ROOT);
+        var service=plugin.getCommunityModule().service();boolean success=false;
+        switch(action){
+            case "warn","kick" -> {
+                String capability=action.equals("warn")?"moderator.players.warn":"moderator.players.kick";
+                if(!requireCapability(moderator,capability))return;
+                if(args.length<4){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate "+action+" <online-player> <reason>");return;}
+                Player target=Bukkit.getPlayerExact(args[2]);
+                if(target==null){moderator.sendMessage(ChatColor.RED+"That player must be online.");return;}
+                String reason=String.join(" ",java.util.Arrays.copyOfRange(args,3,args.length));
+                success=action.equals("warn")?service.warn(moderator,target,reason):service.kick(moderator,target,reason);
+            }
+            case "mute" -> {
+                if(!requireCapability(moderator,"moderator.players.mute"))return;
+                if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");return;}
+                Player target=Bukkit.getPlayerExact(args[2]);if(target==null){moderator.sendMessage(ChatColor.RED+"That player must be online.");return;}
+                long minutes;try{minutes=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(ChatColor.RED+"Enter a whole number of minutes (1-10080).");return;}
+                String reason=String.join(" ",java.util.Arrays.copyOfRange(args,4,args.length));
+                success=service.mute(moderator,target,minutes,reason);
+            }
+            case "unmute" -> {
+                if(!requireCapability(moderator,"moderator.players.mute"))return;
+                if(args.length!=3){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate unmute <player-name>");return;}
+                success=service.unmute(moderator,args[2]);
+            }
+            case "tempban" -> {
+                if(!requireCapability(moderator,"moderator.players.tempban"))return;
+                if(args.length<5){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <player-name> <hours> <reason>");return;}
+                long hours;try{hours=Long.parseLong(args[3]);}catch(NumberFormatException invalid){moderator.sendMessage(ChatColor.RED+"Enter a whole number of hours (1-720).");return;}
+                String reason=String.join(" ",java.util.Arrays.copyOfRange(args,4,args.length));
+                success=service.tempBan(moderator,args[2],hours,reason);
+            }
+            case "unban" -> {
+                if(!requireCapability(moderator,"moderator.players.tempban"))return;
+                if(args.length!=3){moderator.sendMessage(ChatColor.YELLOW+"/platinum moderate unban <player-name>");return;}
+                success=service.unban(moderator,args[2]);
+            }
+            default -> {moderator.sendMessage(ChatColor.RED+"Unknown moderation action. Use /platinum moderate help.");return;}
+        }
+        if(!success)moderator.sendMessage(ChatColor.RED+"Moderation action was not completed. Check permissions, target, reason length and duration.");
+    }
 
     private void handleSurvival(CommandSender sender, String[] args) {
         if (args.length == 1 || "status".equalsIgnoreCase(args[1])) {
