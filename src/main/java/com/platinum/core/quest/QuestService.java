@@ -70,10 +70,6 @@ public final class QuestService implements Listener {
             new Challenge("weekly_archaeology","Careful Excavator","Investigate five suspicious sand or gravel sites this week.","archaeology","weekly",5,120,Material.BRUSH),
             new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.CHEST),
             new Challenge("weekly_courier","Community Courier","Send five messages through the Platinum Mailbox this week.","deliver_item","weekly",5,75,Material.PAPER));
-    private static final Map<String, Set<String>> QUEST_PREREQUISITES = Map.of(
-            "archaeology", Set.of("explore_biome"),
-            "treasure_hunter", Set.of("archaeology"),
-            "complete_dungeon", Set.of("treasure_hunter"));
     private static final List<Quest> QUESTS=List.of(
             new Quest("gather_wood","First Supplies","Gather five logs to prepare the village.",Material.OAK_LOG,5,30),
             new Quest("monster_hunter","Village Protector","Defeat three hostile monsters.",Material.IRON_SWORD,3,50),
@@ -144,11 +140,11 @@ public final class QuestService implements Listener {
     }
     private Quest find(String id){return QUESTS.stream().filter(q->q.id().equals(id)).findFirst().orElse(null);}
     private boolean prerequisitesMet(PlayerProfile profile,String questId) {
-        return QUEST_PREREQUISITES.getOrDefault(questId, Set.of()).stream()
-                .allMatch(id -> profile.longStatistic("quests." + id + ".completed") == 1L);
+        return QuestPrerequisiteRules.isAvailable(questId,
+                id -> profile.longStatistic("quests." + id + ".completed") == 1L);
     }
     public List<String> prerequisites(String questId) {
-        return List.copyOf(QUEST_PREREQUISITES.getOrDefault(questId, Set.of()));
+        return QuestPrerequisiteRules.prerequisites(questId);
     }
     public List<AchievementState> achievements(Player player){
         PlayerProfile p=profile(player);return ACHIEVEMENTS.stream().map(a->new AchievementState(a,p.longStatistic("achievements."+a.id())==1)).toList();
