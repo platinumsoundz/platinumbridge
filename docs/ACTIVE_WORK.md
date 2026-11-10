@@ -8,7 +8,7 @@
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
 **Batch 4 first source slice commit:** `21bee6610d0d9d3dedf533582b3afd81976c5260`  
 **Batch 4 recovery-log correction:** `9930454d7c61f3a4be655741931a4ee040af85a5`  
-**Batch 5 source completion commit:** `c940173ecf80d9bc9d04dc58e6e9d0b7fb1424c6`
+**Batch 5 source completion commit:** `c2aca6d7738de8397685ea52a9d976e886a8c745`
 
 ## Owner rules
 
@@ -329,7 +329,7 @@ Next stage is verification and defect correction, not production activation. Kee
 - **Damage and equipment:** the existing Platinum Sword continues to scale through Fighting mastery; an optional matching four-piece armour set mitigation modifier is available but disabled by default; elemental/environmental damage multipliers are configurable and neutral (1.0) by default.
 - **Boss encounters:** persistent health-threshold phases for vanilla bosses and entities marked with the native `boss` mob rank; target-acquisition warnings; bounded player contribution tracking with a maximum 50 Fighting XP total per encounter; configurable bonus loot tables, empty by default.
 - **Mob rank integration:** the existing native rank roller now recognises the `boss` rank. Boss rank spawning remains disabled by default; its chance and health/damage multipliers are configurable.
-- **Gathering:** optional bounded vein mining and tree felling use the player's normal `breakBlock` path so each extra block still produces a normal block-break event for protection plugins. Both actions require sneaking and are disabled by default pending staging acceptance; chain size/radius are bounded.
+- **Gathering:** optional bounded vein mining and tree felling use the player's normal `breakBlock` path so each extra block still produces a normal block-break event for protection plugins. Both actions require sneaking, survival/adventure mode and a preferred tool; they are disabled by default pending staging acceptance, and chain size/radius are bounded.
 - **Professions:** eleven profile-backed tracks (blacksmith, engineer, chef, alchemist, hunter, farmer, miner, fisher, merchant, explorer and forager), with configurable XP and anti-farm cooldowns. Rewards are linked to mining, mature crop harvest, logs/leaves, fishing, hostile kills, crafting, furnace refining, anvil repair, smithing, potion use, exploration and completed Marketplace purchases/sales.
 - **Player UI:** the Skills page in the Nether Star menu now links to a profession progress page. The Admin & Developer Systems page also links to a Combat, Equipment & Professions control page for live feature switches (safe zones, boss phases, elemental affinities, armour bonuses, gathering, professions, boss-rank spawns, plugin teleports and logout policy). The page respects independent feature toggles.
 - **Equipment progression:** the existing Forge upgrade identity and enchanting skill paths remain the native upgrade/enchantment foundation; vanilla anvil/grindstone repair is preserved. No new melee weapon catalogue was introduced.
