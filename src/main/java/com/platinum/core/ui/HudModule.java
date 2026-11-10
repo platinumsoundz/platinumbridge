@@ -361,13 +361,14 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                 if (profile == null) {
                     lines.add(ChatColor.GRAY + "Skills loading...");
                 } else {
+                    var skillProfile = profile;
                     List<String> skillIds = new ArrayList<>(plugin.getSkillProgressionModule().service().skills());
                     skillIds.sort((first, second) -> Integer.compare(
-                            skillLevel(profile, second), skillLevel(profile, first)));
+                            skillLevel(skillProfile, second), skillLevel(skillProfile, first)));
                     int shown = 0;
                     for (String skillId : skillIds) {
                         if (shown >= 3) break;
-                        var snapshot = plugin.getSkillProgressionModule().service().snapshot(profile, skillId);
+                        var snapshot = plugin.getSkillProgressionModule().service().snapshot(skillProfile, skillId);
                         lines.add(ChatColor.GRAY + titleCase(skillId) + ": " + ChatColor.WHITE
                                 + snapshot.level() + ChatColor.DARK_GRAY + " • "
                                 + ChatColor.YELLOW + String.format(java.util.Locale.ROOT, "%.0f%%", snapshot.percentComplete()));
