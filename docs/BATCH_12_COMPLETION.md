@@ -2,7 +2,7 @@
 
 **Completed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Source implementation checkpoint:** `39fdd32aa7c6130443758127c7137c631edc3ba1`  
+**Source implementation checkpoint:** `97853cf3050cca4c53c75422aac0d6987d7dc67f`  
 **Verification:** OPEN — no successful clean build, executed test suite, verified JAR or runtime acceptance is claimed.
 
 ## Delivered source scope
@@ -36,7 +36,7 @@ Added/extended test source covers Event Director lifecycle and persistence, cont
 - Java/Bedrock display, Paper runtime behaviour, restart recovery and player acceptance still require hands-on testing.
 
 ## Verification and release gate
-- Latest inspected Gradle run `42788090530` and Maven run `42788090967` failed before any job steps were exposed (empty step lists); no compiler/test diagnostics or artifacts were produced.
+- Latest inspected Gradle run `42788256630` and Maven run `42788283608` failed before any job steps were exposed (empty step lists); no compiler/test diagnostics or artifacts were produced.
 - Focused tests are committed as source but have not been executed in a verified build.
 - No verified clean build, JAR/checksum, Paper boot, event runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 - No merge, release, deployment, live MineKeep change, production configuration change or player-data migration was performed.
