@@ -616,6 +616,11 @@ public final class SurvivalModule implements PlatinumModule {
                         subtitle = "§eCarry water and watch your thirst";
                         message = "§6A heatwave is approaching. Water bottles help you endure it and earn contribution.";
                     }
+                    case TOXIC_FOG -> {
+                        title = "§2Toxic fog warning";
+                        subtitle = "§aGet under a solid roof; carry milk";
+                        message = "§2Toxic fog is approaching. Solid roofs reduce exposure; milk is a countermeasure.";
+                    }
                     default -> {
                         title = "§cIncoming event";
                         subtitle = "§ePrepare your defences";
@@ -634,6 +639,10 @@ public final class SurvivalModule implements PlatinumModule {
                     case HEATWAVE -> {
                         subtitle = "§6Stay hydrated";
                         message = "§6The heatwave is active. Your body temperature and thirst will rise.";
+                    }
+                    case TOXIC_FOG -> {
+                        subtitle = "§2Avoid exposure";
+                        message = "§2Toxic fog is active. A solid roof reduces infection pressure; drinking milk earns contribution.";
                     }
                     default -> {
                         subtitle = "§c" + snapshot.plan().kind().name().replace('_', ' ');
