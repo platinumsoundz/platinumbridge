@@ -148,6 +148,7 @@ public final class ConfigSchema {
             new Rule("core.survival.event-director.maximum-region-blocks", Kind.INTEGER, 1, 65536, 65536),
             new Rule("core.survival.event-director.action-cooldown-ms", Kind.LONG, 250, 60000, 2000L),
             new Rule("core.survival.event-director.minimum-reward-contribution", Kind.DECIMAL, 0, 10000, 10.0D),
+            new Rule("core.survival.event-director.reward-xp", Kind.LONG, 0, 10000, 50L),
             new Rule("core.survival.event-types.zombie-horde", Kind.BOOLEAN, 0, 1, false),
             new Rule("core.survival.event-types.supply-drop", Kind.BOOLEAN, 0, 1, false),
             new Rule("core.survival.event-types.blizzard", Kind.BOOLEAN, 0, 1, false),
