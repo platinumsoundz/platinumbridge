@@ -144,7 +144,7 @@ public final class ConfigSchema {
             new Rule("core.survival.features.food-illness", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.survival.features.world-events", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.survival.event-director.enabled", Kind.BOOLEAN, 0, 1, false),
-            new Rule("core.survival.event-director.max-scheduled-events", Kind.INTEGER, 1, 64, 32),
+            new Rule("core.survival.event-director.max-scheduled-events", Kind.INTEGER, 1, 32, 32),
             new Rule("core.survival.event-director.maximum-region-blocks", Kind.INTEGER, 1, 65536, 65536),
             new Rule("core.survival.event-director.action-cooldown-ms", Kind.LONG, 250, 60000, 2000L),
             new Rule("core.survival.event-director.minimum-reward-contribution", Kind.DECIMAL, 0, 10000, 10.0D),
