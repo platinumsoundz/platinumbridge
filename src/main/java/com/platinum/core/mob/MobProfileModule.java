@@ -193,8 +193,28 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         long depth = Math.max(0L, (long) monster.getWorld().getSeaLevel() - monster.getLocation().getBlockY());
         double depthFactor = config.getBoolean("core.mobs.scaling.by-depth", false)
                 ? 1.0D + Math.min(0.25D, (depth / 64.0D) * 0.02D) : 1.0D;
-        double event = config.getBoolean("core.mobs.scaling.by-events", false)
-                ? config.getDouble("core.mobs.scaling.event-multiplier", 1.0D) : 1.0D;
+        double event = 1.0D;
+        if (config.getBoolean("core.mobs.scaling.by-events", false)) {
+            event = config.getDouble("core.mobs.scaling.event-multiplier", 1.0D);
+            try {
+                var platinum = (Platinum) plugin;
+                for (var active : platinum.getSurvivalModule().eventDirector().snapshots()) {
+                    if (active.status() != com.platinum.core.survival.EventDirectorService.Status.ACTIVE) continue;
+                    var region = active.plan().region();
+                    var location = monster.getLocation();
+                    if (!region.worldId().equals(monster.getWorld().getUID())
+                            || location.getBlockX() < region.minX() || location.getBlockX() > region.maxX()
+                            || location.getBlockY() < region.minY() || location.getBlockY() > region.maxY()
+                            || location.getBlockZ() < region.minZ() || location.getBlockZ() > region.maxZ()) continue;
+                    String eventKey = active.plan().kind().name().toLowerCase(java.util.Locale.ROOT)
+                            .replace('_', '-');
+                    event = config.getDouble("core.mobs.scaling.event-multipliers." + eventKey, event);
+                    break;
+                }
+            } catch (RuntimeException ignored) {
+                // An unavailable event service leaves the configured neutral/global factor in place.
+            }
+        }
         double progression = 1.0D;
         double party = 1.0D;
         if (config.getBoolean("core.mobs.scaling.by-player-progression", false)
