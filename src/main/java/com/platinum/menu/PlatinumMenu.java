@@ -57,10 +57,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int PROGRESS_SLOT = 14;
     private static final int SURVIVAL_SLOT = 15;
     private static final int SLEEVE_COLLECTION_SLOT = 16;
-    private static final int FORGE_SLOT = 17;
-    private static final int TRADE_SLOT = 13;
-    private static final int SWORD_SLOT = 20;
-    private static final int SLEEVE_TEST_SLOT = 22;
+    private static final int FORGE_SLOT = 5;
+    private static final int TRADE_SLOT = 6;
+    private static final int SWORD_SLOT = 7;
+    private static final int SLEEVE_TEST_SLOT = 8;
     private static final int BACK_SLOT = 22;
     private static final int UNEQUIP_SLOT = 16;
     private static final int[] SLEEVE_SLOTS = {10, 11, 12, 13, 14};
