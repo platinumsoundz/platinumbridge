@@ -1,6 +1,6 @@
 # PlatinumBridge — Mob Behaviour, Movement and Difficulty Specification
 
-**Status:** Persistent mob rank/level metadata and three bounded movement behaviour slices have source implementations; build/runtime verification remains outstanding.  
+**Status:** Persistent mob rank/level metadata, three bounded movement behaviour slices and deterministic capped rank/level/preset composition have source implementations; build/runtime verification remains outstanding.  
 **Date:** 2026-11-09  
 **Scope:** Native Paper implementation. No third-party gameplay plugin dependency.
 
@@ -74,6 +74,17 @@ Player level or gear may be an optional **small** influence, not the sole source
 - Adaptive: uses configured world/region/biome/depth/event rules within explicit minimum and maximum levels.
 
 Presets must not silently change the vanilla World difficulty setting. They are Platinum encounter rules and can be configured independently.
+
+### Implemented difficulty composition slice (Batch 13)
+
+The current native profile layer persists rank and level once on the mob. When `core.mobs.rank-scaling.enabled` is enabled, the first scaling pass now composes:
+- Configured rank health and damage multipliers.
+- A small per-level health/damage contribution, default 1% per level above level 1.
+- The server preset multiplier: Relaxed 0.90, Standard/Adaptive 1.00, Challenging 1.10, Brutal 1.20.
+
+The pure `MobDifficultyRules` helper validates unknown rank/preset values and clamps all outputs. Level contribution is capped at 1.25 by default; final health and damage multipliers are capped at 8.0 and 5.0 respectively. The existing persistent scaled marker prevents repeated application after chunk reload. Both the overall mob system and rank scaling remain disabled by default.
+
+This is the first deterministic composition slice, not the full adaptive model. World/biome/event/party/player progression modifiers, per-world overrides, archetype templates, pack behaviour and Encounter Director integration remain future Batch 13 work. Unit test source exists but has not been executed in a verified build.
 
 ## 4. Configuration and operator control
 
