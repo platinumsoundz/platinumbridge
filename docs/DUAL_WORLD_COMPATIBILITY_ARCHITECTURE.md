@@ -203,15 +203,17 @@ Safety and fairness constraints:
 - [x] Record the confirmed dual-world and gradual-replacement decisions.
 - [x] Define world profiles, scope classes, feature ownership states and safety constraints.
 - [x] Define candidate service boundaries and future Atlas/Scope requirements.
-- [ ] Review against current source/config and existing architecture documents.
+- [x] Review against current source/config and existing architecture documents.
 - [ ] Owner review before runtime implementation.
 
 ### Batch B — read-only inventory and scope audit
-- [ ] Inspect current plugin descriptor, configuration and available integration classes.
-- [ ] Produce a verified inventory of installed/expected legacy plugins and versions (do not infer installation from historical references).
-- [ ] Classify each plugin's real scope and API capabilities.
-- [ ] Record data owners and conflict risks.
-- [ ] No plugin config or runtime changes.
+- [x] Inspect current plugin descriptor, configuration and available integration classes.
+- [x] Record repository-visible legacy/reference plugins and historical integration findings.
+- [x] Record data owners and conflict risks visible from current source.
+- [x] Confirmed that actual MineKeep installed-plugin versions and real per-world/global scope remain unverified.
+- [x] No plugin config or runtime changes.
+
+See [Legacy Plugin Scope Audit](LEGACY_PLUGIN_SCOPE_AUDIT.md).
 
 ### Batch C — contracts and configuration design
 - [ ] Define WorldProfile and FeatureOwnership value models.
