@@ -202,7 +202,7 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Shop purchases: persistent PREPARED/PAID/DELIVERED/CANCELLED order ledger with serialized item snapshot, economy journal reconciliation, temporary item receipt marker and join-time retry for paid deliveries. Inventory-full orders remain pending rather than being silently refunded or discarded.
 - Auto-Sell Chests: deterministic location/sequence/content transaction IDs; payout before stock clear; duplicate committed retries finish the clear without a second credit.
 - Spawners: existing native owner-tagged whitelist and reclaim path retained; explosion/piston protection and anti-farm acceptance remain to be finished.
-- Player trading: module remains unregistered and `core.modules.trade.enabled: false`; existing in-memory escrow is explicitly not safe for public use. Durable two-player escrow is still a Batch 4 exit requirement.
+- Player trading: TradeModule is registered but explicitly disabled by `core.modules.trade.enabled: false`; the Nether Star menu presents it as Coming Soon. Its existing in-memory escrow is not safe for public use. Durable two-player escrow is still a Batch 4 exit requirement.
 - Marketplace sales now persist a sale intent and original slot/item snapshots before wallet credit. Exact source stacks receive a sale receipt; recovery checks the durable economy journal and completes the item removal or cancels an uncommitted sale. Source-level crash reconciliation is implemented but not runtime-tested.
 - Tests added for journal, Auto-Sell identity, shop purchase/sale ledgers and spawner ownership. None are claimed as executed.
 - No verified build, JAR, Paper runtime, Java/Bedrock acceptance, or live-server modification.
@@ -225,3 +225,13 @@ The Batch 6 plan now explicitly requires a Nether Star Developer Centre **Edit M
 - Added tests for sale intent snapshot reload, state transitions and invalid sale quantities. Tests remain unexecuted.
 - The Marketplace menu now retries pending paid deliveries and sale reconciliation when opened, in addition to player-join recovery.
 - Known limits: both shop ledgers have bounded 100,000-record retention but no safe compaction yet; actual Paper inventory save ordering and crash/restart acceptance remain unverified.
+
+
+### Batch 4 — economy snapshot recovery and limits
+- Native economy balance snapshots now rotate a verified prior `balances.yml` into `balances.yml.bak` before replacement.
+- Startup validates stored account UUIDs and non-negative, two-decimal balances. If the primary snapshot is malformed or semantically invalid, it is preserved as a uniquely named `.corrupt-<id>` file and the backup is restored without overwriting that backup.
+- A missing primary can also be restored from the backup. If both primary and backup are invalid, startup fails closed rather than inventing balances.
+- Snapshot writes preserve the last known-good backup when the current primary is corrupt.
+- The transaction journal now enforces its 64 MiB limit before appending; it will reject new writes at the limit rather than create a journal that cannot be loaded at startup.
+- No journal compaction is enabled. A safe retention/checkpoint scheme must preserve old transaction IDs so duplicate purchases/sales cannot be replayed.
+- These recovery paths are source-implemented but not yet fault-injection or Paper-runtime tested.
