@@ -72,6 +72,11 @@ public final class SpawnVillageService implements Listener {
                     && location.getBlockY() >= minY && location.getBlockY() <= maxY
                     && location.getBlockZ() >= minZ && location.getBlockZ() <= maxZ;
         }
+        public boolean intersectsChunk(World targetWorld,int chunkX,int chunkZ){
+            if(targetWorld==null||!world.getUID().equals(targetWorld.getUID()))return false;
+            int chunkMinX=chunkX<<4,chunkMaxX=chunkMinX+15,chunkMinZ=chunkZ<<4,chunkMaxZ=chunkMinZ+15;
+            return minX<=chunkMaxX&&maxX>=chunkMinX&&minZ<=chunkMaxZ&&maxZ>=chunkMinZ;
+        }
         public long volume() {
             return SpawnVillageRegionRules.volume(minX,minY,minZ,maxX,maxY,maxZ);
         }
