@@ -155,7 +155,7 @@ public final class CommunityService implements Listener {
         try{
             offline.ban(clean,expires,source);
             var createdBan=Bukkit.getBanList(BanList.Type.PROFILE).getBanEntry(offline.getPlayerProfile());
-            if(createdBan==null||!source.equals(createdBan.getSource())){offline.setBanned(false);return false;}
+            if(createdBan==null||!source.equals(createdBan.getSource())){Bukkit.getBanList(BanList.Type.PROFILE).pardon(offline.getPlayerProfile());return false;}
         }catch(RuntimeException failure){if(offline.isBanned())offline.setBanned(false);return false;}
         YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
         y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".source",source);y.set(banPath+".reason",clean);
