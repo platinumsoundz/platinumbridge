@@ -64,8 +64,9 @@ The priority is a complete, stable ordinary survival experience before expanding
 - **Source exit:** achieved. **Test-candidate exit:** still requires a real, traceable JAR and basic lifecycle acceptance on a disposable server. This is the first user-test handover, not public release.
 
 ### Batch 10 — Unified character progression, skills, professions and HUD
-- One authoritative character-stat and derived-attribute model; skill trees, prerequisites, passive perks, active abilities, specialisations, mastery/prestige and safe respec.
-- Finish all eleven skill/profession loops with anti-farm rules, balanced rewards, job selection/progression and clear player feedback.
+**Status: IN PROGRESS — core character-build/active-job source slice delivered; see [Batch 10 Progress](BATCH_10_PROGRESS.md). Full source exit and verification remain open.**
+- One authoritative character-stat and derived-attribute model; skill trees, prerequisites, passive perks, active abilities, specialisations, mastery/prestige and safe respec. (Build service, tree prerequisites, three specialisations, derived snapshots, confirmed respec and prestige milestone foundation added; player-facing build UI remains open.)
+- Finish all eleven skill/profession loops with anti-farm rules, balanced rewards, job selection/progression and clear player feedback. (Active job selection and a matching-action XP bonus are now profile-backed and selectable in the Nether Star Professions page; full action-loop audit remains open.)
 - Complete profile, achievements, titles, collections/bestiary, player statistics and privacy controls.
 - Finish the unified HUD/nameplate coordinator: overall player/mob levels, compact rotating sidebar, boss-bar/event arbitration, action-bar notifications and per-player preferences.
 - Add leaderboards and daily/weekly/monthly objectives through shared services; all rewards idempotent and profile-backed.
