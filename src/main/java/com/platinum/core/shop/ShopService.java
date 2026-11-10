@@ -709,6 +709,7 @@ final class ShopOrderLedger {
 
 /** Durable intent journal for marketplace item removals and wallet credits. */
 final class ShopSaleLedger {
+    private static final int MAX_SALES = 100_000;
     private final java.nio.file.Path file;
     private final org.bukkit.configuration.file.YamlConfiguration data =
             new org.bukkit.configuration.file.YamlConfiguration();
@@ -731,6 +732,17 @@ final class ShopSaleLedger {
         if (data.contains(path) || owner == null || transactionId == null || transactionId.isBlank()
                 || payout == null || payout.signum() <= 0 || lines == null || lines.isEmpty()) {
             throw new IllegalArgumentException("Invalid marketplace sale intent.");
+        }
+        org.bukkit.configuration.ConfigurationSection existing = data.getConfigurationSection("sales");
+        if (existing != null && existing.getKeys(false).size() >= MAX_SALES) {
+            throw new java.io.IOException("Marketplace sale ledger reached its safety limit.");
+        }
+        for (Line line : lines) {
+            if (line == null || line.slot() < 0 || line.slot() >= 36 || line.original() == null
+                    || line.original().getType().isAir() || line.original().hasItemMeta()
+                    || line.take() < 1 || line.take() > line.original().getAmount()) {
+                throw new IllegalArgumentException("Invalid marketplace sale item snapshot.");
+            }
         }
         data.set(path + ".id", id);
         data.set(path + ".owner", owner.toString());
