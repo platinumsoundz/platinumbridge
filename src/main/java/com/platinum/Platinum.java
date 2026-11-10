@@ -33,7 +33,8 @@ import com.platinum.core.text.PlaceholderModule;
 import com.platinum.core.shop.ShopModule;
 import com.platinum.core.survival.SurvivalModule;
 import com.platinum.core.forge.ForgeModule;
-import com.platinum.core.trade.TradeModule;\nimport com.platinum.core.profession.ProfessionModule;
+import com.platinum.core.trade.TradeModule;
+import com.platinum.core.profession.ProfessionModule;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -84,7 +85,8 @@ public class Platinum extends JavaPlugin implements Listener {
     private SkillProgressionModule skillProgressionModule;
     private SurvivalModule survivalModule;
     private ForgeModule forgeModule;
-    private TradeModule tradeModule;\n    private ProfessionModule professionModule;
+    private TradeModule tradeModule;
+    private ProfessionModule professionModule;
 
     @Override
     public void onEnable() {
@@ -129,6 +131,8 @@ public class Platinum extends JavaPlugin implements Listener {
             shopModule = moduleRegistry.registerSafely("shop", ShopModule::new);
             skillProgressionModule = moduleRegistry.registerSafely(
                     "skills", () -> new SkillProgressionModule(this));
+            professionModule = moduleRegistry.registerSafely("professions",
+                    () -> new ProfessionModule(this, playerProfileModule, skillProgressionModule));
             hudModule = moduleRegistry.registerSafely("hud", HudModule::new);
             adminModule = moduleRegistry.registerSafely("admin", AdminModule::new);
             sleeveModule = moduleRegistry.registerSafely(
@@ -393,5 +397,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public SkillProgressionModule getSkillProgressionModule() {
         return skillProgressionModule;
+    }
+
+    public ProfessionModule getProfessionModule() {
+        if (professionModule == null) throw new IllegalStateException("Profession module is not initialized.");
+        return professionModule;
     }
 }
