@@ -277,7 +277,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if (args.length == 1 || "status".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit|charcoal> [amount]");
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /platinum survival give <player> <bandage|splint|antiseptic|antibiotics|kit|charcoal|station> [amount]");
                 return;
             }
             try {
@@ -338,6 +338,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 case "antibiotics" -> com.platinum.core.survival.MedicalItemFactory.ANTIBIOTICS;
                 case "kit" -> com.platinum.core.survival.MedicalItemFactory.MEDICAL_KIT;
                 case "charcoal" -> com.platinum.core.survival.MedicalItemFactory.ACTIVATED_CHARCOAL;
+                case "station" -> com.platinum.core.survival.MedicalItemFactory.MEDICAL_STATION;
                 default -> null;
             };
             if (itemId == null) {
