@@ -1,6 +1,9 @@
 package com.platinum.core.community;
 
 import com.platinum.Platinum;
+import com.platinum.core.quest.ChallengePeriods;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -27,12 +30,17 @@ import java.util.UUID;
 public final class CommunityService implements Listener {
     public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
     public record GuildInfo(UUID id,String name,int level,long xp,String role,long nextLevelXp) { }
+    public record GuildChallenge(String id,String title,String description,String objective,String period,long target,long rewardXp) { }
+    public record GuildChallengeState(GuildChallenge challenge,long progress,boolean completed) { }
     public record Report(String id,String reporter,String target,String reason,long createdAt,String status,String reviewedBy,long reviewedAt) { }
     public record ModerationEntry(String actor,String action,String target,String reason,long createdAt,long expiresAt) { }
     private final Platinum plugin;
     private final File file;
     private final File moderationFile;
     private final java.util.concurrent.ConcurrentHashMap<UUID,Long> activeMutes=new java.util.concurrent.ConcurrentHashMap<>();
+    private static final List<GuildChallenge> GUILD_CHALLENGES=List.of(
+            new GuildChallenge("guild_daily_supplies","Guild Supply Drive","Gather 100 logs together today.","gather_wood","daily",100,100),
+            new GuildChallenge("guild_weekly_hunt","Guild Monster Hunt","Defeat 100 hostile monsters together this week.","monster_hunter","weekly",100,250));
     private YamlConfiguration cache;
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingReports=new java.util.concurrent.ConcurrentHashMap<>();
@@ -318,6 +326,46 @@ public final class CommunityService implements Listener {
         }
         return save(y,actor,"community.guild.leave",id.toString());
     }
+    private long guildChallengePeriod(String period){return ChallengePeriods.key(LocalDate.now(ZoneOffset.UTC),period);}
+    public synchronized List<GuildChallengeState> guildChallengeStates(Player member){
+        UUID id=guildId(member.getUniqueId());if(id==null)return List.of();
+        YamlConfiguration y=copy();List<GuildChallengeState> states=new ArrayList<>();boolean changed=false;
+        for(GuildChallenge challenge:GUILD_CHALLENGES){
+            String path="guilds."+id+".challenges."+challenge.id()+".";long period=guildChallengePeriod(challenge.period());
+            if(y.getLong(path+"period")!=period){y.set(path+"period",period);y.set(path+"progress",0L);y.set(path+"completed",false);changed=true;}
+            states.add(new GuildChallengeState(challenge,y.getLong(path+"progress",0L),y.getBoolean(path+"completed",false)));
+        }
+        if(changed)save(y,member,"community.guild.challenge.rotate",id.toString());
+        return List.copyOf(states);
+    }
+    public synchronized void advanceGuildChallenge(Player member,String objective){
+        if(!plugin.getConfig().getBoolean("core.community.enabled",true))return;
+        UUID id=guildId(member.getUniqueId());if(id==null)return;
+        for(GuildChallenge challenge:GUILD_CHALLENGES){
+            if(!challenge.objective().equals(objective))continue;
+            YamlConfiguration y=copy();String path="guilds."+id+".challenges."+challenge.id()+".";
+            long period=guildChallengePeriod(challenge.period());
+            long oldPeriod=y.getLong(path+"period",0L),progress=oldPeriod==period?y.getLong(path+"progress",0L):0L;
+            boolean completed=oldPeriod==period&&y.getBoolean(path+"completed",false);
+            if(completed)return;
+            long next=Math.min(challenge.target(),progress+1);y.set(path+"period",period);y.set(path+"progress",next);
+            if(next>=challenge.target()){
+                y.set(path+"completed",true);
+                String guildPath="guilds."+id;long xp=y.getLong(guildPath+".xp",0L);
+                long updatedXp=GuildProgression.addXp(xp,challenge.rewardXp());
+                y.set(guildPath+".xp",updatedXp);y.set(guildPath+".level",GuildProgression.levelFor(updatedXp));
+            }
+            if(!save(y,member,"community.guild.challenge.progress",challenge.id()))return;
+            if(next>=challenge.target()){
+                for(UUID memberId:guildMembers(member.getUniqueId())){
+                    Player online=Bukkit.getPlayer(memberId);
+                    if(online!=null)online.sendMessage(ChatColor.GOLD+"Guild challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Guild XP");
+                }
+            }
+            return;
+        }
+    }
+
     public synchronized List<UUID> guildMembers(UUID member){
         UUID id=guildId(member);if(id==null)return List.of();
         List<UUID> members=new ArrayList<>();
