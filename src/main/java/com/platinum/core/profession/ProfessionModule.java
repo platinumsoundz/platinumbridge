@@ -97,6 +97,8 @@ public final class ProfessionModule implements PlatinumModule {
         lastAward.put(key, now);
         PlayerProfile profile = profiles.profiles().get(player.getUniqueId()).orElse(null);
         if (profile == null) return;
+        long previousProfessionXp = profile.longStatistic("professions." + profession + ".experience");
+        long previousProfessionLevel = profile.longStatistic("professions." + profession + ".level");
         try {
             ProfessionProgressionService.Change change = service.award(profile, profession, amount);
             if (linkedSkill != null && skills.service().contains(linkedSkill)) {
@@ -107,7 +109,9 @@ public final class ProfessionModule implements PlatinumModule {
                         + " §7is now level §a" + change.after().level() + "§7.");
             }
         } catch (ArithmeticException | IllegalArgumentException failure) {
-            plugin.getLogger().warning("[Professions] Ignored invalid reward for " + profession + ": "
+            profile.setLongStatistic("professions." + profession + ".experience", previousProfessionXp);
+            profile.setLongStatistic("professions." + profession + ".level", previousProfessionLevel);
+            plugin.getLogger().warning("[Professions] Rolled back invalid reward for " + profession + ": "
                     + failure.getMessage());
         }
     }
