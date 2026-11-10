@@ -56,7 +56,7 @@ This is an integrated development foundation, not full SmartSurvivalRPG parity a
 
 ## Batch 3 integration — elapsed-time and independent controls
 
-The survival module now uses a configurable 5–300 second simulation interval (10 seconds by default). Per-minute thirst, temperature, injury recovery, infection exposure, food-poisoning recovery and dehydration-damage rates are scaled by elapsed simulation time. Infection damage uses interval crossing rather than exact floating-point modulo. Bleeding has its own configurable damage interval, and status-effect durations are long enough to cover the simulation interval.
+The survival module now uses a configurable 5–300 second simulation interval (10 seconds by default). Per-minute thirst, temperature, injury recovery, infection exposure, food-poisoning recovery and dehydration-damage rates are scaled by elapsed simulation time. Infection damage uses interval crossing rather than exact floating-point modulo. Bleeding has its own configurable damage interval and separate one-second scheduler, and status-effect durations are long enough to cover the simulation interval.
 
 The following independent switches default to enabled and can be changed under `core.survival.features` without disabling the whole survival module:
 
