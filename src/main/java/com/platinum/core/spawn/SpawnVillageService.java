@@ -158,7 +158,7 @@ public final class SpawnVillageService implements Listener {
     public boolean isEditing(UUID playerId) { return editing.contains(playerId); }
     public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
     public Result giveRegionWand(Player actor){
-        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))return new Result(false,"Developer permission is required.",0);
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         ItemStack wand=new ItemStack(Material.GOLDEN_HOE);ItemMeta meta=wand.getItemMeta();
         meta.setDisplayName("§dSpawn Village Region Wand");
         meta.setLore(List.of("§7Left-click a block for Corner 1.","§7Right-click a block for Corner 2.","§7Return to Developer Centre and Save Region."));
@@ -168,7 +168,7 @@ public final class SpawnVillageService implements Listener {
         actor.getInventory().addItem(wand);return new Result(true,"Region wand added. Select two opposite corners, then choose Save Region.",0);
     }
     public Result saveRegionSelection(Player actor){
-        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))return new Result(false,"Developer permission is required.",0);
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
         Location a=cornerOne.get(actor.getUniqueId()),b=cornerTwo.get(actor.getUniqueId());
         if(a==null||b==null||a.getWorld()==null||b.getWorld()==null||!a.getWorld().getUID().equals(b.getWorld().getUID()))
             return new Result(false,"Select both corners in the same world first.",0);
@@ -195,7 +195,7 @@ public final class SpawnVillageService implements Listener {
 
     public Result toggleEdit(Player player) {
         if (!enabled()) return new Result(false, "Spawn village tools are disabled.", 0);
-        if (!plugin.getCapabilityService().allows(player, "developer.spawn-village")) {
+        if (!plugin.getCapabilityService().allows(player, "developer.spawn.edit")) {
             return new Result(false, "Developer permission is required.", 0);
         }
         if (editing.contains(player.getUniqueId())) {
@@ -249,7 +249,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result saveChanges(Player actor) {
-        if (!plugin.getCapabilityService().allows(actor, "developer.spawn-village")) {
+        if (!plugin.getCapabilityService().allows(actor, "developer.spawn.edit")) {
             return new Result(false, "Developer permission is required.", 0);
         }
         Bounds region = bounds();
@@ -295,7 +295,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result generateStarterBlueprint(Player actor) {
-        if (!plugin.getCapabilityService().allows(actor, "developer.spawn-village"))
+        if (!plugin.getCapabilityService().allows(actor, "developer.spawn.edit"))
             return new Result(false, "Developer permission is required.", 0);
         Bounds region = bounds();
         if (region == null || region.maxX()-region.minX()+1 < 40 || region.maxZ()-region.minZ()+1 < 40
@@ -358,7 +358,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result spawnVillageNpcs(Player actor) {
-        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))
             return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();
         if(region==null||region.maxX()-region.minX()+1<40||region.maxZ()-region.minZ()+1<40)
@@ -405,7 +405,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result preview(Player actor) {
-        if (!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))
+        if (!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))
             return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();
         if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
@@ -425,7 +425,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result applyLatest(Player actor) {
-        if (!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))
+        if (!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))
             return new Result(false,"Developer permission is required.",0);
         Bounds region=bounds();
         if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
@@ -470,7 +470,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public Result backup(Player actor) {
-        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village")) return new Result(false,"Developer permission is required.",0);
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
             if(!blueprintFile.exists()) return new Result(false,"There is no blueprint file to back up.",0);
             Files.createDirectories(backupFile.toPath().getParent());
@@ -480,7 +480,7 @@ public final class SpawnVillageService implements Listener {
         } catch(IOException failure) { return new Result(false,"Blueprint backup failed.",0); }
     }
     public Result restoreBackup(Player actor) {
-        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village")) return new Result(false,"Developer permission is required.",0);
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
             if(!backupFile.exists()) return new Result(false,"No blueprint backup exists.",0);
             YamlConfiguration backup=YamlConfiguration.loadConfiguration(backupFile);
