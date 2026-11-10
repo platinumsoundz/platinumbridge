@@ -8,6 +8,23 @@
 
 Prove that high-risk player and server state survives ordinary restart, interrupted writes, duplicate requests, recovery and coexistence with the current legacy plugin stack. This batch is evidence-driven: do not enable player trading, remove legacy plugins or migrate live data as part of these checks.
 
+## Source work completed
+
+### Moderation backup recovery
+
+Added `ModerationStore` and integrated it into `CommunityService`.
+
+- Loads moderation records through the strict YAML parser rather than silently accepting an empty configuration after a parse failure.
+- Recovers a missing or damaged primary `moderation.yml` from a valid `.bak` file and restores the primary before continuing.
+- Refuses to rotate an invalid primary over the existing backup.
+- If both primary and backup are invalid, fails closed and logs the condition rather than overwriting either file.
+- Rejects non-regular files and symbolic links for moderation data.
+- Startup mute loading and later moderation actions now share the same validated recovery path.
+
+Added six focused `ModerationStoreTest` cases for valid primary loading, corrupt-primary recovery, missing-primary recovery, backup preservation, both-files-invalid refusal and empty initial state.
+
+**Execution status:** these tests and the full suite have not been run on the current branch head. No compile, restart or Paper recovery pass is claimed.
+
 ## Initial source/test inventory
 
 The current branch already contains meaningful persistence foundations and focused test suites:
