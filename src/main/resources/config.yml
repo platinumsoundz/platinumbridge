@@ -53,6 +53,11 @@ core:
     edit-idle-timeout-seconds: 600
   quests:
     enabled: true
+  dungeons:
+    # Wave encounters are independently gated until disposable Paper staging acceptance.
+    enabled: false
+    arena:
+      enabled: false
   community:
     enabled: true
     maximum-party-size: 5
