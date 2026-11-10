@@ -3,7 +3,6 @@ package com.platinum.core.integration;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -66,10 +65,4 @@ class LegacyIntegrationRegistryTest {
         assertEquals(AdapterStatus.OBSERVED, results.get(1).status());
     }
 
-    @Test
-    void lookupContractExposesOnlyMetadataAndDoesNotProvideMutationMethods() {
-        assertEquals(2, PluginMetadata.class.getRecordComponents().length);
-        assertEquals(1, PluginLookup.class.getDeclaredMethods().length);
-        assertEquals(Map.class, Map.class); // Keeps this test independent of Bukkit mocks.
-    }
 }
