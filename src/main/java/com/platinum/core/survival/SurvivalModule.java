@@ -38,7 +38,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
-import org.bukkit.potion.PotionMeta;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -303,7 +303,7 @@ public final class SurvivalModule implements PlatinumModule {
                         'S', Material.SMOOTH_STONE, 'C', Material.CHEST));
     }
 
-    private void registerMedicalRecipe(com.platinum.Platinum plugin, String keyName, String itemId,
+    private void registerMedicalRecipe(org.bukkit.plugin.java.JavaPlugin plugin, String keyName, String itemId,
                                        String[] shape, Map<Character, Material> ingredients) {
         NamespacedKey key = new NamespacedKey(plugin, "medical_" + keyName);
         Bukkit.removeRecipe(key);
@@ -1972,7 +1972,7 @@ public final class SurvivalModule implements PlatinumModule {
                 if (owner.status() != EventDirectorService.Status.ACTIVE || owner.plan().kind() != EventDirectorService.Kind.SUPPLY_DROP) {
                     event.setCancelled(true); item.remove(); return;
                 }
-                Player player = event.getEntity();
+                if (!(event.getEntity() instanceof Player player)) { event.setCancelled(true); return; }
                 EventDirectorService.Region region = owner.plan().region();
                 var location = player.getLocation();
                 boolean inside = location.getWorld() != null
