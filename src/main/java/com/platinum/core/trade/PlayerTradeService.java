@@ -1,7 +1,9 @@
 package com.platinum.core.trade;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -45,6 +47,14 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     private static final int[] SECOND_OFFER_SLOTS = {19, 20, 21, 22, 23, 24, 25};
     private static final long INVITATION_LIFETIME_MILLIS = 60_000L;
 
+    private static final String LEGACY_GREEN = "§a";
+    private static final String LEGACY_RED = "§c";
+    private static final String LEGACY_YELLOW = "§e";
+    private static final String LEGACY_GOLD = "§6";
+    private static final String LEGACY_GRAY = "§7";
+    private static final String LEGACY_DARK_PURPLE = "§5";
+    private static final String LEGACY_DARK_GRAY = "§8";
+
     private final JavaPlugin plugin;
     private final TradeEscrowLedger escrow;
     private final NamespacedKey escrowKey;
@@ -72,9 +82,9 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         if (isBusy(requester.getUniqueId()) || isBusy(target.getUniqueId())) return false;
         invitations.put(target.getUniqueId(),
                 new Invitation(requester.getUniqueId(), System.currentTimeMillis() + INVITATION_LIFETIME_MILLIS));
-        requester.sendMessage(ChatColor.GREEN + "Trade request sent to " + target.getName() + ".");
-        target.sendMessage(ChatColor.GOLD + requester.getName() + " wants to trade with you.");
-        target.sendMessage(ChatColor.YELLOW + "Open your Nether Star menu → Trade Requests to respond.");
+        requester.sendMessage(LEGACY_GREEN + "Trade request sent to " + target.getName() + ".");
+        target.sendMessage(LEGACY_GOLD + requester.getName() + " wants to trade with you.");
+        target.sendMessage(LEGACY_YELLOW + "Open your Nether Star menu → Trade Requests to respond.");
         return true;
     }
 
@@ -116,21 +126,21 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         try {
             sessionId = escrow.createSession(requester.getUniqueId(), target.getUniqueId());
         } catch (IOException failure) {
-            requester.sendMessage(ChatColor.RED + "Trading is temporarily unavailable; no items were moved.");
-            target.sendMessage(ChatColor.RED + "Trading is temporarily unavailable.");
+            requester.sendMessage(LEGACY_RED + "Trading is temporarily unavailable; no items were moved.");
+            target.sendMessage(LEGACY_RED + "Trading is temporarily unavailable.");
             return false;
         }
         TradeSession session = new TradeSession(sessionId, requester.getUniqueId(), target.getUniqueId(),
                 requester.getName(), target.getName());
         session.inventory = Bukkit.createInventory(new TradeHolder(session), 36,
-                ChatColor.DARK_PURPLE + "Trade • " + requester.getName() + " / " + target.getName());
+                legacyComponent(LEGACY_DARK_PURPLE + "Trade • " + requester.getName() + " / " + target.getName()));
         render(session);
         activeTrades.put(requester.getUniqueId(), session);
         activeTrades.put(target.getUniqueId(), session);
         requester.openInventory(session.inventory);
         target.openInventory(session.inventory);
-        requester.sendMessage(ChatColor.GREEN + "Trade started. Shift-click items from your inventory to offer them.");
-        target.sendMessage(ChatColor.GREEN + "Trade started. Shift-click items from your inventory to offer them.");
+        requester.sendMessage(LEGACY_GREEN + "Trade started. Shift-click items from your inventory to offer them.");
+        target.sendMessage(LEGACY_GREEN + "Trade started. Shift-click items from your inventory to offer them.");
         return true;
     }
 
@@ -144,8 +154,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         if (invitation == null || !invitation.requester().equals(requesterId)) return false;
         invitations.remove(target.getUniqueId(), invitation);
         Player requester = Bukkit.getPlayer(invitation.requester());
-        if (requester != null) requester.sendMessage(ChatColor.RED + target.getName() + " declined your trade request.");
-        target.sendMessage(ChatColor.GRAY + "Trade request declined.");
+        if (requester != null) requester.sendMessage(LEGACY_RED + target.getName() + " declined your trade request.");
+        target.sendMessage(LEGACY_GRAY + "Trade request declined.");
         return true;
     }
 
@@ -174,8 +184,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         if (invitation == null || !invitation.requester().equals(requester.getUniqueId())) return false;
         invitations.remove(targetId, invitation);
         Player target = Bukkit.getPlayer(targetId);
-        if (target != null) target.sendMessage(ChatColor.GRAY + requester.getName() + " cancelled the trade request.");
-        requester.sendMessage(ChatColor.GRAY + "Trade request to " + (target == null ? "player" : target.getName()) + " cancelled.");
+        if (target != null) target.sendMessage(LEGACY_GRAY + requester.getName() + " cancelled the trade request.");
+        requester.sendMessage(LEGACY_GRAY + "Trade request to " + (target == null ? "player" : target.getName()) + " cancelled.");
         return true;
     }
 
@@ -190,7 +200,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         Invitation removed = invitations.remove(player.getUniqueId());
         if (removed != null) {
             Player requester = Bukkit.getPlayer(removed.requester());
-            if (requester != null) requester.sendMessage(ChatColor.RED + "Your trade request was cancelled.");
+            if (requester != null) requester.sendMessage(LEGACY_RED + "Your trade request was cancelled.");
             return true;
         }
         UUID requesterId = player.getUniqueId();
@@ -200,7 +210,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         targets.forEach(invitations::remove);
         for (UUID targetId : targets) {
             Player target = Bukkit.getPlayer(targetId);
-            if (target != null) target.sendMessage(ChatColor.GRAY + player.getName() + " cancelled the trade request.");
+            if (target != null) target.sendMessage(LEGACY_GRAY + player.getName() + " cancelled the trade request.");
         }
         return !targets.isEmpty();
     }
@@ -212,8 +222,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             if (entry.getValue().expiresAt() > now) return false;
             Player requester = Bukkit.getPlayer(entry.getValue().requester());
             Player target = Bukkit.getPlayer(entry.getKey());
-            if (requester != null) requester.sendMessage(ChatColor.GRAY + "Your trade request expired.");
-            if (target != null) target.sendMessage(ChatColor.GRAY + "The trade request expired.");
+            if (requester != null) requester.sendMessage(LEGACY_GRAY + "Your trade request expired.");
+            if (target != null) target.sendMessage(LEGACY_GRAY + "The trade request expired.");
             return true;
         });
     }
@@ -287,7 +297,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             }
         }
         if (empty < 0) {
-            player.sendMessage(ChatColor.RED + "Your trade offer is full. Remove an item slot first.");
+            player.sendMessage(LEGACY_RED + "Your trade offer is full. Remove an item slot first.");
             return;
         }
         if (sourceSlot < 0 || sourceSlot >= 36) return;
@@ -299,7 +309,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         try {
             offerId = escrow.addOffer(session.id, player.getUniqueId(), sourceSlot, source.clone());
         } catch (IOException failure) {
-            player.sendMessage(ChatColor.RED + "Your item could not be secured in trade escrow; it was not moved.");
+            player.sendMessage(LEGACY_RED + "Your item could not be secured in trade escrow; it was not moved.");
             return;
         }
         ItemStack marked = source.clone();
@@ -325,7 +335,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             try {
                 escrow.returnOffer(session.id, offerId);
             } catch (IOException failure) {
-                player.sendMessage(ChatColor.RED + "The escrow return could not be saved; the offer was left unchanged.");
+                player.sendMessage(LEGACY_RED + "The escrow return could not be saved; the offer was left unchanged.");
                 return;
             }
             session.inventory.setItem(slot, null);
@@ -371,8 +381,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         } catch (IOException failure) {
             resetConfirmations(session);
             render(session);
-            first.sendMessage(ChatColor.RED + "Trade could not be committed safely. Your items remain in escrow.");
-            second.sendMessage(ChatColor.RED + "Trade could not be committed safely. Your items remain in escrow.");
+            first.sendMessage(LEGACY_RED + "Trade could not be committed safely. Your items remain in escrow.");
+            second.sendMessage(LEGACY_RED + "Trade could not be committed safely. Your items remain in escrow.");
             return;
         }
 
@@ -385,9 +395,9 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         second.closeInventory();
         recoverPending(first);
         recoverPending(second);
-        first.sendMessage(ChatColor.GREEN + "Trade committed with " + second.getName()
+        first.sendMessage(LEGACY_GREEN + "Trade committed with " + second.getName()
                 + ". Any item needing inventory space will be delivered when space is available.");
-        second.sendMessage(ChatColor.GREEN + "Trade committed with " + first.getName()
+        second.sendMessage(LEGACY_GREEN + "Trade committed with " + first.getName()
                 + ". Any item needing inventory space will be delivered when space is available.");
     }
 
@@ -426,12 +436,12 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         if (first != null) {
             first.closeInventory();
             if (first.isOnline()) recoverPending(first);
-            first.sendMessage(ChatColor.RED + reason + " Any escrowed items are being returned.");
+            first.sendMessage(LEGACY_RED + reason + " Any escrowed items are being returned.");
         }
         if (second != null) {
             second.closeInventory();
             if (second.isOnline()) recoverPending(second);
-            second.sendMessage(ChatColor.RED + reason + " Any escrowed items are being returned.");
+            second.sendMessage(LEGACY_RED + reason + " Any escrowed items are being returned.");
         }
     }
 
@@ -447,15 +457,15 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         session.inventory.setItem(SECOND_CONFIRM_SLOT, button(
                 session.secondConfirmed ? Material.LIME_CONCRETE : Material.GREEN_CONCRETE,
                 session.secondName + (session.secondConfirmed ? " • Confirmed" : " • Confirm trade")));
-        session.inventory.setItem(CANCEL_SLOT, button(Material.BARRIER, ChatColor.RED + "Cancel Trade"));
-        session.inventory.setItem(17, button(Material.GRAY_STAINED_GLASS_PANE, ChatColor.DARK_GRAY + "Their offer"));
-        session.inventory.setItem(18, button(Material.GRAY_STAINED_GLASS_PANE, ChatColor.DARK_GRAY + "Offer divider"));
-        session.inventory.setItem(26, button(Material.PAPER, ChatColor.YELLOW + "Trading",
+        session.inventory.setItem(CANCEL_SLOT, button(Material.BARRIER, LEGACY_RED + "Cancel Trade"));
+        session.inventory.setItem(17, button(Material.GRAY_STAINED_GLASS_PANE, LEGACY_DARK_GRAY + "Their offer"));
+        session.inventory.setItem(18, button(Material.GRAY_STAINED_GLASS_PANE, LEGACY_DARK_GRAY + "Offer divider"));
+        session.inventory.setItem(26, button(Material.PAPER, LEGACY_YELLOW + "Trading",
                 "Shift-click items from your inventory to offer.",
                 "Click an item in your offer to take it back.",
                 "Any offer change resets both confirmations.",
                 "Currency is not part of item-only trading yet."));
-        session.inventory.setItem(27, button(Material.GRAY_STAINED_GLASS_PANE, ChatColor.DARK_GRAY + "Your inventory"));
+        session.inventory.setItem(27, button(Material.GRAY_STAINED_GLASS_PANE, LEGACY_DARK_GRAY + "Your inventory"));
     }
 
     private List<ItemStack> collect(Inventory inventory, int[] slots) {
@@ -500,11 +510,15 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         if (closed) throw new IllegalStateException("Player trading is disabled.");
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
     private static ItemStack button(Material material, String name, String... lore) {
         ItemStack item = new ItemStack(material);
         var meta = item.getItemMeta();
-        meta.setDisplayName(name);
-        if (lore.length > 0) meta.setLore(List.of(lore));
+        meta.customName(legacyComponent(name));
+        if (lore.length > 0) meta.lore(java.util.Arrays.stream(lore).map(PlayerTradeService::legacyComponent).toList());
         item.setItemMeta(meta);
         return item;
     }
@@ -559,7 +573,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             delivery.setItemMeta(meta);
             Map<Integer, ItemStack> leftovers = player.getInventory().addItem(delivery);
             if (!leftovers.isEmpty()) {
-                player.sendMessage(ChatColor.YELLOW + "A trade item is waiting for inventory space.");
+                player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for inventory space.");
                 continue;
             }
             markTradeDelivered(offer.id(), player);
