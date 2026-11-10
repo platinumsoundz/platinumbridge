@@ -61,7 +61,7 @@ public final class QuestService implements Listener {
             new Achievement("challenge_first","Challenge Accepted","Complete your first rotating challenge.",Material.NETHER_STAR));
     private static final List<Challenge> CHALLENGES=List.of(
             new Challenge("daily_wood","Daily Supplies","Gather ten logs today.","gather_wood","daily",10,40,Material.OAK_LOG),
-            new Challenge("weekly_hunter","Weekly Protector","Defeat twenty hostile monsters this week.","monster_hunter","weekly",20,120,Material.IRON_SWORD),
+            new Challenge("weekly_hunter","Weekly Bounty","Defeat twenty hostile monsters this week.","monster_hunter","weekly",20,120,Material.IRON_SWORD),
             new Challenge("monthly_angler","Monthly Catch","Catch thirty fish this month.","angler","monthly",30,250,Material.FISHING_ROD),
             new Challenge("daily_miner","Daily Miner","Mine ten ore blocks today.","mine_ore","daily",10,60,Material.IRON_PICKAXE),
             new Challenge("weekly_explorer","Weekly Explorer","Discover ten new biomes this week.","explore_biome","weekly",10,150,Material.COMPASS),
