@@ -27,6 +27,22 @@ class DiscoveryRegistryTest {
     }
 
     @Test
+    void tracksTheSameLandmarkSeparatelyForDifferentPlayers() {
+        DiscoveryRegistry registry = new DiscoveryRegistry();
+        UUID firstPlayer = UUID.randomUUID();
+        UUID secondPlayer = UUID.randomUUID();
+        registry.record(new DiscoveryRecord("world", "platinum", "ruins",
+                firstPlayer, Instant.EPOCH));
+        registry.record(new DiscoveryRecord("world", "platinum", "ruins",
+                secondPlayer, Instant.EPOCH));
+
+        assertEquals(2, registry.size());
+        assertTrue(registry.findForPlayer("world", "platinum", "ruins", firstPlayer).isPresent());
+        assertTrue(registry.findForPlayer("world", "platinum", "ruins", secondPlayer).isPresent());
+        assertEquals(1, registry.recordsForPlayer(firstPlayer).size());
+    }
+
+    @Test
     void isolatesDiscoveriesByWorldAndProfile() {
         DiscoveryRegistry registry = new DiscoveryRegistry();
         registry.record(record("world", "legacy", "village-a"));
