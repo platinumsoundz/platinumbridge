@@ -57,6 +57,19 @@ class TradeEscrowLedgerTest {
     }
 
     @Test
+    void failedEscrowWriteRollsBackPhantomOfferInMemory() throws Exception {
+        java.nio.file.Path file = directory.resolve("escrow.yml");
+        TradeEscrowLedger ledger = new TradeEscrowLedger(file);
+        String session = ledger.createSession(FIRST, SECOND);
+
+        java.nio.file.Files.delete(file);
+        java.nio.file.Files.createDirectory(file);
+        assertThrows(java.io.IOException.class, () -> ledger.addOffer(session, FIRST, 1,
+                new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND, 1)));
+        assertTrue(ledger.pendingFor(FIRST).isEmpty());
+    }
+
+    @Test
     void returnedOfferDoesNotBecomePartOfLaterTradeCommit() throws Exception {
         TradeEscrowLedger ledger = new TradeEscrowLedger(directory.resolve("escrow.yml"));
         String session = ledger.createSession(FIRST, SECOND);
