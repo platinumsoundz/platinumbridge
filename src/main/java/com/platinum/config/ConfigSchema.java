@@ -74,6 +74,7 @@ public final class ConfigSchema {
             new Rule("core.community.maximum-party-size", Kind.INTEGER, 2, 10, 5),
             new Rule("core.community.maximum-guild-size", Kind.INTEGER, 2, 100, 50),
             new Rule("core.community.maximum-mailbox-size", Kind.INTEGER, 1, 100, 50),
+            new Rule("core.community.teleport-requests.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.community.reports.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.community.moderation.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.properties.enabled", Kind.BOOLEAN, 0, 1, true),
