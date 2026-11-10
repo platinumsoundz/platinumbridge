@@ -263,8 +263,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
 
     @EventHandler(ignoreCancelled = true)
     public synchronized void onDungeonMobDamage(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        Entity source = event.getDamager();
+        if (source instanceof org.bukkit.entity.Projectile projectile
+                && projectile.getShooter() instanceof Entity shooter) source = shooter;
         String targetRunId = event.getEntity() instanceof Player
-                ? event.getDamager().getPersistentDataContainer().get(runKey, PersistentDataType.STRING) : null;
+                ? source.getPersistentDataContainer().get(runKey, PersistentDataType.STRING) : null;
         if (targetRunId != null) {
             var targetRun = runs.snapshot(targetRunId);
             if (targetRun == null || !targetRun.participants().contains(((Player) event.getEntity()).getUniqueId())) {
