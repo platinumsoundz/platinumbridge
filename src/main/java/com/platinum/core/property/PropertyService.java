@@ -7,8 +7,10 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Hanging;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -189,12 +191,22 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onFurnitureInteract(PlayerInteractEntityEvent event){
+        if(event.getRightClicked() instanceof Hanging hanging){
+            Claim claim=claimAt(hanging.getLocation());
+            if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);
+            return;
+        }
         if(!(event.getRightClicked() instanceof BlockDisplay display)||!display.getPersistentDataContainer().has(furnitureKey,PersistentDataType.STRING))return;
         event.setCancelled(true);Claim claim=claimAt(display.getLocation());
         if(claim!=null&&canBuild(claim,event.getPlayer().getUniqueId())){
             if(!event.getPlayer().isSneaking()){event.getPlayer().sendMessage("§eSneak while interacting to pick up this furniture.");return;}
             if(removeFurniture(event.getPlayer(),display))event.getPlayer().sendMessage("§aFurniture picked up.");
         }
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onArmorStandManipulate(PlayerArmorStandManipulateEvent event){
+        Claim claim=claimAt(event.getRightClicked().getLocation());
+        if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityDamage(EntityDamageByEntityEvent event){
