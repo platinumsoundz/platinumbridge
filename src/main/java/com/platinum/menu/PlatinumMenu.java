@@ -218,8 +218,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 else if (slot == 14) openProgress(player, true);
                 else if (slot == 10) openCharacterBuild(player);
                 else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
+                else if (slot == 18) openLeaderboards(player, 0);
                 else if (slot == BACK_SLOT) openMain(player);
             }
+            case LEADERBOARDS -> handleLeaderboardsClick(player, holder.pageIndex, slot);
             case PROGRESSION -> {
                 if (slot == BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openMain(player); }
             }
@@ -1821,6 +1823,71 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         openHudSettings(player);
     }
 
+    private void openLeaderboards(Player player, int selectedMetric) {
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) {
+            player.sendMessage(ChatColor.RED + "Your Platinum profile is not loaded yet.");
+            return;
+        }
+        var metrics = com.platinum.core.profile.LeaderboardService.Metric.values();
+        int selected = Math.max(0, Math.min(metrics.length - 1, selectedMetric));
+        var metric = metrics[selected];
+        Inventory inventory = createInventory(MenuPage.LEADERBOARDS, selected,
+                ChatColor.DARK_AQUA + "Platinum Leaderboards");
+        boolean hidden = com.platinum.core.profile.LeaderboardService.hidden(profile);
+        inventory.setItem(4, button(hidden ? Material.GRAY_DYE : Material.LIME_DYE,
+                ChatColor.YELLOW + "Leaderboard visibility: " + (hidden ? ChatColor.RED + "HIDDEN" : ChatColor.GREEN + "VISIBLE"),
+                "Your preference is saved to your profile.",
+                "Click to " + (hidden ? "appear on" : "hide from") + " all Platinum leaderboards."));
+        Material[] icons = {Material.EXPERIENCE_BOTTLE, Material.NETHER_STAR, Material.ENCHANTED_BOOK, Material.ANVIL};
+        for (int i = 0; i < metrics.length; i++) {
+            inventory.setItem(10 + i, button(i == selected ? Material.LIME_STAINED_GLASS_PANE : icons[i],
+                    (i == selected ? ChatColor.GREEN : ChatColor.AQUA) + metrics[i].displayName(),
+                    i == selected ? "Currently viewing" : "Click to view this ranking."));
+        }
+        inventory.setItem(15, button(Material.BOOK, ChatColor.GOLD + metric.displayName(),
+                "Live shared standings from currently loaded players.",
+                "Offline player records are not scanned by this live board."));
+        var entries = com.platinum.core.profile.LeaderboardService.top(
+                plugin.getPlayerProfileModule().profiles().loadedProfiles(), metric, 9);
+        int[] resultSlots = {16, 17, 18, 19, 20, 21, 22, 23, 24};
+        for (int i = 0; i < resultSlots.length; i++) {
+            if (i >= entries.size()) break;
+            var entry = entries.get(i);
+            Player ranked = Bukkit.getPlayer(entry.playerId());
+            String name = ranked == null ? entry.playerId().toString().substring(0, 8) : ranked.getName();
+            inventory.setItem(resultSlots[i], button(i == 0 ? Material.GOLD_INGOT : i == 1 ? Material.IRON_INGOT : Material.PAPER,
+                    ChatColor.YELLOW + "#" + (i + 1) + " " + name,
+                    ChatColor.GRAY + "Score: " + ChatColor.WHITE + entry.value()));
+        }
+        if (entries.isEmpty()) {
+            inventory.setItem(22, button(Material.BARRIER, ChatColor.RED + "No visible players yet",
+                    "Players must be online and have leaderboard visibility enabled."));
+        }
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to your profile."));
+        player.openInventory(inventory);
+    }
+
+    private void handleLeaderboardsClick(Player player, int selectedMetric, int slot) {
+        if (slot == BACK_SLOT) { openProfile(player); return; }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) { unavailable(player, "Your profile is unavailable."); return; }
+        if (slot == 4) {
+            boolean previous = com.platinum.core.profile.LeaderboardService.hidden(profile);
+            com.platinum.core.profile.LeaderboardService.setHidden(profile, !previous);
+            try {
+                plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+                player.sendMessage(ChatColor.GREEN + "Leaderboard visibility " + (previous ? "enabled." : "hidden."));
+            } catch (java.io.IOException failure) {
+                com.platinum.core.profile.LeaderboardService.setHidden(profile, previous);
+                player.sendMessage(ChatColor.RED + "Could not save your privacy setting. No change was made.");
+            }
+            openLeaderboards(player, selectedMetric);
+            return;
+        }
+        if (slot >= 10 && slot <= 13) openLeaderboards(player, slot - 10);
+    }
+
     private void openProfile(Player player) {
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) {
@@ -1845,6 +1912,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(16, button(moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_DYE,
                 ChatColor.LIGHT_PURPLE + "Skills" + (moduleEnabled("skills") ? "" : " • Unavailable"),
                 "View each skill and its individual progression."));
+        inventory.setItem(18, button(Material.GOLD_INGOT, ChatColor.GOLD + "Leaderboards",
+                "Shared live rankings for Platinum XP, achievements, skills and professions.",
+                "Includes currently loaded players; your privacy choice is respected."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, ChatColor.YELLOW + "Back", "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
@@ -2857,7 +2927,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
