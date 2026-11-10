@@ -588,8 +588,7 @@ public final class CommunityService implements Listener {
     }
     private static final long TELEPORT_REQUEST_LIFETIME_MS=60_000L;
     private static final long TELEPORT_REQUEST_COOLDOWN_NANOS=15_000_000_000L;
-    private static final int MAXIMUM_TELEPORT_REQUESTS=5;
-
+ 
     public synchronized List<UUID> pendingTeleportRequests(UUID target) {
         if(target==null)return List.of();
         List<PendingTeleport> requests=pendingTeleports.get(target);
