@@ -7,6 +7,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
@@ -24,6 +25,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
@@ -93,6 +95,8 @@ public final class SpawnVillageService implements Listener {
     private record Preview(int version,String regionSignature) { }
     private final Map<UUID,Preview> previewedVersion = new HashMap<>();
     private final Map<UUID,ApplyJob> applyJobs = new HashMap<>();
+    private record ApplyPlacement(UUID player,UUID world,int x,int y,int z) { }
+    private final Set<ApplyPlacement> applyingPlacements = new HashSet<>();
     private record AppliedBlock(World world,int x,int y,int z,String before,String after) { }
     private final class ApplyJob {
         private final Player actor; private final int version; private final Bounds region;
@@ -113,8 +117,16 @@ public final class SpawnVillageService implements Listener {
                     org.bukkit.block.data.BlockData desired=Bukkit.createBlockData(data);
                     if(desired.getMaterial().isAir()){skipped++;continue;}
                     String before=block.getBlockData().getAsString();
-                    block.setBlockData(desired,false);
-                    applied.add(new AppliedBlock(region.world(),x,y,z,before,desired.getAsString()));
+                    ApplyPlacement marker=new ApplyPlacement(actor.getUniqueId(),region.world().getUID(),x,y,z);
+                    applyingPlacements.add(marker);
+                    try{
+                        BlockPlaceEvent placeEvent=new BlockPlaceEvent(block,block.getState(),block.getRelative(BlockFace.DOWN),
+                                new ItemStack(desired.getMaterial()),actor,true,EquipmentSlot.HAND);
+                        Bukkit.getPluginManager().callEvent(placeEvent);
+                        if(placeEvent.isCancelled()||!placeEvent.canBuild()||!block.getType().isAir()){skipped++;continue;}
+                        block.setBlockData(desired,false);
+                        applied.add(new AppliedBlock(region.world(),x,y,z,before,desired.getAsString()));
+                    }finally{applyingPlacements.remove(marker);}
                 }
                 if(index>=blocks.size())finish(true,null);
             }catch(RuntimeException|LinkageError failure){finish(false,failure);}
@@ -535,7 +547,7 @@ public final class SpawnVillageService implements Listener {
             Player player=Bukkit.getPlayer(actorId);
             if(player!=null&&pending!=null&&!pending.isEmpty())audit(player,"spawn_village.edit.auto_end","edit-session","SUCCESS","plugin shutdown; unsaved changes reverted:"+pending.size());
         }
-        editing.clear();undo.clear();redo.clear();sessionChanges.clear();lastActivityNanos.clear();cornerOne.clear();cornerTwo.clear();previewedVersion.clear();
+        editing.clear();undo.clear();redo.clear();sessionChanges.clear();lastActivityNanos.clear();cornerOne.clear();cornerTwo.clear();previewedVersion.clear();applyingPlacements.clear();
     }
 
     public Result restorePreviousVersion(Player actor){
@@ -594,6 +606,8 @@ public final class SpawnVillageService implements Listener {
     public void onPlaceGuard(BlockPlaceEvent event) {
         Bounds region=bounds();
         if(region==null||!region.contains(event.getBlock().getLocation())) return;
+        ApplyPlacement marker=new ApplyPlacement(event.getPlayer().getUniqueId(),event.getBlockPlaced().getWorld().getUID(),event.getBlockPlaced().getX(),event.getBlockPlaced().getY(),event.getBlockPlaced().getZ());
+        if(applyingPlacements.contains(marker))return;
         if(!editing.contains(event.getPlayer().getUniqueId())||!plugin.getCapabilityService().allows(event.getPlayer(),"developer.spawn.edit")) { event.setCancelled(true);if(editing.contains(event.getPlayer().getUniqueId()))endEditSession(event.getPlayer(),"Developer permission was revoked");return; }
         if(event.getBlockReplacedState() instanceof TileState || event.getBlockPlaced().getState() instanceof TileState) { event.setCancelled(true); event.getPlayer().sendMessage("§cTile-entity blocks are not supported in the current blueprint editor."); }
         if(undo.getOrDefault(event.getPlayer().getUniqueId(),new ArrayDeque<>()).size()>=MAX_HISTORY) {
