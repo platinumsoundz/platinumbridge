@@ -310,10 +310,32 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                     throw new IOException("Economy snapshot conflicts with journal transaction "
                             + entry.transactionId() + "; refusing to guess a balance.");
                 }
+                if (!entry.changes().isEmpty()) {
+                    for (EconomyJournal.AccountChange change : entry.changes()) {
+                        String changePath = path + ".changes." + change.accountId() + ".";
+                        if (!change.balanceBefore().toPlainString().equals(data.getString(changePath + "before"))
+                                || !change.balanceAfter().toPlainString().equals(data.getString(changePath + "after"))) {
+                            throw new IOException("Economy snapshot transfer details conflict with journal transaction "
+                                    + entry.transactionId() + ".");
+                        }
+                    }
+                    BigDecimal recipientCredit = entry.changes().get(1).balanceAfter()
+                            .subtract(entry.changes().get(1).balanceBefore());
+                    BigDecimal fee = entry.amount().subtract(recipientCredit);
+                    if (!entry.changes().get(1).accountId().toString().equals(data.getString(path + ".recipient"))
+                            || !fee.toPlainString().equals(data.getString(path + ".fee"))) {
+                        throw new IOException("Economy snapshot transfer recipients or fee conflict with journal transaction "
+                                + entry.transactionId() + ".");
+                    }
+                    if (entry.changes().size() == 3
+                            && !entry.changes().get(2).accountId().toString().equals(data.getString(path + ".fee_account"))) {
+                        throw new IOException("Economy snapshot fee account conflicts with journal transaction "
+                                + entry.transactionId() + ".");
+                    }
+                }
                 // A present transaction record may be historical: later valid journal
-                // entries can have advanced one or more of these account balances.
-                // The journal identity/details prove this entry was snapshotted; only
-                // absent entries are reconciled against their recorded before-balances.
+                // entries can have advanced live account balances. Validate its saved
+                // transition metadata above rather than comparing against today's balance.
                 continue;
             }
 
