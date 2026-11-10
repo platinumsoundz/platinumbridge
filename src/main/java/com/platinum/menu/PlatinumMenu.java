@@ -857,6 +857,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service=plugin.getSpawnVillageModule().service();var region=service.bounds();
         Inventory inventory=createInventory(MenuPage.SPAWN_VILLAGE,confirm,ChatColor.DARK_GREEN+"Spawn Village Builder",54);
         inventory.setItem(4,button(Material.MAP,ChatColor.GOLD+"Blueprint v"+service.latestVersion(),
+                "Region: "+service.regionSummary(),
                 "Saved blocks: "+service.latestBlockCount(),
                 "Unsaved edit changes: "+service.pendingChanges(player.getUniqueId()),
                 "Region: "+(region==null?"NOT CONFIGURED":region.world().getName()+" ("+region.volume()+" blocks)"),
