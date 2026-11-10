@@ -636,7 +636,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openAchievements(Player player){
         Inventory inventory=createInventory(MenuPage.ACHIEVEMENTS,ChatColor.DARK_PURPLE+"Achievements");
-        var states=plugin.getQuestModule().service().achievements(player);int[] slots={10,11,12,13,14,15,16};
+        var questService=plugin.getQuestModule().service();var states=questService.achievements(player);int[] slots={10,11,12,13,14,15,16};
+        inventory.setItem(4,button(Material.NETHER_STAR,ChatColor.GOLD+"Achievement Points: "+questService.achievementPoints(player),
+                "Each unlocked achievement awards 10 points.","Points are saved to your Platinum profile."));
         for(int i=0;i<states.size()&&i<slots.length;i++){
             var state=states.get(i);var a=state.achievement();
             inventory.setItem(slots[i],button(state.unlocked()?Material.LIME_DYE:a.icon(),
