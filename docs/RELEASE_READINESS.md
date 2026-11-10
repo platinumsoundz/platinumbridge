@@ -340,7 +340,7 @@ The active branch now includes:
 - Elemental/environmental damage affinity multipliers for fire, ice, lightning, poison, wither, water, arcane and physical causes. All default to 1.0 (neutral).
 - Optional matching four-piece armour set damage mitigation, disabled by default; Platinum Sword Fighting-skill mastery remains the only custom weapon damage path.
 - Vanilla boss and custom `boss`-rank phase thresholds, target-acquisition warnings, capped encounter contribution XP and optional config-defined bonus drops. Boss rank spawning is disabled by default and bonus loot tables are empty.
-- Bounded optional vein mining and tree felling. Each extra block uses the player's ordinary `breakBlock` operation, preserving normal block-break event interception; both features are disabled by default and require sneak.
+- Bounded optional vein mining and tree felling. Each extra block uses the player's ordinary `breakBlock` operation, preserving normal block-break event interception; both features are disabled by default and require sneak, a preferred tool and Survival/Adventure mode.
 - Eleven native profile-backed professions with configurable rewards and anti-farm cooldowns. Event sources include gathering, mature crops, fishing, hostile kills, crafting, furnace extraction, anvil/smithing use, potion use, exploration and completed Marketplace transactions.
 - Nether Star Skills page link to a profession progress view, plus Admin & Developer Systems controls for combat, equipment, gathering and profession feature switches.
 
