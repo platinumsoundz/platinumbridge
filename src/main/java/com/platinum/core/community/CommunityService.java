@@ -131,9 +131,10 @@ public final class CommunityService implements Listener {
         return null;
     }
     public synchronized boolean createGuild(Player actor,String name){
-        if(guildId(actor.getUniqueId())!=null||name==null||name.isBlank()||name.length()>24)return false;
+        String cleanName=name==null?"":ChatColor.stripColor(name).replaceAll("[\\p{Cntrl}]"," ").trim();
+        if(guildId(actor.getUniqueId())!=null||cleanName.isBlank()||cleanName.length()>24)return false;
         YamlConfiguration y=copy();String id=UUID.randomUUID().toString();
-        y.set("guilds."+id+".name",name.trim());y.set("guilds."+id+".owner",actor.getUniqueId().toString());
+        y.set("guilds."+id+".name",cleanName);y.set("guilds."+id+".owner",actor.getUniqueId().toString());
         y.set("guilds."+id+".members",List.of(actor.getUniqueId().toString()));
         y.set("guilds."+id+".level",1);y.set("guilds."+id+".xp",0L);
         y.set("guilds."+id+".roles."+actor.getUniqueId(),"owner");
@@ -142,6 +143,7 @@ public final class CommunityService implements Listener {
     public synchronized boolean inviteGuild(Player owner,UUID target){
         UUID id=guildId(owner.getUniqueId());if(id==null||target.equals(owner.getUniqueId())||guildId(target)!=null)return false;
         if(!owner.getUniqueId().toString().equals(load().getString("guilds."+id+".owner")))return false;
+        if(load().getStringList("guilds."+id+".members").size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
         YamlConfiguration y=copy();String path="guild-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
         if(invites.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50)))||invites.contains(id.toString()))return false;
         invites.add(id.toString());y.set(path,invites);return save(y,owner,"community.guild.invite",target.toString());
