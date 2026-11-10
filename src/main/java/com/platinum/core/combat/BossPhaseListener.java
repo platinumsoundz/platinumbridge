@@ -144,7 +144,10 @@ public final class BossPhaseListener implements Listener {
 
     private EncounterDirector.Type encounterType(LivingEntity boss) {
         String rank = boss.getPersistentDataContainer().get(rankKey, PersistentDataType.STRING);
-        return rank != null && rank.equalsIgnoreCase("boss")
+        boolean vanillaBoss = boss.getType() == EntityType.ENDER_DRAGON
+                || boss.getType() == EntityType.WITHER || boss.getType() == EntityType.WARDEN
+                || boss.getType() == EntityType.ELDER_GUARDIAN;
+        return vanillaBoss || (rank != null && rank.equalsIgnoreCase("boss"))
                 ? EncounterDirector.Type.BOSS : EncounterDirector.Type.MINI_BOSS;
     }
 
