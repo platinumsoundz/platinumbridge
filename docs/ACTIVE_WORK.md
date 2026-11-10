@@ -4,7 +4,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 18 — player/staff journey hardening, alongside the still-open Batch 17 build/JAR/disposable-Paper acceptance gates. Batch 14 (companions and vehicles) remains ON HOLD. No current-head clean build/test, JAR checksum, disposable runtime or full player/staff acceptance is claimed. Batch 19 — persistence, economy and legacy coexistence drills — follows.
+**Current work:** Batch 18 — player/staff journey hardening — and the first Batch 19 persistence/recovery source slice are underway, alongside the still-open Batch 17 build/JAR/disposable-Paper acceptance gates. Batch 14 (companions and vehicles) remains ON HOLD. No current-head clean build/test, JAR checksum, disposable runtime or full player/staff/persistence acceptance is claimed.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
 **Latest Batch 13 source checkpoint:** `061a5ec0091e52f426bff2c4607b25a6a6269b93`  
