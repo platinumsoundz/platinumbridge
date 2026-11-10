@@ -9,6 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 
 import java.io.File;
 import java.io.IOException;
@@ -205,13 +206,14 @@ public final class CommunityService implements Listener {
         reporter.sendMessage("§eType a factual report reason in chat (10–300 characters), or type cancel.");
     }
     public synchronized boolean submitReport(Player reporter,UUID target,String reason){
+        String cleanReason=reason==null?"":ChatColor.stripColor(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)||target==null
-                ||reporter.getUniqueId().equals(target)||reason==null||reason.trim().length()<10||reason.trim().length()>300)return false;
+                ||reporter.getUniqueId().equals(target)||cleanReason.length()<10||cleanReason.length()>300)return false;
         YamlConfiguration y=copy();List<Map<?,?>> old=y.getMapList("reports");
         if(old.size()>=1000)return false;
         String id=UUID.randomUUID().toString();Map<String,Object> row=new LinkedHashMap<>();
         row.put("id",id);row.put("reporter",reporter.getUniqueId().toString());row.put("target",target.toString());
-        row.put("reason",reason.trim());row.put("created-at",System.currentTimeMillis());row.put("status","OPEN");
+        row.put("reason",cleanReason);row.put("created-at",System.currentTimeMillis());row.put("status","OPEN");
         List<Map<String,Object>> reports=new ArrayList<>();for(Map<?,?> item:old){Map<String,Object> copy=new LinkedHashMap<>();item.forEach((k,v)->copy.put(String.valueOf(k),v));reports.add(copy);}
         reports.add(row);y.set("reports",reports);
         boolean saved=save(y,reporter,"community.report.submit",id);
