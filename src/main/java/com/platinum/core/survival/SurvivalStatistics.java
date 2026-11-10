@@ -12,6 +12,7 @@ public final class SurvivalStatistics {
     public static final String MEDICAL_TREATMENTS = "survival.stats.medical-treatments";
     public static final String FOOD_ILLNESSES = "survival.stats.food-illnesses";
     public static final String HYDRATION_RESTORED = "survival.stats.hydration-restored";
+    public static final String EVENTS_SURVIVED = "survival.stats.events-survived";
 
     private SurvivalStatistics() { }
 
@@ -34,6 +35,10 @@ public final class SurvivalStatistics {
 
     public static void recordFoodIllness(PlayerProfile profile) {
         profile.addLongStatistic(FOOD_ILLNESSES, 1L);
+    }
+
+    public static void recordEventSurvived(PlayerProfile profile) {
+        profile.addLongStatistic(EVENTS_SURVIVED, 1L);
     }
 
     public static void recordHydration(PlayerProfile profile, long points) {
