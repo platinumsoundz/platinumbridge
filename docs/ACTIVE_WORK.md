@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 9 in progress — Adventure/Vehicle config safety, module/feature readiness visibility, and spawn-village bounds/teleport/hazard checks committed; build/JAR/runtime verification still open
+**Current work:** Batch 9 source scope complete; Batch 10 is next. Build/JAR/runtime/Java-Bedrock verification remains open
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -15,11 +15,11 @@
 - The four-phase, 24-batch plan is now documented in [PHASED_BUILD_ROADMAP.md](PHASED_BUILD_ROADMAP.md); [ROADMAP.md](../ROADMAP.md) links to it as the canonical delivery plan.
 - Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
 - The latest inspected Gradle workflow run (42765727337, source commit 5f557d2) ended before any job steps and retained no artifact. Treat this as runner infrastructure noise, not a compiler result; continue source work but do not claim build success.
-- Batch 9 closes the initial audit findings and creates the first real private test candidate: add ConfigSchema coverage for Adventure/Vehicle switches; distinguish module-loaded from feature-enabled readiness; audit every Nether Star click path; verify safe defaults; and obtain a real build/JAR plus disposable Paper boot.
+- Batch 9 source scope is complete: Adventure/Vehicle typed config and parent-child toggle safety; module-vs-feature readiness diagnostics; spawn-village bounds, saved-destination and hazard checks; diagnostics permission/null hardening; static 44-page dispatch audit; Adventure status-card click feedback. A real build/JAR and disposable Paper boot remain open release gates.
 - The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
 
-## Batch 9 — IN PROGRESS (configuration safety slice)
+## Batch 9 — SOURCE COMPLETE (verification open)
 
 - Added typed validation for Adventure and Vehicle master/sub-feature switches.
 - Added bounded validation for pet limits, biome discovery caps, wildlife activity interval/duration/target/reward and racing rewards.
@@ -28,9 +28,11 @@
 - Added a shared feature-toggle policy used by the Admin menu: child features cannot be enabled while their parent is off; changing a parent clears all child toggles first; failed saves restore the previous parent and child values. Player Adventure menu labels now reflect each individual feature's actual readiness.
 - Cross-checked activity and race reward/interval limits against runtime clamps and aligned the typed schema to avoid accepting settings the gameplay code would silently clamp.
 - These source changes are committed. Tests have not been executed because the latest Gradle workflow attempts (including run 42767991967) failed before any job steps were available; no compiler/test result or JAR is claimed.
-- Spawn-village safety follow-up: configured cuboids now reject Y bounds outside the loaded world's height; saved spawn teleport is refused if the current region is missing or the saved destination is outside it. Added pure-rule coverage for inclusive world-height bounds. The editor still leaves the world unchanged until an explicit developer apply action. Saved arrival points now also reject hazardous feet, head or floor materials (fire, magma, campfires, cactus, berry bushes, wither roses and powder snow); focused material-rule tests were added.
+- Spawn-village safety follow-up: configured cuboids now reject Y bounds outside the loaded world's height; saved spawn teleport is refused if the current region is missing or the saved destination is outside it. Added pure-rule coverage for inclusive world-height bounds. The editor still leaves the world unchanged until an explicit developer apply action. Saved arrival points now also reject hazardous feet, head or floor materials (fire, magma, campfires, cactus, berry bushes, wither roses and powder snow and pointed dripstone); focused material-rule tests were added.
 - The Developer Diagnostics menu now shows per-module runtime states (enabled/degraded/failed/blocked/disabled/registered) and separate Adventure/Vehicle gameplay switches, making it clear that a loaded module does not mean its gameplay features are active.
-- Remaining Batch 9 work: interactive Nether Star click/permission checks, actual build/JAR and disposable Paper startup evidence. Tests remain committed but unexecuted.
+- Static source audit: all 44 declared menu pages have a central click-dispatch case. Diagnostics detail pages recheck capability on entry/click and handle an unavailable diagnostic service; Adventure cards explain their read-only status when clicked. This is not interactive runtime acceptance.
+- Focused tests are committed but unexecuted. No verified clean Gradle build, JAR/checksum, disposable Paper boot, Java/Bedrock acceptance or MineKeep compatibility is claimed.
+- Batch 9 source completion record: [BATCH_9_COMPLETION.md](BATCH_9_COMPLETION.md). Next source batch: Batch 10 — unified progression, skills/professions and HUD.
 
 ## Owner rules
 
