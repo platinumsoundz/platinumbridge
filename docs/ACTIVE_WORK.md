@@ -4,7 +4,7 @@
 **Active branch:** `feature/standalone-core`  
 **Current work:** Batch 12 in progress — Event Director lifecycle/persistence, survival history and shelter foundations committed; event effects, contamination, medical stations and runtime acceptance remain. Build/test/JAR/runtime/Java-Bedrock verification remains open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
-**Latest Batch 12 source checkpoint:** `0a3eba207eb627a04d44060fc3be62cc0b71a1e9`  
+**Latest Batch 12 source checkpoint:** `94a93962a90ed0eddd84cd2ca854c176220e749d`  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
