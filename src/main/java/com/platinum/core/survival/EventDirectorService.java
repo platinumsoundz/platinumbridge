@@ -370,6 +370,15 @@ public final class EventDirectorService {
         return Set.copyOf(require(eventId).contributions.keySet());
     }
 
+    public synchronized double contribution(UUID eventId, UUID playerId) {
+        return require(eventId).contributions.getOrDefault(
+                Objects.requireNonNull(playerId, "playerId"), 0.0D);
+    }
+
+    public synchronized boolean rewardClaimed(UUID eventId, UUID playerId) {
+        return require(eventId).rewardClaims.contains(Objects.requireNonNull(playerId, "playerId"));
+    }
+
     public synchronized List<Snapshot> snapshots() {
         return events.values().stream().map(EventDirectorService::snapshot).toList();
     }
