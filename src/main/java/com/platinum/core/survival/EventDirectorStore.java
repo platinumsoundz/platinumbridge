@@ -114,7 +114,7 @@ public final class EventDirectorStore {
         row.put("status", event.status().name());
         row.put("phase-started-at", event.phaseStartedAtMillis());
         row.put("paused-at", event.pausedAtMillis());
-        row.put("timeline-offset", event.timelineOffsetMillis());
+        row.put("timeline-offset", event.timelineOffset());
 
         List<Map<String, Object>> contributions = new ArrayList<>();
         event.contributions().forEach((player, amount) -> {
