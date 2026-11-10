@@ -215,7 +215,8 @@ core:
     enabled: true
     update-interval-ticks: 20
     health:
-      players-below-name: true
+      # Keep player health on the native hearts HUD; mob health remains visible above mobs.
+      players-below-name: false
       mobs: true
     combat-feedback:
       mob-abilities: true
@@ -223,7 +224,8 @@ core:
       traversal-state: true
     sidebar:
       enabled: true
-      show-health: true
+      # Player health is intentionally omitted from the sidebar.
+      show-health: false
       show-balance: true
       show-level: true
       show-survival: true
