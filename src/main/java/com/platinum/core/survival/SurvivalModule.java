@@ -637,7 +637,6 @@ public final class SurvivalModule implements PlatinumModule {
         World world = Bukkit.getWorld(snapshot.plan().region().worldId());
         if (world == null) return 0;
         List<Player> participants = playersInEventRegion(world, snapshot.plan().region());
-        if (participants.isEmpty()) return 0;
         for (org.bukkit.entity.Zombie existing : world.getEntitiesByClass(org.bukkit.entity.Zombie.class)) {
             String owner = existing.getPersistentDataContainer().get(eventMobKey,
                     org.bukkit.persistence.PersistentDataType.STRING);
@@ -664,6 +663,7 @@ public final class SurvivalModule implements PlatinumModule {
                     && targetLocation.getBlockZ() <= activeRegion.maxZ();
             if (!targetInside) existing.setTarget(null);
         }
+        if (participants.isEmpty()) return 0;
         int available = Math.min(MAX_HORDE_MOBS_PER_EVENT - current,
                 MAX_HORDE_MOBS_GLOBAL - global);
         int amount = Math.min(HORDE_MOBS_PER_WAVE * snapshot.plan().intensity(), available);
