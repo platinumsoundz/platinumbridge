@@ -2,6 +2,7 @@ package com.platinum.menu;
 
 import com.platinum.Platinum;
 import com.platinum.core.content.ContentId;
+import com.platinum.config.ConfigSaveTransaction;
 import com.platinum.config.FeatureTogglePolicy;
 import com.platinum.core.module.ModuleState;
 import com.platinum.core.profile.PlayerProfile;
@@ -1593,8 +1594,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < RPG_SETTING_SLOTS.length; i++) {
             if (RPG_SETTING_SLOTS[i] != slot) continue;
             String path = RPG_SETTING_PATHS[i];
-            plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
-            plugin.saveConfig();
+            boolean previous = plugin.getConfig().getBoolean(path, false);
+            if (!saveConfigChange(player, path,
+                    () -> plugin.getConfig().set(path, !previous),
+                    () -> plugin.getConfig().set(path, previous))) {
+                openRpgSystems(player);
+                return;
+            }
             refreshMobNameplates();
             openRpgSystems(player);
             return;
@@ -1786,8 +1792,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int[] slots = {10, 12, 14, 16, 20, 22};
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] != slot) continue;
-            plugin.getConfig().set(paths[i], !plugin.getConfig().getBoolean(paths[i], true));
-            plugin.saveConfig();
+            String path = paths[i];
+            boolean previous = plugin.getConfig().getBoolean(path, true);
+            if (!saveConfigChange(player, path,
+                    () -> plugin.getConfig().set(path, !previous),
+                    () -> plugin.getConfig().set(path, previous))) {
+                openRpgHudSettings(player);
+                return;
+            }
             refreshMobNameplates();
             openRpgHudSettings(player);
             return;
@@ -1819,8 +1831,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < RPG_MOB_SLOTS.length; i++) {
             if (RPG_MOB_SLOTS[i] != slot) continue;
             String path = RPG_MOB_PATHS[i];
-            plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
-            plugin.saveConfig();
+            boolean previous = plugin.getConfig().getBoolean(path, false);
+            if (!saveConfigChange(player, path,
+                    () -> plugin.getConfig().set(path, !previous),
+                    () -> plugin.getConfig().set(path, previous))) {
+                openRpgMobSettings(player);
+                return;
+            }
             refreshMobNameplates();
             openRpgMobSettings(player);
             return;
@@ -1854,12 +1871,35 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < RPG_ADVANCED_SLOTS.length; i++) {
             if (RPG_ADVANCED_SLOTS[i] != slot) continue;
             String path = RPG_ADVANCED_PATHS[i];
-            plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
-            plugin.saveConfig();
+            boolean previous = plugin.getConfig().getBoolean(path, false);
+            if (!saveConfigChange(player, path,
+                    () -> plugin.getConfig().set(path, !previous),
+                    () -> plugin.getConfig().set(path, previous))) {
+                openRpgAdvancedSettings(player);
+                return;
+            }
             refreshMobNameplates();
             openRpgAdvancedSettings(player);
             return;
         }
+    }
+
+    private boolean saveConfigChange(Player player, String setting, Runnable apply, Runnable rollback) {
+        ConfigSaveTransaction.Result result = ConfigSaveTransaction.execute(
+                apply, rollback, plugin::saveConfig);
+        if (result.saved()) return true;
+
+        String failureType = result.failure() == null
+                ? "UnknownFailure" : result.failure().getClass().getSimpleName();
+        String rollbackState = result.status() == ConfigSaveTransaction.Status.FAILED_ROLLBACK_FAILED
+                ? "rollback also failed" : "previous in-memory values restored";
+        player.sendMessage(legacy(NamedTextColor.RED, "")
+                + "The setting could not be saved; " + rollbackState + ".");
+        plugin.getLogger().warning("Config change failed for " + setting + " (" + failureType + ")."
+                + (result.rollbackFailure() == null ? "" : " Rollback failure: "
+                + result.rollbackFailure().getClass().getSimpleName() + ": "
+                + result.rollbackFailure().getMessage()));
+        return false;
     }
 
     private void refreshMobNameplates() {
@@ -1903,16 +1943,26 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             for (int i = 0; i < presets.length; i++) {
                 if (presets[i].equalsIgnoreCase(current)) { next = (i + 1) % presets.length; break; }
             }
-            plugin.getConfig().set("core.mobs.difficulty-preset", presets[next]);
-            plugin.saveConfig();
+            String path = "core.mobs.difficulty-preset";
+            if (!saveConfigChange(player, path,
+                    () -> plugin.getConfig().set(path, presets[next]),
+                    () -> plugin.getConfig().set(path, current))) {
+                openRpgWorldSettings(player);
+                return;
+            }
             openRpgWorldSettings(player);
             return;
         }
         for (int i = 0; i < RPG_WORLD_SLOTS.length; i++) {
             if (RPG_WORLD_SLOTS[i] != slot) continue;
             String path = RPG_WORLD_PATHS[i];
-            plugin.getConfig().set(path, !plugin.getConfig().getBoolean(path, false));
-            plugin.saveConfig();
+            boolean previous = plugin.getConfig().getBoolean(path, false);
+            if (!saveConfigChange(player, path,
+                    () -> plugin.getConfig().set(path, !previous),
+                    () -> plugin.getConfig().set(path, previous))) {
+                openRpgWorldSettings(player);
+                return;
+            }
             refreshMobNameplates();
             openRpgWorldSettings(player);
             return;
@@ -1966,23 +2016,25 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             boolean previous = plugin.getConfig().getBoolean(path, false);
             List<String> children = FeatureTogglePolicy.childrenOf(path);
             boolean[] previousChildren = new boolean[children.size()];
-            // Reset children on either parent transition. This prevents stale
-            // child=true values from activating unexpectedly when a master is re-enabled.
             for (int childIndex = 0; childIndex < children.size(); childIndex++) {
                 String childPath = children.get(childIndex);
                 previousChildren[childIndex] = plugin.getConfig().getBoolean(childPath, false);
-                plugin.getConfig().set(childPath, false);
             }
-            plugin.getConfig().set(path, !previous);
-            try {
-                plugin.saveConfig();
-            } catch (RuntimeException failure) {
-                plugin.getConfig().set(path, previous);
-                for (int childIndex = 0; childIndex < children.size(); childIndex++) {
-                    plugin.getConfig().set(children.get(childIndex), previousChildren[childIndex]);
-                }
-                player.sendMessage(legacy(NamedTextColor.RED, "") + "The setting could not be saved; the previous values were restored.");
-                plugin.getLogger().warning("Adventure setting save failed for " + path + ": " + failure.getMessage());
+            boolean next = !previous;
+            boolean saved = saveConfigChange(player, path,
+                    () -> {
+                        for (String childPath : children) plugin.getConfig().set(childPath, false);
+                        plugin.getConfig().set(path, next);
+                    },
+                    () -> {
+                        plugin.getConfig().set(path, previous);
+                        for (int childIndex = 0; childIndex < children.size(); childIndex++) {
+                            plugin.getConfig().set(children.get(childIndex), previousChildren[childIndex]);
+                        }
+                    });
+            if (!saved) {
+                openAdventureSettings(player);
+                return;
             }
             openAdventureSettings(player);
             return;
