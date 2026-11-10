@@ -13,6 +13,7 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.BanList;
 import org.bukkit.ChatColor;
 
 import java.io.File;
@@ -148,9 +149,10 @@ public final class CommunityService implements Listener {
         long now=System.currentTimeMillis(),duration=hours*3_600_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
         Date expires=new Date(until);var offline=Bukkit.getOfflinePlayer(targetName);
         if(offline.isBanned())return false;
-        offline.ban(clean,expires,moderator.getName());
+        String source="PlatinumBridge moderation:"+moderator.getUniqueId();
+        offline.ban(clean,expires,source);
         YamlConfiguration y=moderationCopy();String banPath="bans."+target.getUniqueId();
-        y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".reason",clean);
+        y.set(banPath+".until",until);y.set(banPath+".by",moderator.getUniqueId().toString());y.set(banPath+".source",source);y.set(banPath+".reason",clean);
         recordModeration(y,moderator,"TEMPBAN",target.getUniqueId().toString(),clean,until);
         if(!saveModeration(y)){offline.setBanned(false);return false;}
         audit(moderator,"moderation.tempban",target.getUniqueId().toString(),"SUCCESS","until:"+until+"; "+clean);
@@ -164,6 +166,9 @@ public final class CommunityService implements Listener {
         var offline=Bukkit.getOfflinePlayer(targetName);UUID id=offline.getUniqueId();
         YamlConfiguration y=moderationCopy();String banPath="bans."+id;
         if(!y.contains(banPath)||!offline.isBanned())return false;
+        String expectedSource=y.getString(banPath+".source","");
+        var currentBan=Bukkit.getBanList(BanList.Type.PROFILE).getBanEntry(offline.getPlayerProfile());
+        if(currentBan==null||expectedSource.isBlank()||!expectedSource.equals(currentBan.getSource()))return false;
         offline.setBanned(false);y.set(banPath,null);
         recordModeration(y,moderator,"UNBAN",id.toString(),"Staff-created temporary ban removed.",0L);
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
