@@ -63,7 +63,7 @@ public final class GatheringChainService implements Listener {
             int broken = 0;
             while (!queue.isEmpty() && broken < maximumBlocks && player.isOnline()) {
                 Block block = queue.remove();
-                if (block.getType() != material || !withinRadius(block, origin)) continue;
+                if (block.getType() != material || !withinRadius(block, origin, radius)) continue;
                 if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) continue;
                 if (player.breakBlock(block)) {
                     broken++;
@@ -95,7 +95,7 @@ public final class GatheringChainService implements Listener {
         }
     }
 
-    private boolean withinRadius(Block block, org.bukkit.Location origin) {
+    private boolean withinRadius(Block block, org.bukkit.Location origin, int radius) {
         return Math.abs(block.getX() - origin.getBlockX()) <= radius
                 && Math.abs(block.getY() - origin.getBlockY()) <= radius
                 && Math.abs(block.getZ() - origin.getBlockZ()) <= radius;
