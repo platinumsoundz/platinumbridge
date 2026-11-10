@@ -654,10 +654,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Members: "+service.partySize(player.getUniqueId()),
                 "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
                 "Click to create/leave; use the player list to invite."));
+        var guildInfo=service.guildInfo(player.getUniqueId());
         inventory.setItem(14,button(Material.BANNER,ChatColor.GOLD+"Guild",
-                guild==null?"Not in a guild":"Guild: "+service.guildName(player.getUniqueId()),
-                "Pending invites: "+service.pendingGuildInvites(player.getUniqueId()).size(),
-                "Click to create a guild or view membership."));
+                guildInfo==null?"Not in a guild":"Guild: "+guildInfo.name()+" • Level "+guildInfo.level(),
+                guildInfo==null?"Pending invites: "+service.pendingGuildInvites(player.getUniqueId()).size():
+                        "Rank: "+guildInfo.role()+" • Guild XP: "+guildInfo.xp()+"/"+guildInfo.nextLevelXp(),
+                "Click to create, join or leave a guild."));
+        if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(23,button(Material.GOLDEN_HELMET,ChatColor.GOLD+"Manage Guild Ranks","Choose an online guild member to promote/demote as Officer."));
         int unread=(int)service.inbox(player.getUniqueId()).stream().filter(m->!m.read()).count();
         inventory.setItem(16,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Mailbox • "+unread+" unread",
                 "Open your private mailbox."));
@@ -683,6 +686,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
         if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
         if(slot==22){openCommunityPlayers(player,"mail");return;}
+        if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
     private void openCommunityPlayers(Player player,String action){
         Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
@@ -723,10 +727,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "guild"->service.inviteGuild(player,target.getUniqueId());
             case "trust"->plugin.getPropertyModule().service().trust(player,target.getUniqueId());
             case "mail"->{service.beginMail(player,target.getUniqueId());yield true;}
+            case "officer"->service.toggleGuildOfficer(player,target.getUniqueId());
             default->false;
         };
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
-        if(success&&!action.equals("mail"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":"property access update")+".");
+        if(success&&!action.equals("mail"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
     }
     private void openCommunityMail(Player player){
