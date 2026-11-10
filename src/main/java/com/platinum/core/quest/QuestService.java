@@ -378,6 +378,7 @@ public final class QuestService implements Listener {
     }
     @EventHandler
     public void onDialogueChat(AsyncPlayerChatEvent event) {
+        if (event.isCancelled()) return;
         UUID playerId = event.getPlayer().getUniqueId();
         DialogueSession session = dialogueSessions.get(playerId);
         if (session == null) return;
