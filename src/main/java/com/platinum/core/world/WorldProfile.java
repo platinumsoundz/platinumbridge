@@ -23,4 +23,14 @@ public record WorldProfile(String id, Kind kind) {
         }
         return normalized;
     }
+
+    /** Player scope IDs accept canonical UUIDs as well as explicitly configured aliases. */
+    static String normalizePlayerId(String value) {
+        String normalized = Objects.requireNonNull(value, "player scope id").trim().toLowerCase(Locale.ROOT);
+        try {
+            return java.util.UUID.fromString(normalized).toString();
+        } catch (IllegalArgumentException notUuid) {
+            return normalizeId(normalized, "player scope id");
+        }
+    }
 }
