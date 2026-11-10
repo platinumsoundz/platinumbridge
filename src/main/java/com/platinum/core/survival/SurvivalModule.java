@@ -218,6 +218,17 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
 
+    private void showSurvivalTitle(Player player, String title, String subtitle,
+                                   int priority, long durationTicks) {
+        if (player == null || !player.isOnline()) return;
+        if (moduleContext != null && moduleContext.plugin() instanceof com.platinum.Platinum platinum
+                && platinum.getUiModule() != null) {
+            platinum.getUiModule().service().title(player, title, subtitle, priority, durationTicks);
+            return;
+        }
+        player.sendTitle(title, subtitle, 5, 30, 10);
+    }
+
     private void showSurvivalActionBar(Player player, String ownerId, String message, int priority) {
         if (player == null || !player.isOnline()) return;
         if (moduleContext != null && moduleContext.plugin() instanceof com.platinum.Platinum platinum
@@ -885,7 +896,7 @@ public final class SurvivalModule implements PlatinumModule {
         for (Player player : world.getPlayers()) {
             if (!participants.contains(player.getUniqueId())
                     && !regionPlayers.contains(player.getUniqueId())) continue;
-            player.sendTitle(title, subtitle, 10, 60, 10);
+            showSurvivalTitle(player, title, subtitle, 65, 80L);
             player.sendMessage(message);
         }
     }
@@ -1233,7 +1244,8 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
                 bloodMoonStarts.put(world.getUID(), now);
-                world.getPlayers().forEach(p -> p.sendTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20));
+                world.getPlayers().forEach(p -> showSurvivalTitle(p, "§4§lBLOOD MOON",
+                        "§cThe night grows dangerous...", 70, 100L));
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
                     && world.hasStorm() && !world.isThundering() && !acidStorms.containsKey(world.getUID())
@@ -1242,7 +1254,8 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
                 acidStormStarts.put(world.getUID(), now);
-                world.getPlayers().forEach(p -> p.sendTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20));
+                world.getPlayers().forEach(p -> showSurvivalTitle(p, "§2§lACID RAIN",
+                        "§aSeek shelter immediately!", 75, 100L));
             }
             } catch (RuntimeException failure) {
                 reportFailure("world event processing", null, failure);
