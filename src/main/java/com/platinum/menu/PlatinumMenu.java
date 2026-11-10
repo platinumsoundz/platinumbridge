@@ -1122,23 +1122,38 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
     }
 
-    private void openCommunityMail(Player player){
-        Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,0,ChatColor.DARK_AQUA+"Mailbox",54);
+    private void openCommunityMail(Player player){openCommunityMail(player,0);}
+    private void openCommunityMail(Player player,int page){
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
-        for(int i=0;i<Math.min(36,messages.size());i++){
-            var mail=messages.get(i);
+        int pageCount=Math.max(1,(messages.size()+35)/36);
+        int safePage=Math.max(0,Math.min(page,pageCount-1));
+        Inventory inventory=createInventory(MenuPage.COMMUNITY_MAIL,safePage,ChatColor.DARK_AQUA+"Mailbox",54);
+        for(int i=0;i<36;i++){
+            int messageIndex=messages.size()-1-(safePage*36+i);
+            if(messageIndex<0)break;
+            var mail=messages.get(messageIndex);
             String sender=mail.from();
             try { String cachedName=Bukkit.getOfflinePlayer(java.util.UUID.fromString(mail.from())).getName();if(cachedName!=null)sender=cachedName; }
             catch(IllegalArgumentException ignored) { }
             inventory.setItem(9+i,button(mail.read()?Material.BOOK:Material.WRITABLE_BOOK,
                     ChatColor.YELLOW+mail.subject(),"From: "+sender,mail.body(),"Click to mark read."));
         }
-        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+        if(safePage>0)inventory.setItem(48,button(Material.ARROW,ChatColor.YELLOW+"Newer messages"));
+        inventory.setItem(49,button(Material.BARRIER,ChatColor.YELLOW+"Back"));
+        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,ChatColor.YELLOW+"Older messages"));
+        inventory.setItem(4,button(Material.PAPER,ChatColor.AQUA+"Page "+(safePage+1)+"/"+pageCount,
+                messages.size()+" messages in your mailbox."));
+        player.openInventory(inventory);
     }
-    private void handleCommunityMailClick(Player player,int index,int slot){
+    private void handleCommunityMailClick(Player player,int page,int slot){
         if(slot==49){openCommunity(player);return;}
-        int message=slot-9;if(message<0||message>=36)return;
-        plugin.getCommunityModule().service().markMailRead(player,message);openCommunityMail(player);
+        if(slot==48){openCommunityMail(player,page-1);return;}
+        if(slot==50){openCommunityMail(player,page+1);return;}
+        int visibleIndex=slot-9;if(visibleIndex<0||visibleIndex>=36)return;
+        var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
+        int messageIndex=messages.size()-1-(page*36+visibleIndex);
+        if(messageIndex<0||messageIndex>=messages.size())return;
+        plugin.getCommunityModule().service().markMailRead(player,messageIndex);openCommunityMail(player,page);
     }
 
     public void openProperty(Player player,int confirm){
