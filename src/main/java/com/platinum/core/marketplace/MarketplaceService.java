@@ -311,6 +311,11 @@ public final class MarketplaceService implements Listener {
         return player == null ? List.of() : ledger.receiptsFor(player.getUniqueId(), limit);
     }
 
+    public MarketplaceLedger.Summary analyticsSummary() {
+        requirePrimaryThread();
+        return ledger.summary();
+    }
+
     public record ReconciliationResult(int pendingBefore, int pendingAfter, int completed, int restored) { }
 
     /** Staff-triggered, read-only-to-player-data reconciliation of reserved sales. */
