@@ -16,13 +16,16 @@
 - Added typed validation for `core.progression.build.levels-per-point`.
 - Added an active profession/job selection stored in the player profile. The selected job receives a 25% XP bonus (minimum +1 XP) for matching profession actions; other profession progress remains intact.
 - Exposed active-job selection in the Nether Star Professions page, including current selection feedback and save-failure rollback.
+- Added the player-facing Character Build page to the Nether Star profile: six skill-tree nodes, prerequisite/point status, three specialisations, derived attribute summary and a separate respec confirmation screen.
+- Build choices are explicitly saved through the profile service. If persistence fails, a build-only snapshot restores the previous nodes/specialisation without overwriting unrelated profile statistics.
+- Added a regression test for build snapshot restoration and preservation of unrelated manual unlocks.
 - Added focused tests for build points, prerequisites, specialisation lock-in, confirmed respec, derived attributes, prestige non-destruction and active-job bonus/validation.
 
 ## Batch 10 work still open
 
 The batch is **not marked complete** yet. The following exit requirements need source implementation and integration:
 
-1. Player-facing Nether Star interface for skill-tree nodes, specialisations, derived stats and a confirmed respec workflow.
+1. Complete interactive acceptance of the new Nether Star build interface, including persistence-failure and menu-permission cases.
 2. Complete all eleven skill/profession action loops with per-action anti-farm review, consistent feedback and restart-safe progression acceptance.
 3. Connect achievements, titles, collections/bestiary, statistics and privacy controls into one complete profile journey.
 4. Finish HUD coordinator integration: mob level/nameplate lifecycle, rotating sidebar panels, owner-specific boss/event-bar sources, per-player mob display preferences, external scoreboard coexistence and cleanup.
