@@ -37,4 +37,37 @@ class ConfigSchemaTest {
         assertFalse(config.getBoolean("core.modules.sleeves.enabled"));
         assertEquals(1.25D, config.getDouble("mechanics.double-jump.base-height"), 0.0001D);
     }
+    @Test
+    void replacesUnsafeSurvivalValuesAndKeepsIndependentFeatureToggles() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.survival.tick-seconds", 1);
+        config.set("core.survival.thirst.drain-per-minute", -4.0D);
+        config.set("core.survival.injuries.bleeding-chance", 2.0D);
+        config.set("core.survival.events.acid-rain-enabled", "sometimes");
+        config.set("core.survival.features.stamina", false);
+
+        List<ConfigSchema.ValidationIssue> issues = ConfigSchema.validate(config);
+
+        assertEquals(4, issues.size());
+        assertEquals(10L, config.getLong("core.survival.tick-seconds"));
+        assertEquals(0.8D, config.getDouble("core.survival.thirst.drain-per-minute"), 0.000001D);
+        assertEquals(0.15D, config.getDouble("core.survival.injuries.bleeding-chance"), 0.000001D);
+        assertTrue(config.getBoolean("core.survival.events.acid-rain-enabled"));
+        assertFalse(config.getBoolean("core.survival.features.stamina"));
+    }
+
+    @Test
+    void acceptsValidSurvivalTuningAndIndependentDisableSwitches() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.survival.tick-seconds", 15L);
+        config.set("core.survival.temperature.change-per-minute", 0.4D);
+        config.set("core.survival.features.thirst", false);
+        config.set("core.survival.features.world-events", false);
+
+        assertTrue(ConfigSchema.validate(config).isEmpty());
+        assertEquals(15L, config.getLong("core.survival.tick-seconds"));
+        assertFalse(config.getBoolean("core.survival.features.thirst"));
+        assertFalse(config.getBoolean("core.survival.features.world-events"));
+    }
+
 }
