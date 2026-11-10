@@ -650,6 +650,7 @@ final class ShopOrderLedger {
     private final java.nio.file.Path file;
     private final org.bukkit.configuration.file.YamlConfiguration data =
             new org.bukkit.configuration.file.YamlConfiguration();
+    private final java.util.Map<java.util.UUID, java.util.Set<String>> pendingByOwner = new java.util.HashMap<>();
 
     ShopOrderLedger(java.nio.file.Path file) throws java.io.IOException {
         this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
@@ -661,6 +662,7 @@ final class ShopOrderLedger {
                 throw new java.io.IOException("Shop purchase ledger is invalid YAML; refusing to discard orders.", invalid);
             }
         }
+        rebuildPendingIndex();
     }
 
     synchronized void create(String id, java.util.UUID owner, String transactionId,
@@ -683,6 +685,7 @@ final class ShopOrderLedger {
         data.set(path + ".item", item.clone());
         data.set(path + ".state", State.PREPARED.name());
         persist();
+        pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
     }
 
     synchronized void setState(String id, State state) throws java.io.IOException {
@@ -698,6 +701,9 @@ final class ShopOrderLedger {
         if (!allowed) throw new IllegalStateException("Invalid shop order transition " + previous + " -> " + state + ".");
         data.set(path + ".state", state.name());
         persist();
+        java.util.UUID owner = java.util.UUID.fromString(data.getString(path + ".owner"));
+        if (state == State.DELIVERED || state == State.CANCELLED) removePending(owner, id);
+        else pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
     }
 
     synchronized State state(String id) {
@@ -708,12 +714,10 @@ final class ShopOrderLedger {
 
     synchronized java.util.List<Order> ordersFor(java.util.UUID owner) {
         java.util.Objects.requireNonNull(owner, "owner");
-        org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("orders");
-        if (section == null) return java.util.List.of();
+        java.util.Set<String> ids = pendingByOwner.getOrDefault(owner, java.util.Set.of());
         java.util.List<Order> result = new java.util.ArrayList<>();
-        for (String id : section.getKeys(false)) {
+        for (String id : ids) {
             String path = path(id);
-            if (!owner.toString().equals(data.getString(path + ".owner"))) continue;
             State orderState = State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
             if (orderState == State.DELIVERED || orderState == State.CANCELLED) continue;
             org.bukkit.inventory.ItemStack item = data.getItemStack(path + ".item");
@@ -722,6 +726,33 @@ final class ShopOrderLedger {
                     orderState, item == null ? null : item.clone()));
         }
         return java.util.List.copyOf(result);
+    }
+
+    private void rebuildPendingIndex() throws java.io.IOException {
+        org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("orders");
+        if (section == null) return;
+        if (section.getKeys(false).size() > MAX_ORDERS) throw new java.io.IOException("Shop order ledger exceeds its safety limit.");
+        for (String id : section.getKeys(false)) {
+            String path = path(id);
+            java.util.UUID owner;
+            State state;
+            try {
+                owner = java.util.UUID.fromString(data.getString(path + ".owner", ""));
+                state = State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
+            } catch (RuntimeException invalid) {
+                throw new java.io.IOException("Shop order ledger contains invalid identity/state for " + id + ".", invalid);
+            }
+            if (state == State.PREPARED || state == State.PAID) {
+                pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
+            }
+        }
+    }
+
+    private void removePending(java.util.UUID owner, String id) {
+        java.util.Set<String> ids = pendingByOwner.get(owner);
+        if (ids == null) return;
+        ids.remove(id);
+        if (ids.isEmpty()) pendingByOwner.remove(owner);
     }
 
     private String path(String id) {
@@ -757,6 +788,7 @@ final class ShopSaleLedger {
     private final java.nio.file.Path file;
     private final org.bukkit.configuration.file.YamlConfiguration data =
             new org.bukkit.configuration.file.YamlConfiguration();
+    private final java.util.Map<java.util.UUID, java.util.Set<String>> pendingByOwner = new java.util.HashMap<>();
 
     ShopSaleLedger(java.nio.file.Path file) throws java.io.IOException {
         this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
@@ -768,6 +800,7 @@ final class ShopSaleLedger {
                 throw new java.io.IOException("Shop sale ledger is invalid YAML; refusing to discard sale intents.", invalid);
             }
         }
+        rebuildPendingIndex();
     }
 
     synchronized void create(String id, java.util.UUID owner, String transactionId,
@@ -800,6 +833,7 @@ final class ShopSaleLedger {
             data.set(path + ".items." + index + ".take", line.take());
         }
         persist();
+        pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
     }
 
     synchronized void setState(String id, State next) throws java.io.IOException {
@@ -813,6 +847,9 @@ final class ShopSaleLedger {
         if (!allowed) throw new IllegalStateException("Invalid sale transition " + current + " -> " + next + ".");
         data.set(path + ".state", next.name());
         persist();
+        java.util.UUID owner = java.util.UUID.fromString(data.getString(path + ".owner"));
+        if (next == State.COMPLETE || next == State.CANCELLED) removePending(owner, id);
+        else pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
     }
 
     synchronized State state(String id) {
@@ -822,12 +859,10 @@ final class ShopSaleLedger {
     }
 
     synchronized java.util.List<Sale> salesFor(java.util.UUID owner) {
-        org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("sales");
-        if (section == null) return java.util.List.of();
+        java.util.Set<String> ids = pendingByOwner.getOrDefault(owner, java.util.Set.of());
         java.util.List<Sale> result = new java.util.ArrayList<>();
-        for (String id : section.getKeys(false)) {
+        for (String id : ids) {
             String path = path(id);
-            if (!owner.toString().equals(data.getString(path + ".owner"))) continue;
             State saleState = State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
             if (saleState == State.COMPLETE || saleState == State.CANCELLED) continue;
             org.bukkit.configuration.ConfigurationSection itemSection = data.getConfigurationSection(path + ".items");
@@ -844,6 +879,33 @@ final class ShopSaleLedger {
                     saleState, java.util.List.copyOf(lines)));
         }
         return java.util.List.copyOf(result);
+    }
+
+    private void rebuildPendingIndex() throws java.io.IOException {
+        org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("sales");
+        if (section == null) return;
+        if (section.getKeys(false).size() > MAX_SALES) throw new java.io.IOException("Marketplace sale ledger exceeds its safety limit.");
+        for (String id : section.getKeys(false)) {
+            String path = path(id);
+            java.util.UUID owner;
+            State state;
+            try {
+                owner = java.util.UUID.fromString(data.getString(path + ".owner", ""));
+                state = State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
+            } catch (RuntimeException invalid) {
+                throw new java.io.IOException("Marketplace sale ledger contains invalid identity/state for " + id + ".", invalid);
+            }
+            if (state == State.PREPARED || state == State.APPLIED) {
+                pendingByOwner.computeIfAbsent(owner, ignored -> new java.util.HashSet<>()).add(id);
+            }
+        }
+    }
+
+    private void removePending(java.util.UUID owner, String id) {
+        java.util.Set<String> ids = pendingByOwner.get(owner);
+        if (ids == null) return;
+        ids.remove(id);
+        if (ids.isEmpty()) pendingByOwner.remove(owner);
     }
 
     private String path(String id) {
