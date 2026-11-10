@@ -517,6 +517,17 @@ public final class SpawnVillageService implements Listener {
         if(plugin.getPlatinumMenu()!=null)plugin.getPlatinumMenu().openVillageNpc(event.getPlayer(),role);
     }
 
+    private boolean blueprintFits(YamlConfiguration yaml,int version,Bounds region){
+        String savedWorld=yaml.getString("versions."+version+".world","");
+        int savedX=yaml.getInt("versions."+version+".size-x",0),savedY=yaml.getInt("versions."+version+".size-y",0),
+                savedZ=yaml.getInt("versions."+version+".size-z",0);
+        return savedWorld.equals(region.world().getName())
+                &&savedX>0&&savedY>0&&savedZ>0
+                &&savedX<=region.maxX()-region.minX()+1
+                &&savedY<=region.maxY()-region.minY()+1
+                &&savedZ<=region.maxZ()-region.minZ()+1;
+    }
+
     public Result preview(Player actor) {
         if (!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if (!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))
@@ -525,6 +536,7 @@ public final class SpawnVillageService implements Listener {
         if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
         YamlConfiguration yaml=loadBlueprints();
         int version=yaml.getInt("latest-version",0);
+        if(!blueprintFits(yaml,version,region))return new Result(false,"This blueprint was saved for a different world or a larger region. Select its original region or save a new blueprint.",0);
         List<Map<?,?>> blocks=yaml.getMapList("versions."+version+".blocks");
         if(blocks.isEmpty()) return new Result(false,"No saved blueprint exists.",0);
         int shown=0;
@@ -546,6 +558,7 @@ public final class SpawnVillageService implements Listener {
         if(region==null) return new Result(false,"Spawn-village region is not configured.",0);
         YamlConfiguration yaml=loadBlueprints();
         int version=yaml.getInt("latest-version",0);
+        if(!blueprintFits(yaml,version,region))return new Result(false,"This blueprint was saved for a different world or a larger region. Select its original region or save a new blueprint.",0);
         if(!java.util.Objects.equals(previewedVersion.get(actor.getUniqueId()),new Preview(version,regionSignature(region))))
             return new Result(false,"Preview the latest blueprint before confirming Apply.",0);
         if(applyJobs.containsKey(actor.getUniqueId()))return new Result(false,"A village apply is already running.",0);
