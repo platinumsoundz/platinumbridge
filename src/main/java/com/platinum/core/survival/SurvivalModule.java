@@ -141,10 +141,15 @@ public final class SurvivalModule implements PlatinumModule {
             long rewardXp = moduleContext.plugin().getConfig().getLong(
                     "core.survival.event-director.reward-xp", 50L);
             String claimKey = "survival.event.reward." + eventId.toString().replace("-", "");
+            long previousEventsSurvived = profile.longStatistic(SurvivalStatistics.EVENTS_SURVIVED);
             var result = com.platinum.core.quest.ProfileRewardTransaction.commit(
                     profile, claimKey, rewardXp,
                     ((com.platinum.Platinum) moduleContext.plugin()).getProgressionService(),
-                    () -> null, ignored -> { }, () -> {
+                    () -> {
+                        SurvivalStatistics.recordEventSurvived(profile);
+                        return Boolean.TRUE;
+                    }, ignored -> profile.setLongStatistic(
+                            SurvivalStatistics.EVENTS_SURVIVED, previousEventsSurvived), () -> {
                         try {
                             profiles.profiles().save(player.getUniqueId());
                             return true;
