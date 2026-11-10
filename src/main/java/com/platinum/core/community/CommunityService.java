@@ -48,7 +48,7 @@ public final class CommunityService {
         addUnique(y,"friends."+actor.getUniqueId(),requester.toString());
         addUnique(y,"friends."+requester,actor.getUniqueId().toString());
         y.set(requestPath,requests);
-        return save(y,actor,"community.friend.accept",requester.toString());
+        boolean saved=save(y,actor,"community.friend.accept",requester.toString());\n        if(saved){achievement(actor,"first_friend");Player online=org.bukkit.Bukkit.getPlayer(requester);if(online!=null)achievement(online,"first_friend");}\n        return saved;
     }
     public synchronized boolean removeFriend(Player actor,UUID target){
         YamlConfiguration y=load();removeValue(y,"friends."+actor.getUniqueId(),target.toString());
@@ -74,7 +74,7 @@ public final class CommunityService {
     public synchronized boolean createParty(Player actor){
         YamlConfiguration y=load();if(partyLeader(actor.getUniqueId())!=null)return false;
         String leader=actor.getUniqueId().toString();y.set("parties."+leader+".members",List.of(leader));
-        return save(y,actor,"community.party.create",leader);
+        boolean saved=save(y,actor,"community.party.create",leader);if(saved)achievement(actor,"party_founder");return saved;
     }
     public synchronized boolean inviteParty(Player leader,UUID target){
         YamlConfiguration y=load();UUID owner=partyLeader(leader.getUniqueId());
@@ -120,7 +120,7 @@ public final class CommunityService {
         YamlConfiguration y=load();String id=UUID.randomUUID().toString();
         y.set("guilds."+id+".name",name.trim());y.set("guilds."+id+".owner",actor.getUniqueId().toString());
         y.set("guilds."+id+".members",List.of(actor.getUniqueId().toString()));
-        return save(y,actor,"community.guild.create",id);
+        boolean saved=save(y,actor,"community.guild.create",id);if(saved)achievement(actor,"guild_founder");return saved;
     }
     public synchronized boolean inviteGuild(Player owner,UUID target){
         UUID id=guildId(owner.getUniqueId());if(id==null||target.equals(owner.getUniqueId())||guildId(target)!=null)return false;
@@ -166,7 +166,7 @@ public final class CommunityService {
         for(Map<?,?> row:rows){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));updated.add(copy);}
         updated.get(index).put("read",true);y.set(path,updated);return save(y,actor,"community.mail.read",Integer.toString(index));
     }
-    private static void addUnique(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));if(!list.contains(value))list.add(value);y.set(path,list);}
+    private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}\n    private static void addUnique(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));if(!list.contains(value))list.add(value);y.set(path,list);}
     private static void removeValue(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));list.remove(value);y.set(path,list);}
     private YamlConfiguration load(){return YamlConfiguration.loadConfiguration(file);}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
