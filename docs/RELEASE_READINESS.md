@@ -1,8 +1,8 @@
 # PlatinumBridge — Current Status and Private Release Readiness
 
-**Reviewed:** 2026-11-09  
+**Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batch 2 player-data precision and backup recovery; see `docs/ACTIVE_WORK.md` for current branch HEAD.  
+**Latest documented source tranche:** Batch 2 player journey and persistence integration complete in source; see `docs/ACTIVE_WORK.md` for exact branch HEAD.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0 and the Batch 1 diagnostics safety tranche are complete in source. Batch 2 has added exact integer skill counters, profile and reward-ledger backup recovery, generic content ownership and unique per-player content instances, versioned content metadata, legacy item identity integration, native skill action awards and improved Nether Star skill navigation. These are source implementations with focused tests added; runtime verification remains outstanding. Development continues with the first complete player journey; build/package and runtime evidence remain separate release gates, not reasons to pause source implementation.
+Batch 0, Batch 1 and Batch 2 source implementation are complete. Batch 2 now connects profile persistence, all 11 native skill award sources, canonical item/content identity, unique player-owned instances, Nether Star profile/skills navigation, reward-provider failure isolation and economy audit handling. Profile persistence failures are recorded in diagnostics; partial reward failures continue independent providers but remain non-replayable. Focused Batch 2 tests total 35 and are committed but not executed in a verified build. The source milestone is complete; build/package, clean Paper startup and player acceptance remain separate release gates.
 
 ## 2. Evidence labels
 
@@ -54,7 +54,7 @@ These are source-level observations. They are not a claim that each system has p
 - Runtime health monitoring, audit queue/flush diagnostics and a searchable paginated Nether Star diagnostics dashboard.
 - 16 focused unit tests added for diagnostics, search, config validation, capabilities, dependency cycles, handler/task failure gates, cleanup continuation and bootstrap-stage continuation. These tests have not been executed in a verified build.
 
-### Partially implemented / not yet suitable to advertise as complete
+- **Batch 2 player journey:** schema-6 profiles with exact counters, backup recovery and backup-aware deletion; canonical owned-content IDs and bounded unique instances; content definition YAML loader; legacy-to-canonical item identity; all 11 skill award sources; profile-linked progression/skills GUI; independent reward-provider continuation with at-most-once partial-failure state; profile persistence diagnostics; bounded autosave interval; economy audit failures isolated from committed transactions. These are source-level implementations, not feature-verified claims.\n\n### Partially implemented / not yet suitable to advertise as complete
 
 - Full shop sell/quantity/confirmation/admin editing and transaction history.
 - Durable economy and trade transaction journals with restart recovery.
@@ -84,7 +84,7 @@ Do not show incomplete systems as purchasable or usable. A Coming soon item shou
 - No successful clean Gradle build has been recorded for the current source.
 - No verified current PlatinumBridge JAR or checksum is available.
 - No clean Paper enable/disable, restart, Java/Bedrock or player acceptance test is recorded.
-- The added automated tests are committed but have not been executed in a verified build.
+- The added automated tests are committed but have not been executed in a verified build. Batch 2 contributes 35 focused test cases (including schema-0 migration and failed reward transaction non-replay); the suite pass status is unknown until actually run.
 
 **Release gate:** a successful clean build, test reports, verified JAR and clean disposable Paper startup are required before private installation. This is a release-evidence requirement; source development continues independently.
 
