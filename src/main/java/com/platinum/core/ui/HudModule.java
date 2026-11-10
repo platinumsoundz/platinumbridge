@@ -412,7 +412,9 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     }
 
     private static String legacy(NamedTextColor color, String value) {
-        return LegacyComponentSerializer.legacySection().serialize(Component.text(value, color));
+        String text = value.isEmpty() ? " " : value;
+        String serialized = LegacyComponentSerializer.legacySection().serialize(Component.text(text, color));
+        return value.isEmpty() ? serialized.substring(0, serialized.length() - 1) : serialized;
     }
 
     private static double maxHealth(Player player) {
