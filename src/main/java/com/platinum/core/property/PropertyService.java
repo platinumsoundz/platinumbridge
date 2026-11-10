@@ -56,7 +56,7 @@ public final class PropertyService implements Listener {
     public synchronized Claim claimAt(Location location){
         if(location==null||location.getWorld()==null)return null;
         String key=key(location.getWorld(),location.getBlockX()>>4,location.getBlockZ()>>4);
-        YamlConfiguration y=copy();String path="claims."+key;String owner=load().getString(path+".owner");
+        String path="claims."+key;String owner=load().getString(path+".owner");
         if(owner==null)return null;
         try{
             List<UUID> members=new ArrayList<>();for(String value:load().getStringList(path+".members"))try{members.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
@@ -70,7 +70,7 @@ public final class PropertyService implements Listener {
         if(current(actor)!=null)return false;
         try { var spawn=plugin.getSpawnVillageModule().service().bounds(); if(spawn!=null&&spawn.contains(actor.getLocation()))return false; }
         catch(RuntimeException ignored) { }
-        YamlConfiguration y=load();ConfigurationSection claims=y.getConfigurationSection("claims");
+        YamlConfiguration y=copy();ConfigurationSection claims=y.getConfigurationSection("claims");
         int owned=0;
         if(claims!=null)for(String id:claims.getKeys(false))
             if(actor.getUniqueId().toString().equals(y.getString("claims."+id+".owner")))owned++;
@@ -87,7 +87,7 @@ public final class PropertyService implements Listener {
     }
     public synchronized boolean unclaim(Player actor){
         Claim claim=current(actor);if(claim==null||!claim.owner().equals(actor.getUniqueId()))return false;
-        YamlConfiguration y=load();y.set("claims."+claim.key(),null);
+        YamlConfiguration y=copy();y.set("claims."+claim.key(),null);
         String homePath="homes."+actor.getUniqueId();
         if(claim.world().equals(y.getString(homePath+".world"))){
             double hx=y.getDouble(homePath+".x"),hz=y.getDouble(homePath+".z");
@@ -97,7 +97,7 @@ public final class PropertyService implements Listener {
     }
     public synchronized boolean trust(Player owner,UUID target){
         Claim claim=current(owner);if(claim==null||!claim.owner().equals(owner.getUniqueId())||target.equals(owner.getUniqueId()))return false;
-        YamlConfiguration y=load();String path="claims."+claim.key()+".members";List<String> members=new ArrayList<>(y.getStringList(path));
+        YamlConfiguration y=copy();String path="claims."+claim.key()+".members";List<String> members=new ArrayList<>(y.getStringList(path));
         if(members.size()>=20||members.contains(target.toString()))return false;
         members.add(target.toString());y.set(path,members);return save(y,owner,"property.trust",target.toString());
     }
