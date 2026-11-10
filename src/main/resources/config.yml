@@ -229,7 +229,8 @@ core:
   survival:
     medical-recipes:
       enabled: true
-    tick-seconds: 60
+    # Simulation runs every 10 seconds; per-minute rates are scaled to elapsed time.
+    tick-seconds: 10
     thirst:
       drain-per-minute: 0.8
       sprint-multiplier: 1.8
@@ -251,6 +252,10 @@ core:
     temperature:
       hypothermia-threshold: 35.0
       heatstroke-threshold: 39.0
+      hot-target: 39.0
+      cold-target: 34.0
+      normal-target: 37.0
+      change-per-minute: 0.25
       # Per-piece protection slows body-temperature change; each value is capped at 25%.
       leather-cold-protection-per-piece: 0.15
       leather-heat-protection-per-piece: 0.05
@@ -260,6 +265,7 @@ core:
       bleeding-threshold: 7.0
       bleeding-chance: 0.15
       bleeding-damage: 1.0
+      bleeding-damage-interval-seconds: 60
       fracture-fall-damage: 12.0
       fracture-chance: 0.25
       sprain-fall-damage: 6.0
