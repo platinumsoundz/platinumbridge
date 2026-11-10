@@ -183,6 +183,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case MOVEMENT -> { if (slot == 26) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
+            case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
             case RPG_SYSTEMS_WORLD -> handleRpgWorldSettingsClick(player, slot);
@@ -623,6 +624,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Config gate: " + path, "Click to toggle and save.",
                     "Only implemented mechanics respond to these switches."));
         }
+        inventory.setItem(7, button(Material.SHIELD, ChatColor.GOLD + "Combat, Equipment & Professions",
+                "Configure combat tags, boss encounters, gathering and profession progression."));
         inventory.setItem(8, button(Material.CAMPFIRE, ChatColor.GREEN + "Survival & Environment",
                 "Configure thirst, stamina, temperature, injuries and world events."));
         inventory.setItem(9, button(Material.HEART_OF_THE_SEA, ChatColor.AQUA + "Health & Combat Feedback",
@@ -637,6 +640,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
         if (slot == 26) { openMain(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
+        if (slot == 7) { openRpgCombatSettings(player); return; }
         if (slot == 9) { openRpgHudSettings(player); return; }
         if (slot == 8) { openRpgSurvivalSettings(player); return; }
         for (int i = 0; i < RPG_SETTING_SLOTS.length; i++) {
@@ -648,6 +652,91 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openRpgSystems(player);
             return;
         }
+    }
+
+    private static final String[] RPG_COMBAT_PATHS = {
+            "core.combat.safe-zones.enabled",
+            "core.combat.boss-phases.enabled",
+            "core.combat.elemental-affinities.enabled",
+            "core.equipment.armor-set-bonuses.enabled",
+            "core.gathering.safe-vein-mining.enabled",
+            "core.gathering.tree-felling.enabled",
+            "core.professions.enabled",
+            "core.mobs.ranks.boss"
+    };
+    private static final String[] RPG_COMBAT_LABELS = {
+            "Safe-Zone PvP Protection", "Boss Phases & Warnings", "Elemental Damage Affinities",
+            "Armour Set Bonus", "Safe Vein Mining", "Tree Felling", "Profession Progression",
+            "Boss-Rank Mob Spawns"
+    };
+    private static final int[] RPG_COMBAT_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19};
+
+    private void openRpgCombatSettings(Player player) {
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
+        Inventory inventory = createInventory(MenuPage.RPG_SYSTEMS_COMBAT,
+                ChatColor.DARK_RED + "Combat, Equipment & Professions");
+        for (int i = 0; i < RPG_COMBAT_PATHS.length; i++) {
+            String path = RPG_COMBAT_PATHS[i];
+            boolean active = plugin.getConfig().getBoolean(path, false);
+            inventory.setItem(RPG_COMBAT_SLOTS[i], button(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                    ChatColor.YELLOW + RPG_COMBAT_LABELS[i] + ": "
+                            + (active ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                    "Config gate: " + path, "Click to toggle and save.",
+                    "These feature switches apply live."));
+        }
+        boolean pluginTeleports = plugin.getConfig().getBoolean(
+                "core.combat.allow-plugin-teleports-while-tagged", false);
+        inventory.setItem(20, button(pluginTeleports ? Material.LIME_DYE : Material.GRAY_DYE,
+                ChatColor.YELLOW + "Plugin Teleports While Tagged: "
+                        + (pluginTeleports ? ChatColor.GREEN + "ON" : ChatColor.RED + "OFF"),
+                "Allow trusted plugin teleports to bypass combat-tag restrictions."));
+        String logoutPolicy = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
+        inventory.setItem(22, button("clear-tag".equalsIgnoreCase(logoutPolicy)
+                        ? Material.RED_DYE : Material.YELLOW_DYE,
+                ChatColor.YELLOW + "Logout Policy: " + logoutPolicy,
+                "Click to switch between keep-tag and clear-tag.",
+                "keep-tag retains the remaining timer after reconnect.",
+                "clear-tag removes the timer when the player disconnects."));
+        inventory.setItem(26, button(Material.ARROW, ChatColor.YELLOW + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleRpgCombatSettingsClick(Player player, int slot) {
+        if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
+        if (slot == 26) { openRpgSystems(player); return; }
+        if (slot == 20) {
+            toggleRpgCombatSetting(player, "core.combat.allow-plugin-teleports-while-tagged", false);
+            return;
+        }
+        if (slot == 22) {
+            String current = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
+            plugin.getConfig().set("core.combat.logout-policy",
+                    "clear-tag".equalsIgnoreCase(current) ? "keep-tag" : "clear-tag");
+            try { plugin.saveConfig(); }
+            catch (RuntimeException failure) {
+                plugin.getConfig().set("core.combat.logout-policy", current);
+                player.sendMessage(ChatColor.RED + "The logout policy could not be saved; the previous value was restored.");
+            }
+            openRpgCombatSettings(player);
+            return;
+        }
+        for (int i = 0; i < RPG_COMBAT_SLOTS.length; i++) {
+            if (RPG_COMBAT_SLOTS[i] == slot) {
+                toggleRpgCombatSetting(player, RPG_COMBAT_PATHS[i], false);
+                return;
+            }
+        }
+    }
+
+    private void toggleRpgCombatSetting(Player player, String path, boolean fallback) {
+        boolean previous = plugin.getConfig().getBoolean(path, fallback);
+        plugin.getConfig().set(path, !previous);
+        try { plugin.saveConfig(); }
+        catch (RuntimeException failure) {
+            plugin.getConfig().set(path, previous);
+            player.sendMessage(ChatColor.RED + "The setting could not be saved; the previous value was restored.");
+        }
+        openRpgCombatSettings(player);
     }
 
     private void openRpgSurvivalSettings(Player player) {
@@ -1781,7 +1870,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
