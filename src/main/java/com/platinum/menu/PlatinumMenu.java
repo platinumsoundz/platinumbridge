@@ -832,7 +832,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
         inventory.setItem(42, button(arenaEnabled ? Material.IRON_SWORD : Material.GRAY_STAINED_GLASS_PANE,
                 (arenaEnabled ? ChatColor.RED : ChatColor.GRAY) + "Arena Trial",
-                arenaEnabled ? "Three cooperative enemy waves with a tougher mix."
+                arenaEnabled ? "Three cooperative enemy waves with an alternate enemy mix."
                         : "Disabled until its parent dungeon feature and arena gate are enabled.",
                 "Nearby online party members join automatically.",
                 "Uses already-loaded safe ground; no blocks or terrain are changed."));
