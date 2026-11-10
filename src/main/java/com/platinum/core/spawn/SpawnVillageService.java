@@ -172,7 +172,7 @@ public final class SpawnVillageService implements Listener {
         UUID id=player.getUniqueId();List<Change> pending=sessionChanges.get(id);int reverted=0;
         if(pending!=null)for(int i=pending.size()-1;i>=0;i--)if(applyChange(pending.get(i),true))reverted++;
         audit(player,"spawn_village.edit.auto_end","edit-session","SUCCESS",reason+"; reverted:"+reverted);
-        editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);lastActivityNanos.remove(id);lastActivityNanos.remove(id);
+        editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);lastActivityNanos.remove(id);
         player.sendMessage("§e"+reason+". Unsaved edits were reverted ("+reverted+" block(s)).");
     }
     public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
@@ -517,8 +517,7 @@ public final class SpawnVillageService implements Listener {
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit")) return new Result(false,"Developer permission is required.",0);
         try {
             if(!blueprintFile.exists()) return new Result(false,"There is no blueprint file to back up.",0);
-            Files.createDirectories(backupFile.toPath().getParent());
-            Files.copy(blueprintFile.toPath(),backupFile.toPath(),StandardCopyOption.REPLACE_EXISTING);
+            backupExistingBlueprint();
             audit(actor,"spawn_village.blueprint.backup","blueprints","SUCCESS","backup created");
             return new Result(true,"Blueprint backup created.",0);
         } catch(IOException failure) { return new Result(false,"Blueprint backup failed.",0); }
@@ -531,6 +530,7 @@ public final class SpawnVillageService implements Listener {
             int version=backup.getInt("latest-version",0);
             if(version<1||backup.getMapList("versions."+version+".blocks").isEmpty())
                 return new Result(false,"The backup does not contain a valid saved blueprint.",0);
+            if(blueprintFile.exists())Files.copy(blueprintFile.toPath(),blueprintFile.toPath().resolveSibling(blueprintFile.getName()+".pre-restore"),StandardCopyOption.REPLACE_EXISTING);
             Path temp=blueprintFile.toPath().resolveSibling(blueprintFile.getName()+".restore.tmp");
             Files.copy(backupFile.toPath(),temp,StandardCopyOption.REPLACE_EXISTING);
             try{Files.move(temp,blueprintFile.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
@@ -603,7 +603,7 @@ public final class SpawnVillageService implements Listener {
         List<Change> pending=sessionChanges.get(id);
         if(pending!=null&&!pending.isEmpty())audit(event.getPlayer(),"spawn_village.edit.auto_end","edit-session","SUCCESS","logout; unsaved changes reverted:"+pending.size());
         if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
-        editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);
+        editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);lastActivityNanos.remove(id);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onInteract(PlayerInteractEvent event){
