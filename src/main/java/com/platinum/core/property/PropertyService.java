@@ -98,6 +98,15 @@ public final class PropertyService implements Listener {
     }
     public synchronized boolean unclaim(Player actor){
         Claim claim=current(actor);if(claim==null||!claim.owner().equals(actor.getUniqueId()))return false;
+        // Do not orphan persistent furniture displays outside the protection boundary.
+        var chunk=actor.getWorld().getChunkAt(claim.chunkX(),claim.chunkZ());
+        for(org.bukkit.entity.Entity entity:chunk.getEntities()){
+            if(entity instanceof BlockDisplay display
+                    &&display.getPersistentDataContainer().has(furnitureKey,PersistentDataType.STRING)){
+                actor.sendMessage("§cRemove all property furniture before unclaiming this chunk.");
+                return false;
+            }
+        }
         YamlConfiguration y=copy();y.set("claims."+claim.key(),null);
         ConfigurationSection homes=y.getConfigurationSection("homes");
         if(homes!=null)for(String playerId:new ArrayList<>(homes.getKeys(false))){
