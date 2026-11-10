@@ -48,7 +48,7 @@ Batch 3 closes the survival source tranche: elapsed-time simulation math, bounde
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current work package:** Batch 12 — survival depth and world-event director. Batch 11's native transfer, player receipts, guild bank, marketplace settlement/mailbox and staff analytics source are complete; build/runtime verification remains a separate release gate. See [Batch 11 Completion](docs/BATCH_11_COMPLETION.md).
+**Current work package:** Batch 12 — survival depth and world-event director (**in progress**). The first slices add a bounded Event Director lifecycle, state persistence/backup, staff command controls, profile-backed survival history and initial shelter scoring. Actual event effects, contamination/disease, medical stations, atomic reward payouts and runtime acceptance remain. See [Batch 12 Progress](docs/BATCH_12_PROGRESS.md) and [Batch 11 Completion](docs/BATCH_11_COMPLETION.md).
 
 ## Canonical phased build plan (2026-11-10)
 
