@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 12 in progress — Event Director lifecycle/persistence, Zombie Horde/Blizzard/Heatwave/Toxic Fog/Supply Drop adapters, atomic event XP claims, survival history and shelter foundations committed; contamination, medical stations, richer HUD/objectives and runtime acceptance remain. Build/test/JAR/runtime/Java-Bedrock verification remains open
+**Current work:** Batch 12 in progress — Event Director lifecycle/persistence, Zombie Horde/Blizzard/Heatwave/Toxic Fog/Supply Drop adapters, regional Event Director boss-bar HUD, atomic event XP claims, survival history and shelter foundations committed; contamination/safe-water systems, medical stations, richer objectives and runtime acceptance remain. Build/test/JAR/runtime/Java-Bedrock verification remains open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6ef64c533505f68a546d854883c961d2134f49d8`  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md)  
