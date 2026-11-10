@@ -102,6 +102,11 @@ public final class ProfessionModule implements PlatinumModule {
         }
     }
 
+    private long reward(String profession, long fallback) {
+        return Math.max(0L, Math.min(1000L, plugin.getConfig().getLong(
+                "core.professions.rewards." + profession, fallback)));
+    }
+
     private static String title(String id) {
         return id.substring(0, 1).toUpperCase(Locale.ROOT) + id.substring(1);
     }
@@ -143,25 +148,25 @@ public final class ProfessionModule implements PlatinumModule {
         @EventHandler(ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
             Material type = event.getBlock().getType();
-            if (isOre(type)) award(event.getPlayer(), "miner", 2L, "mining");
+            if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), "mining");
             else if (Tag.LOGS.isTagged(type) || Tag.LEAVES.isTagged(type)) {
-                award(event.getPlayer(), "forager", 1L, "foraging");
+                award(event.getPlayer(), "forager", reward("forager", 1L), "foraging");
             } else if (matureCrop(event.getBlock())) {
-                award(event.getPlayer(), "farmer", 2L, "farming");
+                award(event.getPlayer(), "farmer", reward("farmer", 2L), "farming");
             }
         }
 
         @EventHandler(ignoreCancelled = true)
         public void onFish(PlayerFishEvent event) {
             if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
-                award(event.getPlayer(), "fisher", 3L, "fishing");
+                award(event.getPlayer(), "fisher", reward("fisher", 3L), "fishing");
             }
         }
 
         @EventHandler(ignoreCancelled = true)
         public void onMobDeath(EntityDeathEvent event) {
             if (event.getEntity() instanceof Monster && event.getEntity().getKiller() != null) {
-                award(event.getEntity().getKiller(), "hunter", 2L, "fighting");
+                award(event.getEntity().getKiller(), "hunter", reward("hunter", 2L), "fighting");
             }
         }
 
@@ -184,7 +189,7 @@ public final class ProfessionModule implements PlatinumModule {
             if (previous != null && now - previous < explorationCooldownMillis) return;
             if (lastExploration.size() > 20_000) lastExploration.clear();
             lastExploration.put(id, now);
-            award(event.getPlayer(), "explorer", 2L, null);
+            award(event.getPlayer(), "explorer", reward("explorer", 2L), null);
         }
 
         @EventHandler
