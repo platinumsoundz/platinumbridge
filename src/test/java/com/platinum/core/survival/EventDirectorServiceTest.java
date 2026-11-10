@@ -94,6 +94,26 @@ class EventDirectorServiceTest {
     }
 
     @Test
+    void retainsCompletedEventsWhileRewardsRemainUnclaimed() {
+        EventDirectorService director = new EventDirectorService();
+        long now = System.currentTimeMillis();
+        UUID eventId = UUID.randomUUID();
+        UUID playerId = UUID.randomUUID();
+        var plan = new EventDirectorService.Plan(eventId, EventDirectorService.Kind.ZOMBIE_HORDE,
+                new EventDirectorService.Region(UUID.randomUUID(), 0, 0, 0, 15, 15, 15),
+                1, now, 0L, MINUTE, 0L);
+        director.schedule(plan);
+        assertTrue(director.startNow(eventId, now));
+        assertTrue(director.recordContribution(eventId, playerId, "horde.kill.1", 1.0D, now + 1_000L));
+        director.tick(now + MINUTE);
+        for (int i = 0; i < 31; i++) {
+            director.schedule(plan(UUID.randomUUID(), UUID.randomUUID(), i * 20, i * 20 + 15));
+        }
+        assertThrows(IllegalStateException.class,
+                () -> director.schedule(plan(UUID.randomUUID(), UUID.randomUUID(), 1_000, 1_015)));
+    }
+
+    @Test
     void rejectsUnsafeRegionsAndEventDurations() {
         UUID world = UUID.randomUUID();
         assertThrows(IllegalArgumentException.class,
