@@ -129,3 +129,22 @@ Complete the native economy and commerce journey: durable transaction journal an
 - `libs/`: 52 JARs plus two non-JAR files. Not declared as Gradle dependencies or packaged. Provenance/licences remain unverified; do not bundle or redistribute.
 - `pom.xml`: retained as legacy compatibility metadata.
 - No Git history rewrite, live MineKeep change, player/world data change, merge, release or deployment has occurred.
+
+
+## Roadmap reconfiguration — 2026-11-10
+
+A pre-Batch-4 completeness review expanded and clarified the remaining work. The authoritative detailed plan is [Master Roadmap](../ROADMAP.md); the feature inventory is [Master Feature-Gap Register](MASTER_FEATURE_GAP_REGISTER.md).
+
+- **Batch 4:** economy, shops, marketplace, durable transactions, offline-safe delivery and restart-safe trading.
+- **Batch 5:** combat, equipment, crafting, gathering, professions and encounter depth.
+- **Batch 6:** onboarding, tutorial/handbook, configurable spawn village, quests, achievements/challenges, parties/guilds, homes/property and community.
+- **Batch 7:** world/adventure systems, creatures/pets, ecology, vehicles/garages/racing and dynamic activities.
+- **Batch 8:** Java/Bedrock presentation, accessibility, admin/operations, security, backups/restore, staging and private release candidate.
+
+### Spawn village decision and implementation boundary
+
+The plugin can place blocks and build first-party structures through Paper's world API. The planned village is a native, versioned blueprint/palette, not a mandatory WorldEdit schematic. It will include a configurable spawn anchor, plaza/fountain, welcome/tutorial building, merchant street, blacksmith, adventurers' guild, notice board and reserved stable/garage area.
+
+This is planned for Batch 6, not built yet. Structure placement must be staff-previewed and confirmed, bounded per tick, restricted to an explicitly selected safe footprint, idempotent, protection-aware and reversible. It must never silently overwrite existing player builds or mutate the live MineKeep world. Initial acceptance belongs on a disposable staging world. Spawn routing and structure generation are separate toggles.
+
+**Current development remains Batch 4 next.** This documentation update does not start Batch 4 or authorize live changes.
