@@ -20,6 +20,20 @@ class AtlasLandmarkCatalogTest {
     }
 
     @Test
+    void rejectsDuplicateIdsWithinTheSameWorldAndProfile() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        java.util.Map<String, Object> first = java.util.Map.of(
+                "world", "platinum", "profile", "platinum", "id", "ruins",
+                "x", 0, "y", 64, "z", 0);
+        java.util.Map<String, Object> second = java.util.Map.of(
+                "world", "PLATINUM", "profile", "PLATINUM", "id", "RUINS",
+                "x", 100, "y", 64, "z", 100);
+        yaml.set("landmarks", java.util.List.of(first, second));
+
+        assertThrows(IllegalArgumentException.class, () -> AtlasLandmarkCatalog.load(yaml));
+    }
+
+    @Test
     void rejectsOversizedCatalogue() {
         YamlConfiguration yaml = new YamlConfiguration();
         java.util.List<java.util.Map<String, Object>> entries = new java.util.ArrayList<>();
