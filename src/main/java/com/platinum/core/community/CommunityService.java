@@ -10,7 +10,6 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.Bukkit;
-import org.bukkit.BanList;
 import org.bukkit.ChatColor;
 
 import java.io.File;
@@ -128,10 +127,10 @@ public final class CommunityService implements Listener {
                 ||targetName.equalsIgnoreCase(moderator.getName()))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
         long now=System.currentTimeMillis(),duration=hours*3_600_000L,until=now>Long.MAX_VALUE-duration?Long.MAX_VALUE:now+duration;
-        Date expires=new Date(until);var banList=Bukkit.getBanList(BanList.Type.NAME);
-        banList.addBan(targetName,clean,expires,moderator.getName());
+        Date expires=new Date(until);var offline=Bukkit.getOfflinePlayer(targetName);
+        offline.ban(clean,expires,moderator.getName());
         YamlConfiguration y=moderationCopy();recordModeration(y,moderator,"TEMPBAN",targetName,clean,until);
-        if(!saveModeration(y)){banList.pardon(targetName);return false;}
+        if(!saveModeration(y)){offline.setBanned(false);return false;}
         audit(moderator,"moderation.tempban",targetName,"SUCCESS","until:"+until+"; "+clean);
         Player target=Bukkit.getPlayerExact(targetName);if(target!=null)target.kickPlayer(ChatColor.RED+"Temporarily banned. Reason: "+clean);
         moderator.sendMessage(ChatColor.GREEN+targetName+" has been temporarily banned.");return true;
@@ -140,8 +139,8 @@ public final class CommunityService implements Listener {
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
                 ||!plugin.getCapabilityService().allows(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank())return false;
-        var banList=Bukkit.getBanList(BanList.Type.NAME);if(!banList.isBanned(targetName))return false;
-        banList.pardon(targetName);audit(moderator,"moderation.unban",targetName,"SUCCESS","");return true;
+        var offline=Bukkit.getOfflinePlayer(targetName);if(!offline.isBanned())return false;
+        offline.setBanned(false);audit(moderator,"moderation.unban",targetName,"SUCCESS","");return true;
     }
     public boolean isMuted(UUID player){
         Long until=activeMutes.get(player);if(until==null)return false;
