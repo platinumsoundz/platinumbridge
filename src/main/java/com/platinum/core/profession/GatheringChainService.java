@@ -45,17 +45,18 @@ public final class GatheringChainService implements Listener {
         if (processing.contains(player.getUniqueId()) || (requireSneak && !player.isSneaking())) return;
         Material material = event.getBlock().getType();
         boolean vein = veinEnabled && isOre(material);
-        boolean tree = treeEnabled && material.name().endsWith("_LOG")
-                || treeEnabled && material.name().endsWith("_WOOD")
-                || treeEnabled && material.name().endsWith("_STEM")
-                || treeEnabled && material.name().endsWith("_HYPHAE");
+        boolean tree = treeEnabled && (material.name().endsWith("_LOG")
+                || material.name().endsWith("_WOOD")
+                || material.name().endsWith("_STEM")
+                || material.name().endsWith("_HYPHAE"));
         if (!vein && !tree) return;
         var origin = event.getBlock().getLocation().clone();
         context.runTaskLater(() -> chain(player, origin, material), 1L);
     }
 
     private void chain(Player player, org.bukkit.Location origin, Material material) {
-        if (!player.isOnline() || player.getWorld() != origin.getWorld()) return;
+        if (!player.isOnline() || player.getWorld() != origin.getWorld()
+                || player.getLocation().distanceSquared(origin) > 64.0D) return;
         UUID playerId = player.getUniqueId();
         if (!processing.add(playerId)) return;
         try {
