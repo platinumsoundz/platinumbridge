@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 9 source scope complete; Batch 10 is next. Build/JAR/runtime/Java-Bedrock verification remains open
+**Current work:** Batch 10 in progress — character-build and active-job source slice delivered; full batch exit criteria and build/JAR/runtime/Java-Bedrock verification remain open
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
@@ -33,6 +33,15 @@
 - Static source audit: all 44 declared menu pages have a central click-dispatch case. Diagnostics detail pages recheck capability on entry/click and handle an unavailable diagnostic service; Adventure cards explain their read-only status when clicked. This is not interactive runtime acceptance.
 - Focused tests are committed but unexecuted. No verified clean Gradle build, JAR/checksum, disposable Paper boot, Java/Bedrock acceptance or MineKeep compatibility is claimed.
 - Batch 9 source completion record: [BATCH_9_COMPLETION.md](BATCH_9_COMPLETION.md). Next source batch: Batch 10 — unified progression, skills/professions and HUD.
+
+## Batch 10 — IN PROGRESS
+
+- Added the profile-backed CharacterBuildService/CharacterBuildModule, skill-tree prerequisite and point rules, one-time specialisations, derived attribute snapshots, confirmed non-destructive respec and prestige milestones.
+- Added active profession selection with a matching-action XP bonus and Nether Star selection UI; failed profile saves roll back a newly selected job.
+- Added typed validation for build points-per-level and focused unit tests.
+- Handover: [Batch 10 Source Progress](BATCH_10_PROGRESS.md).
+- Remaining Batch 10 exit work: skill-tree/specialisation/respec UI; complete skill/profession action and anti-farm audit; profile/achievement/title/collection/privacy integration; complete HUD coordinator and boss/event source wiring; leaderboards and idempotent objective rewards.
+- Tests remain unexecuted; no build/JAR/runtime acceptance is claimed. Batch 10 is not yet marked complete.
 
 ## Owner rules
 
