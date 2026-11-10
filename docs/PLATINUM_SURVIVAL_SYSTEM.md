@@ -67,7 +67,7 @@ The following independent switches default to enabled and can be changed under `
 - `food-illness`
 - `world-events`
 
-The Nether Star survival page and HUD respect these switches. Existing per-event Blood Moon/Acid Rain toggles and the medical-recipe toggle remain separate. The simulation tick cadence is read at module startup, so changing `core.survival.tick-seconds` requires a plugin restart; most feature switches and tuning values are read live.
+The Nether Star survival page and HUD respect these switches. Admins can change them from the Nether Star Admin & Developer → Survival & Environment page; Blood Moon, Acid Rain and medical recipe switches are also available there. Existing per-event Blood Moon/Acid Rain toggles and the medical-recipe toggle remain separate. The simulation tick cadence is read at module startup, so changing `core.survival.tick-seconds` requires a plugin restart; most feature switches and tuning values are read live.
 
 Medical treatment now persists the changed profile before consuming the supply and restores the in-memory condition snapshot if saving fails. Survival failures and event-HUD errors are sent to the diagnostics service; individual Acid Rain exposure checks and world event processing are isolated to allow other players/worlds to continue.
 
