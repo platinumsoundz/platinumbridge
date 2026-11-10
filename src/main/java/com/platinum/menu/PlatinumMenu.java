@@ -1968,11 +1968,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var professions = plugin.getProfessionModule().service().professions().stream().sorted().toList();
         if (index >= professions.size()) return;
         String selected = professions.get(index);
+        String previousActiveJob = plugin.getProfessionModule().service().activeJob(profile);
         if (plugin.getProfessionModule().service().selectActiveJob(profile, selected)) {
             try {
                 plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
                 player.sendMessage(ChatColor.GREEN + "Active job selected: " + selected + ".");
             } catch (java.io.IOException failure) {
+                if (previousActiveJob.isEmpty()) {
+                    plugin.getProfessionModule().service().clearActiveJob(profile, true);
+                }
                 player.sendMessage(ChatColor.RED + "Could not save your active job. Please try again.");
                 plugin.getLogger().warning("[Professions] Could not save active job for "
                         + player.getUniqueId() + ": " + failure.getMessage());
