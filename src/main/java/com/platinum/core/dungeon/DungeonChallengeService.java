@@ -93,15 +93,15 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             return false;
         }
         UUID owner = partyLeader == null ? leader.getUniqueId() : partyLeader;
-        List<Player> participants = Bukkit.getOnlinePlayers().stream()
+        List<Player> participants = new ArrayList<>();
+        participants.add(leader);
+        Bukkit.getOnlinePlayers().stream()
+                .filter(candidate -> !candidate.getUniqueId().equals(leader.getUniqueId()))
                 .filter(candidate -> candidate.getWorld().equals(leader.getWorld()))
                 .filter(candidate -> candidate.getLocation().distanceSquared(leader.getLocation()) <= 32.0D * 32.0D)
-                .filter(candidate -> candidate.getUniqueId().equals(owner)
-                        || owner.equals(plugin.getCommunityModule().service().partyLeader(candidate.getUniqueId())))
-                .limit(DungeonRunCoordinator.MAXIMUM_PARTICIPANTS).toList();
-        if (participants.stream().noneMatch(candidate -> candidate.getUniqueId().equals(leader.getUniqueId()))) {
-            return false;
-        }
+                .filter(candidate -> owner.equals(plugin.getCommunityModule().service().partyLeader(candidate.getUniqueId())))
+                .limit(DungeonRunCoordinator.MAXIMUM_PARTICIPANTS - 1L)
+                .forEach(participants::add);
         Set<UUID> participantIds = participants.stream().map(Player::getUniqueId)
                 .collect(java.util.stream.Collectors.toSet());
         boolean alreadyRunning = runs.activeRuns().stream()
