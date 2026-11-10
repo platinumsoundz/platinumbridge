@@ -165,7 +165,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(ChatColor.YELLOW+"/platinum moderate mute <online-player> <minutes> <reason>");
             sender.sendMessage(ChatColor.YELLOW+"/platinum moderate unmute <player-name>");
             sender.sendMessage(ChatColor.YELLOW+"/platinum moderate kick <online-player> <reason>");
-            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <player-name> <hours> <reason>");
+            sender.sendMessage(ChatColor.YELLOW+"/platinum moderate tempban <online-player> <hours> <reason>");
             sender.sendMessage(ChatColor.YELLOW+"/platinum moderate unban <player-name>");
             sender.sendMessage(ChatColor.GRAY+"Each action requires its own moderator permission and a 10-300 character reason.");
             return;
