@@ -338,8 +338,8 @@ public final class SurvivalModule implements PlatinumModule {
                 if (p.statistic(FRACTURE) > 0 || p.statistic(SPRAIN) > 0) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, conditionEffectTicks, p.statistic(FRACTURE) > 0 ? 1 : 0, true, false, true));
                 }
-                if (p.statistic(BROKEN_ARM) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0, true, false, true));
-                if (p.statistic(CONCUSSION) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 100, 0, true, false, true));
+                if (p.statistic(BROKEN_ARM) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, conditionEffectTicks, 0, true, false, true));
+                if (p.statistic(CONCUSSION) > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, conditionEffectTicks, 0, true, false, true));
                 if (p.statistic(INFECTION) > 0) {
                     double previousInfectionMinutes = Math.max(0.0D, p.statistic(INFECTION_MINUTES));
                     double infectionMinutes = previousInfectionMinutes + simulationTickSeconds / 60.0D;
