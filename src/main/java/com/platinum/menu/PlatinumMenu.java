@@ -195,6 +195,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
             case REPORTS -> handleReportsClick(player, holder.payload, slot);
             case MODERATION_HISTORY -> { if(slot==49)openCommunity(player); }
+            case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case SPAWN_VILLAGE -> handleSpawnVillageClick(player, holder.pageIndex, slot);
             case RPG_SYSTEMS_MOBS -> handleRpgMobSettingsClick(player, slot);
             case RPG_SYSTEMS_ADVANCED -> handleRpgAdvancedSettingsClick(player, slot);
@@ -667,6 +668,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int unread=(int)service.inbox(player.getUniqueId()).stream().filter(m->!m.read()).count();
         inventory.setItem(16,button(Material.WRITABLE_BOOK,ChatColor.YELLOW+"Mailbox • "+unread+" unread",
                 "Open your private mailbox."));
+        if(guildInfo!=null)inventory.setItem(17,button(Material.NETHER_STAR,ChatColor.GOLD+"Guild Challenges","Shared daily and weekly goals. All members contribute and receive Guild XP on completion."));
         inventory.setItem(19,button(Material.SUNFLOWER,ChatColor.GREEN+"Find Friends","Send a request to an online player."));
         inventory.setItem(20,button(Material.IRON_SWORD,ChatColor.GREEN+"Invite to Party","Invite an online player (party leader only)."));
         inventory.setItem(21,button(Material.GOLDEN_HELMET,ChatColor.GREEN+"Invite to Guild","Invite an online player (guild owner only)."));
@@ -676,6 +678,25 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,ChatColor.GOLD+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
         inventory.setItem(26,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
+    private void openGuildChallenges(Player player){
+        var service=plugin.getCommunityModule().service();var guild=service.guildInfo(player.getUniqueId());
+        if(guild==null){openCommunity(player);return;}
+        Inventory inventory=createInventory(MenuPage.GUILD_CHALLENGES,0,ChatColor.DARK_PURPLE+"Guild Challenges",54);
+        inventory.setItem(4,button(Material.BANNER,ChatColor.GOLD+guild.name()+" • Level "+guild.level(),
+                "Shared Guild XP: "+guild.xp()+"/"+guild.nextLevelXp()));
+        var states=service.guildChallengeStates(player);
+        int[] slots={20,24};
+        for(int i=0;i<states.size()&&i<slots.length;i++){
+            var state=states.get(i);var challenge=state.challenge();
+            inventory.setItem(slots[i],button(state.completed()?Material.LIME_DYE:Material.NETHER_STAR,
+                    ChatColor.AQUA+challenge.title(),challenge.description(),
+                    "Shared progress: "+state.progress()+"/"+challenge.target(),
+                    "Completion reward: "+challenge.rewardXp()+" Guild XP",
+                    state.completed()?"COMPLETED":"ACTIVE"));
+        }
+        inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
+    }
+
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openMain(player);return;}
@@ -688,6 +709,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==12){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the party.");}else if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
         if(slot==14){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the guild.");}else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");else service.leaveGuild(player);openCommunity(player);return;}
         if(slot==16){openCommunityMail(player);return;}
+        if(slot==17){openGuildChallenges(player);return;}
         if(slot==19){openCommunityPlayers(player,"friend");return;}
         if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
         if(slot==21){if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunityPlayers(player,"guild");return;}
@@ -2322,7 +2344,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.closeInventory();
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROGRESSION, SKILLS, SKILL_DETAIL, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
