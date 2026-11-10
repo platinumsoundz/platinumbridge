@@ -1,11 +1,13 @@
 package com.platinum.core.adventure;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+
 import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Monster;
@@ -76,7 +78,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             previousTamed = profile.longStatistic("adventure.pets.tamed");
             if (previousActive >= limit) {
                 event.setCancelled(true);
-                owner.sendMessage(ChatColor.RED + "Your companion limit is " + limit + ". Sneak-interact with a companion while holding shears to release it from your Platinum roster.");
+                owner.sendMessage(Component.text("Your companion limit is " + limit + ". Sneak-interact with a companion while holding shears to release it from your Platinum roster.", NamedTextColor.RED));
                 return;
             }
             profile.setLongStatistic("adventure.pets.active", previousActive + 1L);
@@ -84,7 +86,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             save(owner, profile);
             tameable.getPersistentDataContainer().set(petKey, PersistentDataType.BYTE, (byte) 1);
             tameable.getPersistentDataContainer().set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
-            owner.sendMessage(ChatColor.GREEN + "Companion registered. Sneak and interact with your companion to make it sit or follow.");
+            owner.sendMessage(Component.text("Companion registered. Sneak and interact with your companion to make it sit or follow.", NamedTextColor.GREEN));
         } catch (RuntimeException failure) {
             if (profile != null) {
                 profile.setLongStatistic("adventure.pets.active", previousActive);
@@ -127,7 +129,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     Math.max(0L, profile.longStatistic("adventure.pets.active") - 1L));
             save(profile);
             Player onlineOwner = plugin.getServer().getPlayer(UUID.fromString(owner));
-            if (onlineOwner != null) onlineOwner.sendMessage(ChatColor.RED + "One of your registered companions has died.");
+            if (onlineOwner != null) onlineOwner.sendMessage(Component.text("One of your registered companions has died.", NamedTextColor.RED));
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Companion death could not update its owner profile: " + failure.getMessage());
         }
@@ -141,7 +143,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
         if (!player.getUniqueId().toString().equals(owner)) {
-            player.sendMessage(ChatColor.RED + "This companion belongs to another player.");
+            player.sendMessage(Component.text("This companion belongs to another player.", NamedTextColor.RED));
             return;
         }
         event.setCancelled(true);
@@ -160,25 +162,25 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 }
                 data.remove(petKey);
                 data.remove(petOwnerKey);
-                player.sendMessage(ChatColor.YELLOW + "Companion released from your Platinum roster. Vanilla ownership remains unchanged.");
+                player.sendMessage(Component.text("Companion released from your Platinum roster. Vanilla ownership remains unchanged.", NamedTextColor.YELLOW));
             } catch (RuntimeException failure) {
-                player.sendMessage(ChatColor.RED + "The companion could not be released because your profile could not be saved.");
+                player.sendMessage(Component.text("The companion could not be released because your profile could not be saved.", NamedTextColor.RED));
                 plugin.getLogger().warning("Companion release failed: " + failure.getMessage());
             }
             return;
         }
         if (!enabled("pets.enabled")) {
-            player.sendMessage(ChatColor.GRAY + "Companion controls are disabled; hold shears to release this companion from the Platinum roster.");
+            player.sendMessage(Component.text("Companion controls are disabled; hold shears to release this companion from the Platinum roster.", NamedTextColor.GRAY));
             return;
         }
         if (!(event.getRightClicked() instanceof Sittable sittable)) {
-            player.sendMessage(ChatColor.GRAY + "This companion does not support sit/follow commands.");
+            player.sendMessage(Component.text("This companion does not support sit/follow commands.", NamedTextColor.GRAY));
             return;
         }
         sittable.setSitting(!sittable.isSitting());
         player.sendMessage(sittable.isSitting()
-                ? ChatColor.YELLOW + "Your companion will stay here."
-                : ChatColor.GREEN + "Your companion will follow you.");
+                ? Component.text("Your companion will stay here.", NamedTextColor.YELLOW)
+                : Component.text("Your companion will follow you.", NamedTextColor.GREEN));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -198,7 +200,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 bestiaryProfile.addLongStatistic(key, 1L);
                 if (previous == 0L) bestiaryProfile.addLongStatistic("adventure.bestiary.discovered", 1L);
                 save(killer, bestiaryProfile);
-                if (previous == 0L) killer.sendMessage(ChatColor.LIGHT_PURPLE + "Bestiary discovery: " + species.replace('_', ' ') + "!");
+                if (previous == 0L) killer.sendMessage(Component.text("Bestiary discovery: " + species.replace('_', ' ') + "!", NamedTextColor.LIGHT_PURPLE));
             } catch (RuntimeException failure) {
                 if (bestiaryProfile != null) {
                     bestiaryProfile.setLongStatistic("adventure.bestiary." + species, previous);
@@ -218,7 +220,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 && event.getFrom().getBlockY() == event.getTo().getBlockY()
                 && event.getFrom().getBlockZ() == event.getTo().getBlockZ())) return;
         Player player = event.getPlayer();
-        String biome = event.getTo().getBlock().getBiome().name().toLowerCase(Locale.ROOT);
+        String biome = event.getTo().getBlock().getBiome().getKeyOrThrow().getKey().toUpperCase(Locale.ROOT).toLowerCase(Locale.ROOT);
         String key = "adventure.biomes." + biome;
         try {
             PlayerProfile profile = profile(player);
@@ -234,7 +236,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 profile.setLongStatistic("adventure.biomes.discovered", discovered);
                 throw failure;
             }
-            player.sendMessage(ChatColor.AQUA + "New biome discovered: " + biome.replace('_', ' ') + "!");
+            player.sendMessage(Component.text("New biome discovered: " + biome.replace('_', ' ') + "!", NamedTextColor.AQUA));
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Biome discovery could not be saved: " + failure.getMessage());
         }
@@ -247,7 +249,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
         long now = System.currentTimeMillis();
         if (activeActivityTarget != null && now >= activeActivityEndsAt) {
-            broadcast(ChatColor.GRAY + "Wildlife Survey has ended.");
+            broadcast(Component.text("Wildlife Survey has ended.", NamedTextColor.GRAY));
             activeActivityTarget = null;
             activeActivityToken = 0L;
         }
@@ -261,8 +263,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
         long durationMinutes = clamp(plugin.getConfig().getLong("core.adventure.activities.duration-minutes", 20L), 5L, 60L);
         activeActivityEndsAt = now + durationMinutes * 60_000L;
         nextActivityAt = activeActivityEndsAt + activityIntervalMillis();
-        broadcast(ChatColor.GOLD + "Wildlife Survey: hunt " + activeActivityTarget.toLowerCase(Locale.ROOT)
-                + " for " + durationMinutes + " minutes. First to " + activityTarget() + " earns a bonus!");
+        broadcast(Component.text("Wildlife Survey: hunt " + activeActivityTarget.toLowerCase(Locale.ROOT)
+                + " for " + durationMinutes + " minutes. First to " + activityTarget() + " earns a bonus!", NamedTextColor.GOLD));
     }
 
     private void advanceActivity(Player player, String species) {
@@ -294,9 +296,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
             if (progress >= target) {
                 int reward = clamp(plugin.getConfig().getInt("core.adventure.activities.reward-xp", 50), 1, 500);
                 player.giveExp(reward);
-                player.sendMessage(ChatColor.GOLD + "Wildlife Survey complete! +" + reward + " XP");
+                player.sendMessage(Component.text("Wildlife Survey complete! +" + reward + " XP", NamedTextColor.GOLD));
             } else {
-                player.sendMessage(ChatColor.GRAY + "Wildlife Survey: " + progress + "/" + target);
+                player.sendMessage(Component.text("Wildlife Survey: " + progress + "/" + target, NamedTextColor.GRAY));
             }
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Wildlife Survey progress could not be saved: " + failure.getMessage());
@@ -311,7 +313,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         return clamp(plugin.getConfig().getLong("core.adventure.activities.interval-minutes", 60L), 10L, 1440L) * 60_000L;
     }
 
-    private void broadcast(String message) {
+    private void broadcast(Component message) {
         for (Player player : plugin.getServer().getOnlinePlayers()) player.sendMessage(message);
     }
 
