@@ -300,3 +300,20 @@ Source implementation is substantially advanced, but Batch 4 remains **IN PROGRE
 - Review and verify the interactions between the native spawner, shop, economy and inventory systems.
 
 Tests currently committed remain unexecuted; no clean build, JAR, Paper runtime verification or live MineKeep change is claimed. Trading stays disabled by both default-off activation gates.
+
+### Batch 4 completion checkpoint — source implementation scope
+
+The remaining staff reconciliation surface is now present as a read-only command: `/platinum economy reconcile`. It is gated by `admin.config`, summarizes the native append-only journal's transaction count, deposit/withdrawal counts and totals, and records a staff-view audit event. It does not edit balances, replay transactions, truncate records or mutate ledgers. The summary calculation has a focused unit test.
+
+The shop order ledger now restores its prior in-memory YAML state when a durable create/state write fails. Existing trade escrow rollback/retry protections remain in place.
+
+**Retention decision:** automatic journal/ledger compaction is deliberately NOT enabled. The current journal and ledgers preserve idempotency and recovery evidence; deleting history without a verified coordinated checkpoint across every backup could cause duplicate transactions or lost balances. The 64 MiB journal limit therefore remains fail-closed and requires operator maintenance before further transactions. This is an explicit safety decision, not an unfinished destructive cleanup task.
+
+**Batch 4 source scope is considered implemented.** This does not mean release acceptance is complete:
+- The committed automated tests have not been executed in a verified build.
+- Paper staging restart/crash/overflow/duplication acceptance has not been performed.
+- Java/Bedrock runtime behaviour has not been verified.
+- Player trading remains disabled behind both default-off gates.
+- No JAR has been produced or installed; no live MineKeep changes have been made.
+
+Next stage is verification and defect correction, not production activation. Keep all production changes behind separate explicit approval.
