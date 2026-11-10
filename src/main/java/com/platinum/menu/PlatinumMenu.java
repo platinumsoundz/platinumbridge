@@ -1686,8 +1686,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : ChatColor.RED + result.message());
             } else {
                 var result = shop.purchase(player, product.id());
-                player.sendMessage(result.successful() ? ChatColor.GREEN + result.message()
-                        : ChatColor.RED + result.message());
+                ChatColor resultColor = result.status() == com.platinum.core.shop.ShopService.Status.PENDING_DELIVERY
+                        ? ChatColor.YELLOW : result.successful() ? ChatColor.GREEN : ChatColor.RED;
+                player.sendMessage(resultColor + result.message());
             }
             openShopCategory(player, categoryIndex, currentPage);
             return;
