@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 9 in progress — Adventure/Vehicle config safety, menu toggle policy and spawn-village bounds/teleport validation committed; build/JAR/runtime verification still open
+**Current work:** Batch 9 in progress — Adventure/Vehicle config safety, module/feature readiness visibility, and spawn-village bounds/teleport/hazard checks committed; build/JAR/runtime verification still open
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
