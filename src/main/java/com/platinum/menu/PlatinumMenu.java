@@ -50,7 +50,7 @@ import java.util.UUID;
  */
 public final class PlatinumMenu implements CommandExecutor, Listener {
 
-    private static final int MENU_SIZE = 36;
+    private static final int MENU_SIZE = 27;
     private static final int SHOP_SLOT = 10;
     private static final int SKILLS_SLOT = 11;
     private static final int PROFILE_SLOT = 12;
@@ -547,7 +547,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openMain(Player player) {
-        Inventory inventory = createInventory(MenuPage.MAIN, ChatColor.DARK_PURPLE + "PlatinumBridge");
+        Inventory inventory = createInventory(MenuPage.MAIN, 0,
+                ChatColor.DARK_PURPLE + "PlatinumBridge", 36);
         boolean tradingEnabled = tradingEnabled();
         boolean shopReady = moduleEnabled("shop") && moduleEnabled("economy");
         boolean skillsReady = moduleEnabled("skills") && moduleEnabled("profiles");
