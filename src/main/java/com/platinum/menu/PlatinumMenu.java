@@ -632,11 +632,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==10){
             var requests=service.pendingFriendRequests(player.getUniqueId());
             if(!requests.isEmpty()&&service.acceptFriend(player,requests.get(0)))player.sendMessage(ChatColor.GREEN+"Friend request accepted.");
-            else openCommunityPlayers(player,"friend");
+            else openCommunityPlayers(player,"friends");
             openCommunity(player);return;
         }
         if(slot==12){var invites=service.pendingPartyInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptPartyInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the party.");}else if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);else service.leaveParty(player);openCommunity(player);return;}
-        if(slot==14){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the guild.");}else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");openCommunity(player);return;}
+        if(slot==14){var invites=service.pendingGuildInvites(player.getUniqueId());if(!invites.isEmpty()){if(service.acceptGuildInvite(player,invites.get(0)))player.sendMessage(ChatColor.GREEN+"Joined the guild.");}else if(service.guildId(player.getUniqueId())==null)service.createGuild(player,player.getName()+" Guild");else service.leaveGuild(player);openCommunity(player);return;}
         if(slot==16){openCommunityMail(player);return;}
         if(slot==19){openCommunityPlayers(player,"friend");return;}
         if(slot==20){if(service.partyLeader(player.getUniqueId())==null)service.createParty(player);openCommunityPlayers(player,"party");return;}
@@ -644,18 +644,35 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==22){openCommunityPlayers(player,"mail");return;}
     }
     private void openCommunityPlayers(Player player,String action){
-        Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,ChatColor.DARK_AQUA+"Choose an Online Player",54,action);
-        List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
-        online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
-        for(int i=0;i<Math.min(36,online.size());i++){
-            Player target=online.get(i);inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.AQUA+target.getName(),
-                    "Click to "+action+" with this player."));
+        Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
+                "friends".equals(action)?ChatColor.DARK_AQUA+"Your Friends":ChatColor.DARK_AQUA+"Choose an Online Player",54,action);
+        if("friends".equals(action)){
+            var friends=plugin.getCommunityModule().service().friends(player.getUniqueId());
+            for(int i=0;i<Math.min(36,friends.size());i++){
+                UUID friend=friends.get(i);String name=Bukkit.getOfflinePlayer(friend).getName();
+                inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.AQUA+(name==null?friend.toString():name),
+                        "Click to remove this friend."));
+            }
+        }else{
+            List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
+            online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
+            for(int i=0;i<Math.min(36,online.size());i++){
+                Player target=online.get(i);inventory.setItem(9+i,button(Material.PLAYER_HEAD,ChatColor.AQUA+target.getName(),
+                        "Click to "+action+" with this player."));
+            }
         }
         inventory.setItem(49,button(Material.ARROW,ChatColor.YELLOW+"Back"));player.openInventory(inventory);
     }
     private void handleCommunityPlayersClick(Player player,String action,int slot){
         if(slot==49){if("trust".equals(action))openProperty(player,0);else openCommunity(player);return;}
         int index=slot-9;if(index<0||index>=36)return;
+        if("friends".equals(action)){
+            List<UUID> friends=plugin.getCommunityModule().service().friends(player.getUniqueId());
+            if(index>=friends.size())return;
+            boolean removed=plugin.getCommunityModule().service().removeFriend(player,friends.get(index));
+            player.sendMessage(removed?ChatColor.YELLOW+"Friend removed.":ChatColor.RED+"Friend could not be removed.");
+            openCommunityPlayers(player,"friends");return;
+        }
         List<Player> online=new ArrayList<>(Bukkit.getOnlinePlayers());online.removeIf(p->p.getUniqueId().equals(player.getUniqueId()));
         online.sort(java.util.Comparator.comparing(Player::getName,String.CASE_INSENSITIVE_ORDER));
         if(index>=online.size())return;Player target=online.get(index);var service=plugin.getCommunityModule().service();
@@ -668,6 +685,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             default->false;
         };
         player.sendMessage(success?ChatColor.GREEN+"Request saved for "+target.getName()+".":ChatColor.RED+"That action is unavailable (check ownership, membership and limits).");
+        if(success&&!action.equals("mail"))target.sendMessage(ChatColor.YELLOW+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);else openCommunity(player);
     }
     private void openCommunityMail(Player player){
