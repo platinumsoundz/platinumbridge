@@ -79,10 +79,15 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
     static JournalSummary summarize(java.util.List<EconomyJournal.Entry> entries) {
         int deposits = 0;
         int withdrawals = 0;
+        int transfers = 0;
         BigDecimal depositTotal = BigDecimal.ZERO.setScale(2);
         BigDecimal withdrawalTotal = BigDecimal.ZERO.setScale(2);
+        BigDecimal transferVolume = BigDecimal.ZERO.setScale(2);
         for (EconomyJournal.Entry entry : entries) {
-            if (entry.deposit()) {
+            if (!entry.changes().isEmpty()) {
+                transfers++;
+                transferVolume = transferVolume.add(entry.amount());
+            } else if (entry.deposit()) {
                 deposits++;
                 depositTotal = depositTotal.add(entry.amount());
             } else {
@@ -90,11 +95,13 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
                 withdrawalTotal = withdrawalTotal.add(entry.amount());
             }
         }
-        return new JournalSummary(entries.size(), deposits, withdrawals, depositTotal, withdrawalTotal);
+        return new JournalSummary(entries.size(), deposits, withdrawals, transfers,
+                depositTotal, withdrawalTotal, transferVolume);
     }
 
     public record JournalSummary(int transactionCount, int depositCount, int withdrawalCount,
-                                 BigDecimal depositTotal, BigDecimal withdrawalTotal) { }
+                                 int transferCount, BigDecimal depositTotal,
+                                 BigDecimal withdrawalTotal, BigDecimal transferVolume) { }
 
     @Override
     public String id() {
