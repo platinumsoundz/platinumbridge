@@ -234,6 +234,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 18 -> { if (moduleEnabled("quests")) openQuestBoard(player); else unavailable(player, "The quest board is unavailable."); }
             case 19 -> { if (moduleEnabled("community")) openCommunity(player); else unavailable(player, "Community services are unavailable."); }
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
+            case 22 -> { if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(ChatColor.RED+"The server spawn is not configured or is unsafe."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
             case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
             case PROFILE_SLOT -> { if (moduleEnabled("profiles")) openProfile(player); else unavailable(player, "Your profile service is unavailable."); }
@@ -532,6 +533,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(19, button(moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? ChatColor.AQUA + "Community" : ChatColor.GRAY + "Community • Unavailable",
                 "Friends, parties, guilds and mailbox."));
+        inventory.setItem(22, button(Material.COMPASS, ChatColor.GREEN + "Return to Spawn", "Teleport to the configured Platinum Survival hub."));
         inventory.setItem(21, button(moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? ChatColor.GOLD + "My Property" : ChatColor.GRAY + "Properties • Unavailable",
                 "Claim land, set your home and manage trusted visitors."));
@@ -799,6 +801,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Region: "+(region==null?"NOT CONFIGURED":region.world().getName()+" ("+region.volume()+" blocks)"),
                 "Saving a blueprint never changes the world.",
                 "Applying is a separate, confirmed action and fills air only."));
+        inventory.setItem(7,button(Material.COMPASS,ChatColor.GREEN+"Set Server Spawn Here","Stand at the exact hub arrival point inside the configured region."));
         inventory.setItem(8,button(Material.MAP,ChatColor.AQUA+"Save Selected Region","After selecting two corners with the wand, save the cuboid here."));
         inventory.setItem(9,button(Material.GOLDEN_HOE,ChatColor.LIGHT_PURPLE+"Get Region Selection Wand","Left-click Corner 1, right-click Corner 2, then Save Selected Region."));
         inventory.setItem(10,button(service.isEditing(player.getUniqueId())?Material.LIME_DYE:Material.GRAY_DYE,
@@ -828,7 +831,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service=plugin.getSpawnVillageModule().service();
         if(slot==26){openDeveloperCentre(player);return;}
         com.platinum.core.spawn.SpawnVillageService.Result result=null;
-        if(slot==8)result=service.saveRegionSelection(player);
+        if(slot==7)result=service.setServerSpawn(player);
+        else if(slot==8)result=service.saveRegionSelection(player);
         else if(slot==9)result=service.giveRegionWand(player);
         else if(slot==10)result=service.toggleEdit(player);
         else if(slot==11)result=service.generateStarterBlueprint(player);
