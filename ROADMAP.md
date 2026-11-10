@@ -317,3 +317,58 @@ This expansion records intended future scope, not completed implementation. Exis
 Paper is the first target because it matches the active source/build direction and keeps the first compatibility matrix narrow. Purpur remains a possible later Paper-derived option; it is not required to enable Bedrock cross-play. No live MineKeep server software switch, plugin install, pack change or deployment is included in this roadmap step.
 
 The detailed mobile test sequence is [docs/S23_BEDROCK_TEST_PLAN.md](docs/S23_BEDROCK_TEST_PLAN.md). Release gates remain documented in [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md).
+
+
+## Reconfigured master delivery plan — 2026-11-10
+
+This section refines and supersedes the earlier broad Batch 4–8 labels. The feature-gap register remains the detailed catalogue; the batches below are the dependency-ordered implementation plan. These are planned scopes, not claims of implementation.
+
+### Batch 4 — Economy, shops, marketplace and durable transactions
+- Durable transaction journal, canonical IDs, idempotency, recovery and reconciliation.
+- Harden native wallet, buy/sell, inventory delivery, rollback and receipts.
+- Auto-Sell Chest ownership, stock, overflow, hopper and reclaim lifecycle.
+- Spawner purchase/placement/ownership and anti-farm rules.
+- Restart-safe two-player trade escrow; keep public trading disabled until verified.
+- Lay foundations for player shops, auction house, mailbox/durable delivery, bank and player transfers.
+- Economy monitoring: currency creation/destruction, suspicious transfers, price anomalies and audit tools.
+- All routine workflows in Nether Star GUIs.
+
+### Batch 5 — Combat, equipment, crafting, gathering and professions
+- Complete the combat state/rules foundation, safe zones, combat tags and logout policy.
+- Weapon mastery for approved equipment only; do not expand the melee catalogue without approval.
+- Armour roles/set bonuses, durability/repair, enchantment progression and upgrade identity.
+- Boss phases, attack telegraphs, elite templates, loot tables and encounter contribution.
+- Gathering specialisations, safe vein mining/tree felling, refinement and specialist crafting stations.
+- Profession framework and initial professions (blacksmith, engineer, chef, alchemist, hunter, farmer, miner, fisher, merchant, explorer).
+- Status effects, elemental resistance/weakness and combat feedback.
+- Anti-farm, anti-boost, anti-dupe and balance controls.
+
+### Batch 6 — Player journey, spawn village, quests, community and property
+- First-join onboarding, tutorial journey, player handbook, discoverability and guided starter tasks.
+- **Native configurable spawn village/central hub:** exact spawn location, protected hub boundary, staged block placement from a first-party blueprint, fountain/plaza, welcome building, market street, blacksmith, adventurers' guild, notice board, stable/garage placeholder and navigation points.
+- Admin preview/confirm/build/repair controls; bounded blocks-per-tick, region checks, backup/restore and no overwrite of player builds. No WorldEdit dependency; optional protection adapters only.
+- Shared objective/quest engine, NPC dialogue, main/side quests, contracts, daily/weekly/monthly challenges and achievements.
+- Parties, friends, guilds, ranks, guild progression, guild bank/storage, shared quests and events.
+- Homes, plots, furniture, storage, visitor/build permissions and guild properties.
+- Player reputation, mail/social tools, reports and moderation workflow foundations.
+- Titles, cosmetics, collections, bestiary, leaderboards and achievement rewards.
+
+### Batch 7 — World, creatures, pets, vehicles and activities
+- Shared entity/content lifecycle and original collectible creature species, variants, capture/taming, ownership, storage, stats, training, moves, abilities, evolution and breeding.
+- Creature habitats, migration, rarity, ecology, bestiary, competitions and tactical battles.
+- Pets/companions and mount lifecycle, recall, limits, loyalty and recovery.
+- Land vehicles first, then water/air craft: ownership, spawning, garages, fuel/battery, durability, repair, upgrades, passengers, storage, customisation and racing/time trials.
+- Dungeons, instanced adventures, arenas, world bosses, invasions, dynamic world events, treasure maps, archaeology and exploration discoveries.
+- Seasonal/world ecology features and bounded world-generation/structure content.
+- Player-created events and tournaments, spectating and reward safety.
+
+### Batch 8 — Cross-platform polish, operations and private release candidate
+- Java/Bedrock capability matrix, Bedrock forms, resource-pack delivery/mappings, touch-friendly layouts and accessibility/localisation.
+- Full menu/HUD/command audit; onboarding and feature availability truthfulness.
+- Admin/Developer Centre completion, role matrix, reports, moderation, rollback and economy/security inspection.
+- Performance budgets, lag/entity/chunk monitoring, backup/restore and disaster-recovery rehearsal.
+- Migration/compatibility, staging, upgrade/rollback, operator documentation, checksums and private candidate evidence.
+- Java and Bedrock acceptance tests; no MineKeep deployment without separate Owner approval.
+
+### Cross-batch quality requirements
+Every feature remains modular and independently configurable, permission-gated, auditable, bounded for performance, safe across restart and exposed through the shared GUI where player-facing. Test failure/retry/disconnect/restart paths. Unfinished features stay disabled or clearly Coming Soon. Native world editing must be region-scoped, previewable, reversible and protective of player builds. These batches do not change the release gate or authorize production changes.
