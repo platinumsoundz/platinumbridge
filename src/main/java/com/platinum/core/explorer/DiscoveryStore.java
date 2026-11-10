@@ -43,8 +43,7 @@ public final class DiscoveryStore {
         List<DiscoveryRecord> loaded = new ArrayList<>();
         for (String key : section.getKeys(false)) {
             if (loaded.size() >= maximumRecords) {
-                logger.warning("[Atlas] Discovery file exceeded configured capacity; extra records were ignored.");
-                break;
+                throw new IOException("Atlas discovery file exceeds the configured record limit; original file was preserved.");
             }
             ConfigurationSection entry = section.getConfigurationSection(key);
             if (entry == null) continue;
@@ -56,8 +55,8 @@ public final class DiscoveryStore {
                         UUID.fromString(entry.getString("discovered-by", "")),
                         Instant.parse(entry.getString("discovered-at", ""))));
             } catch (RuntimeException invalid) {
-                logger.warning("[Atlas] Ignored invalid discovery record '" + key + "': "
-                        + invalid.getClass().getSimpleName());
+                throw new IOException("Atlas discovery file contains an invalid record '" + key
+                        + "'; original file was preserved.", invalid);
             }
         }
         return List.copyOf(loaded);
