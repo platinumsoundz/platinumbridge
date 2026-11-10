@@ -79,16 +79,18 @@ class ConfigSchemaTest {
         config.set("core.survival.event-director.maximum-region-blocks", 999999);
         config.set("core.survival.event-director.action-cooldown-ms", 10L);
         config.set("core.survival.event-director.minimum-reward-contribution", -1.0D);
+        config.set("core.survival.event-director.reward-xp", -1L);
         config.set("core.survival.event-types.flood", "enabled");
 
         var issues = ConfigSchema.validate(config);
 
-        assertEquals(6, issues.size());
+        assertEquals(7, issues.size());
         assertFalse(config.getBoolean("core.survival.event-director.enabled"));
         assertEquals(32, config.getInt("core.survival.event-director.max-scheduled-events"));
         assertEquals(65536, config.getInt("core.survival.event-director.maximum-region-blocks"));
         assertEquals(2000L, config.getLong("core.survival.event-director.action-cooldown-ms"));
         assertEquals(10.0D, config.getDouble("core.survival.event-director.minimum-reward-contribution"));
+        assertEquals(50L, config.getLong("core.survival.event-director.reward-xp"));
         assertFalse(config.getBoolean("core.survival.event-types.flood"));
     }
 
@@ -100,6 +102,7 @@ class ConfigSchemaTest {
         config.set("core.survival.event-director.maximum-region-blocks", 65536);
         config.set("core.survival.event-director.action-cooldown-ms", 2000L);
         config.set("core.survival.event-director.minimum-reward-contribution", 10.0D);
+        config.set("core.survival.event-director.reward-xp", 50L);
         config.set("core.survival.event-types.flood", false);
 
         assertTrue(ConfigSchema.validate(config).isEmpty());
