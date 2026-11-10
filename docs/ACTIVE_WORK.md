@@ -5,7 +5,9 @@
 **Current work:** Batch 4 — economy, shops, trading and durable transactions (in progress)
 **Release status:** Not release-ready
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
-**Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`
+**Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
+**Batch 4 first source slice commit:** `21bee6610d0d9d3dedf533582b3afd81976c5260`  
+**Batch 4 recovery-log correction:** `9930454d7c61f3a4be655741931a4ee040af85a5`
 
 ## Owner rules
 
