@@ -638,6 +638,11 @@ public final class SurvivalModule implements PlatinumModule {
                         subtitle = "§aGet under a solid roof; carry milk";
                         message = "§2Toxic fog is approaching. Solid roofs reduce exposure; milk is a countermeasure.";
                     }
+                    case SUPPLY_DROP -> {
+                        title = "§eSupply drop incoming";
+                        subtitle = "§fSearch the event zone for marked supplies";
+                        message = "§eA supply drop is arriving. Recover the tagged supplies inside the event area to earn contribution.";
+                    }
                     default -> {
                         title = "§cIncoming event";
                         subtitle = "§ePrepare your defences";
@@ -660,6 +665,10 @@ public final class SurvivalModule implements PlatinumModule {
                     case TOXIC_FOG -> {
                         subtitle = "§2Avoid exposure";
                         message = "§2Toxic fog is active. A solid roof reduces infection pressure; drinking milk earns contribution.";
+                    }
+                    case SUPPLY_DROP -> {
+                        subtitle = "§eRecover supplies";
+                        message = "§eRecover the marked supply items inside this event area before they expire.";
                     }
                     default -> {
                         subtitle = "§c" + snapshot.plan().kind().name().replace('_', ' ');
@@ -810,8 +819,10 @@ public final class SurvivalModule implements PlatinumModule {
         int x = region.minX() + (region.maxX() - region.minX()) / 2;
         int z = region.minZ() + (region.maxZ() - region.minZ()) / 2;
         if (!world.isChunkLoaded(x >> 4, z >> 4)) return;
-        int y = Math.max(region.minY(), Math.min(region.maxY(), world.getHighestBlockYAt(x, z) + 1));
-        if (y <= world.getMinHeight() || y >= world.getMaxHeight()) return;
+        int y = world.getHighestBlockYAt(x, z) + 1;
+        if (y < region.minY() || y > region.maxY() || y <= world.getMinHeight() || y >= world.getMaxHeight()) return;
+        if (!world.getBlockAt(x, y - 1, z).getType().isSolid()
+                || !world.getBlockAt(x, y, z).isPassable()) return;
         org.bukkit.Location location = new org.bukkit.Location(world, x + 0.5D, y, z + 0.5D);
         Material[] supplies = {Material.CHEST, Material.WATER_BUCKET, Material.GOLDEN_APPLE};
         for (int i = 0; i < Math.min(MAX_SUPPLY_DROP_ITEMS, supplies.length); i++) {
