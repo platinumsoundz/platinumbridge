@@ -15,7 +15,7 @@
 - Registered the new module after Profiles and Skills, with module dependencies enforcing startup order.
 - Added typed validation for `core.progression.build.levels-per-point`.
 - Added an active profession/job selection stored in the player profile. The selected job receives a 25% XP bonus (minimum +1 XP) for matching profession actions; other profession progress remains intact.
-- Exposed active-job selection in the Nether Star Professions page, including current selection feedback and save-failure rollback.
+- Exposed active-job selection and a separately confirmed active-job reset in the Nether Star Professions page. Both operations save through the profile service and restore the prior selection if persistence fails; profession XP is retained.
 - Added the player-facing Character Build page to the Nether Star profile: six skill-tree nodes, prerequisite/point status, three specialisations, derived attribute summary and a separate respec confirmation screen.
 - Build choices are explicitly saved through the profile service. If persistence fails, a build-only snapshot restores the previous nodes/specialisation without overwriting unrelated profile statistics.
 - Added a regression test for build snapshot restoration and preservation of unrelated manual unlocks.
