@@ -201,7 +201,7 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Tameable companions | Partially implemented | Batch 7 tags vanilla tamed companions with owner identity, enforces a configurable cap and adds sit/follow interaction; recall, durable stables and death/recovery policy remain planned. |
+| Tameable companions | Partially implemented | Batch 7 tags vanilla tamed companions with owner identity, a profile-backed active cap across chunk unloads, sit/follow and shears-based roster release; death decrements the active count, while recovery and durable stables remain planned. |
 | Pet levels / loyalty | Planned | Earned progression, bounded bonuses and clear feedback. |
 | Pet passive bonuses | Planned | Balanced, opt-in effects that do not stack without limits. |
 | Companion active abilities | Planned | Cooldowns, stamina/resource cost, target validation and Bedrock-safe controls. |
@@ -209,7 +209,7 @@ Water is represented by individual world blocks; there is no universal adjustabl
 | Stables / pet storage | Planned | Durable storage, capacity, retrieval and duplicate prevention. |
 | Pet cosmetics / names | Planned | Safe customisation, moderation and resource-pack fallback. |
 | Mount equipment / stamina | Planned | Optional equipment and progression with fair movement caps. |
-| Nether Star pet controls | Partially implemented | Batch 7 exposes companion count/status and sneak-interact sit/follow; summon/dismiss, stable retrieval and ability controls remain planned. |
+| Nether Star pet controls | Partially implemented | Batch 7 exposes companion count/status, sneak-interact sit/follow and shears-based roster release; summon/dismiss, stable retrieval and ability controls remain planned. |
 
 ### Batch 7 vehicle and ecology first slice
 
