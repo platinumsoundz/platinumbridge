@@ -94,4 +94,35 @@ class EconomyJournalTest {
                 new BigDecimal("2.00"), false, BigDecimal.ONE, BigDecimal.ZERO);
         assertThrows(IllegalArgumentException.class, () -> journal.append(invalid));
     }
+
+    @Test
+    void atomicThreeAccountTransferSurvivesJournalRestart() throws Exception {
+        Path file = temporaryDirectory.resolve("transactions.log");
+        UUID sender = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID recipient = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        UUID treasury = UUID.fromString("00000000-0000-0000-0000-000000000003");
+        var entry = EconomyJournal.Entry.transfer("market:settle:one", new BigDecimal("30.00"), List.of(
+                new EconomyJournal.AccountChange(sender, new BigDecimal("100.00"), new BigDecimal("70.00")),
+                new EconomyJournal.AccountChange(recipient, new BigDecimal("20.00"), new BigDecimal("47.00")),
+                new EconomyJournal.AccountChange(treasury, new BigDecimal("0.00"), new BigDecimal("3.00"))));
+        EconomyJournal journal = new EconomyJournal(file);
+        assertTrue(journal.append(entry));
+        EconomyJournal reopened = new EconomyJournal(file);
+        assertEquals(entry, reopened.entries().getFirst());
+        assertEquals(3, reopened.entries().getFirst().changes().size());
+        assertFalse(reopened.append(entry));
+    }
+
+    @Test
+    void atomicTransferMustConserveEveryCent() throws Exception {
+        Path file = temporaryDirectory.resolve("transactions.log");
+        EconomyJournal journal = new EconomyJournal(file);
+        UUID sender = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID recipient = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        var invalid = EconomyJournal.Entry.transfer("bad-transfer", new BigDecimal("30.00"), List.of(
+                new EconomyJournal.AccountChange(sender, new BigDecimal("100.00"), new BigDecimal("70.00")),
+                new EconomyJournal.AccountChange(recipient, new BigDecimal("20.00"), new BigDecimal("49.00"))));
+        assertThrows(IllegalArgumentException.class, () -> journal.append(invalid));
+        assertTrue(journal.entries().isEmpty());
+    }
 }
