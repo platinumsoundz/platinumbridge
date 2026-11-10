@@ -78,6 +78,35 @@ class ModerationStoreTest {
         assertTrue(ModerationStore.load(primary).getKeys(false).isEmpty());
     }
 
+    @Test
+    void savesNewStateAndRotatesPreviousValidPrimary() throws Exception {
+        File primary = file("moderation.yml");
+        writeYaml(primary, "actions.0.action", "WARN");
+        YamlConfiguration next = new YamlConfiguration();
+        next.set("actions.0.action", "MUTE");
+
+        ModerationStore.save(primary, next);
+
+        assertEquals("MUTE", ModerationStore.load(primary).getString("actions.0.action"));
+        assertEquals("WARN", ModerationStore.load(file("moderation.yml.bak")).getString("actions.0.action"));
+        assertFalse(file("moderation.yml.tmp").exists());
+    }
+
+    @Test
+    void failedSaveCannotRotateCorruptPrimaryOverKnownGoodBackup() throws Exception {
+        File primary = file("moderation.yml");
+        File backup = file("moderation.yml.bak");
+        Files.writeString(primary.toPath(), "bad: [primary\\n");
+        writeYaml(backup, "actions.0.action", "WARN");
+        YamlConfiguration next = new YamlConfiguration();
+        next.set("actions.0.action", "MUTE");
+
+        assertThrows(IOException.class, () -> ModerationStore.save(primary, next));
+
+        assertEquals("WARN", ModerationStore.load(backup).getString("actions.0.action"));
+        assertEquals("bad: [primary", Files.readString(primary.toPath()).trim());
+    }
+
     private File file(String name) {
         return directory.resolve(name).toFile();
     }
