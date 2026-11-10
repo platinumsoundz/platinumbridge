@@ -1,6 +1,7 @@
 package com.platinum.core.profession;
 
 import com.platinum.core.module.ModuleContext;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -50,7 +51,9 @@ public final class GatheringChainService implements Listener {
     }
 
     private void chain(Player player, org.bukkit.Location origin, Material material) {
-        if (!player.isOnline() || player.getWorld() != origin.getWorld()
+        if (!player.isOnline() || (player.getGameMode() != GameMode.SURVIVAL
+                && player.getGameMode() != GameMode.ADVENTURE)
+                || player.getWorld() != origin.getWorld()
                 || player.getLocation().distanceSquared(origin) > 64.0D) return;
         UUID playerId = player.getUniqueId();
         if (!processing.add(playerId)) return;
@@ -63,7 +66,8 @@ public final class GatheringChainService implements Listener {
             int broken = 0;
             while (!queue.isEmpty() && broken < maximumBlocks && player.isOnline()) {
                 Block block = queue.remove();
-                if (block.getType() != material || !withinRadius(block, origin, radius)) continue;
+                if (block.getType() != material || !withinRadius(block, origin, radius)
+                        || !block.isPreferredTool(player.getInventory().getItemInMainHand())) continue;
                 if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) continue;
                 if (player.breakBlock(block)) {
                     broken++;
