@@ -20,6 +20,6 @@ public record WorldProfileContext(UUID playerId, String worldName, WorldProfile 
 
     /** Returns an explicit provider rule; an empty result means no provider was selected. */
     public Optional<FeatureOwnership> ownershipFor(String featureId) {
-        return ownershipRegistry.resolve(featureId, worldName, profile.id());
+        return ownershipRegistry.resolveForPlayer(featureId, worldName, playerId.toString(), profile.id());
     }
 }
