@@ -608,10 +608,60 @@ public final class SurvivalModule implements PlatinumModule {
                     default -> { }
                 }
             }
+            updateEventDirectorHud(snapshot, now);
         }
         announcedEventStatuses.keySet().retainAll(currentIds);
         lastHordeWave.keySet().retainAll(currentIds);
         supplyDropSpawnAttempted.retainAll(currentIds);
+    }
+
+
+    private void updateEventDirectorHud(EventDirectorService.Snapshot snapshot, long now) {
+        UUID eventId = snapshot.plan().id();
+        EventDirectorService.Region region = snapshot.plan().region();
+        World world = Bukkit.getWorld(region.worldId());
+        boolean visible = snapshot.status() == EventDirectorService.Status.WARNING
+                || snapshot.status() == EventDirectorService.Status.ACTIVE
+                || snapshot.status() == EventDirectorService.Status.PAUSED
+                || snapshot.status() == EventDirectorService.Status.RESOLUTION;
+        String ownerKey = "event:director:" + eventId.toString().replace("-", "");
+        double progress = 1.0D;
+        if (snapshot.status() == EventDirectorService.Status.ACTIVE) {
+            long elapsed = Math.max(0L, now - snapshot.phaseStartedAtMillis());
+            progress = Math.max(0.0D, Math.min(1.0D,
+                    1.0D - ((double) elapsed / Math.max(1L, snapshot.plan().activeMillis()))));
+        } else if (snapshot.status() == EventDirectorService.Status.RESOLUTION) {
+            progress = 0.25D;
+        } else if (snapshot.status() == EventDirectorService.Status.PAUSED) {
+            progress = 0.5D;
+        }
+        String phase = snapshot.status().name().toLowerCase(java.util.Locale.ROOT);
+        String kind = snapshot.plan().kind().name().replace('_', ' ');
+        org.bukkit.boss.BarColor color = switch (snapshot.plan().kind()) {
+            case BLIZZARD -> org.bukkit.boss.BarColor.BLUE;
+            case HEATWAVE -> org.bukkit.boss.BarColor.YELLOW;
+            case TOXIC_FOG -> org.bukkit.boss.BarColor.GREEN;
+            case SUPPLY_DROP -> org.bukkit.boss.BarColor.WHITE;
+            default -> org.bukkit.boss.BarColor.RED;
+        };
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            boolean inside = visible && world != null && player.getWorld().getUID().equals(region.worldId())
+                    && player.getLocation().getBlockX() >= region.minX()
+                    && player.getLocation().getBlockX() <= region.maxX()
+                    && player.getLocation().getBlockY() >= region.minY()
+                    && player.getLocation().getBlockY() <= region.maxY()
+                    && player.getLocation().getBlockZ() >= region.minZ()
+                    && player.getLocation().getBlockZ() <= region.maxZ();
+            if (!inside) {
+                clearEventBar(player, ownerKey);
+                continue;
+            }
+            double contribution = eventDirector.contribution(eventId, player.getUniqueId());
+            String title = "§e" + kind + " §7| §f" + phase + " §7| §aContribution: "
+                    + String.format(java.util.Locale.ROOT, "%.1f", contribution);
+            showEventBar(player, ownerKey, title, progress, color,
+                    org.bukkit.boss.BarStyle.SOLID, 70, 240L);
+        }
     }
 
     private void announceEvent(EventDirectorService.Snapshot snapshot, ModuleContext context) {
