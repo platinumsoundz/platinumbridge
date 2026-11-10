@@ -224,7 +224,20 @@ public final class EconomyJournal {
             }
             net = net.add(delta);
         }
-        if (net.signum() != 0) throw new IllegalArgumentException("Atomic transfer does not balance.");
+        BigDecimal burned = net.negate();
+        if (entry.changes().size() == 3) {
+            BigDecimal recipientCredit = entry.changes().get(1).balanceAfter()
+                    .subtract(entry.changes().get(1).balanceBefore());
+            BigDecimal feeCredit = entry.changes().get(2).balanceAfter()
+                    .subtract(entry.changes().get(2).balanceBefore());
+            if (recipientCredit.add(feeCredit).compareTo(amount) != 0 || net.signum() != 0) {
+                throw new IllegalArgumentException("Transfer fee account does not reconcile to the gross amount.");
+            }
+        } else if (net.signum() > 0 || burned.compareTo(amount) >= 0
+                || entry.changes().get(1).balanceAfter()
+                    .subtract(entry.changes().get(1).balanceBefore()).compareTo(amount.subtract(burned)) != 0) {
+            throw new IllegalArgumentException("Transfer fee burn does not reconcile to the recipient credit.");
+        }
     }
 
     private static BigDecimal money(BigDecimal value, boolean positive) {
