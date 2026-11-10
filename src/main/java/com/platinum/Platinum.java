@@ -383,8 +383,9 @@ public class Platinum extends JavaPlugin implements Listener {
     /** Returns the explicit provider rule for a feature, or empty when none is configured. */
     public java.util.Optional<FeatureOwnership> resolveFeatureOwnership(String featureId, World world) {
         WorldProfile profile = getWorldProfile(world);
-        String worldName = world == null ? "unknown" : world.getName();
-        return getFeatureOwnershipRegistry().resolve(featureId, worldName, profile.id());
+        return world == null
+                ? getFeatureOwnershipRegistry().resolveForProfile(featureId, profile.id())
+                : getFeatureOwnershipRegistry().resolve(featureId, world.getName(), profile.id());
     }
 
     public ProgressionService getProgressionService() {
