@@ -83,10 +83,16 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
         BigDecimal depositTotal = BigDecimal.ZERO.setScale(2);
         BigDecimal withdrawalTotal = BigDecimal.ZERO.setScale(2);
         BigDecimal transferVolume = BigDecimal.ZERO.setScale(2);
+        BigDecimal transferFeeBurned = BigDecimal.ZERO.setScale(2);
         for (EconomyJournal.Entry entry : entries) {
             if (!entry.changes().isEmpty()) {
                 transfers++;
                 transferVolume = transferVolume.add(entry.amount());
+                if (entry.changes().size() == 2) {
+                    BigDecimal credited = entry.changes().get(1).balanceAfter()
+                            .subtract(entry.changes().get(1).balanceBefore());
+                    transferFeeBurned = transferFeeBurned.add(entry.amount().subtract(credited));
+                }
             } else if (entry.deposit()) {
                 deposits++;
                 depositTotal = depositTotal.add(entry.amount());
@@ -96,12 +102,13 @@ public final class NativeEconomyProvider implements TransactionalEconomyProvider
             }
         }
         return new JournalSummary(entries.size(), deposits, withdrawals, transfers,
-                depositTotal, withdrawalTotal, transferVolume);
+                depositTotal, withdrawalTotal, transferVolume, transferFeeBurned);
     }
 
     public record JournalSummary(int transactionCount, int depositCount, int withdrawalCount,
                                  int transferCount, BigDecimal depositTotal,
-                                 BigDecimal withdrawalTotal, BigDecimal transferVolume) { }
+                                 BigDecimal withdrawalTotal, BigDecimal transferVolume,
+                                 BigDecimal transferFeeBurned) { }
 
     @Override
     public String id() {
