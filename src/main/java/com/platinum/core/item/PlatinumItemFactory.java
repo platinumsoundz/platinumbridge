@@ -1,5 +1,7 @@
 package com.platinum.core.item;
 
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import com.platinum.core.content.BuiltInContentCatalog;
 import com.platinum.core.content.ContentId;
 import org.bukkit.Material;
@@ -53,8 +55,9 @@ public final class PlatinumItemFactory {
         if (meta == null) {
             throw new IllegalStateException("Unable to create metadata for " + material);
         }
-        meta.setDisplayName(displayName);
-        meta.setLore(lore);
+        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+        meta.customName(legacy.deserialize(displayName));
+        meta.lore(lore.stream().map(legacy::deserialize).toList());
         item.setItemMeta(meta);
         identities.tag(item, id);
         return identities.tagContent(item, contentId);

@@ -1,5 +1,7 @@
 package com.platinum.core.survival;
 
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
 import com.platinum.core.item.ItemIdentityService;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -39,8 +41,9 @@ public final class MedicalItemFactory {
         }
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(name);
-        meta.setLore(lore);
+        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+        meta.customName(legacy.deserialize(name));
+        meta.lore(lore.stream().map(legacy::deserialize).toList());
         item.setItemMeta(meta);
         return identities.tag(item, id);
     }

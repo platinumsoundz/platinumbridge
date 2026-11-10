@@ -1,5 +1,8 @@
 package com.platinum.core.combat;
 
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
+
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.encounter.EncounterDirector;
@@ -23,6 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Map;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -57,7 +61,10 @@ public final class BossPhaseListener implements Listener {
         String name = bossName(boss);
         for (Player player : boss.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(boss.getLocation()) > 2_304.0D) continue;
-            player.sendTitle("§4" + name, "§cEncounter escalating • Phase " + phase, 5, 35, 10);
+            LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+            player.showTitle(Title.title(legacy.deserialize("§4" + name),
+                    legacy.deserialize("§cEncounter escalating • Phase " + phase),
+                    Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(1_750), Duration.ofMillis(500))));
             player.sendMessage("§c" + name + " enters encounter phase " + phase + ".");
         }
     }
@@ -78,7 +85,10 @@ public final class BossPhaseListener implements Listener {
                 || !encounters.begin(boss, encounterType(boss))) return;
         long now = System.currentTimeMillis();
         if (!encounters.telegraphReady(boss, target.getUniqueId(), now, 8_000L)) return;
-        target.sendTitle("§4" + bossName(boss), "§eThe boss is focusing on you — prepare to dodge!", 2, 25, 5);
+        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+        target.showTitle(Title.title(legacy.deserialize("§4" + bossName(boss)),
+                legacy.deserialize("§eThe boss is focusing on you — prepare to dodge!"),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1_250), Duration.ofMillis(250))));
     }
 
     @EventHandler
@@ -183,7 +193,8 @@ public final class BossPhaseListener implements Listener {
     }
 
     private static String bossName(LivingEntity boss) {
-        return boss.getCustomName() == null ? boss.getType().name().replace('_', ' ') : boss.getCustomName();
+        return boss.customName() == null ? boss.getType().name().replace('_', ' ')
+                : LegacyComponentSerializer.legacySection().serialize(boss.customName());
     }
 
     private static Player playerDamager(Entity entity) {
