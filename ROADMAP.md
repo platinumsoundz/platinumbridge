@@ -415,3 +415,7 @@ Native economy snapshots now rotate a verified primary file into `balances.yml.b
 Player trades now have a durable escrow ledger. Offers and original item snapshots are written before source inventory mutation; OPEN sessions are cancelled on restart and items return to their owners; COMMITTED sessions persist recipient mappings before delivery. Item-level escrow/delivery receipts and join-time/periodic recovery prevent an interrupted handoff from being silently lost or duplicated. Returned offers are excluded from later commits. Ledger writes roll back in-memory mutations on failure.
 
 The TradeModule remains disabled by default until automated tests and Paper crash/restart acceptance are complete. No live server enablement is authorised by this source work.
+
+
+### Trade activation gate
+The TradeModule requires both `core.modules.trade.enabled: true` and `core.trade.escrow-verified: true`. Both default to false. The second setting must remain false until private staging tests prove restart cancellation, committed delivery, full-inventory retry, disconnect handling and no duplication. This is a source safety gate, not production enablement.
