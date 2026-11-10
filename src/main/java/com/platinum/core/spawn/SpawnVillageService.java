@@ -3,6 +3,11 @@ package com.platinum.core.spawn;
 import com.platinum.Platinum;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -74,6 +79,9 @@ public final class SpawnVillageService implements Listener {
     private final File blueprintFile;
     private final File backupFile;
     private final NamespacedKey npcRoleKey;
+    private final NamespacedKey regionWandKey;
+    private final Map<UUID,Location> cornerOne=new HashMap<>();
+    private final Map<UUID,Location> cornerTwo=new HashMap<>();
     private final Set<UUID> editing = new HashSet<>();
     private final Map<UUID, Deque<Change>> undo = new HashMap<>();
     private final Map<UUID, Deque<Change>> redo = new HashMap<>();
@@ -85,6 +93,7 @@ public final class SpawnVillageService implements Listener {
         this.blueprintFile = new File(directory, "blueprints.yml");
         this.backupFile = new File(directory, "blueprints.yml.bak");
         this.npcRoleKey = new NamespacedKey(plugin, "spawn_npc_role");
+        this.regionWandKey = new NamespacedKey(plugin, "spawn_region_wand");
     }
 
     public boolean enabled() {
@@ -110,6 +119,41 @@ public final class SpawnVillageService implements Listener {
     }
 
     public boolean isEditing(UUID playerId) { return editing.contains(playerId); }
+    public Result giveRegionWand(Player actor){
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))return new Result(false,"Developer permission is required.",0);
+        ItemStack wand=new ItemStack(Material.GOLDEN_HOE);ItemMeta meta=wand.getItemMeta();
+        meta.setDisplayName("§dSpawn Village Region Wand");
+        meta.setLore(List.of("§7Left-click a block for Corner 1.","§7Right-click a block for Corner 2.","§7Return to Developer Centre and Save Region."));
+        meta.getPersistentDataContainer().set(regionWandKey,org.bukkit.persistence.PersistentDataType.BYTE,(byte)1);
+        wand.setItemMeta(meta);
+        if(actor.getInventory().firstEmpty()<0)return new Result(false,"Make one inventory slot free for the region wand.",0);
+        actor.getInventory().addItem(wand);return new Result(true,"Region wand added. Select two opposite corners, then choose Save Region.",0);
+    }
+    public Result saveRegionSelection(Player actor){
+        if(!plugin.getCapabilityService().allows(actor,"developer.spawn-village"))return new Result(false,"Developer permission is required.",0);
+        Location a=cornerOne.get(actor.getUniqueId()),b=cornerTwo.get(actor.getUniqueId());
+        if(a==null||b==null||a.getWorld()==null||b.getWorld()==null||!a.getWorld().getUID().equals(b.getWorld().getUID()))
+            return new Result(false,"Select both corners in the same world first.",0);
+        int minX=Math.min(a.getBlockX(),b.getBlockX()),maxX=Math.max(a.getBlockX(),b.getBlockX());
+        int minY=Math.min(a.getBlockY(),b.getBlockY()),maxY=Math.max(a.getBlockY(),b.getBlockY());
+        int minZ=Math.min(a.getBlockZ(),b.getBlockZ()),maxZ=Math.max(a.getBlockZ(),b.getBlockZ());
+        long volume=(long)(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1);
+        int limit=Math.max(64,Math.min(MAX_BLUEPRINT_BLOCKS,plugin.getConfig().getInt("core.spawn-village.maximum-blueprint-blocks",MAX_BLUEPRINT_BLOCKS)));
+        if(volume>limit||minY<a.getWorld().getMinHeight()||maxY>=a.getWorld().getMaxHeight())
+            return new Result(false,"Selected region is too large or outside the world's height limits.",0);
+        String path="core.spawn-village.region.";
+        Map<String,Object> previous=new HashMap<>();
+        for(String key:List.of("world","min-x","min-y","min-z","max-x","max-y","max-z"))previous.put(key,plugin.getConfig().get(path+key));
+        plugin.getConfig().set(path+"world",a.getWorld().getName());plugin.getConfig().set(path+"min-x",minX);
+        plugin.getConfig().set(path+"min-y",minY);plugin.getConfig().set(path+"min-z",minZ);
+        plugin.getConfig().set(path+"max-x",maxX);plugin.getConfig().set(path+"max-y",maxY);plugin.getConfig().set(path+"max-z",maxZ);
+        try{plugin.saveConfig();}
+        catch(RuntimeException failure){previous.forEach((key,value)->plugin.getConfig().set(path+key,value));return new Result(false,"Region settings could not be saved; previous coordinates were restored.",0);}
+        cornerOne.remove(actor.getUniqueId());cornerTwo.remove(actor.getUniqueId());
+        audit(actor,"spawn_village.region.save",a.getWorld().getName(),"SUCCESS","cuboid:"+minX+","+minY+","+minZ+" to "+maxX+","+maxY+","+maxZ);
+        return new Result(true,"Spawn-village editing region saved ("+volume+" blocks). The world was not changed.",(int)Math.min(Integer.MAX_VALUE,volume));
+    }
+
 
     public Result toggleEdit(Player player) {
         if (!enabled()) return new Result(false, "Spawn village tools are disabled.", 0);
@@ -445,14 +489,24 @@ public final class SpawnVillageService implements Listener {
         try { block.setBlockData(Bukkit.createBlockData(reverse?change.before():change.after()),false);return true; }
         catch(IllegalArgumentException invalid){return false;}
     }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onWandDrop(PlayerDropItemEvent event){if(isRegionWand(event.getItemDrop().getItemStack()))event.setCancelled(true);}
+    private boolean isRegionWand(ItemStack item){return item!=null&&item.getType()==Material.GOLDEN_HOE&&item.getItemMeta()!=null
+            &&item.getItemMeta().getPersistentDataContainer().has(regionWandKey,org.bukkit.persistence.PersistentDataType.BYTE);}
     @EventHandler(priority=EventPriority.MONITOR) public void onQuit(PlayerQuitEvent event) {
-        UUID id=event.getPlayer().getUniqueId();
+        UUID id=event.getPlayer().getUniqueId();cornerOne.remove(id);cornerTwo.remove(id);
         List<Change> pending=sessionChanges.get(id);
         if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
         editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onInteract(PlayerInteractEvent event){
+        if(isRegionWand(event.getItem())){
+            event.setCancelled(true);if(event.getClickedBlock()==null)return;
+            if(event.getAction()==Action.LEFT_CLICK_BLOCK){cornerOne.put(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation());event.getPlayer().sendMessage("§aSpawn region Corner 1 selected.");}
+            else if(event.getAction()==Action.RIGHT_CLICK_BLOCK){cornerTwo.put(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation());event.getPlayer().sendMessage("§aSpawn region Corner 2 selected.");}
+            return;
+        }
         if(event.getClickedBlock()==null)return;Bounds region=bounds();
         if(region==null||!region.contains(event.getClickedBlock().getLocation()))return;
         if(!editing.contains(event.getPlayer().getUniqueId())||event.getClickedBlock().getState() instanceof TileState)
