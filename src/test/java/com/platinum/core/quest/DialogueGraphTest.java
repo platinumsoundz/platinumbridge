@@ -6,7 +6,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DialogueGraphTest {
-    @Test void choicesCanBranchAndGrantPersistentFlags() {
+    @Test void choicesCanBranchAndGrantConversationFlags() {
         DialogueGraph graph = new DialogueGraph("intro", List.of(
                 new DialogueGraph.Node("intro", "Welcome.", List.of(
                         new DialogueGraph.Choice("ask", "Ask about the ruins", "ruins", null, "heard_ruins"),
