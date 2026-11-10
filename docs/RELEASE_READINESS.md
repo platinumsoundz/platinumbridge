@@ -330,3 +330,22 @@ A new administrator-only `/platinum platform` command reports the backend softwa
 
 
 
+
+
+## Batch 5 source inventory — 2026-11-10
+
+The active branch now includes:
+- PvP combat tags stored in player profiles, configurable 1–600 second expiry, configurable `keep-tag` / `clear-tag` logout behaviour, teleport restrictions while tagged, and tag clearing on death.
+- Configurable world-space safe-zone cuboids that cancel player-vs-player damage when either participant is within a configured region. No regions are configured by default.
+- Elemental/environmental damage affinity multipliers for fire, ice, lightning, poison, wither, water, arcane and physical causes. All default to 1.0 (neutral).
+- Optional matching four-piece armour set damage mitigation, disabled by default; Platinum Sword Fighting-skill mastery remains the only custom weapon damage path.
+- Vanilla boss and custom `boss`-rank phase thresholds, target-acquisition warnings, capped encounter contribution XP and optional config-defined bonus drops. Boss rank spawning is disabled by default and bonus loot tables are empty.
+- Bounded optional vein mining and tree felling. Each extra block uses the player's ordinary `breakBlock` operation, preserving normal block-break event interception; both features are disabled by default and require sneak.
+- Eleven native profile-backed professions with configurable rewards and anti-farm cooldowns. Event sources include gathering, mature crops, fishing, hostile kills, crafting, furnace extraction, anvil/smithing use, potion use, exploration and completed Marketplace transactions.
+- Nether Star Skills page link to a profession progress view, respecting module and independent feature availability.
+
+**Batch 5 verification state:** focused tests are committed for profession progression, safe-zone bounds, combat-tag expiry and boss phase/contribution calculations. They have not been executed. No clean Gradle build, JAR, Paper runtime or Java/Bedrock feature acceptance is recorded.
+
+**Deliberate defaults:** safe-zone region list empty; armour bonuses disabled; vein mining/tree felling disabled; boss rank disabled; boss bonus loot empty; elemental multipliers neutral. These settings are not production enablement. Existing vanilla anvil/grindstone repair and Forge upgrade paths remain the equipment maintenance/upgrade route; no new melee weapon catalogue is approved.
+
+**Release status remains NOT READY.** The release gate still requires a successful clean Gradle build/test/package, a verified JAR, disposable Paper startup and feature acceptance, plus Java/Bedrock checks. No MineKeep deployment is authorised.
