@@ -98,6 +98,89 @@ public final class EconomyService {
         return transact(accountId, amount, transactionId, reason, false);
     }
 
+    public EconomyTransferResult transfer(UUID sender, UUID recipient, BigDecimal amount,
+                                           BigDecimal fee, UUID feeAccount,
+                                           String transactionId, String reason) {
+        requirePrimaryThread();
+        String id = transactionId == null ? "" : transactionId.trim();
+        if (id.isBlank() || id.length() > 128) {
+            return transferResult(EconomyTransferResult.Status.INVALID_ACCOUNT, id, amount, fee,
+                    null, null, null, "A unique transfer ID is required.");
+        }
+        if (sender == null || recipient == null || sender.equals(recipient)) {
+            return transferResult(EconomyTransferResult.Status.INVALID_ACCOUNT, id, amount, fee,
+                    null, null, null, "Two different account IDs are required.");
+        }
+        BigDecimal normalized;
+        BigDecimal normalizedFee;
+        try {
+            if (amount == null || amount.signum() <= 0 || amount.compareTo(MAX_TRANSACTION) > 0) {
+                return transferResult(EconomyTransferResult.Status.INVALID_AMOUNT, id, amount, fee,
+                        null, null, null, "Transfer amount must be positive and within the transaction limit.");
+            }
+            normalized = amount.setScale(2, RoundingMode.UNNECESSARY);
+            normalizedFee = fee == null ? BigDecimal.ZERO.setScale(2) : fee.setScale(2, RoundingMode.UNNECESSARY);
+            if (normalizedFee.signum() < 0 || normalizedFee.compareTo(normalized) >= 0) {
+                return transferResult(EconomyTransferResult.Status.INVALID_AMOUNT, id, normalized, normalizedFee,
+                        null, null, null, "Fee must be zero or less than the transfer amount.");
+            }
+            if (normalizedFee.signum() > 0 && (feeAccount == null
+                    || feeAccount.equals(sender) || feeAccount.equals(recipient))) {
+                return transferResult(EconomyTransferResult.Status.INVALID_ACCOUNT, id, normalized, normalizedFee,
+                        null, null, null, "A separate fee account is required.");
+            }
+        } catch (ArithmeticException invalidScale) {
+            return transferResult(EconomyTransferResult.Status.INVALID_AMOUNT, id, amount, fee,
+                    null, null, null, "Amounts may have at most two decimal places.");
+        }
+        if (activeProvider == null) {
+            return transferResult(EconomyTransferResult.Status.NO_PROVIDER, id, normalized, normalizedFee,
+                    null, null, null, "No economy provider has been selected.");
+        }
+        if (!(activeProvider instanceof TransactionalEconomyProvider transactional)) {
+            return transferResult(EconomyTransferResult.Status.PROVIDER_ERROR, id, normalized, normalizedFee,
+                    null, null, null, "The selected provider does not support atomic multi-account transfers.");
+        }
+        try {
+            EconomyTransferOutcome outcome = transactional.transfer(
+                    sender, recipient, normalized, normalizedFee, feeAccount, id);
+            EconomyTransferResult.Status status = switch (outcome.status()) {
+                case APPLIED -> EconomyTransferResult.Status.SUCCESS;
+                case DUPLICATE -> EconomyTransferResult.Status.DUPLICATE_TRANSACTION;
+                case INSUFFICIENT_FUNDS -> EconomyTransferResult.Status.INSUFFICIENT_FUNDS;
+            };
+            if (status == EconomyTransferResult.Status.SUCCESS) {
+                String providerId = normalizeId(activeProvider.id());
+                try {
+                    audit.record("SYSTEM", null, "economy.transfer", recipient.toString(), "SUCCESS",
+                            "transaction=" + id + ", from=" + sender + ", amount=" + normalized
+                                    + ", fee=" + normalizedFee + ", reason=" + Objects.requireNonNullElse(reason, ""));
+                } catch (RuntimeException ignored) { }
+                monitorSafely(sender, id, normalized, false, "transfer sent: " + reason);
+                monitorSafely(recipient, id, normalized.subtract(normalizedFee), true, "transfer received: " + reason);
+                if (normalizedFee.signum() > 0) monitorSafely(feeAccount, id, normalizedFee, true, "transfer fee: " + reason);
+                return new EconomyTransferResult(status, id, providerId, normalized, normalizedFee,
+                        outcome.senderBalanceAfter(), outcome.recipientBalanceAfter(), outcome.feeBalanceAfter(),
+                        "Transfer completed.");
+            }
+            return new EconomyTransferResult(status, id, normalizeId(activeProvider.id()), normalized, normalizedFee,
+                    outcome.senderBalanceAfter(), outcome.recipientBalanceAfter(), outcome.feeBalanceAfter(),
+                    status == EconomyTransferResult.Status.DUPLICATE_TRANSACTION
+                            ? "Transfer ID has already been processed." : "Insufficient funds.");
+        } catch (RuntimeException failure) {
+            return transferResult(EconomyTransferResult.Status.PROVIDER_ERROR, id, normalized, normalizedFee,
+                    null, null, null, "Economy transfer error: " + failure.getClass().getSimpleName());
+        }
+    }
+
+    private EconomyTransferResult transferResult(EconomyTransferResult.Status status, String id,
+                                                   BigDecimal amount, BigDecimal fee,
+                                                   BigDecimal senderAfter, BigDecimal recipientAfter,
+                                                   BigDecimal feeAfter, String message) {
+        return new EconomyTransferResult(status, id, activeProviderId(), amount, fee,
+                senderAfter, recipientAfter, feeAfter, message);
+    }
+
     private EconomyResult transact(UUID accountId, BigDecimal rawAmount,
                                    String rawTransactionId, String reason, boolean deposit) {
         requirePrimaryThread();
