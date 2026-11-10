@@ -33,7 +33,7 @@ final class MarketplaceLedger {
 
     record Listing(String id, UUID seller, String sellerName, String category, BigDecimal price,
                    long createdAt, long expiresAt, int sourceSlot, ItemStack item,
-                   ListingState state, UUID buyer, BigDecimal settlementAmount,
+                   ListingState state, UUID buyer, BigDecimal settlementAmount, BigDecimal settlementFee,
                    String transactionId, String offerId) {
         Listing {
             item = item == null ? null : item.clone();
@@ -143,12 +143,13 @@ final class MarketplaceLedger {
         transition(id, ListingState.PREPARED, ListingState.CANCELLED);
     }
 
-    synchronized void beginSettlement(String id, UUID buyer, BigDecimal amount,
+    synchronized void beginSettlement(String id, UUID buyer, BigDecimal amount, BigDecimal fee,
                                       String transactionId, String offerId) throws IOException {
         Listing listing = listing(id);
         if (listing == null || listing.state() != ListingState.ACTIVE || buyer == null
                 || buyer.equals(listing.seller()) || amount == null || amount.signum() <= 0
-                || amount.scale() > 2 || transactionId == null || transactionId.isBlank()) {
+                || amount.scale() > 2 || fee == null || fee.signum() < 0 || fee.compareTo(amount) >= 0
+                || fee.scale() > 2 || transactionId == null || transactionId.isBlank()) {
             throw new IllegalStateException("Listing is not available for settlement.");
         }
         mutate(() -> {
@@ -156,6 +157,7 @@ final class MarketplaceLedger {
             data.set(path + ".state", ListingState.SETTLING.name());
             data.set(path + ".settlement.buyer", buyer.toString());
             data.set(path + ".settlement.amount", amount.toPlainString());
+            data.set(path + ".settlement.fee", fee.toPlainString());
             data.set(path + ".settlement.transaction", transactionId);
             data.set(path + ".settlement.offer", offerId);
         });
@@ -171,8 +173,9 @@ final class MarketplaceLedger {
         });
     }
 
-    synchronized void completeSettlement(String id, BigDecimal fee, long completedAt) throws IOException {
+    synchronized void completeSettlement(String id, long completedAt) throws IOException {
         Listing listing = listing(id);
+        BigDecimal fee = listing == null ? null : listing.settlementFee();
         if (listing == null || listing.state() != ListingState.SETTLING
                 || listing.buyer() == null || listing.item() == null || fee == null || fee.signum() < 0) {
             throw new IllegalStateException("No complete settlement is awaiting reconciliation.");
@@ -340,6 +343,7 @@ final class MarketplaceLedger {
                 data.getInt(path + ".source_slot"), item, ListingState.valueOf(data.getString(path + ".state")),
                 buyer == null ? null : UUID.fromString(buyer),
                 amount == null ? null : new BigDecimal(amount),
+                data.getString(settlement + "fee") == null ? null : new BigDecimal(data.getString(settlement + "fee")),
                 data.getString(settlement + "transaction"), data.getString(settlement + "offer"));
     }
 
