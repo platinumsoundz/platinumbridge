@@ -1,5 +1,7 @@
 package com.platinum.core.ui;
 
+import net.kyori.adventure.text.Component;
+
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.title.Title;
 
@@ -114,8 +116,8 @@ public final class UIService implements AutoCloseable {
             playerEntries.remove(channel);
             if (playerEntries.isEmpty()) entries.remove(player.getUniqueId());
         }
-        if (channel == UIChannel.ACTION_BAR) player.sendActionBar("");
-        else if (channel == UIChannel.TITLE) player.resetTitle();
+        if (channel == UIChannel.ACTION_BAR) player.sendActionBar(Component.empty());
+        else if (channel == UIChannel.TITLE) player.clearTitle();
     }
 
     public void clearPlayer(UUID playerId) {
@@ -132,6 +134,10 @@ public final class UIService implements AutoCloseable {
         return count;
     }
 
+    private static Component legacyComponent(String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(text == null ? "" : text);
+    }
+
     private boolean put(Player player, UIChannel channel, String text,
                         int priority, long durationTicks) {
         requirePrimaryThread();
@@ -145,7 +151,7 @@ public final class UIService implements AutoCloseable {
         Entry current = playerEntries.get(channel);
         if (current != null && current.expiresAtNanos > now && current.priority > priority) return false;
         playerEntries.put(channel, new Entry(text, priority, expiresAt));
-        if (channel == UIChannel.ACTION_BAR) player.sendActionBar(text);
+        if (channel == UIChannel.ACTION_BAR) player.sendActionBar(legacyComponent(text));
         return true;
     }
 
