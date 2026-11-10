@@ -34,6 +34,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -87,6 +88,7 @@ public final class SpawnVillageService implements Listener {
     private final Map<UUID, Deque<Change>> undo = new HashMap<>();
     private final Map<UUID, Deque<Change>> redo = new HashMap<>();
     private final Map<UUID, List<Change>> sessionChanges = new HashMap<>();
+    private final Map<UUID,Long> lastActivityNanos = new HashMap<>();
     private final Map<UUID,Integer> previewedVersion = new HashMap<>();
     private final Map<UUID,ApplyJob> applyJobs = new HashMap<>();
     private record AppliedBlock(World world,int x,int y,int z,String before,String after) { }
@@ -156,6 +158,23 @@ public final class SpawnVillageService implements Listener {
     }
 
     public boolean isEditing(UUID playerId) { return editing.contains(playerId); }
+    private void touch(UUID playerId){lastActivityNanos.put(playerId,System.nanoTime());}
+    public void expireIdleSessions(){
+        long timeout=Math.max(30,Math.min(3600,plugin.getConfig().getInt("core.spawn-village.edit-idle-timeout-seconds",600)))*1_000_000_000L;
+        long now=System.nanoTime();
+        for(UUID id:new ArrayList<>(editing)){
+            Player player=Bukkit.getPlayer(id);if(player==null)continue;
+            if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){endEditSession(player,"developer permission was revoked");continue;}
+            if(now-lastActivityNanos.getOrDefault(id,now)>=timeout)endEditSession(player,"Edit Mode timed out after inactivity");
+        }
+    }
+    private void endEditSession(Player player,String reason){
+        UUID id=player.getUniqueId();List<Change> pending=sessionChanges.get(id);int reverted=0;
+        if(pending!=null)for(int i=pending.size()-1;i>=0;i--)if(applyChange(pending.get(i),true))reverted++;
+        audit(player,"spawn_village.edit.auto_end","edit-session","SUCCESS",reason+"; reverted:"+reverted);
+        editing.remove(id);undo.remove(id);redo.remove(id);sessionChanges.remove(id);lastActivityNanos.remove(id);lastActivityNanos.remove(id);
+        player.sendMessage("§e"+reason+". Unsaved edits were reverted ("+reverted+" block(s)).");
+    }
     public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
     public Result giveRegionWand(Player actor){
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
@@ -165,7 +184,7 @@ public final class SpawnVillageService implements Listener {
         meta.getPersistentDataContainer().set(regionWandKey,org.bukkit.persistence.PersistentDataType.BYTE,(byte)1);
         wand.setItemMeta(meta);
         if(actor.getInventory().firstEmpty()<0)return new Result(false,"Make one inventory slot free for the region wand.",0);
-        actor.getInventory().addItem(wand);return new Result(true,"Region wand added. Select two opposite corners, then choose Save Region.",0);
+        actor.getInventory().addItem(wand);touch(actor.getUniqueId());return new Result(true,"Region wand added. Select two opposite corners, then choose Save Region.",0);
     }
     public Result saveRegionSelection(Player actor){
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
@@ -187,7 +206,7 @@ public final class SpawnVillageService implements Listener {
         plugin.getConfig().set(path+"max-x",maxX);plugin.getConfig().set(path+"max-y",maxY);plugin.getConfig().set(path+"max-z",maxZ);
         try{plugin.saveConfig();}
         catch(RuntimeException failure){previous.forEach((key,value)->plugin.getConfig().set(path+key,value));return new Result(false,"Region settings could not be saved; previous coordinates were restored.",0);}
-        cornerOne.remove(actor.getUniqueId());cornerTwo.remove(actor.getUniqueId());
+        cornerOne.remove(actor.getUniqueId());cornerTwo.remove(actor.getUniqueId());touch(actor.getUniqueId());
         audit(actor,"spawn_village.region.save",a.getWorld().getName(),"SUCCESS","cuboid:"+minX+","+minY+","+minZ+" to "+maxX+","+maxY+","+maxZ);
         return new Result(true,"Spawn-village editing region saved ("+volume+" blocks). The world was not changed.",(int)Math.min(Integer.MAX_VALUE,volume));
     }
@@ -207,7 +226,7 @@ public final class SpawnVillageService implements Listener {
         Bounds region = bounds();
         if (region == null) return new Result(false,
                 "Configure a valid spawn-village region (world and min/max coordinates) first.", 0);
-        editing.add(player.getUniqueId());
+        editing.add(player.getUniqueId());touch(player.getUniqueId());
         undo.put(player.getUniqueId(), new ArrayDeque<>());
         redo.put(player.getUniqueId(), new ArrayDeque<>());
         sessionChanges.put(player.getUniqueId(), new ArrayList<>());
@@ -227,7 +246,7 @@ public final class SpawnVillageService implements Listener {
         Change change = source.peek();
         if (!applyChange(change, reverse)) return new Result(false,
                 "The block changed since that edit; history was left untouched.", 0);
-        source.pop();
+        source.pop();touch(id);
         target.push(change);
         if (reverse) sessionChanges.get(id).remove(change);
         else sessionChanges.get(id).add(change);
@@ -285,7 +304,7 @@ public final class SpawnVillageService implements Listener {
             List<String> versions = new ArrayList<>(yaml.getConfigurationSection("versions").getKeys(false));
             versions.sort((a,b) -> Integer.compare(Integer.parseInt(b), Integer.parseInt(a)));
             for (int i=MAX_VERSIONS; i<versions.size(); i++) yaml.set("versions."+versions.get(i), null);
-            saveAtomic(yaml, blueprintFile);
+            saveAtomic(yaml, blueprintFile);touch(actor.getUniqueId());
             if (editing.contains(actor.getUniqueId())) { sessionChanges.get(actor.getUniqueId()).clear(); undo.get(actor.getUniqueId()).clear(); redo.get(actor.getUniqueId()).clear(); }
             audit(actor, "spawn_village.blueprint.save", "version:"+version, "SUCCESS", "blocks:"+blocks.size());
             return new Result(true, "Saved blueprint version " + version + ". The world was not changed by saving.", blocks.size());
@@ -423,7 +442,7 @@ public final class SpawnVillageService implements Listener {
             region.world().spawnParticle(Particle.HAPPY_VILLAGER,x+0.5,y+0.5,z+0.5,1,0,0,0,0);
             shown++;
         }
-        previewedVersion.put(actor.getUniqueId(),version);
+        previewedVersion.put(actor.getUniqueId(),version);touch(actor.getUniqueId());
         return new Result(true,"Previewed version "+version+" ("+blocks.size()+" blueprint blocks; particle preview capped at 512). You can now confirm Apply.",shown);
     }
 
@@ -440,7 +459,7 @@ public final class SpawnVillageService implements Listener {
         List<Map<?,?>> blocks=yaml.getMapList("versions."+version+".blocks");
         if(blocks.isEmpty()) return new Result(false,"No saved blueprint exists.",0);
         int perTick=Math.max(1,Math.min(500,plugin.getConfig().getInt("core.spawn-village.apply-blocks-per-tick",100)));
-        ApplyJob job=new ApplyJob(actor,version,region,blocks,perTick);
+        ApplyJob job=new ApplyJob(actor,version,region,blocks,perTick);touch(actor.getUniqueId());
         applyJobs.put(actor.getUniqueId(),job);previewedVersion.remove(actor.getUniqueId());
         job.task=Bukkit.getScheduler().runTaskTimer(plugin,job::tick,1L,1L);
         return new Result(true,"Apply scheduled. Up to "+perTick+" blocks are processed per tick; only air is filled. Progress and rollback status will be reported in chat.",0);
@@ -469,7 +488,7 @@ public final class SpawnVillageService implements Listener {
             List<Change> pending=sessionChanges.get(actorId);
             if(pending!=null)for(int i=pending.size()-1;i>=0;i--)applyChange(pending.get(i),true);
         }
-        editing.clear();undo.clear();redo.clear();sessionChanges.clear();cornerOne.clear();cornerTwo.clear();previewedVersion.clear();
+        editing.clear();undo.clear();redo.clear();sessionChanges.clear();lastActivityNanos.clear();cornerOne.clear();cornerTwo.clear();previewedVersion.clear();
     }
 
     public Result restorePreviousVersion(Player actor){
@@ -528,8 +547,8 @@ public final class SpawnVillageService implements Listener {
     public void onPlaceGuard(BlockPlaceEvent event) {
         Bounds region=bounds();
         if(region==null||!region.contains(event.getBlock().getLocation())) return;
-        if(!editing.contains(event.getPlayer().getUniqueId())) { event.setCancelled(true); return; }
-        if(event.getBlockPlaced().getState() instanceof TileState) { event.setCancelled(true); event.getPlayer().sendMessage("§cTile-entity blocks are not supported in the current blueprint editor."); }
+        if(!editing.contains(event.getPlayer().getUniqueId())||!plugin.getCapabilityService().allows(event.getPlayer(),"developer.spawn.edit")) { event.setCancelled(true);if(editing.contains(event.getPlayer().getUniqueId()))endEditSession(event.getPlayer(),"Developer permission was revoked");return; }
+        if(event.getBlockReplacedState() instanceof TileState || event.getBlockPlaced().getState() instanceof TileState) { event.setCancelled(true); event.getPlayer().sendMessage("§cTile-entity blocks are not supported in the current blueprint editor."); }
         if(undo.getOrDefault(event.getPlayer().getUniqueId(),new ArrayDeque<>()).size()>=MAX_HISTORY) {
             event.setCancelled(true);event.getPlayer().sendMessage("§cEdit history is full. Save or discard this session before continuing.");
         }
@@ -538,7 +557,7 @@ public final class SpawnVillageService implements Listener {
     public void onBreakGuard(BlockBreakEvent event) {
         Bounds region=bounds();
         if(region==null||!region.contains(event.getBlock().getLocation())) return;
-        if(!editing.contains(event.getPlayer().getUniqueId())) { event.setCancelled(true); return; }
+        if(!editing.contains(event.getPlayer().getUniqueId())||!plugin.getCapabilityService().allows(event.getPlayer(),"developer.spawn.edit")) { event.setCancelled(true);if(editing.contains(event.getPlayer().getUniqueId()))endEditSession(event.getPlayer(),"Developer permission was revoked");return; }
         if(event.getBlock().getState() instanceof TileState) { event.setCancelled(true); event.getPlayer().sendMessage("§cTile-entity blocks are not supported in the current blueprint editor."); }
         if(undo.getOrDefault(event.getPlayer().getUniqueId(),new ArrayDeque<>()).size()>=MAX_HISTORY) {
             event.setCancelled(true);event.getPlayer().sendMessage("§cEdit history is full. Save or discard this session before continuing.");
@@ -564,7 +583,7 @@ public final class SpawnVillageService implements Listener {
         Change change=new Change(block.getWorld().getName(),block.getX(),block.getY(),block.getZ(),before,after);
         Deque<Change> history=undo.get(id);
         if(history==null||history.size()>=MAX_HISTORY) return;
-        history.push(change);redo.get(id).clear();sessionChanges.get(id).add(change);
+        history.push(change);redo.get(id).clear();sessionChanges.get(id).add(change);touch(id);
     }
     private boolean applyChange(Change change,boolean reverse) {
         World world=Bukkit.getWorld(change.world());if(world==null)return false;
@@ -578,6 +597,7 @@ public final class SpawnVillageService implements Listener {
     public void onWandDrop(PlayerDropItemEvent event){if(isRegionWand(event.getItemDrop().getItemStack()))event.setCancelled(true);}
     private boolean isRegionWand(ItemStack item){return item!=null&&item.getType()==Material.GOLDEN_HOE&&item.getItemMeta()!=null
             &&item.getItemMeta().getPersistentDataContainer().has(regionWandKey,org.bukkit.persistence.PersistentDataType.BYTE);}
+    @EventHandler(priority=EventPriority.MONITOR) public void onWorldChange(PlayerChangedWorldEvent event){if(editing.contains(event.getPlayer().getUniqueId()))endEditSession(event.getPlayer(),"Edit Mode ended after changing worlds");}
     @EventHandler(priority=EventPriority.MONITOR) public void onQuit(PlayerQuitEvent event) {
         UUID id=event.getPlayer().getUniqueId();cancelApply(id);previewedVersion.remove(id);cornerOne.remove(id);cornerTwo.remove(id);
         List<Change> pending=sessionChanges.get(id);
@@ -588,8 +608,9 @@ public final class SpawnVillageService implements Listener {
     public void onInteract(PlayerInteractEvent event){
         if(isRegionWand(event.getItem())){
             event.setCancelled(true);if(event.getClickedBlock()==null)return;
-            if(event.getAction()==Action.LEFT_CLICK_BLOCK){cornerOne.put(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation());event.getPlayer().sendMessage("§aSpawn region Corner 1 selected.");}
-            else if(event.getAction()==Action.RIGHT_CLICK_BLOCK){cornerTwo.put(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation());event.getPlayer().sendMessage("§aSpawn region Corner 2 selected.");}
+            if(!plugin.getCapabilityService().allows(event.getPlayer(),"developer.spawn.edit"))return;
+            if(event.getAction()==Action.LEFT_CLICK_BLOCK){cornerOne.put(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation());touch(event.getPlayer().getUniqueId());event.getPlayer().sendMessage("§aSpawn region Corner 1 selected.");}
+            else if(event.getAction()==Action.RIGHT_CLICK_BLOCK){cornerTwo.put(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation());touch(event.getPlayer().getUniqueId());event.getPlayer().sendMessage("§aSpawn region Corner 2 selected.");}
             return;
         }
         if(event.getClickedBlock()==null)return;Bounds region=bounds();
