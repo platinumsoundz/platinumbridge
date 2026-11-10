@@ -700,6 +700,12 @@ final class ShopOrderLedger {
         persist();
     }
 
+    synchronized State state(String id) {
+        String orderPath = path(id);
+        if (!data.contains(orderPath + ".state")) throw new IllegalArgumentException("Unknown shop order.");
+        return State.valueOf(data.getString(orderPath + ".state"));
+    }
+
     synchronized java.util.List<Order> ordersFor(java.util.UUID owner) {
         java.util.Objects.requireNonNull(owner, "owner");
         org.bukkit.configuration.ConfigurationSection section = data.getConfigurationSection("orders");
@@ -708,6 +714,8 @@ final class ShopOrderLedger {
         for (String id : section.getKeys(false)) {
             String path = path(id);
             if (!owner.toString().equals(data.getString(path + ".owner"))) continue;
+            State orderState = State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
+            if (orderState == State.DELIVERED || orderState == State.CANCELLED) continue;
             org.bukkit.inventory.ItemStack item = data.getItemStack(path + ".item");
             result.add(new Order(id, owner, data.getString(path + ".transaction", ""),
                     new java.math.BigDecimal(data.getString(path + ".price", "0")),
