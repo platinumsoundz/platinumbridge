@@ -36,10 +36,15 @@ public final class FeatureOwnershipRegistry {
 
         FeatureOwnership exactWorld = ownership.get(key(feature, FeatureScope.WORLD, world));
         if (exactWorld != null) return Optional.of(exactWorld);
+        return resolveForProfile(feature, profile);
+    }
 
+    /** Resolves profile/server ownership when no concrete world is available. */
+    public Optional<FeatureOwnership> resolveForProfile(String featureId, String profileId) {
+        String feature = WorldProfile.normalizeId(featureId, "feature id");
+        String profile = WorldProfile.normalizeId(profileId, "profile id");
         FeatureOwnership profileRule = ownership.get(key(feature, FeatureScope.PROFILE, profile));
         if (profileRule != null) return Optional.of(profileRule);
-
         return Optional.ofNullable(ownership.get(key(feature, FeatureScope.SERVER, null)));
     }
 
