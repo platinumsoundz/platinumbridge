@@ -2,8 +2,10 @@
 
 **Last updated:** 2026-11-10  
 **Active branch:** `feature/standalone-core`  
-**Current work:** Batch 11 source scope complete; Batch 12 is next. Build/test/JAR/runtime/Java-Bedrock verification remains open
+**Current work:** Batch 12 in progress — Event Director lifecycle/persistence, survival history and shelter foundations committed; event effects, contamination, medical stations and runtime acceptance remain. Build/test/JAR/runtime/Java-Bedrock verification remains open
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
+**Latest Batch 12 source checkpoint:** `d7957560a4887c30249af9e9e969a8240bb9b120`  
+**Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md)  
 **Saved checkpoint:** [Progress Snapshot](PROGRESS_SNAPSHOT_2026-11-10.md)
 **Release status:** Not release-ready — no verified build/JAR or Paper runtime acceptance
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
@@ -59,6 +61,17 @@
 - Scope boundaries: physical in-world stalls and a separate reserved-funds global buy-order book are deferred; fixed-price listings and buyer offers provide the initial sell/bid workflow. Buyer offers do not reserve funds; balance is rechecked at acceptance. Seasonal/supply-demand pricing is deferred. General item trading remains separately gated.
 - Completion record: [Batch 11 Completion](BATCH_11_COMPLETION.md).
 - Latest hosted build runs failed before steps/logs were available and produced no artifact. No verified clean build, JAR/checksum, Paper startup, full-inventory/disconnect/restart runtime drill, Java/Bedrock acceptance or MineKeep compatibility is claimed.
+
+## Batch 12 — IN PROGRESS (verification open)
+
+- Shared Event Director domain service covers ten event types, bounded/non-overlapping region reservations, preview/schedule/start/pause/resume/cancel, warning/active/resolution phases, capped participation and anti-AFK contribution rules, and one-time reward claim markers.
+- Event state is exported/restored with validation and persisted to `plugins/Platinum/events/director.yml` using staged writes, forced file contents, atomic replacement, 4 MiB bounds and backup recovery. Survival module loads on startup and saves periodically/shutdown.
+- Staff controls: `/platinum event list|preview|schedule|start|pause|resume|cancel` and `/platinum event type <type> on|off`; Nether Star staff Survival controls include the Event Director master toggle and prevent disabling the parent while events remain non-terminal.
+- Event Director and new event types are disabled by default. No event currently edits blocks, loads chunks, spawns entities or pays rewards; actual event effects and shared reward transaction integration remain future Batch 12 work.
+- Added profile-backed survival history counters and status display; added roof/enclosure shelter scoring and conservative Acid Rain exposure checks that do not load neighbouring chunks.
+- Added focused test source for lifecycle, anti-AFK contribution, reward idempotency, persistence/backup, survival history, shelter scoring and configuration bounds. Tests have not been verified as executed.
+- Latest Gradle run `42781615102` and Maven run `42781614814` failed before job steps/logs were exposed; no compiler/test result or artifact exists.
+- Batch 12 is **not complete**. Next: connect real non-destructive event objectives/rewards, implement contamination/disease and medical stations, then add terrain journal before any drought/flood/meteor edits. See [Batch 12 Progress](BATCH_12_PROGRESS.md).
 
 ## Owner rules
 
