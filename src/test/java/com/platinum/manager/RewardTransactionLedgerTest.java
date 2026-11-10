@@ -92,4 +92,16 @@ class RewardTransactionLedgerTest {
         Files.writeString(damaged, "unterminated: [");
         assertFalse(RewardTransactionLedger.isValidLedgerFile(damaged));
     }
+    @Test
+    void failedTransactionsRemainAtMostOnceAndRequireManualReconciliation() {
+        String id = "platinum:quest:player:partial";
+        RewardTransactionLedger ledger = ledger();
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, ledger.begin(id));
+        assertTrue(ledger.fail(id));
+
+        RewardTransactionLedger restored = ledger();
+        assertEquals(RewardTransactionLedger.State.FAILED, restored.state(id));
+        assertEquals(RewardTransactionLedger.BeginResult.ALREADY_EXISTS, restored.begin(id));
+    }
+
 }
