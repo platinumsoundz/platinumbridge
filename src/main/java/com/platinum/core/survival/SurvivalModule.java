@@ -353,6 +353,32 @@ public final class SurvivalModule implements PlatinumModule {
         }
     }
 
+    public WaterSafety.Assessment assessNearbyWater(Player player) {
+        if (player == null || !player.isOnline()) {
+            throw new IllegalArgumentException("An online player is required.");
+        }
+        World world = player.getWorld();
+        org.bukkit.Location location = player.getLocation();
+        int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
+        for (int radius = 1; radius <= 6; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dy = -3; dy <= 3; dy++) {
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                        int bx = x + dx, by = y + dy, bz = z + dz;
+                        if (!world.isChunkLoaded(bx >> 4, bz >> 4)) continue;
+                        org.bukkit.block.Block block = world.getBlockAt(bx, by, bz);
+                        if (block.getType() != Material.WATER) continue;
+                        if (block.getBlockData() instanceof org.bukkit.block.data.Levelled levelled
+                                && levelled.getLevel() != 0) continue;
+                        return WaterSafety.assess(world.getBiome(bx, by, bz));
+                    }
+                }
+            }
+        }
+        return new WaterSafety.Assessment(false, false, "none nearby");
+    }
+
     public ShelterQuality.Assessment assessShelter(Player player) {
         if (player == null || !player.isOnline()) {
             throw new IllegalArgumentException("An online player is required.");
