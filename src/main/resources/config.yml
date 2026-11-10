@@ -1,5 +1,18 @@
 # PlatinumBridge Core Modules
 core:
+  # Worlds are assigned explicitly. Unknown/unlisted worlds safely use the legacy profile.
+  # Keep the assignment map empty until the real old/new world names are confirmed.
+  world-profiles:
+    fallback: legacy
+    profiles:
+      legacy:
+        kind: LEGACY
+      platinum:
+        kind: PLATINUM
+    assignments: {}
+  # No provider ownership is transferred by default. Add explicit rules only after
+  # the relevant legacy plugin's actual scope and compatibility have been verified.
+  feature-ownership: {}
   adventure:
     # Module loading (core.modules.adventure.enabled) is separate from gameplay readiness.
     # Keep gameplay switches off until staging acceptance.
