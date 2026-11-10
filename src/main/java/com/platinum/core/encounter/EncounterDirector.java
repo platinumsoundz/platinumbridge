@@ -50,11 +50,21 @@ public final class EncounterDirector implements AutoCloseable {
     public synchronized boolean available() { return available; }
 
     public synchronized boolean begin(LivingEntity entity, Type type) {
+        if (entity == null) return false;
+        return begin(key(entity.getUniqueId()), entity, type);
+    }
+
+    /** Attach multiple mobs to one shared horde/wave encounter ID. */
+    public synchronized boolean begin(String encounterId, LivingEntity entity, Type type) {
         requirePrimaryThread();
+        String id = normalizeId(encounterId);
         if (!available || entity == null || type == null || !entity.isValid() || entity.isDead()) return false;
-        String id = key(entity.getUniqueId());
         MutableEncounter existing = encounters.get(id);
-        if (existing != null) return existing.state == State.ACTIVE;
+        if (existing != null) {
+            if (existing.state != State.ACTIVE || existing.type != type) return false;
+            entity.getPersistentDataContainer().set(encounterKey, PersistentDataType.STRING, id);
+            return true;
+        }
         pruneTerminal();
         long active = encounters.values().stream().filter(item -> item.state == State.ACTIVE).count();
         if (active >= EncounterRules.MAXIMUM_ACTIVE || encounters.size() >= EncounterRules.MAXIMUM_HISTORY) return false;
@@ -70,8 +80,16 @@ public final class EncounterDirector implements AutoCloseable {
     }
 
     public synchronized boolean contribute(LivingEntity entity, UUID playerId, double damage) {
+        return entity != null && contribute(
+                entity.getPersistentDataContainer().get(encounterKey, PersistentDataType.STRING)
+                        == null ? key(entity.getUniqueId())
+                        : entity.getPersistentDataContainer().get(encounterKey, PersistentDataType.STRING),
+                playerId, damage);
+    }
+
+    public synchronized boolean contribute(String encounterId, UUID playerId, double damage) {
         requirePrimaryThread();
-        MutableEncounter encounter = find(entity);
+        MutableEncounter encounter = encounters.get(normalizeId(encounterId));
         double accepted = EncounterRules.acceptedDamage(damage);
         if (!available || encounter == null || encounter.state != State.ACTIVE
                 || playerId == null || accepted <= 0.0D) return false;
@@ -109,8 +127,14 @@ public final class EncounterDirector implements AutoCloseable {
     }
 
     public synchronized boolean complete(LivingEntity entity, State terminalState) {
+        if (entity == null) return false;
+        String id = entity.getPersistentDataContainer().get(encounterKey, PersistentDataType.STRING);
+        return complete(id == null ? key(entity.getUniqueId()) : id, terminalState);
+    }
+
+    public synchronized boolean complete(String encounterId, State terminalState) {
         requirePrimaryThread();
-        MutableEncounter encounter = find(entity);
+        MutableEncounter encounter = encounters.get(normalizeId(encounterId));
         if (!available || encounter == null || encounter.state != State.ACTIVE
                 || terminalState == null || terminalState == State.ACTIVE) return false;
         encounter.state = terminalState;
@@ -240,6 +264,15 @@ public final class EncounterDirector implements AutoCloseable {
     }
 
     private static String key(UUID entityId) { return "encounter:" + entityId; }
+
+    private static String normalizeId(String value) {
+        if (value == null) throw new IllegalArgumentException("Encounter ID is required.");
+        String id = value.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!id.matches("[a-z0-9][a-z0-9._:-]{0,127}")) {
+            throw new IllegalArgumentException("Invalid encounter ID.");
+        }
+        return id;
+    }
 
     private static void requirePrimaryThread() {
         if (!org.bukkit.Bukkit.isPrimaryThread()) {
