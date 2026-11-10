@@ -366,6 +366,17 @@ public final class SurvivalModule implements PlatinumModule {
                             p.statistic(INFECTION) >= 3.0D ? 0.0D : infectionMinutes);
                 }
                 }
+                SurvivalStatistics.recordTick(p, simulationTickSeconds,
+                        isFeatureEnabled("thirst") && p.statistic(THIRST) <= 0.0D,
+                        isFeatureEnabled("temperature")
+                                && (p.statistic(TEMPERATURE) <= config.getDouble(
+                                        "core.survival.temperature.hypothermia-threshold", 35.0D)
+                                || p.statistic(TEMPERATURE) >= config.getDouble(
+                                        "core.survival.temperature.heatstroke-threshold", 39.0D)),
+                        isFeatureEnabled("injuries") && p.statistic(INFECTION) > 0.0D,
+                        isFeatureEnabled("injuries") && (p.statistic(BLEEDING) > 0.0D
+                                || p.statistic(FRACTURE) > 0.0D || p.statistic(BROKEN_ARM) > 0.0D
+                                || p.statistic(SPRAIN) > 0.0D || p.statistic(CONCUSSION) > 0.0D));
             } catch (IOException | RuntimeException ex) {
                 reportFailure("player survival update", player, ex);
             }
@@ -723,6 +734,7 @@ public final class SurvivalModule implements PlatinumModule {
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(e.getPlayer().getUniqueId());
                 p.setStatistic(FOOD_POISONING, Math.min(1.0D, p.statistic(FOOD_POISONING) + 0.5D));
+                SurvivalStatistics.recordFoodIllness(p);
                 e.getPlayer().sendMessage("§cYou feel sick after eating that. Find treatment and rest.");
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Food illness update failed: " + ex.getMessage());
@@ -736,7 +748,10 @@ public final class SurvivalModule implements PlatinumModule {
                     || meta.getBasePotionType() != PotionType.WATER) return;
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(e.getPlayer().getUniqueId());
-                p.setStatistic(THIRST, Math.min(100, Math.max(0, p.statistic(THIRST)) + context.plugin().getConfig().getDouble("core.survival.thirst.water-bottle-hydration", 30)));
+                double hydration = context.plugin().getConfig().getDouble(
+                        "core.survival.thirst.water-bottle-hydration", 30.0D);
+                p.setStatistic(THIRST, Math.min(100, Math.max(0, p.statistic(THIRST)) + hydration));
+                SurvivalStatistics.recordHydration(p, Math.round(Math.max(0.0D, Math.min(100.0D, hydration))));
                 e.getPlayer().sendMessage("§bYou drink clean water. Hydration restored.");
             } catch (IOException | RuntimeException ex) {
                 context.plugin().getLogger().warning("[Survival] Hydration update failed: " + ex.getMessage());
@@ -756,6 +771,7 @@ public final class SurvivalModule implements PlatinumModule {
             Player player = e.getPlayer();
             try {
                 PlayerProfile p = profiles.profiles().getOrLoad(player.getUniqueId());
+                long previousTreatmentCount = p.longStatistic(SurvivalStatistics.MEDICAL_TREATMENTS);
                 Map<String, Double> beforeTreatment = Map.of(
                         BLEEDING, p.statistic(BLEEDING),
                         FRACTURE, p.statistic(FRACTURE),
@@ -800,10 +816,12 @@ public final class SurvivalModule implements PlatinumModule {
                     player.sendMessage("§7This medical supply cannot treat any current condition.");
                     return;
                 }
+                SurvivalStatistics.recordMedicalTreatment(p);
                 try {
                     profiles.profiles().save(player.getUniqueId());
                 } catch (IOException | RuntimeException saveFailure) {
                     beforeTreatment.forEach(p::setStatistic);
+                    p.setLongStatistic(SurvivalStatistics.MEDICAL_TREATMENTS, previousTreatmentCount);
                     throw saveFailure;
                 }
                 if (held.getAmount() <= 1) {
