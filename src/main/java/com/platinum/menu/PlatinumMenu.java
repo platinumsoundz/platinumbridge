@@ -764,8 +764,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory = createInventory(MenuPage.QUESTS, 0,
                 ChatColor.GOLD + "Activity Board • Quests & Challenges", 54);
         var service = plugin.getQuestModule().service();
+        long activeQuests = 0L;
+        long completedQuests = 0L;
+        long activeChallenges = 0L;
         try {
             var states = service.states(player);
+            activeQuests = states.stream().filter(state -> state.accepted() && !state.completed()).count();
+            completedQuests = states.stream().filter(state -> state.completed()).count();
             int[] slots = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24};
             for (int i = 0; i < states.size() && i < slots.length; i++) {
                 var state = states.get(i);
@@ -788,6 +793,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         try {
             var challenges = service.challengeStates(player);
+            activeChallenges = challenges.stream().filter(state -> !state.completed()).count();
             int[] challengeSlots = {26, 27, 28, 29, 30, 31, 32, 33, 34, 35};
             for (int i = 0; i < challenges.size() && i < challengeSlots.length; i++) {
                 var state = challenges.get(i);
@@ -801,8 +807,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         } catch (RuntimeException failure) {
             player.sendMessage(ChatColor.RED + "Challenge data could not be loaded.");
         }
-        long activeQuests = service.states(player).stream().filter(state -> state.accepted() && !state.completed()).count();
-        long completedQuests = service.states(player).stream().filter(state -> state.completed()).count();
         int activeDungeonRuns = plugin.getQuestModule().dungeonRuns().activeCount();
         String activeProfession = "No active job selected";
         try {
@@ -816,8 +820,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(40, button(Material.COMPASS, ChatColor.LIGHT_PURPLE + "Activity Overview",
                 "Active job: " + activeProfession,
                 "Active quests: " + activeQuests, "Completed quests: " + completedQuests,
-                "Active rotating challenges: " + service.challengeStates(player).stream()
-                        .filter(state -> !state.completed()).count(),
+                "Active rotating challenges: " + activeChallenges,
                 "Dungeon lobbies/runs: " + activeDungeonRuns,
                 "World-event contributions advance your Community Spirit quest.",
                 "Guild goals share progress from the same objective events; view Community Hub for guild details.",
