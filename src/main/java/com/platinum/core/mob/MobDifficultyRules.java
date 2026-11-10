@@ -18,16 +18,6 @@ public final class MobDifficultyRules {
     public static Multipliers compose(String rank, int level, String preset,
                                       double rankHealth, double rankDamage,
                                       double perLevel, double maximumLevelMultiplier) {
-        String safeRank = rank == null ? "common" : rank.trim().toLowerCase(java.util.Locale.ROOT);
-        boolean knownRank = java.util.Set.of("common", "hardened", "veteran", "elite", "champion", "boss")
-                .contains(safeRank);
-        if (!knownRank) safeRank = "common";
-        int safeLevel = Math.max(1, Math.min(100, level));
-        double safeRankHealth = knownRank ? clamp(rankHealth, 0.1D, 4.0D, 1.0D) : 1.0D;
-        double safeRankDamage = knownRank ? clamp(rankDamage, 0.1D, 3.0D, 1.0D) : 1.0D;
-        double safePerLevel = clamp(perLevel, 0.0D, 0.05D, 0.0D);
-        double levelCap = clamp(maximumLevelMultiplier, 1.0D, 2.0D, 1.25D);
-        double levelMultiplier = Math.min(levelCap, 1.0D + ((safeLevel - 1) * safePerLevel));
         return compose(rank, level, preset, rankHealth, rankDamage, perLevel,
                 maximumLevelMultiplier, ContextFactors.neutral());
     }
