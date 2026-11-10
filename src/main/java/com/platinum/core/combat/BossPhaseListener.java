@@ -2,7 +2,7 @@ package com.platinum.core.combat;
 
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
-import org.bukkit.Attribute;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
