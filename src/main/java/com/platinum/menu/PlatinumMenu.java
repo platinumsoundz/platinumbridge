@@ -1092,16 +1092,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 temperatureEnabled ? ChatColor.GRAY + "Temperature: " + String.format(java.util.Locale.ROOT, "%.1f°C", profile.statistic("survival.temperature"))
                         : ChatColor.RED + "Disabled by server configuration.",
                 ChatColor.GRAY + "Seek shelter from extreme conditions."));
+        List<String> injuryLore = new ArrayList<>();
+        if (injuriesEnabled) {
+            injuryLore.add(ChatColor.GRAY + "Bleeding: " + condition(profile, "survival.bleeding"));
+            injuryLore.add(ChatColor.GRAY + "Broken leg: " + condition(profile, "survival.fracture"));
+            injuryLore.add(ChatColor.GRAY + "Broken arm: " + condition(profile, "survival.broken_arm"));
+            injuryLore.add(ChatColor.GRAY + "Sprain: " + condition(profile, "survival.sprain"));
+            injuryLore.add(ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection"));
+            injuryLore.add(ChatColor.GRAY + "Food poisoning: " + condition(profile, "survival.food_poisoning"));
+            injuryLore.add(ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion"));
+        } else {
+            injuryLore.add(ChatColor.RED + "Disabled by server configuration.");
+        }
         inventory.setItem(16, button(injuriesEnabled ? Material.RED_DYE : Material.GRAY_STAINED_GLASS_PANE,
-                ChatColor.RED + "Injuries & Conditions",
-                injuriesEnabled ? ChatColor.GRAY + "Bleeding: " + condition(profile, "survival.bleeding")
-                        : ChatColor.RED + "Disabled by server configuration.",
-                injuriesEnabled ? ChatColor.GRAY + "Broken leg: " + condition(profile, "survival.fracture") : "",
-                injuriesEnabled ? ChatColor.GRAY + "Broken arm: " + condition(profile, "survival.broken_arm") : "",
-                injuriesEnabled ? ChatColor.GRAY + "Sprain: " + condition(profile, "survival.sprain") : "",
-                injuriesEnabled ? ChatColor.GRAY + "Infection: " + condition(profile, "survival.infection") : "",
-                injuriesEnabled ? ChatColor.GRAY + "Food poisoning: " + condition(profile, "survival.food_poisoning") : "",
-                injuriesEnabled ? ChatColor.GRAY + "Concussion: " + condition(profile, "survival.concussion") : ""));
+                ChatColor.RED + "Injuries & Conditions", injuryLore.toArray(String[]::new)));
         boolean bloodMoon = survival != null && survival.isBloodMoonActive(player.getWorld());
         boolean acidRain = survival != null && survival.isAcidRainActive(player.getWorld());
         inventory.setItem(19, button(eventsEnabled ? Material.REDSTONE_TORCH : Material.GRAY_STAINED_GLASS_PANE,
