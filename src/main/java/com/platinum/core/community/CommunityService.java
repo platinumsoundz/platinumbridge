@@ -4,6 +4,11 @@ import com.platinum.Platinum;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.Bukkit;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,10 +20,11 @@ import java.util.List;
 import java.util.UUID;
 
 /** Durable friends, party, guild and mailbox foundation. */
-public final class CommunityService {
+public final class CommunityService implements Listener {
     public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
     private final Platinum plugin;
     private final File file;
+    private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
     }
@@ -142,6 +148,23 @@ public final class CommunityService {
     public synchronized String guildName(UUID member){
         UUID id=guildId(member);return id==null?null:load().getString("guilds."+id+".name");
     }
+    public void beginMail(Player sender,UUID recipient){
+        if(sender==null||recipient==null||sender.getUniqueId().equals(recipient))return;
+        pendingMail.put(sender.getUniqueId(),recipient);
+        sender.sendMessage("§eType your message in chat (maximum 300 characters), or type cancel.");
+    }
+    @EventHandler
+    public void onMailCompose(AsyncPlayerChatEvent event){
+        UUID recipient=pendingMail.remove(event.getPlayer().getUniqueId());if(recipient==null)return;
+        event.setCancelled(true);String body=event.getMessage()==null?"":event.getMessage().trim();
+        Bukkit.getScheduler().runTask(plugin,()->{
+            if(body.equalsIgnoreCase("cancel")){event.getPlayer().sendMessage("§7Mail cancelled.");return;}
+            boolean sent=sendMail(event.getPlayer(),recipient,"Message from "+event.getPlayer().getName(),body);
+            event.getPlayer().sendMessage(sent?"§aMail sent.":"§cMail could not be sent; check the length and recipient mailbox.");
+            Player target=Bukkit.getPlayer(recipient);if(sent&&target!=null)target.sendMessage("§eYou have new mail. Open Nether Star → Community → Mailbox.");
+        });
+    }
+    @EventHandler public void onQuit(PlayerQuitEvent event){pendingMail.remove(event.getPlayer().getUniqueId());}
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
         if(subject==null||subject.isBlank()||subject.length()>60||body==null||body.isBlank()||body.length()>300)return false;
         YamlConfiguration y=load();String path="mail."+recipient;List<Map<?,?>> old=y.getMapList(path);
