@@ -89,6 +89,25 @@ class ConfigSchemaTest {
     }
 
     @Test
+    void validatesMarketplaceLimitsAndFeeBounds() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.modules.marketplace.enabled", "yes");
+        config.set("core.marketplace.enabled", "no");
+        config.set("core.marketplace.maximum-listings-per-player", 0);
+        config.set("core.marketplace.offer-expiry-minutes", 99999L);
+        config.set("core.marketplace.fee-percent", 0.5D);
+
+        var issues = ConfigSchema.validate(config);
+
+        assertEquals(5, issues.size());
+        assertTrue(config.getBoolean("core.modules.marketplace.enabled"));
+        assertTrue(config.getBoolean("core.marketplace.enabled"));
+        assertEquals(10, config.getInt("core.marketplace.maximum-listings-per-player"));
+        assertEquals(120L, config.getLong("core.marketplace.offer-expiry-minutes"));
+        assertEquals(0.05D, config.getDouble("core.marketplace.fee-percent"), 0.000001D);
+    }
+
+    @Test
     void validatesAdventureAndVehicleFeatureSwitchesAndBounds() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.adventure.enabled", "sometimes");
