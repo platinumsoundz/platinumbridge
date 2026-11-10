@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-11-10  
 **Branch:** `feature/standalone-core`  
-**Latest documented source tranche:** Batch 5 combat/equipment/crafting/gathering/profession integration complete in source; see `docs/ACTIVE_WORK.md` for exact branch HEAD.  
+**Latest documented source tranche:** Batch 8 integration hardening and private-candidate preparation complete for its documented scope; Batches 6–7 are also source-complete. See `docs/ACTIVE_WORK.md` and `docs/BATCH_8_COMPLETION.md` for the current handover.  
 **Release status:** <strong>Not release-ready yet</strong>  
 **Purpose:** stabilise the existing foundation and expose only verified features in a private test candidate while the remaining systems continue development.
 
@@ -12,7 +12,7 @@ The direction is correct: one standalone Paper plugin, native Platinum-owned gam
 
 The repository contains meaningful native implementations, not just empty plans. However, the current code has not passed a confirmed clean build or clean Paper startup. The menu and gameplay flows have not been acceptance-tested on a server. Therefore the correct status is **implemented in source, verification outstanding**, not ready to install.
 
-Batch 0 through Batch 5 source implementation is complete. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
+Batch 0 through Batch 8 source/hardening scopes are complete for their documented boundaries. Batch 6 adds the spawn-village/player-journey/community/property systems; Batch 7 adds the first world/adventure vertical slice; Batch 8 isolates legacy mechanics and reward-ledger startup failures and prepares the private candidate acceptance process. Batch 3 hardens survival/RPG/environment systems; Batch 4 adds durable economy/shop/trade and reconciliation foundations; Batch 5 adds combat tags/safe zones, boss phases/target warnings/contribution/bonus-loot foundations, elemental affinities, optional armour bonuses, bounded optional gathering chains and eleven profile-backed professions with Nether Star player/admin pages. Focused tests across the batches are committed but have not been executed in a verified build. Build/package, clean Paper startup and player acceptance remain separate release gates.
 
 ## 2. Evidence labels
 
@@ -349,3 +349,32 @@ The active branch now includes:
 **Deliberate defaults:** safe-zone region list empty; armour bonuses disabled; vein mining/tree felling disabled; boss rank disabled; boss bonus loot empty; elemental multipliers neutral. These settings are not production enablement. Existing vanilla anvil/grindstone repair and Forge upgrade paths remain the equipment maintenance/upgrade route; no new melee weapon catalogue is approved.
 
 **Release status remains NOT READY.** The release gate still requires a successful clean Gradle build/test/package, a verified JAR, disposable Paper startup and feature acceptance, plus Java/Bedrock checks. No MineKeep deployment is authorised.
+
+
+## 14. Batch 8 integration and private-candidate status — 2026-11-10
+
+Batch 8 source hardening is complete on `feature/standalone-core`:
+
+- Legacy mechanics registration now runs as an isolated bootstrap stage. A failure is recorded without aborting the native module registry and later startup stages.
+- Reward-ledger construction is independently guarded and diagnosed so unrelated native modules can continue.
+- Module registration, dependency handling, feature defaults, menu/permission boundaries, profile/economy recovery, Java/Bedrock pack utilities and the build-artifact workflow have been reviewed.
+- The build workflow is configured to run `clean test build`, inspect the plugin JAR, calculate SHA-256 and retain logs, test reports and artifacts when GitHub Actions executes.
+- [Batch 8 Completion](BATCH_8_COMPLETION.md) records the operator backup/restore procedure and the private candidate gates.
+
+### Current evidence boundary
+
+The repository source and workflow configuration do not constitute a successful build. At this handover there is no verified clean Gradle run, complete test report, JAR/checksum, disposable Paper runtime acceptance, Java client acceptance or Bedrock device acceptance. A workflow that fails before executing build steps is treated as runner infrastructure noise, not as a compiler result; it must not be described as a passing build.
+
+### Keep gated
+
+- Trade and Forge remain disabled until their individual transaction and restart-recovery acceptance gates pass.
+- Batch 7 Adventure and Vehicle mechanics remain disabled by default.
+- The 5 Sleeves profile remains disabled on normal Platinum.
+- Safe zones require deliberate region configuration; unverified balance-changing mechanics remain disabled or neutral.
+- Custom Bedrock pack delivery remains pending confirmation of the MineKeep-managed proxy and supported delivery route.
+
+### Operator backup and restore
+
+The current process requires a complete backup of a disposable test server before installation and a restore drill before candidate acceptance. It is a documented operator procedure; the plugin does not yet provide one-click whole-server backup/restore orchestration. Per-profile and ledger recovery protections are not a substitute for a full server backup.
+
+**Release status: NOT READY.** No merge to `master`, public release, MineKeep installation, production configuration change or player-data migration is authorised by this status update.
