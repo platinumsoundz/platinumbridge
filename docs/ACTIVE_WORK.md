@@ -6,7 +6,7 @@
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
 **Latest recorded checkpoint:** `dde0bb76a402cd3c099640da2ef735d3449f427f` (Batch 19 progress refresh; latest confirmed branch write at this handover).
-**Current work:** Batch 14 companion roster/stable/retrieve, owner mount and starter minecart safety are being completed; opt-in companion XP progression is now wired. Batch 18 source audit covers 52/52 menu routes, permissions, config rollback and access-star protection. Batch 19 source audit covers treasury, moderation, mailbox, marketplace, trade escrow and recovery safeguards. Source tests are being added but remain unexecuted. Build/JAR/Paper acceptance remains a separate paused gate.
+**Current work:** Batch 14 supported source scope is complete with explicit deferrals. Continue closing the remaining Batch 18 menu/permission source review and Batch 19 persistence/economy source gaps. Batch 18 source audit covers 52/52 menu routes, permissions, config rollback and access-star protection. Batch 19 source audit covers treasury, moderation, mailbox, marketplace, trade escrow and recovery safeguards. Source tests are being added but remain unexecuted. Build/JAR/Paper acceptance remains a separate paused gate.
 **Release status:** Not release-ready. No current-head build/test, verified JAR, disposable runtime, Java/Bedrock feature acceptance or MineKeep compatibility is claimed.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
