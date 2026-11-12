@@ -306,3 +306,12 @@ Every batch must document:
 ### V2-01 consolidated remaining audit — Part 9 (2026-11-12)
 
 [Part 9 — Consolidated Remaining Source Audit](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md) consolidates lifecycle/resource ownership, actual service dependency risks, command/menu/capability routing, persistence/recovery, world ownership, platform/integration support and stale-document reconciliation. Static source audit is consolidated; V2-01's release/verification gates remain open. No build, JUnit, Paper/Bedrock runtime, deployment or live-server action was performed. The next phase after owner approval is disposable staging verification, not immediate feature expansion.
+
+
+## Owner-facing roadmap crosswalk — Phase 2 (2026-11-12)
+
+The new owner-facing 12-phase roadmap uses a simpler product-domain numbering. Its **Phase 2 — Character Progression and RPG** maps to the detailed technical roadmap's **V2-08 — Character progression and attributes**, with related work in V2-09 (combat/abilities) and V2-10 (equipment/item progression).
+
+This does not renumber or replace the existing technical V2 phases/batches. The detailed technical plan's formal Phase 2 remains player identity/profile/onboarding; preserve its historical numbering and dependencies. The active owner-facing Phase 2 source/design work is tracked in [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md).
+
+The initial source inventory is complete for the main XP, skill, character-build, prestige, progression-award, profile-storage, UI/command and leaderboard foundations. Phase 2 is estimated at 15%; this is not implementation or verification progress. No build, tests, runtime, merge, deployment or live-server work is authorised by this documentation update.
