@@ -110,38 +110,46 @@ public final class AdventureModule implements PlatinumModule, Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onTameFinalized(EntityTameEvent event) {
-        if (!event.isCancelled() || !(event.getEntity() instanceof Tameable tameable)) return;
+        if (!(event.getEntity() instanceof Tameable tameable)) return;
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
-        String owner = data.get(petOwnerKey, PersistentDataType.STRING);
-        String instance = data.get(petInstanceKey, PersistentDataType.STRING);
-        PlayerProfile profile = null;
-        long previousActive = 0L, previousTamed = 0L;
-        com.platinum.core.content.ContentInstance removed = null;
-        try {
-            profile = profile(UUID.fromString(owner));
-            previousActive = profile.longStatistic("adventure.pets.active");
-            previousTamed = profile.longStatistic("adventure.pets.tamed");
-            if (instance != null) {
-                try { removed = CompanionRoster.remove(profile, UUID.fromString(instance)).orElse(null); }
-                catch (IllegalArgumentException ignored) { }
-            }
-            profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
-            profile.setLongStatistic("adventure.pets.tamed", Math.max(0L, previousTamed - 1L));
-            save(profile);
-        } catch (RuntimeException failure) {
-            if (profile != null) {
-                if (removed != null && profile.contentInstance(removed.instanceId()).isEmpty()) {
-                    profile.addContentInstance(removed);
+
+        // Check after every plugin has finished handling the tame event. A
+        // MONITOR listener must not assume it was the final cancellation.
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (tameable.isTamed()) return;
+            var currentData = tameable.getPersistentDataContainer();
+            if (currentData.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
+            String owner = currentData.get(petOwnerKey, PersistentDataType.STRING);
+            String instance = currentData.get(petInstanceKey, PersistentDataType.STRING);
+            PlayerProfile profile = null;
+            long previousActive = 0L, previousTamed = 0L;
+            com.platinum.core.content.ContentInstance removed = null;
+            try {
+                profile = profile(UUID.fromString(owner));
+                previousActive = profile.longStatistic("adventure.pets.active");
+                previousTamed = profile.longStatistic("adventure.pets.tamed");
+                if (instance != null) {
+                    try { removed = CompanionRoster.remove(profile, UUID.fromString(instance)).orElse(null); }
+                    catch (IllegalArgumentException ignored) { }
                 }
-                profile.setLongStatistic("adventure.pets.active", previousActive);
-                profile.setLongStatistic("adventure.pets.tamed", previousTamed);
+                profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
+                profile.setLongStatistic("adventure.pets.tamed", Math.max(0L, previousTamed - 1L));
+                save(profile);
+            } catch (RuntimeException failure) {
+                if (profile != null) {
+                    if (removed != null && profile.contentInstance(removed.instanceId()).isEmpty()) {
+                        profile.addContentInstance(removed);
+                    }
+                    profile.setLongStatistic("adventure.pets.active", previousActive);
+                    profile.setLongStatistic("adventure.pets.tamed", previousTamed);
+                }
+                plugin.getLogger().warning("Cancelled companion taming rollback failed: " + failure.getMessage());
             }
-            plugin.getLogger().warning("Cancelled companion taming rollback failed: " + failure.getMessage());
-        }
-        data.remove(petKey);
-        data.remove(petOwnerKey);
-        data.remove(petInstanceKey);
+            currentData.remove(petKey);
+            currentData.remove(petOwnerKey);
+            currentData.remove(petInstanceKey);
+        });
     }
 
     @EventHandler(ignoreCancelled = true)
