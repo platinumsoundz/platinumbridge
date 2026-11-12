@@ -9,7 +9,7 @@ Property claim lookup previously treated an invalid owner UUID as if the chunk h
 - Claim records are now validated against the requested world and chunk coordinates.
 - Missing/invalid owners, invalid member IDs, malformed guild IDs, and mismatched stored world/chunk metadata produce an explicit unavailable-claim result rather than `null`.
 - Unavailable claims never grant build permission, even if the actor would otherwise match the sentinel owner/member fields.
-- Non-player world changes, explosions, fire, fluid, spread and piston movement treat unavailable property data as protected.
+- Non-player world changes, explosions, fire, fluid, spread and piston movement treat unavailable property data as protected. Piston checks now include the piston base/head locations as well as each moved block and its destination, preventing a piston head from entering a claimed chunk when no movable block is present.
 - Player block/entity interaction, hanging placement/removal, bucket use, armor-stand manipulation and entity damage cancel when claim lookup is unavailable.
 - Owned-entity spawn checks fail closed when claim storage cannot be read.
 - Added pure-rule regression coverage that malformed/unavailable claim data cannot grant build permission.
