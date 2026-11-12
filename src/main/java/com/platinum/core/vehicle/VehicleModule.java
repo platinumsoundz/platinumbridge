@@ -220,6 +220,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
         if (player == null || !enabled("garage.enabled")) return false;
         PlayerProfile profile = null;
         ContentInstance original = null;
+        boolean storedCommitted = false;
         try {
             profile = profile(player);
             original = profile.contentInstances().values().stream()
@@ -259,6 +260,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
             profile.updateContentInstance(stored);
             try {
                 save(player, profile);
+                storedCommitted = true;
             } catch (RuntimeException saveFailure) {
                 profile.updateContentInstance(original);
                 throw saveFailure;
@@ -267,7 +269,9 @@ public final class VehicleModule implements PlatinumModule, Listener {
             player.sendMessage(Component.text("Your starter cart has been stored safely in the garage.", NamedTextColor.GREEN));
             return true;
         } catch (RuntimeException failure) {
-            if (profile != null && original != null) profile.updateContentInstance(original);
+            if (!storedCommitted && profile != null && original != null) {
+                profile.updateContentInstance(original);
+            }
             plugin.getLogger().warning("Starter vehicle recall failed safely: " + failure.getMessage());
             player.sendMessage(Component.text("The garage could not store your vehicle. Its saved ownership was preserved.", NamedTextColor.RED));
             return false;
