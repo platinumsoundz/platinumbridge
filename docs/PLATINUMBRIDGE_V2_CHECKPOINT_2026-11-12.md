@@ -371,3 +371,8 @@ Current module/feature lifecycle and resource cleanup are strong foundations. Ca
 ## V2-04B checkpoint — capability catalogue and authorization
 
 Added 13 domain-specific administrative capability IDs mapped to the existing `platinum.admin` node. Updated command gates while preserving current permission grants and defaults. Audited service-boundary enforcement in Community moderation, SpawnVillage, DeveloperSettings and AbilityService; Atlas permission remains unchanged. Added catalogue mapping/role separation tests. Source implementation is unverified pending Java25/Paper26.1.2 CI. No live permission grants or server state changed.
+
+
+## V2-04C checkpoint — versioned public API
+
+Added API v1.0 in `com.platinum.api.PlatinumApi`, registered through Bukkit ServicesManager after module startup and unregistered before module shutdown. It returns immutable module/feature status snapshots, feature-enabled checks, named capability checks and read-only progression snapshots. Progression access is limited to self or `admin.progression.inspect`, requires an already-loaded profile and is server-thread-only; no profile I/O or mutation is exposed. Added API contract tests and public integration guide. Existing RewardProvider, LevelAPI and SkillsAPI remain available. Source implemented; build/test verification pending. Next: V2-04D stable Bukkit custom domain events.

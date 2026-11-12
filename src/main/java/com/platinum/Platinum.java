@@ -9,6 +9,9 @@ import com.platinum.core.diagnostics.RuntimeHealthMonitor;
 import com.platinum.core.diagnostics.GuardedEventRegistrar;
 import com.platinum.core.diagnostics.BootstrapStageRunner;
 import com.platinum.core.security.CapabilityService;
+import com.platinum.api.PlatinumApi;
+import com.platinum.api.internal.DefaultPlatinumApi;
+import org.bukkit.plugin.ServicePriority;
 import com.platinum.core.integration.PluginInventoryEntry;
 import com.platinum.core.integration.PluginInventoryService;
 import com.platinum.core.integration.BukkitPluginLookup;
@@ -84,6 +87,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private DiagnosticService diagnosticService;
     private RuntimeHealthMonitor runtimeHealthMonitor;
     private CapabilityService capabilityService;
+    private PlatinumApi platinumApi;
     private PluginInventoryService pluginInventoryService;
     private java.util.List<PluginInventoryEntry> pluginInventory = java.util.List.of();
     private java.util.List<AdapterObservation> legacyAdapterObservations = java.util.List.of();
@@ -216,6 +220,9 @@ public class Platinum extends JavaPlugin implements Listener {
             vehicleModule = moduleRegistry.registerSafely("vehicles", VehicleModule::new);
             explorerModule = moduleRegistry.registerSafely("explorer", ExplorerModule::new);
             moduleRegistry.enableAll();
+            platinumApi = new DefaultPlatinumApi(this);
+            getServer().getServicesManager().register(
+                    PlatinumApi.class, platinumApi, this, ServicePriority.Normal);
             teleportCountdownService = new TeleportCountdownService(this);
             try {
                 runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
@@ -294,6 +301,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (platinumApi != null) {
+            getServer().getServicesManager().unregister(PlatinumApi.class, this);
+            platinumApi = null;
+        }
         if (teleportCountdownService != null) teleportCountdownService.cancelAll();
         if (runtimeHealthMonitor != null) {
             try { runtimeHealthMonitor.close(); }
@@ -437,6 +448,11 @@ public class Platinum extends JavaPlugin implements Listener {
             getLogger().log(java.util.logging.Level.WARNING,
                     "Read-only plugin inventory scan failed; no plugins were changed.", failure);
         }
+    }
+
+    /** Returns the registered public integration facade while the plugin is enabled. */
+    public PlatinumApi getPlatinumApi() {
+        return platinumApi;
     }
 
     public CapabilityService getCapabilityService() {
