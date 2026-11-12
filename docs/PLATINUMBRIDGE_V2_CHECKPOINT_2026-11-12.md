@@ -138,3 +138,13 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - Confirmed generic event, encounter, quest, discovery and starter-village foundations; no complete Dragon-specific loop was confirmed in the focused source review.
 - Event Director domain declarations are not proof of runtime adapters; encounter restart policy currently interrupts active encounters.
 - V2-01 remains IN PROGRESS; full source-tree vanilla trigger mapping and per-loop acceptance evidence remain open.
+
+
+## V2-01 NPC/social/dungeon/travel audit progress — 2026-11-12
+
+- Part 7 committed: `docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md`.
+- Five fixed spawn-village service NPCs and one small Village Guide dialogue are confirmed; a reusable NPC framework is still missing.
+- CommunityService includes durable friend, party, guild, mail, moderation and teleport-request foundations.
+- The gated dungeon feature is a three-wave existing-terrain challenge owned by QuestModule, not a separate isolated-instance module.
+- Selected Platinum-owned teleports use a five-second interruptible countdown; Wayfinder is not complete.
+- V2-01 remains IN PROGRESS; no build/test/runtime or live-server action was performed.
