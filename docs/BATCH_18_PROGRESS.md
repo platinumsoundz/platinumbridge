@@ -1,6 +1,6 @@
 # Batch 18 — Player/staff journeys and UI acceptance
 
-**Status:** source-level menu/permission audit completed for the current slice; remaining action review and runtime acceptance remain open.  
+**Status:** SOURCE REVIEW COMPLETE for the supported current scope; GUI/runtime acceptance remains open and paused.  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Start date:** 2026-11-10
 
@@ -66,9 +66,11 @@ On failure, the GUI reports that the previous in-memory values were restored; if
 | Bedrock journey | Batch 20 |
 | MineKeep changes | None; no deployment or restart |
 
-## Next
+## Source-scope disposition
 
-Continue the source audit of staff/player journeys and fix concrete defects found. Then Batch 19 covers persistence, economy and legacy coexistence drills. Batch 14 was reopened by the Owner on 2026-11-12 and is being completed in parallel on the approved working branch.
+The current source review is complete for the supported menu and permission scope. The remaining items are acceptance tasks (click-through, role matrix, Bedrock input) or explicit future scope (interactive Bestiary/Exploration, advanced mount/vehicle controls, and any semantics-sensitive rollback refactor). Marketplace and guild-bank source review is recorded in Batch 19. Batch 14's supported source slice is complete.
+
+No build, test execution, GUI session or live server operation was performed. See [Batch 18 Source Audit](BATCH_18_SOURCE_AUDIT.md).
 
 ## Current source-audit update — 2026-11-12
 
