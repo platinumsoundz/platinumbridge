@@ -161,6 +161,7 @@ core:
       require-sneak: false
       maximum-blocks: 256
       maximum-radius: 12
+      maximum-falling-visuals: 32
       minimum-leaf-contacts: 5
       # Replant the original trunk base with the matching sapling after successful felling.
       # Minecraft's normal random ticks handle eventual tree growth.
