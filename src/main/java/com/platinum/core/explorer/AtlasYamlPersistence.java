@@ -32,7 +32,7 @@ final class AtlasYamlPersistence {
 
     synchronized YamlConfiguration load() throws IOException {
         Path backup = backupPath();
-        if (!isSafePath(file) || !isSafePath(backup)
+        if (!isSafeParentPath(file) || !isSafePath(backup)
                 || !isSafePath(file.resolveSibling(file.getFileName() + ".tmp"))
                 || !isSafePath(file.resolveSibling(file.getFileName() + ".bak.tmp"))
                 || !isSafePath(file.resolveSibling(file.getFileName() + ".restore.tmp"))) {
@@ -78,7 +78,7 @@ final class AtlasYamlPersistence {
         Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
         Path backup = backupPath();
         Path restoreTemporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
-        assertSafeWritePath(file);
+        assertSafeParentPath(file);
         assertSafeWritePath(temporary);
         assertSafeWritePath(backupTemporary);
         assertSafeWritePath(backup);
@@ -142,6 +142,18 @@ final class AtlasYamlPersistence {
                 if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
             }
             first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
             current = current.getParent();
         }
         return true;
