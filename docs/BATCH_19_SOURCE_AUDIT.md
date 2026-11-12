@@ -43,13 +43,14 @@
 
 ### Teleport requests and mailbox
 - Teleport requests are intentionally short-lived in-memory requests with expiry, duplicate/capacity checks, cooldown, combat-tag checks and safe loaded-chunk/world-border destination validation. They do not survive restart; no durable teleport-request promise is made.
-- Mail is persisted in community data, with bounded message length and mailbox size. Mail read-state is saved through the community store.
+- Mail is persisted in community data, with bounded message length and mailbox size. New messages receive immutable UUIDs; legacy messages receive deterministic fallback identities, and read-state updates address the message ID rather than its mutable list index. Mail read-state is saved through the community store.
+- Added `MailboxMessageIdentityTest` for stable legacy-row identity and recipient/index scoping. Tests are not executed.
 
 ## Remaining source risks / follow-up work
 
 - Guild-bank idempotency is a short-window guard for accidental repeated menu clicks, not a replacement for a user-confirmed transaction receipt or a durable per-request idempotency token.
 - The five-second key can suppress a deliberate identical transaction made by the same player in the same window.
-- Community mailbox read actions address messages by list index rather than immutable message ID; concurrent list changes should be reviewed before expanding mail features.
+- Legacy mailbox fallback IDs depend on the row's original position because older records have no stored ID; the fallback remains stable while messages are append-only. Any future delete/reorder feature must migrate all legacy IDs before changing row order.
 - The persisted report cooldown uses wall-clock time; if the system clock moves backwards, the cooldown intentionally remains active until time catches up. This is safer than allowing rapid repeat submissions.
 - Teleport requests are intentionally ephemeral; requests expire after 60 seconds, are removed when either player quits, and are pruned when inboxes are read or new requests arrive. Their cooldown is also ephemeral and resets on restart.
 - Full cross-system crash/restart/restore drills remain deferred to the paused verification phase.
