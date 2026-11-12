@@ -762,3 +762,31 @@ LeaderboardService currently ranks only the profiles supplied by the live-sessio
 ### Phase 2 audit coverage update
 
 The source audit now includes the Guild, companion, Atlas, vehicle-race and Wildlife Survey reward paths, plus the live-session leaderboard limitation. The broader reward matrix remains open until the remaining activity adapters and cross-module call sites have been closed out. No code, build, test, runtime or live-server work was performed.
+
+
+## Reward-provider pipeline and legacy compatibility audit (2026-11-12)
+
+### Shared reward-provider pipeline
+
+The legacy RewardsManager is still constructed during plugin startup and exposes a provider-based reward extension point:
+
+- RewardProvider implementations declare a provider ID, decide whether they accept a trigger, and perform their own reward side effect.
+- RewardsManager calculates a generic base value of 10.0, with optional step-count multipliers (+0.5 above 5,000 steps and +1.0 above 10,000 steps). This calculated value is passed to providers as context; the manager itself does not define that value as Platinum XP.
+- Providers are registered/unregistered at runtime and receive per-provider diagnostics.
+- Platinum.java constructs RewardsManager but the inspected first-party bootstrap contains no registerProvider call. The standalone bootstrap comment says third-party bridges are not loaded or required. External integrations may still use the exposed manager, but no such external registration can be established from this repository inspection.
+- The manager and native progression gameplay share RewardTransactionLedger. ProgressionGameplayModule uses this durable ledger directly for movement and hostile-mob progression reward transactions; the boss contribution path also uses stable reward transaction IDs.
+
+### Transaction behaviour and remaining boundary
+
+- The stable-ID distribution overload records STARTED before provider execution and transitions to COMPLETED or FAILED.
+- STARTED and FAILED entries are not automatically replayed because a provider may have completed an external side effect before throwing or the process may have stopped.
+- A provider failure can leave other providers already completed; the transaction is marked FAILED and requires operator reconciliation.
+- The compatibility overload generates a fresh random transaction ID for every call. A caller that retries through this overload does not get duplicate protection; retry-capable callers must supply a stable transaction ID.
+- The ledger has durable backup/recovery handling and disables reward distribution if it cannot load or save safely. Its bounded file size is 16 MiB.
+- This shared ledger is useful infrastructure, but it does not make every reward path transactional: ordinary skill/profession profile updates, QuestService profile transactions, Guild community-store saves, Atlas claims, companion profile updates and vanilla giveExp paths still have their own owners and failure boundaries.
+
+**Design requirements:** make the central reward-source registry the single routing layer above explicitly named reward destinations, but preserve adapters for existing durable stores. Every provider must declare idempotency, stable transaction identity, side-effect ordering, partial-failure behaviour, recovery/reconciliation and module dependencies. Remove or clearly quarantine random-ID compatibility calls for any retryable gameplay source.
+
+### Legacy API distinction
+
+LevelAPI is a read-only facade over the native player profile level. SkillsAPI is a read-only facade that sums skill level statistics. Neither inspected API grants XP or mutates progression. RewardProvider is an extension contract, not a currency definition; a provider's reward destination must be explicit rather than inferred from the generic calculated_value field.
