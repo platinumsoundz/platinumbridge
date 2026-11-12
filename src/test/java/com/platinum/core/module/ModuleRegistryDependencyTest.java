@@ -89,24 +89,24 @@ class ModuleRegistryDependencyTest {
 
     @Test
     void dependencyOrderStartsPrerequisitesBeforeEarlierRegisteredDependants() {
-        assertEquals(List.of("content", "items", "profiles", "shop"),
-                ModuleRegistry.dependencyOrder(Map.of(
-                        "items", List.of("content"),
-                        "content", List.of(),
-                        "profiles", List.of(),
-                        "shop", List.of("items", "profiles")
-                )));
+        Map<String, List<String>> graph = new java.util.LinkedHashMap<>();
+        graph.put("items", List.of("content"));
+        graph.put("content", List.of());
+        graph.put("profiles", List.of());
+        graph.put("shop", List.of("items", "profiles"));
+        assertEquals(List.of("content", "profiles", "items", "shop"),
+                ModuleRegistry.dependencyOrder(graph));
     }
 
     @Test
     void dependencyOrderKeepsIndependentRegistrationOrderAndDefersCycles() {
+        Map<String, List<String>> graph = new java.util.LinkedHashMap<>();
+        graph.put("alpha", List.of("beta"));
+        graph.put("beta", List.of("alpha"));
+        graph.put("independent", List.of());
+        graph.put("downstream", List.of("alpha"));
         assertEquals(List.of("independent", "alpha", "beta", "downstream"),
-                ModuleRegistry.dependencyOrder(Map.of(
-                        "alpha", List.of("beta"),
-                        "beta", List.of("alpha"),
-                        "independent", List.of(),
-                        "downstream", List.of("alpha")
-                )));
+                ModuleRegistry.dependencyOrder(graph));
     }
 
     @Test
