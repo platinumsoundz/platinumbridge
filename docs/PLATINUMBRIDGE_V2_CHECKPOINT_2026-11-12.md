@@ -391,3 +391,8 @@ ConfigSchema now exposes immutable typed definitions with bounds, fallback and r
 ## V2-04F checkpoint — extension guide and sample
 
 Added a standalone example extension under `examples/platinumbridge-extension`. It discovers PlatinumApi through Bukkit ServicesManager, checks the API major version, reads module status and handles ability/quest events without internal imports. Added a developer guide covering public packages, threading, event semantics, permissions, configuration restart rules and compatibility. Added MockBukkit to Maven test scope to align with Gradle's test dependencies. No runtime dependencies or deployment changes. Source/docs implemented; automated verification pending. V2-04E feature dependency consolidation remains partial: legacy path-based parent/child policy and module-ID feature dependencies remain separate for now.
+
+
+## V2-05A checkpoint — Player identity/profile/onboarding audit
+
+Completed static source inspection of IdentityKey, PlayerProfile, PlayerProfileStore, PlayerProfileService, PlayerProfileModule and the profile menu. Existing player identity is Minecraft UUID; profile schema is 6; load/save recovery includes bounded YAML, atomic replacement and backup recovery. Existing leaderboard privacy is stored as a long statistic. No explicit first-join marker, onboarding state/version, lifecycle timestamps or general profile preference contract was confirmed. See [V2-05A audit](PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md). No code, build/test or live server changes. Next: V2-05B, schema-safe lifecycle metadata and a load result that distinguishes new, existing, recovered and failed profiles.
