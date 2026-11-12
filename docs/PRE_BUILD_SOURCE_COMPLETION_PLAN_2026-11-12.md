@@ -1,0 +1,148 @@
+# PlatinumBridge — Pre-Build Source Completion Plan
+
+**Review date:** 2026-11-12  
+**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Latest reviewed head:** `279c9aabdf4fea5e4cc22842f3f89672f0720a6e`  
+**Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
+
+## 1. Owner's build strategy
+
+The Owner wants to avoid repeated feature-by-feature builds. The working strategy is therefore:
+
+1. Complete as much agreed source implementation as practical before the next full build.
+2. Reuse and connect existing systems rather than creating parallel services.
+3. Keep a single consolidated candidate branch and a single comprehensive verification cycle after source completion.
+4. Fix compiler, test, packaging and runtime defects discovered in that cycle together where practical.
+5. A correction build may still be necessary after a failure; never claim one build can guarantee zero defects.
+6. Do not deploy, merge, release, change MineKeep, migrate live data or edit live configuration without separate explicit approval.
+
+**This document is a source-planning/reconciliation checkpoint. It does not claim that the plugin compiles, that tests pass, or that any runtime behaviour has been accepted.**
+
+## 2. Source evidence reviewed
+
+The current branch contains and the main bootstrap registers first-party modules for:
+
+- Player profiles, abilities, combat, content, items, platform identity and UI.
+- Mob profiles/behaviours, audit, economy, shop, skills, character builds and professions.
+- HUD, admin settings, sleeves, placeholders, progression gameplay and survival.
+- Movement/aerial traversal, forge, player trade, spawn village, community, properties and quests.
+- Marketplace, adventure/companions, vehicles and exploration/Atlas.
+
+The source tree also contains dedicated services for the economy journal, marketplace ledger/service, player trade, shop ledgers/catalogue, profile store, community store, guild bank/progression, companion roster, vehicle registry, dungeon run coordination, encounter rules/director, and resource-pack metadata/building.
+
+This is meaningful implementation, but a module/class existing or being registered is not proof that every player journey is complete. The source still needs end-to-end wiring, persistence/recovery, permissions, UI, configuration and runtime acceptance checks.
+
+## 3. Consolidated priority plan
+
+### P0 — Complete and connect the existing foundations
+
+These are the first things to finish because other systems depend on them or players can encounter them immediately.
+
+| Workstream | Existing source position | Required source completion before candidate build |
+|---|---|---|
+| Profiles and persistence | Profile service/store and profile-backed progression exist. | Audit every write path, schema version, migration, backup/corruption recovery, bounded saves, quit/shutdown behaviour and offline-player updates. Add missing recovery tests. |
+| Module lifecycle/readiness | Safe registration, dependency ordering, diagnostics and runtime health monitor exist. | Ensure every module reports enabled/disabled/unavailable/failed with a useful reason; verify dependency failures do not leave clickable dead features or half-registered listeners. |
+| Nether Star menus | Large native menu implementation and many feature routes exist. | Complete a route-by-route click audit: back/close, pagination, empty states, permission denial, disabled reasons, item movement, inventory close and Bedrock-safe interaction. Keep player inventory hidden on ordinary menus; use the 54-slot main hub and 27-slot transfer menus as owner acceptance requirements. |
+| HUD/scoreboard | HUD coordinator and sidebar/action-bar/boss-bar systems exist. | Keep thirst and stamina fixed and always visible; rotate only lower-priority values. Define channel priority, cleanup, line limits and coexistence behaviour. |
+| Platform support | Platform identity resolver and pack metadata/builders exist. | Define an explicit Java/Bedrock capability matrix. Do not advertise unsupported item/UI/input behaviour. Add an optional Geyser/Floodgate forms adapter only where its API is available; preserve Paper-only operation when absent. |
+| Item identity and transactions | Native item identity, economy journal, marketplace escrow/settlement and receipts exist. | Use one canonical item identity; audit save-before-consume, idempotency, duplicate delivery, restart recovery, rollback and failure compensation across every currency/item transaction. |
+| Permissions and admin boundaries | Capability service, admin module, reports and moderation foundations exist. | Map every command/menu/action to a permission; separate player, moderator, admin, developer and owner capabilities; require confirmation and audit for destructive or economic staff actions. |
+| Config and feature readiness | Extensive config and module toggles exist. | Reconcile every menu/command against config readiness. Disabled features must say why and must not expose an action that silently fails. Validate defaults and old-config migration. |
+| Player feedback defects | Owner has supplied actual in-game observations. | Investigate furniture placement/removal denial after claiming land; show precise safe failure reasons. Validate spawn world/location/floor/clearance/liquid/border/protection checks. Explain disabled Forge, Sleeve and vehicle-garage features accurately. |
+| Automated tests | Many focused unit tests exist across core packages. | Add missing tests for the highest-risk integration boundaries, not only pure helper classes. Ensure every newly completed workflow has tests for success, denial, restart and failure. |
+
+**P0 exit condition:** existing advertised features have a clear owner, configuration, permission, UI/command path, persistence/recovery story and test coverage. No feature is marked complete based only on a class, config key or menu icon.
+
+### P1 — Finish high-value incomplete gameplay systems
+
+These are the main source additions to consolidate before the first full candidate build. Implement them by shared service, not as disconnected menu stubs.
+
+| Order | Workstream | Current gap | Target source outcome |
+|---:|---|---|---|
+| 1 | Party and group service | Dungeon/arena party roster exists, but full invitations, leader/roles, party chat and durable recovery are not confirmed complete. | One party service for invite/accept/decline/leave/kick/promote, leader transfer, privacy/block rules, party chat, online/offline state, group objective/XP/loot policy and disconnect/restart cleanup. Reuse it for dungeons, events and guild activities. |
+| 2 | Shared ability/resource layer | Ability registry/cooldowns and movement abilities exist; no complete unified combat ability/resource journey. | Shared ability definitions, costs, cooldowns, target/region checks, input mapping, feedback and safe cancellation. Reuse stamina where it makes sense. Add mana only if a distinct gameplay purpose is defined; do not add duplicate resource bars. Include a small complete starter set of combat abilities and ultimate/finisher framework with telegraphs. |
+| 3 | Encounter and loot layer | Encounter rules/director and boss-phase foundations exist; authored encounters and loot tables remain incomplete. | One bounded encounter lifecycle for spawn, phases, telegraphs, contribution, target rules, despawn/cleanup and restart recovery. Add weighted, transparent loot tables, duplicate-safe reward claims, rarity/condition rules and anti-farm limits. Connect existing mobs, events, dungeon and arena content. |
+| 4 | Dungeon/arena progression | Cooperative three-wave Forgotten Crypt/Arena source exists; isolated instances and deeper progression/recovery remain. | Room/objective progression, wave/encounter integration, party entry/exit, completion/failure, rewards, cleanup and restart/disconnect recovery. Prefer safe bounded regions initially; do not introduce cloned-world complexity until justified. |
+| 5 | Shop and SellGUI | Native shop/catalogue, metadata-aware products and ledgers exist; full buy/sell UX and legacy SellGUI parity are incomplete. | Complete quantity/confirmation/permission/direction checks, metadata-aware sell quotes and a dedicated deposit/quote/confirm/cancel SellGUI. Use durable escrow and idempotent payout; return items on close, timeout, disconnect or restart. Never silently discard deposited items. Add staff catalogue controls only with audit. |
+| 6 | Player trade | Invitation/in-memory escrow journey exists but is gated pending durable transaction safety. | Either complete durable escrow with atomic item/currency settlement and full recovery, or keep it clearly disabled. Do not enable an incomplete trade flow. |
+| 7 | Guild/social completion | Guild membership/roles and treasury exist; broader shared features are incomplete. | Complete guild progression/contribution, permissioned shared storage with item audit, role management, invite lifecycle and safe disband/transfer recovery. Reuse party/transaction services. |
+| 8 | Mail and player communication | Durable text inbox and marketplace parcels exist; general communication and offline delivery are incomplete. | Complete offline-safe item/currency parcel rules only where they reuse the transaction journal; add private messages/ignore/block/privacy if confirmed absent from current command routes. Add retention and abuse controls. |
+| 9 | Character progression | Attributes, skill allocation, specialisations and progression exist; skill branches, earning rules and player explanations remain. | Reconcile level-up point awards, skill prerequisites, branch/node unlocks, respec boundaries and passive stacking. Add coherent player-facing character/skill pages and a bounded initial specialisation catalogue. |
+| 10 | Economy completeness | Currency, pay, marketplace, guild treasury and analytics exist; personal banking/jobs income and some shop paths are partial. | Complete only the core bank deposit/withdraw journey if it serves a clear player need; connect profession rewards to capped, auditable payouts; avoid interest/inflation mechanics unless separately approved. |
+| 11 | Admin operations | Reports/moderation and event commands exist; several investigation/recovery workflows remain. | Add safe player inspection, searchable economy case review, listing moderation/freeze/refund, item recovery with duplicate prevention, staff notes/assignment and performance diagnostics. Destructive actions require confirmation and audit. |
+| 12 | Companion and transportation slice | Owner-bound tameable roster, supported mounts and starter minecart exist. | Finish missing-entity recovery, land-mount support, creature commands and safe ownership/target rules. Add hostile taming/summons only behind opt-in configuration, protection checks and active limits. Keep flying mounts and advanced vehicles behind a later controller-ready slice if time/safety demands it. |
+
+**P1 exit condition:** each selected vertical slice works end-to-end in source, uses shared services, has permission/config/UI wiring, persists safely, and has focused automated tests. If a slice cannot meet this bar, keep it disabled and label it accurately rather than presenting it as finished.
+
+### P2 — Valuable expansions, but not basic blockers for the first consolidated candidate
+
+These remain in the master roadmap and can be added when their foundations are ready. They must not be mistaken for already implemented features.
+
+- Full friends/online-status graph, reputation, duels, towns, alliances and wars.
+- Prestige/mastery, broad passive perk catalogues and many more skill specialisations.
+- Full custom enchantments, gems/sockets, durability/repair economy, broad crafting stations and specialist recipe discovery.
+- Large authored boss/elite catalogue, pack AI, world bosses, bounties, combat-tag/logout policy and broad kill/death analytics.
+- Drought/flood/meteor terrain events, migration/ecology simulation and broad new event catalogue. Any terrain mutation needs reversible ownership records and strict per-tick budgets.
+- Full main story/side-quest catalogue, treasure maps, archaeology, fishing/mining competitions and broad activity board content.
+- Advanced flying mounts, cars/aircraft/hover vehicles, breeding/genetics and custom creature models/animations.
+- Physical player shop stalls, global buy-order book, seasonal pricing and supply/demand simulation.
+- General multi-home/warp catalogue, kits, broad hologram/display replacement and full localization.
+- Full SQL backend migration, Folia support and a stable public extension API. These are architecture projects, not small toggles; retain file-backed storage and Paper compatibility until a separate evidence-based migration plan exists.
+
+## 4. Explicitly not required for the first build
+
+To keep the first candidate achievable and safe, do not block it on replacing specialist infrastructure or building every possible future feature:
+
+- Geyser/Floodgate proxy operation, permissions plugins, rollback/history plugins, hosting backups and payment processing remain external infrastructure with optional adapters.
+- Do not bundle third-party code/assets/binaries without licence and provenance checks.
+- Do not claim Folia support until region-threading is deliberately implemented and tested.
+- Do not migrate live player data or storage formats as part of an ordinary feature batch.
+- Do not enable unfinished mechanics just to make a menu look complete.
+
+## 5. Required cross-cutting acceptance for every P0/P1 slice
+
+Every completed feature must satisfy all applicable checks:
+
+1. **Player journey:** reachable from the Nether Star menu or a documented command; no dead-end button.
+2. **Permissions:** owner/player/staff boundaries are explicit; denial is safe and understandable.
+3. **Configuration:** default, disabled, invalid and migrated settings behave predictably.
+4. **Persistence:** save/load, restart, offline player and corrupt/oversized file behaviour are considered.
+5. **Transactions:** item/currency operations are idempotent; failed/partial actions recover without duplication or loss.
+6. **Protection:** claims, trusted users, world profiles, safe zones and third-party protection are respected; unknown protection state fails closed where necessary.
+7. **Performance:** bounded entity counts, scan sizes, queues, chunk access and per-tick work; no forced chunk loads.
+8. **Cross-platform:** Java path and Bedrock capability/fallback are documented; no false parity claim.
+9. **Feedback/accessibility:** clear success/failure/disabled reason; status not conveyed by colour alone where practical.
+10. **Tests:** success, denial, boundary, persistence/restart and failure/recovery tests appropriate to the slice.
+11. **Documentation:** config, permissions, commands, known limitations and acceptance notes updated.
+
+## 6. One-build workflow
+
+The next full build is deliberately held until source consolidation is complete.
+
+- **Source passes:** P0 audit/fixes, then P1 vertical slices in dependency order.
+- **Source review:** reconcile this plan, master register, batch progress and active-work notes; remove contradictory completion claims.
+- **Pre-build freeze:** no known P0/P1 source item remains unimplemented or silently exposed; P2 items are explicitly deferred/disabled.
+- **Consolidated verification:** one clean Java 25/Gradle test/build/package attempt; retain complete logs, reports, JAR and checksum.
+- **Fix window:** fix all failures found in that run, then rerun the necessary verification. A corrected build is a verification necessity, not a new feature-by-feature release cycle.
+- **Disposable Paper acceptance:** fresh install, upgrade, restart, shutdown, corrupted data, permissions, menus, transaction failure/recovery, bounded load and Java/Bedrock checks.
+- **Owner review:** only after evidence is available. MineKeep deployment remains a separate approval.
+
+## 7. Immediate execution order
+
+1. Reconcile menu/config/permission/readiness and owner-reported UI defects (P0).
+2. Complete party/group service and shared ability/resource layer (P1).
+3. Complete encounter/loot and dungeon progression (P1).
+4. Complete shop/SellGUI and trade safety (P1).
+5. Complete guild/mail/social and progression gaps (P1).
+6. Complete companion/transport slice and admin recovery tools (P1).
+7. Add missing focused tests and reconcile documentation.
+8. Declare source freeze and begin the consolidated build only after the Owner has been shown the remaining P2 list.
+
+## 8. Current status
+
+- Source inventory and gap reconciliation: **planning review drafted; line-by-line acceptance is still outstanding.**
+- P0 completion: **not yet proven.**
+- P1 completion: **not yet complete.**
+- P2: **deferred roadmap, not a first-build blocker.**
+- Build/tests/JAR/runtime: **not run as part of this review.**
+- Live MineKeep: **untouched; no deployment or configuration changes authorised.**
