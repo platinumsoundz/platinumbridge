@@ -281,8 +281,8 @@ Safety note: this is source consolidation only. The package has not been compile
 
 
 ## 15. Legacy HUD and profession shortcuts — 2026-11-12
-- Restored dedicated main-menu shortcuts for HUD/display settings and Jobs & Professions.
-- HUD route checks the native HUD module before opening settings.
+- The current main menu already had a working HUD/display settings shortcut at slot 24; the legacy slot-28 shortcut was not duplicated.
+- Restored the dedicated Jobs & Professions shortcut at slot 30.
 - Profession route checks the professions module, its own enabled state and player profiles before opening the job interface.
 - These are shortcuts to existing current systems; no duplicate profession or HUD implementation was copied from the old branch.
 - Both are source-only and await the held verification pass.
