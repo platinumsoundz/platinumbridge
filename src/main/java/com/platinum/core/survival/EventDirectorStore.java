@@ -93,7 +93,7 @@ public final class EventDirectorStore {
 
     /** Loads primary state or falls back to the previous validated backup. */
     public synchronized boolean loadInto(EventDirectorService director) throws IOException {
-        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
             throw new IOException("Event director storage paths are unsafe.");
         }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
