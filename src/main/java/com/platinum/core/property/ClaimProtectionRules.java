@@ -4,6 +4,11 @@ package com.platinum.core.property;
 public final class ClaimProtectionRules {
     private ClaimProtectionRules() { }
 
+    /** Furniture may only be placed when the target block is claimed and the actor can build there. */
+    public static boolean mayPlaceFurniture(boolean targetClaimed, boolean actorCanBuild) {
+        return targetClaimed && actorCanBuild;
+    }
+
     /** Unattributed ignition is denied; an identified player must be a claim builder. */
     public static boolean mayIgnite(boolean playerIdentified, boolean trustedBuilder) {
         return playerIdentified && trustedBuilder;
