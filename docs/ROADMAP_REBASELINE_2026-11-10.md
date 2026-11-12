@@ -36,7 +36,7 @@ PlatinumBridge remains one standalone Paper plugin with internally separated mod
 | Gradle clean build | Passed on the current branch after pulling commit `457b0f4` |
 | Automated tests | Full Gradle test task passed in the same user-run `clean build` |
 | JAR packaging task | Gradle `jar` task passed; artifact has not yet been independently inspected or checksummed |
-| Static menu audit | 51 declared menu pages; all 51 have a click-dispatch case in `PlatinumMenu` |
+| Static menu audit | 52 declared menu pages; all 52 have a click-dispatch case in `PlatinumMenu` |
 | Permission descriptor | Admin and developer default to OP; moderator and granular moderator nodes default false; VIP is not granted admin/developer capability |
 | Paper runtime | Not yet verified on a disposable Paper server |
 | Java/Bedrock acceptance | Not yet verified on actual clients |
