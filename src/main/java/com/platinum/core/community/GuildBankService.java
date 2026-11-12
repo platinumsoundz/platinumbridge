@@ -31,14 +31,16 @@ public final class GuildBankService {
      * from charging or crediting the same member twice. A later intentional
      * transaction receives a new key after the five-second window.
      */
-    public static String transactionId(UUID memberId, String action, BigDecimal amount, long nowMillis) {
+    public static String transactionId(UUID memberId, UUID guildId, String action,
+                                       BigDecimal amount, long nowMillis) {
         Objects.requireNonNull(memberId, "memberId");
+        Objects.requireNonNull(guildId, "guildId");
         Objects.requireNonNull(amount, "amount");
         if (!"deposit".equals(action) && !"withdraw".equals(action)) {
             throw new IllegalArgumentException("Unsupported guild bank action.");
         }
         long window = Math.floorDiv(nowMillis, 5_000L);
-        String key = "platinum:guild-bank-tx:" + memberId + ":" + action + ":"
+        String key = "platinum:guild-bank-tx:" + guildId + ":" + memberId + ":" + action + ":"
                 + amount.stripTrailingZeros().toPlainString() + ":" + window;
         return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString();
     }
