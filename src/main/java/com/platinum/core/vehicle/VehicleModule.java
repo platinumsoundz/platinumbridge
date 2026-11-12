@@ -138,6 +138,11 @@ public final class VehicleModule implements PlatinumModule, Listener {
                     player.sendMessage(Component.text("Your minecart is deployed in another world. Return to that world before using it.", NamedTextColor.YELLOW));
                     return false;
                 }
+                if (!VehicleGarageRules.mayRecall(player.isOnline(), true,
+                        rail.getChunk().isLoaded(), clearSpace)) {
+                    player.sendMessage(Component.text("The garage cannot recall your vehicle to this rail safely.", NamedTextColor.RED));
+                    return false;
+                }
                 if (!cart.teleport(spawn) || !cart.addPassenger(player)) {
                     player.sendMessage(Component.text("Your existing minecart could not be recalled safely.", NamedTextColor.RED));
                     return false;
@@ -227,6 +232,36 @@ public final class VehicleModule implements PlatinumModule, Listener {
         if (!(event.getVehicle() instanceof Minecart cart) || !isOwnedVehicle(cart)) return;
         if (event.getAttacker() instanceof Player player && owns(cart, player)) return;
         event.setCancelled(true);
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOwnedVehicleDestroyed(VehicleDestroyEvent event) {
+        if (!(event.getVehicle() instanceof Minecart cart)
+                || !isOwnedVehicle(cart)
+                || !(event.getAttacker() instanceof Player player)
+                || !owns(cart, player)) return;
+        UUID ownerId = player.getUniqueId();
+        UUID entityId = cart.getUniqueId();
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (cart.isValid()) return;
+            try {
+                PlayerProfile profile = profile(ownerId);
+                for (ContentInstance instance : profile.contentInstances().values()) {
+                    if (!entityId.toString().equals(instance.metadata().get("entity-uuid"))) continue;
+                    Map<String, String> metadata = new LinkedHashMap<>(instance.metadata());
+                    metadata.remove("entity-uuid");
+                    metadata.remove("world-uuid");
+                    metadata.put("state", "stored");
+                    profile.updateContentInstance(new ContentInstance(instance.instanceId(),
+                            instance.contentId(), instance.level(), instance.experience(),
+                            instance.customName(), instance.attributes(), metadata));
+                    save(profile);
+                    break;
+                }
+            } catch (RuntimeException failure) {
+                plugin.getLogger().warning("Destroyed vehicle could not be returned to its garage record: " + failure.getMessage());
+            }
+        });
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -339,14 +374,18 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 && plugin.getConfig().getBoolean("core.vehicles." + feature, false);
     }
 
-    private PlayerProfile profile(Player player) {
-        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId()); }
+    private PlayerProfile profile(Player player) { return profile(player.getUniqueId()); }
+
+    private PlayerProfile profile(UUID playerId) {
+        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(playerId); }
         catch (IOException failure) {
             throw new PlayerProfileService.ProfileStorageException("Could not load vehicle profile.", failure);
         }
     }
 
-    private void save(Player player, PlayerProfile profile) {
+    private void save(Player player, PlayerProfile profile) { save(profile); }
+
+    private void save(PlayerProfile profile) {
         try { plugin.getPlayerProfileModule().profiles().save(profile.playerId()); }
         catch (IOException failure) {
             throw new PlayerProfileService.ProfileStorageException("Could not save vehicle profile.", failure);
