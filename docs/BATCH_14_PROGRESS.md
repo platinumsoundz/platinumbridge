@@ -1,6 +1,6 @@
 # Batch 14 — Companions, Mounts, Traversal and Vehicles
 
-**Status:** Supported first source slice implemented; final static review and backlog reconciliation remain. Build and runtime verification are intentionally paused.
+**Status:** SOURCE COMPLETE for the supported first-party starter workflows; advanced extensions explicitly deferred. Build and runtime verification are intentionally paused. See [Batch 14 Completion](BATCH_14_COMPLETION.md).
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`
 **Working branch:** `work/batch-14-and-source-backlog-2026-11-12`
 
@@ -111,3 +111,5 @@ The following are deliberately **not part of the supported first source slice** 
 - **Bestiary and Exploration:** existing pages remain clearly read-only summaries. Interactive journal/map content is future work; no dead clickable action is advertised.
 
 These dispositions close the source scope of the supported starter workflows without claiming the deferred systems exist. Any expansion requires its own implementation slice and acceptance criteria.
+
+**Completion record:** [BATCH_14_COMPLETION.md](BATCH_14_COMPLETION.md). Source tests are committed but unexecuted; all build/runtime/feature verification remains open.
