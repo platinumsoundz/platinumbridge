@@ -761,14 +761,67 @@ final class TradeEscrowLedger {
     TradeEscrowLedger(java.nio.file.Path file) throws java.io.IOException {
         this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         java.nio.file.Files.createDirectories(this.file.getParent());
-        if (java.nio.file.Files.exists(this.file)) {
+        loadPrimaryOrBackup();
+        cancelOrphanedSessions(java.util.Set.of());
+    }
+
+    private void loadPrimaryOrBackup() throws java.io.IOException {
+        java.nio.file.Path backup = backupPath();
+        if (java.nio.file.Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
-                data.load(this.file.toFile());
+                data.loadFromString(loadStrict(file).saveToString());
+                return;
+            } catch (java.io.IOException primaryFailure) {
+                if (!java.nio.file.Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    throw new java.io.IOException("Trade escrow ledger is invalid and no backup exists; offers were preserved.", primaryFailure);
+                }
+                try {
+                    data.loadFromString(loadStrict(backup).saveToString());
+                    restoreBackup(backup);
+                    return;
+                } catch (java.io.IOException backupFailure) {
+                    backupFailure.addSuppressed(primaryFailure);
+                    throw new java.io.IOException("Trade escrow primary and backup are invalid; refusing to discard offers.", backupFailure);
+                } catch (org.bukkit.configuration.InvalidConfigurationException invalidBackup) {
+                    throw new java.io.IOException("Trade escrow backup could not be restored.", invalidBackup);
+                }
             } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
-                throw new java.io.IOException("Trade escrow ledger is invalid YAML; refusing to discard offers.", invalid);
+                throw new java.io.IOException("Recovered trade escrow YAML could not be loaded.", invalid);
             }
         }
-        cancelOrphanedSessions(java.util.Set.of());
+        if (java.nio.file.Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            data.loadFromString(loadStrict(backup).saveToString());
+            restoreBackup(backup);
+        }
+    }
+
+    private org.bukkit.configuration.file.YamlConfiguration loadStrict(java.nio.file.Path path)
+            throws java.io.IOException {
+        if (!java.nio.file.Files.isRegularFile(path) || java.nio.file.Files.isSymbolicLink(path)) {
+            throw new java.io.IOException("Trade escrow is not a regular file: " + path.getFileName());
+        }
+        org.bukkit.configuration.file.YamlConfiguration loaded =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            loaded.load(path.toFile());
+            return loaded;
+        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+            throw new java.io.IOException("Invalid trade escrow YAML: " + path.getFileName(), invalid);
+        }
+    }
+
+    private java.nio.file.Path backupPath() {
+        return file.resolveSibling(file.getFileName() + ".bak");
+    }
+
+    private void restoreBackup(java.nio.file.Path backup) throws java.io.IOException {
+        java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
+        try {
+            java.nio.file.Files.copy(backup, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            moveAtomically(temporary, file);
+        } finally {
+            java.nio.file.Files.deleteIfExists(temporary);
+        }
     }
 
     synchronized String createSession(java.util.UUID first, java.util.UUID second) throws java.io.IOException {
@@ -986,18 +1039,33 @@ final class TradeEscrowLedger {
     }
 
     private void persist() throws java.io.IOException {
+        if (java.nio.file.Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            loadStrict(file);
+            java.nio.file.Files.copy(file, backupPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
         java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
         try {
-            try {
-                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+            try (var channel = java.nio.channels.FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.WRITE)) {
+                channel.force(true);
             }
-        } catch (java.io.IOException failure) {
+            loadStrict(temporary);
+            moveAtomically(temporary, file);
+        } finally {
             java.nio.file.Files.deleteIfExists(temporary);
-            throw failure;
+        }
+    }
+
+    private void moveAtomically(java.nio.file.Path source, java.nio.file.Path destination)
+            throws java.io.IOException {
+        try {
+            java.nio.file.Files.move(source, destination,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            java.nio.file.Files.move(source, destination,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
