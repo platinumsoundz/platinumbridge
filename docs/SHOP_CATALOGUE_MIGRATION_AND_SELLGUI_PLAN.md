@@ -89,3 +89,44 @@ Required states to design and test: OPEN (ephemeral UI only), PREPARED, ITEMS_ES
 - No automatic repricing or balance changes.
 - No sale of arbitrary metadata-bearing items until identity matching is proven.
 - No build, test, JAR, Paper runtime or deployment while the Owner's verification hold remains active.
+
+
+## 7. Native metadata-aware product schema — source implementation 2026-11-12
+The native `ShopService.ShopProduct` model now has an optional serialized Bukkit `ItemStack` template and independent `buy-enabled`, `sell-enabled`, and `permission` fields.
+
+Per-product configuration shape:
+
+```yaml
+core:
+  shop:
+    products:
+      example_variant:
+        material: POTION
+        amount: 1
+        price: "125.00"
+        sell-price: "25.00"
+        name: "Example Variant"
+        category: magic
+        buy-enabled: true
+        sell-enabled: true
+        permission: ""
+        # Optional Bukkit ItemStack serialization, produced by a trusted
+        # migration/export process and validated against material + amount.
+        item-stack:
+          ==: org.bukkit.inventory.ItemStack
+          type: POTION
+          amount: 1
+          meta:
+            ==: ItemMeta
+            # Preserve the Bukkit/Paper-supported metadata fields here.
+```
+
+Implementation behaviour:
+- Products without `item-stack` remain ordinary vanilla stacks, preserving the current catalogue behaviour.
+- A configured `item-stack` is cloned, then checked to ensure its material and amount match the declared product identity.
+- Selling compares the candidate stack against the configured template using Bukkit item similarity, rather than accepting every stack of the same base material. This allows supported metadata variants to remain distinct.
+- Buy and sell directions have independent enable flags. Legacy products with selling disabled remain non-sellable even if a price is present.
+- An optional per-product permission is checked before either direction of trade.
+- Existing constructor shape remains available for generated vanilla products and existing callers.
+
+Important limitation: this is the receiving model, not the completed EconomyShopGUI importer. A migration must use a trusted, version-aware serializer and must report any Bukkit/Paper metadata that cannot be represented exactly. The sample YAML above is a schema illustration, not a guaranteed universal hand-authored ItemMeta encoding. No legacy catalogue rows have been imported and no prices have been changed.
