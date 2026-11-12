@@ -69,4 +69,23 @@ class CompanionRosterTest {
         assertThrows(NullPointerException.class,
                 () -> CompanionRoster.findByEntityId(profile, null));
     }
+
+    @Test
+    void retrievalReattachesStoredCompanionToNewEntityWithoutChangingInstanceIdentity() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        UUID oldEntity = UUID.randomUUID();
+        UUID newEntity = UUID.randomUUID();
+        ContentInstance companion = CompanionRoster.register(profile, oldEntity, "HORSE", 3);
+        CompanionRoster.setState(profile, companion.instanceId(), CompanionRoster.State.STABLED);
+
+        ContentInstance restored = CompanionRoster.reattach(profile, companion.instanceId(), newEntity);
+
+        assertEquals(companion.instanceId(), restored.instanceId());
+        assertEquals(newEntity.toString(), restored.metadata().get(CompanionRoster.ENTITY_UUID));
+        assertEquals("active", restored.metadata().get("state"));
+        assertTrue(CompanionRoster.findByEntityId(profile, newEntity).isPresent());
+        assertTrue(CompanionRoster.findByEntityId(profile, oldEntity).isEmpty());
+        assertEquals(1, CompanionRoster.activeCount(profile));
+    }
+
 }
