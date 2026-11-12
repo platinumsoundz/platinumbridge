@@ -13,21 +13,28 @@ import java.nio.file.StandardCopyOption;
 
 /** Atomic, validated config replacement that preserves the previous valid file. */
 public final class AtomicConfigStore {
+    private static final long MAXIMUM_FILE_BYTES = 8L * 1024L * 1024L;
+
     private AtomicConfigStore() { }
 
     public static void save(File target, FileConfiguration configuration) throws IOException {
-        Path targetPath = target.toPath();
+        Path targetPath = target.toPath().toAbsolutePath().normalize();
         Path parent = targetPath.getParent();
+        Path backup = backupPath(targetPath);
+        Path temporary = temporaryPath(targetPath);
+        if (!isSafePath(targetPath) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Config storage paths are unsafe.");
+        }
         if (parent != null) Files.createDirectories(parent);
         if (Files.exists(targetPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             loadStrict(targetPath);
-            Path backup = backupPath(targetPath);
             Files.copy(targetPath, backup, StandardCopyOption.REPLACE_EXISTING);
         }
-
-        Path temporary = targetPath.resolveSibling(targetPath.getFileName() + ".tmp");
         try {
             configuration.save(temporary.toFile());
+            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
+                throw new IOException("Config exceeds the 8 MiB safety limit.");
+            }
             forceFile(temporary);
             loadStrict(temporary);
             try {
@@ -41,9 +48,32 @@ public final class AtomicConfigStore {
         }
     }
 
+    static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static Path temporaryPath(Path target) {
+        return target.resolveSibling(target.getFileName() + ".tmp");
+    }
+
     private static YamlConfiguration loadStrict(Path path) throws IOException {
-        if (!Files.isRegularFile(path) || Files.isSymbolicLink(path)) {
-            throw new IOException("Config is not a regular file: " + path.getFileName());
+        if (!isSafePath(path) || !Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Config is not a safe regular file: " + path.getFileName());
+        }
+        if (Files.size(path) > MAXIMUM_FILE_BYTES) {
+            throw new IOException("Config exceeds the 8 MiB safety limit: " + path.getFileName());
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
