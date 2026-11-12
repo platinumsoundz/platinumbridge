@@ -178,9 +178,19 @@ public final class EncounterDirector implements AutoCloseable {
 
     /** Returns false for symbolic links, directories and other non-regular ledger paths. */
     static boolean isSafeLedgerPath(Path path) {
-        return path != null && !Files.isSymbolicLink(path)
-                && (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)
-                || Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS));
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
     }
 
     private void load() {
