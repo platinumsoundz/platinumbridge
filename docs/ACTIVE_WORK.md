@@ -6,6 +6,8 @@
 
 > **P0 source hardening checkpoint (2026-11-12):** Property claim persistence previously used permissive YAML loading, risking a malformed claims file being treated as empty and later overwritten. Added `PropertyDataStore` with strict parsing, missing/corrupt-primary backup recovery, fail-closed behaviour when no valid backup exists, preservation of the known-good backup and archiving of the damaged primary. Added focused `PropertyDataStoreTest` coverage. Also corrected furniture placement so access is checked against the target claim and the actor's build rights, rather than requiring the player to stand inside that claim; added pure-rule regression coverage. These tests are committed but have not been run because the Owner has deferred builds until source consolidation is complete. See [P0 Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md). Continue P0 static review and source hardening; no MineKeep/live data changes.
 
+> **Atlas persistence hardening checkpoint (2026-11-12):** Added shared bounded, backup-aware YAML persistence for Atlas discoveries, personal waypoints and reward claims. Missing/corrupt/oversized primary files can recover from a validated backup; both-invalid states fail closed; damaged primaries are archived before a recovered save; new snapshots are validated before atomic replacement. Added focused `AtlasYamlPersistenceTest` coverage. Tests remain unexecuted under the source-first build hold. See [P0 Atlas Persistence Checkpoint](P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md).
+
 **Last updated:** 2026-11-12  
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
