@@ -119,3 +119,13 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - Atlas reward ledger requires a currency-ownership decision; do not assume it is another player wallet.
 - Platform metadata helpers do not establish full Bedrock/proxy compatibility.
 - V2-01 remains IN PROGRESS; full store-by-store crash/restart/concurrency evidence and per-feature reconciliation remain open.
+
+
+## V2-01 module/configuration audit progress — 2026-11-12
+
+- Part 5 committed: `docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md`.
+- All 33 registered module classes were checked for declared dependencies and configuration keys.
+- 21 modules declare one or more dependencies; 12 declare none. Dependency correctness against actual service calls remains an open audit item.
+- Module defaults: 30 enabled, 3 disabled (vehicles, trade, sleeves). Nested feature gates further restrict readiness.
+- Current world ownership is deliberately unassigned (legacy fallback, no assignments, no feature-ownership rules).
+- V2-01 remains IN PROGRESS; no build/runtime or player acceptance has been claimed.
