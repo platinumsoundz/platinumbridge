@@ -49,18 +49,18 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
 | Eleven native skills and XP paths | Partially implemented | Existing skill catalogue/event XP; add exploit controls, source cooldowns, balance and complete player UI. |
-| Skill trees | Planned | Branching unlock nodes, prerequisites, costs, respec and visible next steps. |
-| Attributes / character stats | Planned | Strength, vitality, agility, intelligence, endurance and other balanced stats; one authoritative derived-stat model. |
-| Passive perks | Planned | Permanent, explainable bonuses earned through skill or character progression. |
+| Skill trees | Partially implemented | Character build tree, point allocation, prerequisites, specialisations and respec exist; per-skill branching trees and richer node paths remain. |
+| Attributes / character stats | Implemented in source (verification open) | Character build has derived attributes and stat allocation; balance, explanatory UI and runtime acceptance remain. |
+| Passive perks | Partially implemented | Specialisation/derived-stat effects exist; a broader passive-perk catalogue and stacking policy remain. |
 | Active abilities | Partially implemented | Movement abilities exist in source; expand combat, gathering and survival abilities with costs/cooldowns. |
 | Specialisations | Planned | Meaningful playstyles (e.g. miner, ranger, medic, explorer) without locking players out of all other content. |
 | Prestige / mastery | Planned | Optional long-term progression after caps, with transparent rewards and no destructive reset. |
-| Achievements / milestones | Planned | One-time and progressive records with safe, idempotent rewards. |
-| Titles / ranks / cosmetics | Planned | Earned display identity, unlocks, permissions and profile presentation. |
+| Achievements / milestones | Implemented in source (verification open) | Profile-backed achievements and atomic reward/cosmetic unlocks exist; expand catalogue and complete runtime acceptance. |
+| Titles / ranks / cosmetics | Partially implemented | Earned titles and cosmetic collection are profile-backed; richer equip/display and moderation controls remain. |
 | Collections / bestiary | Partially implemented | Batch 7 records hostile species kill/discovery counts and biome discoveries; item/fish/location/boss collections and full collection UI remain planned. |
-| Leaderboards | Planned | Overall level, skills, wealth, bosses, events and other opt-in/statistically sound rankings. |
-| Daily / weekly challenges | Planned | Rotating objectives using the shared objective engine; configurable reset windows and anti-repeat rules. |
-| Character profile page | Partially implemented | Expand into a clear summary of level, skills, attributes, titles, achievements, play records and preferences. |
+| Leaderboards | Partially implemented | Live-session rankings cover XP, achievement points, combined skill levels and profession levels; offline indexing and more categories remain. |
+| Daily / weekly challenges | Implemented in source (verification open) | Daily/weekly/monthly challenge claims use atomic profile reward transactions; reset-window and player acceptance remain. |
+| Character profile page | Partially implemented | Character build, achievements, titles, cosmetics, privacy and live leaderboards are connected; richer unified summary and offline records remain. |
 
 ## 3. Economy, marketplace and trading
 
@@ -148,19 +148,19 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Shared objective engine | Planned | Track kill, gather, craft, deliver, visit, survive, fish, mine, interact and event objectives. |
-| NPC dialogue / branching quests | Planned | Dialogue state, choices, prerequisites, quest flags and safe persistence. |
+| Shared objective engine | Partially implemented | Profile-backed quest/contract objective tracking covers multiple activity types; broaden authoring, recovery and objective catalogue. |
+| NPC dialogue / branching quests | Partially implemented | Bounded branching dialogue graph and starter Village Guide exist; broader authored story content and dialogue-to-quest integration remain. |
 | Main story / side quests | Planned | Repeatable narrative content, chapter progression and optional rewards. |
 | Repeatable contracts | Planned | Rotating tasks from NPCs/boards using shared objective engine. |
-| Exploration discoveries | Planned | Biome, structure, landmark and region discoveries with map/profile records. |
+| Exploration discoveries | Partially implemented | Biome discovery and archaeology/treasure objective foundations exist; structure/landmark maps and regional rewards remain. |
 | Treasure maps / caches | Planned | Clues, bounded spawn locations, expiry, anti-xray/exploit and reward claims. |
-| Dungeons | Planned | Entry rules, parties, stages, boss encounters, timers, loot and cleanup/recovery. |
+| Dungeons | Partially implemented | Cooperative three-wave Forgotten Crypt/Arena sessions exist in safe loaded terrain; isolated instances, deeper rooms, loot tables and robust recovery remain. |
 | Arenas / wave challenges | Planned | Solo/group instances or bounded regions, waves, leaderboards and reward rules. |
 | Fishing competitions | Planned | Scheduled contests, catch scoring, anti-AFK and reward distribution. |
 | Mining/gathering competitions | Planned | Time-bounded objectives, fair eligibility and anti-macro controls. |
 | Archaeology / excavation | Planned | Discoverable finds, tools, rarity and collection integration. |
 | Biome/structure exploration rewards | Planned | First discovery and repeatable exploration milestones. |
-| Activity Board | Planned | Unified entry point for daily/weekly tasks, jobs, bounties, events and community goals. |
+| Activity Board | Partially implemented | Nether Star Activity Board connects quests/contracts, professions, events, guild goals and dungeon/arena entry; broaden activities and UI acceptance. |
 
 ## 7. Social, parties, guilds and multiplayer
 
@@ -168,9 +168,9 @@ Water is represented by individual world blocks; there is no universal adjustabl
 |---|---|---|
 | Player profiles / public stats | Partially implemented | Profile-backed achievements, skills, titles, cosmetic collection, privacy opt-out and live-session leaderboards for XP/achievement/skill/profession totals are implemented; offline leaderboard indexing, richer history and expanded public-stat controls remain. |
 | Friends / online status | Planned | Requests, remove/block, privacy and cross-platform identity handling. |
-| Parties | Planned | Invite, leader, roles, shared XP/objectives, loot policy, leave/disband and offline recovery. |
+| Parties | Partially implemented | Existing party roster supports cooperative dungeon/arena participation; full invite/role/chat, shared loot/XP policy and durable recovery need a dedicated audit. |
 | Party chat | Planned | Permission-aware channel, mute/block and platform-safe delivery. |
-| Guilds | Planned | Creation, ranks, membership, shared progression, logs and disband recovery. |
+| Guilds | Partially implemented | Membership/roles and a native treasury/bank exist; shared storage, territory, guild progression and full disband recovery remain. |
 | Guild storage | Planned | Permissioned durable storage with item audit and capacity limits. |
 | Guild achievements / challenges | Planned | Shared milestones and contribution-aware rewards. |
 | Reputation | Planned | Transparent sources, decay/appeal policy and anti-manipulation. |
@@ -201,21 +201,21 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Tameable companions | Partially implemented | Batch 7 tags vanilla tamed companions with owner identity, a profile-backed active cap across chunk unloads, sit/follow and shears-based roster release; death decrements the active count, while recovery and durable stables remain planned. |
-| Pet levels / loyalty | Planned | Earned progression, bounded bonuses and clear feedback. |
-| Pet passive bonuses | Planned | Balanced, opt-in effects that do not stack without limits. |
-| Companion active abilities | Planned | Cooldowns, stamina/resource cost, target validation and Bedrock-safe controls. |
-| Mounts | Planned | Server-authoritative movement, ownership, dismount safety and platform input tests. |
-| Stables / pet storage | Planned | Durable storage, capacity, retrieval and duplicate prevention. |
-| Pet cosmetics / names | Planned | Safe customisation, moderation and resource-pack fallback. |
+| Tameable companions | Partially implemented (expanded in Batch 14) | Durable profile roster, owner identity, active cap, stable/retrieve, rename and opt-in XP progression are wired in source; missing-entity recovery and feature acceptance remain. |
+| Pet levels / loyalty | Partially implemented | Optional bounded XP/levels from eligible nearby owner kills are saved and shown in the roster; loyalty behaviours and level-based effects remain. |
+| Pet passive bonuses | Planned | No passive bonus catalogue is enabled; design stacking, opt-in settings and balance before implementation. |
+| Companion active abilities | Planned | Requires the shared ability/resource layer, target validation, cooldowns and Bedrock-safe controls. |
+| Mounts | Partially implemented | Owner-bound mounting for supported rideable tameables and safe loaded-ground dismount guards exist; summon/traversal/equipment/stamina progression remain. |
+| Stables / pet storage | Partially implemented | Opt-in durable stable/retrieve and paged roster UI exist; missing-entity recovery and runtime acceptance remain. |
+| Pet cosmetics / names | Partially implemented | Owner rename via anvil-named name tag is saved and restored; cosmetic catalogue and moderation policy remain. |
 | Mount equipment / stamina | Planned | Optional equipment and progression with fair movement caps. |
-| Nether Star pet controls | Partially implemented | Batch 7 exposes companion count/status, sneak-interact sit/follow and shears-based roster release; summon/dismiss, stable retrieval and ability controls remain planned. |
+| Nether Star pet controls | Partially implemented | Paged roster shows state/level/XP, retrieves stabled companions and mounts supported active companions; advanced abilities and full Bestiary interactions remain. |
 
 ### Batch 7 vehicle and ecology first slice
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Starter vehicle garage | Partially implemented | Profile-owned starter minecart only; rail-only deployment, owner marker and duplicate prevention. Cars/boats/aircraft, fuel, repair, cargo and upgrades remain planned. |
+| Starter vehicle garage | Partially implemented | Profile-owned starter minecart uses a validated registry, persisted entity identity, owner protection and safe nearby rail use; recall/recovery, fuel, repair and additional vehicle types remain. |
 | Checkpoint racing | Partially implemented | Configurable start/checkpoint/finish markers and profile-backed completion/best time; course editor, multiplayer heats and leaderboards remain planned. |
 | Biome exploration | Partially implemented | First-visit biome counters and a bounded discovery cap; landmarks, archaeology, map completion and regional exploration rewards remain planned. |
 | Full ecology / migration | Planned | Habitat populations, migration, seasons and resource regeneration with strict entity/world budgets. |
