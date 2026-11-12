@@ -4,7 +4,7 @@
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
 
-The menu enum and central `onInventoryClick` switch currently contain 59 pages. All 59 enum pages are covered by the dispatcher (the seven new category pages share one category handler); no page is intentionally left without a route.
+The menu enum and central `onInventoryClick` switch currently contain 60 pages. All 59 enum pages are covered by the dispatcher (the seven new category pages share one category handler); no page is intentionally left without a route.
 
 | Page | Dispatch / action handler |
 |---|---|
