@@ -162,6 +162,9 @@ core:
       maximum-blocks: 256
       maximum-radius: 12
       minimum-leaf-contacts: 5
+      # Replant the original trunk base with the matching sapling after successful felling.
+      # Minecraft's normal random ticks handle eventual tree growth.
+      auto-replant: true
   equipment:
     armor-set-bonuses:
       # Vanilla armour already has mitigation; additional set bonuses are deliberately off until balanced.
