@@ -239,6 +239,8 @@ core:
       enabled: true
     items:
       enabled: true
+    equipment-mastery:
+      enabled: true
     content:
       enabled: true
     platform:
