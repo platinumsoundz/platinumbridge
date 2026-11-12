@@ -28,7 +28,7 @@ Enchantments are only added when the item can accept them and no conflicting enc
 
 ### Player menu
 
-Open **Skills & Progression → Equipment Mastery** to inspect the held item, offhand item and each armour slot. The page reports item category, level, total mastery XP and XP remaining to the next level.
+Open **Main Menu → Progression • Skills → Equipment Mastery** to inspect the held item, offhand item and each armour slot. The page reports item category, level, total mastery XP and XP remaining to the next level.
 
 ### Configuration
 
