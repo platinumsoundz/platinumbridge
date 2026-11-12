@@ -6,10 +6,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -19,17 +16,17 @@ import java.util.UUID;
 final class ShopOrderLedger {
     private static final int MAX_ORDERS = 100_000;
     private final Path file;
+    private final ShopLedgerPersistence persistence;
     private final YamlConfiguration data = new YamlConfiguration();
 
     ShopOrderLedger(Path file) throws IOException {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
-        Files.createDirectories(this.file.getParent());
-        if (Files.exists(this.file)) {
-            try {
-                data.load(this.file.toFile());
-            } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
-                throw new IOException("Shop purchase ledger is invalid YAML; refusing to discard orders.", invalid);
-            }
+        this.persistence = new ShopLedgerPersistence(this.file, "shop purchase ledger");
+        try {
+            data.loadFromString(persistence.load().saveToString());
+            validate();
+        } catch (org.bukkit.configuration.InvalidConfigurationException | RuntimeException invalid) {
+            throw new IOException("Shop purchase ledger is invalid; refusing to discard orders.", invalid);
         }
     }
 
@@ -90,6 +87,35 @@ final class ShopOrderLedger {
         return List.copyOf(result);
     }
 
+    private void validate() throws IOException {
+        ConfigurationSection section = data.getConfigurationSection("orders");
+        if (section == null) {
+            if (!data.getKeys(false).isEmpty()) throw new IOException("Shop purchase ledger has an unexpected structure.");
+            return;
+        }
+        if (section.getKeys(false).size() > MAX_ORDERS) {
+            throw new IOException("Shop purchase ledger exceeds its order limit.");
+        }
+        for (String id : section.getKeys(false)) {
+            String path = path(id);
+            if (!id.equals(data.getString(path + ".id"))
+                    || data.getString(path + ".transaction") == null
+                    || data.getString(path + ".transaction").isBlank()) {
+                throw new IOException("Shop purchase order metadata is incomplete: " + id);
+            }
+            UUID.fromString(data.getString(path + ".owner"));
+            BigDecimal price = new BigDecimal(data.getString(path + ".price", ""));
+            if (price.signum() <= 0 || price.scale() > 2) {
+                throw new IOException("Shop purchase order price is invalid: " + id);
+            }
+            Object rawItem = data.get(path + ".item");
+            if (!(rawItem instanceof ItemStack item) || item.getType().isAir()) {
+                throw new IOException("Shop purchase order item snapshot is invalid: " + id);
+            }
+            State.valueOf(data.getString(path + ".state", State.PREPARED.name()));
+        }
+    }
+
     private boolean allowed(State from, State to) {
         return switch (from) {
             case PREPARED -> to == State.PAID || to == State.CANCELLED;
@@ -125,18 +151,7 @@ final class ShopOrderLedger {
     }
 
     private void persist() throws IOException {
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
-        try {
-            try {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (IOException failure) {
-            Files.deleteIfExists(temporary);
-            throw failure;
-        }
+        persistence.save(data);
     }
 
     enum State { PREPARED, PAID, DELIVERED, CANCELLED }
