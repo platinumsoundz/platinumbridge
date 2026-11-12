@@ -158,7 +158,9 @@ public final class GatheringChainService implements Listener {
     }
 
     private static boolean isLog(Material material) {
-        return Tag.LOGS.isTagged(material);
+        String name = material.name();
+        return Tag.LOGS.isTagged(material) || name.endsWith("_LOG") || name.endsWith("_WOOD")
+                || name.endsWith("_STEM") || name.endsWith("_HYPHAE");
     }
 
     private static boolean isOre(Material material) {
