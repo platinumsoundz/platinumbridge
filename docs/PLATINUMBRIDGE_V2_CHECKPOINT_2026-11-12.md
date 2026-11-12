@@ -129,3 +129,12 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - Module defaults: 30 enabled, 3 disabled (vehicles, trade, sleeves). Nested feature gates further restrict readiness.
 - Current world ownership is deliberately unassigned (legacy fallback, no assignments, no feature-ownership rules).
 - V2-01 remains IN PROGRESS; no build/runtime or player acceptance has been claimed.
+
+
+## V2-01 vanilla-loop audit progress — 2026-11-12
+
+- Part 6 committed: `docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md`.
+- Minecraft Loop Reuse Register now includes a source-status overlay.
+- Confirmed generic event, encounter, quest, discovery and starter-village foundations; no complete Dragon-specific loop was confirmed in the focused source review.
+- Event Director domain declarations are not proof of runtime adapters; encounter restart policy currently interrupts active encounters.
+- V2-01 remains IN PROGRESS; full source-tree vanilla trigger mapping and per-loop acceptance evidence remain open.
