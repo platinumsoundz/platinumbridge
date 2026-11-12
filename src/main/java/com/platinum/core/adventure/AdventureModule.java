@@ -763,11 +763,19 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petKey, PersistentDataType.BYTE, (byte) 1);
             data.set(petOwnerKey, PersistentDataType.STRING, ownerId.toString());
             data.set(petInstanceKey, PersistentDataType.STRING, record.instanceId().toString());
+            applyCompanionName(tameable, record);
             return true;
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Could not restore or migrate companion entity markers from its saved roster: " + failure.getMessage());
             return false;
         }
+    }
+
+    private void applyCompanionName(Tameable tameable,
+                                    com.platinum.core.content.ContentInstance record) {
+        if (record.customName().isBlank()) return;
+        tameable.customName(Component.text(record.customName(), NamedTextColor.GOLD));
+        tameable.setCustomNameVisible(true);
     }
 
     private void clearCompanionMarkers(org.bukkit.persistence.PersistentDataContainer data) {
