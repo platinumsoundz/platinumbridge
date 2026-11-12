@@ -34,4 +34,13 @@ class VehicleGarageRulesTest {
         assertFalse(VehicleGarageRules.mayRecall(true, true, false, true));
         assertFalse(VehicleGarageRules.mayRecall(true, true, true, false));
     }
+    @Test
+    void chunkReconciliationKeepsOnlyTheExactDeployedVehicle() {
+        UUID stored = UUID.randomUUID();
+        assertFalse(VehicleGarageRules.shouldRemoveLoadedEntity("deployed", stored, stored));
+        assertTrue(VehicleGarageRules.shouldRemoveLoadedEntity("stored", stored, stored));
+        assertTrue(VehicleGarageRules.shouldRemoveLoadedEntity("deployed", stored, UUID.randomUUID()));
+        assertTrue(VehicleGarageRules.shouldRemoveLoadedEntity("deployed", null, stored));
+    }
+
 }
