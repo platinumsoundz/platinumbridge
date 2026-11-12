@@ -1,0 +1,65 @@
+# Batch 1B — Build Baseline Validation
+
+**Status:** validation preparation; build outcome not yet established  
+**Source baseline:** `feature/cross-platform-bedrock-foundation` at `64af462025e6d446d8c90e5f42d781e29ac43eff`  
+**Working branch:** `work/batch-1b-build-validation-2026-11-12`  
+**Target:** `feature/cross-platform-bedrock-foundation`  
+**Production:** no MineKeep changes, plugin installation, merge to the default branch or deployment are included.
+
+## Purpose
+
+Establish a trustworthy, repeatable build result for the current PlatinumBridge foundation before attempting source repairs. The earlier PR review showed that the build-foundation branch is the cleanest current baseline; the older compilation-fix and dual-world branches have diverged substantially and contain unrelated work. Their changes must be reviewed and selectively ported only after the baseline is understood.
+
+## Current build configuration observed at the source commit
+
+| Setting | Observed value |
+|---|---|
+| Build system | Gradle wrapper |
+| Gradle distribution | 9.6.1 |
+| Java toolchain | 25 |
+| Java compiler release | 25 |
+| Paper API | `26.1.2.build.+` |
+| Test framework | JUnit Jupiter 5.11.4 |
+| Local compile classpath | All JARs under `libs/` via `compileOnly fileTree` |
+| Repositories | Maven Central and Paper public Maven repository |
+
+These are observed repository settings, **not proof that the selected versions are currently resolvable or compatible with the intended MineKeep runtime**.
+
+## Risks to resolve
+
+1. **Dynamic Paper dependency.** The `26.1.2.build.+` selector can resolve to different builds over time. Record the exact resolved version in CI; do not pin a guessed version.
+2. **Java/Paper compatibility.** Confirm the actual supported MineKeep runtime matrix before treating Java 25 and Paper 26.1.2 as a release target.
+3. **Broad local JAR classpath.** The `libs/*.jar` file tree may hide missing or accidental compile dependencies. Keep it unchanged until the source/API and licence audit supports a minimal explicit list.
+4. **Workflow evidence.** Previous GitHub Actions runs were reported failed, but their jobs had no readable steps/logs through the available connector. This does not establish a Java compilation failure.
+5. **Test coverage.** JUnit is configured, but the presence and quality of tests must be checked from the actual source tree. A successful compile alone is not release acceptance.
+
+## Validation sequence
+
+The existing Gradle workflow should be run against this branch through the draft pull request. Capture:
+
+- workflow run ID, conclusion and commit SHA;
+- runner Java and Gradle versions;
+- exact Paper API version selected during dependency resolution;
+- dependency-resolution result;
+- main-source compilation result;
+- test count and test outcomes;
+- packaging result and plugin descriptor validation;
+- artifact name and SHA-256, if an artifact is produced.
+
+If GitHub Actions again fails before exposing usable steps or artifacts, reproduce the same wrapper command in a disposable environment. Do not infer a source compilation failure from an empty job or missing log.
+
+## Acceptance criteria
+
+- [ ] CI starts on the proposed pull request and exposes a readable job/step result.
+- [ ] Gradle wrapper starts successfully with Java 25.
+- [ ] Paper API dependency resolution succeeds and the exact selected version is recorded.
+- [ ] Main source compilation result is known.
+- [ ] Tests run and their count/result is recorded (including an explicit zero-test result if applicable).
+- [ ] Plugin JAR packaging result is known.
+- [ ] If a JAR exists, verify it contains `plugin.yml` and the declared main class.
+- [ ] Record any first actionable source/build errors with file and line references.
+- [ ] Only then propose a narrowly scoped source repair and its tests.
+
+## Scope boundary
+
+This batch is validation/documentation only. It does not alter Java source, dependency declarations, plugin metadata, server files, player data, the Maven descriptor, or existing JARs. It does not merge, deploy, or install anything. Any later source repair should be a separate, reviewable change with its own acceptance criteria.
