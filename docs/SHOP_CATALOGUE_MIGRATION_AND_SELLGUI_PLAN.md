@@ -130,3 +130,7 @@ Implementation behaviour:
 - Existing constructor shape remains available for generated vanilla products and existing callers.
 
 Important limitation: this is the receiving model, not the completed EconomyShopGUI importer. A migration must use a trusted, version-aware serializer and must report any Bukkit/Paper metadata that cannot be represented exactly. The sample YAML above is a schema illustration, not a guaranteed universal hand-authored ItemMeta encoding. No legacy catalogue rows have been imported and no prices have been changed.
+
+
+### Template decoding safety
+If a product declares `item-stack` but Bukkit cannot decode it, catalogue loading rejects that product and logs a warning. It must never silently fall back to a plain material stack, because that would collapse a special variant into a generic product identity. Material and stack amount must also match the explicit product fields.
