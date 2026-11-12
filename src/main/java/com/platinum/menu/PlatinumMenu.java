@@ -266,7 +266,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
             case 27 -> { if (moduleEnabled("explorer")) openAtlasJournal(player); else unavailable(player, "The World Atlas is unavailable."); }
             case 29 -> openVipEnderChest(player);
-            case 28 -> { if (moduleEnabled("hud")) openHudSettings(player); else unavailable(player, "HUD settings are currently unavailable."); }
             case 30 -> {
                 if (moduleEnabled("professions") && plugin.getProfessionModule().enabled() && moduleEnabled("profiles"))
                     openProfessions(player);
@@ -664,11 +663,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 vipChestEnabled ? "Open your personal Ender Chest from anywhere."
                         : "This VIP convenience feature is disabled.",
                 "Requires platinum.vip; grants no staff or admin access."));
-        boolean hudReady = moduleEnabled("hud");
-        inventory.setItem(28, button(hudReady ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
-                hudReady ? legacy(NamedTextColor.AQUA, "") + "HUD & Display Settings"
-                        : legacy(NamedTextColor.GRAY, "") + "HUD Settings • Disabled",
-                "Toggle your personal sidebar and player nameplate."));
         boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled()
                 && profileReady;
         inventory.setItem(30, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
