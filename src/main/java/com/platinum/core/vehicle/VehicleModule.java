@@ -139,12 +139,19 @@ public final class VehicleModule implements PlatinumModule, Listener {
                     return false;
                 }
                 if (!VehicleGarageRules.mayRecall(player.isOnline(), true,
-                        rail.getChunk().isLoaded(), clearSpace)) {
-                    player.sendMessage(Component.text("The garage cannot recall your vehicle to this rail safely.", NamedTextColor.RED));
+                        rail.getChunk().isLoaded(), clearSpace)
+                        || cart.getPassengers().stream().anyMatch(passenger -> !passenger.equals(player))) {
+                    player.sendMessage(Component.text("The garage cannot recall your vehicle to this rail safely while it is occupied or the destination is unsafe.", NamedTextColor.RED));
                     return false;
                 }
-                if (!cart.teleport(spawn) || !cart.addPassenger(player)) {
+                Location previousLocation = cart.getLocation().clone();
+                if (!cart.teleport(spawn)) {
                     player.sendMessage(Component.text("Your existing minecart could not be recalled safely.", NamedTextColor.RED));
+                    return false;
+                }
+                if (!cart.addPassenger(player)) {
+                    cart.teleport(previousLocation);
+                    player.sendMessage(Component.text("Your existing minecart could not seat you; its previous location was restored.", NamedTextColor.RED));
                     return false;
                 }
                 player.sendMessage(Component.text("Your existing minecart was recalled to this clear rail.", NamedTextColor.GREEN));
