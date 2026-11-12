@@ -2831,6 +2831,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             details.add(legacy(NamedTextColor.YELLOW, "") + Math.max(0L,
                     progress.nextLevelAt() - progress.experience()) + " XP to next level");
         }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.PICKAXE) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Mining XP bonus: "
+                    + Math.round(mastery.miningExperienceBonus(progress) * 1000.0D) / 10.0D + "%");
+        }
         if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.SWORD
                 || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.AXE) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Melee damage bonus: "
