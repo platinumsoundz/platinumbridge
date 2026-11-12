@@ -506,7 +506,7 @@ public final class CommunityService implements Listener {
         if(reporter==null||target==null||reporter.getUniqueId().equals(target))return;
         if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)){reporter.sendMessage("§cPlayer reports are unavailable.");return;}
         long last=load().getLong("report-cooldowns."+reporter.getUniqueId(),0L);
-        if(last>0L&&System.currentTimeMillis()-last<30_000L){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
+        if(ReportCooldownRules.isActive(last,System.currentTimeMillis(),30_000L)){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
         pendingMail.remove(reporter.getUniqueId());pendingReports.put(reporter.getUniqueId(),target);
         reporter.sendMessage("§eType a factual report reason in chat (10–300 characters), or type cancel.");
     }
@@ -519,7 +519,7 @@ public final class CommunityService implements Listener {
         long now=System.currentTimeMillis();
         String cooldownPath="report-cooldowns."+reporter.getUniqueId();
         long last=y.getLong(cooldownPath,0L);
-        if(last>0L&&now-last<30_000L)return false;
+        if(ReportCooldownRules.isActive(last,now,30_000L))return false;
         List<Map<?,?>> old=y.getMapList("reports");
         if(old.size()>=1000)return false;
         String id=UUID.randomUUID().toString();Map<String,Object> row=new LinkedHashMap<>();
