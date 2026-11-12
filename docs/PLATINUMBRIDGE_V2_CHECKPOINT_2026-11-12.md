@@ -148,3 +148,10 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - The gated dungeon feature is a three-wave existing-terrain challenge owned by QuestModule, not a separate isolated-instance module.
 - Selected Platinum-owned teleports use a five-second interruptible countdown; Wayfinder is not complete.
 - V2-01 remains IN PROGRESS; no build/test/runtime or live-server action was performed.
+
+
+## V2-01 progress update — Part 8 (2026-11-12)
+
+Added [Part 8 — Feature Evidence and Acceptance Baselines](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md). Source and authored test evidence is mapped for character build/specialisation, independent skills, professions/gathering, item identity, mob profile/scaling, survival/environment, quests/dialogue, dungeon wave challenges, Atlas waypoint storage and spawn-village editing. The audit records precise limitations and implementation acceptance baselines. Character build and skill progression engines have coherent foundations; several broader verticals remain partial. Dungeon wave challenges are not represented as instanced dungeons. No tests/build/runtime were run. V2-01 remains IN PROGRESS.
+
+**Latest documentation commit at this checkpoint refresh:** pending final verification after the sequential document updates below.
