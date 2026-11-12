@@ -315,3 +315,8 @@ The new owner-facing 12-phase roadmap uses a simpler product-domain numbering. I
 This does not renumber or replace the existing technical V2 phases/batches. The detailed technical plan's formal Phase 2 remains player identity/profile/onboarding; preserve its historical numbering and dependencies. The active owner-facing Phase 2 source/design work is tracked in [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md).
 
 The initial source inventory is complete for the main XP, skill, character-build, prestige, progression-award, profile-storage, UI/command and leaderboard foundations. Phase 2 is estimated at 15%; this is not implementation or verification progress. No build, tests, runtime, merge, deployment or live-server work is authorised by this documentation update.
+
+
+### Phase 2 source audit continuation — reward-source mapping (2026-11-12)
+
+The Phase 2 audit now also covers fixed starter quest rewards, daily/weekly/monthly challenge rewards, Event Director participation XP, boss contribution calculations and staff XP/level adjustments. Quest/challenge/event XP uses `ProfileRewardTransaction`; progression movement/mob rewards use `RewardTransactionLedger`; staff adjustments use direct save-and-rollback logic. A single reward contract or explicit transaction ownership rules are still required. Phase 2 estimate is 20%, source/design only.
