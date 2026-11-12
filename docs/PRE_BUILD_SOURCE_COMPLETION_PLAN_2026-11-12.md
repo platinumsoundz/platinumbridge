@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `4e2e34a5fd4a778c4a87d1ea44ed9d40dc1c4c42`  
+**Latest reviewed head:** `c4f3da4821b58bddd939066609023ef89d5c5acf`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 > **Owner scope decision (2026-11-12):** Complete and stabilise the source that already exists; do not broaden the plugin with new feature catalogues or new standalone gameplay systems during this pass. New vertical expansion work listed under P1/P2 (for example a new full SellGUI, currency-enabled trading, wider guild storage/social workflows, new banking journeys and advanced admin casework) is deferred to a later phase. Existing implementations should be connected, corrected, documented and safely disabled where incomplete. This does not waive the current P0 source review, automated test-source coverage, or the later consolidated build and disposable Paper acceptance. Trade remains disabled until its escrow passes restart/duplication acceptance. No build, deployment, merge or release is authorised by this scope decision.
@@ -34,6 +34,15 @@ The source tree also contains dedicated services for the economy journal, market
 
 This is meaningful implementation, but a module/class existing or being registered is not proof that every player journey is complete. The source still needs end-to-end wiring, persistence/recovery, permissions, UI, configuration and runtime acceptance checks.
 
+
+## 2A. Branch and pull-request consolidation
+
+The current repository audit found 13 branches and seven open PRs. The working source branch is 521 commits ahead of `feature/standalone-core` and 0 behind, but is not merged. PR #3 → #4 → #9 form a stacked build-foundation chain; PR #7 and #8 are diverged historical branches 426 commits behind their base; PR #1 and #2 are older documentation branches behind `master`.
+
+The exact branch list, PR states, ahead/behind counts and recommended reconciliation order are recorded in [Branch and Pull Request Audit](BRANCH_AND_PR_AUDIT_2026-11-12.md).
+
+No PR was merged or closed, and no branch was deleted or force-updated. Do not merge the 521-commit source delta or attempt wholesale merges of #7/#8. Reconcile unique changes first, complete the source pass, then request explicit approval for the target branch and merge sequence. Build/test evidence must be produced against the exact consolidated candidate before release/deployment decisions.
+
 ## 3. Consolidated priority plan
 
 ### P0 — Complete and connect the existing foundations
@@ -44,7 +53,8 @@ These are the first things to finish because other systems depend on them or pla
 |---|---|---|
 | Profiles and persistence | Profile, property, shop, Atlas, community, event, marketplace, economy and reward persistence reject symlinked data paths at audited primary/backup/temp boundaries. Profiles and reward ledgers enforce 16 MiB bounds and bounded backup recovery. | Continue auditing every write path, schema version, migration, quit/shutdown behaviour and offline-player updates. Symlink and size regression test source is committed for the audited stores but remains unexecuted. |
 | Module lifecycle/readiness | Safe registration, dependency validation, stable dependency-resolved startup ordering, reverse actual-order shutdown, diagnostics and runtime health monitor exist. All 33 registered modules now have explicit config defaults. | Continue checking every module's enabled/disabled/unavailable/failed reason and ensure failures do not leave clickable dead features or half-registered listeners. Ordering and module-config regression test source is committed but unexecuted. |
-| Nether Star menus | Large native menu implementation and many feature routes exist. | Complete a route-by-route click audit: back/close, pagination, empty states, permission denial, disabled reasons, item movement, inventory close and Bedrock-safe interaction. Keep player inventory hidden on ordinary menus; use the 54-slot main hub and 27-slot transfer menus as owner acceptance requirements. |
+| Nether Star menus | Main menu has been reorganised into spaced 54-slot categories. Jobs & Professions is a direct main-menu entry, removed from the Skills page; skill/profession icons and page summaries are more specific. | Finish route-by-route static audit, then verify back/close, pagination, empty states, permissions, disabled reasons and Java/Bedrock interaction in Paper acceptance. The new UI is source-only and unverified. See [Menu Action Matrix](MENU_ACTION_MATRIX.md). |
+| Teleport safety | Shared five-second countdown now covers Platinum-owned spawn, property home/public visit and accepted player-to-player teleports. | Verify move/damage/combat-tag/disconnect/competing-teleport cancellation and destination revalidation on a disposable Paper server. Third-party plugin teleports are not intercepted; integrations must opt into the shared service. Source-only and unverified. |
 | HUD/scoreboard | HUD coordinator and sidebar/action-bar/boss-bar systems exist; thirst and stamina occupy fixed rows above the rotating PLAYER/SURVIVAL panel. Missing SurvivalModule references no longer fabricate default resource values. | Retain the fixed resource rows when the Survival module/features are available; continue validating channel priority, cleanup, line limits and scoreboard coexistence. Focused availability test source is committed but unexecuted. |
 | Platform support | Provider-neutral identity resolver and pack metadata/builders exist. Optional-provider runtime/linkage failures are isolated; malformed provider IDs and duplicate registrations are rejected. No built-in Geyser/Floodgate provider is currently registered, so identity safely remains UNKNOWN without an external provider. | Define the Java/Bedrock capability matrix. Do not advertise unsupported item/UI/input behaviour. Add an optional Geyser/Floodgate adapter only against a verified supported API; preserve Paper-only operation when absent. Provider fallback test source is committed but unexecuted. |
 | Item identity and transactions | Native persistent item IDs and content IDs, economy journal, marketplace escrow/settlement and receipts exist. Metadata IDs are validated on read; economy, marketplace and reward ledgers reject symlinked primary/backup paths and enforce bounded, validated recovery. | Continue the transaction audit: save-before-consume, idempotency, duplicate delivery, restart recovery, rollback and failure compensation across every currency/item transaction. Identity and storage-path regression test source is committed but unexecuted. |
