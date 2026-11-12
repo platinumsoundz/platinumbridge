@@ -110,7 +110,7 @@ Platinum-owned spawn, property-home/public-property and accepted player-to-playe
 
 - The open inventory is closed as soon as the countdown begins.
 - The player is told to stay still; an action-bar countdown runs for five seconds.
-- Any movement, positive damage event, disconnect, competing teleport or active combat tag cancels the pending move.
+- Any movement, positive damage event, opening an inventory, disconnect, competing teleport or active combat tag cancels the pending move.
 - The destination is checked again at the end of the countdown, and the teleport only occurs if the safety check still passes.
 - The player is never moved on a failed or cancelled countdown.
 
