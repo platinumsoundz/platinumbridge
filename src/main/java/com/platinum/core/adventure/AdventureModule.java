@@ -39,6 +39,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private Platinum plugin;
     private NamespacedKey petKey;
     private NamespacedKey petOwnerKey;
+    private NamespacedKey petInstanceKey;
     private String activeActivityTarget;
     private long activeActivityToken;
     private long activeActivityEndsAt;
@@ -53,6 +54,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         plugin = (Platinum) context.plugin();
         petKey = new NamespacedKey(plugin, "platinum_companion");
         petOwnerKey = new NamespacedKey(plugin, "platinum_companion_owner");
+        petInstanceKey = new NamespacedKey(plugin, "platinum_companion_instance");
         context.registerListener(this);
         nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
         context.runTaskTimer(this::tickActivity, 1200L, 1200L);
@@ -69,26 +71,35 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public void onTame(EntityTameEvent event) {
         if (!enabled("pets.enabled") || !(event.getOwner() instanceof Player owner)
                 || !(event.getEntity() instanceof Tameable tameable)) return;
-        int limit = clamp(plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3), 1, 10);
+        int limit = CompanionRosterRules.clampLimit(
+                plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));
         PlayerProfile profile = null;
         long previousActive = 0L, previousTamed = 0L;
+        java.util.UUID instanceId = null;
         try {
             profile = profile(owner);
             previousActive = profile.longStatistic("adventure.pets.active");
             previousTamed = profile.longStatistic("adventure.pets.tamed");
-            if (previousActive >= limit) {
+            int recordedActive = CompanionRoster.activeCount(profile);
+            if (recordedActive >= limit || previousActive >= limit) {
                 event.setCancelled(true);
                 owner.sendMessage(Component.text("Your companion limit is " + limit + ". Sneak-interact with a companion while holding shears to release it from your Platinum roster.", NamedTextColor.RED));
                 return;
             }
-            profile.setLongStatistic("adventure.pets.active", previousActive + 1L);
+            var instance = CompanionRoster.register(profile, tameable.getUniqueId(),
+                    tameable.getType().name(), limit);
+            instanceId = instance.instanceId();
+            profile.setLongStatistic("adventure.pets.active", Math.max(previousActive, recordedActive) + 1L);
             profile.setLongStatistic("adventure.pets.tamed", previousTamed + 1L);
             save(owner, profile);
-            tameable.getPersistentDataContainer().set(petKey, PersistentDataType.BYTE, (byte) 1);
-            tameable.getPersistentDataContainer().set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
-            owner.sendMessage(Component.text("Companion registered. Sneak and interact with your companion to make it sit or follow.", NamedTextColor.GREEN));
+            var data = tameable.getPersistentDataContainer();
+            data.set(petKey, PersistentDataType.BYTE, (byte) 1);
+            data.set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
+            data.set(petInstanceKey, PersistentDataType.STRING, instanceId.toString());
+            owner.sendMessage(Component.text("Companion registered in your saved roster. Sneak-interact with shears to release it.", NamedTextColor.GREEN));
         } catch (RuntimeException failure) {
             if (profile != null) {
+                if (instanceId != null) CompanionRoster.remove(profile, instanceId);
                 profile.setLongStatistic("adventure.pets.active", previousActive);
                 profile.setLongStatistic("adventure.pets.tamed", previousTamed);
             }
@@ -103,8 +114,13 @@ public final class AdventureModule implements PlatinumModule, Listener {
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
+        String instance = data.get(petInstanceKey, PersistentDataType.STRING);
         try {
             PlayerProfile profile = profile(UUID.fromString(owner));
+            if (instance != null) {
+                try { CompanionRoster.remove(profile, UUID.fromString(instance)); }
+                catch (IllegalArgumentException ignored) { }
+            }
             profile.setLongStatistic("adventure.pets.active",
                     Math.max(0L, profile.longStatistic("adventure.pets.active") - 1L));
             profile.setLongStatistic("adventure.pets.tamed",
@@ -115,6 +131,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
         data.remove(petKey);
         data.remove(petOwnerKey);
+        data.remove(petInstanceKey);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -123,13 +140,21 @@ public final class AdventureModule implements PlatinumModule, Listener {
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
+        String instance = data.get(petInstanceKey, PersistentDataType.STRING);
         try {
-            PlayerProfile profile = profile(UUID.fromString(owner));
+            UUID ownerId = UUID.fromString(owner);
+            PlayerProfile profile = profile(ownerId);
+            if (instance != null) {
+                try { CompanionRoster.setState(profile, UUID.fromString(instance), CompanionRoster.State.DECEASED); }
+                catch (IllegalArgumentException missingRecord) {
+                    plugin.getLogger().warning("Companion death had no matching durable roster record for " + tameable.getUniqueId());
+                }
+            }
             profile.setLongStatistic("adventure.pets.active",
                     Math.max(0L, profile.longStatistic("adventure.pets.active") - 1L));
             save(profile);
-            Player onlineOwner = plugin.getServer().getPlayer(UUID.fromString(owner));
-            if (onlineOwner != null) onlineOwner.sendMessage(Component.text("One of your registered companions has died.", NamedTextColor.RED));
+            Player onlineOwner = plugin.getServer().getPlayer(ownerId);
+            if (onlineOwner != null) onlineOwner.sendMessage(Component.text("One of your registered companions has died. Its record remains in your roster history.", NamedTextColor.RED));
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Companion death could not update its owner profile: " + failure.getMessage());
         }
@@ -153,15 +178,20 @@ public final class AdventureModule implements PlatinumModule, Listener {
             try {
                 PlayerProfile profile = profile(player);
                 long previous = profile.longStatistic("adventure.pets.active");
+                String rawInstance = data.get(petInstanceKey, PersistentDataType.STRING);
+                var removed = rawInstance == null ? java.util.Optional.<com.platinum.core.content.ContentInstance>empty()
+                        : CompanionRoster.remove(profile, UUID.fromString(rawInstance));
                 profile.setLongStatistic("adventure.pets.active", Math.max(0L, previous - 1L));
                 try {
                     save(player, profile);
                 } catch (RuntimeException failure) {
                     profile.setLongStatistic("adventure.pets.active", previous);
+                    removed.ifPresent(profile::addContentInstance);
                     throw failure;
                 }
                 data.remove(petKey);
                 data.remove(petOwnerKey);
+                data.remove(petInstanceKey);
                 player.sendMessage(Component.text("Companion released from your Platinum roster. Vanilla ownership remains unchanged.", NamedTextColor.YELLOW));
             } catch (RuntimeException failure) {
                 player.sendMessage(Component.text("The companion could not be released because your profile could not be saved.", NamedTextColor.RED));
