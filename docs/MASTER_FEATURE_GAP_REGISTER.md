@@ -227,10 +227,10 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Native claims | Planned | Chunk/region ownership, claim limits, trust, permissions and expiry policy. |
-| Container/door protection | Planned | Explicit interaction matrix and bypass tests. |
-| Chunk access roles | Planned | Owner, trusted, member, visitor and staff policy. |
-| Public/private regions | Planned | Access flags and safe default behaviour. |
+| Native claims | Partially implemented | Profile-backed property claims, trust, public visits, safe homes and furniture protection exist; broader chunk access roles, expiry, land lifecycle and runtime boundary acceptance remain. |
+| Container/door protection | Partially implemented | Claim trust and furniture ownership protections exist; complete container/door/explosion/piston interaction matrix and bypass acceptance remain. |
+| Chunk access roles | Partially implemented | Owner/trusted-builder and public-visit checks exist; richer member/visitor roles and cross-plugin protection parity remain. |
+| Public/private regions | Partially implemented | Private claims and public-visit policy exist; broader region flags and acceptance remain. |
 | Land sale/rental | Planned | Escrow, ownership transfer, expiry and claim data recovery. |
 | Towns / town roles | Planned | Shared ownership, taxes/upkeep and member permissions. |
 | Anti-grief audit | Planned | Record actor/action/location with bounded storage and staff search. |
@@ -241,30 +241,30 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Homes / warps | Planned | Limits, permissions, cooldowns, safe destinations and GUI. |
-| Teleport requests | Planned | Accept/deny, expiry, movement cancellation and anti-abuse. |
+| Homes / warps | Partially implemented | Property home and public-visit destinations have safe loaded-chunk/world-border/hazard checks; general multi-home/warp catalogue remains. |
+| Teleport requests | Implemented in source (verification open) | Consent-based requests have expiry, cooldown, capacity, combat-tag and safe-destination checks; requests are intentionally ephemeral and clear on disconnect. |
 | Kits | Planned | Cooldowns, permission, item identity and delivery recovery. |
-| Messaging / ignore | Planned | Private messages, block/mute, privacy and Bedrock-safe input. |
-| Mail / notifications | Planned | Durable inbox, clear/read state and delivery status. |
+| Messaging / ignore | Planned | No complete private-message/friend-block player workflow was confirmed in this audit; check existing command routes before adding one. |
+| Mail / notifications | Partially implemented | Durable text inbox, message read-state, marketplace item parcels and delivery receipts exist; general offline item/currency parcels and notification preferences remain. |
 | Holograms / displays | Deferred / decision required | Native displays only if scope is justified; avoid conflicts with specialist display plugins. |
-| Placeholder bridge | Planned | Native Platinum placeholders first; optional external PlaceholderAPI adapter. |
+| Placeholder bridge | Partially implemented | Internal native Platinum placeholder resolver exists; optional external PlaceholderAPI adapter and full placeholder catalogue remain. |
 
 ## 12. Administration, moderation and operations
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Event Director admin UI | Planned | Preview, schedule, start, stop, pause, intensity, region and audit. |
+| Event Director admin UI | Partially implemented | Staff commands support preview/schedule/start/pause/resume/cancel and the Nether Star page exposes the master toggle; a full in-menu event editor remains. |
 | Boss/elite management | Planned | Spawn templates, inspect, despawn, loot preview and permissions. |
 | Player inspection | Planned | Profile, progression, inventory identity and history with privacy/audit controls. |
-| Economy investigation | Planned | Ledger search, reversals/refunds and immutable audit; no silent balance edits. |
+| Economy investigation | Partially implemented | Staff analytics and read-only reconciliation/transaction signals exist; searchable ledger casework and audited reversal/refund workflow remain. |
 | Shop/auction moderation | Planned | Remove listing, freeze settlement, refund and audit. |
 | Item recovery | Planned | Admin recovery workflow with source, owner, reason and duplicate prevention. |
-| Reports / staff inbox | Planned | Player reports, assignment, notes, status and audit. |
+| Reports / staff inbox | Partially implemented | Player reports, paged review, resolution and moderation history exist; assignment/notes workflow and full runtime acceptance remain. |
 | Punishments / appeals | Deferred / integration | Define moderation scope; mature external moderation/permissions may remain specialist infrastructure. |
 | World/event configuration | Planned | Validated presets, previews, bounded regions and safe rollback. |
 | Performance dashboard | Planned | Tick/task/entity budgets, queue sizes, module health and warnings. |
 | Config editor | Planned | Read/validate/preview/reset with permission and audit; no unsafe live reload. |
-| Staff action audit | Planned | Actor, action, target, reason, timestamp and before/after where safe. |
+| Staff action audit | Partially implemented | Sensitive moderation/config/economy actions use audit foundations; complete action coverage and review UI remain. |
 | Backup/restore tooling | External infrastructure / integration | Use host/server backup capability; document and rehearse restore. |
 
 ## 13. Release and verification backlog
