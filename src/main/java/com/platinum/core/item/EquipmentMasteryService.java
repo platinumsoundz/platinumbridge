@@ -11,7 +11,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -134,7 +134,7 @@ public final class EquipmentMasteryService implements Listener {
         if (category != null && category != Category.SWORD && category != Category.BOW
                 && category != Category.CROSSBOW && category != Category.ARMOUR
                 && suitableForBlock(category, event.getBlock().getType())) {
-            award(tool, 1L, event.getPlayer(), category);
+            award(tool, 1L, event.getPlayer(), category, -1);
         }
     }
 
@@ -167,18 +167,21 @@ public final class EquipmentMasteryService implements Listener {
             ItemStack weapon = player.getInventory().getItemInMainHand();
             Category category = category(weapon);
             if (category == Category.SWORD || category == Category.AXE) {
-                award(weapon, 2L, player, category);
+                award(weapon, 2L, player, category, -1);
             }
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onProjectileHit(ProjectileHitEvent event) {
-        if (!enabled() || event.getHitEntity() == null || !(event.getEntity().getShooter() instanceof Player player)) return;
-        ItemStack weapon = player.getInventory().getItemInMainHand();
+    public void onBowShot(EntityShootBowEvent event) {
+        if (!enabled() || !(event.getEntity() instanceof Player player)) return;
+        org.bukkit.inventory.EquipmentSlot hand = event.getHand();
+        ItemStack weapon = hand == org.bukkit.inventory.EquipmentSlot.OFF_HAND
+                ? player.getInventory().getItemInOffHand()
+                : player.getInventory().getItemInMainHand();
         Category category = category(weapon);
         if (category == Category.BOW || category == Category.CROSSBOW) {
-            award(weapon, 2L, player, category);
+            award(weapon, 2L, player, category, -1);
         }
     }
 
@@ -200,8 +203,11 @@ public final class EquipmentMasteryService implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onArmourUse(EntityDamageEvent event) {
         if (!enabled() || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
-        for (ItemStack armour : player.getInventory().getArmorContents()) {
-            if (category(armour) == Category.ARMOUR) award(armour, 1L, player, Category.ARMOUR);
+        ItemStack[] armour = player.getInventory().getArmorContents();
+        for (int slot = 0; slot < armour.length; slot++) {
+            if (category(armour[slot]) == Category.ARMOUR) {
+                award(armour[slot], 1L, player, Category.ARMOUR, slot);
+            }
         }
     }
 
@@ -216,7 +222,7 @@ public final class EquipmentMasteryService implements Listener {
         }
     }
 
-    private void award(ItemStack item, long amount, Player player, Category expected) {
+    private void award(ItemStack item, long amount, Player player, Category expected, int armourSlot) {
         if (item == null || item.getAmount() != 1 || category(item) != expected || amount <= 0L) return;
         ItemStack before = item.clone();
         ItemMeta meta = item.getItemMeta();
@@ -245,25 +251,18 @@ public final class EquipmentMasteryService implements Listener {
             player.sendMessage("§6Equipment mastery increased! §e" + expected.name().toLowerCase(Locale.ROOT)
                     + " §7reached level §a" + afterLevel + "§7.");
         }
-        persistItem(player, item, before, expected);
+        persistItem(player, item, armourSlot);
     }
 
-    private static void persistItem(Player player, ItemStack updated, ItemStack previous, Category category) {
-        if (category == Category.ARMOUR) {
+    private static void persistItem(Player player, ItemStack updated, int armourSlot) {
+        if (armourSlot >= 0) {
             ItemStack[] armour = player.getInventory().getArmorContents();
-            for (int index = 0; index < armour.length; index++) {
-                ItemStack current = armour[index];
-                if (current != null && (current == updated || current.isSimilar(previous))) {
-                    armour[index] = updated;
-                    player.getInventory().setArmorContents(armour);
-                    return;
-                }
+            if (armourSlot < armour.length) {
+                armour[armourSlot] = updated;
+                player.getInventory().setArmorContents(armour);
             }
         } else {
-            ItemStack current = player.getInventory().getItemInMainHand();
-            if (current != null && (current == updated || current.isSimilar(previous))) {
-                player.getInventory().setItemInMainHand(updated);
-            }
+            player.getInventory().setItemInMainHand(updated);
         }
     }
 
