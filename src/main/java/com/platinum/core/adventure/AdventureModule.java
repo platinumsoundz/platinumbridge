@@ -115,18 +115,28 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
         String instance = data.get(petInstanceKey, PersistentDataType.STRING);
+        PlayerProfile profile = null;
+        long previousActive = 0L, previousTamed = 0L;
+        com.platinum.core.content.ContentInstance removed = null;
         try {
-            PlayerProfile profile = profile(UUID.fromString(owner));
+            profile = profile(UUID.fromString(owner));
+            previousActive = profile.longStatistic("adventure.pets.active");
+            previousTamed = profile.longStatistic("adventure.pets.tamed");
             if (instance != null) {
-                try { CompanionRoster.remove(profile, UUID.fromString(instance)); }
+                try { removed = CompanionRoster.remove(profile, UUID.fromString(instance)).orElse(null); }
                 catch (IllegalArgumentException ignored) { }
             }
-            profile.setLongStatistic("adventure.pets.active",
-                    Math.max(0L, profile.longStatistic("adventure.pets.active") - 1L));
-            profile.setLongStatistic("adventure.pets.tamed",
-                    Math.max(0L, profile.longStatistic("adventure.pets.tamed") - 1L));
+            profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
+            profile.setLongStatistic("adventure.pets.tamed", Math.max(0L, previousTamed - 1L));
             save(profile);
         } catch (RuntimeException failure) {
+            if (profile != null) {
+                if (removed != null && profile.contentInstance(removed.instanceId()).isEmpty()) {
+                    profile.addContentInstance(removed);
+                }
+                profile.setLongStatistic("adventure.pets.active", previousActive);
+                profile.setLongStatistic("adventure.pets.tamed", previousTamed);
+            }
             plugin.getLogger().warning("Cancelled companion taming rollback failed: " + failure.getMessage());
         }
         data.remove(petKey);
