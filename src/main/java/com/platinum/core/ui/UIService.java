@@ -51,7 +51,8 @@ public final class UIService implements AutoCloseable {
 
     public boolean actionBarOwned(Player player, String ownerId, String text,
                                   int priority, long durationTicks) {
-        if (!plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)) return false;
+        if (!plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)
+                || !featureEnabled("hud.action-bars")) return false;
         return put(player, UIChannel.ACTION_BAR, ownerId, text, "", priority, durationTicks);
     }
 
@@ -81,7 +82,8 @@ public final class UIService implements AutoCloseable {
         if (closed || player == null || !player.isOnline() || durationTicks < 1
                 || ownerId == null || ownerId.isBlank()
                 || !plugin.getConfig().getBoolean("core.hud.enabled", true)
-                || !plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)) return false;
+                || !plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)
+                || !featureEnabled("hud.boss-bars")) return false;
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(color, "color");
         Objects.requireNonNull(style, "style");
@@ -248,6 +250,14 @@ public final class UIService implements AutoCloseable {
     private static void clearVisible(Player player, UIChannel channel) {
         if (channel == UIChannel.ACTION_BAR) player.sendActionBar(Component.empty());
         else if (channel == UIChannel.TITLE) player.clearTitle();
+    }
+
+    private boolean featureEnabled(String featureId) {
+        if (plugin instanceof com.platinum.Platinum platinum
+                && platinum.getModuleRegistry() != null) {
+            return platinum.getModuleRegistry().isFeatureEnabled(featureId);
+        }
+        return true;
     }
 
     private static Component legacyComponent(String text) {
