@@ -9,6 +9,9 @@ core:
     pets:
       enabled: false
       maximum-per-player: 3
+      stable:
+        # Stabling and retrieval remain opt-in until disposable-server acceptance.
+        enabled: false
     exploration:
       enabled: false
       maximum-biomes: 256
