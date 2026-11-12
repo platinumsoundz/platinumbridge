@@ -34,6 +34,7 @@ on:
 permissions:
   contents: read
 
+# Current consolidation branch is included in the push trigger above for owner-approved verification.
 # Do not cancel a useful build merely because another documentation/code commit lands.
 concurrency:
   group: platinumbridge-paper-build-${{ github.ref }}
