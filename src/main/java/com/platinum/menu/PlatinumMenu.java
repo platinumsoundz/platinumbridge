@@ -1402,9 +1402,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
     private void openPropertyFurniture(Player player){
         Inventory inventory=createInventory(MenuPage.PROPERTY_FURNITURE,legacy(NamedTextColor.DARK_GREEN, "")+"Property Furniture");
-        inventory.setItem(10,button(Material.OAK_STAIRS,legacy(NamedTextColor.GREEN, "")+"Wooden Chair","Consumes one Oak Stairs item.","Aim at a block inside your property and click."));
-        inventory.setItem(12,button(Material.OAK_SLAB,legacy(NamedTextColor.GREEN, "")+"Wooden Table","Consumes one Oak Slab item.","Aim at a block inside your property and click."));
-        inventory.setItem(14,button(Material.LANTERN,legacy(NamedTextColor.GREEN, "")+"Lantern","Consumes one Lantern item.","Aim at a block inside your property and click."));
+        inventory.setItem(10,button(Material.OAK_STAIRS,legacy(NamedTextColor.GREEN, "")+"Wooden Chair","Consumes one Oak Stairs item.","Select this, close the menu, then right-click a block inside your property."));
+        inventory.setItem(12,button(Material.OAK_SLAB,legacy(NamedTextColor.GREEN, "")+"Wooden Table","Consumes one Oak Slab item.","Select this, close the menu, then right-click a block inside your property."));
+        inventory.setItem(14,button(Material.LANTERN,legacy(NamedTextColor.GREEN, "")+"Lantern","Consumes one Lantern item.","Select this, close the menu, then right-click a block inside your property."));
         inventory.setItem(16,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Remove Nearby Furniture","Sneak close to a piece of Platinum furniture and click."));
         inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
