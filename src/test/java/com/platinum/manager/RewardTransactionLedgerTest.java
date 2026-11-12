@@ -54,6 +54,24 @@ class RewardTransactionLedgerTest {
     }
 
     @Test
+    void refusesRewardLedgerInsideSymlinkedParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real-rewards");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-rewards");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        RewardTransactionLedger unsafe = new RewardTransactionLedger(linked,
+                Logger.getLogger("reward-ledger-test"));
+        assertFalse(unsafe.isAvailable());
+        assertEquals(RewardTransactionLedger.BeginResult.UNAVAILABLE, unsafe.begin("reward:blocked"));
+        assertFalse(Files.exists(real.resolve("reward-transactions.yml")));
+    }
+
+    @Test
     void persistsTransactionStatesAndPreventsDuplicateBeginAfterReload() {
         String id = "platinum:quest:player:intro";
         assertEquals(RewardTransactionLedger.BeginResult.STARTED, ledger().begin(id));
