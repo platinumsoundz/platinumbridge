@@ -325,3 +325,10 @@ V2-02C2 remains for richer readiness/health and server-profile/first-run foundat
 Added a typed IdentityKey contract for player, content definition, item, content instance, world, server and server-scoped player identities. Existing systems remain authoritative and receive additive adapters. No persisted identifier formats or player data were migrated. The current model remains one player profile/character per UUID; client platform detection is not the same as cross-server identity.
 
 Unit tests were authored and a limited local JDK21 smoke compile/run passed for player/content/item/network-player serialization. Full Java25/Paper CI remains unverified because GitHub Actions jobs fail before runner steps begin. Next: V2-03B shared schema/migration contracts, then V2-03C transaction/idempotency contracts.
+
+
+## V2-03B checkpoint — shared schema migration contract
+
+Added a reusable YAML migration chain that validates contiguous schema steps and applies migrations only in memory. The store remains responsible for safe primary/backup loading and atomic persistence. Existing PlayerProfile schema version 6, economy journal record versions and other store formats have not been changed or migrated.
+
+Unit tests were authored. Full Java25/Paper CI remains unverified because GitHub Actions jobs fail before runner steps begin. Next: V2-03C transaction/idempotency and multi-store recovery contracts.

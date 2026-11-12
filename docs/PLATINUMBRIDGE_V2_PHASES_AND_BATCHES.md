@@ -66,7 +66,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Status: IN PROGRESS — V2-03A typed identity contract implemented; full CI verification pending.** See [V2-03A Canonical Identity Contract](PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md).
 
 - **V2-03A (implemented-unverified):** typed cross-domain IdentityKey for player, content, item, content-instance, world, server and server-scoped player identities, with additive adapters to existing profile/content/item/world types.
-- **V2-03B:** shared schema version and migration contracts, backup/restore and migration validation.
+- **V2-03B (implemented-unverified):** reusable YAML schema migration chain with contiguous N-to-N+1 steps, version validation and in-memory-only transforms. Existing stores are not migrated yet.
 - **V2-03C:** transaction/idempotency contracts for rewards, economy, inventory, mail and multi-store workflows.
 - Standardise player profile, character, content identity, item identity, world identity and network identity.
 - Standardise schema versioning, migrations, atomic persistence, backup/restore, file bounds and recovery.

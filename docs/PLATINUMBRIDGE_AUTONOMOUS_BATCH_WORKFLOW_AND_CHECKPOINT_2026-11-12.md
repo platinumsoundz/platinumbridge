@@ -233,7 +233,8 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 - **V2-02B:** HUD and Atlas feature gates migrated; dedicated listener registration is feature-aware.
 - **V2-02C1:** read-only feature readiness and module dependency-impact diagnostics added.
 - **V2-02:** source implementation complete (V2-02A/B/C1); full CI verification pending. Server presets/first-run setup moved to V2-07A.
-- **V2-03A:** typed IdentityKey contract and adapters implemented; limited JDK21 smoke check passed; full project CI pending.
+- **V2-03A:** typed IdentityKey contract and adapters implemented; limited JDK21 smoke check passed.
+- **V2-03B:** reusable in-memory YAML schema migration chain implemented; tests authored; full project CI pending.
 - **Owner-facing RPG Phase 2:** 37% source-audit/design progress.
 - **HUD:** native XP-bar overlay is only a proposal; real vanilla XP must remain untouched. Verify display-only Paper API before any implementation.
 - **Compass:** Atlas private waypoints can set the compass target; landmarks currently have discovery but no confirmed navigation selector; player-finding compass path still needs a repository-wide trace.
@@ -244,6 +245,6 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 
 ### Exact resume point
 
-Resume with V2-03B: establish shared schema-version/migration/backup contracts against existing PlayerProfile, economy, Atlas and other stores without changing persisted formats; then V2-03C transaction/idempotency contracts and V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
+Resume with V2-03C: define shared transaction/idempotency and multi-store recovery contracts against existing reward, economy, inventory, mail, marketplace and property flows. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
 
 **Source implementation and CI build/test are authorised for the planned batches on this active branch. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**
