@@ -1,0 +1,89 @@
+# PlatinumBridge V2 — Universal Feature Register
+
+**Version:** V2  
+**Purpose:** stable index for auditing every capability in the approved V2 catalogue against actual source and acceptance evidence.  
+**Current register state:** initial module-level index created; detailed per-feature source audit is Batch V2-01 and remains pending.
+
+## Status definitions
+
+- **Audit pending:** not yet individually reconciled against source, registration, configuration, UI, permissions, persistence and tests.
+- **Missing:** no meaningful implementation found.
+- **Partial:** a foundation exists but the complete journey is not present.
+- **Implemented (unverified):** relevant source exists and is wired, but build/runtime/feature evidence is incomplete.
+- **Build verified:** exact commit passed the documented clean build and automated tests.
+- **Runtime verified:** exact commit passed clean Paper startup/shutdown and lifecycle checks.
+- **Feature verified:** player/staff acceptance criteria passed, including important failure cases.
+- **External infrastructure:** intentionally remains outside PlatinumBridge.
+- **Adapter candidate:** optional integration to a specialist provider.
+- **Content-pack candidate:** best supplied as data/definitions rather than core code.
+- **Deferred / decision required:** requires further design or Owner decision.
+
+A status must never be promoted based only on a class name, menu item, configuration key, README statement or successful compilation.
+
+## Required fields for every detailed feature record
+
+Feature ID; module; feature; source status; source paths; registration path; benchmark/reference; dependencies; configuration scope (global/module/feature/profile/world/region/player/permission/provider); implementation route (native/adapter/content pack/external/deferred); edition (undecided; do not lock features); priority; permission/capability; persistence/recovery; Java/Bedrock capability; performance limits; automated tests; manual acceptance criteria; known limitations; rollback/migration notes; evidence commit.
+
+## Module-level register
+
+| ID | Module / capability family | V2 catalogue coverage | Existing source baseline | V2 route | Priority | Detailed audit |
+|---|---|---|---|---|---|---|
+| CORE-00 | Core lifecycle, modules and profiles | Lifecycle, dependencies, readiness, presets, emergency disable | Module registry and dependency/readiness foundations exist; 33 registered modules have explicit defaults | Native | Foundation | Pending V2-01 |
+| CORE-01 | Player identity, profiles and persistence | Profiles, privacy, schemas, migration, backups, recovery, import/export | UUID profiles and multiple hardened stores exist; full migration/restart matrix remains unverified | Native | Foundation | Pending V2-01 |
+| CORE-02 | Permissions, capabilities and audit | Roles, fine-grained access, action audit and staff boundaries | Capability service, admin/moderation and audit foundations exist | Native + optional adapter | Foundation | Pending V2-01 |
+| CORE-03 | Shared services and developer API | Event bus, service registry, contracts, placeholders, APIs | Several shared services and internal placeholders exist; public versioned API is a future gap | Native | Foundation | Pending V2-01 |
+| CORE-04 | Configuration and diagnostics | Validation, presets, migration, dependency viewer, health and rollback | Extensive config, diagnostics and recovery foundations exist | Native | Foundation | Pending V2-01 |
+| PLAYER-01 | Character, profile and progression | Levels, attributes, skills, classes, prestige, builds, ranks and leaderboards | Levels, 11 skills, professions, character-build tree, specialisations, respec/prestige foundations exist | Native | Essential | Pending V2-01 |
+| COMBAT-01 | Combat and abilities | Melee/ranged, defence, abilities, magic, status, PvP and training | Combat tags/safe zones, Platinum Sword mastery, elemental and boss foundations exist; broader ability system remains partial | Native | Essential | Pending V2-01 |
+| ITEM-01 | Items, equipment and crafting | Canonical identity, rarity, affixes, sockets, enchants, upgrades, repair, crafting and collections | Item identity, forge/upgrade and equipment foundations exist; broad catalogue is future scope | Native + content pack | Essential | Pending V2-01 |
+| PROF-01 | Professions and gathering | Gathering/crafting jobs, nodes, resource regeneration, contracts and orders | 11 profile-backed professions and some gathering features exist; broad content loops remain partial | Native + content pack | Expansion | Pending V2-01 |
+| SURV-01 | Survival and environment | Needs, injuries, illness, shelter, weather, seasons and hazards | Thirst, stamina, temperature, injuries, medical treatment, Blood Moon and Acid Rain foundations exist | Native | Essential | Pending V2-01 |
+| MOB-01 | Mobs, bosses and ecology | Mob levels, elites, bosses, loot, factions, taming, bestiary and ecology | Mob behaviour/difficulty, boss phase and encounter foundations exist; full authored content/loot remains partial | Native + content pack | Essential | Pending V2-01 |
+| QUEST-01 | Quests and objectives | Quest types, chains, dialogue, journals, sharing and rewards | Quest/objective and reward foundations exist; full authoring and journey audit required | Native + content pack | Essential | Pending V2-01 |
+| NPC-01 | NPC framework and services | Schedules, behaviours, dialogue, shops, menu links and hub roles | Spawn village and NPC-related foundations exist; full reusable NPC system requires audit | Native or adapter | Expansion | Pending V2-01 |
+| WORLD-01 | Exploration and travel | Homes, warps, TPA, RTP, discovery, Wayfinder, dimension travel | Shared safe teleport countdown, property travel and Atlas/exploration foundations exist; broad travel network incomplete | Native | Essential | Pending V2-01 |
+| DUNGEON-01 | Dungeons, instances and arenas | Instances, rooms, matchmaking, bosses, checkpoints and challenges | Dungeon run/encounter coordination foundations exist; full instance lifecycle remains partial | Native + content pack | Expansion | Pending V2-01 |
+| ECON-01 | Economy, shops and markets | Wallet, bank, treasury, shops, auction, escrow, mail, regional pricing | Native journalled economy, shop, marketplace, mailbox, guild bank and trade foundations exist; some flows remain gated/unverified | Native | Essential | Pending V2-01 |
+| SOCIAL-01 | Parties, guilds and factions | Friends, parties, guilds, clans, towns, nations, wars and alliances | Community, guild bank/progression and party/encounter foundations exist; full social journeys need audit | Native | Expansion | Pending V2-01 |
+| LAND-01 | Claims, properties and protection | Claims, trust, flags, housing, rollback and staff inspection | Property/claim and protection foundations exist; full parity and cross-plugin acceptance remain | Native + adapter | Essential | Pending V2-01 |
+| SPAWN-01 | Spawn, onboarding and setup | Wizard, starter village, custom spawn, natural start, NPC hubs and tutorials | Spawn village and setup foundations exist; three-mode setup experience needs audit | Native + content pack | Essential | Pending V2-01 |
+| EVENT-01 | Events and world state | Scheduled/manual events, bosses, invasions, weather, festivals and dynamic state | Event Director, Blood Moon and Acid Rain foundations exist; broad event catalogue remains partial | Native + content pack | Expansion | Pending V2-01 |
+| UI-01 | Menus, HUD and accessibility | Nether Star, menus, sidebar, bars, tab, nametags, holograms, themes and accessibility | Nether Star GUI and HUD coordinator foundations exist; scoreboard/tab/nameplate/hologram parity needs audit | Native + adapter | Foundation | Pending V2-01 |
+| ADMIN-01 | Admin, security and operations | Staff tools, moderation, inspection, anti-exploit, backup, rollback and monitoring | Admin, moderation, audit, diagnostics and storage hardening exist; full operations suite is partial | Native + adapter | Foundation | Pending V2-01 |
+| DEV-01 | APIs, extension modules and content packs | Public API, modules, schemas, validation, webhooks and developer tools | Content definition schema and internal extension foundations exist; public API/content pack tooling needs audit | Native | Expansion | Pending V2-01 |
+| PROPERTY-01 | Housing and settlement simulation | Homes, islands, towns, NPC residents, furniture and community projects | Properties, furniture and settlement/community foundations exist; simulation features remain partial | Native + content pack | Expansion | Pending V2-01 |
+| WORLD-02 | World generation and lifecycle | Presets, resource worlds, resets, borders, structures and import/export | Paper world APIs and selected spawn/region features exist; full world lifecycle may remain external/adapter | Native + adapter | Optional | Pending V2-01 |
+| NETWORK-01 | Multi-server and proxy support | Cross-server identity, economy, groups, events and transfers | Platform identity abstraction exists; no complete networked server layer confirmed | Adapter + native contracts | Optional | Pending V2-01 |
+| RETAIN-01 | Retention and collections | Login rewards, streaks, challenges, battle passes, collections and milestones | Achievement/reward/collection foundations exist; complete retention catalogue needs audit | Native + content pack | Expansion | Pending V2-01 |
+| MODE-01 | Server modes and minigame foundations | Skyblock, Prison, OneBlock, factions, arenas, minigames and creative | Reusable progression/economy/arena/world foundations exist; full mode templates are future scope | Native + content pack | Expansion | Pending V2-01 |
+| INTEGRATION-01 | Specialist infrastructure adapters | Permissions, protection, NPC, proxy, metrics, Discord and platform services | Some provider abstractions exist; each adapter must be separately verified | Adapter | Optional | Pending V2-01 |
+
+## Cross-cutting registers
+
+V2-01 must create or reconcile detailed records for:
+- Every individual feature and sub-feature in the V2 Universal Platform Plan.
+- Every Minecraft activity and reward loop in the V2 Minecraft Loop Reuse Register.
+- Every existing menu route, command, permission and configuration toggle.
+- Every persistent store, schema, migration, transaction and reward path.
+- Every third-party parity item classified as native, adapter, external infrastructure or not required.
+- Every Java/Bedrock capability and limitation.
+- Every server profile preset and its enabled/disabled module matrix.
+
+## Priority definitions
+
+- **Foundation:** required to safely host other modules.
+- **Essential:** part of a coherent minimum server experience.
+- **Expansion:** adds substantial gameplay depth after shared foundations are ready.
+- **Optional:** niche, advanced or infrastructure-dependent capability.
+- Priority does not equal implementation status or edition entitlement.
+
+## Edition field
+
+All current records are edition-undecided. Lite/Pro is a future commercial discussion only. Do not add feature locks, licence checks, payments or paid infrastructure as part of the register audit.
+
+## Scope exclusions and safeguards
+
+- The 5 Sleeves is on hold and excluded from V2 universal requirements. Existing prototype code is not a reason to expand its mechanics here.
+- External hosting, Java/Bedrock proxy translation, payment processing and heavy world-editing infrastructure may remain external.
+- No third-party code/JAR may be copied or bundled without provenance and licence review.
+- No build, test, merge, deployment or live-server action is implied by a feature-register update.
