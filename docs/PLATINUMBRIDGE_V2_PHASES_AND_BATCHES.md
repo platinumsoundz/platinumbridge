@@ -3,7 +3,7 @@
 **Version:** V2  
 **Approved direction:** 2026-11-12  
 **Active branch:** work/batch-14-and-source-backlog-2026-11-12  
-**Planning status:** Roadmap baseline; batch completion must be evidenced in source and tests.
+**Planning status:** V2-00 documentation baseline completed on 2026-11-12. V2-01 source-to-feature audit is next; batch completion must be evidenced in source and tests.
 
 ## How to use this plan
 
@@ -16,6 +16,11 @@ A batch may be split when it becomes too large to review or test safely. A batch
 **Goal:** make the repository's existing documents agree with the newly approved universal direction, preserve historical evidence and establish a trustworthy feature register.
 
 ### Batch V2-00 — Direction, register and documentation baseline
+
+<badge>COMPLETED — DOCUMENTATION ONLY</badge>
+
+Completed: V2 master plan, module-level feature register, phases/batches roadmap, Minecraft loop register, checkpoint, README, root roadmap, active-work handover, start guide, decision register and master gap register reconciled on the existing branch. No build/tests or runtime verification were run.
+
 - Record the Owner-approved V2 product direction and all feature families.
 - Reconcile old scope statements, especially 5 Sleeves and the earlier "finish existing source only" hold, with the new approved long-term direction.
 - Preserve historical batch completion reports and release evidence.
