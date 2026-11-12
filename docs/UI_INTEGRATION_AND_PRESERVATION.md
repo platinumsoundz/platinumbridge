@@ -261,3 +261,11 @@ Standalone wiring:
 
 Safety note: this is source consolidation only. The package has not been compiled or runtime-tested because the build hold remains active. The original branch's nine tests were copied but not executed. Review the command registration, configuration parsing and persistence behaviour during the later verification window.
 
+
+
+## 13. Atlas player-menu integration — 2026-11-12
+- Added a World Atlas destination to the 54-slot main Platinum menu.
+- Added a read-only journal page showing the player's discoveries for the current world/profile and the count of personal waypoints.
+- The page provides a return route to the main menu; waypoint management remains available through `/atlas waypoint`.
+- The page does not permit item movement and therefore does not weaken normal menu inventory protections.
+- Source is committed but remains uncompiled and untested.
