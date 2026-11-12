@@ -568,3 +568,9 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 - Existing plain vanilla catalogue behaviour and old ShopProduct constructor shape are retained.
 
 **Not complete:** no EconomyShopGUI ZIP importer/report, no migration of the 1,580 legacy entries, no SellGUI deposit escrow. Metadata round-trip is not verified until the supported Paper version's serialization is tested. Build and tests remain on hold.
+
+
+## Legacy VIP perk recovery — 2026-11-12
+- Restored the permission-gated VIP Ender Chest menu destination from the legacy menu branch.
+- Added the `core.vip.ender-chest.enabled` config switch; default enabled, still requires `platinum.vip`.
+- Did not restore the legacy suicide action. Existing server shop selling remains catalogue-based; SellGUI drag/drop remains outstanding.
