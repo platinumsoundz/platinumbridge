@@ -279,6 +279,12 @@ public final class UIService implements AutoCloseable {
             bossRequests.clear();
             for (UUID id : bossBars.keySet().toArray(UUID[]::new)) removeBossBar(id);
         }
+        if (!plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)) {
+            for (UUID id : entries.keySet().toArray(UUID[]::new)) clearTransientChannel(id, UIChannel.ACTION_BAR);
+        }
+        if (!plugin.getConfig().getBoolean("core.hud.titles.enabled", true)) {
+            for (UUID id : entries.keySet().toArray(UUID[]::new)) clearTransientChannel(id, UIChannel.TITLE);
+        }
         long now = System.nanoTime();
         for (UUID playerId : entries.keySet().toArray(UUID[]::new)) {
             Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
@@ -297,6 +303,16 @@ public final class UIService implements AutoCloseable {
                 renderBossBar(playerId);
             }
         }
+    }
+
+    private void clearTransientChannel(UUID playerId, UIChannel channel) {
+        Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
+        if (playerEntries != null) {
+            playerEntries.remove(channel);
+            if (playerEntries.isEmpty()) entries.remove(playerId);
+        }
+        Player player = Bukkit.getPlayer(playerId);
+        if (player != null) clearVisible(player, channel);
     }
 
     private void removeBossBar(UUID playerId) {
