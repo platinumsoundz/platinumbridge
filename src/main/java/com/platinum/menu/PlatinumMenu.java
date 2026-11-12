@@ -2843,6 +2843,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             details.add(legacy(NamedTextColor.GREEN, "") + "Melee damage bonus: "
                     + Math.round(mastery.weaponDamageBonus(progress) * 1000.0D) / 10.0D + "%");
         }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.BOW
+                || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.CROSSBOW) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Projectile damage bonus: "
+                    + Math.round(mastery.projectileDamageBonus(progress) * 1000.0D) / 10.0D + "%");
+        }
         if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.ARMOUR) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Damage reduction: "
                     + Math.round(mastery.armourDamageReduction(progress) * 1000.0D) / 10.0D + "%");
