@@ -104,7 +104,7 @@ Reviewed branch head: `fb02d43b740dc8f588bd5e37e89976b6fa990445`.
 - No dedicated registered module currently represents the complete NPC framework, dungeon/instance lifecycle, world-generation lifecycle, cross-server network layer or interactive setup wizard.
 - The `sleeves` module remains registered but explicitly disabled in configuration. This is residual prototype code, not V2 scope approval.
 
-Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md) and [Part 2 — gameplay-domain matrix](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md), plus [Part 3 — commands, menus and permissions](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md).
+Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md) and [Part 2 — gameplay-domain matrix](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md), plus [Part 3 — commands, menus and permissions](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md), and [Part 4 — persistence, recovery and integrations](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md).
 
 
 ### V2-01 Part 3 evidence — commands, menus and permissions
@@ -116,3 +116,14 @@ Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module 
 - The central `PlatinumMenu` is approximately 244 KB with a broad multi-page router. Action-by-action readiness and permission mapping remains pending.
 - The menu and command source still contain 5 Sleeves routes, despite the module being disabled and the feature being excluded from V2 scope. Hide/disable these player-facing routes in a later approved scope-cleanup batch; preserve prototype code safely.
 - Evidence: [V2-01 Part 3](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md).
+
+
+### V2-01 Part 4 evidence — persistence and integrations
+
+- At least 16 named first-party stores/ledgers are present; data ownership and durability are not yet fully standardised.
+- Profiles, economy and marketplace have comparatively strong source-level recovery foundations.
+- Smaller Atlas discovery/reward stores and some shop/property ledgers use less uniform persistence mechanisms.
+- AtlasRewardLedger has a separate balance/claim concept; audit whether this is non-fungible discovery score or a second spendable wallet.
+- Platform identity and pack metadata helpers exist, but they do not prove Bedrock gameplay parity or a complete proxy/network layer.
+- Specialist adapters remain incomplete/uncertain; plugin inventory/observation is not itself an adapter.
+- Detailed evidence: [V2-01 Part 4](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md).
