@@ -4,6 +4,11 @@ package com.platinum.core.property;
 public final class ClaimProtectionRules {
     private ClaimProtectionRules() { }
 
+    /** Invalid claim records never grant build access, even if an actor would otherwise be trusted. */
+    public static boolean mayBuild(boolean claimDataValid, boolean actorTrusted) {
+        return claimDataValid && actorTrusted;
+    }
+
     /** Furniture may only be placed when the target block is claimed and the actor can build there. */
     public static boolean mayPlaceFurniture(boolean targetClaimed, boolean actorCanBuild) {
         return targetClaimed && actorCanBuild;
