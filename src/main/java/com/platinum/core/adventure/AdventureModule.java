@@ -101,7 +101,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             var instance = CompanionRoster.register(profile, tameable.getUniqueId(),
                     tameable.getType().name(), limit);
             instanceId = instance.instanceId();
-            profile.setLongStatistic("adventure.pets.active", Math.max(previousActive, recordedActive) + 1L);
+            profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
             profile.setLongStatistic("adventure.pets.tamed", previousTamed + 1L);
             save(owner, profile);
             var data = tameable.getPersistentDataContainer();
@@ -145,7 +145,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     try { removed = CompanionRoster.remove(profile, UUID.fromString(instance)).orElse(null); }
                     catch (IllegalArgumentException ignored) { }
                 }
-                profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
+                profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
                 profile.setLongStatistic("adventure.pets.tamed", Math.max(0L, previousTamed - 1L));
                 save(profile);
             } catch (RuntimeException failure) {
@@ -223,7 +223,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     plugin.getLogger().warning("Companion death had no matching durable roster record for " + tameable.getUniqueId());
                 }
             }
-            profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
+            profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
             save(profile);
             Player onlineOwner = plugin.getServer().getPlayer(ownerId);
             if (onlineOwner != null) onlineOwner.sendMessage(Component.text("One of your registered companions has died. Its record remains in your roster history.", NamedTextColor.RED));
@@ -285,7 +285,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 String rawInstance = data.get(petInstanceKey, PersistentDataType.STRING);
                 var removed = rawInstance == null ? java.util.Optional.<com.platinum.core.content.ContentInstance>empty()
                         : CompanionRoster.remove(profile, UUID.fromString(rawInstance));
-                profile.setLongStatistic("adventure.pets.active", Math.max(0L, previous - 1L));
+                profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
                 try {
                     save(player, profile);
                 } catch (RuntimeException failure) {
@@ -691,7 +691,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petInstanceKey, PersistentDataType.STRING, instanceId.toString());
             previousActive = profile.longStatistic("adventure.pets.active");
             CompanionRoster.reattach(profile, instanceId, tameable.getUniqueId());
-            profile.setLongStatistic("adventure.pets.active", previousActive + 1L);
+            profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
             try {
                 save(profile);
             } catch (RuntimeException failure) {
