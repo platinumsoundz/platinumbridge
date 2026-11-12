@@ -154,4 +154,4 @@ This checkpoint records the approved product direction and roadmap. It does not 
 
 Added [Part 8 — Feature Evidence and Acceptance Baselines](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md). Source and authored test evidence is mapped for character build/specialisation, independent skills, professions/gathering, item identity, mob profile/scaling, survival/environment, quests/dialogue, dungeon wave challenges, Atlas waypoint storage and spawn-village editing. The audit records precise limitations and implementation acceptance baselines. Character build and skill progression engines have coherent foundations; several broader verticals remain partial. Dungeon wave challenges are not represented as instanced dungeons. No tests/build/runtime were run. V2-01 remains IN PROGRESS.
 
-**Latest documentation commit at this checkpoint refresh:** pending final verification after the sequential document updates below.
+**Latest documentation commit at this checkpoint refresh:** `7553a9cbd1c32b45d3dac25f154d420c0346e693` (checkpoint file commit; branch head is the commit produced by this final checkpoint refresh).
