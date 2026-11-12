@@ -13,9 +13,9 @@
   <img alt="Repository" src="https://img.shields.io/badge/repository-private-blue"/>
 </p>
 
-PlatinumBridge is the shared gameplay and integration foundation for **Platinum Survival**. Its goal is to bring deliberately selected systems into one maintainable, modular Paper plugin, with consistent player data, progression, economy, content identities, permissions and a central in-game control centre.
+PlatinumBridge is a **universal modular Minecraft Paper gameplay platform**. Its V2 direction is one maintainable plugin with shared player data, progression, economy, content identities, permissions and a central in-game control centre, configurable for Survival, SMP, RPG/MMO, towns, factions, hardcore, prison, skyblock, minigames and custom server styles.
 
-The intended delivery is **one plugin JAR with internally separated modules**. This is an active development project, not a published or production-ready release.
+The intended delivery is **one plugin JAR with internally separated modules**. This is an active development project, not a published or production-ready release. The Owner-approved V2 product catalogue, phased roadmap and Minecraft loop register are the current future-scope source of truth: [V2 Universal Platform Plan](docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md), [V2 Phases and Batches](docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md), [V2 Minecraft Loop Reuse Register](docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md), and [V2 Checkpoint](docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md).
 
 > **Current status (2026-11-12):** The Owner reopened Batch 14 and requested its supported companion/mount/vehicle source work plus all remaining Batch 18/19 source backlog before a fresh feature batch. Current work is on `work/batch-14-and-source-backlog-2026-11-12`, based on `feature/standalone-core` at `df4eee8`. Batch 14's supported source slice is complete: durable companion roster/stable/retrieve, owner mounting, rename, opt-in XP progression, claim-aware spawning and safe nearby starter-minecart storage. Advanced extensions are explicitly deferred. Batch 18 source review is complete for all 52 menu routes and permission/action boundaries. Batch 19 source review and selected recovery fixes are complete for community, treasury, trade and marketplace paths. Focused tests are source-only and unexecuted. **Batch 17 build/JAR/Paper verification remains on hold by Owner instruction.** Do not install on MineKeep. See [Active Work](docs/ACTIVE_WORK.md), [Batch 14 Progress](docs/BATCH_14_PROGRESS.md), [Batch 14 Completion](docs/BATCH_14_COMPLETION.md), [Batch 18 Audit](docs/BATCH_18_SOURCE_AUDIT.md), [Batch 19 Audit](docs/BATCH_19_SOURCE_AUDIT.md), and [Gameplay Feature Checklist Audit](docs/GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md).
 
@@ -33,8 +33,12 @@ The intended delivery is **one plugin JAR with internally separated modules**. T
 | Development source of truth | Private GitHub repository |
 | Active branch | `work/batch-14-and-source-backlog-2026-11-12` (source-only working branch) |
 | First target | Platinum Survival |
-| Future profile | The 5 Sleeves, isolated and disabled by default |
+| Deferred scope | The 5 Sleeves is on hold and excluded from the V2 universal roadmap |
 | Client support | Java first, Bedrock through the host's Geyser/Floodgate route and platform-specific presentation where required |
+
+## V2 product direction
+
+PlatinumBridge is being expanded from its existing Platinum Survival foundation into a universal modular platform. The full approved feature catalogue and future phases are documented in the four V2 documents linked above. The V2 roadmap does not claim those features already exist. The 5 Sleeves is on hold and excluded from this universal scope.
 
 ## What is being built
 
