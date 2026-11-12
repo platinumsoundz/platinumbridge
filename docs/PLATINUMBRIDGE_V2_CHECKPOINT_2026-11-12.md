@@ -260,3 +260,11 @@ Two UI/catalogue defects were confirmed:
 Future UI should derive from active catalogues and clearly identify reward destination, source, amount, transaction status, stacked rewards, pending/offline rewards, caps and privacy controls.
 
 **Phase 2 estimate:** 37% (source inspection and documentation only).
+
+### HUD and Atlas compass source audit (2026-11-12)
+
+AtlasCommand already supports `/atlas waypoint add|list|remove|compass`. The compass subcommand directly sets the player's compass target to the saved waypoint coordinates. AtlasWaypoint is private to its owner and scoped by world and world profile; AtlasWaypointStore provides bounded persistence and a 25-waypoint per-player/per-scope limit. Configured AtlasLandmark entries are used by AtlasLandmarkListener for proximity discovery and Atlas point rewards, but the inspected Atlas listener does not offer landmark compass selection.
+
+No shared navigation target coordinator, owner arbitration, previous-target restoration, or stop-navigation flow exists in the inspected Atlas command path. The separate player-finding/player-tracking compass feature has not yet been located; the bounded filename and Atlas-path search is not sufficient to claim it is absent. Continue tracing all compass material creation, compass target writes, menus, commands and listeners before changing behaviour.
+
+The HUD specification now proposes a client-display-only Platinum XP bar overlay. It must never change real vanilla XP, level or progress; if safe display-only behaviour cannot be verified for the pinned Paper/client versions, retain vanilla XP display and use sidebar/action-bar fallback. Add independent player preference and Java/Bedrock compatibility acceptance tests. This is a documentation/source-audit update only; no implementation, build, test or server changes.
