@@ -79,6 +79,9 @@ public final class ModerationStore {
 
         try {
             yaml.save(temporary.toFile());
+            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
+                throw new IOException("Moderation data exceeds the 8 MiB size limit.");
+            }
             forceFile(temporary);
             try {
                 Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
