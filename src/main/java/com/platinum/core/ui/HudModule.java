@@ -70,7 +70,9 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
                 new com.platinum.core.module.FeatureRegistry.Definition(
                         "hud.boss-bars", "core.hud.boss-bars.enabled", List.of("hud.core"), true),
                 new com.platinum.core.module.FeatureRegistry.Definition(
-                        "hud.action-bars", "core.hud.action-bars.enabled", List.of("hud.core"), true)
+                        "hud.action-bars", "core.hud.action-bars.enabled", List.of("hud.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.titles", "core.hud.titles.enabled", List.of("hud.core"), true)
         );
     }
 
