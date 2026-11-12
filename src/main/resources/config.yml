@@ -166,6 +166,19 @@ core:
       # Minecraft's normal random ticks handle eventual tree growth.
       auto-replant: true
   equipment:
+    mastery:
+      # Individual tools and armour earn XP through real gameplay use.
+      enabled: true
+      base-xp-per-level: 100
+      increment-per-level: 50
+      maximum-level: 20
+      weapon-damage-per-level: 0.005
+      maximum-weapon-damage-bonus: 0.10
+      armour-reduction-per-level: 0.001
+      maximum-armour-reduction-per-piece: 0.02
+      maximum-armour-reduction-total: 0.08
+      durability-save-chance-per-level: 0.02
+      maximum-durability-save-chance: 0.50
     armor-set-bonuses:
       # Vanilla armour already has mitigation; additional set bonuses are deliberately off until balanced.
       enabled: false
