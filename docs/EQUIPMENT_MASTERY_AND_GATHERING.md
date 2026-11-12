@@ -46,3 +46,19 @@ The settings live under `core.equipment.mastery` in `config.yml`. The feature is
 - Vein mining requires a pickaxe and sneaking by default. Connected blocks are bounded and broken through the player block-break path.
 
 The visual fall is a simple falling-log effect rather than a full sideways tree-topple animation. Natural leaf decay is intentionally used instead of forcibly deleting leaf blocks and bypassing protection or drop rules.
+
+
+## Future Lite and Pro editions
+
+**Planning only:** the current repository remains a single-edition development build. No feature locks, payment checks or licence enforcement have been introduced.
+
+The recommended direction is to ship two artifacts from one maintained codebase:
+
+- **Lite (free):** a complete and useful survival-RPG plugin with the dependable core, essential progression, professions, gathering, basic equipment mastery, player menus and essential administration.
+- **Pro (paid):** optional advanced gameplay systems, deeper customisation, expanded mastery paths, advanced management tools and premium integrations.
+
+The technical design should use a shared core plus separately packaged Pro modules. Lite should not contain Pro implementation classes that can be enabled by editing a configuration file. Both editions should use compatible player-data formats so moving between editions does not erase profiles, inventories or progression. Pro-only data should remain safely stored but inactive when a server runs Lite.
+
+A future licence should be server-verified using signed licence data, with the signing private key kept outside the plugin and repository. If online checks are introduced, a documented offline grace period should protect servers during temporary network outages. Payment processing and recurring billing remain out of scope until the commercial model is explicitly approved.
+
+Candidate feature boundaries are still undecided. Existing functionality must not be moved behind a paywall without separate approval. Both editions will need independent build/startup tests, upgrade/downgrade data tests, and clear feature matrices before release.
