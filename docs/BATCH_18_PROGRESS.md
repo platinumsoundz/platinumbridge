@@ -44,7 +44,7 @@ On failure, the GUI reports that the previous in-memory values were restored; if
 
 ## Remaining journey audit
 
-- The current static enum-to-dispatch comparison covers **52/52** menu pages; see [Batch 18 Source Audit](BATCH_18_SOURCE_AUDIT.md) and [Menu Action Matrix](MENU_ACTION_MATRIX.md). The matrix still needs player click-through acceptance.
+- The current static enum-to-dispatch comparison covers **60/60** menu pages; see [Batch 18 Source Audit](BATCH_18_SOURCE_AUDIT.md) and [Menu Action Matrix](MENU_ACTION_MATRIX.md). The matrix still needs player click-through acceptance.
 - Check page sizes, slot bounds, pagination, back/close paths and stale payload handling.
 - Test access-star protection against drop, shift-click, cursor swaps, offhand swaps, container movement and death.
 - Recheck every action's permission at click/action time, not only when the page opens.
@@ -61,7 +61,7 @@ On failure, the GUI reports that the previous in-memory values were restored; if
 | Source changes | Committed |
 | Focused tests | Added; not executed on current head |
 | Full Gradle clean build/test | Not run on current head |
-| 52-page static dispatch audit | 52/52 source dispatch cases recorded; runtime click-through remains open |
+| 60-page static dispatch audit | 60/60 source dispatch cases recorded; runtime click-through remains open |
 | Live Java client journey | Not run |
 | Bedrock journey | Batch 20 |
 | MineKeep changes | None; no deployment or restart |
@@ -74,7 +74,7 @@ No build, test execution, GUI session or live server operation was performed. Se
 
 ## Current source-audit update — 2026-11-12
 
-- All 52 declared menu pages have central dispatch cases; the exact page/route inventory is in `MENU_ACTION_MATRIX.md`.
+- All 60 declared menu pages have central dispatch cases; the exact page/route inventory is in `MENU_ACTION_MATRIX.md`.
 - The Nether Star access item remains permission-free for ordinary players. Staff destinations and staff actions recheck their own capabilities.
 - Added/recorded access-star protections for death, respawn, drop, drag, inventory movement, hopper pickup and cursor/hotbar/offhand swap paths; `/menu` remains the full-inventory fallback.
 - Nested feature-toggle checks resolve parent ancestry recursively; disabling a parent clears descendants.
