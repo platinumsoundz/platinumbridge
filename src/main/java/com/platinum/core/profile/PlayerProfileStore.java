@@ -338,7 +338,7 @@ public final class PlayerProfileStore {
         yaml.set("lifecycle.last-joined-at", profile.lastJoinedAtMillis());
         yaml.set("lifecycle.last-seen-at", profile.lastSeenAtMillis());
         yaml.set("onboarding.version", profile.onboardingVersion());
-        profile.completedOnboardingSteps().forEach((timestamp, stepId) -> {
+        profile.completedOnboardingSteps().forEach((stepId, timestamp) -> {
             String encodedStepId = Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(stepId.getBytes(StandardCharsets.UTF_8));
             yaml.set("onboarding.completed." + encodedStepId, timestamp);
