@@ -19,6 +19,16 @@ class SpawnVillageSafetyRulesTest {
     }
 
     @Test
+    void validatesFiniteCoordinatesAndTheFullArrivalBlockEnvelope() {
+        assertTrue(SpawnVillageSafetyRules.isValidArrivalPosition(0.5, 64.0, -0.5, -64, 320));
+        assertFalse(SpawnVillageSafetyRules.isValidArrivalPosition(Double.NaN, 64.0, 0.5, -64, 320));
+        assertFalse(SpawnVillageSafetyRules.isValidArrivalPosition(0.5, Double.POSITIVE_INFINITY, 0.5, -64, 320));
+        assertFalse(SpawnVillageSafetyRules.isValidArrivalPosition(0.5, 0.0, 0.5, -64, 320));
+        assertFalse(SpawnVillageSafetyRules.isValidArrivalPosition(0.5, 319.0, 0.5, -64, 320));
+        assertFalse(SpawnVillageSafetyRules.isValidArrivalPosition(0.5, 64.0, 0.5, 320, -64));
+    }
+
+    @Test
     void allowsOrdinaryArrivalMaterials() {
         for (Material material : new Material[]{
                 Material.AIR, Material.STONE, Material.GRASS_BLOCK, Material.OAK_PLANKS,
