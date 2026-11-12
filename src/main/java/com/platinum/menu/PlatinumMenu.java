@@ -749,8 +749,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     : instance.customName();
             Material icon = "stabled".equalsIgnoreCase(state) ? Material.LEAD
                     : "deceased".equalsIgnoreCase(state) ? Material.SKELETON_SKULL : Material.BONE;
+            boolean rideable = java.util.Set.of("HORSE", "DONKEY", "MULE", "LLAMA",
+                    "TRADER_LLAMA", "SKELETON_HORSE", "ZOMBIE_HORSE").contains(
+                    instance.metadata().getOrDefault("entity-type", "").toUpperCase(java.util.Locale.ROOT));
             String action = "stabled".equalsIgnoreCase(state) && stableEnabled
                     ? "Click to retrieve at a nearby safe location."
+                    : "active".equalsIgnoreCase(state) && rideable
+                    ? "Click to mount if the horse is loaded nearby."
                     : "Status: " + state.toUpperCase(java.util.Locale.ROOT);
             inventory.setItem(9 + i, button(icon, legacy(NamedTextColor.GREEN, "") + name,
                     "Type: " + type, action,
@@ -780,11 +785,28 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (index >= ids.size()
                 || !plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false)) return;
         try {
-            plugin.getAdventureModule().retrieveCompanion(player, java.util.UUID.fromString(ids.get(index)));
+            java.util.UUID instanceId = java.util.UUID.fromString(ids.get(index));
+            var record = plugin.getAdventureModule().companionRoster(player).stream()
+                    .filter(value -> value.instanceId().equals(instanceId)).findFirst().orElse(null);
+            if (record == null) return;
+            String state = record.metadata().getOrDefault("state", "active");
+            if ("stabled".equalsIgnoreCase(state)) {
+                if (!stableEnabledForPlayer()) return;
+                plugin.getAdventureModule().retrieveCompanion(player, instanceId);
+            } else if ("active".equalsIgnoreCase(state)) {
+                if (!plugin.getAdventureModule().mountCompanion(player, instanceId)) {
+                    player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "That companion is not a loaded rideable mount.");
+                }
+            }
         } catch (IllegalArgumentException invalidId) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "That companion record is invalid.");
         }
         openCompanions(player, page);
+    }
+
+    private boolean stableEnabledForPlayer() {
+        return plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)
+                && plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false);
     }
 
     private static String[] appendLore(List<String> lines, String note) {
