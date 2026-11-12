@@ -336,6 +336,20 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (balance == null) balance = BigDecimal.ZERO;
 
         List<String> lines = new ArrayList<>();
+        // Thirst and stamina are essential survival resources: keep them fixed
+        // above the rotating information so players never have to wait for them.
+        var survival = plugin.getSurvivalModule();
+        if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
+            if (survival == null || survival.isFeatureEnabled("thirst")) {
+                lines.add(legacy(NamedTextColor.AQUA, "Thirst: ")
+                        + legacy(NamedTextColor.WHITE, stat(profile, "survival.thirst", 100)));
+            }
+            if (survival == null || survival.isFeatureEnabled("stamina")) {
+                lines.add(legacy(NamedTextColor.GREEN, "Stamina: ")
+                        + legacy(NamedTextColor.WHITE, stat(profile, "survival.stamina", 100)));
+            }
+        }
+        lines.add(legacy(NamedTextColor.DARK_GRAY, "----------------"));
         int rotateSeconds = Math.max(5, Math.min(300,
                 plugin.getConfig().getInt("core.hud.sidebar.rotate-seconds", 10)));
         int panel = (int) ((System.currentTimeMillis() / 1_000L / rotateSeconds) % 2L);
@@ -359,13 +373,6 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
             }
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
                 lines.add(legacy(NamedTextColor.GRAY, "Agility: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "agility"))));
-                var survival = plugin.getSurvivalModule();
-                if (survival == null || survival.isFeatureEnabled("thirst")) {
-                    lines.add(legacy(NamedTextColor.GRAY, "Thirst: ") + legacy(NamedTextColor.WHITE, stat(profile, "survival.thirst", 100)));
-                }
-                if (survival == null || survival.isFeatureEnabled("stamina")) {
-                    lines.add(legacy(NamedTextColor.GRAY, "Stamina: ") + legacy(NamedTextColor.WHITE, stat(profile, "survival.stamina", 100)));
-                }
                 if (survival != null && survival.isFeatureEnabled("temperature")) {
                     lines.add(legacy(NamedTextColor.GRAY, "Temperature: ") + legacy(NamedTextColor.WHITE, "")
                             + String.format(java.util.Locale.ROOT, "%.1f°C", profile == null ? 37.0D
