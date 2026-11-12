@@ -194,3 +194,11 @@ The next full build is deliberately held until source consolidation is complete.
 - **Implemented (unverified):** strict ledger reads now enforce a 16 MiB file-size limit before YAML parsing.
 - **Test source added:** symlinked primary/backup, temporary path and parent-directory cases. Existing recovery tests remain in place.
 - **Not verified:** no tests/build/runtime were run. Trade remains disabled until disposable-server restart, duplicate-delivery and inventory-recovery acceptance is passed.
+
+
+### P0 source progress — moderation persistence hardening (2026-11-12)
+
+- **Implemented (unverified):** moderation history now enforces an 8 MiB ceiling before YAML parsing and before replacing the saved file.
+- **Implemented (unverified):** primary, backup, write-temporary and restore-temporary paths reject symbolic links/non-regular files, including symlinked parent directories.
+- **Test source added:** oversized primary, symlinked primary, temporary path and parent-directory cases; existing backup recovery and damaged-primary preservation tests remain.
+- **Not verified:** no tests/build/runtime were run. Existing moderation features remain subject to Paper permission and workflow acceptance.
