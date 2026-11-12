@@ -15,7 +15,8 @@ class HudModuleTest {
         assertEquals("core.hud.enabled", features.get("hud.core").configPath());
         assertEquals(java.util.List.of("hud.core"), features.get("hud.sidebar").dependencies());
         assertEquals("core.hud.action-bars.enabled", features.get("hud.action-bars").configPath());
-        assertEquals(7, features.size());
+        assertEquals("core.hud.titles.enabled", features.get("hud.titles").configPath());
+        assertEquals(8, features.size());
     }
 
     @Test
