@@ -26,6 +26,23 @@ public final class GuildBankService {
                 .getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * Stable short-window transaction identity prevents a repeated menu click
+     * from charging or crediting the same member twice. A later intentional
+     * transaction receives a new key after the five-second window.
+     */
+    public static String transactionId(UUID memberId, String action, BigDecimal amount, long nowMillis) {
+        Objects.requireNonNull(memberId, "memberId");
+        Objects.requireNonNull(amount, "amount");
+        if (!"deposit".equals(action) && !"withdraw".equals(action)) {
+            throw new IllegalArgumentException("Unsupported guild bank action.");
+        }
+        long window = Math.floorDiv(nowMillis, 5_000L);
+        String key = "platinum:guild-bank-tx:" + memberId + ":" + action + ":"
+                + amount.stripTrailingZeros().toPlainString() + ":" + window;
+        return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString();
+    }
+
     public BigDecimal balance(UUID memberId) {
         UUID guildId = community.guildId(memberId);
         return guildId == null ? null : economy.balance(accountId(guildId));
