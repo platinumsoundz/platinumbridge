@@ -672,17 +672,23 @@ public final class CommunityService implements Listener {
         PendingTeleport request=requests.stream().filter(value->value.requester().equals(requesterId)).findFirst().orElse(null);
         if(request==null||TeleportRequestRules.expired(now,request.expiresAtMillis())){requests.remove(request);if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
         Player requester=Bukkit.getPlayer(requesterId);
-        if(requester==null||isCombatTagged(requester)||isCombatTagged(target)||!safeTeleportDestination(target.getLocation())){
-            return false;
-        }
+        if(requester==null||isCombatTagged(requester)||isCombatTagged(target)
+                ||!safeTeleportDestination(target.getLocation())) return false;
         Location destination=target.getLocation().clone();
-        boolean moved=requester.teleport(destination,org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
-        if(!moved)return false;
-        requests.remove(request);
-        if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());
-        requester.sendMessage(Component.text("Teleport request accepted by "+target.getName()+".", NamedTextColor.GREEN));
-        target.sendMessage(Component.text(requester.getName()+" has arrived.", NamedTextColor.GREEN));
-        return true;
+        return plugin.getTeleportCountdownService().begin(requester, destination,
+                "§aTeleport request accepted by "+target.getName()+".",
+                () -> safeTeleportDestination(destination)
+                        && !isCombatTagged(requester) && !isCombatTagged(target),
+                () -> {
+                    synchronized (CommunityService.this) {
+                        List<PendingTeleport> current=pendingTeleports.get(target.getUniqueId());
+                        if(current!=null) {
+                            current.removeIf(value->value.requester().equals(requesterId));
+                            if(current.isEmpty()) pendingTeleports.remove(target.getUniqueId());
+                        }
+                    }
+                    target.sendMessage(Component.text(requester.getName()+" has arrived.", NamedTextColor.GREEN));
+                });
     }
 
     public synchronized boolean declineTeleport(Player target,UUID requesterId) {
