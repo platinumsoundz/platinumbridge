@@ -93,6 +93,12 @@ final class MarketplaceLedger {
     }
 
     private void restoreBackup(Path backup) throws IOException {
+        // Preserve a damaged primary for later forensic inspection before restoring
+        // the validated backup over it. Never overwrite the backup itself here.
+        if (Files.isRegularFile(file)) {
+            Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
+            Files.copy(file, archive);
+        }
         Path temporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
         Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
         try {
