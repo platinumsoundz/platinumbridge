@@ -2,6 +2,7 @@ package com.platinum.core.property;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
@@ -24,6 +25,36 @@ class PropertyDataStoreTest {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("claims.example.owner", owner);
         return yaml;
+    }
+
+
+    @Test
+    void recoversFromSymlinkedPrimaryWithoutFollowingItAndRejectsSymlinkedBackup() throws Exception {
+        Path primary = temporaryDirectory.resolve("properties.yml");
+        Path backup = temporaryDirectory.resolve("properties.yml.bak");
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Files.writeString(backup, data("known-good").saveToString());
+        Files.writeString(outside, "outside data must remain unchanged");
+
+        try {
+            Files.createSymbolicLink(primary, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        PropertyDataStore recovered = store();
+        assertEquals("known-good", recovered.load().getString("claims.example.owner"));
+        recovered.save(data("updated"));
+        assertEquals("outside data must remain unchanged", Files.readString(outside));
+        assertEquals("updated", YamlConfiguration.loadConfiguration(primary.toFile())
+                .getString("claims.example.owner"));
+        assertEquals("known-good", YamlConfiguration.loadConfiguration(backup.toFile())
+                .getString("claims.example.owner"));
+
+        Files.delete(backup);
+        Files.createSymbolicLink(backup, outside);
+        assertThrows(java.io.IOException.class, () -> store().save(data("blocked")));
     }
 
     @Test
