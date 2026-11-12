@@ -767,9 +767,10 @@ public final class CommunityService implements Listener {
         y.set(path,updated);return save(y,actor,"community.mail.read",messageId);
     }
     private String legacyMailId(UUID recipient,int index,Map<?,?> row){
-        String seed=recipient+":"+index+":"+row.get("from")+":"+row.get("sent-at")+":"
-                +row.get("subject")+":"+row.get("body");
-        return UUID.nameUUIDFromBytes(seed.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+        Object sender=row.get("from"),sentAt=row.get("sent-at"),subject=row.get("subject"),body=row.get("body");
+        if(!(sender instanceof String from)||!(subject instanceof String title)||!(body instanceof String content))return "";
+        return MailboxMessageIdentity.legacyId(recipient,index,from,
+                sentAt instanceof Number n?n.longValue():0L,title,content);
     }
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private static void addUnique(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));if(!list.contains(value))list.add(value);y.set(path,list);}
