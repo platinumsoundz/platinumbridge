@@ -243,7 +243,9 @@ public final class SpawnVillageService implements Listener {
                 plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
                 (float)plugin.getConfig().getDouble(path+"pitch"));
         if(!region.contains(target)||!safeSpawnLocation(target))return false;
-        return player.teleport(target);
+        return plugin.getTeleportCountdownService().begin(player, target,
+                "§aYou arrived at the Platinum Survival hub.",
+                () -> safeSpawnLocation(target), null);
     }
 
     private boolean safeSpawnLocation(Location location){
