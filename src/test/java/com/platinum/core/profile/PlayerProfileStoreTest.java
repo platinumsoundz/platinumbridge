@@ -32,8 +32,6 @@ class PlayerProfileStoreTest {
         Files.createDirectories(directory);
         Files.write(directory.resolve(playerId + ".yml"),
                 new byte[(int) PlayerProfileStore.MAX_FILE_BYTES + 1]);
-        PlayerProfile backupProfile = new PlayerProfile(playerId);
-        backupProfile.setExperience(175L);
         Path backup = directory.resolve(playerId + ".yml.bak");
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
