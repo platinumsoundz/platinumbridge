@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
@@ -17,7 +18,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -34,6 +37,7 @@ public final class EquipmentMasteryService implements Listener {
     private final NamespacedKey instanceKey;
     private final NamespacedKey experienceKey;
     private final NamespacedKey levelKey;
+    private final Set<String> playerPlacedBlocks = new HashSet<>();
 
     public EquipmentMasteryService(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -124,6 +128,7 @@ public final class EquipmentMasteryService implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         if (!enabled() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE
                 || event.getPlayer().getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
+        if (playerPlacedBlocks.remove(blockKey(event.getBlock()))) return;
         ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
         Category category = category(tool);
         if (category != null && category != Category.SWORD && category != Category.BOW
@@ -131,6 +136,17 @@ public final class EquipmentMasteryService implements Listener {
                 && suitableForBlock(category, event.getBlock().getType())) {
             award(tool, 1L, event.getPlayer(), category);
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockPlace(BlockPlaceEvent event) {
+        if (!enabled()) return;
+        if (playerPlacedBlocks.size() >= 100_000) playerPlacedBlocks.clear();
+        playerPlacedBlocks.add(blockKey(event.getBlockPlaced()));
+    }
+
+    private static String blockKey(org.bukkit.block.Block block) {
+        return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
