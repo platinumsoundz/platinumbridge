@@ -110,3 +110,12 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - Found three top-level commands, a broad 31-branch /platinum subcommand router, a fail-closed named capability registry, and a very large multi-page menu router.
 - Found remaining 5 Sleeves menu/command routes despite the module being disabled; keep the prototype preserved but treat those player-facing routes as out of V2 scope.
 - V2-01 remains IN PROGRESS; per-action command/menu audit, permission coverage, data recovery and Java/Bedrock checks remain open.
+
+
+## V2-01 persistence and integration audit progress — 2026-11-12
+
+- Part 4 committed: `docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md`.
+- At least 16 named stores/ledgers were inventoried. Recovery maturity varies; profiles, economy and marketplace have stronger source mechanisms, while smaller stores need standardisation.
+- Atlas reward ledger requires a currency-ownership decision; do not assume it is another player wallet.
+- Platform metadata helpers do not establish full Bedrock/proxy compatibility.
+- V2-01 remains IN PROGRESS; full store-by-store crash/restart/concurrency evidence and per-feature reconciliation remain open.
