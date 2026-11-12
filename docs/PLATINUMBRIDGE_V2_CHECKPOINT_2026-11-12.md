@@ -339,3 +339,10 @@ Unit tests were authored. Full Java25/Paper CI remains unverified because GitHub
 Added the shared TransactionId contract and typed overloads for the durable reward ledger, economy journal and profile-level claim transaction. Deterministic IDs are intended for retryable real-world events and must use stable seeds; random IDs are reserved for newly created unique operations. Existing string APIs and persisted IDs remain unchanged.
 
 Unit tests were authored and a limited JDK21 smoke compile/run passed. Full Java25/Paper CI remains unverified because GitHub Actions jobs fail before runner steps begin. Next: V2-03C2 cross-store crash/recovery boundaries and reconciliation.
+
+
+## V2-03C2 checkpoint — cross-store recovery audit
+
+Completed a source audit of Marketplace, Shop, PlayerTrade, Guild Bank, Forge, Property and profile reward workflows. The systems have different recovery boundaries; no global atomic transaction can cover Bukkit inventory, profile YAML, economy provider, audit queue and third-party plugins. Preserve per-store authority and recovery.
+
+Key follow-ups: typed transaction IDs at service call sites; stable retry IDs instead of five-second-only duplicate guards for Guild Bank; crash/fault-injection tests for inventory markers and payment/delivery boundaries; durable Forge compensation/reconciliation state. No persisted formats or live data changed.

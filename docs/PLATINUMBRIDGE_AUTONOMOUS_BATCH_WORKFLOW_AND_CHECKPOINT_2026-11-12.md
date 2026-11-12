@@ -226,7 +226,7 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 ## 6. Current saved checkpoint
 
 - **Branch:** `work/batch-14-and-source-backlog-2026-11-12`
-- **Last verified planning checkpoint:** `3fc725b340d3727d4c5f660a2fcafae59d4a7ef7`
+- **Last verified planning checkpoint:** `43e708b18a2499236b27aa2a11bd95619f2694cb`
 - **V2-00:** documentation baseline complete.
 - **V2-01:** static source audit parts 1–9 consolidated; runtime/build/Java-Bedrock acceptance remains open.
 - **V2-02A:** shared FeatureRegistry implemented; focused tests authored.
@@ -246,6 +246,6 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 
 ### Exact resume point
 
-Resume with V2-03C2: trace cross-store crash boundaries and recovery/reconciliation for marketplace, inventory, mail, property and reward delivery; add tests around partial commits without changing existing persisted formats. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
+Resume with V2-03C3: adopt typed TransactionId at selected service call sites (EconomyService, Marketplace, Shop and Guild Bank) while preserving existing serialized string IDs; then V2-03C4 fault-injection/recovery tests and V2-03C5 a minimal shared reconciliation contract if justified. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
 
 **Source implementation and CI build/test are authorised for the planned batches on this active branch. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**

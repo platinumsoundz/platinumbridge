@@ -63,13 +63,15 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-03 — Shared data, identity and migration contracts
 
-**Status: IN PROGRESS — V2-03A typed identity contract implemented; full CI verification pending.** See [V2-03A Canonical Identity Contract](PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md).
+**Status: IN PROGRESS — V2-03A, V2-03B, V2-03C1 implemented; V2-03C2 recovery audit complete; full CI verification pending.** See the linked V2-03A, V2-03B and V2-03C2 batch records.
 
 - **V2-03A (implemented-unverified):** typed cross-domain IdentityKey for player, content, item, content-instance, world, server and server-scoped player identities, with additive adapters to existing profile/content/item/world types.
 - **V2-03B (implemented-unverified):** reusable YAML schema migration chain with contiguous N-to-N+1 steps, version validation and in-memory-only transforms. Existing stores are not migrated yet.
 - **V2-03C1 (implemented-unverified):** typed TransactionId with deterministic retry IDs and additive adapters to RewardTransactionLedger, EconomyJournal and ProfileRewardTransaction.
-- **V2-03C2:** cross-store crash boundaries, reconciliation, inventory/mail delivery and marketplace settlement recovery.
-- **V2-03C3:** migrate additional retryable workflows to typed IDs after their current semantics are mapped.
+- **V2-03C2 (audit complete):** cross-store crash/recovery audit for Marketplace, Shop, Trade, Guild Bank, Forge, Property and profile rewards. See [V2-03C2 Recovery Audit](PLATINUMBRIDGE_V2_03_BATCH_03_RECOVERY_AUDIT_2026-11-12.md).
+- **V2-03C3:** adopt typed TransactionId at selected service call sites without changing stored string IDs.
+- **V2-03C4:** fault-injection and crash-boundary recovery tests.
+- **V2-03C5:** minimal shared operation/reconciliation contract where justified.
 - Standardise player profile, character, content identity, item identity, world identity and network identity.
 - Standardise schema versioning, migrations, atomic persistence, backup/restore, file bounds and recovery.
 - Define transaction and reward idempotency contracts.
