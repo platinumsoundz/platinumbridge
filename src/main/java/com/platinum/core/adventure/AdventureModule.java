@@ -661,25 +661,62 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
     private boolean restoreCompanionMarker(Tameable tameable) {
-        if (tameable == null) return false;
-        if (isRegisteredCompanion(tameable)) return true;
-        if (!tameable.isTamed() || tameable.getOwner() == null) return false;
+        if (tameable == null || !tameable.isTamed() || tameable.getOwner() == null) return false;
+        var data = tameable.getPersistentDataContainer();
+        UUID ownerId = tameable.getOwner().getUniqueId();
+        boolean marked = data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) == 1;
         try {
-            UUID ownerId = tameable.getOwner().getUniqueId();
+            String storedOwner = data.get(petOwnerKey, PersistentDataType.STRING);
+            if (marked && storedOwner != null && !ownerId.toString().equals(storedOwner)) {
+                clearCompanionMarkers(data);
+                return false;
+            }
             PlayerProfile ownerProfile = profile(ownerId);
-            com.platinum.core.content.ContentInstance record =
-                    CompanionRoster.findByEntityId(ownerProfile, tameable.getUniqueId()).orElse(null);
+            String rawInstance = data.get(petInstanceKey, PersistentDataType.STRING);
+            com.platinum.core.content.ContentInstance record = null;
+            if (rawInstance != null) {
+                try {
+                    record = CompanionRoster.findByInstanceId(ownerProfile, UUID.fromString(rawInstance)).orElse(null);
+                } catch (IllegalArgumentException invalidId) {
+                    clearCompanionMarkers(data);
+                    return false;
+                }
+            }
+            if (record == null) {
+                record = CompanionRoster.findByEntityId(ownerProfile, tameable.getUniqueId()).orElse(null);
+            }
+            if (record == null && marked && (rawInstance == null || rawInstance.isBlank())) {
+                // Migrate old Platinum-marked pets that predate durable instance IDs.
+                int limit = CompanionRosterRules.clampLimit(
+                        plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));
+                record = CompanionRoster.register(ownerProfile, tameable.getUniqueId(),
+                        tameable.getType().name(), limit);
+                ownerProfile.setLongStatistic("adventure.pets.active",
+                        Math.max(ownerProfile.longStatistic("adventure.pets.active"),
+                                CompanionRoster.activeCount(ownerProfile)));
+                save(ownerProfile);
+            }
             if (record == null || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
-                    record.metadata().getOrDefault(CompanionRoster.STATE, "active"))) return false;
-            var data = tameable.getPersistentDataContainer();
+                    record.metadata().getOrDefault(CompanionRoster.STATE, "active"))
+                    || !tameable.getUniqueId().toString().equals(
+                    record.metadata().get(CompanionRoster.ENTITY_UUID))) {
+                if (marked) clearCompanionMarkers(data);
+                return false;
+            }
             data.set(petKey, PersistentDataType.BYTE, (byte) 1);
             data.set(petOwnerKey, PersistentDataType.STRING, ownerId.toString());
             data.set(petInstanceKey, PersistentDataType.STRING, record.instanceId().toString());
             return true;
         } catch (RuntimeException failure) {
-            plugin.getLogger().warning("Could not restore companion entity markers from its saved roster: " + failure.getMessage());
+            plugin.getLogger().warning("Could not restore or migrate companion entity markers from its saved roster: " + failure.getMessage());
             return false;
         }
+    }
+
+    private void clearCompanionMarkers(org.bukkit.persistence.PersistentDataContainer data) {
+        data.remove(petKey);
+        data.remove(petOwnerKey);
+        data.remove(petInstanceKey);
     }
 
     private boolean isRegisteredCompanion(Tameable tameable) {
