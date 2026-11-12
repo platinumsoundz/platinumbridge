@@ -68,3 +68,20 @@ The build remains on hold by the Owner's latest instruction. Do not run Gradle, 
 Batch 14 source work is complete only when each supported companion, mount and vehicle workflow is wired through the existing services and Nether Star UI, with safe configuration, permission checks, persistence/recovery, focused tests and updated feature-gap records. Unsupported or unsafe scope must be explicitly deferred with a reason and a disabled UI state.
 
 The broader source backlog is ready for a fresh batch only after the remaining Batch 18/19 source gaps are either fixed or explicitly dispositioned. Build and runtime acceptance remain a separate later verification phase. The current numbered roadmap already contains Batches 17–19; the next new feature batch must be chosen after this source backlog is reconciled, not assumed to be Batch 17.
+
+
+## Work completed in the current continuation
+
+**Source-only commit series; no build or runtime checks were run.**
+
+Added pure, independently testable safety-rule classes:
+- `CompanionRosterRules`: bounded roster limits, duplicate/foreign identity rejection, capacity checks and non-negative release counts.
+- `MountTraversalRules`: owner-only riding, safe loaded-destination summon/dismount requirements and finite bounded speed multipliers.
+- `VehicleGarageRules`: garage deployment prerequisites, owner-only vehicle use and safe recall prerequisites.
+
+Added JUnit coverage:
+- `CompanionRosterRulesTest`
+- `MountTraversalRulesTest`
+- `VehicleGarageRulesTest`
+
+These are reusable rule foundations, **not yet wired into AdventureModule or VehicleModule**. They do not mean stable storage, actual mounts or an expanded vehicle fleet are finished. Next implementation step is to integrate the rules into server-authoritative services and add durable roster/garage records through the existing profile persistence layer, then connect the workflows to the existing menu pages. The test sources have been added but remain unexecuted because the build is paused.
