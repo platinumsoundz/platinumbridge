@@ -2,6 +2,7 @@ package com.platinum.core.shop;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
@@ -22,6 +23,32 @@ class ShopLedgerPersistenceTest {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("state", state);
         return yaml;
+    }
+
+
+    @Test
+    void recoversFromSymlinkedPrimaryAndRejectsSymlinkedBackup() throws Exception {
+        Path primary = temporaryDirectory.resolve("orders.yml");
+        Path backup = temporaryDirectory.resolve("orders.yml.bak");
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Files.writeString(backup, yaml("known-good").saveToString());
+        Files.writeString(outside, "external target remains untouched");
+        ShopLedgerPersistence persistence = store("orders");
+        try {
+            Files.createSymbolicLink(primary, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertEquals("known-good", persistence.load().getString("state"));
+        persistence.save(yaml("updated"));
+        assertEquals("external target remains untouched", Files.readString(outside));
+        assertEquals("updated", YamlConfiguration.loadConfiguration(primary.toFile()).getString("state"));
+        assertEquals("known-good", YamlConfiguration.loadConfiguration(backup.toFile()).getString("state"));
+
+        Files.delete(backup);
+        Files.createSymbolicLink(backup, outside);
+        assertThrows(java.io.IOException.class, () -> store("orders").save(yaml("blocked")));
     }
 
     @Test
