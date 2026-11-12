@@ -11,7 +11,7 @@ Equipment Mastery is a native PlatinumBridge module. It stores mastery experienc
 - Shovels gain 1 XP for supported soil, sand, gravel, snow and clay.
 - Hoes gain 1 XP for supported leaves and crop blocks.
 - Swords and axes gain 2 XP for successful melee damage.
-- Bows and crossbows gain 2 XP when a projectile hits an entity.
+- Bows and crossbows gain 2 XP when fired. XP is awarded at the shot, so switching items before the arrow lands does not lose the reward.
 - Worn armour pieces gain 1 XP when their wearer takes damage.
 
 Experience thresholds start at 100 XP for level 2 and increase by 50 XP for each following level. The default maximum is level 20. Blocks placed by players do not grant tool mastery XP when broken, reducing simple place-and-break farming.
