@@ -60,7 +60,11 @@ public final class EconomyJournal {
         String line = payload + "|" + sha256(payload) + "\n";
         byte[] bytes = line.getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_LINE_BYTES) throw new IOException("Economy journal record exceeds its size limit.");
-        long currentSize = Files.exists(file) ? Files.size(file) : 0L;
+        boolean journalPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (journalPresent && !isSafeRegularFile(file)) {
+            throw new IOException("Economy journal path is not a safe regular file.");
+        }
+        long currentSize = journalPresent ? Files.size(file) : 0L;
         if (currentSize > MAX_FILE_BYTES - bytes.length) {
             throw new IOException("Economy journal reached its 64 MiB safety limit; maintenance is required before more transactions.");
         }
@@ -75,7 +79,10 @@ public final class EconomyJournal {
     }
 
     private void loadAndRepairTail() throws IOException {
-        if (!Files.exists(file)) return;
+        if (!Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        if (!isSafeRegularFile(file)) {
+            throw new IOException("Economy journal path is not a safe regular file.");
+        }
         long size = Files.size(file);
         if (size > MAX_FILE_BYTES) throw new IOException("Economy journal exceeds the 64 MiB safety limit.");
         byte[] bytes = Files.readAllBytes(file);
@@ -95,6 +102,12 @@ public final class EconomyJournal {
                 channel.force(true);
             }
         }
+    }
+
+
+    private static boolean isSafeRegularFile(Path path) {
+        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path);
     }
 
     private void parseLine(String line) throws IOException {
