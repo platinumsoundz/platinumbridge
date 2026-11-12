@@ -241,17 +241,24 @@ public final class CommunityService implements Listener {
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
         audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(Component.text(targetName+" has been unbanned.", NamedTextColor.GREEN));return true;
     }
-    public synchronized int moderationHistoryCount(){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return 0;
+    private boolean canViewModerationHistory(Player viewer){
+        if(viewer==null)return false;
+        var capabilities=plugin.getCapabilityService();
+        return capabilities.allows(viewer,"admin.panel")
+                ||capabilities.allows(viewer,"moderator.reports.review")
+                ||capabilities.allows(viewer,"moderator.players.warn")
+                ||capabilities.allows(viewer,"moderator.players.mute")
+                ||capabilities.allows(viewer,"moderator.players.kick")
+                ||capabilities.allows(viewer,"moderator.players.tempban");
+    }
+
+    public synchronized int moderationHistoryCount(Player viewer){
+        if(!canViewModerationHistory(viewer)||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return 0;
         return moderationCopy().getMapList("actions").size();
     }
 
-    public synchronized List<ModerationEntry> moderationHistory(int limit){
-        return moderationHistory(0,limit);
-    }
-
-    public synchronized List<ModerationEntry> moderationHistory(int offset,int limit){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return List.of();
+    public synchronized List<ModerationEntry> moderationHistory(Player viewer,int offset,int limit){
+        if(!canViewModerationHistory(viewer)||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return List.of();
         List<Map<?,?>> rows=moderationCopy().getMapList("actions");List<ModerationEntry> result=new ArrayList<>();
         int safeLimit=Math.max(1,Math.min(100,limit));
         int safeOffset=Math.max(0,offset);
