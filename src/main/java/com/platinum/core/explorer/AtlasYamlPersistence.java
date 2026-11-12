@@ -78,7 +78,9 @@ final class AtlasYamlPersistence {
         Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
         Path backup = backupPath();
         Path restoreTemporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
-        assertSafeParentPath(file);
+        if (!isSafeParentPath(file)) {
+            throw new IOException("[Atlas] " + label + " storage parent path is unsafe.");
+        }
         assertSafeWritePath(temporary);
         assertSafeWritePath(backupTemporary);
         assertSafeWritePath(backup);
