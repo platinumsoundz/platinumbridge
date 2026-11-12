@@ -17,7 +17,8 @@
 - Added `CommunityStore`: strict YAML parsing, validated primary/backup recovery, atomic temporary-file replacement and backup rotation only after validating the current primary.
 - `CommunityService` now refuses to continue when neither primary nor backup can be recovered, rather than overwriting damaged data with an empty cache.
 - Added null guards to report submission, report resolution and mailbox-read entry points.
-- Added `CommunityStoreTest` recovery and backup-rotation coverage. Tests are not executed.
+- Report submission cooldown is now stored with the report data and checked at both form-start and submit time, so restarts do not reset the 30-second limit.
+- Added `CommunityStoreTest` recovery and backup-rotation coverage plus `ReportCooldownRulesTest`. Tests are not executed.
 
 ### Moderation
 - Moderation service methods recheck capabilities at action time, reject self-targeting and protected staff targets, validate reason lengths, and persist action history before applying most player-facing actions.
@@ -40,7 +41,7 @@
 - Guild-bank idempotency is a short-window guard for accidental repeated menu clicks, not a replacement for a user-confirmed transaction receipt or a durable per-request idempotency token.
 - The five-second key can suppress a deliberate identical transaction made by the same player in the same window.
 - Community mailbox read actions address messages by list index rather than immutable message ID; concurrent list changes should be reviewed before expanding mail features.
-- Report rate limiting is held in memory and resets on restart; consider a persisted per-player cooldown if abuse patterns justify it.
+- The persisted report cooldown uses wall-clock time; if the system clock moves backwards, the cooldown intentionally remains active until time catches up. This is safer than allowing rapid repeat submissions.
 - Teleport requests are not persisted, and their in-memory maps need bounded cleanup when recipients disconnect or requests expire.
 - Full cross-system crash/restart/restore drills remain deferred to the paused verification phase.
 - Marketplace ledger corruption/recovery and economy-journal cross-file crash windows still require dedicated acceptance drills; source logic alone is not runtime proof.
