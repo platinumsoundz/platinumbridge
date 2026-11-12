@@ -790,3 +790,56 @@ The legacy RewardsManager is still constructed during plugin startup and exposes
 ### Legacy API distinction
 
 LevelAPI is a read-only facade over the native player profile level. SkillsAPI is a read-only facade that sums skill level statistics. Neither inspected API grants XP or mutates progression. RewardProvider is an extension contract, not a currency definition; a provider's reward destination must be explicit rather than inferred from the generic calculated_value field.
+
+
+## Quest objective source closure — native activity adapters (2026-11-12)
+
+### Confirmed objective triggers
+
+The QuestService owns several objective listeners directly, in addition to public adapter calls from other modules.
+
+| Objective | Confirmed trigger | Current notes |
+|---|---|---|
+| gather_wood | Break log, wood or stem block | No placed-block provenance check in this QuestService listener |
+| monster_hunter | Kill any Bukkit Monster with a player killer | No spawner-created-mob exclusion in this listener |
+| angler | PlayerFishEvent reaches CAUGHT_FISH | One objective increment per qualifying event |
+| mine_ore | Break material ending _ORE or ancient debris | Separate quest progress from Mining skill/profession XP |
+| craft_item | CraftItemEvent | Event-based progress; amount/shift-click semantics should be acceptance-tested |
+| explore_biome | First recorded visit to each biome | Quest-specific biome registry and cap 256 |
+| interact_npc | Right-click a Villager with main hand | It is specifically a Villager interaction, not every custom NPC |
+| survive_night | Leave bed while world time is at or before 1,000 ticks | Quest progress only |
+| archaeology | Right-click suspicious sand/gravel with a brush | Per-player coordinate de-duplication, cap 128 |
+| discover_structure | Right-click a chest/trapped chest with a vanilla buried-treasure loot table | Per-player coordinate de-duplication, cap 64 |
+| complete_dungeon | Dungeon completion adapter | Called after the direct dungeon Platinum XP reward commits |
+| event_participant | Successful unique event participation adapter | Event ID persisted per player; cap 256 |
+| deliver_item | Successful send through Platinum Mailbox | Despite objective ID, this represents sending a message, not a physical item delivery |
+
+Quest and rotating challenge objectives share the same normalized objective activity. A single qualifying action can therefore advance an accepted quest and matching daily/weekly/monthly challenge(s); completion rewards are separate Platinum XP claims. The Community module also advances its matching Guild challenge from the same objective. This stacking is deliberate in architecture but needs to be visible in reward history.
+
+### Newly confirmed anti-farming and correctness gaps
+
+- QuestService's monster_hunter objective accepts any player-killed Bukkit Monster and does not itself exclude spawner-created mobs. The ProgressionGameplayModule has a separate spawner marker/cooldown for its own overall XP path; that protection does not automatically cover QuestService quest/challenge or Guild challenge progress.
+- QuestService's gather_wood objective accepts log/wood/stem breaks without consulting the placed-block provenance set used by Native Skills. Player-placed logs can therefore contribute to quest/challenge/Guild objective progress unless another protection layer prevents it.
+- Community Guild Monster Hunt and Guild Supply Drive progress from the same QuestService objective routing, so the same mob/block provenance gaps apply to those shared Guild challenges.
+- AdventureModule and QuestService both listen for biome movement/discovery and persist their own biome records. This is separate tracking, not duplicate XP, but should eventually use a shared discovery event so caps, exclusions and persistence outcomes remain consistent.
+- QuestService's NPC objective specifically recognizes Villagers; custom NPC systems need an explicit adapter if they are to count.
+- Crafting progress is event-count based in the inspected listener; test normal crafting, shift-click crafting and plugin/automation-generated craft events before deciding the intended award unit.
+- Mailbox delivery objective increments when a message is successfully sent. Its internal ID is deliver_item, but the configured quest title/description correctly describe a message-running activity; keep the internal name from misleading future reward-source definitions.
+
+### Merchant profession and economy activity boundary
+
+- ShopService calls ProfessionModule.recordCommerce after successful player shop purchases and successful player shop sales. The default Merchant profession award is 1 XP per successful transaction; no linked skill XP is configured for Merchant.
+- Auto-Sell Chest credits the owner's native economy account directly through the economy service and does not call ShopService's merchant progression callback in the inspected path. Automatic sales therefore do not currently use that Merchant award path.
+- Player-to-player Marketplace settlement and Guild Bank transfers use the native economy transaction gateway; no Merchant profession callback was found in the inspected settlement paths.
+- These are economy balance transfers, not Platinum XP. If commerce progression is intended to cover all commercial activity, the source registry must distinguish player-initiated shop trades, auto-sell, player marketplace and guild treasury transfers to prevent unintended farming.
+
+### Property, social and achievement sources
+
+- Property claim success awards the property_owner achievement; furniture placement awards decorator.
+- Accepting a friend link awards first_friend to both parties; creating a party awards party_founder; creating a guild awards guild_founder.
+- Each first-time achievement grant adds 10 achievement points and unlocks its matching cosmetic collection item; achievements do not directly grant Platinum XP.
+- Quest and challenge completion can separately grant achievement first_quest or challenge_first, also with the same 10-point/cosmetic mechanism.
+
+### Phase 2 progress
+
+Progress estimate moves from 34% to 36%: the native quest objective trigger set and several remaining commerce/social/achievement paths are now traced. This remains source inspection and documentation only. No code, build, tests, runtime or live-server actions were performed.
