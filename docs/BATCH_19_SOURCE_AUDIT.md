@@ -26,6 +26,14 @@
 - Moderation persistence already uses its own strict primary/backup store.
 - Report resolution rechecks the reviewer capability in the service; menu visibility is not the only gate.
 
+### Player trading
+- Trading uses a durable item-escrow ledger. Each offer is persisted before the source inventory slot is cleared; commit records both recipients before either side receives items.
+- Open sessions are cancelled on restart and escrow offers return to their owners through the delivery recovery path. Committed offers remain pending until delivery is durably marked.
+- The ledger now validates primary and backup YAML, restores a valid backup when the primary is damaged, fsyncs temporary writes and atomically replaces the primary. It refuses startup if both copies are invalid.
+- The `core.trade.escrow-verified` flag is rechecked for new requests, acceptance and active trade-window actions. If it is disabled during a session, the next interaction cancels the session and returns offers; explicit cancel/decline remains available.
+- Currency is deliberately excluded from this first trade release because the economy does not yet provide a single atomic two-account transfer.
+- Added `TradeEscrowLedgerTest` coverage for commit/delivery, restart cancellation, backup recovery and fail-closed behavior. Tests are not executed.
+
 ### Marketplace
 - Listing creation uses a durable PREPARED state, inventory escrow markers, player-data save, then activation. Join recovery resolves interrupted prepared listings.
 - Settlement reserves the listing, uses a stable transaction ID derived from the listing, and checks the economy journal before completing or restoring a pending settlement.
@@ -42,7 +50,7 @@
 - The five-second key can suppress a deliberate identical transaction made by the same player in the same window.
 - Community mailbox read actions address messages by list index rather than immutable message ID; concurrent list changes should be reviewed before expanding mail features.
 - The persisted report cooldown uses wall-clock time; if the system clock moves backwards, the cooldown intentionally remains active until time catches up. This is safer than allowing rapid repeat submissions.
-- Teleport requests are not persisted, and their in-memory maps need bounded cleanup when recipients disconnect or requests expire.
+- Teleport requests are intentionally ephemeral; requests expire after 60 seconds, are removed when either player quits, and are pruned when inboxes are read or new requests arrive. Their cooldown is also ephemeral and resets on restart.
 - Full cross-system crash/restart/restore drills remain deferred to the paused verification phase.
 - Marketplace ledger corruption/recovery and economy-journal cross-file crash windows still require dedicated acceptance drills; source logic alone is not runtime proof.
 
