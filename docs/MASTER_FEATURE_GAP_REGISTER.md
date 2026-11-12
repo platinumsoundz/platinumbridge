@@ -1,7 +1,9 @@
 # PlatinumBridge Master Feature-Gap Register
 
-**Review date:** 2026-11-10  
-**Branch:** `feature/standalone-core`  
+**Review date:** 2026-11-12  
+**Branch reviewed:** `work/batch-14-and-source-backlog-2026-11-12`
+**Baseline:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`
+**Cross-reference:** [Gameplay Feature Checklist Audit](GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md)  
 **Purpose:** Maintain the complete long-term feature scope identified by the Paper/Bedrock plugin benchmark. This is a design and planning register, not a claim that listed systems are implemented or release-ready.
 
 ## Status vocabulary
