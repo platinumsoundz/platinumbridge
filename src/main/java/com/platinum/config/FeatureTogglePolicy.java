@@ -2,6 +2,8 @@ package com.platinum.config;
 
 import org.bukkit.configuration.ConfigurationSection;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +39,15 @@ public final class FeatureTogglePolicy {
     private FeatureTogglePolicy() { }
 
     public static List<String> childrenOf(String parentPath) {
-        return CHILDREN.getOrDefault(parentPath, List.of());
+        LinkedHashSet<String> descendants = new LinkedHashSet<>();
+        collectChildren(parentPath, descendants);
+        return List.copyOf(descendants);
+    }
+
+    private static void collectChildren(String parentPath, LinkedHashSet<String> descendants) {
+        for (String child : CHILDREN.getOrDefault(parentPath, List.of())) {
+            if (descendants.add(child)) collectChildren(child, descendants);
+        }
     }
 
     public static String requiredParent(String featurePath) {
@@ -46,6 +56,10 @@ public final class FeatureTogglePolicy {
 
     public static boolean isBlocked(ConfigurationSection configuration, String featurePath) {
         String parent = requiredParent(featurePath);
-        return parent != null && !configuration.getBoolean(parent, false);
+        while (parent != null) {
+            if (!configuration.getBoolean(parent, false)) return true;
+            parent = requiredParent(parent);
+        }
+        return false;
     }
 }
