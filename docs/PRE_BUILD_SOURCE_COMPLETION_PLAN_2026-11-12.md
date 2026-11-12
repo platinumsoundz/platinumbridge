@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `5a72034fb32ea863e19bb36484ca2cf7f4df448b`  
+**Latest reviewed head:** `5727658d707105962482c67a4ee75ef7284346b0`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 ## 1. Owner's build strategy
@@ -143,7 +143,7 @@ The next full build is deliberately held until source consolidation is complete.
 - Source inventory and gap reconciliation: planning review drafted; line-by-line acceptance is still outstanding.
 - P0 completion: **in progress**. P0 source hardening is in progress: property claim persistence now uses strict YAML parsing, last-known-good backup recovery, corrupt-file preservation, fail-closed handling and focused regression tests; furniture placement now checks target-claim ownership/build permission instead of requiring the player to stand inside the claim, and furniture collection preserves the display if the item cannot fit in inventory. Atlas discovery, waypoint and reward stores now share bounded backup-aware YAML persistence with focused regression tests; shop purchase-order and sale-recovery ledgers now have the same backup recovery and snapshot validation, with order-record validation added. See [Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md) and [Atlas Persistence Checkpoint](P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md). See [P0 Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md).
 - P0 regression tests are committed but **not executed**; no build was run under the Owner's source-first instruction.
-- Remaining P0 review: furniture rollback paths are now hardened in source but still need runtime fault-injection acceptance, remaining claim-protection coverage and third-party event coexistence, finish menu route/readiness review, module/config readiness and HUD/profile lifecycle checks, plus deeper transaction/recovery validation for community moderation and reward journeys (their storage-path safeguards are now in place). Static permission mapping is reconciled; disposable Paper permission acceptance remains paused. Profile, property, shop, Atlas, community, marketplace, event, economy and reward stores have had their primary/backup/temp symlink paths hardened with unexecuted regression test source.
+- Remaining P0 review: furniture rollback paths are now hardened in source but still need runtime fault-injection acceptance, audit remaining claim-protection event types and cross-plugin coexistence (environmental handlers now run at HIGHEST priority), finish menu route/readiness review, module/config readiness and HUD/profile lifecycle checks, plus deeper transaction/recovery validation for community moderation and reward journeys (their storage-path safeguards are now in place). Static permission mapping is reconciled; disposable Paper permission acceptance remains paused. Profile, property, shop, Atlas, community, marketplace, event, economy and reward stores have had their primary/backup/temp symlink paths hardened with unexecuted regression test source.
 - P1 completion: **not yet complete**.
 - P2: deferred roadmap, not a first-build blocker.
 - Build/tests/JAR/runtime: **not run as part of this source pass**.
