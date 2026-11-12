@@ -69,6 +69,15 @@ The menu enum and central `onInventoryClick` switch currently contain 52 pages a
 - Only left- and right-click actions reach page handlers.
 - Sensitive actions must still enforce ownership/capabilities in the service layer; menu visibility is not an authorization boundary.
 
+## Follow-up route audit — 2026-11-12
+
+- Main-menu **Player Trading** and **Trade Requests** now explain why the route is unavailable when the trade module is not ready or the explicit escrow/restart-recovery verification gate is still false. They no longer silently ignore clicks on the visible “Coming Soon” entries.
+- The unavailable message returns the player to the main menu; no trade request or inventory is changed.
+- Developer-only pages remain hidden unless the corresponding capability is granted. Detailed diagnostics require the registered `developer.diagnostics` capability, which maps to `platinum.developer`; the main-menu diagnostics route is therefore correctly exposed to developer users.
+- Read-only handbook, movement status and progression summary pages are intentionally informational rather than dead ends. Their limited navigation is documented above.
+
+This is a source-level route audit only; no GUI/client test has been run.
+
 ## Remaining acceptance
 
 This matrix confirms page-to-handler routing only. It does not prove every slot has the correct destination, every action is reachable with expected inputs, every permission denial is clear, or that Java/Bedrock clients render and interact identically. Those require the paused disposable Paper/client acceptance phase. The read-only Bestiary and Exploration cards, and other explicitly deferred summary-only pages, remain intentionally non-interactive.
