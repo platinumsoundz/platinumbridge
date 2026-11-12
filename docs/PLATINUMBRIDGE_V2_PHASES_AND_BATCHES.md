@@ -17,7 +17,7 @@ A batch may be split when it becomes too large to review or test safely. A batch
 
 ### Batch V2-00 — Direction, register and documentation baseline
 
-<badge>COMPLETED — DOCUMENTATION ONLY</badge>
+**Status: COMPLETED — DOCUMENTATION ONLY (2026-11-12)**
 
 Completed: V2 master plan, module-level feature register, phases/batches roadmap, Minecraft loop register, checkpoint, README, root roadmap, active-work handover, start guide, decision register and master gap register reconciled on the existing branch. No build/tests or runtime verification were run.
 
