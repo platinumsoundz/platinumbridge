@@ -230,8 +230,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 else if (slot == 10) openCharacterBuild(player);
                 else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
                 else if (slot == 18) openLeaderboards(player, 0);
+                else if (slot == 26) openProfileSettings(player);
                 else if (slot == BACK_SLOT) openMain(player);
             }
+            case PROFILE_SETTINGS -> handleProfileSettingsClick(player, slot);
             case LEADERBOARDS -> handleLeaderboardsClick(player, holder.pageIndex, slot);
             case PROGRESSION -> {
                 if (slot == BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openMain(player); }
@@ -2463,7 +2465,73 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Shared live rankings for Platinum XP, achievements, skills and professions.",
                 "Includes currently loaded players; your privacy choice is respected."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(26, button(Material.COMPARATOR,
+                legacy(NamedTextColor.AQUA, "") + "Profile & Privacy Settings",
+                "Choose whether a future public profile can show your details.",
+                "Visibility is private by default."));
         player.openInventory(inventory);
+    }
+
+    private void openProfileSettings(Player player) {
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) { unavailable(player, "Your Platinum profile is not loaded yet."); return; }
+        Inventory inventory = createInventory(MenuPage.PROFILE_SETTINGS,
+                legacy(NamedTextColor.DARK_AQUA, "") + "Profile & Privacy");
+        inventory.setItem(4, button(Material.PLAYER_HEAD,
+                legacy(NamedTextColor.AQUA, "") + "Your privacy choices",
+                "Changes are saved to your profile.",
+                "Private profiles are not shown publicly."));
+        inventory.setItem(10, button(profile.profileVisibility() == com.platinum.core.profile.ProfileVisibility.PUBLIC
+                        ? Material.ENDER_EYE : Material.BARRIER,
+                legacy(profile.profileVisibility() == com.platinum.core.profile.ProfileVisibility.PUBLIC
+                        ? NamedTextColor.GREEN : NamedTextColor.YELLOW, "") + "Profile visibility: "
+                        + profile.profileVisibility().name(),
+                "Click to switch between PRIVATE and PUBLIC.",
+                "Public sharing is an explicit choice."));
+        inventory.setItem(12, button(profile.showOnlineStatus() ? Material.LIME_DYE : Material.GRAY_DYE,
+                legacy(profile.showOnlineStatus() ? NamedTextColor.GREEN : NamedTextColor.GRAY, "")
+                        + "Show online status: " + (profile.showOnlineStatus() ? "ON" : "OFF"),
+                "Controls online status on future public profile surfaces.",
+                "This does not override PRIVATE profile visibility."));
+        inventory.setItem(14, button(profile.showProgression() ? Material.EXPERIENCE_BOTTLE : Material.GRAY_DYE,
+                legacy(profile.showProgression() ? NamedTextColor.GREEN : NamedTextColor.GRAY, "")
+                        + "Show progression: " + (profile.showProgression() ? "ON" : "OFF"),
+                "Controls progression details on future public profile surfaces.",
+                "This does not override PRIVATE profile visibility."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your Platinum profile."));
+        player.openInventory(inventory);
+    }
+
+    private void handleProfileSettingsClick(Player player, int slot) {
+        if (slot == BACK_SLOT) { openProfile(player); return; }
+        PlayerProfile profile = loadedProfile(player);
+        if (profile == null) { unavailable(player, "Your Platinum profile is unavailable."); return; }
+        com.platinum.core.profile.ProfileVisibility oldVisibility = profile.profileVisibility();
+        boolean oldOnline = profile.showOnlineStatus();
+        boolean oldProgression = profile.showProgression();
+        if (slot == 10) {
+            profile.setProfileVisibility(oldVisibility == com.platinum.core.profile.ProfileVisibility.PRIVATE
+                    ? com.platinum.core.profile.ProfileVisibility.PUBLIC
+                    : com.platinum.core.profile.ProfileVisibility.PRIVATE);
+        } else if (slot == 12) {
+            profile.setShowOnlineStatus(!oldOnline);
+        } else if (slot == 14) {
+            profile.setShowProgression(!oldProgression);
+        } else {
+            return;
+        }
+        try {
+            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Your profile privacy setting was saved.");
+        } catch (java.io.IOException failure) {
+            profile.setProfileVisibility(oldVisibility);
+            profile.setShowOnlineStatus(oldOnline);
+            profile.setShowProgression(oldProgression);
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Could not save your privacy setting. No change was made.");
+        }
+        openProfileSettings(player);
     }
 
     private void openCharacterBuild(Player player) {
@@ -3693,7 +3761,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 

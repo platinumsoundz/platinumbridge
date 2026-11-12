@@ -15,3 +15,10 @@
 **Important boundary:** this sub-batch stores preferences only. It does not create a public profile viewer or publish any profile data. Any future read/display endpoint must check visibility and individual field preferences before returning data. PRIVATE means no public profile exposure; PUBLIC is an explicit player choice. Online status and progression remain separately opt-in.
 
 No build/tests/runtime/client/server verification has been run.
+
+
+## Player-facing controls
+
+The My Platinum Profile page links to Profile & Privacy Settings. Players can select PRIVATE or PUBLIC visibility and independently opt in/out of online-status and progression details. Settings are saved immediately; if persistence fails, the previous in-memory values are restored and the player is told no change was made.
+
+These values are currently stored policy preferences. There is not yet a public profile viewer or remote profile API, so no public data surface is enabled by this setting alone. Any future display/query implementation must enforce PRIVATE visibility and the per-field flags before returning data.

@@ -781,3 +781,6 @@ Initial findings include overlapping skill-XP award paths between progression ga
 
 
 > **V2-05E — First-join and recovery welcome flow (2026-11-12):** Profile session startup and join now share one load path. Only a confirmed NEW result shows the first-time welcome and /platinum route; backup recovery gets a separate one-time notice. Both notices are recorded as idempotent onboarding steps. Load failure explicitly says no new profile or starter rewards were created. No forced menu opening, inventory changes or reward grants. Source/tests implemented; verification pending.
+
+
+> **V2-05F — Player-facing privacy controls and batch acceptance (2026-11-12):** Added a Profile & Privacy Settings page reachable from the existing profile screen. Players can explicitly switch PRIVATE/PUBLIC, online-status visibility and progression visibility; changes are saved immediately and reverted in memory if persistence fails. The settings clearly state that these flags govern future public profile surfaces; no public viewer exists yet. V2-05 implementation sub-batches A–F are source/documentation complete; automated verification and Java/Bedrock runtime acceptance remain open.

@@ -416,3 +416,8 @@ Profile schema 9 stores a profile visibility enum (PRIVATE/PUBLIC), online-statu
 ## V2-05E checkpoint — first-join and recovery flow
 
 The profile module now uses one shared session loader for already-online players during enable and subsequent joins. A confirmed NEW profile receives a welcome message with the /platinum route; a BACKUP recovery receives a separate one-time recovery notice. The two notices are tracked as idempotent onboarding steps. Failed storage load sends a clear error and does not create a profile or grant anything. No forced inventory changes, GUI opening, currency, XP or starter rewards. Verification pending.
+
+
+## V2-05F checkpoint — player-facing privacy controls and acceptance
+
+Added a Profile & Privacy Settings page from My Platinum Profile. PRIVATE/PUBLIC, show-online-status and show-progression controls are persisted immediately; failed saves roll all three in-memory settings back. Public exposure is not implemented; the page explicitly describes these as controls for future public profile surfaces. First join shows a welcome only for a confirmed NEW profile; backup recovery has a distinct notice; failed storage load never creates a new profile. V2-05 source work is complete for this pass, but automated tests/build, Paper runtime, Java/Bedrock UX and MineKeep acceptance are still unverified.
