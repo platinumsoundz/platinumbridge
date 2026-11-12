@@ -201,3 +201,8 @@ Phase 2 follow-up source pass also traced quest/challenge XP, Event Director par
 CharacterBuildService calculates health, stamina, mining speed, gathering yield, damage and defence. The character menu displays these values. No runtime consumer was found in the inspected combat, survival, profession/gathering, ability, forge or HUD source paths; continue repository-wide search before making a definitive absence claim. Design one shared character-stat provider with named units, caps, stacking rules, safe refresh lifecycle and feature/module gates.
 
 Test source files exist for XP curves, skills, build arithmetic/respec/prestige, professions, leaderboards and reward transactions; none were run. The default profession catalogue has 12 entries, but LeaderboardService hard-codes 11 profession IDs, so its total omits at least one default profession. Derive leaderboards from authoritative active catalogues. Phase 2 estimate: 25%, source/design only.
+
+
+### Phase 2 class and catalogue findings (2026-11-12)
+
+No dedicated class/subclass/multiclass service or definition catalogue was found in the inspected source inventory. The generic content registry supports namespaced metadata/extensions but has no CLASS or SKILL_TREE content kind and does not itself implement class progression. Skill progression currently loads a configurable ID list and one shared curve, not full versioned per-skill definitions. Maximum level caps the level display while cumulative XP can continue increasing; prestige is currently a one-time maximum-level milestone. Final overflow, prestige reset/preservation and multiclass policies remain design decisions. Phase 2 estimate remains 25%.
