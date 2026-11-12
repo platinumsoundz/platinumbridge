@@ -1491,25 +1491,26 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int pageCount=Math.max(1,(reports.size()+35)/36);
         int safePage=Math.max(0,Math.min(page,pageCount-1));
         int start=safePage*36;
+        var visible=reports.subList(start,Math.min(reports.size(),start+36));
         List<String> ids=new ArrayList<>();
+        for(var report:visible)ids.add(report.id());
         Inventory inventory=createInventory(MenuPage.REPORTS,safePage,
-                legacy(NamedTextColor.DARK_RED, "")+"Open Player Reports • "+(safePage+1)+"/"+pageCount,54);
-        for(int i=start;i<Math.min(reports.size(),start+36);i++){
-            var report=reports.get(i);ids.add(report.id());
+                legacy(NamedTextColor.DARK_RED, "")+"Open Player Reports • "+(safePage+1)+"/"+pageCount,
+                54,String.join(",",ids));
+        for(int i=0;i<visible.size();i++){
+            var report=visible.get(i);
             String reporter=offlineName(report.reporter()),target=offlineName(report.target());
-            inventory.setItem(9+i-start,button(Material.PAPER,legacy(NamedTextColor.RED, "")+target+" • "+reporter,
+            inventory.setItem(9+i,button(Material.PAPER,legacy(NamedTextColor.RED, "")+target+" • "+reporter,
                     report.reason(),"Submitted: "+java.time.Instant.ofEpochMilli(report.createdAt()),
                     "Click to mark reviewed/resolved."));
         }
-        inventory.getHolder();
         if(reports.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"No Open Reports"));
         if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Previous Page"));
         inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
         if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Next Page"));
-        // Store only the visible page's immutable report IDs in the menu holder.
-        inventory.getHolder();
         player.openInventory(inventory);
     }
+
     private String offlineName(String raw){
         try{String name=Bukkit.getOfflinePlayer(UUID.fromString(raw)).getName();return name==null?raw.substring(0,Math.min(8,raw.length())):name;}
         catch(IllegalArgumentException failure){return raw;}
