@@ -29,6 +29,11 @@ final class ShopLedgerPersistence {
 
     synchronized YamlConfiguration load() throws IOException {
         Path backup = backupPath();
+        if (!isSafePath(file) || !isSafePath(backup)
+                || !isSafePath(temporaryPath()) || !isSafePath(backupTemporaryPath())
+                || !isSafePath(restoreTemporaryPath())) {
+            throw new IOException(label + " storage paths are unsafe.");
+        }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         if (!primaryPresent) {
@@ -64,10 +69,15 @@ final class ShopLedgerPersistence {
 
     synchronized void save(YamlConfiguration yaml) throws IOException {
         Objects.requireNonNull(yaml, "yaml");
-        Files.createDirectories(file.getParent());
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
+        Path temporary = temporaryPath();
+        Path backupTemporary = backupTemporaryPath();
         Path backup = backupPath();
+        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary) || !isSafePath(restoreTemporaryPath())) {
+            throw new IOException(label + " storage paths are unsafe.");
+        }
+        Files.createDirectories(file.getParent());
+        assertSafeWritePath(file);
         assertSafeWritePath(backup);
         assertSafeWritePath(temporary);
         assertSafeWritePath(backupTemporary);
@@ -76,6 +86,10 @@ final class ShopLedgerPersistence {
             throw new IOException(label + " primary is unsafe and no safe backup is available.");
         }
         try {
+            String snapshot = yaml.saveToString();
+            if (snapshot.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAXIMUM_FILE_BYTES) {
+                throw new IOException(label + " exceeds the 32 MiB safety limit.");
+            }
             yaml.save(temporary.toFile());
             read(temporary);
             if (isSafeRegularFile(file) && recoveredFromBackup) {
@@ -113,12 +127,30 @@ final class ShopLedgerPersistence {
     }
 
 
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static boolean isSafeRegularFile(Path path) {
-        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                && !Files.isSymbolicLink(path);
+        return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
 
     private void assertSafeWritePath(Path path) throws IOException {
+        if (!isSafePath(path)) {
+            throw new IOException("Refusing to write through an unsafe " + label + " path: " + path.getFileName());
+        }
         if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(path)) {
             throw new IOException("Refusing to write through an unsafe " + label + " path: " + path.getFileName());
@@ -127,6 +159,18 @@ final class ShopLedgerPersistence {
 
     private Path backupPath() {
         return file.resolveSibling(file.getFileName() + ".bak");
+    }
+
+    private Path temporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private Path backupTemporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".bak.tmp");
+    }
+
+    private Path restoreTemporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".restore.tmp");
     }
 
     private static void move(Path source, Path destination) throws IOException {
