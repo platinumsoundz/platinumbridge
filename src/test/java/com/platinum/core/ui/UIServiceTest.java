@@ -117,6 +117,20 @@ class UIServiceTest {
     }
 
     @Test
+    void disabledBossBarArbitrationReplacesThePreviousOwnerEvenAtCapacity() {
+        Player player = MockBukkit.getMock().addPlayer();
+        for (int i = 0; i < 32; i++) {
+            assertTrue(service.bossBarOwned(player, "owner-" + i, "Boss " + i, 1.0,
+                    BarColor.BLUE, BarStyle.SOLID, 10, 100));
+        }
+        plugin.getConfig().set("core.hud.boss-bars.arbitration", false);
+
+        assertTrue(service.bossBarOwned(player, "replacement", "Replacement", 1.0,
+                BarColor.PURPLE, BarStyle.SOLID, 10, 100));
+        assertEquals(1, service.activeChannels(player.getUniqueId()));
+    }
+
+    @Test
     void closeCancelsAllOwnedTransientChannelsAndRejectsFurtherRequests() {
         Player player = MockBukkit.getMock().addPlayer();
         assertTrue(service.actionBarOwned(player, "a", "Action", 10, 100));

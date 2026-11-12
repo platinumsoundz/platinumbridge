@@ -91,10 +91,10 @@ public final class UIService implements AutoCloseable {
         Map<String, BossRequest> requests = bossRequests.computeIfAbsent(
                 player.getUniqueId(), ignored -> new LinkedHashMap<>());
         requests.values().removeIf(existing -> existing.expiresAtNanos <= now);
-        if (!requests.containsKey(ownerId) && requests.size() >= MAX_TRANSIENT_OWNERS_PER_CHANNEL) return false;
         if (!plugin.getConfig().getBoolean("core.hud.boss-bars.arbitration", true)) {
             requests.clear();
         }
+        if (!requests.containsKey(ownerId) && requests.size() >= MAX_TRANSIENT_OWNERS_PER_CHANNEL) return false;
         requests.put(ownerId, request);
         renderBossBar(player.getUniqueId());
         return true;
