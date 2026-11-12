@@ -1,6 +1,7 @@
 package com.platinum.command;
 
 import com.platinum.Platinum;
+import com.platinum.config.ConfigSchema;
 import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.ProgressionService;
@@ -1261,14 +1262,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if ("preview".equalsIgnoreCase(args[1])) {
             var preview = plugin.getConfigEngine().previewReload();
-            if (!preview.parseable()) {
-                sender.sendMessage(LEGACY_RED + preview.message());
+            var impact = plugin.getConfigEngine().previewChangeImpact();
+            if (!preview.parseable() || !impact.parseable()) {
+                sender.sendMessage(LEGACY_RED + "Config preview rejected: " + preview.message());
                 return;
             }
-            sender.sendMessage(preview.issues().isEmpty()
-                    ? LEGACY_GREEN + "Config preview: " + preview.message()
-                    : LEGACY_YELLOW + "Config preview: " + preview.issues().size()
-                    + " invalid known value(s) will use safe fallbacks; active settings were not changed.");
+            if (impact.changedPaths().isEmpty()) {
+                sender.sendMessage(LEGACY_GREEN + "Config preview: candidate matches active settings; no changes to apply.");
+            } else {
+                sender.sendMessage(LEGACY_YELLOW + "Config preview: " + impact.changedPaths().size()
+                        + " changed setting(s). Restart required; no active settings were changed.");
+                impact.changedPaths().stream().limit(10).forEach(path -> sender.sendMessage(
+                        LEGACY_GRAY + path + " → " + ConfigSchema.ReloadPolicy.RESTART_REQUIRED));
+            }
             preview.issues().stream().limit(8).forEach(issue -> sender.sendMessage(LEGACY_GRAY
                     + issue.path() + " → " + issue.expected() + " (fallback " + issue.fallback() + ")"));
             return;
@@ -1283,7 +1289,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (plugin.getConfigEngine().reloadValidated()) {
             sender.sendMessage(LEGACY_GREEN + "Configuration parsed and validated. Invalid known values use safe in-memory defaults.");
         } else {
-            sender.sendMessage(LEGACY_RED + "Configuration reload failed. Review the diagnostic report before trying again.");
+            sender.sendMessage(LEGACY_RED + "Config reload refused or failed. Changed settings need a restart; run /platinum config preview.");
         }
     }
 
@@ -1360,7 +1366,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         try {
             if (!plugin.getConfigEngine().reloadValidated()) {
-                sender.sendMessage(LEGACY_RED + "Shop reload rejected because config.yml could not be parsed.");
+                sender.sendMessage(LEGACY_RED + "Shop reload refused: config.yml is invalid or contains changes requiring a restart. Run /platinum config preview.");
                 return;
             }
             plugin.getShopModule().service().reload();

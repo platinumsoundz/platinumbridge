@@ -221,3 +221,14 @@ No config key should be added as active until its service and safe behaviour exi
 - `core.mobs.ranks.boss`: native boss-rank generation remains disabled by default; boss rank multipliers/chance are configurable. Boss bonus loot tables are empty by default under `core.combat.boss-loot`.
 
 The Admin & Developer Systems Nether Star page exposes live toggles for safe-zone protection, boss phases, elemental affinities, armour bonuses, vein mining, tree felling, profession progression, boss-rank spawns, plugin teleports during tags and the combat logout policy. Safe-zone coordinate entries themselves remain YAML-managed and require a restart to reload.\n\nConfiguration presence does not prove a feature is verified. The disabled/neutral defaults and release gates remain authoritative.
+
+
+## V2-04E — typed metadata and reload safety
+
+`ConfigSchema.definitions()` exposes immutable metadata for every currently schema-validated primitive setting: path, value type, minimum/maximum, fallback and reload policy. Every existing rule defaults to `RESTART_REQUIRED`. Unknown paths also default to `RESTART_REQUIRED`; a setting must not be labelled `LIVE` or `SERVICE_RELOAD` until its owning module implements a safe prepare/apply/rollback contract.
+
+`ConfigurationEngine.previewChangeImpact()` compares the on-disk candidate against the active in-memory configuration without changing either. `/platinum config preview` lists changed paths and whether a restart is required. `reloadValidated()` now refuses to replace the active Bukkit configuration when any path differs. This prevents a partial reload where module services retain constructor-time settings while the central config object changes.
+
+**Current operational rule:** edit settings, run `/platinum config preview`, then restart the plugin/server to apply changes. A no-change reload is permitted. The general module registry does not yet have a transactional hot-reload lifecycle; do not imply that module enable/disable or `JavaPlugin.reloadConfig()` is sufficient.
+
+The shop reload command uses the same guard and will refuse a changed file until the shop service has a dedicated safe catalogue-replacement transaction. This is deliberate safety behaviour, not a promise that shop changes can be hot-reloaded today.

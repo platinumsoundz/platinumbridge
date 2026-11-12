@@ -9,12 +9,25 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.Collections;
 import java.util.Objects;
 
 /** Owns safe loading, validation and saving of Platinum configuration. */
 public final class ConfigurationEngine {
     public record PreviewResult(boolean parseable, List<ConfigSchema.ValidationIssue> issues, String message) {
         public PreviewResult { issues = List.copyOf(issues); }
+    }
+
+    /** File-vs-active configuration comparison; no active settings are changed. */
+    public record ChangeImpact(boolean parseable, List<String> changedPaths,
+                               List<String> restartRequiredPaths, String message) {
+        public ChangeImpact {
+            changedPaths = List.copyOf(changedPaths);
+            restartRequiredPaths = List.copyOf(restartRequiredPaths);
+        }
     }
 
     private final JavaPlugin plugin;
@@ -47,6 +60,45 @@ public final class ConfigurationEngine {
     }
 
     /**
+     * Compares the on-disk candidate with the active configuration and reports
+     * which paths need a restart. This is read-only and never changes live config.
+     */
+    public ChangeImpact previewChangeImpact() {
+        File file = new File(plugin.getDataFolder(), "config.yml");
+        YamlConfiguration candidate = new YamlConfiguration();
+        try {
+            candidate.load(file);
+            ConfigSchema.validate(candidate);
+            Set<String> paths = new LinkedHashSet<>(plugin.getConfig().getKeys(true));
+            paths.addAll(candidate.getKeys(true));
+            List<String> changed = new ArrayList<>();
+            for (String path : paths) {
+                if (plugin.getConfig().isConfigurationSection(path)
+                        || candidate.isConfigurationSection(path)) continue;
+                if (!Objects.deepEquals(plugin.getConfig().get(path), candidate.get(path))) {
+                    changed.add(path);
+                }
+            }
+            Collections.sort(changed);
+            List<String> restart = changed.stream()
+                    .filter(path -> ConfigSchema.reloadPolicy(path)
+                            == ConfigSchema.ReloadPolicy.RESTART_REQUIRED)
+                    .toList();
+            return new ChangeImpact(true, changed, restart,
+                    changed.isEmpty() ? "Candidate matches active configuration."
+                            : "Candidate contains changes; runtime reload is not yet safe for these settings.");
+        } catch (IOException | org.bukkit.configuration.InvalidConfigurationException failure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Configuration change-impact preview rejected; active settings were not changed.", failure);
+            else plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Configuration change-impact preview rejected; active settings were not changed.", failure);
+            return new ChangeImpact(false, List.of(), List.of(),
+                    "Candidate YAML could not be parsed.");
+        }
+    }
+
+    /**
      * Parses the candidate file before touching the active config. Malformed
      * YAML leaves the active configuration unchanged. Invalid known values
      * receive safe in-memory fallbacks; the file is not silently rewritten.
@@ -71,13 +123,25 @@ public final class ConfigurationEngine {
     }
 
     /**
-     * Parses the candidate file before touching the active config. Malformed
-     * YAML leaves the active configuration unchanged. Invalid known values
-     * receive safe in-memory fallbacks; validation itself does not write the file.
+     * Refreshes only an unchanged candidate. Changed settings are refused until
+     * their owning modules implement a prepare/apply/rollback reload lifecycle.
+     * This prevents JavaPlugin.reloadConfig() from partially applying settings
+     * while services continue using stale constructor-time snapshots.
      */
     public boolean reloadValidated() {
-        PreviewResult preview = previewReload();
-        if (!preview.parseable()) return false;
+        ChangeImpact impact = previewChangeImpact();
+        if (!impact.parseable() || !impact.changedPaths().isEmpty()) {
+            if (impact.parseable()) {
+                String paths = impact.restartRequiredPaths().isEmpty()
+                        ? String.join(", ", impact.changedPaths())
+                        : String.join(", ", impact.restartRequiredPaths());
+                String message = "Runtime config reload refused; restart required for changed paths: " + paths;
+                if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
+                        DiagnosticPhase.VALIDATION, message, null);
+                else plugin.getLogger().warning("[Configuration] " + message);
+            }
+            return false;
+        }
         try {
             plugin.reloadConfig();
             validateCurrent();

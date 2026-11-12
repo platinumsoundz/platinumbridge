@@ -8,6 +8,23 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConfigSchemaTest {
+
+    @Test
+    void exposesImmutableTypedDefinitionsAndDefaultsToRestartRequired() {
+        var definitions = ConfigSchema.definitions();
+        assertFalse(definitions.isEmpty());
+        assertTrue(definitions.stream().anyMatch(rule ->
+                rule.path().equals("core.progression.maximum-level")
+                        && rule.type() == ConfigSchema.ValueType.INTEGER
+                        && rule.fallback().equals(1_000_000)));
+        assertEquals(ConfigSchema.ReloadPolicy.RESTART_REQUIRED,
+                ConfigSchema.reloadPolicy("core.progression.maximum-level"));
+        assertEquals(ConfigSchema.ReloadPolicy.RESTART_REQUIRED,
+                ConfigSchema.reloadPolicy("unknown.extension.setting"));
+        assertThrows(UnsupportedOperationException.class, () -> definitions.clear());
+    }
+
+
     @Test
     void replacesInvalidTypedValuesWithSafeInMemoryDefaults() {
         YamlConfiguration config = new YamlConfiguration();

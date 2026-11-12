@@ -13,8 +13,20 @@ import java.util.Objects;
  */
 public final class ConfigSchema {
     public record ValidationIssue(String path, String expected, Object fallback) { }
+    public enum ValueType { BOOLEAN, INTEGER, LONG, DECIMAL }
+    public enum ReloadPolicy { LIVE, SERVICE_RELOAD, RESTART_REQUIRED }
+
+    /** Public immutable metadata for a validated configuration value. */
+    public record Definition(String path, ValueType type, double minimum, double maximum,
+                             Object fallback, ReloadPolicy reloadPolicy) { }
+
     private enum Kind { BOOLEAN, INTEGER, LONG, DECIMAL }
-    private record Rule(String path, Kind kind, double minimum, double maximum, Object fallback) { }
+    private record Rule(String path, Kind kind, double minimum, double maximum,
+                        Object fallback, ReloadPolicy reloadPolicy) {
+        private Rule(String path, Kind kind, double minimum, double maximum, Object fallback) {
+            this(path, kind, minimum, maximum, fallback, ReloadPolicy.RESTART_REQUIRED);
+        }
+    }
 
     private static final List<Rule> RULES = List.of(
             // Adventure and vehicle module services may load while their gameplay remains opt-in.
@@ -261,6 +273,22 @@ public final class ConfigSchema {
     );
 
     private ConfigSchema() { }
+
+    /** Returns the immutable typed allowlist used by startup validation. */
+    public static List<Definition> definitions() {
+        return RULES.stream().map(rule -> new Definition(rule.path(), ValueType.valueOf(rule.kind().name()),
+                rule.minimum(), rule.maximum(), rule.fallback(), rule.reloadPolicy())).toList();
+    }
+
+    /**
+     * Unknown keys default to restart-required. A key may be marked live or
+     * service-reloadable only after its owning service has a safe apply contract.
+     */
+    public static ReloadPolicy reloadPolicy(String path) {
+        if (path == null || path.isBlank()) return ReloadPolicy.RESTART_REQUIRED;
+        return RULES.stream().filter(rule -> rule.path().equals(path))
+                .map(Rule::reloadPolicy).findFirst().orElse(ReloadPolicy.RESTART_REQUIRED);
+    }
 
     public static List<ValidationIssue> validate(ConfigurationSection configuration) {
         Objects.requireNonNull(configuration, "configuration");

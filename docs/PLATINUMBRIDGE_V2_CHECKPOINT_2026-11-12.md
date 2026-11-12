@@ -381,3 +381,8 @@ Added API v1.0 in `com.platinum.api.PlatinumApi`, registered through Bukkit Serv
 ## V2-04D checkpoint — Bukkit domain events
 
 Added four public synchronous Bukkit events in `com.platinum.api.event`: cancellable pre-ability activation, successful ability activation, committed quest completion and committed challenge completion. Ability checks are repeated after cancellable listeners so a listener cannot leave stale permission/eligibility state. Quest/challenge events are post-commit notifications and cannot cancel or undo rewards. Added MockBukkit contract tests. No second event bus or new dependency. Source implemented; automated verification pending. Next: V2-04E typed configuration and safe reload contracts.
+
+
+## V2-04E checkpoint — typed configuration and safe reload
+
+ConfigSchema now exposes immutable typed definitions with bounds, fallback and reload policy. Current keys and unknown keys default to RESTART_REQUIRED; LIVE or SERVICE_RELOAD must be explicitly earned after a service has a safe apply contract. ConfigurationEngine compares disk candidate to active config without mutation. Generic reload refuses changed settings rather than applying a partial config while module services retain stale startup snapshots. Added contract tests. Source implemented; automated verification pending. Next: V2-04F extension guide and compatibility acceptance.
