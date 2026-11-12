@@ -557,3 +557,14 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 - Added World Atlas to the main Platinum menu and a read-only player journal page for current-world discoveries and waypoint count.
 - Normal menu click/drag protection is unchanged. The Atlas page is navigation-only.
 - Build and runtime acceptance remain pending Owner approval.
+
+
+## Metadata-aware shop product source slice — 2026-11-12
+**Implemented in `ShopService.java`:**
+- Optional serialized Bukkit ItemStack template for metadata-bearing variants.
+- Product buy/sell enable flags and per-product permission.
+- Template material/amount validation at catalogue load.
+- Sell matching now checks item similarity against the product template rather than base material alone.
+- Existing plain vanilla catalogue behaviour and old ShopProduct constructor shape are retained.
+
+**Not complete:** no EconomyShopGUI ZIP importer/report, no migration of the 1,580 legacy entries, no SellGUI deposit escrow. Metadata round-trip is not verified until the supported Paper version's serialization is tested. Build and tests remain on hold.
