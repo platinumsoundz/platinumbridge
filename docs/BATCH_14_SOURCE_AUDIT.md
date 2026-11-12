@@ -99,3 +99,15 @@ Batches 18 and 19 still require source-level audits/fixes for menu journeys, per
 ## Exit decision
 
 Batch 14 is **not complete**. The audited code provides a useful companion and minecart starting point, but stable roster/recovery, mounts, multi-vehicle registry/upkeep, GUI workflows and focused tests are not yet implemented. This audit prevents those partial foundations from being mistaken for finished features.
+
+
+## Follow-up implementation status — 2026-11-12
+
+The original findings above were the baseline audit, not a statement that all gaps remain open. Since that audit:
+- Companion content-instance identity is now registered and saved during taming; entity UUIDs are linked to profile records.
+- Companion death retains a deceased roster record; release removes the record with save rollback.
+- An opt-in stable/retrieve workflow and paged roster UI have been added. Retrieval uses safe loaded locations and reattaches the same roster record to the newly spawned entity.
+- Registered rideable companions now have owner-only mounting and guarded safe dismount handling.
+- Starter minecarts now store a persistent entity UUID in the owner's profile, avoid global world entity scans and refuse to create duplicates when the recorded cart is unloaded.
+- Vehicle recall is restricted to the owner's current world and an existing loaded clear rail; owner destruction returns the vehicle record to stored state.
+- All of these changes remain source-only and unverified at runtime because the build and server phase is paused.
