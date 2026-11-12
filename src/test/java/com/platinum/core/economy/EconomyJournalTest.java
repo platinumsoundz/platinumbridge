@@ -1,6 +1,7 @@
 package com.platinum.core.economy;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -21,6 +22,28 @@ class EconomyJournalTest {
     private EconomyJournal.Entry deposit(String id, BigDecimal before, BigDecimal amount) {
         return new EconomyJournal.Entry(id, UUID.fromString("00000000-0000-0000-0000-000000000001"),
                 amount, true, before, before.add(amount));
+    }
+
+
+    @Test
+    void refusesSymlinkedJournalOnLoadAndBeforeAppend() throws Exception {
+        Path file = temporaryDirectory.resolve("transactions.log");
+        Path outside = temporaryDirectory.resolve("outside.log");
+        Files.writeString(outside, "");
+        try {
+            Files.createSymbolicLink(file, outside);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class, () -> new EconomyJournal(file));
+
+        Files.delete(file);
+        EconomyJournal journal = new EconomyJournal(file);
+        Files.createSymbolicLink(file, outside);
+        assertThrows(IOException.class, () ->
+                journal.append(deposit("blocked", BigDecimal.ZERO, new BigDecimal("1.00"))));
+        assertTrue(Files.readString(outside).isEmpty());
     }
 
     @Test
