@@ -1,6 +1,7 @@
 package com.platinum.core.profile;
 
 import com.platinum.core.content.ContentId;
+import com.platinum.core.identity.IdentityKey;
 import com.platinum.core.content.ContentInstance;
 import com.platinum.core.sleeve.SleeveIds;
 
@@ -75,6 +76,11 @@ public final class PlayerProfile {
 
     public UUID playerId() {
         return playerId;
+    }
+
+    /** Stable typed identity for this player's single current Platinum profile/character. */
+    public IdentityKey identityKey() {
+        return IdentityKey.player(playerId);
     }
 
     public long experience() {

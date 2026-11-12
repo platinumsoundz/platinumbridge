@@ -1,6 +1,7 @@
 package com.platinum.core.item;
 
 import com.platinum.core.content.ContentId;
+import com.platinum.core.identity.IdentityKey;
 import com.platinum.core.content.LegacyContentIdentityRegistry;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -76,6 +77,16 @@ public final class ItemIdentityService {
     public Optional<ContentId> contentIdentity(ItemStack item, LegacyContentIdentityRegistry legacyIdentities) {
         Objects.requireNonNull(legacyIdentities, "legacyIdentities");
         return storedContentIdentity(item).or(() -> identity(item).flatMap(legacyIdentities::resolve));
+    }
+
+    /** Typed canonical identity for a Platinum item ID stored in persistent metadata. */
+    public Optional<IdentityKey> identityKey(ItemStack item) {
+        return identity(item).map(IdentityKey::item);
+    }
+
+    /** Typed canonical identity for the content definition represented by an item. */
+    public Optional<IdentityKey> contentIdentityKey(ItemStack item) {
+        return contentIdentity(item).map(IdentityKey::content);
     }
 
     public Optional<String> identity(ItemStack item) {

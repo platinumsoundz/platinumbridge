@@ -1,5 +1,7 @@
 package com.platinum.core.world;
 
+import com.platinum.core.identity.IdentityKey;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +18,16 @@ public record WorldProfileContext(UUID playerId, String worldName, WorldProfile 
         worldName = WorldProfileRegistry.normalizeWorldId(worldName);
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(ownershipRegistry, "ownershipRegistry");
+    }
+
+    /** Stable typed identity for the namespaced world key carried by this snapshot. */
+    public IdentityKey worldIdentityKey() {
+        return IdentityKey.world(worldName);
+    }
+
+    /** Stable typed identity for the player whose current world this snapshot describes. */
+    public IdentityKey playerIdentityKey() {
+        return IdentityKey.player(playerId);
     }
 
     /** Returns an explicit provider rule; an empty result means no provider was selected. */

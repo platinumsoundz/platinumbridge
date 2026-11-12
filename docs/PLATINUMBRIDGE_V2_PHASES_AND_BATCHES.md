@@ -49,12 +49,12 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-02 — Module and feature architecture
 
-**Status: IN PROGRESS — V2-02A and V2-02B implemented in source; full CI verification pending.** See [V2-02A Feature Registry Foundation](PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md) and [V2-02B HUD/Atlas Feature Migration](PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md).
+**Status: SOURCE IMPLEMENTATION COMPLETE — V2-02A, V2-02B and V2-02C1 are committed; full CI verification pending.** See [V2-02A Feature Registry Foundation](PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md), [V2-02B HUD/Atlas Feature Migration](PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md), and [V2-02C1 Module Readiness/Dependency Impact](PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md).
 
 - **V2-02A (implemented-unverified):** shared feature definitions, owner-module binding, config defaults, feature dependency resolution, cycle/missing dependency handling, immutable status snapshots and ModuleContext registration gates.
 - **V2-02B (implemented-unverified):** migrated seven HUD feature gates plus Atlas landmark discovery and Explorer Scope; preserved existing config paths/defaults and used feature-gated listener registration. Full CI and disposable Paper checks remain pending.
-- **V2-02C1 (implemented-unverified):** read-only module/feature readiness report and per-module dependency impact view at `/platinum modules [module-id]`.
-- **V2-02C2 (pending):** richer readiness reasons, transitive impact preview, module health and server-profile/first-run setup foundation.
+- **V2-02C1 (implemented-unverified):** read-only module/feature readiness report and per-module dependency impact view.
+- Server-mode presets and first-run setup are moved to **V2-07A**, where they belong with the complete server setup wizard and spawn-mode choices. V2-02 remains focused on module/feature architecture and diagnostics.
 - Define module lifecycle, feature-level registration, dependency graph and capability contracts.
 - Ensure disabled modules/features register no unnecessary listeners, tasks, menus, storage or commands.
 - Add readiness reasons and dependency impact preview before disable.
@@ -62,6 +62,12 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Define module health, failure isolation and emergency disable behaviour.
 
 ### Batch V2-03 — Shared data, identity and migration contracts
+
+**Status: IN PROGRESS — V2-03A typed identity contract implemented; full CI verification pending.** See [V2-03A Canonical Identity Contract](PLATINUMBRIDGE_V2_03_BATCH_01_IDENTITY_CONTRACT_2026-11-12.md).
+
+- **V2-03A (implemented-unverified):** typed cross-domain IdentityKey for player, content, item, content-instance, world, server and server-scoped player identities, with additive adapters to existing profile/content/item/world types.
+- **V2-03B:** shared schema version and migration contracts, backup/restore and migration validation.
+- **V2-03C:** transaction/idempotency contracts for rewards, economy, inventory, mail and multi-store workflows.
 - Standardise player profile, character, content identity, item identity, world identity and network identity.
 - Standardise schema versioning, migrations, atomic persistence, backup/restore, file bounds and recovery.
 - Define transaction and reward idempotency contracts.

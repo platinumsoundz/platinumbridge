@@ -1,5 +1,7 @@
 package com.platinum.core.content;
 
+import com.platinum.core.identity.IdentityKey;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -45,6 +47,11 @@ public record ContentInstance(
                 throw new IllegalArgumentException("Invalid content instance metadata: " + key);
             }
         });
+    }
+
+    /** Stable identity for this individual instance, distinct from its content definition. */
+    public IdentityKey identityKey() {
+        return IdentityKey.contentInstance(instanceId);
     }
 
     public static ContentInstance create(ContentId contentId) {

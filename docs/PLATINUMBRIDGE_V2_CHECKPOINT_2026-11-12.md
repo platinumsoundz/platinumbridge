@@ -318,3 +318,10 @@ Full Java 25 / Paper API compile, JUnit and JAR verification remains pending. Gi
 Added read-only feature readiness and dependency impact diagnostics. `/platinum modules` now lists module and feature states; `/platinum modules <module-id>` shows required modules, dependent modules, and owned feature states/reasons. The existing `admin.modules` capability remains required. No live toggle/reload or config mutation was added.
 
 V2-02C2 remains for richer readiness/health and server-profile/first-run foundations. Full CI build/test remains unverified: GitHub Actions runs have no executed job steps (runner startup failure), and limited JDK21 smoke checks are not a substitute for the pinned Java25/Paper build.
+
+
+## V2-03A checkpoint — canonical identity contract (2026-11-12)
+
+Added a typed IdentityKey contract for player, content definition, item, content instance, world, server and server-scoped player identities. Existing systems remain authoritative and receive additive adapters. No persisted identifier formats or player data were migrated. The current model remains one player profile/character per UUID; client platform detection is not the same as cross-server identity.
+
+Unit tests were authored and a limited local JDK21 smoke compile/run passed for player/content/item/network-player serialization. Full Java25/Paper CI remains unverified because GitHub Actions jobs fail before runner steps begin. Next: V2-03B shared schema/migration contracts, then V2-03C transaction/idempotency contracts.
