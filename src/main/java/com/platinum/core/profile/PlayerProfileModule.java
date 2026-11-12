@@ -6,6 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -33,7 +34,7 @@ public final class PlayerProfileModule implements PlatinumModule {
         plugin = context.plugin();
         profiles = new PlayerProfileService(plugin);
         context.registerListener(new SessionListener());
-        context.plugin().getServer().getOnlinePlayers().forEach(player -> load(player.getUniqueId()));
+        context.plugin().getServer().getOnlinePlayers().forEach(this::loadSession);
         // Bound the interval so hostile or accidental config values cannot
         // overflow tick conversion or silently disable routine profile saves.
         long autosaveSeconds = Math.max(30L, Math.min(3_600L,
@@ -57,29 +58,44 @@ public final class PlayerProfileModule implements PlatinumModule {
         return profiles;
     }
 
-    private void load(java.util.UUID playerId) {
+    private void loadSession(Player player) {
+        java.util.UUID playerId = player.getUniqueId();
+        ProfileLoadResult result;
         try {
-            var result = profiles.loadWithStatus(playerId);
-            result.profile().recordJoin(System.currentTimeMillis());
+            result = profiles.loadWithStatus(playerId);
+        } catch (IOException exception) {
+            plugin.getLogger().severe("Could not load profile for " + playerId + ": " + exception.getMessage());
+            player.sendMessage("§cYour Platinum profile could not be loaded. No new profile or starter rewards were created. Please contact staff.");
+            return;
+        }
+
+        PlayerProfile profile = result.profile();
+        long now = System.currentTimeMillis();
+        profile.recordJoin(now);
+        String notice = null;
+        if (result.newlyCreated() && !profile.isOnboardingStepComplete("welcome.message-shown")) {
+            profile.completeOnboardingStep("welcome.message-shown", now);
+            notice = "§bWelcome to Platinum! §fYour profile is ready. Open the Platinum Menu with §e/platinum§f or your menu item to explore.";
+        } else if (result.recoveredFromBackup()
+                && !profile.isOnboardingStepComplete("recovery.backup-notice-shown")) {
+            profile.completeOnboardingStep("recovery.backup-notice-shown", now);
+            notice = "§eYour Platinum profile was restored from a recovery backup. Please contact staff if anything appears to be missing.";
+        }
+
+        try {
             profiles.save(playerId);
         } catch (IOException exception) {
-            throw new PlayerProfileService.ProfileStorageException(
-                    "Failed to load player profile " + playerId, exception);
+            plugin.getLogger().severe("Could not save profile session metadata for " + playerId
+                    + ": " + exception.getMessage());
         }
+        if (notice != null) player.sendMessage(notice);
     }
 
     private final class SessionListener implements Listener {
 
         @EventHandler
         public void onJoin(PlayerJoinEvent event) {
-            try {
-                var result = profiles.loadWithStatus(event.getPlayer().getUniqueId());
-                result.profile().recordJoin(System.currentTimeMillis());
-                profiles.save(event.getPlayer().getUniqueId());
-            } catch (IOException exception) {
-                contextLog("Could not load profile for " + event.getPlayer().getUniqueId(), exception);
-                event.getPlayer().sendMessage("§cYour Platinum profile could not be loaded. Please contact staff.");
-            }
+            loadSession(event.getPlayer());
         }
 
         @EventHandler

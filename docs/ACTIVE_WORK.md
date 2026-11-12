@@ -778,3 +778,6 @@ Initial findings include overlapping skill-XP award paths between progression ga
 
 
 > **V2-05D — Privacy preference storage (2026-11-12):** Profile schema 9 adds PRIVATE/PUBLIC profile visibility, show-online-status and show-progression preferences. New and legacy profiles default to PRIVATE with status/progression hidden. Invalid visibility strings fail closed to PRIVATE. Existing leaderboard-hidden counter is untouched and separately tested. These preferences are persisted only; no public profile display route is enabled until read paths enforce the policy. Tests added; verification pending.
+
+
+> **V2-05E — First-join and recovery welcome flow (2026-11-12):** Profile session startup and join now share one load path. Only a confirmed NEW result shows the first-time welcome and /platinum route; backup recovery gets a separate one-time notice. Both notices are recorded as idempotent onboarding steps. Load failure explicitly says no new profile or starter rewards were created. No forced menu opening, inventory changes or reward grants. Source/tests implemented; verification pending.

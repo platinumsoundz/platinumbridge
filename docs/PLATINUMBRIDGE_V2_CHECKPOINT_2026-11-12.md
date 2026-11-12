@@ -411,3 +411,8 @@ Profile schema 8 now stores an onboarding version and up to 64 validated step ID
 ## V2-05D checkpoint — privacy preference storage
 
 Profile schema 9 stores a profile visibility enum (PRIVATE/PUBLIC), online-status visibility and progression visibility. Defaults are PRIVATE/hidden for new and legacy profiles. Invalid visibility values fall back to PRIVATE. Existing leaderboard privacy remains a separate unchanged counter. No public display route is enabled yet; consumers must enforce the preference before exposing data. Tests added but not run.
+
+
+## V2-05E checkpoint — first-join and recovery flow
+
+The profile module now uses one shared session loader for already-online players during enable and subsequent joins. A confirmed NEW profile receives a welcome message with the /platinum route; a BACKUP recovery receives a separate one-time recovery notice. The two notices are tracked as idempotent onboarding steps. Failed storage load sends a clear error and does not create a profile or grant anything. No forced inventory changes, GUI opening, currency, XP or starter rewards. Verification pending.

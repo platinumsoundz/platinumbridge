@@ -243,6 +243,18 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void profileLoadResultDistinguishesNewAndRecoveredWithoutTreatingRecoveryAsNew() {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        ProfileLoadResult fresh = new ProfileLoadResult(profile, ProfileLoadResult.Origin.NEW);
+        ProfileLoadResult recovered = new ProfileLoadResult(profile, ProfileLoadResult.Origin.BACKUP);
+        assertTrue(fresh.newlyCreated());
+        assertFalse(fresh.recoveredFromBackup());
+        assertFalse(recovered.newlyCreated());
+        assertTrue(recovered.recoveredFromBackup());
+    }
+
+    @Test
     void roundTripsSchemaSixOwnershipInstancesAndExactCounters() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile profile = new PlayerProfile(playerId);
