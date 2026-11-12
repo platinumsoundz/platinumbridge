@@ -40,6 +40,13 @@ class VehicleRegistryTest {
     }
 
     @Test
+    void definitionRejectsContentIdsOutsideTheVehicleNamespace() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new VehicleDefinition(ContentId.parse("platinum:item/test"),
+                        "MINECART", true, 1, "Test Cart"));
+    }
+
+    @Test
     void unknownVehicleTypesCannotBeSpawned() {
         assertThrows(IllegalArgumentException.class,
                 () -> VehicleRegistry.builtIn().require(ContentId.parse("platinum:vehicle/unknown")));
