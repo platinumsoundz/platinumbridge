@@ -178,3 +178,8 @@ Initial source inspection confirms overall XP/levels, 11 default skills, a six-n
 ### Phase 2 reward-source audit continuation (2026-11-12)
 
 The Phase 2 source pass now includes quest/challenge rewards, Event Director participation rewards, boss contribution calculation and staff XP/level adjustment routes. Multiple reward transaction owners were identified and recorded for design: `RewardTransactionLedger`, `ProfileRewardTransaction` and direct staff save/rollback. Phase 2 estimate updated to 20%. No implementation or verification work was performed.
+
+
+### Phase 2 derived attributes and test-source review (2026-11-12)
+
+The character-build menu displays six calculated derived stats, but no runtime consumer was found in the inspected combat, survival, gathering/profession, ability, forge and HUD paths. A shared stat-provider and gameplay integration contract is required. Unit-test sources exist for progression, skills, builds, professions, leaderboards and reward transactions; they have not been run. The default profession catalogue contains 12 entries but the leaderboard hard-codes 11. Phase 2 estimate updated to 25%. No code, builds, tests or runtime work.
