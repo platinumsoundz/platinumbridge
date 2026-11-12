@@ -196,7 +196,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         event.setCancelled(true);
         boolean holdingLead = player.getInventory().getItemInMainHand().getType() == Material.LEAD
                 || player.getInventory().getItemInOffHand().getType() == Material.LEAD;
-        if (holdingLead && enabled("pets.stable.enabled")) {
+        if (holdingLead && enabled("pets.enabled") && enabled("pets.stable.enabled")) {
             stableCompanion(player, tameable);
             return;
         }
