@@ -536,29 +536,49 @@ final class MarketplaceLedger {
         String snapshot = data.saveToString();
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
+        Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
+        boolean primaryCommitted = false;
         try {
             mutation.run();
             byte[] bytes = data.saveToString().getBytes(StandardCharsets.UTF_8);
             if (bytes.length > MAX_FILE_BYTES) throw new IOException("Marketplace ledger reached its 64 MiB safety limit.");
-            try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(temporary,
-                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
-                    java.nio.file.StandardOpenOption.WRITE)) {
-                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes);
-                while (buffer.hasRemaining()) channel.write(buffer);
-                channel.force(true);
-            }
-            if (Files.isRegularFile(file)) Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-            try {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            }
+            writeAndSync(temporary, bytes);
+            // Keep the recovery copy at the same transaction boundary as the
+            // candidate primary. A crash after an economy payment must not leave
+            // the only backup one state behind the SETTLING/SOLD record.
+            writeAndSync(backupTemporary, bytes);
+            moveAtomically(backupTemporary, backup);
+            moveAtomically(temporary, file);
+            primaryCommitted = true;
         } catch (IOException | RuntimeException failure) {
-            try { data.loadFromString(snapshot); }
-            catch (InvalidConfigurationException restoreFailure) { failure.addSuppressed(restoreFailure); }
-            Files.deleteIfExists(temporary);
+            if (!primaryCommitted) {
+                try { data.loadFromString(snapshot); }
+                catch (InvalidConfigurationException restoreFailure) { failure.addSuppressed(restoreFailure); }
+            }
             if (failure instanceof IOException ioFailure) throw ioFailure;
             throw failure;
+        } finally {
+            Files.deleteIfExists(temporary);
+            Files.deleteIfExists(backupTemporary);
+        }
+    }
+
+    private void writeAndSync(Path target, byte[] bytes) throws IOException {
+        try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(target,
+                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                java.nio.file.StandardOpenOption.WRITE)) {
+            java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
+    }
+
+    private void moveAtomically(Path source, Path destination) throws IOException {
+        try {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 }
