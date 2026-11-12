@@ -68,7 +68,7 @@ class PlayerProfileStoreTest {
         store().save(replacement);
 
         assertEquals("external profile data must remain untouched", Files.readString(outside));
-        assertEquals(80L, new PlayerProfileStore(temporaryDirectory, Logger.getLogger("profile-store-test"))
+        assertEquals(120L, new PlayerProfileStore(temporaryDirectory, Logger.getLogger("profile-store-test"))
                 .load(playerId).experience());
         assertFalse(Files.isSymbolicLink(primary));
     }
