@@ -3,12 +3,14 @@ package com.platinum.core.teleport;
 import com.platinum.Platinum;
 import com.platinum.core.combat.CombatTagService;
 import com.platinum.core.profile.PlayerProfile;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -46,11 +48,10 @@ public final class TeleportCountdownService implements Listener {
         Location target = destination.clone();
         UUID id = player.getUniqueId();
         player.closeInventory();
-        PendingTeleport operation = new PendingTeleport(target, successMessage,
-                destinationStillSafe, onSuccess);
+        PendingTeleport operation = new PendingTeleport();
         pending.put(id, operation);
         player.sendMessage("§eTeleport starting in 5 seconds. Stay still — moving or taking damage cancels it.");
-        player.sendActionBar("§eTeleporting in 5 seconds • Stay still");
+        player.sendActionBar(Component.text("§eTeleporting in 5 seconds • Stay still"));
 
         operation.task = new BukkitRunnable() {
             private long elapsed;
@@ -83,7 +84,7 @@ public final class TeleportCountdownService implements Listener {
                     return;
                 }
                 int seconds = (int) ((COUNTDOWN_TICKS - elapsed + 19L) / 20L);
-                current.sendActionBar("§eTeleporting in " + seconds + " seconds • Stay still");
+                current.sendActionBar(Component.text("§eTeleporting in " + seconds + " seconds • Stay still"));
             }
         };
         operation.task.runTaskTimer(plugin, 20L, 20L);
@@ -100,6 +101,14 @@ public final class TeleportCountdownService implements Listener {
                 || from.distanceSquared(to) > MOVEMENT_EPSILON_SQUARED) {
             cancelPending(event.getPlayer().getUniqueId(),
                     "§cTeleport cancelled because you moved. Find cover and try again.", true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryOpen(InventoryOpenEvent event) {
+        if (event.getPlayer() instanceof Player player) {
+            cancelPending(player.getUniqueId(),
+                    "§cTeleport cancelled because you opened an inventory.", true);
         }
     }
 
@@ -151,18 +160,6 @@ public final class TeleportCountdownService implements Listener {
     }
 
     private static final class PendingTeleport {
-        private final Location destination;
-        private final String successMessage;
-        private final BooleanSupplier destinationStillSafe;
-        private final Runnable onSuccess;
         private BukkitRunnable task;
-
-        private PendingTeleport(Location destination, String successMessage,
-                                BooleanSupplier destinationStillSafe, Runnable onSuccess) {
-            this.destination = destination;
-            this.successMessage = successMessage;
-            this.destinationStillSafe = destinationStillSafe;
-            this.onSuccess = onSuccess;
-        }
     }
 }
