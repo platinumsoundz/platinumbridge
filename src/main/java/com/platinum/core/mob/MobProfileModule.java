@@ -338,10 +338,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 abilityTelegraphKey, PersistentDataType.LONG, 0L);
         if (now - previous < 10_000L) return;
         mob.getPersistentDataContainer().set(abilityTelegraphKey, PersistentDataType.LONG, now);
-        target.showTitle(Title.title(
-                Component.text("Elite " + mob.getType().name().replace('_', ' '), NamedTextColor.DARK_RED),
-                Component.text("Preparing " + template.replace('_', ' ') + " ability", NamedTextColor.YELLOW),
-                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1_200), Duration.ofMillis(250))));
+        ((Platinum) plugin).getUiModule().service().titleOwned(target, "mob-elite-telegraph",
+                "§4Elite " + mob.getType().name().replace('_', ' '),
+                "§ePreparing " + template.replace('_', ' ') + " ability", 65, 30L);
     }
 
     public void refreshLoadedEntities() {
