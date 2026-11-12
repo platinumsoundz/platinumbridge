@@ -703,8 +703,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 petsReady ? legacy(NamedTextColor.GREEN, "") + "Companions" : legacy(NamedTextColor.GRAY, "") + "Companions • Disabled",
                 petsReady ? "Registered companions: " + adventure.ownedPetCount(player)
                         : "Tameable companion support is independently configurable.",
-                "Sneak and interact with a registered companion to toggle sit/follow.",
-                "Read-only status card; companion control happens in the world."));
+                "Sneak and interact to toggle sit/follow.",
+                "Open the saved roster; use a lead while sneaking to stable a companion."));
         boolean activitiesReady = ready && plugin.getConfig().getBoolean("core.adventure.activities.enabled", false);
         inventory.setItem(16, button(activitiesReady ? Material.CLOCK : Material.GRAY_STAINED_GLASS_PANE,
                 activitiesReady ? legacy(NamedTextColor.GOLD, "") + "World Activities" : legacy(NamedTextColor.GRAY, "") + "World Activities • Disabled",
