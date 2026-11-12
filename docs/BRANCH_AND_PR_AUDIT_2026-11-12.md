@@ -56,3 +56,13 @@ GitHub returned seven open PRs:
 - No build, test, JAR packaging, MineKeep deployment or live-data/configuration change was performed.
 - GitHub's `mergeable` metadata is not a substitute for compilation, tests or runtime acceptance.
 - The Owner's standing approval boundary remains in force: do not merge, release or deploy without explicit approval of the target and action.
+
+## Targeted review of diverged historical PRs
+
+A small source comparison was performed rather than treating branch mergeability as proof of safety:
+
+- PR #7: `SleeveRegistry.java` is byte-for-byte identical to the current working branch. `ShopSaleLedger.java`, `CommunityService.java`, `MobProfileModule.java`, `SpawnVillageService.java` and `PlatinumMenu.java` differ from the current versions. Those files have evolved independently and need targeted diff review; wholesale merging would overwrite or conflict with newer source.
+- PR #8: `FeatureOwnershipService.java` is byte-for-byte identical to current source. `WorldProfileConfiguration.java` differs. The PR's `DUAL_WORLD_COMPATIBILITY_ARCHITECTURE.md` and `LEGACY_PLUGIN_SCOPE_AUDIT.md` are not present at the same paths in the current branch, so any still-useful architecture content must be reconciled into the current cross-platform/world-profile documentation rather than merging the branch wholesale.
+
+These checks establish that the old branches are not simply absent, but they do not prove every PR-specific fix is already present. The remaining unique changes need a line-by-line review before the PRs can be marked superseded or closed.
+
