@@ -38,6 +38,7 @@
 ### Marketplace
 - Listing creation uses a durable PREPARED state, inventory escrow markers, player-data save, then activation. Join recovery resolves interrupted prepared listings.
 - Settlement reserves the listing, uses a stable transaction ID derived from the listing, and checks the economy journal before completing or restoring a pending settlement.
+- The marketplace backup now advances to the same candidate state before the primary replacement, so a corrupt primary does not normally fall back one step behind a payment reservation or completed sale. Recovery tests cover an interrupted SETTLING state.
 - Parcel delivery is retried from a durable mailbox and tagged inventory markers to avoid duplicate delivery.
 - Player transaction methods now recheck `core.marketplace.enabled`; listing cancellation remains available so sellers can recover their items if the marketplace is switched off.
 
@@ -54,7 +55,7 @@
 - The persisted report cooldown uses wall-clock time; if the system clock moves backwards, the cooldown intentionally remains active until time catches up. This is safer than allowing rapid repeat submissions.
 - Teleport requests are intentionally ephemeral; requests expire after 60 seconds, are removed when either player quits, and are pruned when inboxes are read or new requests arrive. Their cooldown is also ephemeral and resets on restart.
 - Full cross-system crash/restart/restore drills remain deferred to the paused verification phase.
-- Marketplace ledger corruption/recovery and economy-journal cross-file crash windows still require dedicated acceptance drills; source logic alone is not runtime proof.
+- Marketplace ledger recovery and economy-journal cross-file crash windows still require dedicated acceptance drills; source logic alone is not runtime proof. The transaction-aligned backup narrows the gap, but filesystem failure and provider durability still need staging acceptance.
 
 ## Verification boundary
 
