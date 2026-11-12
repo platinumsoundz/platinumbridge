@@ -191,3 +191,6 @@ Initial source status:
 Priority audit issues: possible duplicate skill XP from overlapping event listeners; configurable skill catalogue versus hard-coded award IDs; reward-ledger readiness not declared as a module dependency; maximum-level XP policy; attribute consumers; prestige design; offline leaderboard policy.
 
 Phase 2 is source/design work only. No build, test or runtime status is promoted.
+
+
+Phase 2 follow-up source pass also traced quest/challenge XP, Event Director participation rewards, boss contribution calculations and staff XP/level adjustments. Overall XP currently has multiple transaction owners: `RewardTransactionLedger`, `ProfileRewardTransaction` and direct staff save/rollback. Define a shared reward contract or explicit ownership boundaries and acceptance tests. Boss contribution calculation alone does not prove runtime payout wiring. Phase 2 estimate updated to 20%; all evidence remains source-only/unverified.
