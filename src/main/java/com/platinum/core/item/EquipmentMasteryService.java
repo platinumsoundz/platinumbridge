@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExpEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -77,6 +78,14 @@ public final class EquipmentMasteryService implements Listener {
                         "core.equipment.mastery.armour-reduction-per-level", 0.001D)));
     }
 
+    public double miningExperienceBonus(Progress progress) {
+        if (progress == null || progress.category() != Category.PICKAXE) return 0.0D;
+        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.maximum-mining-experience-bonus", 0.20D)),
+                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.mining-experience-per-level", 0.01D)));
+    }
+
     public double durabilitySaveChance(Progress progress) {
         if (progress == null || progress.level() < 5) return 0.0D;
         return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
@@ -136,6 +145,20 @@ public final class EquipmentMasteryService implements Listener {
                 && suitableForBlock(category, event.getBlock().getType())) {
             award(tool, 1L, event.getPlayer(), category, -1);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMiningExperience(BlockExpEvent event) {
+        if (!enabled() || event.getExpToDrop() <= 0) return;
+        Player player = event.getPlayer();
+        if (player == null || player.getGameMode() == org.bukkit.GameMode.CREATIVE
+                || player.getGameMode() == org.bukkit.GameMode.SPECTATOR
+                || playerPlacedBlocks.contains(blockKey(event.getBlock()))) return;
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (category(tool) != Category.PICKAXE || !suitableForBlock(Category.PICKAXE, event.getBlock().getType())) return;
+        double bonus = miningExperienceBonus(progress(tool));
+        int extra = (int) Math.floor(event.getExpToDrop() * bonus);
+        if (extra > 0) event.setExpToDrop(event.getExpToDrop() + extra);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
