@@ -134,11 +134,11 @@ public final class EquipmentMasteryService implements Listener {
         return level;
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         if (!enabled() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE
                 || event.getPlayer().getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
-        if (playerPlacedBlocks.remove(blockKey(event.getBlock()))) return;
+        if (playerPlacedBlocks.contains(blockKey(event.getBlock()))) return;
         ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
         Category category = category(tool);
         if (category != null && category != Category.SWORD && category != Category.BOW
@@ -160,6 +160,11 @@ public final class EquipmentMasteryService implements Listener {
         double bonus = miningExperienceBonus(progress(tool));
         int extra = (int) Math.floor(event.getExpToDrop() * bonus);
         if (extra > 0) event.setExpToDrop(event.getExpToDrop() + extra);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void clearPlacedBlockMarker(BlockBreakEvent event) {
+        playerPlacedBlocks.remove(blockKey(event.getBlock()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -184,7 +189,7 @@ public final class EquipmentMasteryService implements Listener {
         event.setDamage(event.getDamage() * (1.0D + weaponDamageBonus(progress)));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMeleeHit(EntityDamageByEntityEvent event) {
         if (!enabled() || event.getFinalDamage() <= 0.0D) return;
         if (event.getDamager() instanceof Player player) {
@@ -196,7 +201,7 @@ public final class EquipmentMasteryService implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBowShot(EntityShootBowEvent event) {
         if (!enabled() || !(event.getEntity() instanceof Player player)) return;
         org.bukkit.inventory.EquipmentSlot hand = event.getHand();
@@ -225,7 +230,7 @@ public final class EquipmentMasteryService implements Listener {
         if (reduction > 0.0D) event.setDamage(event.getDamage() * (1.0D - reduction));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onArmourUse(EntityDamageEvent event) {
         if (!enabled() || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
         ItemStack[] armour = player.getInventory().getArmorContents();
