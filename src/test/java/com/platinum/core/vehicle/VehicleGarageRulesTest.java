@@ -35,6 +35,18 @@ class VehicleGarageRulesTest {
         assertFalse(VehicleGarageRules.mayRecall(true, true, true, false));
     }
     @Test
+    void storageRequiresOwnedEmptyNearbyLoadedVehicleInSameWorld() {
+        assertTrue(VehicleGarageRules.mayStore(true, true, true, true, true, true, true));
+        assertFalse(VehicleGarageRules.mayStore(false, true, true, true, true, true, true));
+        assertFalse(VehicleGarageRules.mayStore(true, false, true, true, true, true, true));
+        assertFalse(VehicleGarageRules.mayStore(true, true, false, true, true, true, true));
+        assertFalse(VehicleGarageRules.mayStore(true, true, true, false, true, true, true));
+        assertFalse(VehicleGarageRules.mayStore(true, true, true, true, false, true, true));
+        assertFalse(VehicleGarageRules.mayStore(true, true, true, true, true, false, true));
+        assertFalse(VehicleGarageRules.mayStore(true, true, true, true, true, true, false));
+    }
+
+    @Test
     void chunkReconciliationKeepsOnlyTheExactDeployedVehicle() {
         UUID stored = UUID.randomUUID();
         assertFalse(VehicleGarageRules.shouldRemoveLoadedEntity("deployed", stored, stored));
