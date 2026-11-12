@@ -181,7 +181,8 @@ public final class EquipmentMasteryService implements Listener {
                 : player.getInventory().getItemInMainHand();
         Category category = category(weapon);
         if (category == Category.BOW || category == Category.CROSSBOW) {
-            award(weapon, 2L, player, category, -1);
+            award(weapon, 2L, player, category,
+                    hand == org.bukkit.inventory.EquipmentSlot.OFF_HAND ? -2 : -1);
         }
     }
 
@@ -224,7 +225,6 @@ public final class EquipmentMasteryService implements Listener {
 
     private void award(ItemStack item, long amount, Player player, Category expected, int armourSlot) {
         if (item == null || item.getAmount() != 1 || category(item) != expected || amount <= 0L) return;
-        ItemStack before = item.clone();
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
         var data = meta.getPersistentDataContainer();
@@ -261,6 +261,8 @@ public final class EquipmentMasteryService implements Listener {
                 armour[armourSlot] = updated;
                 player.getInventory().setArmorContents(armour);
             }
+        } else if (armourSlot == -2) {
+            player.getInventory().setItemInOffHand(updated);
         } else {
             player.getInventory().setItemInMainHand(updated);
         }
