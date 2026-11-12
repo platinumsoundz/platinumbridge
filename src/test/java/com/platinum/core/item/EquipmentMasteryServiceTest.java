@@ -15,6 +15,10 @@ class EquipmentMasteryServiceTest {
                 EquipmentMasteryService.category(new ItemStack(Material.NETHERITE_AXE)));
         assertEquals(EquipmentMasteryService.Category.SWORD,
                 EquipmentMasteryService.category(new ItemStack(Material.IRON_SWORD)));
+        assertEquals(EquipmentMasteryService.Category.SHOVEL,
+                EquipmentMasteryService.category(new ItemStack(Material.DIAMOND_SHOVEL)));
+        assertEquals(EquipmentMasteryService.Category.HOE,
+                EquipmentMasteryService.category(new ItemStack(Material.NETHERITE_HOE)));
         assertEquals(EquipmentMasteryService.Category.BOW,
                 EquipmentMasteryService.category(new ItemStack(Material.BOW)));
         assertEquals(EquipmentMasteryService.Category.CROSSBOW,
