@@ -111,5 +111,6 @@ The original findings above were the baseline audit, not a statement that all ga
 - An opt-in stable/retrieve workflow and paged roster UI have been added. Retrieval uses safe loaded locations and reattaches the same roster record to the newly spawned entity.
 - Registered rideable companions now have owner-only mounting and guarded safe dismount handling; safe retrieval requires a loaded, safe destination and does not force-load chunks.
 - Starter minecarts now store a persistent entity UUID in the owner's profile, avoid global world entity scans and refuse to create duplicates when the recorded cart is unloaded.
+- Vehicle spawning now uses a validated immutable allow-list registry. Only the starter minecart is currently registered; unsupported types cannot be spawned by supplying arbitrary entity names.
 - Vehicle recall is restricted to the owner's current world and an existing loaded clear rail; owner destruction returns the vehicle record to stored state.
 - All of these changes remain source-only and unverified at runtime because the build and server phase is paused.
