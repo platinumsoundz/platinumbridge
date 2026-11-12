@@ -42,12 +42,18 @@ public final class EventDirectorStore {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (EventDirectorService.PersistedEvent event : events) rows.add(encode(event));
         yaml.set("events", rows);
+        Path temporary = temporaryPath();
+        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Event director storage paths are unsafe.");
+        }
+        String snapshot = yaml.saveToString();
+        if (snapshot.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_FILE_BYTES) {
+            throw new IOException("Event director file exceeds 4 MiB.");
+        }
         Files.createDirectories(file.getParent());
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
             yaml.save(temporary.toFile());
             force(temporary);
-            if (Files.size(temporary) > MAX_FILE_BYTES) throw new IOException("Event director file exceeds 4 MiB.");
             if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && !isSafeRegularFile(backup)) {
                 throw new IOException("Refusing to replace an unsafe event director backup path.");
@@ -87,6 +93,9 @@ public final class EventDirectorStore {
 
     /** Loads primary state or falls back to the previous validated backup. */
     public synchronized boolean loadInto(EventDirectorService director) throws IOException {
+        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+            throw new IOException("Event director storage paths are unsafe.");
+        }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         if (!primaryPresent && !backupPresent) return false;
@@ -275,9 +284,28 @@ public final class EventDirectorStore {
         }
     }
 
+    private Path temporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static boolean isSafeRegularFile(Path path) {
-        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                && !Files.isSymbolicLink(path);
+        return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
 
     private static void force(Path path) throws IOException {
