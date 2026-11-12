@@ -6,7 +6,7 @@
 
 ## Central menu and access-key protection
 
-- `onInventoryClick` routes all 52 registered menu pages through one page switch and cancels clicks inside the custom menu before dispatch. A source comparison of the enum and switch found 52/52 pages dispatched, with no missing or duplicate page cases. The full route inventory is recorded in `docs/MENU_ACTION_MATRIX.md`.
+- `onInventoryClick` routes all 60 registered menu pages through one page switch and cancels clicks inside the custom menu before dispatch. A source comparison of the enum and switch found 60/60 pages dispatched, with no missing or duplicate page cases. The full route inventory is recorded in `docs/MENU_ACTION_MATRIX.md`.
 - Player inventory interactions while a custom menu is open are also cancelled; only left/right clicks on the top menu inventory are dispatched.
 - The Nether Star access item is tagged with persistent data, legacy-lore detection remains for upgrades, and duplicate old access items are consolidated.
 - Access-star protection covers death drops, respawn re-grant, right-click opening, drag, drop, inventory-to-inventory movement, hopper pickup, current/cursor item clicks, hotbar swaps and offhand swaps.
