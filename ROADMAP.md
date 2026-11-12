@@ -1,4 +1,4 @@
-> **V2 is now the approved future-scope roadmap:** [Universal Platform Plan](docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) · [Phases and Batches](docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) · [Minecraft Loop Reuse Register](docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md) · [V2 Checkpoint](docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md). The historical batch ledger and source-status tables below are retained as evidence for the existing implementation; V2 defines the forward product scope and does not rewrite historical batch numbers.
+> **V2 is now the approved future-scope roadmap:** [Universal Platform Plan](docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) · [Feature Register](docs/PLATINUMBRIDGE_V2_FEATURE_REGISTER.md) · [Phases and Batches](docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) · [Minecraft Loop Reuse Register](docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md) · [V2 Checkpoint](docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md). The historical batch ledger and source-status tables below are retained as evidence for the existing implementation; V2 defines the forward product scope and does not rewrite historical batch numbers.
 
 > **Current roadmap:** [Roadmap Rebaseline — 2026-11-10](docs/ROADMAP_REBASELINE_2026-11-10.md). This supersedes the earlier remaining-batch sequence in the historical phased roadmap. [Current Checkpoint](docs/CHECKPOINT_SNAPSHOT_2026-11-10.md).
 
@@ -60,7 +60,7 @@ The 24-batch [Phased Build Roadmap](docs/PHASED_BUILD_ROADMAP.md) is historical 
 
 - **Phase 1 — Stabilise and accept PlatinumSurvival:** Batches 17–19. Batch 17 is the build/JAR/disposable-Paper gate (currently paused); Batch 18 covers player/staff journeys; Batch 19 covers persistence, economy and legacy coexistence. Source-only work on Batches 14, 18 and 19 is being completed before verification is reopened.
 - **Phase 2 — Cross-platform and migration readiness:** Batches 20–21. Java/Bedrock acceptance and legacy parity/adapters.
-- **Phase 3 — The 5 Sleeves:** Batches 22–25. Isolated profile/content, sleeve progression, authored story/world content and multiplayer acceptance.
+- **Historical Phase 3 — The 5 Sleeves:** superseded by the V2 Owner decision. The 5 Sleeves is on hold and excluded from the universal V2 roadmap; preserve existing prototype code without expanding it here.
 - **Phase 4 — Scale, operations and release:** Batches 26–28. Capacity, security/operations/recovery, staged migration and release decision.
 
 Do not treat Batch 17 as a feature-development batch. Do not start Batch 22 or a new gameplay feature batch until Batches 14 and 18/19 source work is closed or dispositioned, then Batches 17–21 are accepted. Build/runtime work remains paused until the Owner explicitly reopens it. The [Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md) and [Gameplay Feature Checklist Audit](docs/GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md) remain the feature inventory.
@@ -76,8 +76,8 @@ The initial review found no verified JAR or successful build. Batch 9 has closed
 - Nether Star is the main player control centre; commands are shortcuts or staff tools.
 - Preserve and improve the existing menu designs rather than replacing them arbitrarily.
 - Unfinished features must be disabled or clearly marked Coming soon; never pretend a stub works.
-- No new custom melee catalogue beyond the Platinum Sword and Sleeve test prototype without approval.
-- Keep The 5 Sleeves isolated and disabled by default.
+- Historical equipment-scope note superseded by V2: the universal roadmap includes configurable equipment and weapon systems; 5 Sleeves-specific equipment/story mechanics remain excluded.
+- The 5 Sleeves is on hold and excluded from V2; preserve any existing prototype safely without expanding it.
 - Work on feature branches. No merge, release, deploy, live server change, data migration or plugin removal without explicit approval.
 - Report implemented, tested, verified, blocked and planned separately. Never invent a percentage.
 
