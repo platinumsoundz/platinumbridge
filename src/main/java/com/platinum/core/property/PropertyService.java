@@ -240,6 +240,16 @@ public final class PropertyService implements Listener {
         audit(actor,"property.furniture.remove",style,"SUCCESS","material:"+material);return true;
     }
 
+    /**
+     * Checks whether a first-party owned entity may be spawned at this location.
+     * Unclaimed land is available; claimed land requires the actor's build rights.
+     */
+    public synchronized boolean maySpawnOwnedEntity(UUID actor, Location location) {
+        if (actor == null || location == null || location.getWorld() == null) return false;
+        Claim claim = claimAt(location);
+        return claim == null || canBuild(claim, actor);
+    }
+
     private boolean canBuild(Claim claim,UUID player){
         if(claim.owner().equals(player)||claim.members().contains(player))return true;
         if(claim.guildId()!=null)try{
