@@ -22,24 +22,17 @@ public final class AtlasWaypointStore {
     private static final long MAXIMUM_FILE_BYTES = 16L * 1024L * 1024L;
     private final Path file;
     private final Logger logger;
+    private final AtlasYamlPersistence persistence;
     private final Map<String, AtlasWaypoint> waypoints = new LinkedHashMap<>();
 
     public AtlasWaypointStore(Path dataFolder, Logger logger) {
         this.file = dataFolder.resolve("atlas").resolve("waypoints.yml");
         this.logger = logger;
+        this.persistence = new AtlasYamlPersistence(file, MAXIMUM_FILE_BYTES, "waypoint data", logger);
     }
 
     public synchronized void load() throws IOException {
-        if (!Files.exists(file)) return;
-        if (Files.size(file) > MAXIMUM_FILE_BYTES) {
-            throw new IOException("Atlas waypoint file exceeds 16 MiB; original file was preserved.");
-        }
-        YamlConfiguration yaml = new YamlConfiguration();
-        try {
-            yaml.load(file.toFile());
-        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
-            throw new IOException("Atlas waypoint file contains invalid YAML; original file was preserved.", invalid);
-        }
+        YamlConfiguration yaml = persistence.load();
         ConfigurationSection section = yaml.getConfigurationSection("waypoints");
         if (section == null) {
             if (yaml.getKeys(false).isEmpty()) return;
@@ -127,20 +120,6 @@ public final class AtlasWaypointStore {
             yaml.set(root + ".pitch", item.pitch());
             yaml.set(root + ".created-at", item.createdAt().toString());
         }
-        Files.createDirectories(file.getParent());
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        try {
-            yaml.save(temporary.toFile());
-            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
-                throw new IOException("Atlas waypoint snapshot exceeds 16 MiB.");
-            }
-            try {
-                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(temporary);
-        }
+        persistence.save(yaml);
     }
 }
