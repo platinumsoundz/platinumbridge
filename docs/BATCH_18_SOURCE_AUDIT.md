@@ -18,7 +18,7 @@
 - Admin/developer settings pages recheck `admin.panel` before rendering and again before handling changes. Developer spawn-village controls have their own capability.
 - Adventure/vehicle settings use the shared feature-toggle parent policy and save rollback helper. Nested feature relationships now resolve recursively, and disabling a parent clears all descendants.
 - Moderation action pages are capability-filtered, while `CommunityService.beginModeration` and the final moderation methods recheck capability, self-targeting and protected-staff rules.
-- Report review is gated in the menu and rechecked in `resolveReport`.
+- Report review is gated in the menu and rechecked in `resolveReport`; moderation-history reads now also require an eligible staff capability at the service boundary.
 - Guild-bank withdrawal visibility is role-filtered, and `GuildBankService.withdraw` independently checks owner/officer status.
 - Property placement, claim, trust, public visits and unclaim operations are delegated to `PropertyService`, which owns the permission and region checks.
 - Teleport request acceptance is delegated to `CommunityService`, which rechecks request expiry, combat-tag state, target safety, loaded chunk and world border.
