@@ -212,6 +212,68 @@ public final class VehicleModule implements PlatinumModule, Listener {
         }
     }
 
+    /**
+     * Stores the owner's nearby starter cart without teleporting it or loading
+     * its chunk. Ownership is persisted before the world entity is removed.
+     */
+    public boolean recallStarterVehicle(Player player) {
+        if (player == null || !enabled("garage.enabled")) return false;
+        PlayerProfile profile = null;
+        ContentInstance original = null;
+        try {
+            profile = profile(player);
+            original = profile.contentInstances().values().stream()
+                    .filter(candidate -> candidate.contentId().equals(STARTER_VEHICLE))
+                    .findFirst().orElse(null);
+            if (original == null || !"deployed".equalsIgnoreCase(
+                    original.metadata().getOrDefault("state", "stored"))) {
+                player.sendMessage(Component.text("Your starter vehicle is already stored.", NamedTextColor.GRAY));
+                return false;
+            }
+            String rawEntityId = original.metadata().get("entity-uuid");
+            if (rawEntityId == null) {
+                player.sendMessage(Component.text("The saved vehicle location is unavailable. Return to its area; the garage will not create a duplicate.", NamedTextColor.YELLOW));
+                return false;
+            }
+            UUID entityId = UUID.fromString(rawEntityId);
+            Entity entity = plugin.getServer().getEntity(entityId);
+            boolean found = entity instanceof Minecart cart && cart.isValid()
+                    && isOwnedVehicle(cart) && owns(cart, player);
+            boolean sameWorld = found && entity.getWorld().equals(player.getWorld());
+            boolean nearby = sameWorld && entity.getLocation().distanceSquared(player.getLocation()) <= 64.0D;
+            boolean empty = found && entity.getPassengers().isEmpty();
+            boolean loaded = found && entity.getWorld().isChunkLoaded(
+                    entity.getLocation().getBlockX() >> 4, entity.getLocation().getBlockZ() >> 4);
+            if (!VehicleGarageRules.mayStore(enabled("garage.enabled"), found, found,
+                    empty, sameWorld, nearby, loaded)) {
+                player.sendMessage(Component.text("To store your cart, stand within 8 blocks of your own empty cart in the same loaded world.", NamedTextColor.YELLOW));
+                return false;
+            }
+            Map<String, String> metadata = new LinkedHashMap<>(original.metadata());
+            metadata.remove("entity-uuid");
+            metadata.remove("world-uuid");
+            metadata.put("state", "stored");
+            ContentInstance stored = new ContentInstance(original.instanceId(), original.contentId(),
+                    original.level(), original.experience(), original.customName(),
+                    original.attributes(), metadata);
+            profile.updateContentInstance(stored);
+            try {
+                save(player, profile);
+            } catch (RuntimeException saveFailure) {
+                profile.updateContentInstance(original);
+                throw saveFailure;
+            }
+            entity.remove();
+            player.sendMessage(Component.text("Your starter cart has been stored safely in the garage.", NamedTextColor.GREEN));
+            return true;
+        } catch (RuntimeException failure) {
+            if (profile != null && original != null) profile.updateContentInstance(original);
+            plugin.getLogger().warning("Starter vehicle recall failed safely: " + failure.getMessage());
+            player.sendMessage(Component.text("The garage could not store your vehicle. Its saved ownership was preserved.", NamedTextColor.RED));
+            return false;
+        }
+    }
+
     private ContentInstance createStarterInstance() {
         return new ContentInstance(UUID.randomUUID(), STARTER_VEHICLE, 1, 0L, "",
                 Map.of(), Map.of("state", "stored"));
