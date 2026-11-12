@@ -1367,6 +1367,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     +"Property data is currently unavailable. Your existing claims have been protected; please contact staff.");
             return;
         }
+        if(claim!=null&&claim.unavailable()){
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    +"This property's saved details are damaged. The area remains protected; please contact staff.");
+            return;
+        }
         Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,legacy(NamedTextColor.DARK_GREEN, "")+"My Property");
         if(claim==null)inventory.setItem(4,button(Material.MAP,legacy(NamedTextColor.YELLOW, "")+"No claimed property",
                 "Claim the chunk you are standing in. One claim per player by default."));
@@ -1405,29 +1410,41 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
     private void handlePropertyFurnitureClick(Player player,int slot){
         if(slot==26){openProperty(player,0);return;}
-        var service=plugin.getPropertyModule().service();boolean success=false;
-        if(slot==10)success=service.placeFurniture(player,"chair");
-        else if(slot==12)success=service.placeFurniture(player,"table");
-        else if(slot==14)success=service.placeFurniture(player,"lamp");
-        else if(slot==16)success=service.removeNearestFurniture(player);
-        player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Property furniture updated.":legacy(NamedTextColor.RED, "")+"Could not place/remove furniture. Check your property permissions, target block and inventory.");
-        openPropertyFurniture(player);
+        try{
+            var service=plugin.getPropertyModule().service();boolean success=false;
+            if(slot==10)success=service.placeFurniture(player,"chair");
+            else if(slot==12)success=service.placeFurniture(player,"table");
+            else if(slot==14)success=service.placeFurniture(player,"lamp");
+            else if(slot==16)success=service.removeNearestFurniture(player);
+            player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Property furniture updated.":legacy(NamedTextColor.RED, "")+"Could not place/remove furniture. Check your property permissions, target block and inventory.");
+            openPropertyFurniture(player);
+        }catch(RuntimeException storageFailure){
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    +"Property data is unavailable. No furniture change was made; the area remains protected.");
+            openProperty(player,0);
+        }
     }
 
     private void handlePropertyClick(Player player,int confirm,int slot){
-        var service=plugin.getPropertyModule().service();
-        if(slot==26){openMain(player);return;}
-        if(slot==11){boolean ok=service.claim(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Chunk claimed.":legacy(NamedTextColor.RED, "")+"Cannot claim this chunk (already claimed or claim limit reached).");openProperty(player,0);return;}
-        if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Property home saved.":legacy(NamedTextColor.RED, "")+"Stand inside your property to set its home.");openProperty(player,0);return;}
-        if(slot==15){player.sendMessage(service.teleportHome(player)?legacy(NamedTextColor.GREEN, "")+"Welcome home.":legacy(NamedTextColor.RED, "")+"No safe property home is available, or you are combat tagged.");return;}
-        if(slot==17){openCommunityPlayers(player,"trust");return;}
-        if(slot==18){openCommunityPlayers(player,"untrust");return;}
-        if(slot==19){openPropertyFurniture(player);return;}
-        if(slot==20){boolean ok=service.togglePublicVisits(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Public visit setting updated.":legacy(NamedTextColor.RED, "")+"Only the property owner can change public visits.");openProperty(player,0);return;}
-        if(slot==21){openCommunityPlayers(player,"visit");return;}
-        if(slot==22){
-            if(confirm==0){openProperty(player,1);return;}
-            boolean ok=service.unclaim(player);player.sendMessage(ok?legacy(NamedTextColor.YELLOW, "")+"Property unclaimed.":legacy(NamedTextColor.RED, "")+"Only the owner can unclaim this property.");openProperty(player,0);
+        try{
+            var service=plugin.getPropertyModule().service();
+            if(slot==26){openMain(player);return;}
+            if(slot==11){boolean ok=service.claim(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Chunk claimed.":legacy(NamedTextColor.RED, "")+"Cannot claim this chunk (already claimed or claim limit reached).");openProperty(player,0);return;}
+            if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Property home saved.":legacy(NamedTextColor.RED, "")+"Stand inside your property to set its home.");openProperty(player,0);return;}
+            if(slot==15){player.sendMessage(service.teleportHome(player)?legacy(NamedTextColor.GREEN, "")+"Welcome home.":legacy(NamedTextColor.RED, "")+"No safe property home is available, or you are combat tagged.");return;}
+            if(slot==17){openCommunityPlayers(player,"trust");return;}
+            if(slot==18){openCommunityPlayers(player,"untrust");return;}
+            if(slot==19){openPropertyFurniture(player);return;}
+            if(slot==20){boolean ok=service.togglePublicVisits(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Public visit setting updated.":legacy(NamedTextColor.RED, "")+"Only the property owner can change public visits.");openProperty(player,0);return;}
+            if(slot==21){openCommunityPlayers(player,"visit");return;}
+            if(slot==22){
+                if(confirm==0){openProperty(player,1);return;}
+                boolean ok=service.unclaim(player);player.sendMessage(ok?legacy(NamedTextColor.YELLOW, "")+"Property unclaimed.":legacy(NamedTextColor.RED, "")+"Only the owner can unclaim this property.");openProperty(player,0);
+            }
+        }catch(RuntimeException storageFailure){
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    +"Property data is unavailable. No property change was made; existing claims remain protected.");
+            openProperty(player,0);
         }
     }
 
