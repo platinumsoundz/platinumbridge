@@ -1,0 +1,250 @@
+# PlatinumBridge — Autonomous Batch Workflow and Master Checkpoint
+
+**Date:** 2026-11-12  
+**Repository:** platinumsoundz/PlatinumBridge  
+**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Starting checkpoint:** `028940b2d97b1f0245ddcc235da0acb0bb806040`  
+**Work mode:** consolidated source audit and planning; documentation-only changes are permitted  
+**Implementation status:** not authorised by this checkpoint  
+**5 Sleeves:** excluded / on hold
+
+## 1. Working agreement
+
+The Owner has asked to stop requiring a separate “continue” prompt after every small task. Work should proceed in planned batches and stop at meaningful checkpoints instead.
+
+- Use the complete V2 roadmap as the master plan; do not renumber historical batches 0–19.
+- Work through related audit and planning tasks consecutively, even when they span several files or modules.
+- Make routine documentation/index/checkpoint updates as part of the batch. Do not ask for approval for each small documentation edit.
+- Keep a single, clear record of findings, decisions, assumptions, unresolved questions, evidence and the next action.
+- When a batch is complete, move to its next dependency-ready batch without waiting for another “continue” message, unless a decision gate is reached.
+- Keep proposed design choices labelled as proposals. Do not silently turn unresolved choices into approved requirements.
+- Group changes into meaningful commits rather than creating a commit for every tiny note.
+- Preserve source evidence and historical reports; never call a source inspection a successful build or runtime test.
+
+## 2. Permission boundaries
+
+### May proceed within this planning workflow
+- Read and inspect repository source, configuration, tests and documentation.
+- Search for missing feature implementations and trace call paths.
+- Compare existing behaviour with the approved feature register.
+- Draft specifications, acceptance criteria, migration plans, risk registers and batch plans.
+- Update documentation, indexes and checkpoints on the active work branch.
+- Record recommendations and clearly marked decisions needed from the Owner.
+
+### Stop and request explicit approval before
+- Changing Java/source code or runtime behaviour.
+- Running Gradle builds, tests, packaging or deployment workflows.
+- Creating or publishing release JARs.
+- Merging branches or opening a merge into another branch.
+- Installing/updating the plugin on MineKeep or changing any live server/world/data.
+- Adding paid services, licences, hosting, external dependencies or costs.
+- Making irreversible schema/data migrations, deleting player data or changing economy balances.
+- Settling a material gameplay/economy/privacy decision that the Owner has not already approved.
+
+A request to plan, audit, document or continue batches is not permission to cross these gates. No merge is authorised by this workflow.
+
+## 3. Batch completion and checkpoint rules
+
+Each batch is considered complete only when its stated scope has been checked against relevant source, configuration, permissions, persistence, menus/commands, tests and documentation. Record any dimension that could not be verified as an explicit gap.
+
+Every batch record should contain:
+1. Starting branch and commit.
+2. Objective and included/excluded scope.
+3. Source files, services and call paths inspected.
+4. Findings with evidence and confidence limits.
+5. Existing behaviour versus missing/partial behaviour.
+6. Dependencies, risks, privacy/permission/world boundaries.
+7. Acceptance criteria and test cases needed later.
+8. Decisions needed from the Owner, if any.
+9. Files/docs updated and resulting commit.
+10. Next dependency-ready batch.
+
+Create a checkpoint after a coherent group of batches, at a phase boundary, or before a user decision—not after every file. Keep the active-work handover short and point to detailed audit documents.
+
+## 4. Master phase and batch execution map
+
+The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md). This map adds the intended execution order and sub-batch structure so phases can be progressed without repeated prompting.
+
+### Phase 0 — Scope reconciliation and source baseline
+**Batches:** V2-00, V2-01
+
+- **V2-00 (complete):** confirm product direction; reconcile scope; establish feature register, Minecraft loop register, gap register and master roadmap.
+- **V2-01A:** close source/module inventory and identify all registered/unregistered services, modules and entry points.
+- **V2-01B:** reconcile each feature catalogue entry against source, config, menus, commands, permissions and tests.
+- **V2-01C:** trace module dependencies, lifecycle, feature toggles, listener/task/resource ownership and failure isolation.
+- **V2-01D:** trace persistence stores, migrations, transactions, backups, recovery and cross-store partial failures.
+- **V2-01E:** trace commands, menus, NPC routes, capability checks and player journeys.
+- **V2-01F:** trace Minecraft event adapters, vanilla-loop reuse, reward ownership and anti-farming.
+- **V2-01G:** close Java/Bedrock, optional adapter and compatibility evidence; record runtime-only questions for a later approved staging gate.
+- **V2-01H:** reconcile documentation, dead routes, stale claims and all remaining unknowns into one final audit index.
+
+**Current position:** V2-00 is documented as complete. V2-01 has nine source-audit parts and a consolidated static audit, but its remaining evidence gaps must stay visible; it is not release-verified. The current HUD/compass follow-up is still open: locate the protected player-tracking compass behaviour across the full source tree, then verify the pinned Paper API's display-only experience-bar support. No source change, build, test or live verification is authorised here.
+
+### Phase 1 — Universal core architecture
+**Batches:** V2-02, V2-03, V2-04
+
+- **V2-02A:** module/feature lifecycle, registration and dependency contracts.
+- **V2-02B:** disabled-feature isolation, readiness diagnostics, safe disable and recovery.
+- **V2-02C:** server presets, first-run configuration and module health.
+- **V2-03A:** canonical player, character, item, content, world and network identities.
+- **V2-03B:** schema versions, migrations, atomic writes, bounded storage and backups.
+- **V2-03C:** transaction IDs, idempotency, pending delivery, rollback and import/export.
+- **V2-04A:** unified permissions/capabilities across service, command, menu and NPC entry points.
+- **V2-04B:** event/API/service contracts and extension lifecycle.
+- **V2-04C:** configuration validation, localization, diagnostics, sample module and developer docs.
+
+**Phase exit:** shared foundations are stable; modules can be independently disabled without orphan listeners, tasks, menus, commands or storage.
+
+### Phase 2 — Player journey and interface
+**Batches:** V2-05, V2-06, V2-07
+
+- **V2-05A:** first join, returning player, profile settings and privacy.
+- **V2-05B:** onboarding, starter guidance, protection and offline/restart recovery.
+- **V2-05C:** disabled, unavailable, locked and migration feedback.
+- **V2-06A:** menu route/action audit and common navigation.
+- **V2-06B:** shared ownership/priority for sidebar, action bar, boss bar, title, tab, nameplate, XP bar and compass.
+- **V2-06C:** Compact, Classic, RPG, Minimal and Accessibility profiles; Java/Bedrock fallbacks.
+- **V2-06D:** inventory safety, menu item movement/duplication and alternative access routes.
+- **V2-07A:** server setup wizard and starter-village/custom-spawn/natural-start choices.
+- **V2-07B:** safe spawn/respawn, tutorial, starter kit and information points.
+- **V2-07C:** configurable NPC hubs, physical menu points, signs/commands and rollback-safe world changes.
+
+**Phase exit:** server owners can configure a coherent first-player experience and players can find every enabled feature.
+
+### Phase 3 — RPG, combat and items
+**Batches:** V2-08, V2-09, V2-10
+
+- **V2-08A:** progression source ownership, XP currencies, curves, caps, overflow and offline reward delivery.
+- **V2-08B:** shared attributes/derived-stat provider and verified gameplay consumers.
+- **V2-08C:** configurable skill trees, build points, saved builds, prerequisites and respec.
+- **V2-08D:** classes, specialisations, ranks, prestige and multiclass policy.
+- **V2-08E:** player progression screens, reward history, pending rewards, privacy and all-time leaderboard policy.
+- **V2-09A:** shared ability registry, costs, cooldowns, targeting, input and cancellation.
+- **V2-09B:** melee/ranged rules, block/parry/dodge/counter, criticals and status effects.
+- **V2-09C:** combat tags, safe zones, PvP, logout, contribution, protection and training.
+- **V2-10A:** canonical item IDs, metadata validation, rarity, affixes and item levels.
+- **V2-10B:** enchantments, sockets, reforging, evolution, repair, durability and salvage.
+- **V2-10C:** sets, binding, transmog, loadouts, recipes, stations, quality and inventory conservation.
+
+**Phase exit:** progression, combat, equipment and rewards use shared services with clear ownership and testable balance rules.
+
+**Owner-facing RPG workstream:** the separately named “Phase 2 — Character Progression and RPG” audit maps primarily to V2-08, with dependencies in V2-02/03/04 and follow-on integration in V2-09/10. Its last recorded estimate is 37%, based on source inspection and documentation only. Do not confuse this owner-facing label with technical V2 Phase 2.
+
+### Phase 4 — Survival, professions, resources and creatures
+**Batches:** V2-11, V2-12, V2-13
+
+- **V2-11A:** stamina, thirst, temperature, injury, illness, contamination and fatigue as independent features.
+- **V2-11B:** shelter, weather exposure, food freshness, water, treatment and seasonal effects.
+- **V2-11C:** presets, balance, safe zones, persistence and disabled-module behaviour.
+- **V2-12A:** profession catalogues, progression, recipes, stations and profession rewards.
+- **V2-12B:** resource nodes, regeneration, regions and bounded gathering.
+- **V2-12C:** crops, seasons, livestock, fishing species, bait, treasure and tournaments.
+- **V2-12D:** contracts, work orders, delivery jobs, leaderboards and anti-farming.
+- **V2-13A:** mob profiles, levels, variants, spawn rules and population limits.
+- **V2-13B:** elite/boss phases, telegraphs, contribution, loot and payout recovery.
+- **V2-13C:** bestiary, discovery, taming, hunting contracts, factions and ecology.
+
+**Phase exit:** survival, gathering and creature systems share progression/reward foundations and remain independently configurable.
+
+### Phase 5 — Quests, exploration, travel and repeatable content
+**Batches:** V2-14, V2-15, V2-16, V2-17
+
+- **V2-14A:** objective catalogue, quest chains, prerequisites, journals and history.
+- **V2-14B:** branching dialogue, NPC services, routines, schedules, patrols and factions.
+- **V2-14C:** authored content templates, quest sharing and safe party claims.
+- **V2-15A:** homes, warps, TPA, back, random teleport, requests and safe landing.
+- **V2-15B:** biome/region discovery, landmarks, maps, waypoints and journal.
+- **V2-15C:** discover → record → unlock → pay earned currency to revisit, including Nether/End policies.
+- **V2-15D:** party, guild, event and cross-world travel through one cancellation/refund/audit pipeline.
+- **V2-16A:** instance creation, matchmaking, rooms, objectives, bosses and checkpoints.
+- **V2-16B:** failure, revival, disconnect, restart and reward recovery.
+- **V2-16C:** reusable challenges—arenas, tournaments, parkour, races, archery, fishing, treasure and puzzles.
+- **V2-16D:** player-authored challenge definitions, moderation and reward limits.
+- **V2-17A:** repeatable dragon/Wither/raid and structure-based content.
+- **V2-17B:** public events, contribution, trophies, collections and regional progression.
+- **V2-17C:** protect the main world; use isolated event spaces where needed and preserve vanilla rules where possible.
+
+**Phase exit:** exploration and vanilla Minecraft activities become repeatable, rewarding journeys across worlds and dimensions.
+
+### Phase 6 — Economy, ownership and community
+**Batches:** V2-18, V2-19, V2-20, V2-21
+
+- **V2-18A:** wallet, bank, treasury, transaction journal and currency sinks.
+- **V2-18B:** NPC/player shops, stalls, auctions, orders, escrow, stock and pricing.
+- **V2-18C:** mail, parcels, offline delivery, receipts, idempotency and reconciliation.
+- **V2-19A:** parties, invitations, roles, leadership and chat.
+- **V2-19B:** guild progression, treasury, storage, quests and territory.
+- **V2-19C:** factions, towns/nations, diplomacy, wars, alliances and shared access control.
+- **V2-20A:** claims, subdivisions, trust, flags, rent, taxes and rollback.
+- **V2-20B:** homes, islands, guild HQs, upgrades and protected interactive spaces.
+- **V2-20C:** residents/NPCs, settlement resources, reputation and community projects.
+- **V2-21A:** friends, blocks, messages, channels, profiles, noticeboards and mail.
+- **V2-21B:** reports, appeals, polls, voting, feedback and recruitment.
+- **V2-21C:** optional Discord/webhooks, announcements, events and activity history.
+
+**Phase exit:** currency, land and community systems share durable transactions, group identity, privacy and permissions.
+
+### Phase 7 — World operations and network support
+**Batches:** V2-22, V2-23, V2-24
+
+- **V2-22A:** scheduled/manual events, registration, announcements and participation.
+- **V2-22B:** contribution rewards, cancellation, restart recovery and event history.
+- **V2-22C:** temporary regional/world-state changes (mobs, prices, resources, weather and NPC schedules).
+- **V2-23A:** world presets, resource worlds, resets, borders and reset protection.
+- **V2-23B:** structures, landmarks, event arenas and safe world import/export.
+- **V2-23C:** bounded/asynchronous world operations, admin previews and confirmations.
+- **V2-24A:** optional proxy identity, server selector and cross-server profile.
+- **V2-24B:** currency, parties, guilds, events, leaderboards and messaging across servers.
+- **V2-24C:** transfer recovery, moderation/audit and single-server fallback.
+
+**Phase exit:** optional network scaling and world lifecycle operations are reliable without requiring external infrastructure for a single server.
+
+### Phase 8 — Operations, developer ecosystem and release
+**Batches:** V2-25, V2-26, V2-27
+
+- **V2-25A:** staff tools, moderation, inspection, permissions and audit.
+- **V2-25B:** backup/restore, rollback, diagnostics, health and performance monitoring.
+- **V2-25C:** anti-exploit, compatibility reports, emergency disable and maintenance mode.
+- **V2-26A:** stable versioned API, lifecycle hooks and service contracts.
+- **V2-26B:** extension/content-pack schemas, validators and sample packs.
+- **V2-26C:** developer diagnostics, dependency viewer, migration tools and documentation.
+- **V2-27A:** decide whether Lite/Pro editions are actually wanted; no assumption of monetisation.
+- **V2-27B:** Paper/Java compatibility, Java/Bedrock matrix, optional adapters and performance.
+- **V2-27C:** disposable Paper build/test/acceptance, migration/release docs and candidate artefact.
+- **V2-27D:** separate release approval before publication or any live-server installation.
+
+**Phase exit:** a documented, verified and maintainable universal plugin with no accidental production deployment.
+
+## 5. How work should flow from now on
+
+1. Finish the remaining V2-01 static source-audit gaps, including the complete compass/player-tracking trace and XP-bar API verification.
+2. Consolidate the V2-01 final audit index and clearly separate source-confirmed facts from staging-only questions.
+3. Continue the owner-facing RPG design workstream (V2-08) in coherent groups: reward ownership/anti-farm; attributes and actual consumers; build/class design; prestige/caps; player journey and acceptance mapping.
+4. Keep a rolling idea backlog for newly suggested mechanics. Assign each idea to a phase/batch and record dependencies rather than interrupting the current batch.
+5. Once the source baseline and design decisions are ready, prepare implementation batches. Do not begin implementation until separately authorised.
+6. After implementation is authorised, deliver vertical slices with tests and a disposable Paper server gate. Live MineKeep deployment remains a separate explicit decision.
+
+## 6. Current saved checkpoint
+
+- **Branch:** `work/batch-14-and-source-backlog-2026-11-12`
+- **Last verified branch head before this workflow document:** `028940b2d97b1f0245ddcc235da0acb0bb806040`
+- **V2-00:** documentation baseline complete.
+- **V2-01:** consolidated source audit parts 1–9 exist; static audit remains distinct from runtime verification.
+- **Owner-facing RPG Phase 2:** 37% source-audit/design progress.
+- **HUD:** native XP-bar overlay is only a proposal; real vanilla XP must remain untouched. Verify display-only Paper API before any implementation.
+- **Compass:** Atlas private waypoints can set the compass target; landmarks currently have discovery but no confirmed navigation selector; player-finding compass path still needs a repository-wide trace.
+- **5 Sleeves:** excluded and on hold.
+- **Build/tests:** not run for this planning continuation; user asked to keep source audit/planning only.
+- **Live server:** no MineKeep installation or live changes.
+- **Merges:** none authorised.
+
+### Exact resume point
+
+Resume with the V2-01 compass/HUD source closure:
+1. Search every Java source and plugin descriptor/config for compass target writes, compass item construction/interactions, Lodestone targets and player-tracking/finder commands/listeners/menus.
+2. Trace all callers and establish whether player tracking is PlatinumBridge-native, server-native or an external plugin integration. Treat the existing player-finding feature as protected until identified.
+3. Read the pinned Paper API dependency/version and verify the display-only XP/level API and client semantics. Never use real XP setters to draw Platinum XP.
+4. Inspect HUD configuration and all current sidebar/actionbar/bossbar/title/tab/nameplate ownership and priority.
+5. Update the HUD spec, source audit, ACTIVE_WORK and checkpoint together; then move to the next V2-01 gap without asking for a small-step continuation.
+
+**No source implementation, build, test, merge, release, deployment or MineKeep change is authorised by this checkpoint.**
