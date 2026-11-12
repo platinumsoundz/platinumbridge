@@ -343,7 +343,63 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 plugin.getLogger().warning("Bestiary progress could not be saved: " + failure.getMessage());
             }
         }
+        awardNearbyCompanionExperience(killer);
         advanceActivity(killer, monster.getType().name());
+    }
+
+    private void awardNearbyCompanionExperience(Player owner) {
+        if (!enabled("pets.enabled") || !enabled("pets.progression.enabled")) return;
+        int range = clamp(plugin.getConfig().getInt("core.adventure.pets.progression.range-blocks", 12), 4, 32);
+        long award = clamp(plugin.getConfig().getLong("core.adventure.pets.progression.xp-per-kill", 5L), 1L, 25L);
+        int maximumLevel = clamp(plugin.getConfig().getInt("core.adventure.pets.progression.maximum-level", 20), 1, 100);
+        long experiencePerLevel = clamp(plugin.getConfig().getLong(
+                "core.adventure.pets.progression.experience-per-level", 100L), 10L, 10_000L);
+        PlayerProfile profile = null;
+        com.platinum.core.content.ContentInstance selected = null;
+        double nearestDistance = (double) range * range;
+        try {
+            profile = profile(owner);
+            for (var instance : profile.contentInstances().values()) {
+                if (!CompanionRoster.isCompanion(instance)
+                        || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
+                        instance.metadata().getOrDefault(CompanionRoster.STATE, "active"))) continue;
+                String rawEntityId = instance.metadata().get(CompanionRoster.ENTITY_UUID);
+                if (rawEntityId == null) continue;
+                UUID entityId;
+                try { entityId = UUID.fromString(rawEntityId); }
+                catch (IllegalArgumentException invalidId) { continue; }
+                Entity entity = plugin.getServer().getEntity(entityId);
+                if (!(entity instanceof Tameable tameable) || !entity.isValid() || entity.isDead()
+                        || tameable.getOwner() == null
+                        || !owner.getUniqueId().equals(tameable.getOwner().getUniqueId())
+                        || !entity.getWorld().equals(owner.getWorld())) continue;
+                double distance = entity.getLocation().distanceSquared(owner.getLocation());
+                if (distance <= nearestDistance) {
+                    nearestDistance = distance;
+                    selected = instance;
+                }
+            }
+            if (selected == null) return;
+            var result = CompanionRoster.awardExperience(profile, selected.instanceId(),
+                    award, maximumLevel, experiencePerLevel);
+            if (result.instance().experience() == selected.experience()) return;
+            try {
+                save(owner, profile);
+            } catch (RuntimeException saveFailure) {
+                profile.updateContentInstance(selected);
+                throw saveFailure;
+            }
+            if (result.levelledUp()) {
+                String companionName = result.instance().customName().isBlank()
+                        ? result.instance().metadata().getOrDefault(CompanionRoster.ENTITY_TYPE, "Companion")
+                        : result.instance().customName();
+                owner.sendMessage(Component.text(companionName + " reached companion level "
+                        + result.instance().level() + "!", NamedTextColor.GOLD));
+            }
+        } catch (RuntimeException failure) {
+            if (profile != null && selected != null) profile.updateContentInstance(selected);
+            plugin.getLogger().warning("Nearby companion progression could not be saved: " + failure.getMessage());
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
