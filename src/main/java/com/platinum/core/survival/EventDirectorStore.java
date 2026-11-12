@@ -67,7 +67,7 @@ public final class EventDirectorStore {
                         Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
                         force(backup);
                     } catch (Exception invalidPreviousState) {
-                        if (!isSafeRegularFile(backup)) {
+                        if (!isValidStoreFile(backup)) {
                             throw new IOException("Refusing to replace an invalid event director primary without a validated backup.",
                                     invalidPreviousState);
                         }
