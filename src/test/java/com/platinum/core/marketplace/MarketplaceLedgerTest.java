@@ -165,6 +165,26 @@ class MarketplaceLedgerTest {
     }
 
     @Test
+    void recoveryBackupRetainsSettlementReservationAcrossPrimaryCorruption() throws Exception {
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.GOLD_INGOT));
+        ledger.activate(id);
+        ledger.beginSettlement(id, buyer, new BigDecimal("10.00"), new BigDecimal("0.50"),
+                "marketplace:settle:" + id, null);
+
+        Files.writeString(file, "listings: [corrupt primary");
+        MarketplaceLedger recovered = new MarketplaceLedger(file);
+
+        assertEquals(MarketplaceLedger.ListingState.SETTLING, recovered.listing(id).state());
+        assertEquals(buyer, recovered.listing(id).buyer());
+        assertTrue(Files.readString(file).contains("SETTLING"));
+    }
+
+    @Test
     void deliveredMailboxParcelIsNoLongerPendingAfterRestart() throws Exception {
         UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
         String id = UUID.randomUUID().toString();
