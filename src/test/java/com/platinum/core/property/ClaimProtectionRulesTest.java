@@ -4,6 +4,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClaimProtectionRulesTest {
+    @Test void malformedOrUnavailableClaimDataNeverGrantsBuildAccess() {
+        assertTrue(ClaimProtectionRules.mayBuild(true, true));
+        assertFalse(ClaimProtectionRules.mayBuild(false, true));
+        assertFalse(ClaimProtectionRules.mayBuild(false, false));
+        assertFalse(ClaimProtectionRules.mayBuild(true, false));
+    }
+
     @Test void furniturePlacementUsesTargetClaimRatherThanRequiringPlayerToStandInsideIt() {
         assertTrue(ClaimProtectionRules.mayPlaceFurniture(true, true));
         assertFalse(ClaimProtectionRules.mayPlaceFurniture(true, false));
