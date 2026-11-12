@@ -405,11 +405,25 @@ public final class PropertyService implements Listener {
     public void onFluid(BlockFromToEvent event){if(claimedOrUnavailable(event.getToBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
     public void onPistonExtend(BlockPistonExtendEvent event){
-        for(Block block:event.getBlocks())if(claimedOrUnavailable(block.getLocation())||claimedOrUnavailable(block.getRelative(event.getDirection()).getLocation())){event.setCancelled(true);return;}
+        if(claimedOrUnavailable(event.getBlock().getLocation())
+                ||claimedOrUnavailable(event.getBlock().getRelative(event.getDirection()).getLocation())){
+            event.setCancelled(true);return;
+        }
+        for(Block block:event.getBlocks())if(claimedOrUnavailable(block.getLocation())
+                ||claimedOrUnavailable(block.getRelative(event.getDirection()).getLocation())){
+            event.setCancelled(true);return;
+        }
     }
     @EventHandler(ignoreCancelled=true)
     public void onPistonRetract(BlockPistonRetractEvent event){
-        for(Block block:event.getBlocks())if(claimedOrUnavailable(block.getLocation())||claimedOrUnavailable(block.getRelative(event.getDirection()).getLocation())){event.setCancelled(true);return;}
+        if(claimedOrUnavailable(event.getBlock().getLocation())
+                ||claimedOrUnavailable(event.getBlock().getRelative(event.getDirection()).getLocation())){
+            event.setCancelled(true);return;
+        }
+        for(Block block:event.getBlocks())if(claimedOrUnavailable(block.getLocation())
+                ||claimedOrUnavailable(block.getRelative(event.getDirection()).getLocation())){
+            event.setCancelled(true);return;
+        }
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimedOrUnavailable(block.getLocation()));}
