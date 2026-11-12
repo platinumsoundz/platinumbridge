@@ -309,3 +309,66 @@ No assumptions are being silently locked in for:
 - **Phase 2 progress estimate: 15%** (initial source inventory and gap identification; detailed design, full reward-source trace and acceptance mapping remain).
 - No source code changed.
 - No build, test, Paper/Bedrock runtime, deployment, merge, MineKeep change or live data operation was performed.
+
+
+## 10. Follow-up source pass — quests, challenges and event rewards
+
+The first pass was extended to trace additional overall-XP sources and the transaction paths used to grant them.
+
+### Quest and challenge rewards
+
+Source: `src/main/java/com/platinum/core/quest/QuestService.java`
+
+- The starter quest catalogue defines fixed XP rewards in source.
+- Daily/weekly/monthly challenge definitions also carry fixed reward-XP values.
+- Completing quests and challenges grants overall Platinum XP.
+- Achievement grants can add achievement points and cosmetic collection ownership.
+- Quest and challenge completion can also award separate guild XP; guild XP is not player Platinum XP.
+- Quest/challenge XP uses `ProfileRewardTransaction`, which writes a per-profile claim marker, updates XP/level, stages the related achievement, saves the profile and restores the in-memory profile state if the save fails.
+
+Source: `src/main/java/com/platinum/core/quest/ProfileRewardTransaction.java`
+
+### Event rewards
+
+Source: `src/main/java/com/platinum/core/survival/SurvivalModule.java`
+
+- Eligible Event Director participants can claim overall Platinum XP.
+- Default event reward is 50 XP, with a configurable minimum contribution threshold (default 10).
+- Event rewards use the same profile-level claim transaction helper as quests/challenges, then record the event reward claim in the event director.
+- Event Director domain declarations alone do not award XP; the SurvivalModule runtime adapter owns the player-facing claim flow.
+
+### Boss/encounter contribution
+
+Source: `src/main/java/com/platinum/core/combat/BossPhaseRules.java` and `src/main/java/com/platinum/core/encounter/EncounterDirector.java`
+
+- Pure boss contribution rules calculate proportional contribution XP capped at 50 total XP.
+- This source evidence does not by itself establish that the calculated contribution is wired to a complete player reward transaction for every boss/encounter type.
+- Keep runtime reward ownership and encounter restart/cancellation policy in the acceptance matrix.
+
+### Expanded reward-source picture
+
+| Source | Reward type | Transaction/persistence path | Current finding |
+|---|---|---|---|
+| Hostile mob kills | Overall XP + Fighting skill XP + kill statistic | RewardTransactionLedger plus profile save | Implemented in source; reward manager readiness and duplicate skill path need resolution |
+| Grounded movement milestones | Overall XP + Agility skill XP | RewardTransactionLedger plus profile save | Implemented in source; depends on legacy step counter |
+| Block breaks, fishing, archery, defence, brewing, enchanting | Skill XP | Loaded profile; autosave/session-save | Implemented in source; anti-farm and duplicate paths need review |
+| Profession actions | Profession XP + sometimes linked skill XP | Profile-backed counters and action cooldown | Partial; linked skill rewards overlap other event listeners |
+| Quests | Overall XP + achievement/cosmetic grant | ProfileRewardTransaction | Implemented for fixed starter catalogue; authoring breadth is partial |
+| Daily/weekly/monthly challenges | Overall XP + achievement/cosmetic grant | ProfileRewardTransaction | Implemented for fixed challenge catalogue; repeat/reset and reward balance need full audit |
+| Event participation | Overall XP | ProfileRewardTransaction plus Event Director claim | Implemented in source for the inspected event claim path; runtime recovery unverified |
+| Boss contribution | Calculated contribution XP | Pure calculation evidence only in this pass | Runtime reward wiring not established |
+| Staff XP/level adjustments | Overall XP/level | Direct profile save plus audit record | Admin route exists; failure/rollback path present |
+| Ability unlocks | Ability entitlement, not XP | Profile reconciliation/save | Implemented in source for configured level gates |
+
+### Additional risk — multiple reward transaction owners
+
+Overall XP is granted through more than one transaction mechanism:
+- `RewardTransactionLedger` is used by progression gameplay movement and hostile-mob rewards.
+- `ProfileRewardTransaction` is used by quest, challenge and Event Director rewards.
+- Staff adjustments use direct save-and-rollback logic.
+
+Each has a distinct purpose, but Phase 2 must define one shared reward contract or explicitly document why each transaction path remains separate. Acceptance must cover duplicate delivery, save failure, retry, restart and rollback across all sources.
+
+### Updated Phase 2 estimate
+
+**Phase 2 progress estimate: 20%.** The source inventory now includes the main overall-XP award families and their distinct transaction paths. Full source reconciliation, derived-stat consumer tracing, attribute/class/build design and complete acceptance mapping remain open.
