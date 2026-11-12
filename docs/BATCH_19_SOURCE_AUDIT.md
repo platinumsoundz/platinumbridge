@@ -14,11 +14,11 @@
 
 ### Community persistence
 - The community YAML cache previously loaded through Bukkit's permissive `loadConfiguration` path, which could silently turn malformed primary data into an empty configuration before the next write.
-- Added `CommunityStore`: strict YAML parsing, validated primary/backup recovery, atomic temporary-file replacement and a transaction-aligned backup that is updated to the candidate state before the primary replacement.
+- Added `CommunityStore`: strict YAML parsing, validated primary/backup recovery, 16 MiB file bounds, atomic temporary-file replacement and a transaction-aligned backup that is updated to the candidate state before the primary replacement.
 - `CommunityService` now refuses to continue when neither primary nor backup can be recovered, rather than overwriting damaged data with an empty cache.
 - Added null guards to report submission, report resolution and mailbox-read entry points.
 - Report submission cooldown is now stored with the report data and checked at both form-start and submit time, so restarts do not reset the 30-second limit.
-- Added `CommunityStoreTest` recovery and backup-rotation coverage plus `ReportCooldownRulesTest`. Tests are not executed.
+- Added `CommunityStoreTest` recovery, backup-rotation and oversized-primary recovery coverage plus `ReportCooldownRulesTest`. Tests are not executed.
 
 ### Moderation
 - Moderation service methods recheck capabilities at action time, reject self-targeting and protected staff targets, validate reason lengths, and persist action history before applying most player-facing actions.
