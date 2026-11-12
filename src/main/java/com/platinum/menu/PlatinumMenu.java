@@ -293,9 +293,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
             case TRADE_SLOT -> {
                 if (tradingEnabled()) openTradePlayers(player, 0);
+                else unavailable(player, tradingUnavailableReason());
             }
             case 4 -> {
                 if (tradingEnabled()) openTradeRequests(player, 0);
+                else unavailable(player, tradingUnavailableReason());
             }
             case SWORD_SLOT -> {
                 if (plugin.getCapabilityService().allows(player, "developer.tools") && moduleEnabled("items") && moduleEnabled("combat")) {
@@ -3029,8 +3031,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private boolean tradingEnabled() {
-        return moduleEnabled("trade")
-                && plugin.getConfig().getBoolean("core.trade.escrow-verified", false);
+        return tradingUnavailableReason() == null;
+    }
+
+    private String tradingUnavailableReason() {
+        if (!moduleEnabled("trade")) {
+            return "Player trading is disabled because its service module is unavailable.";
+        }
+        if (!plugin.getConfig().getBoolean("core.trade.escrow-verified", false)) {
+            return "Player trading is not enabled: escrow and restart-recovery verification must be completed first.";
+        }
+        return null;
     }
 
     private Inventory createInventory(MenuPage page, String title) {
