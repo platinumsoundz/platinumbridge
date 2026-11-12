@@ -54,7 +54,6 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private NamespacedKey petOwnerKey;
     private NamespacedKey petInstanceKey;
     private String activeActivityTarget;
-    private final Set<UUID> forcedSafeDismounts = new HashSet<>();
     private long activeActivityToken;
     private long activeActivityEndsAt;
     private long nextActivityAt;
@@ -77,7 +76,6 @@ public final class AdventureModule implements PlatinumModule, Listener {
     @Override
     public void disable() {
         activeActivityTarget = null;
-        forcedSafeDismounts.clear();
         activeActivityToken = 0L;
         activeActivityEndsAt = 0L;
     }
@@ -707,31 +705,15 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (!(event.getEntity() instanceof Player rider)
                 || !(event.getDismounted() instanceof Tameable tameable)
                 || !isRegisteredCompanion(tameable)) return;
-        if (forcedSafeDismounts.remove(rider.getUniqueId())) return;
         Location current = rider.getLocation();
         boolean currentLoaded = current.getWorld() != null && current.getWorld().isChunkLoaded(
                 current.getBlockX() >> 4, current.getBlockZ() >> 4);
         if (MountTraversalRules.mayDismount(currentLoaded, safeCompanionLocation(current))) return;
+        // Do not teleport a rider to force a dismount: nearby protected-region
+        // boundaries and other plugins' teleport policies are authoritative.
+        // The rider can move the mount onto safe ground and dismount normally.
         event.setCancelled(true);
-        Location safe = safeCompanionSpawn(rider);
-        if (safe == null) {
-            rider.sendMessage(Component.text("Move your mount to safe ground before dismounting.", NamedTextColor.YELLOW));
-            return;
-        }
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (rider.isOnline() && rider.isInsideVehicle()) {
-                forcedSafeDismounts.add(rider.getUniqueId());
-                boolean moved;
-                try {
-                    moved = rider.teleport(safe,
-                            org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
-                    if (moved && rider.isInsideVehicle()) rider.leaveVehicle();
-                } finally {
-                    forcedSafeDismounts.remove(rider.getUniqueId());
-                }
-                if (!moved) rider.sendMessage(Component.text("Safe dismount was blocked; remain mounted until a safe spot is available.", NamedTextColor.RED));
-            }
-        });
+        rider.sendMessage(Component.text("Move your mount onto safe, loaded ground before dismounting.", NamedTextColor.YELLOW));
     }
 
     private boolean restoreCompanionMarker(Tameable tameable) {
