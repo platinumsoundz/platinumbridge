@@ -75,6 +75,19 @@ class CommunityStoreTest {
     }
 
     @Test
+    void rejectsOversizedCommunityPrimaryAndRecoversFromValidBackup() throws Exception {
+        File primary = file("community.yml");
+        File backup = file("community.yml.bak");
+        Files.writeString(primary.toPath(), "x".repeat(16 * 1024 * 1024 + 1));
+        writeYaml(backup, "guilds.safe.name", "Preserved");
+
+        YamlConfiguration recovered = CommunityStore.load(primary);
+
+        assertEquals("Preserved", recovered.getString("guilds.safe.name"));
+        assertTrue(Files.size(primary.toPath()) < 1024L);
+    }
+
+    @Test
     void emptyMissingStoreLoadsAsNewConfiguration() throws Exception {
         assertTrue(CommunityStore.load(file("community.yml")).getKeys(false).isEmpty());
     }
