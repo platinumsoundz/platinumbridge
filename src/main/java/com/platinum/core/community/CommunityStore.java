@@ -12,6 +12,8 @@ import java.nio.file.StandardCopyOption;
 
 /** Validated primary/backup persistence for community.yml. */
 public final class CommunityStore {
+    private static final long MAX_FILE_BYTES = 16L * 1024L * 1024L;
+
     private CommunityStore() { }
 
     public static YamlConfiguration load(File primary) throws IOException {
@@ -56,6 +58,9 @@ public final class CommunityStore {
         Path temporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp");
         Path backupTemporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".bak.tmp");
         byte[] bytes = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (bytes.length > MAX_FILE_BYTES) {
+            throw new IOException("Community data exceeds its 16 MiB safety limit.");
+        }
         try {
             writeAndSync(temporary, bytes);
             // Validate the candidate before it becomes either the recovery copy
@@ -92,6 +97,9 @@ public final class CommunityStore {
     private static YamlConfiguration loadFile(Path path) throws IOException {
         if (!Files.isRegularFile(path) || Files.isSymbolicLink(path)) {
             throw new IOException("Community data is not a regular file: " + path.getFileName());
+        }
+        if (Files.size(path) > MAX_FILE_BYTES) {
+            throw new IOException("Community data exceeds its 16 MiB safety limit: " + path.getFileName());
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
