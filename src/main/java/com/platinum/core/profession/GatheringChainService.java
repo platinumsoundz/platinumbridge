@@ -128,7 +128,7 @@ public final class GatheringChainService implements Listener {
             if (broken > 0) {
                 if (type == GatheringType.TREE
                         && plugin.getConfig().getBoolean("core.gathering.tree-felling.auto-replant", true)) {
-                    replantTree(player, candidates, originMaterial);
+                    replantTree(player, candidates, origin, originMaterial);
                 }
                 player.playSound(origin, type == GatheringType.TREE
                         ? Sound.BLOCK_WOOD_BREAK : Sound.BLOCK_STONE_BREAK, 0.8F, 0.85F);
@@ -144,34 +144,65 @@ public final class GatheringChainService implements Listener {
      * receive one sapling/propagule. Nether fungi and giant mushrooms do not
      * have a vanilla sapling equivalent and are intentionally left alone.
      */
-    private void replantTree(Player player, List<Block> logs, Material originMaterial) {
+    private void replantTree(Player player, List<Block> logs,
+                             org.bukkit.Location origin, Material originMaterial) {
         Material sapling = saplingForLog(originMaterial);
-        if (sapling == null || logs.isEmpty() || !player.isOnline()) return;
+        if (sapling == null || logs.isEmpty() || !player.isOnline() || origin.getWorld() == null) return;
 
-        int lowestY = logs.stream().mapToInt(Block::getY).min().orElse(Integer.MAX_VALUE);
-        List<Block> roots = logs.stream().filter(block -> block.getY() == lowestY)
-                .filter(block -> block.getType().isAir()).toList();
-        if (roots.isEmpty()) return;
-
-        Block base = roots.stream().min(Comparator.comparingInt(Block::getX)
-                .thenComparingInt(Block::getZ)).orElse(null);
-        if (base == null) return;
+        // Include the first log: it was broken by the original player action
+        // before this delayed connected-block pass started.
+        List<org.bukkit.Location> rootPositions = new ArrayList<>();
+        rootPositions.add(origin.getBlock().getLocation());
+        for (Block log : logs) rootPositions.add(log.getLocation());
+        int lowestY = rootPositions.stream().mapToInt(location -> location.getBlockY())
+                .min().orElse(Integer.MAX_VALUE);
+        Set<Long> lowestRoots = new HashSet<>();
+        for (org.bukkit.Location location : rootPositions) {
+            if (location.getBlockY() == lowestY) {
+                lowestRoots.add(pack(location.getBlockX(), lowestY, location.getBlockZ()));
+            }
+        }
+        if (lowestRoots.isEmpty()) return;
 
         List<Block> plantingSpots = new ArrayList<>();
         if (sapling == Material.DARK_OAK_SAPLING) {
-            int x = base.getX(), z = base.getZ();
-            for (int dx = 0; dx <= 1; dx++) {
-                for (int dz = 0; dz <= 1; dz++) {
-                    Block spot = base.getWorld().getBlockAt(x + dx, lowestY, z + dz);
-                    if (spot.getType().isAir() && roots.stream().anyMatch(root ->
-                            root.getX() == spot.getX() && root.getZ() == spot.getZ())) {
-                        plantingSpots.add(spot);
+            boolean foundSquare = false;
+            for (org.bukkit.Location location : rootPositions) {
+                int x = location.getBlockX(), z = location.getBlockZ();
+                if (location.getBlockY() != lowestY) continue;
+                for (int dx : new int[]{-1, 0}) {
+                    for (int dz : new int[]{-1, 0}) {
+                        int cornerX = x + dx, cornerZ = z + dz;
+                        List<Block> square = new ArrayList<>();
+                        for (int ox = 0; ox <= 1; ox++) {
+                            for (int oz = 0; oz <= 1; oz++) {
+                                long key = pack(cornerX + ox, lowestY, cornerZ + oz);
+                                if (!lowestRoots.contains(key)) {
+                                    square.clear();
+                                    break;
+                                }
+                                square.add(origin.getWorld().getBlockAt(cornerX + ox, lowestY, cornerZ + oz));
+                            }
+                            if (square.isEmpty()) break;
+                        }
+                        if (square.size() == 4) {
+                            plantingSpots = square;
+                            foundSquare = true;
+                            break;
+                        }
                     }
+                    if (foundSquare) break;
                 }
+                if (foundSquare) break;
             }
-            if (plantingSpots.size() != 4) return;
+            if (!foundSquare) return;
         } else {
-            plantingSpots.add(base);
+            org.bukkit.Location root = rootPositions.stream()
+                    .filter(location -> location.getBlockY() == lowestY)
+                    .min(Comparator.comparingInt((org.bukkit.Location location) -> location.getBlockX())
+                            .thenComparingInt(location -> location.getBlockZ())).orElse(null);
+            if (root == null) return;
+            plantingSpots.add(root.getBlock());
         }
 
         for (Block spot : plantingSpots) {
