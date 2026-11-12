@@ -497,3 +497,24 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 **Not claimed:** successful clean build/test, verified JAR/checksum, Paper runtime acceptance, Java/Bedrock device acceptance, or automated whole-server backup orchestration. The workflow is prepared to retain evidence when a runner executes successfully; a runner setup failure with no job steps is skipped as infrastructure noise, not treated as a code result.
 
 **Release status remains NOT READY.** No merge, release, public publication, production config change, player-data migration or MineKeep deployment was performed or authorised.
+
+
+## Branch consolidation checkpoint — 2026-11-12
+
+**Active branch:** `work/batch-14-and-source-backlog-2026-11-12`
+
+**Source-only commits in this checkpoint:**
+- `00a3cf2c98442acaed77e65226c188a2cfba26b3` — main Platinum menu now opens as a 54-slot double-chest inventory.
+- `9161a474ea4e105de3620878ff4acb411c02beb5` — thirst and stamina are fixed HUD rows above the rotating PLAYER/SURVIVAL panel.
+- `1f484c6d167fd0d052ebe1b3977d016ce4eebb38` — branch comparison and selective-recovery findings recorded in UI preservation audit.
+
+**Branch comparison results:** the dual-world legacy architecture line has 160 unique commits / 64 changed files; the compile-fix line has 77 unique commits / 34 changed files; the pre-test snapshot has 48 unique commits / 29 changed files. The cross-platform foundation branch is already an ancestor. No branch was merged wholesale.
+
+**Selective recovery priorities:**
+1. Explorer/World Atlas package (43 Java files and 17 focused tests in the legacy architecture comparison), subject to current API/registration/config/permission compatibility review.
+2. Legacy Platinum menu parity: old menu routes include VIP Ender Chest, Sell Items and suicide confirmation; actual old DeluxeMenus export is still required to prove the complete list. Existing current routes must be retained.
+3. EconomyShopGUI migration: uploaded export has 1,580 product entries, 1,452 sell-enabled, 1,571 buy-enabled, with metadata variants. Do not flatten or overwrite current native catalogue.
+4. Dedicated SellGUI deposit workflow with preview, confirm/cancel and restart/disconnect recovery. Current shop's ordinary menu click/drag protection remains intentional until this dedicated page exists.
+5. Review old spawn/survival/shop-ledger changes individually; current implementations are newer in several places and must not be overwritten by snapshot files.
+
+**Verification boundary:** no Gradle build, tests, JAR packaging, disposable Paper runtime, MineKeep deployment/install/restart, live configuration change, or player-data migration was performed. The build hold remains active. The 54-slot menu and static HUD changes are committed source but remain unverified until an Owner-approved verification window.
