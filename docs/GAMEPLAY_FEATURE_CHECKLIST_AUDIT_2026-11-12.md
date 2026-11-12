@@ -149,3 +149,16 @@ The Owner supplied an in-game chat screenshot and menu/HUD usability feedback. R
 
 These findings are now part of the gameplay acceptance backlog. Source investigation and documentation may proceed under the existing hold, but do not run builds/tests, package a JAR, launch a disposable Paper runtime, install/restart/change MineKeep, alter live config/data, merge or release without explicit Owner approval.
 
+
+
+## Gathering feature follow-up — 2026-11-12
+
+| Feature | Current source position | Remaining work |
+|---|---|---|
+| TreeChopper-style tree felling | **Implemented (unverified), limited first version** | Axe-only activation, bounded connected log-family search, nearby leaf-evidence validation and individual player block-break events are wired. Physical falling-block animation, leaf cleanup, auto-replant, stronger structure classifier and staging protection tests remain. |
+| VeinMiner-style connected ore mining | **Implemented (unverified)** | Pickaxe + sneak activation, bounded connected-ore search, normal/deepslate family matching and individual block-break events are wired. Custom whitelist/permissions UI and staging protection/durability/XP acceptance remain. |
+| Woodcutter profession | **Implemented (unverified)** | Added to the native profession catalogue and Jobs page; harvested log/wood variants award Woodcutter XP. Menu and progression acceptance remain. |
+
+The prior source audit described both gathering engines as missing because it predated the current bounded GatheringChainService implementation. The current code had the switches disabled by default and lacked natural-tree validation, which made the user-facing experience effectively unavailable. Both features now receive a one-time settings migration to enabled defaults on existing installations.
+
+**Verification:** source-only. No test/build/runtime/feature verification is claimed. GitHub Actions checks for commits 6abe3f9 and d8caa76 failed before exposing job steps or logs; the cause is not established. The Owner's existing pause on build/JAR/Paper verification remains in force.
