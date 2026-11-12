@@ -17,8 +17,14 @@ public final class CommunityStore {
     private CommunityStore() { }
 
     public static YamlConfiguration load(File primary) throws IOException {
-        Path primaryPath = primary.toPath();
+        Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
+        if (!isSafePath(primaryPath) || !isSafePath(backupPath)
+                || !isSafePath(primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp"))
+                || !isSafePath(primaryPath.resolveSibling(primaryPath.getFileName() + ".bak.tmp"))
+                || !isSafePath(primaryPath.resolveSibling(primaryPath.getFileName() + ".restore.tmp"))) {
+            throw new IOException("Community storage paths are unsafe.");
+        }
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             if (!Files.exists(backupPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return new YamlConfiguration();
             YamlConfiguration recovered = loadFile(backupPath);
@@ -43,21 +49,29 @@ public final class CommunityStore {
     }
 
     public static void rotateBackup(File primary) throws IOException {
-        Path primaryPath = primary.toPath();
+        Path primaryPath = primary.toPath().toAbsolutePath().normalize();
+        Path backupPath = backupPath(primaryPath);
+        if (!isSafePath(primaryPath) || !isSafePath(backupPath)) {
+            throw new IOException("Community primary or backup path is unsafe.");
+        }
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         loadFile(primaryPath);
-        Path backupPath = backupPath(primaryPath);
         assertSafeWritePath(backupPath);
         Files.createDirectories(backupPath.getParent());
         Files.copy(primaryPath, backupPath, StandardCopyOption.REPLACE_EXISTING);
     }
 
     public static void save(File primary, YamlConfiguration yaml) throws IOException {
-        Path primaryPath = primary.toPath();
-        Files.createDirectories(primaryPath.getParent());
+        Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
         Path temporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp");
         Path backupTemporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".bak.tmp");
+        Path restoreTemporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".restore.tmp");
+        if (!isSafePath(primaryPath) || !isSafePath(backupPath) || !isSafePath(temporary)
+                || !isSafePath(backupTemporary) || !isSafePath(restoreTemporary)) {
+            throw new IOException("Community storage paths are unsafe.");
+        }
+        Files.createDirectories(primaryPath.getParent());
         byte[] bytes = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         if (bytes.length > MAX_FILE_BYTES) {
             throw new IOException("Community data exceeds its 16 MiB safety limit.");
@@ -100,7 +114,7 @@ public final class CommunityStore {
     }
 
     private static YamlConfiguration loadFile(Path path) throws IOException {
-        if (!Files.isRegularFile(path) || Files.isSymbolicLink(path)) {
+        if (!isSafePath(path) || !Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Community data is not a regular file: " + path.getFileName());
         }
         if (Files.size(path) > MAX_FILE_BYTES) {
@@ -116,7 +130,27 @@ public final class CommunityStore {
     }
 
 
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static void assertSafeWritePath(Path path) throws IOException {
+        if (!isSafePath(path)) {
+            throw new IOException("Refusing to write through an unsafe community data path: "
+                    + path.getFileName());
+        }
         if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && (!Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 || Files.isSymbolicLink(path))) {
@@ -130,8 +164,11 @@ public final class CommunityStore {
     }
 
     private static void restoreBackup(Path backup, Path primary) throws IOException {
-        Files.createDirectories(primary.getParent());
         Path temporary = primary.resolveSibling(primary.getFileName() + ".restore.tmp");
+        if (!isSafePath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Community restore paths are unsafe.");
+        }
+        Files.createDirectories(primary.getParent());
         assertSafeWritePath(temporary);
         try {
             Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
