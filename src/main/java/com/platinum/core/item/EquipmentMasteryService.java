@@ -40,6 +40,7 @@ public final class EquipmentMasteryService implements Listener {
     private final NamespacedKey levelKey;
     private final NamespacedKey projectileDamageBonusKey;
     private final Set<String> playerPlacedBlocks = new HashSet<>();
+    private boolean placementTrackingLimitWarned;
 
     public EquipmentMasteryService(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -174,7 +175,7 @@ public final class EquipmentMasteryService implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void clearPlacedBlockMarker(BlockBreakEvent event) {
         playerPlacedBlocks.remove(blockKey(event.getBlock()));
     }
@@ -182,7 +183,13 @@ public final class EquipmentMasteryService implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         if (!enabled()) return;
-        if (playerPlacedBlocks.size() >= 100_000) playerPlacedBlocks.clear();
+        if (playerPlacedBlocks.size() >= 100_000) {
+            if (!placementTrackingLimitWarned) {
+                placementTrackingLimitWarned = true;
+                plugin.getLogger().warning("[EquipmentMastery] Session block-placement tracking reached 100,000 entries; further placements will not be tracked for anti-farming XP checks.");
+            }
+            return;
+        }
         playerPlacedBlocks.add(blockKey(event.getBlockPlaced()));
     }
 
