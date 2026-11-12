@@ -19,7 +19,7 @@ public final class CommunityStore {
     public static YamlConfiguration load(File primary) throws IOException {
         Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
-        if (!isSafePath(primaryPath) || !isSafePath(backupPath)
+        if (!isSafeParentPath(primaryPath) || !isSafePath(backupPath)
                 || !isSafePath(primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp"))
                 || !isSafePath(primaryPath.resolveSibling(primaryPath.getFileName() + ".bak.tmp"))
                 || !isSafePath(primaryPath.resolveSibling(primaryPath.getFileName() + ".restore.tmp"))) {
@@ -130,6 +130,18 @@ public final class CommunityStore {
     }
 
 
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static boolean isSafePath(Path path) {
         if (path == null) return false;
         Path current = path.toAbsolutePath().normalize();
@@ -165,7 +177,7 @@ public final class CommunityStore {
 
     private static void restoreBackup(Path backup, Path primary) throws IOException {
         Path temporary = primary.resolveSibling(primary.getFileName() + ".restore.tmp");
-        if (!isSafePath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
+        if (!isSafeParentPath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
             throw new IOException("Community restore paths are unsafe.");
         }
         Files.createDirectories(primary.getParent());
