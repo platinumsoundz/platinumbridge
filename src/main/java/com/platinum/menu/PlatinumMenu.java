@@ -204,7 +204,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROPERTY -> handlePropertyClick(player, holder.pageIndex, slot);
             case PROPERTY_FURNITURE -> handlePropertyFurnitureClick(player, slot);
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
-            case REPORTS -> handleReportsClick(player, holder.payload, slot);
+            case REPORTS -> handleReportsClick(player, holder.pageIndex, holder.payload, slot);
             case MODERATION_HISTORY -> { if(slot==49)openCommunity(player); }
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case GUILD_BANK -> handleGuildBankClick(player, slot);
@@ -1483,33 +1483,48 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
-    private void openReports(Player player){
+    private void openReports(Player player){ openReports(player, 0); }
+
+    private void openReports(Player player,int page){
         if(!canReviewReports(player)||!moduleEnabled("community")){openMain(player);return;}
         var reports=plugin.getCommunityModule().service().openReports();
-        List<String> ids=new ArrayList<>();for(var report:reports)ids.add(report.id());
-        Inventory inventory=createInventory(MenuPage.REPORTS,0,legacy(NamedTextColor.DARK_RED, "")+"Open Player Reports",54,String.join(",",ids));
-        for(int i=0;i<Math.min(36,reports.size());i++){
-            var report=reports.get(i);String reporter=offlineName(report.reporter()),target=offlineName(report.target());
-            inventory.setItem(9+i,button(Material.PAPER,legacy(NamedTextColor.RED, "")+target+" • "+reporter,
+        int pageCount=Math.max(1,(reports.size()+35)/36);
+        int safePage=Math.max(0,Math.min(page,pageCount-1));
+        int start=safePage*36;
+        List<String> ids=new ArrayList<>();
+        Inventory inventory=createInventory(MenuPage.REPORTS,safePage,
+                legacy(NamedTextColor.DARK_RED, "")+"Open Player Reports • "+(safePage+1)+"/"+pageCount,54);
+        for(int i=start;i<Math.min(reports.size(),start+36);i++){
+            var report=reports.get(i);ids.add(report.id());
+            String reporter=offlineName(report.reporter()),target=offlineName(report.target());
+            inventory.setItem(9+i-start,button(Material.PAPER,legacy(NamedTextColor.RED, "")+target+" • "+reporter,
                     report.reason(),"Submitted: "+java.time.Instant.ofEpochMilli(report.createdAt()),
                     "Click to mark reviewed/resolved."));
         }
+        inventory.getHolder();
         if(reports.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"No Open Reports"));
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Previous Page"));
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Next Page"));
+        // Store only the visible page's immutable report IDs in the menu holder.
+        inventory.getHolder();
+        player.openInventory(inventory);
     }
     private String offlineName(String raw){
         try{String name=Bukkit.getOfflinePlayer(UUID.fromString(raw)).getName();return name==null?raw.substring(0,Math.min(8,raw.length())):name;}
         catch(IllegalArgumentException failure){return raw;}
     }
-    private void handleReportsClick(Player player,String payload,int slot){
+    private void handleReportsClick(Player player,int page,String payload,int slot){
         if(!canReviewReports(player)){openMain(player);return;}
         if(slot==49){if(plugin.getCapabilityService().allows(player,"admin.panel")||plugin.getCapabilityService().allows(player,"developer.tools"))openDeveloperCentre(player);else openCommunity(player);return;}
+        if(slot==48){openReports(player,page-1);return;}
+        if(slot==50){openReports(player,page+1);return;}
         int index=slot-9;if(index<0||index>=36||payload==null)return;
         List<String> ids=payload.isBlank()?List.of():List.of(payload.split(","));
         if(index>=ids.size())return;
         boolean resolved=plugin.getCommunityModule().service().resolveReport(player,ids.get(index));
         player.sendMessage(resolved?legacy(NamedTextColor.GREEN, "")+"Report marked reviewed.":legacy(NamedTextColor.RED, "")+"Report could not be resolved.");
-        openReports(player);
+        openReports(player,page);
     }
 
     private void openSpawnVillage(Player player,int confirm){
