@@ -156,3 +156,12 @@ The next full build is deliberately held until source consolidation is complete.
 - **Implemented (unverified):** validation checks that the destination chunk is already loaded before reading its blocks. A configured spawn check must not force-load terrain.
 - **Test source added:** ordinary safe coordinates, non-finite coordinates, lower/upper world-height edges and invalid height ranges.
 - **Not verified:** no test task, build, Paper runtime or player teleport acceptance was run. This remains inside the source-first hold.
+
+
+### P0 source progress — property furniture placement journey
+
+- **Implemented (unverified):** selecting chair/table/lantern from the property furniture GUI now closes the inventory and arms a one-use placement selection.
+- The next right-click on a world block attempts placement on the block above it. The service rechecks target claim, build permission, available matching item and empty target before creating the display.
+- The player receives a clear success/failure message; pending selection is cleared when used or when the player quits.
+- This removes the old GUI-time ray-trace dependency, which made the menu's "aim and click" instruction unreliable while the inventory was open.
+- **Not verified:** no build, tests, Paper runtime or in-game furniture acceptance has been run. Removal and inventory-return paths still need dedicated runtime acceptance.
