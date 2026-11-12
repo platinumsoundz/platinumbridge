@@ -25,6 +25,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
@@ -206,6 +207,41 @@ public final class VehicleModule implements PlatinumModule, Listener {
     private ContentInstance createStarterInstance() {
         return new ContentInstance(UUID.randomUUID(), STARTER_VEHICLE, 1, 0L, "",
                 Map.of(), Map.of("state", "stored"));
+    }
+
+    @EventHandler
+    public void onVehicleChunkLoad(ChunkLoadEvent event) {
+        for (Entity entity : event.getChunk().getEntities()) {
+            if (!(entity instanceof Minecart cart) || !isOwnedVehicle(cart)) continue;
+            var data = cart.getPersistentDataContainer();
+            String rawOwner = data.get(ownerKey, PersistentDataType.STRING);
+            if (rawOwner == null) {
+                cart.remove();
+                continue;
+            }
+            try {
+                UUID ownerId = UUID.fromString(rawOwner);
+                PlayerProfile ownerProfile = profile(ownerId);
+                ContentInstance record = ownerProfile.contentInstances().values().stream()
+                        .filter(instance -> instance.contentId().equals(STARTER_VEHICLE))
+                        .filter(instance -> cart.getUniqueId().toString().equals(
+                                instance.metadata().get("entity-uuid")))
+                        .findFirst().orElse(null);
+                if (record == null || !"deployed".equalsIgnoreCase(
+                        record.metadata().getOrDefault("state", "stored"))) {
+                    // Removes orphaned/duplicate carts left by interrupted
+                    // spawn, recall or destroy operations. No chunk is loaded
+                    // by this reconciliation pass.
+                    cart.remove();
+                }
+            } catch (IllegalArgumentException invalidOwner) {
+                cart.remove();
+            } catch (RuntimeException failure) {
+                // If the profile store is unavailable, preserve the entity;
+                // deleting it without authoritative ownership data is unsafe.
+                plugin.getLogger().warning("Could not reconcile a loaded garage vehicle safely: " + failure.getMessage());
+            }
+        }
     }
 
     @EventHandler
