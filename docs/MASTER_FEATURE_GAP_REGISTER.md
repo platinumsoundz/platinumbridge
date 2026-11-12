@@ -6,6 +6,8 @@
 **Cross-reference:** [Gameplay Feature Checklist Audit](GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md)  
 **Purpose:** Maintain the complete long-term feature scope identified by the Paper/Bedrock plugin benchmark. This is a design and planning register, not a claim that listed systems are implemented or release-ready.
 
+> **Current source-pass scope (Owner decision, 2026-11-12):** This register remains the long-term roadmap. The active task is to stabilise and document existing PlatinumBridge source only. Do not start the P1/P2 feature expansions listed below during this pass. Incomplete systems must remain disabled or accurately labelled. Build/test execution, merge, release and MineKeep deployment remain separate approval gates.
+
 ## Status vocabulary
 
 - **Implemented (unverified):** relevant source implementation exists, but build/runtime/gameplay verification is outstanding.
