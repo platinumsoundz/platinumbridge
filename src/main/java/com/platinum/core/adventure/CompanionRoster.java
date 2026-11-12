@@ -114,9 +114,8 @@ public final class CompanionRoster {
             throw new IllegalStateException("Only active companions can gain experience.");
         }
         long experienceCap = (long) (maximumLevel - 1) * experiencePerLevel;
-        long nextExperience = Math.min(experienceCap,
-                existing.experience() > experienceCap - Math.min(amount, experienceCap)
-                        ? experienceCap : existing.experience() + amount);
+        long remainingExperience = Math.max(0L, experienceCap - existing.experience());
+        long nextExperience = existing.experience() + Math.min(amount, remainingExperience);
         int nextLevel = (int) Math.min(maximumLevel, 1L + nextExperience / experiencePerLevel);
         ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
                 nextLevel, nextExperience, existing.customName(), existing.attributes(), existing.metadata());
