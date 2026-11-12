@@ -202,6 +202,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     @EventHandler(ignoreCancelled = true)
     public void onCompanionDeath(EntityDeathEvent event) {
         if (!(event.getEntity() instanceof Tameable tameable)) return;
+        if (!restoreCompanionMarker(tameable)) return;
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
@@ -584,7 +585,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             if (rawEntity == null) return false;
             Entity entity = plugin.getServer().getEntity(UUID.fromString(rawEntity));
             if (!(entity instanceof AbstractHorse horse) || !horse.isValid()
-                    || !horse.isTamed() || !isRegisteredCompanion(horse)) return false;
+                    || !horse.isTamed() || !restoreCompanionMarker(horse)) return false;
             String rawOwner = horse.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING);
             UUID owner = rawOwner == null ? null : UUID.fromString(rawOwner);
             if (!MountTraversalRules.mayRide(owner, player.getUniqueId(), enabled("pets.enabled"))) {
@@ -606,7 +607,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public void onCompanionMount(EntityMountEvent event) {
         if (!(event.getEntity() instanceof Player rider)
                 || !(event.getMount() instanceof Tameable tameable)
-                || !isRegisteredCompanion(tameable)) return;
+                || !restoreCompanionMarker(tameable)) return;
         String rawOwner = tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING);
         UUID owner;
         try { owner = rawOwner == null ? null : UUID.fromString(rawOwner); }
@@ -647,6 +648,27 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 if (!moved) rider.sendMessage(Component.text("Safe dismount was blocked; remain mounted until a safe spot is available.", NamedTextColor.RED));
             }
         });
+    }
+
+    private boolean restoreCompanionMarker(Tameable tameable) {
+        if (isRegisteredCompanion(tameable)) return true;
+        if (tameable == null || !tameable.isTamed() || tameable.getOwner() == null) return false;
+        try {
+            UUID ownerId = tameable.getOwner().getUniqueId();
+            PlayerProfile ownerProfile = profile(ownerId);
+            com.platinum.core.content.ContentInstance record =
+                    CompanionRoster.findByEntityId(ownerProfile, tameable.getUniqueId()).orElse(null);
+            if (record == null || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
+                    record.metadata().getOrDefault(CompanionRoster.STATE, "active"))) return false;
+            var data = tameable.getPersistentDataContainer();
+            data.set(petKey, PersistentDataType.BYTE, (byte) 1);
+            data.set(petOwnerKey, PersistentDataType.STRING, ownerId.toString());
+            data.set(petInstanceKey, PersistentDataType.STRING, record.instanceId().toString());
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Could not restore companion entity markers from its saved roster: " + failure.getMessage());
+            return false;
+        }
     }
 
     private boolean isRegisteredCompanion(Tameable tameable) {
