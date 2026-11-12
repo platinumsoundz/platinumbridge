@@ -37,8 +37,8 @@ These are defensive fixes and improve error visibility. They do **not** establis
 ### 3. Initial static menu source audit
 
 Rechecked the current `PlatinumMenu.java` after the defensive changes:
-- **51/51** declared `MenuPage` values appear in the central click-dispatch switch.
-- **51/51** declared pages have at least one `createInventory(MenuPage...)` construction path.
+- **52/52** declared `MenuPage` values appear in the central click-dispatch switch.
+- **52/52** declared pages have at least one `createInventory(MenuPage...)` construction path.
 - **210** literal `inventory.setItem(...)` calls were scanned; literal slots range from 2 to 53, with no literal index outside the global 54-slot maximum.
 - The 27-slot main menu's intended slots are 0–26; the main menu's fixed button positions are within that range.
 
@@ -47,8 +47,8 @@ This is a static source scan. It does not prove each page uses the correct inven
 ### 4. Fresh static menu re-audit
 
 Re-ran a brace-aware source scan against source head `f1e1945cc497a18c45c3b83042cb8b95d241deec` (subsequent commits in this pass only updated documentation):
-- **51/51** `MenuPage` values have a central click-dispatch case.
-- **51/51** declared pages have at least one `createInventory(MenuPage...)` construction path.
+- **52/52** `MenuPage` values have a central click-dispatch case.
+- **52/52** declared pages have at least one `createInventory(MenuPage...)` construction path.
 - **214** literal `setItem` calls were found; literal slot values range from 2 to 53, with none outside the global 54-slot maximum.
 - The inventory factory rejects sizes below 9, above 54 or not divisible by 9.
 
@@ -124,8 +124,8 @@ The three menu changes were committed after the user-confirmed build baseline. A
 
 ## Next batches
 
-- **Batch 18 — Player/staff journey and UI acceptance:** walk all 51 menu pages and every visible action; verify pagination, back/close, item protection, permission changes, VIP boundaries, moderator hierarchy, guild roles/bank, mail, teleport requests, properties, quests, marketplace, survival and staff diagnostics.
-- **Batch 19 — Persistence, economy and legacy coexistence drills:** crash/restart/retry/backup/restore acceptance for profiles, economy, marketplace, mailbox, guild treasury, events and moderation records.
+- **Batch 18 — Player/staff journey and UI acceptance:** source review now covers 52 menu pages and permission/action boundaries. Runtime click-through and role matrix remain paused acceptance tasks.
+- **Batch 19 — Persistence, economy and legacy coexistence drills:** source review and selected fixes are complete; crash/restart/retry/backup/restore and installed legacy-plugin coexistence checks remain paused acceptance tasks.
 - **Batch 20 — Java/Bedrock parity.**
 - **Batch 21 — Legacy parity and adapter completion.**
 
