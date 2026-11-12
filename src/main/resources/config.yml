@@ -184,6 +184,8 @@ core:
       enabled: true
     adventure:
       enabled: true
+    explorer:
+      enabled: true
     vehicles:
       # Vehicle systems remain on hold until the later roadmap phase.
       enabled: false
@@ -225,9 +227,13 @@ core:
       enabled: true
     skills:
       enabled: true
+    character-build:
+      enabled: true
     professions:
       enabled: true
     admin:
+      enabled: true
+    hud:
       enabled: true
     sleeves:
       # The 5 Sleeves is a separate development profile and is disabled on normal Platinum.
