@@ -173,3 +173,8 @@ The Owner approved starting Phase 2 from the new owner-facing roadmap. Its detai
 Initial source inspection confirms overall XP/levels, 11 default skills, a six-node character build tree, three specialisations, derived-stat calculations, limited prestige, ability unlocks, event-driven awards, profession progression, player UI/commands, leaderboards and profile persistence. Important gaps include overlapping skill-XP event paths, catalogue/hook mismatch, reward-ledger readiness, hard-coded build content, non-repeatable prestige, XP cap policy, derived-stat consumer tracing and online-only leaderboards.
 
 **Phase 2 estimate:** 15% (initial source inventory and gap identification only). No source code changes, builds, tests, runtime checks, merges, deployments, MineKeep changes or live data operations were performed. The 5 Sleeves scope remains excluded.
+
+
+### Phase 2 reward-source audit continuation (2026-11-12)
+
+The Phase 2 source pass now includes quest/challenge rewards, Event Director participation rewards, boss contribution calculation and staff XP/level adjustment routes. Multiple reward transaction owners were identified and recorded for design: `RewardTransactionLedger`, `ProfileRewardTransaction` and direct staff save/rollback. Phase 2 estimate updated to 20%. No implementation or verification work was performed.
