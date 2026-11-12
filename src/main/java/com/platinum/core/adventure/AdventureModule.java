@@ -252,10 +252,25 @@ public final class AdventureModule implements PlatinumModule, Listener {
             return;
         }
         event.setCancelled(true);
-        org.bukkit.inventory.ItemStack heldItem = event.getHand() == EquipmentSlot.HAND
-                ? player.getInventory().getItemInMainHand() : player.getInventory().getItemInOffHand();
-        if (enabled("pets.enabled") && heldItem != null && heldItem.getType() == Material.NAME_TAG) {
-            renameCompanion(player, tameable, event.getHand(), heldItem);
+        org.bukkit.inventory.ItemStack mainHand = player.getInventory().getItemInMainHand();
+        org.bukkit.inventory.ItemStack offHand = player.getInventory().getItemInOffHand();
+        EquipmentSlot nameTagHand = null;
+        org.bukkit.inventory.ItemStack nameTag = null;
+        if (event.getHand() == EquipmentSlot.HAND && mainHand.getType() == Material.NAME_TAG) {
+            nameTagHand = EquipmentSlot.HAND;
+            nameTag = mainHand;
+        } else if (event.getHand() == EquipmentSlot.OFF_HAND && offHand.getType() == Material.NAME_TAG) {
+            nameTagHand = EquipmentSlot.OFF_HAND;
+            nameTag = offHand;
+        } else if (mainHand.getType() == Material.NAME_TAG) {
+            nameTagHand = EquipmentSlot.HAND;
+            nameTag = mainHand;
+        } else if (offHand.getType() == Material.NAME_TAG) {
+            nameTagHand = EquipmentSlot.OFF_HAND;
+            nameTag = offHand;
+        }
+        if (enabled("pets.enabled") && nameTagHand != null) {
+            renameCompanion(player, tameable, nameTagHand, nameTag);
             return;
         }
         boolean holdingLead = player.getInventory().getItemInMainHand().getType() == Material.LEAD
