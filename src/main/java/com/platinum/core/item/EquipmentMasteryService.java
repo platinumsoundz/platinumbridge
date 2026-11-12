@@ -120,7 +120,10 @@ public final class EquipmentMasteryService implements Listener {
         if (category != Category.SWORD && category != Category.AXE) return;
         Progress progress = progress(weapon);
         if (progress == null || progress.level() < 2) return;
-        double bonus = Math.min(0.10D, progress.level() * 0.005D);
+        double bonus = Math.min(
+                Math.max(0.0D, plugin.getConfig().getDouble("core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D)),
+                progress.level() * Math.max(0.0D,
+                        plugin.getConfig().getDouble("core.equipment.mastery.weapon-damage-per-level", 0.005D)));
         event.setDamage(event.getDamage() * (1.0D + bonus));
     }
 
@@ -153,10 +156,15 @@ public final class EquipmentMasteryService implements Listener {
         for (ItemStack armour : player.getInventory().getArmorContents()) {
             Progress progress = progress(armour);
             if (progress != null && progress.category() == Category.ARMOUR) {
-                reduction += Math.min(0.02D, progress.level() * 0.001D);
+                reduction += Math.min(
+                        Math.max(0.0D, plugin.getConfig().getDouble(
+                                "core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D)),
+                        progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
+                                "core.equipment.mastery.armour-reduction-per-level", 0.001D)));
             }
         }
-        reduction = Math.min(0.08D, reduction);
+        reduction = Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-armour-reduction-total", 0.08D)), reduction);
         if (reduction > 0.0D) event.setDamage(event.getDamage() * (1.0D - reduction));
     }
 
@@ -173,7 +181,10 @@ public final class EquipmentMasteryService implements Listener {
         if (!enabled() || event.getDamage() <= 0) return;
         Progress progress = progress(event.getItem());
         if (progress == null || progress.level() < 5) return;
-        double chance = Math.min(0.50D, progress.level() * 0.02D);
+        double chance = Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-durability-save-chance", 0.50D)),
+                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.durability-save-chance-per-level", 0.02D)));
         if (ThreadLocalRandom.current().nextDouble() < chance) {
             event.setDamage(Math.max(0, event.getDamage() - 1));
         }
