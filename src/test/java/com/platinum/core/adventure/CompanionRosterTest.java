@@ -71,6 +71,50 @@ class CompanionRosterTest {
     }
 
     @Test
+    void activeCompanionGainsBoundedExperienceAndLevelsUp() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+
+        var result = CompanionRoster.awardExperience(profile, companion.instanceId(), 125L, 5, 100L);
+
+        assertEquals(2, result.instance().level());
+        assertEquals(125L, result.instance().experience());
+        assertTrue(result.levelledUp());
+    }
+
+    @Test
+    void companionExperienceStopsAtConfiguredLevelCap() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+
+        var result = CompanionRoster.awardExperience(profile, companion.instanceId(), 10_000L, 3, 100L);
+
+        assertEquals(3, result.instance().level());
+        assertEquals(200L, result.instance().experience());
+        assertTrue(result.levelledUp());
+    }
+
+    @Test
+    void stabledCompanionsCannotGainExperience() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+        CompanionRoster.setState(profile, companion.instanceId(), CompanionRoster.State.STABLED);
+
+        assertThrows(IllegalStateException.class,
+                () -> CompanionRoster.awardExperience(profile, companion.instanceId(), 10L, 5, 100L));
+    }
+
+    @Test
+    void invalidProgressionSettingsAreRejected() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+        assertThrows(IllegalArgumentException.class,
+                () -> CompanionRoster.awardExperience(profile, companion.instanceId(), 0L, 5, 100L));
+        assertThrows(IllegalArgumentException.class,
+                () -> CompanionRoster.awardExperience(profile, companion.instanceId(), 1L, 101, 100L));
+    }
+
+    @Test
     void renamePreservesCompanionIdentityAndRejectsUnsafeNames() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
