@@ -259,17 +259,103 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
-            case 10 -> openPlayerCategory(player);
-            case 12 -> openProgressionCategory(player);
-            case 14 -> openProfessions(player);
-            case 16 -> openWorldCategory(player);
-            case 28 -> openCommunityCategory(player);
-            case 30 -> openEconomyCategory(player);
-            case 32 -> openUtilitiesCategory(player);
-            case 34 -> openHandbook(player);
-            case 40 -> {
+            // Quick access row.
+            case 0, 9 -> openProfile(player);
+            case 1, 16 -> openProfessions(player);
+            case 2, 17, 26 -> openCompanions(player);
+            case 3, 36 -> openShop(player);
+            case 5, 19 -> openQuestBoard(player);
+            case 6, 27 -> openCommunity(player);
+            case 7, 39 -> openHudSettings(player);
+            case 8, 41 -> openHandbook(player);
+
+            // Player and progression.
+            case 10 -> openCharacterBuild(player);
+            case 11 -> openSleeves(player);
+            case 12 -> openSurvival(player);
+            case 13 -> openSkills(player);
+            case 14 -> openProgress(player);
+            case 15 -> openLeaderboards(player, 0);
+
+            // World and adventure.
+            case 18 -> openAdventure(player);
+            case 20 -> openAchievements(player);
+            case 21 -> openTitles(player);
+            case 22 -> openAtlasJournal(player);
+            case 23 -> openProperty(player, 0);
+            case 24 -> {
+                if (!moduleEnabled("spawn-village") || !plugin.getConfig().getBoolean("core.spawn-village.enabled", true)) {
+                    unavailable(player, "The spawn hub is unavailable.");
+                } else if (!plugin.getSpawnVillageModule().service().teleportToSpawn(player)) {
+                    player.sendMessage(legacy(NamedTextColor.RED, "") + "The spawn hub is unavailable or the countdown could not start.");
+                }
+            }
+            case 25, 40 -> openMovement(player);
+            case 43 -> {
+                if (plugin.getCapabilityService().allows(player, "admin.panel")) openAdventureSettings(player);
+                else openAdventure(player);
+            }
+            case 44 -> openProfile(player);
+
+            // Community and player interaction.
+            case 28 -> openCommunityPlayers(player, "friends");
+            case 29 -> openCommunityMail(player);
+            case 30 -> openGuildBank(player);
+            case 31 -> openGuildChallenges(player);
+            case 32 -> openCommunityPlayers(player, "friend");
+            case 33 -> {
+                if (tradingEnabled()) openTradePlayers(player, 0);
+                else unavailable(player, tradingUnavailableReason());
+            }
+            case 34 -> {
+                if (tradingEnabled()) openTradeRequests(player, 0);
+                else unavailable(player, tradingUnavailableReason());
+            }
+            case 35 -> {
+                if (plugin.getConfig().getBoolean("core.community.reports.enabled", true)) {
+                    openCommunityPlayers(player, "report");
+                } else unavailable(player, "Player reports are disabled.");
+            }
+
+            // Economy and convenience.
+            case 37 -> {
+                if (moduleEnabled("marketplace") && moduleEnabled("economy")) openMarketplace(player, 0);
+                else unavailable(player, "The marketplace is unavailable.");
+            }
+            case 38 -> {
+                if (moduleEnabled("forge")) openForge(player);
+                else unavailable(player, "The Forge module is unavailable.");
+            }
+            case 42 -> openVipEnderChest(player);
+
+            // Staff tools and administration. Each destination checks permission again.
+            case 45 -> {
                 if (plugin.getCapabilityService().allows(player, "developer.tools")
-                        || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCategory(player);
+                        || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCentre(player);
+            }
+            case 46 -> {
+                if (plugin.getCapabilityService().allows(player, "admin.panel")) openRpgSystems(player);
+            }
+            case 47 -> {
+                if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, "");
+            }
+            case 48 -> {
+                if (canReviewReports(player)) openReports(player);
+            }
+            case 49 -> {
+                if (canViewModerationHistory(player)) openModerationHistory(player);
+            }
+            case 50 -> {
+                if (plugin.getCapabilityService().allows(player, "admin.panel")) openAdventureSettings(player);
+            }
+            case 51 -> {
+                if (plugin.getCapabilityService().allows(player, "admin.panel")) openRpgCombatSettings(player);
+            }
+            case 52 -> {
+                if (plugin.getCapabilityService().allows(player, "admin.panel")) openRpgMobSettings(player);
+            }
+            case 53 -> {
+                if (plugin.getCapabilityService().allows(player, "admin.panel")) openRpgWorldSettings(player);
             }
             default -> { }
         }
@@ -547,45 +633,152 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void openMain(Player player) {
         Inventory inventory = createInventory(MenuPage.MAIN, 0,
-                legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge", 54);
+                legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge • Main Menu", 54);
+
+        // Row 1: quick access shortcuts for the most-used destinations.
+        inventory.setItem(0, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + "Quick • Profile",
+                "Open your profile and loadout."));
+        inventory.setItem(1, button(Material.ANVIL, legacy(NamedTextColor.GREEN, "") + "Quick • Jobs",
+                "Choose Woodcutter or another profession."));
+        inventory.setItem(2, button(Material.BONE, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Quick • Companions",
+                "Open your companion roster."));
+        inventory.setItem(3, button(Material.EMERALD, legacy(NamedTextColor.GOLD, "") + "Quick • Shop",
+                "Browse the server shop."));
         inventory.setItem(4, button(Material.NETHER_STAR,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Welcome to PlatinumBridge",
-                "Choose a category below. Related features are grouped together.",
-                "Jobs & Professions has its own main-menu destination."));
-        inventory.setItem(10, button(moduleEnabled("profiles") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.AQUA, "") + "Player Profile",
-                "Your profile, loadout, character build and leaderboards."));
-        inventory.setItem(12, button(moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.YELLOW, "") + "Skills & Progression",
-                "Your independent skills, Platinum XP and level progress."));
-        boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled()
-                && moduleEnabled("profiles");
-        inventory.setItem(14, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
-                professionsReady ? legacy(NamedTextColor.GREEN, "") + "Jobs & Professions"
-                        : legacy(NamedTextColor.GRAY, "") + "Jobs & Professions • Unavailable",
-                "Choose your active job and review profession levels and XP.",
-                "This is a standalone destination, not a Skills sub-page."));
-        inventory.setItem(16, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GOLD, "") + "World & Adventure",
-                "Adventure, quests, properties, spawn and the World Atlas."));
-        inventory.setItem(28, button(moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.AQUA, "") + "Community",
-                "Players, community features, mail and player-to-player requests."));
-        inventory.setItem(30, button(moduleEnabled("economy") ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GOLD, "") + "Economy & Trading",
-                "Server shop, player marketplace, forge and trade access."));
-        inventory.setItem(32, button(Material.COMPARATOR,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Settings & Help",
-                "HUD, movement settings, VIP convenience and the handbook."));
-        inventory.setItem(34, button(Material.BOOK,
-                legacy(NamedTextColor.YELLOW, "") + "Player Handbook",
-                "Getting started and explanations of PlatinumBridge systems."));
-        if (plugin.getCapabilityService().allows(player, "developer.tools")
-                || plugin.getCapabilityService().allows(player, "admin.panel")) {
-            inventory.setItem(40, button(Material.REPEATER,
-                    legacy(NamedTextColor.RED, "") + "Developer & Admin",
-                    "Restricted diagnostics, administration and developer tools."));
-        }
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "PlatinumBridge",
+                "Direct access menu • related features are grouped by row.",
+                "Grey staff entries are permission-restricted."));
+        inventory.setItem(5, button(Material.WRITABLE_BOOK, legacy(NamedTextColor.YELLOW, "") + "Quick • Quests",
+                "Open your quest board."));
+        inventory.setItem(6, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + "Quick • Community",
+                "Friends, guilds, mail and players."));
+        inventory.setItem(7, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Quick • HUD Settings",
+                "Adjust your on-screen display."));
+        inventory.setItem(8, button(Material.BOOK, legacy(NamedTextColor.YELLOW, "") + "Quick • Handbook",
+                "Read the PlatinumBridge handbook."));
+
+        // Row 2: player identity, character, progression and jobs.
+        inventory.setItem(9, button(moduleEnabled("profiles") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.AQUA, "") + "PLAYER • My Profile", "Profile, loadout and personal details."));
+        inventory.setItem(10, button(Material.ARMOR_STAND,
+                legacy(NamedTextColor.AQUA, "") + "PLAYER • Character Build", "Edit your character build and attributes."));
+        inventory.setItem(11, button(Material.IRON_CHESTPLATE,
+                legacy(NamedTextColor.AQUA, "") + "PLAYER • Sleeve Collection", "View and equip owned sleeves."));
+        inventory.setItem(12, button(Material.GOLDEN_APPLE,
+                legacy(NamedTextColor.GREEN, "") + "PLAYER • Survival & Health", "Your survival status and health systems."));
+        inventory.setItem(13, button(Material.ENCHANTED_BOOK,
+                legacy(NamedTextColor.YELLOW, "") + "PROGRESSION • Skills", "View and improve your individual skills."));
+        inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE,
+                legacy(NamedTextColor.YELLOW, "") + "PROGRESSION • Platinum Level", "Your global Platinum XP and level."));
+        inventory.setItem(15, button(Material.GOLD_INGOT,
+                legacy(NamedTextColor.YELLOW, "") + "PROGRESSION • Leaderboards", "Compare player and progression rankings."));
+        inventory.setItem(16, button(Material.IRON_AXE,
+                legacy(NamedTextColor.GREEN, "") + "JOBS • Jobs & Professions", "Woodcutter, Miner, Farmer and other jobs."));
+        inventory.setItem(17, button(Material.BONE,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "PLAYER • Companions", "Your pets, mounts and stable."));
+
+        // Row 3: world, adventure and exploration.
+        inventory.setItem(18, button(Material.COMPASS,
+                legacy(NamedTextColor.GOLD, "") + "WORLD • Adventure & Bestiary", "Explore the adventure systems and bestiary."));
+        inventory.setItem(19, button(Material.WRITABLE_BOOK,
+                legacy(NamedTextColor.GOLD, "") + "WORLD • Quest Board", "View quests, objectives and dungeon challenges."));
+        inventory.setItem(20, button(Material.NETHER_STAR,
+                legacy(NamedTextColor.GOLD, "") + "WORLD • Achievements", "View completed milestones and rewards."));
+        inventory.setItem(21, button(Material.NAME_TAG,
+                legacy(NamedTextColor.GOLD, "") + "WORLD • Titles", "View and select unlocked player titles."));
+        inventory.setItem(22, button(Material.FILLED_MAP,
+                legacy(NamedTextColor.GOLD, "") + "WORLD • World Atlas", "Explore discovered locations and landmarks."));
+        inventory.setItem(23, button(Material.OAK_DOOR,
+                legacy(NamedTextColor.GOLD, "") + "WORLD • My Property", "Manage and visit your property."));
+        inventory.setItem(24, button(Material.BELL,
+                legacy(NamedTextColor.GOLD, "") + "WORLD • Return to Spawn", "Use the configured safe spawn route."));
+        inventory.setItem(25, button(Material.FEATHER,
+                legacy(NamedTextColor.GOLD, "") + "MOVEMENT • Traversal", "View movement and traversal abilities."));
+        inventory.setItem(26, button(Material.LEAD,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "PLAYER • Companion Roster", "Open companions directly, without the Adventure page."));
+
+        // Row 4: community, guilds and player interaction.
+        inventory.setItem(27, button(Material.PLAYER_HEAD,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Community Hub", "Your friends, party, guild and requests."));
+        inventory.setItem(28, button(Material.PLAYER_HEAD,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Friends", "View friends and manage friend requests."));
+        inventory.setItem(29, button(Material.WRITABLE_BOOK,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Mail", "Read and send player mail."));
+        inventory.setItem(30, button(Material.GOLD_BLOCK,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Guild Bank", "Open your guild treasury."));
+        inventory.setItem(31, button(Material.WHITE_BANNER,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Guild Challenges", "View shared guild challenges."));
+        inventory.setItem(32, button(Material.COMPASS,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Player Directory", "Find players and start community interactions."));
+        inventory.setItem(33, button(Material.EMERALD,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Player Trading", "Start a player-to-player trade."));
+        inventory.setItem(34, button(Material.CHEST,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Trade Requests", "Review incoming trade requests."));
+        inventory.setItem(35, button(Material.PAPER,
+                legacy(NamedTextColor.AQUA, "") + "COMMUNITY • Report a Player", "Submit a private player report."));
+
+        // Row 5: economy, convenience and help.
+        inventory.setItem(36, button(Material.EMERALD,
+                legacy(NamedTextColor.GOLD, "") + "ECONOMY • Server Shop", "Browse and buy server shop items."));
+        inventory.setItem(37, button(Material.CHEST,
+                legacy(NamedTextColor.GOLD, "") + "ECONOMY • Player Marketplace", "Browse player listings."));
+        inventory.setItem(38, button(Material.ANVIL,
+                legacy(NamedTextColor.GOLD, "") + "ECONOMY • Platinum Forge", "Review available forge upgrades."));
+        inventory.setItem(39, button(Material.COMPARATOR,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "SETTINGS • HUD & Display", "Configure your HUD and display preferences."));
+        inventory.setItem(40, button(Material.FEATHER,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "SETTINGS • Movement", "View movement settings and ability status."));
+        inventory.setItem(41, button(Material.BOOK,
+                legacy(NamedTextColor.YELLOW, "") + "HELP • Player Handbook", "Read system explanations and getting-started help."));
+        inventory.setItem(42, button(Material.ENDER_CHEST,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "CONVENIENCE • VIP Ender Chest", "Open your VIP storage if you have access."));
+        inventory.setItem(43, button(Material.COMPASS,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "SETTINGS • Adventure", "Open adventure settings and status."));
+        inventory.setItem(44, button(Material.CRAFTING_TABLE,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "SETTINGS • Player Options", "Open your profile and personal settings."));
+
+        // Row 6: staff tools are visible only to users with the matching capability.
+        boolean developer = plugin.getCapabilityService().allows(player, "developer.tools")
+                || plugin.getCapabilityService().allows(player, "admin.panel");
+        boolean admin = plugin.getCapabilityService().allows(player, "admin.panel");
+        boolean diagnostics = plugin.getCapabilityService().allows(player, "developer.diagnostics");
+        inventory.setItem(45, button(developer ? Material.REPEATER : Material.GRAY_STAINED_GLASS_PANE,
+                developer ? legacy(NamedTextColor.RED, "") + "STAFF • Developer Centre"
+                        : legacy(NamedTextColor.GRAY, "") + "STAFF • Restricted",
+                "Developer tools, administration and staff utilities."));
+        inventory.setItem(46, button(admin ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
+                admin ? legacy(NamedTextColor.RED, "") + "ADMIN • RPG Systems"
+                        : legacy(NamedTextColor.GRAY, "") + "ADMIN • Restricted",
+                "Direct access to server gameplay and admin settings."));
+        inventory.setItem(47, button(diagnostics ? Material.REDSTONE : Material.GRAY_STAINED_GLASS_PANE,
+                diagnostics ? legacy(NamedTextColor.RED, "") + "STAFF • Diagnostics"
+                        : legacy(NamedTextColor.GRAY, "") + "STAFF • Restricted",
+                "Review system health, warnings and errors."));
+        inventory.setItem(48, button(canReviewReports(player) ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
+                canReviewReports(player) ? legacy(NamedTextColor.RED, "") + "STAFF • Report Review"
+                        : legacy(NamedTextColor.GRAY, "") + "STAFF • Restricted",
+                "Review and resolve player reports."));
+        inventory.setItem(49, button(canViewModerationHistory(player) ? Material.IRON_INGOT : Material.GRAY_STAINED_GLASS_PANE,
+                canViewModerationHistory(player) ? legacy(NamedTextColor.RED, "") + "STAFF • Moderation History"
+                        : legacy(NamedTextColor.GRAY, "") + "STAFF • Restricted",
+                "Review moderation actions and reversals."));
+        inventory.setItem(50, button(admin ? Material.CAMPFIRE : Material.GRAY_STAINED_GLASS_PANE,
+                admin ? legacy(NamedTextColor.RED, "") + "ADMIN • Adventure Settings"
+                        : legacy(NamedTextColor.GRAY, "") + "ADMIN • Restricted",
+                "Configure adventure and companion systems."));
+        inventory.setItem(51, button(admin ? Material.SHIELD : Material.GRAY_STAINED_GLASS_PANE,
+                admin ? legacy(NamedTextColor.RED, "") + "ADMIN • Combat Settings"
+                        : legacy(NamedTextColor.GRAY, "") + "ADMIN • Restricted",
+                "Configure combat, equipment and professions."));
+        inventory.setItem(52, button(admin ? Material.ZOMBIE_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                admin ? legacy(NamedTextColor.RED, "") + "ADMIN • Mob Settings"
+                        : legacy(NamedTextColor.GRAY, "") + "ADMIN • Restricted",
+                "Configure mob health, ranks and behaviours."));
+        inventory.setItem(53, button(admin ? Material.WORLD : Material.GRAY_STAINED_GLASS_PANE,
+                admin ? legacy(NamedTextColor.RED, "") + "ADMIN • World Settings"
+                        : legacy(NamedTextColor.GRAY, "") + "ADMIN • Restricted",
+                "Configure world, difficulty and advanced systems."));
+
         player.openInventory(inventory);
     }
 
