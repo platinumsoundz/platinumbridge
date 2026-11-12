@@ -93,6 +93,17 @@ public final class ShopService implements Listener {
                         throw new IllegalArgumentException("Buy price must be positive; sell price must be between zero and buy price.");
                     }
                     String name = item.getString("name", material.name().replace('_', ' '));
+                    boolean buyEnabled = item.getBoolean("buy-enabled", true);
+                    boolean sellEnabled = item.getBoolean("sell-enabled", sellPrice.signum() > 0);
+                    String permission = item.getString("permission", "").trim();
+                    ItemStack configuredTemplate = item.getItemStack("item-stack");
+                    if (configuredTemplate != null) {
+                        configuredTemplate = configuredTemplate.clone();
+                        if (configuredTemplate.getType() != material || configuredTemplate.getAmount() != amount
+                                || configuredTemplate.getType().isAir()) {
+                            throw new IllegalArgumentException("Configured item-stack must match material and amount.");
+                        }
+                    }
                     String spawnerType = item.getString("spawner-type", "").trim().toUpperCase(Locale.ROOT);
                     if (!spawnerType.isEmpty()) {
                         if (material != Material.SPAWNER) {
@@ -107,7 +118,8 @@ public final class ShopService implements Listener {
                 if (!category.matches("[a-z0-9_-]{1,24}")) {
                     throw new IllegalArgumentException("Invalid marketplace category.");
                 }
-                products.put(id, new ShopProduct(id, category, material, amount, price, sellPrice, name, spawnerType));
+                products.put(id, new ShopProduct(id, category, material, amount, price, sellPrice,
+                        name, spawnerType, configuredTemplate, buyEnabled, sellEnabled, permission));
             } catch (RuntimeException invalid) {
                 plugin.getLogger().warning("[Shop] Ignoring product '" + rawId + "': " + invalid.getMessage());
             }
@@ -191,14 +203,20 @@ public final class ShopService implements Listener {
             return new SaleResult(false, null, 0, "That product is unavailable.");
         }
         if (product == null) return new SaleResult(false, null, 0, "That product is unavailable.");
-        if (product.sellPrice().signum() <= 0) return new SaleResult(false, product, 0, "This item cannot be sold here.");
+        if (!product.sellEnabled() || product.sellPrice().signum() <= 0) {
+            return new SaleResult(false, product, 0, "This item cannot be sold here.");
+        }
+        if (!hasProductPermission(player, product)) {
+            return new SaleResult(false, product, 0, "You do not have permission to sell this item.");
+        }
 
         Inventory inventory = player.getInventory();
         List<ShopSaleLedger.Line> lines = new ArrayList<>();
         int remaining = product.amount();
         for (int slot = 0; slot < inventory.getStorageContents().length && remaining > 0; slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (stack == null || stack.getType() != product.material() || stack.hasItemMeta()) continue;
+            if (stack == null || stack.getType() != product.material()
+                    || !stack.isSimilar(product.createItem())) continue;
             int take = Math.min(remaining, stack.getAmount());
             lines.add(new ShopSaleLedger.Line(slot, stack.clone(), take));
             remaining -= take;
@@ -272,7 +290,12 @@ public final class ShopService implements Listener {
             return new PurchaseResult(Status.UNKNOWN_PRODUCT, null, "That product is unavailable.");
         }
         ShopProduct product = products.get(normalizedId);
-        if (product == null) return new PurchaseResult(Status.UNKNOWN_PRODUCT, null, "That product is unavailable.");
+        if (product == null || !product.buyEnabled()) {
+            return new PurchaseResult(Status.UNKNOWN_PRODUCT, null, "That product is unavailable for purchase.");
+        }
+        if (!hasProductPermission(player, product)) {
+            return new PurchaseResult(Status.PAYMENT_FAILED, product, "You do not have permission to purchase this item.");
+        }
         ItemStack delivery = createItem(product);
         if (!canFit(player.getInventory(), delivery)) {
             return new PurchaseResult(Status.INVENTORY_FULL, product, "Make room in your inventory first.");
@@ -318,6 +341,10 @@ public final class ShopService implements Listener {
         plugin.getLogger().info("[Shop] " + player.getUniqueId() + " purchased "
                 + product.id() + " for " + product.price() + " (order " + orderId + ").");
         return new PurchaseResult(Status.SUCCESS, product, "Purchase complete.");
+    }
+
+    private boolean hasProductPermission(Player player, ShopProduct product) {
+        return product.permission().isBlank() || player.hasPermission(product.permission());
     }
 
     private void recordMerchantProgress(Player player) {
@@ -644,13 +671,28 @@ public final class ShopService implements Listener {
     }
 
     public record ShopProduct(String id, String category, Material material, int amount,
-                              BigDecimal price, BigDecimal sellPrice, String name, String spawnerType) {
+                              BigDecimal price, BigDecimal sellPrice, String name, String spawnerType,
+                              ItemStack itemTemplate, boolean buyEnabled, boolean sellEnabled, String permission) {
+        public ShopProduct(String id, String category, Material material, int amount,
+                           BigDecimal price, BigDecimal sellPrice, String name, String spawnerType) {
+            this(id, category, material, amount, price, sellPrice, name, spawnerType,
+                    null, true, sellPrice != null && sellPrice.signum() > 0, "");
+        }
+
+        public ShopProduct {
+            itemTemplate = itemTemplate == null ? null : itemTemplate.clone();
+            permission = permission == null ? "" : permission.trim();
+        }
+
+        @Override
+        public ItemStack itemTemplate() {
+            return itemTemplate == null ? null : itemTemplate.clone();
+        }
+
         public ItemStack createItem() {
-            // Keep ordinary catalogue stock as unmodified vanilla items. The
-            // display name belongs in the menu, not on the purchased stack:
-            // this lets players resell marketplace goods while the sell path
-            // still rejects named, enchanted, damaged, or PDC-tagged custom items.
-            return new ItemStack(material, amount);
+            // An optional Bukkit ItemStack template preserves supported item
+            // metadata/variants. Ordinary products remain plain vanilla stacks.
+            return itemTemplate == null ? new ItemStack(material, amount) : itemTemplate.clone();
         }
     }
 
