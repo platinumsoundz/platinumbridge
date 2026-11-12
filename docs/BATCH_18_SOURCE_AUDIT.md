@@ -29,7 +29,7 @@
 ## Source changes made during this audit window
 
 - Added the Companion Roster menu page, paging through saved records and allowing retrieval only for stabled records when the stable feature is enabled; active rideable companions can be mounted by their owner.
-- Added paging to the player-report review menu so report lists beyond the first 36 entries remain reachable.
+- Added paging to the player-report review and staff moderation-history menus so records beyond the first 36 entries remain reachable.
 - Connected the village Stable NPC to the Companion Roster rather than leaving it as a placeholder.
 - Added the nested companion-stable setting to the staff settings page and its parent/descendant toggle policy.
 - Made nested feature checks recursive so a grandchild setting cannot be enabled while any ancestor is disabled; disabling a parent clears nested descendants too.
