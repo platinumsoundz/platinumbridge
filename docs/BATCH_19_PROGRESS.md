@@ -1,8 +1,8 @@
 # Batch 19 — Persistence, economy and legacy coexistence drills
 
-**Status:** source audit started; recovery and runtime drills remain open.  
-**Latest source checkpoint:** `e40540ccb0b74a32e8da9c4bc7380d56d782d2a9`  
-**Branch:** `feature/standalone-core`  
+**Status:** source audit and selected recovery/idempotency fixes in progress; crash/restart and runtime drills remain open.  
+**Latest source checkpoint:** current working branch `work/batch-14-and-source-backlog-2026-11-12` (see GitHub branch head).  
+**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Start date:** 2026-11-10
 
 ## Objective
@@ -41,12 +41,24 @@ The current branch already contains meaningful persistence foundations and focus
 
 This inventory is a source/test inspection only. It is not evidence that those tests ran on the current head or that crash/restart behaviour has passed on Paper.
 
+## Additional source work completed — 2026-11-12
+
+- Guild treasury deposits/withdrawals now use a short-window deterministic action key to prevent accidental repeat-click transfers from creating separate journal entries. This is a guard, not a permanent user transaction receipt; identical intentional actions inside the window can be suppressed.
+- Community YAML now loads through strict validated primary/backup recovery and uses staged, forced writes with an atomic replacement path. The recovery copy is aligned to the candidate committed state. Tests are source-only.
+- Report submission cooldowns are persisted and checked at form-start and submit time.
+- Mail messages have immutable UUIDs; legacy rows use deterministic fallback identities. Read-state writes now target message IDs rather than mutable list indexes. Legacy fallback IDs rely on append-only ordering until a future migration before deletion/reordering.
+- Marketplace recovery backup is updated to the same candidate state as the primary transaction, and a test covers restoration of an interrupted SETTLING reservation. Cross-file economy-journal recovery still requires staging drills.
+- Player trade escrow has additional verification-gate checks on requests, acceptance and active trade actions; it remains disabled until the Owner accepts the full recovery test plan.
+- Detailed source findings and remaining risks are recorded in `BATCH_19_SOURCE_AUDIT.md`.
+
+**Verification:** none of these source changes have been built or tested on the current head. No runtime or live-server acceptance is claimed.
+
 ## Priority gaps to inspect and close
 
-1. **Guild treasury:** trace the full deposit/withdrawal path, transaction journal coupling, last-member departure guard, restart reload and non-zero balance reconciliation.
-2. **Moderation records:** verify warnings, mutes, kicks, tempbans and report resolution persist with actor/target/reason/timestamps; check expiry and restart behaviour.
-3. **Mailbox and teleport requests:** verify duplicate/retry handling, offline recipients, expiry, disconnect/reconnect and capacity limits.
-4. **Marketplace settlement:** exercise every interruption point between item escrow, buyer debit, seller credit, fee burn, receipt and mailbox delivery.
+1. **Guild treasury:** source path and short-window repeat-click guard are reviewed; restart reload, non-zero balance reconciliation and staging acceptance remain.
+2. **Moderation records:** strict backup recovery and action-time capability/target checks are source-reviewed; expiry and restart acceptance remain.
+3. **Mailbox and teleport requests:** message-ID read state, persisted report cooldowns and ephemeral request expiry/disconnect rules are source-reviewed; offline delivery and restart acceptance remain.
+4. **Marketplace settlement:** candidate-state recovery backup and SETTLING recovery tests are added; every cross-file interruption point still needs staging drills.
 5. **Profile/economy coupling:** verify rewards and claims cannot duplicate when a save succeeds but a response/notification fails.
 6. **Legacy coexistence:** inventory installed plugin metadata and registered services; confirm observation/adapters never disable or override unknown plugins and that ownership remains per feature.
 7. **Recovery evidence:** test missing primary + valid backup, corrupt primary + corrupt backup, interrupted temporary files, oversized files and refusal to overwrite a known-good backup.
