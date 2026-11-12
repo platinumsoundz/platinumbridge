@@ -62,9 +62,8 @@ public final class BossPhaseListener implements Listener {
         for (Player player : boss.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(boss.getLocation()) > 2_304.0D) continue;
             LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
-            player.showTitle(Title.title(legacy.deserialize("§4" + name),
-                    legacy.deserialize("§cEncounter escalating • Phase " + phase),
-                    Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(1_750), Duration.ofMillis(500))));
+            plugin.getUiModule().service().titleOwned(player, "boss-phase",
+                    "§4" + name, "§cEncounter escalating • Phase " + phase, 80, 50L);
             player.sendMessage("§c" + name + " enters encounter phase " + phase + ".");
         }
     }
@@ -86,9 +85,8 @@ public final class BossPhaseListener implements Listener {
         long now = System.currentTimeMillis();
         if (!encounters.telegraphReady(boss, target.getUniqueId(), now, 8_000L)) return;
         LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
-        target.showTitle(Title.title(legacy.deserialize("§4" + bossName(boss)),
-                legacy.deserialize("§eThe boss is focusing on you — prepare to dodge!"),
-                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1_250), Duration.ofMillis(250))));
+        plugin.getUiModule().service().titleOwned(target, "boss-telegraph",
+                "§4" + bossName(boss), "§eThe boss is focusing on you — prepare to dodge!", 60, 32L);
     }
 
     @EventHandler
