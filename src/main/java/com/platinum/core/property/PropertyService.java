@@ -317,14 +317,14 @@ public final class PropertyService implements Listener {
     }
 
     private boolean canBuild(Claim claim,UUID player){
-        if(claim.unavailable())return false;
-        if(claim.owner().equals(player)||claim.members().contains(player))return true;
-        if(claim.guildId()!=null)try{
+        if(claim==null||player==null)return false;
+        boolean trusted=claim.owner().equals(player)||claim.members().contains(player);
+        if(!trusted&&claim.guildId()!=null)try{
             var community=plugin.getCommunityModule().service();
             UUID ownerGuild=community.guildId(claim.owner());
-            return claim.guildId().equals(ownerGuild)&&claim.guildId().equals(community.guildId(player));
+            trusted=claim.guildId().equals(ownerGuild)&&claim.guildId().equals(community.guildId(player));
         }catch(RuntimeException ignored){}
-        return false;
+        return ClaimProtectionRules.mayBuild(!claim.unavailable(),trusted);
     }
     private void protect(Player player,Block block,org.bukkit.event.Cancellable event){
         if(!mayBuildAt(player.getUniqueId(),block.getLocation())){
