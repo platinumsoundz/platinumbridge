@@ -1,6 +1,6 @@
 # Batch 19 — Persistence, economy and legacy coexistence drills
 
-**Status:** source audit and selected recovery/idempotency fixes in progress; crash/restart and runtime drills remain open.  
+**Status:** SOURCE REVIEW COMPLETE for the audited persistence/economy/community scope; crash/restart and runtime drills remain paused.  
 **Latest source checkpoint:** current working branch `work/batch-14-and-source-backlog-2026-11-12` (see GitHub branch head).  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Start date:** 2026-11-10
@@ -53,15 +53,15 @@ This inventory is a source/test inspection only. It is not evidence that those t
 
 **Verification:** none of these source changes have been built or tested on the current head. No runtime or live-server acceptance is claimed.
 
-## Priority gaps to inspect and close
+## Remaining acceptance work and explicit dispositions
 
-1. **Guild treasury:** source path and short-window repeat-click guard are reviewed; restart reload, non-zero balance reconciliation and staging acceptance remain.
-2. **Moderation records:** strict backup recovery and action-time capability/target checks are source-reviewed; expiry and restart acceptance remain.
-3. **Mailbox and teleport requests:** message-ID read state, persisted report cooldowns and ephemeral request expiry/disconnect rules are source-reviewed; offline delivery and restart acceptance remain.
-4. **Marketplace settlement:** candidate-state recovery backup and SETTLING recovery tests are added; every cross-file interruption point still needs staging drills.
-5. **Profile/economy coupling:** verify rewards and claims cannot duplicate when a save succeeds but a response/notification fails.
-6. **Legacy coexistence:** inventory installed plugin metadata and registered services; confirm observation/adapters never disable or override unknown plugins and that ownership remains per feature.
-7. **Recovery evidence:** test missing primary + valid backup, corrupt primary + corrupt backup, interrupted temporary files, oversized files and refusal to overwrite a known-good backup.
+1. **Guild treasury:** source path and short-window repeat-click guard are reviewed; restart reload and non-zero balance reconciliation are paused acceptance tasks.
+2. **Moderation records:** strict backup recovery and action-time capability/target checks are source-reviewed; expiry and restart acceptance are paused.
+3. **Mailbox and teleport requests:** message-ID read state, persisted report cooldowns and ephemeral request expiry/disconnect rules are source-reviewed; offline delivery/restart acceptance remains.
+4. **Marketplace settlement:** candidate-state recovery backup and SETTLING recovery tests are added; cross-file interruption drills remain paused.
+5. **Profile/economy coupling:** atomic profile reward claims and economy journal are source-reviewed; save/notification/retry fault injection remains acceptance work.
+6. **Legacy coexistence:** source inventory is observational only; installed plugin metadata and ownership must be checked on disposable Paper before migration.
+7. **Recovery evidence:** missing/corrupt/oversized primary/backup, interrupted temporary files and known-good backup preservation require the paused recovery test phase.
 
 ## Safety gates
 
@@ -79,3 +79,7 @@ This inventory is a source/test inspection only. It is not evidence that those t
 - Guild treasury and moderation history survive restart with least-privilege checks.
 - Legacy ownership/adapters are documented per feature; no unknown plugin is auto-disabled.
 - Backup restore and rollback procedures are repeatable and documented.
+
+## Source-scope disposition — 2026-11-12
+
+The source audit and selected fixes are complete for the current scope. Remaining items are explicit limitations or runtime acceptance tasks, not unreviewed feature code. See [Batch 19 Source Audit](BATCH_19_SOURCE_AUDIT.md). The build/test/JAR/Paper phase remains on hold by Owner instruction.
