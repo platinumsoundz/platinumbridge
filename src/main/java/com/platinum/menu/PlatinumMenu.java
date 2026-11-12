@@ -608,13 +608,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openPlayerCategory(Player player) {
         openCategoryMenu(player, MenuPage.PLAYER_HUB, "Player & Profile",
                 new CategoryEntry(10, Material.PLAYER_HEAD, "My Profile", "Your profile, loadout and personal rankings."),
-                new CategoryEntry(12, moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                        "Skills", "Individual skill levels and XP."),
-                new CategoryEntry(14, moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_STAINED_GLASS_PANE,
+                new CategoryEntry(12, moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_STAINED_GLASS_PANE,
                         "Character Build", "Your build tree, specialisation and derived attributes."),
-                new CategoryEntry(16, sleevesEnabled() ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
+                new CategoryEntry(14, sleevesEnabled() ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
                         "Sleeve Collection", "Owned and equipped Sleeve prototypes."),
-                new CategoryEntry(28, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
+                new CategoryEntry(16, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
                         "Survival & Health", "Hydration, stamina, injuries and conditions."));
     }
 
@@ -688,10 +686,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (page) {
             case PLAYER_HUB -> {
                 if (slot == 10) openProfile(player);
-                else if (slot == 12) openSkills(player);
-                else if (slot == 14) openCharacterBuild(player);
-                else if (slot == 16) openSleeves(player);
-                else if (slot == 28) openSurvival(player);
+                else if (slot == 12) openCharacterBuild(player);
+                else if (slot == 14) openSleeves(player);
+                else if (slot == 16) openSurvival(player);
             }
             case PROGRESSION_HUB -> {
                 if (slot == 10) openSkills(player);
