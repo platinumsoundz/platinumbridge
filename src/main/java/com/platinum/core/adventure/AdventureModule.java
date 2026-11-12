@@ -27,6 +27,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.entity.EntityMountEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -163,6 +164,39 @@ public final class AdventureModule implements PlatinumModule, Listener {
             currentData.remove(petOwnerKey);
             currentData.remove(petInstanceKey);
         });
+    }
+
+    @EventHandler
+    public void onCompanionChunkLoad(ChunkLoadEvent event) {
+        for (Entity entity : event.getChunk().getEntities()) {
+            if (!(entity instanceof Tameable tameable) || !isRegisteredCompanion(tameable)) continue;
+            var data = tameable.getPersistentDataContainer();
+            String rawOwner = data.get(petOwnerKey, PersistentDataType.STRING);
+            String rawInstance = data.get(petInstanceKey, PersistentDataType.STRING);
+            if (rawOwner == null || rawInstance == null) continue;
+            try {
+                PlayerProfile ownerProfile = profile(UUID.fromString(rawOwner));
+                UUID instanceId = UUID.fromString(rawInstance);
+                com.platinum.core.content.ContentInstance record =
+                        CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+                if (record == null) {
+                    // The owner released this pet from Platinum; preserve vanilla taming.
+                    data.remove(petKey);
+                    data.remove(petOwnerKey);
+                    data.remove(petInstanceKey);
+                    continue;
+                }
+                String state = record.metadata().getOrDefault(CompanionRoster.STATE, "active");
+                String storedEntity = record.metadata().get(CompanionRoster.ENTITY_UUID);
+                UUID storedEntityId = storedEntity == null ? null : UUID.fromString(storedEntity);
+                if (CompanionRosterRules.shouldRemoveLoadedEntity(state, storedEntityId,
+                        tameable.getUniqueId())) {
+                    tameable.remove();
+                }
+            } catch (RuntimeException failure) {
+                plugin.getLogger().warning("Could not reconcile a loaded companion entity safely: " + failure.getMessage());
+            }
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
