@@ -670,3 +670,14 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 
 
 > **V2-01 Part 9 consolidated remaining audit (2026-11-12):** Added [Part 9 — Consolidated Remaining Source Audit](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md). This brings together module lifecycle/resource ownership, dependency graph risks, command/menu/capability routing, persistence and cross-store recovery, world ownership, Java/Bedrock and adapter limits, and stale-document reconciliation. Static audit findings are consolidated; no builds/tests/runtime/deployments/merges/MineKeep actions were performed. V2-01 must not be called release-verified. Next step, when authorised, is disposable staging verification.
+
+
+## Owner-facing Phase 2 started — Character Progression and RPG (2026-11-12)
+
+The Owner approved starting Phase 2 from the new 12-phase roadmap. This owner-facing Phase 2 is Character Progression and RPG. It maps to the detailed technical V2 plan's V2-08 work package; preserve the existing technical batch numbering rather than renumbering historical V2 phases.
+
+Added [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md). The initial read-only pass inspected overall XP/levels, independent skills, the fixed six-node character build, three specialisations, derived attributes, prestige, ability unlocks, gameplay award hooks, profile persistence, commands/menus, leaderboards and adjacent profession progression.
+
+Initial findings include overlapping skill-XP award paths between progression gameplay and professions; configurable skill catalogues can disagree with fixed award hooks; progression reward paths rely on a global reward manager that can be unavailable; the build tree and specialisations are hard-coded; prestige is not a repeatable player journey; XP-cap policy and derived-stat consumers need decisions/tracing.
+
+**Phase 2 status:** started; initial source inventory/gap identification complete. Current estimate 15%. Detailed reward-source mapping, attribute/class/build design, prestige policy and feature acceptance criteria remain open. No source code, build, tests, Paper/Bedrock runtime, merge, deployment, MineKeep or live data changes were performed. Continue documentation/source inspection only until a separate implementation or verification approval.
