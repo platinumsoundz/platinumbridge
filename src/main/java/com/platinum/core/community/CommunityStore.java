@@ -132,6 +132,7 @@ public final class CommunityStore {
     private static void restoreBackup(Path backup, Path primary) throws IOException {
         Files.createDirectories(primary.getParent());
         Path temporary = primary.resolveSibling(primary.getFileName() + ".restore.tmp");
+        assertSafeWritePath(temporary);
         try {
             Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
             try {
