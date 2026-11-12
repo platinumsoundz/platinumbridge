@@ -52,7 +52,7 @@ public final class TeleportCountdownService implements Listener {
         PendingTeleport operation = new PendingTeleport();
         pending.put(id, operation);
         player.sendMessage("§eTeleport starting in 5 seconds. Stay still — moving or taking damage cancels it.");
-        player.sendActionBar(Component.text("Teleporting in 5 seconds • Stay still", NamedTextColor.YELLOW));
+        showCountdown(player, "Teleporting in 5 seconds • Stay still");
 
         operation.task = new BukkitRunnable() {
             private long elapsed;
@@ -73,6 +73,7 @@ public final class TeleportCountdownService implements Listener {
                 elapsed += 20L;
                 if (elapsed >= COUNTDOWN_TICKS) {
                     pending.remove(id);
+                    clearCountdown(current);
                     cancel();
                     boolean moved = current.teleport(target, PlayerTeleportEvent.TeleportCause.PLUGIN);
                     if (moved) {
@@ -85,7 +86,7 @@ public final class TeleportCountdownService implements Listener {
                     return;
                 }
                 int seconds = (int) ((COUNTDOWN_TICKS - elapsed + 19L) / 20L);
-                current.sendActionBar(Component.text("Teleporting in " + seconds + " seconds • Stay still", NamedTextColor.YELLOW));
+                showCountdown(current, "Teleporting in " + seconds + " seconds • Stay still");
             }
         };
         operation.task.runTaskTimer(plugin, 20L, 20L);
@@ -138,6 +139,16 @@ public final class TeleportCountdownService implements Listener {
         }
     }
 
+    private void showCountdown(Player player, String message) {
+        plugin.getUiModule().service().actionBarOwned(
+                player, "teleport-countdown", "§e" + message, 70, 22L);
+    }
+
+    private void clearCountdown(Player player) {
+        plugin.getUiModule().service().clearOwned(
+                player, com.platinum.core.ui.UIChannel.ACTION_BAR, "teleport-countdown");
+    }
+
     private boolean isCombatTagged(Player player) {
         try {
             if (plugin.getPlayerProfileModule() == null) return true;
@@ -155,6 +166,7 @@ public final class TeleportCountdownService implements Listener {
         if (operation == null) return;
         if (operation.task != null) operation.task.cancel();
         Player player = plugin.getServer().getPlayer(id);
+        if (player != null) clearCountdown(player);
         if (notify && player != null && player.isOnline() && message != null) {
             player.sendMessage(message);
         }
