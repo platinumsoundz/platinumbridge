@@ -45,10 +45,21 @@ public final class PlayerProfileStore {
         Files.createDirectories(profileDirectory);
         Path file = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
-        if (!Files.exists(file)) {
-            if (Files.isRegularFile(backup)) {
+        boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (primaryPresent && !isSafeRegularFile(file)) {
+            if (isSafeRegularFile(backup)) {
+                file = backup;
+                logger.warning("Primary profile is not a safe regular file; loading the last known-good backup for " + playerId);
+            } else {
+                throw new IOException("Primary profile is not a safe regular file and no safe backup is available: " + file);
+            }
+        } else if (!primaryPresent) {
+            if (isSafeRegularFile(backup)) {
                 file = backup;
                 logger.warning("Primary profile missing; loading last known-good backup for " + playerId);
+            } else if (backupPresent) {
+                throw new IOException("Profile backup is not a safe regular file: " + backup);
             } else {
                 return new PlayerProfile(playerId);
             }
@@ -58,7 +69,7 @@ public final class PlayerProfileStore {
         try {
             yaml.load(file.toFile());
         } catch (InvalidConfigurationException exception) {
-            if (file.equals(backup) || !Files.isRegularFile(backup)) {
+            if (file.equals(backup) || !isSafeRegularFile(backup)) {
                 throw new IOException("Profile file is invalid YAML and no backup is available: " + file, exception);
             }
             try {
@@ -303,7 +314,7 @@ public final class PlayerProfileStore {
     }
 
     static boolean isValidProfileFile(Path file, UUID expectedPlayerId) {
-        if (!Files.isRegularFile(file)) return false;
+        if (!isSafeRegularFile(file)) return false;
         YamlConfiguration existing = new YamlConfiguration();
         try {
             existing.load(file.toFile());
@@ -319,7 +330,12 @@ public final class PlayerProfileStore {
     public boolean exists(UUID playerId) {
         Path primary = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
-        return Files.isRegularFile(primary) || Files.isRegularFile(backup);
+        return isSafeRegularFile(primary) || isSafeRegularFile(backup);
+    }
+
+    private static boolean isSafeRegularFile(Path file) {
+        return Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(file);
     }
 
     /** Deletes primary, recovery backup and interrupted-write temporary files together. */
