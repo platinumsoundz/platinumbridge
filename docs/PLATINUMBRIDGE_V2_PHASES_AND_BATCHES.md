@@ -301,3 +301,8 @@ Every batch must document:
 ### V2-01 continuation — Part 8 evidence pass (2026-11-12)
 
 [Part 8 — Feature Evidence and Acceptance Baselines](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md) now maps concrete source/test paths and acceptance baselines for character builds, independent skills, professions, item identity, mob profiles, survival, quests/dialogue, dungeon waves, Atlas bookmarks and spawn-village editing. The pass explicitly distinguishes progression engines from full gameplay loops, and wave challenges from instanced dungeons. V2-01 remains IN PROGRESS; all evidence is source-only and unverified. Remaining work is the full catalogue, lifecycle/service dependency trace, command/menu/NPC permission matrix, persistence failure review, Java/Bedrock and adapter matrix, and acceptance criteria for every feature.
+
+
+### V2-01 consolidated remaining audit — Part 9 (2026-11-12)
+
+[Part 9 — Consolidated Remaining Source Audit](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md) consolidates lifecycle/resource ownership, actual service dependency risks, command/menu/capability routing, persistence/recovery, world ownership, platform/integration support and stale-document reconciliation. Static source audit is consolidated; V2-01's release/verification gates remain open. No build, JUnit, Paper/Bedrock runtime, deployment or live-server action was performed. The next phase after owner approval is disposable staging verification, not immediate feature expansion.
