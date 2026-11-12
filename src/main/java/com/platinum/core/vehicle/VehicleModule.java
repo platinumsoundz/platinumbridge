@@ -124,6 +124,10 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 return false;
             }
             Location spawn = rail.getLocation().add(0.5D, 0.15D, 0.5D);
+            if (!maySpawnOwnedVehicle(player, spawn)) {
+                player.sendMessage(Component.text("The garage cannot deploy a vehicle inside a property where you lack build access.", NamedTextColor.RED));
+                return false;
+            }
             ContentInstance instance = profile.contentInstances().values().stream()
                     .filter(candidate -> candidate.contentId().equals(STARTER_VEHICLE))
                     .findFirst().orElse(null);
@@ -278,7 +282,20 @@ public final class VehicleModule implements PlatinumModule, Listener {
         }
     }
 
-    private ContentInstance createStarterInstance() {
+    private boolean maySpawnOwnedVehicle(Player actor, Location location) {
+        if (!plugin.getConfig().getBoolean("core.properties.enabled", true)) return true;
+        try {
+            return plugin.getPropertyModule().service()
+                    .maySpawnOwnedEntity(actor.getUniqueId(), location);
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("Vehicle deployment blocked because property protection is unavailable: "
+                    + unavailable.getMessage());
+            return false;
+        }
+    }
+
+            Location spawn = rail.getLocation().add(0.5D, 0.15D, 0.5D);
+            ContentInstance instance = profile.contentInstances().values().stream()
         return new ContentInstance(UUID.randomUUID(), STARTER_VEHICLE, 1, 0L, "",
                 Map.of(), Map.of("state", "stored"));
     }
