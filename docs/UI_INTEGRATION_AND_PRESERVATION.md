@@ -236,3 +236,28 @@ The active working branch was compared against the known unfinished development 
 5. Compare the remaining unique spawn/survival/shop/marketplace changes and tests from the fix branch; only backport improvements demonstrably absent from current source.
 6. After source consolidation is complete, explicitly request a separate verification window for clean build, tests, JAR and Paper staging. Production MineKeep operations remain separately approved.
 
+
+
+## 12. Explorer / World Atlas selective recovery — 2026-11-12
+
+The legacy architecture branch's Explorer package has now been recovered into the current standalone source tree, including its focused regression tests. The package is integrated as a first-party module rather than relying on a third-party plugin.
+
+Recovered source areas:
+- Per-player discovery registry, service and bounded YAML persistence.
+- Explicitly configured landmark catalogue and proximity discovery listener.
+- Durable Atlas reward ledger.
+- Per-world/profile personal waypoint store and `/atlas waypoint` commands.
+- Conservative loaded-chunk source, scan budget/scheduler interfaces and deny-all protection adapter.
+- Explorer's Scope service and optional listener.
+- Nine focused Explorer/Atlas tests.
+
+Standalone wiring:
+- Registered the `explorer` module with the native module registry.
+- Added `/atlas` command binding and `platinum.explorer.atlas` permission (default true).
+- Added safe configuration defaults for Atlas landmarks and Explorer's Scope.
+- Landmark discovery and Scope remain disabled by default.
+- Automatic chunk scanning remains dormant: the scheduler uses a deny-all protection adapter and does not load chunks or initiate scans.
+- The journal/waypoint command is available only when the Explorer module is enabled by the normal module registry.
+
+Safety note: this is source consolidation only. The package has not been compiled or runtime-tested because the build hold remains active. The original branch's nine tests were copied but not executed. Review the command registration, configuration parsing and persistence behaviour during the later verification window.
+
