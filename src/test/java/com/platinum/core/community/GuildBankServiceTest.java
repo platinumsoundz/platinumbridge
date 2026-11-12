@@ -11,9 +11,10 @@ class GuildBankServiceTest {
     @Test
     void repeatedSameActionWithinWindowUsesSameTransactionId() {
         UUID member = UUID.randomUUID();
-        String first = GuildBankService.transactionId(member, "deposit",
+        UUID guild = UUID.randomUUID();
+        String first = GuildBankService.transactionId(member, guild, "deposit",
                 new BigDecimal("10.00"), 100_000L);
-        String repeated = GuildBankService.transactionId(member, "deposit",
+        String repeated = GuildBankService.transactionId(member, guild, "deposit",
                 new BigDecimal("10.0"), 104_999L);
 
         assertEquals(first, repeated);
@@ -22,14 +23,15 @@ class GuildBankServiceTest {
     @Test
     void differentActionsAmountsMembersOrWindowsUseDifferentIds() {
         UUID member = UUID.randomUUID();
-        String deposit = GuildBankService.transactionId(member, "deposit",
+        UUID guild = UUID.randomUUID();
+        String deposit = GuildBankService.transactionId(member, guild, "deposit",
                 new BigDecimal("10.00"), 100_000L);
 
-        assertNotEquals(deposit, GuildBankService.transactionId(member, "withdraw",
+        assertNotEquals(deposit, GuildBankService.transactionId(member, guild, "withdraw",
                 new BigDecimal("10.00"), 100_000L));
-        assertNotEquals(deposit, GuildBankService.transactionId(member, "deposit",
+        assertNotEquals(deposit, GuildBankService.transactionId(member, guild, "deposit",
                 new BigDecimal("100.00"), 100_000L));
-        assertNotEquals(deposit, GuildBankService.transactionId(UUID.randomUUID(), "deposit",
+        assertNotEquals(deposit, GuildBankService.transactionId(UUID.randomUUID(), guild, "deposit",
                 new BigDecimal("10.00"), 100_000L));
         assertNotEquals(deposit, GuildBankService.transactionId(member, "deposit",
                 new BigDecimal("10.00"), 105_000L));
@@ -38,8 +40,8 @@ class GuildBankServiceTest {
     @Test
     void rejectsUnknownActionsAndNullIdentityInputs() {
         assertThrows(IllegalArgumentException.class, () -> GuildBankService.transactionId(
-                UUID.randomUUID(), "transfer", BigDecimal.TEN, 1L));
+                UUID.randomUUID(), UUID.randomUUID(), "transfer", BigDecimal.TEN, 1L));
         assertThrows(NullPointerException.class, () -> GuildBankService.transactionId(
-                null, "deposit", BigDecimal.TEN, 1L));
+                null, UUID.randomUUID(), "deposit", BigDecimal.TEN, 1L));
     }
 }
