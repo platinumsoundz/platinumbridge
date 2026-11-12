@@ -88,6 +88,28 @@ class ModuleRegistryDependencyTest {
     }
 
     @Test
+    void dependencyOrderStartsPrerequisitesBeforeEarlierRegisteredDependants() {
+        assertEquals(List.of("content", "items", "profiles", "shop"),
+                ModuleRegistry.dependencyOrder(Map.of(
+                        "items", List.of("content"),
+                        "content", List.of(),
+                        "profiles", List.of(),
+                        "shop", List.of("items", "profiles")
+                )));
+    }
+
+    @Test
+    void dependencyOrderKeepsIndependentRegistrationOrderAndDefersCycles() {
+        assertEquals(List.of("independent", "alpha", "beta", "downstream"),
+                ModuleRegistry.dependencyOrder(Map.of(
+                        "alpha", List.of("beta"),
+                        "beta", List.of("alpha"),
+                        "independent", List.of(),
+                        "downstream", List.of("alpha")
+                )));
+    }
+
+    @Test
     void detectsEveryMemberOfDependencyCycle() {
         assertEquals(java.util.Set.of("alpha", "beta", "gamma"),
                 ModuleRegistry.dependencyCycles(Map.of(
