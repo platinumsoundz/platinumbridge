@@ -578,6 +578,7 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 
 ## Additional legacy menu parity — 2026-11-12
 - Restored the VIP Ender Chest shortcut (requires `platinum.vip`, plus `core.vip.ender-chest.enabled`).
-- Restored HUD/display settings and Jobs & Professions shortcuts with live module/profile checks.
+- Confirmed the current HUD/display settings shortcut already existed; avoided adding a duplicate.
+- Restored Jobs & Professions at its own main-menu slot with module/profile checks.
 - Kept the old suicide-confirmation action out of the current menu.
 - Dedicated SellGUI drag/drop remains outstanding; current catalogue selling is still bundle-based.
