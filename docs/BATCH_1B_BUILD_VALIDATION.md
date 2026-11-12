@@ -25,6 +25,13 @@ Establish a trustworthy, repeatable build result for the current PlatinumBridge 
 
 These are observed repository settings, **not proof that the selected versions are currently resolvable or compatible with the intended MineKeep runtime**.
 
+## Static cleanup completed before the first local test build
+
+- Removed 91 tracked generated files from `.gradle/` and `build/`. The existing `.gitignore` already excludes these paths; the tracked copies were stale local caches and compiled outputs, not source inputs.
+- Removed the unused Forge `META-INF/mods.toml` resource and Forge-only properties from `gradle.properties`. The current deliverable is a Paper plugin, and the Gradle build does not use the old Forge metadata.
+- Clarified the `plugin.yml` description so it identifies PlatinumBridge as a Paper plugin rather than a Forge-style mod.
+- Kept all Java source, JUnit tests, local integration JARs, Maven descriptor and server data unchanged.
+
 ## Risks to resolve
 
 1. **Dynamic Paper dependency.** The `26.1.2.build.+` selector can resolve to different builds over time. Record the exact resolved version in CI; do not pin a guessed version.
@@ -73,4 +80,4 @@ The Gradle job was retried once. It failed again in approximately three seconds 
 
 ## Scope boundary
 
-This batch is validation/documentation only. It does not alter Java source, dependency declarations, plugin metadata, server files, player data, the Maven descriptor, or existing JARs. It does not merge, deploy, or install anything. Any later source repair should be a separate, reviewable change with its own acceptance criteria.
+This batch includes build/repository hygiene and metadata cleanup only. It does not alter Java source, dependency declarations, local integration JARs, server files, player data, the Maven descriptor, or existing plugin JARs. It does not merge, deploy, or install anything. Any later Java source repair should be a separate, reviewable change with its own acceptance criteria.
