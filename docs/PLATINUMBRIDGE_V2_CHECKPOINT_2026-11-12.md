@@ -183,3 +183,8 @@ The Phase 2 source pass now includes quest/challenge rewards, Event Director par
 ### Phase 2 derived attributes and test-source review (2026-11-12)
 
 The character-build menu displays six calculated derived stats, but no runtime consumer was found in the inspected combat, survival, gathering/profession, ability, forge and HUD paths. A shared stat-provider and gameplay integration contract is required. Unit-test sources exist for progression, skills, builds, professions, leaderboards and reward transactions; they have not been run. The default profession catalogue contains 12 entries but the leaderboard hard-codes 11. Phase 2 estimate updated to 25%. No code, builds, tests or runtime work.
+
+
+### Phase 2 class and XP-cap findings (2026-11-12)
+
+The inspected source inventory has no dedicated class/subclass/multiclass framework. Skills use a configurable ID list and shared curve rather than rich definitions. Level caps do not yet define what happens to cumulative XP beyond the cap; current prestige is a one-time maximum-level milestone, not a repeatable cycle. These decisions are documented in the Phase 2 audit. Estimate remains 25%.
