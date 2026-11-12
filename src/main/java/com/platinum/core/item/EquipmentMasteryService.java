@@ -57,6 +57,30 @@ public final class EquipmentMasteryService implements Listener {
         return new Progress(category, level, xp, next);
     }
 
+    public double weaponDamageBonus(Progress progress) {
+        if (progress == null || (progress.category() != Category.SWORD && progress.category() != Category.AXE)) return 0.0D;
+        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D)),
+                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.weapon-damage-per-level", 0.005D)));
+    }
+
+    public double armourDamageReduction(Progress progress) {
+        if (progress == null || progress.category() != Category.ARMOUR) return 0.0D;
+        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D)),
+                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.armour-reduction-per-level", 0.001D)));
+    }
+
+    public double durabilitySaveChance(Progress progress) {
+        if (progress == null || progress.level() < 5) return 0.0D;
+        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.maximum-durability-save-chance", 0.50D)),
+                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
+                        "core.equipment.mastery.durability-save-chance-per-level", 0.02D)));
+    }
+
     public static Category category(ItemStack item) {
         if (item == null || item.getType().isAir()) return null;
         String name = item.getType().name();
@@ -117,11 +141,7 @@ public final class EquipmentMasteryService implements Listener {
         if (category != Category.SWORD && category != Category.AXE) return;
         Progress progress = progress(weapon);
         if (progress == null || progress.level() < 2) return;
-        double bonus = Math.min(
-                Math.max(0.0D, plugin.getConfig().getDouble("core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D)),
-                progress.level() * Math.max(0.0D,
-                        plugin.getConfig().getDouble("core.equipment.mastery.weapon-damage-per-level", 0.005D)));
-        event.setDamage(event.getDamage() * (1.0D + bonus));
+        event.setDamage(event.getDamage() * (1.0D + weaponDamageBonus(progress)));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -153,11 +173,7 @@ public final class EquipmentMasteryService implements Listener {
         for (ItemStack armour : player.getInventory().getArmorContents()) {
             Progress progress = progress(armour);
             if (progress != null && progress.category() == Category.ARMOUR) {
-                reduction += Math.min(
-                        Math.max(0.0D, plugin.getConfig().getDouble(
-                                "core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D)),
-                        progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
-                                "core.equipment.mastery.armour-reduction-per-level", 0.001D)));
+                reduction += armourDamageReduction(progress);
             }
         }
         reduction = Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
@@ -178,10 +194,7 @@ public final class EquipmentMasteryService implements Listener {
         if (!enabled() || event.getDamage() <= 0) return;
         Progress progress = progress(event.getItem());
         if (progress == null || progress.level() < 5) return;
-        double chance = Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
-                "core.equipment.mastery.maximum-durability-save-chance", 0.50D)),
-                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.durability-save-chance-per-level", 0.02D)));
+        double chance = durabilitySaveChance(progress);
         if (ThreadLocalRandom.current().nextDouble() < chance) {
             event.setDamage(Math.max(0, event.getDamage() - 1));
         }
