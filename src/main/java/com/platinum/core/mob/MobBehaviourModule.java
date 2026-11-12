@@ -53,6 +53,7 @@ public final class MobBehaviourModule implements PlatinumModule {
 
     @Override public String id() { return "mob-behaviours"; }
     @Override public String displayName() { return "Budgeted Mob Behaviour AI"; }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("ui"); }
 
     @Override
     public void enable(ModuleContext context) {
@@ -277,7 +278,7 @@ public final class MobBehaviourModule implements PlatinumModule {
             var ui = ((Platinum) plugin).getUiModule().service();
             for (Player viewer : mob.getWorld().getPlayers()) {
                 if (viewer.getLocation().distanceSquared(mob.getLocation()) <= 18.0D * 18.0D) {
-                    ui.actionBar(viewer, message, 35, 24L);
+                    ui.actionBarOwned(viewer, "mob-ability-feedback", message, 35, 24L);
                 }
             }
         } catch (RuntimeException ignored) {
