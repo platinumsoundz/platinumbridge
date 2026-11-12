@@ -515,3 +515,94 @@ Prestige currently awards one milestone at the configured maximum level without 
 ### Updated Phase 2 status
 
 **Phase 2 progress estimate remains 25%.** This pass adds the class/content-definition and maximum-level policy gaps to the blueprint. No implementation or verification work was performed.
+
+
+## 13. Follow-up source pass — reward ownership, duplicate awards and anti-farming
+
+This pass traced the event handlers and reward writes in `ProgressionGameplayModule`, `ProfessionModule`, `QuestService`, `SurvivalModule`, `BossPhaseListener`, `BossPhaseRules` and `ProfileRewardTransaction`. It also checked the marketplace, shop and trade module entry points for the profession commerce callback. This remains a bounded source audit, not runtime proof.
+
+### Confirmed same-action skill XP overlaps
+
+| Player action | Native progression award | Profession award | Finding |
+|---|---|---|---|
+| Break ore | Mining skill XP | Miner profession XP and linked Mining skill XP | Confirmed duplicate Mining skill route |
+| Harvest mature crop | Farming skill XP | Farmer profession XP and linked Farming skill XP | Confirmed duplicate Farming skill route |
+| Break logs/leaves | Foraging skill XP | Forager profession XP and linked Foraging skill XP | Confirmed duplicate Foraging skill route |
+| Catch fish | Fishing skill XP | Fisher profession XP and linked Fishing skill XP | Confirmed duplicate Fishing skill route |
+| Kill a hostile `Monster` | Fighting skill XP (when the overall mob-kill reward passes its gate) | Hunter profession XP and linked Fighting skill XP | Confirmed overlapping Fighting skill route; the two paths use different cooldowns |
+| Enchant an item | Enchanting skill XP | Enchanting profession XP and linked Enchanting skill XP | Confirmed duplicate Enchanting skill route |
+
+The profession `award` helper deliberately adds the profession reward amount to its linked skill when that skill exists. The progression gameplay module separately listens to several of the same Bukkit events and awards that skill again. These are independent writes, not one shared reward transaction. The effective skill gain can therefore be the sum of both configured amounts.
+
+### Related rewards that are distinct rather than exact duplicates
+
+- Brewing: Native Alchemy XP is awarded when a brewing stand completes a brew and credits the remembered stand user. The Alchemist profession adds linked Alchemy XP when a player consumes or throws a potion. These are different actions, so they are not proven duplicate handling of one event; they should be listed as separate authored Alchemy sources.
+- Archery and Defense currently have their own Native Skills award paths. No corresponding profession-linked skill route was found in the inspected ProfessionModule.
+- Excavation has a Native Skills block-break path but no corresponding profession-linked skill award in the inspected profession event handlers.
+- Explorer, Blacksmith, Engineer, Chef and Merchant profession XP are separate profession progression, not linked skill XP in the current helper calls.
+- Merchant has a public `recordCommerce` callback, but no call was found in the inspected MarketplaceModule, MarketplaceService, ShopModule or TradeModule. Its live wiring is therefore unconfirmed, not declared absent repository-wide.
+
+### Boss and hostile-mob stacking
+
+The general hostile-mob handler awards overall Platinum XP and Fighting skill XP only for eligible `Monster` kills. The ProfessionModule separately awards Hunter profession XP and linked Fighting XP for a killed `Monster`, without checking the progression module's spawner marker or its overall kill cooldown.
+
+The boss listener independently awards Fighting XP to contributors using a unique boss/player transaction ID. The calculation allocates at most 50 total Fighting XP across contributors, rounding each share down.
+
+Consequences:
+- A custom boss that is also a Bukkit `Monster` can receive the ordinary hostile-mob award, the Hunter-linked Fighting award and the separate boss-contribution Fighting award. This is a confirmed multi-route stack for that entity shape.
+- Vanilla Ender Dragon, Wither, Warden and Elder Guardian are recognised by the boss listener, but are not Bukkit `Monster` instances in the inspected general-mob/profession checks; they receive boss-contribution Fighting XP rather than those Monster-only rewards.
+- Boss contribution rewards are based on recorded damage contribution and have a per-encounter/per-player ledger key. The cap is per shared encounter pool, not 50 XP per player.
+
+### Quest, challenge, achievement, guild and event rewards
+
+Quest and challenge completion are intentional bonus reward layers on top of the activity that advances them:
+- One-time quest rewards grant overall Platinum XP through `ProfileRewardTransaction`; accepted quests progress from mapped activities such as logs, hostile kills, fishing, ore, crafting, biome discovery, dungeon completion, world-event participation, NPC interaction, sleeping through a night, archaeology and treasure discovery.
+- Daily, weekly and monthly challenges grant their own overall Platinum XP when their period-specific target is reached. Several objectives (hostile kills, fish, ore, crafting, biome discovery and event participation) can progress a quest and a challenge from the same action. These are distinct claim keys and appear designed as separate reward layers, not duplicate delivery of one claim.
+- Quest completion also attempts a separate 10 Guild XP award; challenge completion attempts 5 Guild XP and advances the guild challenge. Guild XP is not player Platinum XP.
+- First-quest and first-challenge achievement grants add achievement points/cosmetic ownership, not another Platinum XP amount.
+- Event participation is recorded once per player per unique event for the quest objective. An eligible player separately claims the configurable Event Director reward (default 50 Platinum XP) after meeting the configured contribution threshold (default 10). The profile claim marker is authoritative and the event claim is persisted after the profile transaction. This is a distinct event reward, not the same as quest/challenge XP.
+
+### Anti-farming and award-quality gaps
+
+| Source | Current protection observed | Remaining weakness / design gap |
+|---|---|---|
+| Hostile mob overall XP | Spawner-created mobs are tagged; default per-player kill cooldown is 3 seconds; unique mob/player transaction ID; profile save and reward ledger | Profession Hunter ignores the spawner marker and uses its own 2-second profession cooldown, so spawner kills can still award Hunter and linked Fighting XP |
+| Native block skill XP | Player-placed eligible blocks are tracked in an in-memory set and skipped by the Native Skills block-break handler | Profession block-break handler does not consult that set; placed logs/leaves can still award Forager profession and linked Foraging XP. The set is not durable and is bounded/evicted |
+| Profession actions | Default 2-second per-player/per-profession cooldown; last-award timestamp stored in profile | Cooldown is broad per profession rather than per event/action identity; different event listeners can still produce intended or unintended stacking |
+| Movement XP | Grounded same-world movement milestones, distance threshold, teleport exclusion, persisted claimed milestone and ledger transaction | Depends on the mechanics step-counter/profile statistic path; audit still needs to establish all ways that distance can be added or manipulated |
+| Defense skill XP | Positive final damage and default 5-second in-memory per-player cooldown | Any qualifying damage source appears eligible; no explicit source allowlist or durable cooldown was established |
+| Archery skill XP | Requires an Arrow shot by a player and positive final damage | No per-target, per-action or time cooldown was found in this handler |
+| Alchemy brewing | Credits the player last recorded interacting with the brewing stand | Ownership is held in memory; no durable brew-job identity or completion de-duplication was found in this handler |
+| Boss contribution | Damage contribution tracking, proportional shared 50-XP cap, unique transaction per boss/player | Must define whether the separate boss Fighting award intentionally stacks with Monster kill/profession rewards for custom Monster bosses |
+
+The Native Skills award hooks use fixed skill IDs even though the skill catalogue is configurable. The profession helper only applies linked skill XP if the linked skill is present. Startup validation should report disabled/missing award destinations and avoid repeated runtime failures.
+
+### Reward transaction ownership matrix
+
+| Reward path | Current owner | Persistence / idempotency observed |
+|---|---|---|
+| Movement milestone and eligible hostile-mob progression | `RewardTransactionLedger` | Stable transaction ID; profile save; rollback on failure |
+| Ordinary Native Skills actions | Loaded player profile / profile autosave or session save | No per-action durable transaction ID in the inspected helper |
+| Profession and linked-skill actions | Loaded player profile / profile autosave or session save | Per-profession cooldown timestamp; no shared event transaction ID |
+| Quest and challenge completion | `ProfileRewardTransaction` | Claim marker, XP and staged achievement committed in one profile save; in-memory rollback on failure |
+| Event Director claim | `ProfileRewardTransaction` plus Event Director claim store | Profile claim marker is authoritative if event-ledger persistence follows a crash |
+| Boss contribution | `RewardTransactionLedger` | Boss/player transaction ID; profile save and rollback |
+| Staff XP/level adjustments | Staff command's direct save/rollback route | Audit record and profile save; not the same transaction owner as gameplay rewards |
+| Achievement-only grants | QuestService profile save/rollback | Achievement flags, points and cosmetic ownership; no Platinum XP by themselves |
+| Guild XP/challenge progress | Community/Guild progression service | Separate guild progression store/path; not player Platinum XP |
+
+### Required design correction
+
+Before implementation, define one reward-source registry with explicit destination and stacking policy for every activity. Each source should identify:
+- Trigger/action identity and eligibility conditions.
+- Which destinations it can award: overall Platinum XP, one or more skills, profession XP, Guild XP, achievement points, items or event contribution.
+- Whether destinations intentionally stack with other sources.
+- Cooldown, repeatability, daily/weekly limits and anti-farm classification.
+- Transaction identity, persistence owner, retry/rollback behaviour and audit reason.
+- Module dependency and behaviour when the destination module is disabled.
+
+The default policy should be one authoritative skill-XP award per action/skill unless a definition explicitly opts into a second named reward source. Quest/challenge/event rewards can remain additive bonuses, but should be visible as separate sources in the reward history. Spawner exclusion, placed-block provenance and boss reward stacking need explicit shared rules rather than separate listener-specific assumptions.
+
+### Updated Phase 2 status
+
+**Phase 2 progress estimate: 30%.** This pass confirms six same-action skill overlaps, the spawner-to-Hunter/Fighting bypass, placed-block-to-Forager/Fighting-style profession gaps, boss reward stacking conditions, quest/challenge layering, event reward ownership and the current transaction-owner split. Remaining work includes the complete repository-wide call-site audit, full anti-farm matrix, attribute consumer search, configurable progression design, classes, prestige/overflow, offline leaderboard and end-to-end acceptance mapping. No implementation, build, test, runtime or live-server verification was performed.
