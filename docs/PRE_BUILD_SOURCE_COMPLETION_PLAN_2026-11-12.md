@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `0549f598cc1602d7cc699b7f6b5f60f229b5957b`  
+**Latest reviewed head:** `ff92d1ad303cda2cdf62eaf8b9e490d92cfbd050`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 > **Owner scope decision (2026-11-12):** Complete and stabilise the source that already exists; do not broaden the plugin with new feature catalogues or new standalone gameplay systems during this pass. New vertical expansion work listed under P1/P2 (for example a new full SellGUI, currency-enabled trading, wider guild storage/social workflows, new banking journeys and advanced admin casework) is deferred to a later phase. Existing implementations should be connected, corrected, documented and safely disabled where incomplete. This does not waive the current P0 source review, automated test-source coverage, or the later consolidated build and disposable Paper acceptance. Trade remains disabled until its escrow passes restart/duplication acceptance. No build, deployment, merge or release is authorised by this scope decision.
@@ -210,3 +210,17 @@ The next full build is deliberately held until source consolidation is complete.
 - **Implemented (unverified):** existing configuration files are capped at 8 MiB before YAML parsing, and new snapshots are capped before replacement.
 - **Test source added:** symlinked target/backup/temporary/parent paths and oversized existing configuration.
 - **Not verified:** no tests/build/runtime were run. The config editor's permission and save/rollback journey still needs disposable Paper acceptance.
+
+
+### P0 source progress — shared persistence path audit continuation (2026-11-12)
+
+The same storage-safety rules have now been carried into more of the existing stores. These are source changes and test additions only; none have been executed in a build or on a Paper server.
+
+- **Economy journal:** startup recovery and append both reject symlinked paths and symlinked parent directories. Added parent-directory regression coverage. Existing checksummed append-only format, torn-tail handling and 64 MiB bound are preserved.
+- **Shop transaction ledgers:** load/save now reject symlinked primary, backup, write-temp, backup-temp, restore-temp and parent-directory paths. Serialized snapshots are checked against the 32 MiB limit before writing. Added a parent-directory regression case.
+- **Event Director:** load/save now reject symlinked primary, backup, temporary and parent-directory paths. Serialized snapshots are checked against the 4 MiB limit before writing. Added a parent-directory regression case.
+- **Marketplace ledger:** startup recovery and transaction writes now reject symlinked primary, backup, temporary, backup-temporary, restore-temporary and parent-directory paths. Added a parent-directory regression case. Existing listing/offer/parcel state machine and 64 MiB bound remain unchanged.
+- **Atlas and atomic config:** serialized size is now checked before creating the temporary YAML snapshot as well as validating the resulting file. Added an Atlas parent-directory regression case; config path and size regression tests were already added.
+- **Community store:** source audit confirmed that load/save/backup/restore reject unsafe file paths and symlinked parent directories; a dedicated parent-directory regression case is present.
+
+**Outstanding verification:** run the full Java 25 Gradle test/build once source scope is closed; inspect generated JAR/checksum; then disposable Paper install/upgrade/restart/failure recovery and Java/Bedrock acceptance. Do not mark these safeguards verified before that work.
