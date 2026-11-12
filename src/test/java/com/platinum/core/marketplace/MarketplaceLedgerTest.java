@@ -50,6 +50,22 @@ class MarketplaceLedgerTest {
     }
 
     @Test
+    void rejectsMarketplaceLedgerInsideSymlinkedParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real-marketplace");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-marketplace");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(java.io.IOException.class,
+                () -> new MarketplaceLedger(linked.resolve("marketplace.yml")));
+        assertFalse(Files.exists(real.resolve("marketplace.yml")));
+    }
+
+    @Test
     void listingSettlementCreatesOneDurableMailboxParcelAndReceipt() throws Exception {
         UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
         String id = UUID.randomUUID().toString();
