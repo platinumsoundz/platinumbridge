@@ -18,29 +18,17 @@ class ClientPlatformServiceTest {
     @Test
     void resolvesPlatformThroughOptionalProvider() {
         ClientPlatformService service = new ClientPlatformService();
-        service.registerProvider(new PlatformIdentityProvider() {
-            @Override
-            public String providerId() {
-                return "test-provider";
-            }
-
-            @Override
-            public Optional<ClientPlatform> resolve(UUID playerId) {
-                return Optional.of(ClientPlatform.BEDROCK);
-            }
-        });
+        service.registerProvider(provider("test-provider", ClientPlatform.BEDROCK));
 
         assertEquals(ClientPlatform.BEDROCK, service.resolve(UUID.randomUUID()));
     }
 
     @Test
-    void isolatesFailingProvider() {
+    void isolatesRuntimeFailingProvider() {
         ClientPlatformService service = new ClientPlatformService();
         service.registerProvider(new PlatformIdentityProvider() {
             @Override
-            public String providerId() {
-                return "broken";
-            }
+            public String providerId() { return "broken"; }
 
             @Override
             public Optional<ClientPlatform> resolve(UUID playerId) {
@@ -49,5 +37,55 @@ class ClientPlatformServiceTest {
         });
 
         assertEquals(ClientPlatform.UNKNOWN, service.resolve(UUID.randomUUID()));
+    }
+
+    @Test
+    void isolatesLinkageFailingProviderAndContinuesToNextProvider() {
+        ClientPlatformService service = new ClientPlatformService();
+        service.registerProvider(new PlatformIdentityProvider() {
+            @Override
+            public String providerId() { return "missing-api"; }
+
+            @Override
+            public Optional<ClientPlatform> resolve(UUID playerId) {
+                throw new NoClassDefFoundError("optional API is unavailable");
+            }
+        });
+        service.registerProvider(provider("working", ClientPlatform.JAVA));
+
+        assertEquals(ClientPlatform.JAVA, service.resolve(UUID.randomUUID()));
+    }
+
+    @Test
+    void unknownAnswerDoesNotPreventLaterProviderFromIdentifyingPlayer() {
+        ClientPlatformService service = new ClientPlatformService();
+        service.registerProvider(provider("first", ClientPlatform.UNKNOWN));
+        service.registerProvider(provider("second", ClientPlatform.BEDROCK));
+
+        assertEquals(ClientPlatform.BEDROCK, service.resolve(UUID.randomUUID()));
+    }
+
+    @Test
+    void providerIdsAreValidatedAndDuplicateChecksIgnoreCase() {
+        ClientPlatformService service = new ClientPlatformService();
+        service.registerProvider(provider("Geyser", ClientPlatform.BEDROCK));
+
+        assertEquals(java.util.List.of("geyser"), service.providerIds());
+        assertThrows(IllegalArgumentException.class,
+                () -> service.registerProvider(provider("GEYSER", ClientPlatform.BEDROCK)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.registerProvider(provider("bad provider", ClientPlatform.BEDROCK)));
+    }
+
+    private static PlatformIdentityProvider provider(String id, ClientPlatform platform) {
+        return new PlatformIdentityProvider() {
+            @Override
+            public String providerId() { return id; }
+
+            @Override
+            public Optional<ClientPlatform> resolve(UUID playerId) {
+                return Optional.of(platform);
+            }
+        };
     }
 }
