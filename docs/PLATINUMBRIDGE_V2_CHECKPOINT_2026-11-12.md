@@ -228,3 +228,11 @@ Additional inspected reward paths:
 **Reward architecture requirement:** keep Platinum XP, skill XP, profession XP, Guild XP, achievement points, companion XP, Atlas points, vanilla Minecraft XP and spendable economy balances as explicitly named destinations. Each needs a source owner, stacking rule, transaction/retry/rollback policy, cap and module-disabled behaviour.
 
 **Phase 2 estimate:** 34% (source inspection and documentation only; broader reward call-site closure and design remain). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
+
+
+### Phase 2 reward-provider and legacy API audit (2026-11-12)
+
+The legacy RewardProvider/RewardsManager pipeline is still constructed at startup and shares the durable RewardTransactionLedger used by native movement/hostile-mob progression and boss rewards. It calculates a generic reward value (base 10.0 with optional step-count multipliers) for providers; this value is not intrinsically Platinum XP. Stable transaction IDs are at-most-once: STARTED/FAILED transactions are not automatically replayed, and partial provider success requires reconciliation. The compatibility overload creates a random ID per call and is unsafe for retryable sources. No first-party provider registration was found in the inspected Platinum.java bootstrap; external registration remains unverified. LevelAPI and SkillsAPI are read-only compatibility facades.
+
+The central reward architecture should preserve the shared durable ledger while routing each explicitly named reward destination through a source registry with stable IDs, idempotency and partial-failure recovery.
+
