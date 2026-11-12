@@ -2,7 +2,7 @@
 
 **Version:** V2  
 **Purpose:** stable index for auditing every capability in the approved V2 catalogue against actual source and acceptance evidence.  
-**Current register state:** V2-01 source audit is in progress. Part 1 inventoried the active source tree, 33 registered modules, bootstrap, configuration, commands, menus, HUD and major persistence foundations. Feature-by-feature reconciliation remains pending; see [Part 1 — architecture and source inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md), [Part 2 — gameplay domains](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md), [Part 3 — commands/UI/permissions](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md), [Part 4 — persistence/integrations](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md) and [Part 5 — modules/configuration](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md) and [Part 6 — vanilla loop reuse](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md).
+**Current register state:** V2-01 source audit is in progress. Part 1 inventoried the active source tree, 33 registered modules, bootstrap, configuration, commands, menus, HUD and major persistence foundations. Feature-by-feature reconciliation remains pending; see [Part 1 — architecture and source inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md), [Part 2 — gameplay domains](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md), [Part 3 — commands/UI/permissions](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md), [Part 4 — persistence/integrations](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md) and [Part 5 — modules/configuration](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md) and [Part 6 — vanilla loop reuse](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md) and [Part 7 — NPCs, social, dungeons and travel](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md).
 
 ## Status definitions
 
@@ -149,3 +149,13 @@ Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module 
 - No dedicated Ender Dragon first-kill/repeat-event/egg-stewardship implementation was confirmed in the focused source files inspected.
 - The Minecraft Loop Reuse Register now has a source-status overlay; planned vanilla loops remain approved roadmap content.
 - Detailed evidence: [V2-01 Part 6](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md).
+
+
+### V2-01 Part 7 evidence — NPCs, social, dungeons and travel
+
+- Five fixed spawn-village NPC roles route to current menus; there is no dedicated general NPC module.
+- A small fixed Village Guide conversation uses the DialogueGraph foundation. Potential overlap exists between service-NPC interaction and the general villager dialogue listener; test and resolve before acceptance.
+- CommunityService has durable friends, parties, guilds, treasury, mail, moderation and teleport-request foundations. Blocking/private chat and full faction/town lifecycle remain gaps.
+- DungeonChallengeService is connected through QuestModule and supports gated Forgotten Crypt/Arena three-wave challenges in already-loaded terrain; it is not an isolated cloned-world instance engine.
+- Shared five-second teleport countdown exists for selected Platinum-owned routes; Wayfinder unlock-and-paid-return is not confirmed.
+- Detailed evidence: [V2-01 Part 7](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md).
