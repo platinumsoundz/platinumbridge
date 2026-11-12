@@ -1,6 +1,7 @@
 package com.platinum.core.adventure;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import com.platinum.Platinum;
@@ -32,6 +33,7 @@ import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.inventory.EquipmentSlot;
 
 import java.io.IOException;
 import java.util.HashSet;
@@ -248,6 +250,12 @@ public final class AdventureModule implements PlatinumModule, Listener {
             return;
         }
         event.setCancelled(true);
+        org.bukkit.inventory.ItemStack heldItem = event.getHand() == EquipmentSlot.HAND
+                ? player.getInventory().getItemInMainHand() : player.getInventory().getItemInOffHand();
+        if (heldItem != null && heldItem.getType() == Material.NAME_TAG) {
+            renameCompanion(player, tameable, event.getHand(), heldItem);
+            return;
+        }
         boolean holdingLead = player.getInventory().getItemInMainHand().getType() == Material.LEAD
                 || player.getInventory().getItemInOffHand().getType() == Material.LEAD;
         if (holdingLead && enabled("pets.enabled") && enabled("pets.stable.enabled")) {
@@ -479,6 +487,55 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     .sorted(java.util.Comparator.comparing(instance -> instance.instanceId().toString()))
                     .toList();
         } catch (RuntimeException failure) { return java.util.List.of(); }
+    }
+
+    private void renameCompanion(Player player, Tameable tameable, EquipmentSlot hand,
+                                 org.bukkit.inventory.ItemStack nameTag) {
+        if (!nameTag.hasItemMeta() || !nameTag.getItemMeta().hasDisplayName()) {
+            player.sendMessage(Component.text("Rename a name tag in an anvil first, then sneak-interact with your companion.", NamedTextColor.YELLOW));
+            return;
+        }
+        String name = PlainTextComponentSerializer.plainText()
+                .serialize(nameTag.getItemMeta().displayName()).trim();
+        if (name.isBlank() || name.length() > 32
+                || name.chars().anyMatch(Character::isISOControl)) {
+            player.sendMessage(Component.text("Companion names must contain 1–32 printable characters.", NamedTextColor.RED));
+            return;
+        }
+        String rawInstance = tameable.getPersistentDataContainer().get(petInstanceKey, PersistentDataType.STRING);
+        if (rawInstance == null) return;
+        PlayerProfile profile = null;
+        com.platinum.core.content.ContentInstance original = null;
+        try {
+            profile = profile(player);
+            UUID instanceId = UUID.fromString(rawInstance);
+            original = CompanionRoster.findByInstanceId(profile, instanceId).orElse(null);
+            if (original == null) return;
+            CompanionRoster.rename(profile, instanceId, name);
+            try {
+                save(profile);
+            } catch (RuntimeException failure) {
+                profile.updateContentInstance(original);
+                throw failure;
+            }
+            tameable.customName(Component.text(name, NamedTextColor.GOLD));
+            tameable.setCustomNameVisible(true);
+            org.bukkit.inventory.ItemStack remaining = nameTag.clone();
+            remaining.setAmount(remaining.getAmount() - 1);
+            if (remaining.getAmount() <= 0) remaining = null;
+            if (hand == EquipmentSlot.HAND) player.getInventory().setItemInMainHand(remaining);
+            else player.getInventory().setItemInOffHand(remaining);
+            player.updateInventory();
+            player.sendMessage(Component.text("Companion renamed to " + name + ".", NamedTextColor.GREEN));
+        } catch (RuntimeException failure) {
+            if (profile != null && original != null) {
+                profile.updateContentInstance(original);
+                try { save(profile); }
+                catch (RuntimeException rollbackFailure) { failure.addSuppressed(rollbackFailure); }
+            }
+            player.sendMessage(Component.text("The companion name could not be saved; the previous name was restored.", NamedTextColor.RED));
+            plugin.getLogger().warning("Companion rename failed: " + failure.getMessage());
+        }
     }
 
     private void stableCompanion(Player player, Tameable tameable) {
