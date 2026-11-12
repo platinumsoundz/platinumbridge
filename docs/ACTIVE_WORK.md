@@ -13,6 +13,8 @@
 
 > **Property protection correction:** structurally invalid claim records no longer become unclaimed chunks; malformed owner/member/guild/world/chunk data is treated as unavailable/protected. Player and environmental protection handlers now cancel relevant actions if the property store cannot be read, and owned-entity spawn checks fail closed. Piston checks include the base/head and moved-block destinations. Pure-rule tests added; not executed. See [P0 Property Protection Checkpoint](P0_PROPERTY_PROTECTION_CHECKPOINT_2026-11-12.md).
 
+> **Marketplace recovery preservation:** when a valid backup is restored over a damaged marketplace ledger, the damaged primary is now archived first instead of being discarded. Added a regression test that verifies both listing recovery and archive preservation. Not executed. See [P0 Marketplace Recovery Checkpoint](P0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md).
+
 
 **Last updated:** 2026-11-12  
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
