@@ -863,11 +863,23 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     int z = origin.getBlockZ() + dz;
                     Location candidate = new Location(world, x + 0.5D, y, z + 0.5D,
                             origin.getYaw(), origin.getPitch());
-                    if (safeCompanionLocation(candidate)) return candidate;
+                    if (safeCompanionLocation(candidate) && maySpawnOwnedEntity(player, candidate)) return candidate;
                 }
             }
         }
         return null;
+    }
+
+    private boolean maySpawnOwnedEntity(Player actor, Location location) {
+        if (!plugin.getConfig().getBoolean("core.properties.enabled", true)) return true;
+        try {
+            return plugin.getPropertyModule().service()
+                    .maySpawnOwnedEntity(actor.getUniqueId(), location);
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("Companion retrieval blocked because property protection is unavailable: "
+                    + unavailable.getMessage());
+            return false;
+        }
     }
 
     private boolean safeCompanionLocation(Location location) {
