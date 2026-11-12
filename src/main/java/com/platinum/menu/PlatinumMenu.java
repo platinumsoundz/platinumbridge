@@ -188,6 +188,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
             case ADVENTURE -> handleAdventureClick(player, slot);
+            case COMPANIONS -> handleCompanionsClick(player, holder.payload, slot);
             case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case MOVEMENT -> { if (slot == 26) openMain(player); }
@@ -721,6 +722,57 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
+    private void openCompanions(Player player) {
+        if (!moduleEnabled("adventure") || !plugin.getConfig().getBoolean("core.adventure.enabled", false)
+                || !plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)) {
+            unavailable(player, "Companion services are disabled.");
+            return;
+        }
+        var roster = plugin.getAdventureModule().companionRoster(player);
+        boolean stableEnabled = plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false);
+        List<String> ids = roster.stream().limit(36)
+                .map(instance -> instance.instanceId().toString()).toList();
+        Inventory inventory = createInventory(MenuPage.COMPANIONS, 0,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Companion Roster", 54, String.join(",", ids));
+        for (int i = 0; i < ids.size(); i++) {
+            var instance = roster.get(i);
+            String state = instance.metadata().getOrDefault("state", "active");
+            String type = instance.metadata().getOrDefault("entity-type", "companion")
+                    .replace('_', ' ');
+            String name = instance.customName().isBlank()
+                    ? type.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + type.substring(1)
+                    : instance.customName();
+            Material icon = "stabled".equalsIgnoreCase(state) ? Material.LEAD
+                    : "deceased".equalsIgnoreCase(state) ? Material.SKELETON_SKULL : Material.BONE;
+            String action = "stabled".equalsIgnoreCase(state) && stableEnabled
+                    ? "Click to retrieve at a nearby safe location."
+                    : "Status: " + state.toUpperCase(java.util.Locale.ROOT);
+            inventory.setItem(9 + i, button(icon, legacy(NamedTextColor.GREEN, "") + name,
+                    "Type: " + type, action,
+                    "Companion ID: " + instance.instanceId()));
+        }
+        if (ids.isEmpty()) inventory.setItem(22, button(Material.BONE,
+                legacy(NamedTextColor.GRAY, "") + "No saved companions yet",
+                "Tame a supported animal while companion services are enabled."));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleCompanionsClick(Player player, String payload, int slot) {
+        if (slot == 49) { openAdventure(player); return; }
+        if (slot < 9 || slot >= 45 || payload == null || payload.isBlank()) return;
+        List<String> ids = List.of(payload.split(","));
+        int index = slot - 9;
+        if (index >= ids.size()
+                || !plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false)) return;
+        try {
+            plugin.getAdventureModule().retrieveCompanion(player, java.util.UUID.fromString(ids.get(index)));
+        } catch (IllegalArgumentException invalidId) {
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "That companion record is invalid.");
+        }
+        openCompanions(player);
+    }
+
     private static String[] appendLore(List<String> lines, String note) {
         List<String> result = new ArrayList<>(lines);
         result.add(note);
@@ -738,7 +790,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         if (slot == 14) {
-            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Companions are managed in the world: sneak and interact with your registered companion to toggle sit/follow.");
+            openCompanions(player);
             return;
         }
         if (slot == 16) {
@@ -3347,7 +3399,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
