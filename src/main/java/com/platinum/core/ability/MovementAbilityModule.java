@@ -222,6 +222,16 @@ public final class MovementAbilityModule implements PlatinumModule {
         movementCue(player, "↑ WALL JUMP", "Wall jump activated");
     }
 
+    private void showActionBar(Player player, String ownerId,
+                                net.kyori.adventure.text.Component message,
+                                int priority, long durationTicks) {
+        if (player == null || message == null) return;
+        String serialized = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                .legacySection().serialize(message);
+        plugin.getUiModule().service().actionBarOwned(
+                player, ownerId, serialized, priority, durationTicks);
+    }
+
     private void movementCue(Player player, String title, String detail) {
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.combat-feedback.movement-abilities", true)) return;
@@ -381,9 +391,9 @@ public final class MovementAbilityModule implements PlatinumModule {
             event.setCancelled(true);
             AbilityResult result = abilities.activate(player, "double_jump");
             if (result == AbilityResult.LOCKED) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Double jump unlocks at a higher Platinum level."));
+                showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("Double jump unlocks at a higher Platinum level."), 45, 40L);
             } else if (result == AbilityResult.REQUIREMENTS_NOT_MET) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Not enough stamina to double jump."));
+                showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("Not enough stamina to double jump."), 45, 40L);
             }
         }
 
@@ -409,11 +419,11 @@ public final class MovementAbilityModule implements PlatinumModule {
         private void activate(Player player, String id) {
             AbilityResult result = abilities.activate(player, id);
             if (result == AbilityResult.LOCKED) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("That movement ability is locked by your Platinum progression."));
+                showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("That movement ability is locked by your Platinum progression."), 45, 40L);
             } else if (result == AbilityResult.REQUIREMENTS_NOT_MET) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Not enough stamina or the movement conditions are not met."));
+                showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("Not enough stamina or the movement conditions are not met."), 45, 40L);
             } else if (result == AbilityResult.EXECUTION_FAILED) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("That movement ability could not be completed."));
+                showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("That movement ability could not be completed."), 45, 40L);
             }
         }
     }
