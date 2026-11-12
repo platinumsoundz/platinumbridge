@@ -119,3 +119,33 @@
 ## Owner gameplay feedback
 
 Gameplay feedback from the Owner is pending and should be added as acceptance findings before final balance/default decisions. It must not be treated as permission to deploy or change live MineKeep settings.
+
+## Owner gameplay feedback — 2026-11-12
+
+The Owner supplied an in-game chat screenshot and menu/HUD usability feedback. Record these as player-observed acceptance findings; they are not permission to build, deploy, or change live server settings.
+
+### Menu sizing and inventory interaction
+
+- **Main Nether Star / Platinum menu:** use a 54-slot (6-row double-chest) layout rather than the current approximately 27-slot (3-row) layout. Preserve enough space for navigation, features and status.
+- **Inventory-transfer menus:** use the smaller 27-slot layout with the player inventory visible only when the player must move items into or out of the menu. Examples: selling, creating/listing a marketplace offer, sending items, and retrieving items.
+- Do not show the player inventory by default on ordinary navigation, settings, information or feature menus.
+- Acceptance: verify every page's intended inventory interaction; no accidental item movement, loss, duplication or inaccessible controls on Java and Bedrock.
+
+### Scoreboard priority and rotation
+
+- Keep essential survival values such as **thirst and stamina** in fixed, always-visible scoreboard positions.
+- Rotate lower-priority information through the remaining available lines.
+- Define explicit priority tiers so essential survival values never disappear during rotation; avoid duplicating the same values across static and rotating sections.
+- Acceptance: confirm fixed values update promptly, rotating values continue to cycle, line limits are respected, and the sidebar coexists safely with other plugins.
+
+### Screenshot observations requiring investigation
+
+- Repeated `Could not place/remove furniture. Check your property permissions, target block and inventory.` messages occurred after the player claimed a chunk. Investigate the exact failure reason (claim ownership/trust, target block/face, furniture item identity, inventory state, protection event and pickup path). Replace the generic message with a specific reason where safe. Do not assume the claim itself should automatically grant every furniture action.
+- `The server spawn is not configured or is unsafe.` indicates the spawn destination failed the existing safety/configuration checks. Verify the configured world, location, solid floor, two-block clearance, liquids, world border and protected footprint. Do not weaken safety checks to silence the message.
+- `The Forge blueprint is not enabled yet`, `That node cannot be unlocked yet: insufficient points`, `The Sleeve development module is disabled`, and `The vehicle garage is not enabled on this server profile` appear to be disabled-feature or progression feedback, not proven defects. Confirm whether these are expected server-profile settings and ensure the menu communicates disabled/locked reasons clearly rather than presenting unavailable actions as usable.
+- Achievement/cosmetic unlocks, chunk claiming, property home save/return and sidebar enable/disable messages show those paths were exercised, but do not prove persistence or cross-session correctness.
+
+### Work boundary
+
+These findings are now part of the gameplay acceptance backlog. Source investigation and documentation may proceed under the existing hold, but do not run builds/tests, package a JAR, launch a disposable Paper runtime, install/restart/change MineKeep, alter live config/data, merge or release without explicit Owner approval.
+
