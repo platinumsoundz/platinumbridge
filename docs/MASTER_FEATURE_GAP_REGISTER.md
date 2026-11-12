@@ -217,7 +217,7 @@ Water is represented by individual world blocks; there is no universal adjustabl
 
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
-| Starter vehicle garage | Partially implemented | Profile-owned starter minecart uses a validated registry, persisted entity identity, owner protection and safe nearby rail use; recall/recovery, fuel, repair and additional vehicle types remain. |
+| Starter vehicle garage | Partially implemented | Profile-owned starter minecart uses a validated registry, persisted entity identity, owner protection, safe nearby rail deployment and owner-only nearby storage; remote recall/recovery, fuel, repair and additional vehicle types remain. |
 | Checkpoint racing | Partially implemented | Configurable start/checkpoint/finish markers and profile-backed completion/best time; course editor, multiplayer heats and leaderboards remain planned. |
 | Biome exploration | Partially implemented | First-visit biome counters and a bounded discovery cap; landmarks, archaeology, map completion and regional exploration rewards remain planned. |
 | Full ecology / migration | Planned | Habitat populations, migration, seasons and resource regeneration with strict entity/world budgets. |
