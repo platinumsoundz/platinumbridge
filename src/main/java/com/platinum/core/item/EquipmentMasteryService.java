@@ -189,6 +189,7 @@ public final class EquipmentMasteryService implements Listener {
 
     private void award(ItemStack item, long amount, Player player, Category expected) {
         if (item == null || item.getAmount() != 1 || category(item) != expected || amount <= 0L) return;
+        ItemStack before = item.clone();
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
         var data = meta.getPersistentDataContainer();
@@ -214,6 +215,26 @@ public final class EquipmentMasteryService implements Listener {
             }
             player.sendMessage("§6Equipment mastery increased! §e" + expected.name().toLowerCase(Locale.ROOT)
                     + " §7reached level §a" + afterLevel + "§7.");
+        }
+        persistItem(player, item, before, expected);
+    }
+
+    private static void persistItem(Player player, ItemStack updated, ItemStack previous, Category category) {
+        if (category == Category.ARMOUR) {
+            ItemStack[] armour = player.getInventory().getArmorContents();
+            for (int index = 0; index < armour.length; index++) {
+                ItemStack current = armour[index];
+                if (current != null && (current == updated || current.isSimilar(previous))) {
+                    armour[index] = updated;
+                    player.getInventory().setArmorContents(armour);
+                    return;
+                }
+            }
+        } else {
+            ItemStack current = player.getInventory().getItemInMainHand();
+            if (current != null && (current == updated || current.isSimilar(previous))) {
+                player.getInventory().setItemInMainHand(updated);
+            }
         }
     }
 
