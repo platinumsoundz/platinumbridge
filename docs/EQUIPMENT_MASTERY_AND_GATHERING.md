@@ -22,7 +22,7 @@ Experience thresholds start at 100 XP for level 2 and increase by 50 XP for each
 - Level 10: Unbreaking I, when compatible and not already present.
 - Weapon mastery increases melee damage by 0.5% per level, capped at 10%.
 - Armour mastery reduces incoming damage by 0.1% per level per equipped piece, capped at 2% per piece and 8% total.
-- Mastered equipment has a chance to prevent one durability point of damage, increasing by 2 percentage points per level and capped at 50%.
+- Mastered equipment has a chance to prevent one durability point of damage, increasing by 2 percentage points per level. At the default level-20 cap this reaches 40%; the configurable hard cap is 50%.
 
 Enchantments are only added when the item can accept them and no conflicting enchantment is present. Existing enchantments are not removed or downgraded. The mastery system does not bypass an enchantment's normal maximum level.
 
