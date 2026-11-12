@@ -53,14 +53,15 @@ import java.util.UUID;
 public final class PropertyService implements Listener {
     public record Claim(String key,UUID owner,UUID guildId,String world,int chunkX,int chunkZ,List<UUID> members,String name) { }
     private final Platinum plugin;
-    private final File file;
+    private final PropertyDataStore dataStore;
     private final NamespacedKey furnitureKey;
     private final NamespacedKey furnitureOwnerKey;
-    private YamlConfiguration cache;
-    public PropertyService(Platinum plugin){this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"properties");this.file=new File(dir,"properties.yml");
+    public PropertyService(Platinum plugin){this.plugin=plugin;
+        this.dataStore=new PropertyDataStore(plugin.getDataFolder().toPath().resolve("properties").resolve("properties.yml"),
+                plugin.getLogger());
         this.furnitureKey=new NamespacedKey(plugin,"property_furniture");this.furnitureOwnerKey=new NamespacedKey(plugin,"property_furniture_owner");}
     private String key(World world,int x,int z){return world.getUID()+"_"+x+"_"+z;}
-    private synchronized YamlConfiguration load(){if(cache==null)cache=YamlConfiguration.loadConfiguration(file);return cache;}
+    private synchronized YamlConfiguration load(){return dataStore.load();}
     private synchronized YamlConfiguration copy(){YamlConfiguration result=new YamlConfiguration();try{result.loadFromString(load().saveToString());}catch(org.bukkit.configuration.InvalidConfigurationException impossible){throw new IllegalStateException("Cached property data became invalid.",impossible);}return result;}
     private int maximumClaims(){return Math.max(1,Math.min(10,plugin.getConfig().getInt("core.properties.maximum-claims-per-player",1)));}
     public synchronized Claim current(Player player){return claimAt(player.getLocation());}
@@ -344,15 +345,9 @@ public final class PropertyService implements Listener {
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
-            Files.createDirectories(file.toPath().getParent());
-            if(file.exists())Files.copy(file.toPath(),file.toPath().resolveSibling(file.getName()+".bak"),StandardCopyOption.REPLACE_EXISTING);
-            Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
-            y.save(temp.toFile());
-            try{Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
-            catch(java.nio.file.AtomicMoveNotSupportedException ignored){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+            dataStore.save(y);
             try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,"SUCCESS","");}
             catch(RuntimeException ignored){}
-            cache=y;
             return true;
         }catch(IOException failure){plugin.getLogger().severe("Property save failed: "+failure.getMessage());return false;}
     }
