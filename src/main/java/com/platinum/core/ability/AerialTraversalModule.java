@@ -28,7 +28,7 @@ public final class AerialTraversalModule implements PlatinumModule, Listener {
     @Override public String id() { return "aerial-traversal"; }
     @Override public String displayName() { return "Aerial Traversal & Elytra"; }
     @Override public java.util.List<String> dependencies() {
-        return java.util.List.of("survival", "profiles");
+        return java.util.List.of("survival", "profiles", "ui");
     }
 
     @Override
@@ -55,7 +55,8 @@ public final class AerialTraversalModule implements PlatinumModule, Listener {
                 "core.flight.elytra.stamina-cost", 2.0D));
         if (!survival.consumeStamina(player, "elytra glide", cost)) {
             player.setGliding(false);
-            player.sendActionBar(Component.text("You're too exhausted to maintain enhanced gliding."));
+            plugin.getUiModule().service().actionBarOwned(player, "aerial-traversal",
+                    "You're too exhausted to maintain enhanced gliding.", 45, 40L);
         }
     }
 
