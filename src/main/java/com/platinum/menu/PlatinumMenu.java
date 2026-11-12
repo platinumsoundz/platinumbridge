@@ -704,7 +704,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 else if (slot == 14) openAtlasJournal(player);
                 else if (slot == 16) openProperty(player, 0);
                 else if (slot == 28) {
-                    if (!plugin.getSpawnVillageModule().service().teleportToSpawn(player))
+                    if (!moduleEnabled("spawn-village") || !plugin.getConfig().getBoolean("core.spawn-village.enabled", true)) {
+                        unavailable(player, "The spawn hub is unavailable.");
+                    } else if (!plugin.getSpawnVillageModule().service().teleportToSpawn(player))
                         player.sendMessage(legacy(NamedTextColor.RED, "") + "The spawn hub is unavailable or the countdown could not start.");
                 } else if (slot == 30) openMovement(player);
             }
@@ -2610,6 +2612,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         Inventory inventory = createInventory(MenuPage.SKILLS, returnToProfile ? 1 : 0, legacy(NamedTextColor.DARK_AQUA, "") + "Platinum Skills");
+        inventory.setItem(4, button(Material.ENCHANTED_BOOK,
+                legacy(NamedTextColor.AQUA, "") + "Skill Progress",
+                "Each skill has its own level and XP track.",
+                "Jobs & Professions is a separate main-menu destination."));
         var service = plugin.getSkillProgressionModule().service();
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = 0;
@@ -2617,7 +2623,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if (index >= slots.length) break;
             var snapshot = service.snapshot(profile, skill);
             String progress = progressBar(snapshot.percentComplete());
-            inventory.setItem(slots[index++], button(Material.EXPERIENCE_BOTTLE,
+            inventory.setItem(slots[index++], button(skillIcon(skill),
                     legacy(NamedTextColor.GOLD, "") + skill.substring(0, 1).toUpperCase() + skill.substring(1),
                     legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
                     legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
@@ -2680,7 +2686,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         var service = plugin.getProfessionModule().service();
-        Inventory inventory = createInventory(MenuPage.PROFESSIONS, legacy(NamedTextColor.DARK_GREEN, "") + "Professions");
+        Inventory inventory = createInventory(MenuPage.PROFESSIONS, legacy(NamedTextColor.DARK_GREEN, "") + "Jobs & Professions");
+        inventory.setItem(4, button(Material.ANVIL,
+                legacy(NamedTextColor.GREEN, "") + "Your Active Job: " + (service.activeJob(profile).isEmpty()
+                        ? "None" : service.activeJob(profile)),
+                "Choose one profession to receive its 25% XP bonus.",
+                "Your profession levels and XP are kept when changing jobs."));
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = 0;
         for (String profession : service.professions().stream().sorted().toList()) {
@@ -2688,7 +2699,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             var snapshot = service.snapshot(profile, profession);
             String activeJob = service.activeJob(profile);
             boolean active = profession.equals(activeJob);
-            inventory.setItem(slots[index++], button(active ? Material.GOLDEN_CARROT : Material.EXPERIENCE_BOTTLE,
+            inventory.setItem(slots[index++], button(professionIcon(profession),
                     (active ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.GOLD, ""))
                             + profession.substring(0, 1).toUpperCase() + profession.substring(1),
                     active ? legacy(NamedTextColor.GREEN, "") + "Selected active job" : legacy(NamedTextColor.YELLOW, "") + "Click to select as your active job",
@@ -3115,6 +3126,37 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         meta.lore(lore);
         item.setItemMeta(meta);
         return item;
+    }
+
+    private static Material professionIcon(String profession) {
+        return switch (profession.toLowerCase(java.util.Locale.ROOT)) {
+            case "blacksmith" -> Material.ANVIL;
+            case "engineer" -> Material.REDSTONE;
+            case "chef" -> Material.COOKED_BEEF;
+            case "alchemist" -> Material.BREWING_STAND;
+            case "hunter" -> Material.BOW;
+            case "farmer" -> Material.WHEAT;
+            case "miner" -> Material.IRON_PICKAXE;
+            case "fisher" -> Material.FISHING_ROD;
+            case "merchant" -> Material.EMERALD;
+            case "explorer" -> Material.COMPASS;
+            case "forager" -> Material.OAK_SAPLING;
+            case "enchanting" -> Material.ENCHANTING_TABLE;
+            default -> Material.EXPERIENCE_BOTTLE;
+        };
+    }
+
+    private static Material skillIcon(String skill) {
+        String id = skill.toLowerCase(java.util.Locale.ROOT);
+        if (id.contains("min")) return Material.IRON_PICKAXE;
+        if (id.contains("combat") || id.contains("attack")) return Material.IRON_SWORD;
+        if (id.contains("farm") || id.contains("grow")) return Material.WHEAT;
+        if (id.contains("fish")) return Material.FISHING_ROD;
+        if (id.contains("craft")) return Material.CRAFTING_TABLE;
+        if (id.contains("magic") || id.contains("enchant")) return Material.ENCHANTED_BOOK;
+        if (id.contains("explor")) return Material.COMPASS;
+        if (id.contains("surviv")) return Material.SHIELD;
+        return Material.EXPERIENCE_BOTTLE;
     }
 
     private String progressBar(double percent) {
