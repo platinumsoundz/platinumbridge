@@ -2,7 +2,7 @@
 
 **Version:** V2  
 **Purpose:** stable index for auditing every capability in the approved V2 catalogue against actual source and acceptance evidence.  
-**Current register state:** V2-01 source audit is in progress. Part 1 inventoried the active source tree, 33 registered modules, bootstrap, configuration, commands, menus, HUD and major persistence foundations. Feature-by-feature reconciliation remains pending; see [Part 1 — architecture and source inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md), [Part 2 — gameplay domains](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md), [Part 3 — commands/UI/permissions](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md), [Part 4 — persistence/integrations](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md) and [Part 5 — modules/configuration](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md).
+**Current register state:** V2-01 source audit is in progress. Part 1 inventoried the active source tree, 33 registered modules, bootstrap, configuration, commands, menus, HUD and major persistence foundations. Feature-by-feature reconciliation remains pending; see [Part 1 — architecture and source inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md), [Part 2 — gameplay domains](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md), [Part 3 — commands/UI/permissions](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md), [Part 4 — persistence/integrations](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md) and [Part 5 — modules/configuration](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md) and [Part 6 — vanilla loop reuse](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md).
 
 ## Status definitions
 
@@ -139,3 +139,13 @@ Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module 
 - High-value dependency review items: quests' broad dependency chain, movement's dependency on UI, marketplace's dependency on community, Forge's dependency on skills, and Trade's currently empty dependency declaration.
 - The older gameplay feature map and some menu counts are stale relative to current source; use the current 60-page menu matrix and V2 audit parts as the source of truth.
 - Detailed evidence: [V2-01 Part 5](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md).
+
+
+### V2-01 Part 6 evidence — vanilla loop reuse
+
+- Event, encounter, quest, discovery and starter-village NPC foundations are present.
+- Event Director declares 10 event kinds, but its domain service is deliberately separate from entity spawning, block changes and item rewards; runtime adapters need independent evidence.
+- Generic encounter types include bosses, mini-bosses, hordes, dungeons, arenas and waves. Active encounters are interrupted on restart, not silently replayed.
+- No dedicated Ender Dragon first-kill/repeat-event/egg-stewardship implementation was confirmed in the focused source files inspected.
+- The Minecraft Loop Reuse Register now has a source-status overlay; planned vanilla loops remain approved roadmap content.
+- Detailed evidence: [V2-01 Part 6](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md).
