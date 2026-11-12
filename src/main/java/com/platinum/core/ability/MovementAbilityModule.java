@@ -225,7 +225,7 @@ public final class MovementAbilityModule implements PlatinumModule {
     private void movementCue(Player player, String title, String detail) {
         if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
                 || !plugin.getConfig().getBoolean("core.hud.combat-feedback.movement-abilities", true)) return;
-        plugin.getUiModule().service().actionBar(player,
+        plugin.getUiModule().service().actionBarOwned(player, "movement-ability-cue",
                 legacy(NamedTextColor.AQUA, "") + title + legacy(NamedTextColor.DARK_GRAY, "") + " • "
                         + legacy(NamedTextColor.GRAY, "") + detail, 25, 24L);
     }
@@ -274,7 +274,8 @@ public final class MovementAbilityModule implements PlatinumModule {
             if (!survival.consumeStamina(player, "wall running", cost)) {
                 wallRunningPlayers.remove(id);
                 wallRunUpkeep.remove(id);
-                player.sendActionBar(net.kyori.adventure.text.Component.text("You're too exhausted to keep wall running."));
+                plugin.getUiModule().service().actionBarOwned(player, "movement-stamina",
+                        "You're too exhausted to keep wall running.", 45, 40L);
                 return;
             }
             wallRunUpkeep.put(id, now);
