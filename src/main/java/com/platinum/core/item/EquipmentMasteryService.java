@@ -77,8 +77,9 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     public double weaponDamageBonus(Progress progress) {
-        if (progress == null || (progress.category() != Category.SWORD && progress.category() != Category.AXE)) return 0.0D;
-        return boundedBonus(progress.level(),
+        if (progress == null || progress.level() < 2
+                || (progress.category() != Category.SWORD && progress.category() != Category.AXE)) return 0.0D;
+        return boundedBonus(progress.level() - 1,
                 plugin.getConfig().getDouble("core.equipment.mastery.weapon-damage-per-level", 0.005D),
                 plugin.getConfig().getDouble("core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D));
     }
