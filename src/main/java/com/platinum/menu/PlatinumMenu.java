@@ -2948,7 +2948,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private boolean tradingEnabled() {
-        return moduleEnabled("trade");
+        return moduleEnabled("trade")
+                && plugin.getConfig().getBoolean("core.trade.escrow-verified", false);
     }
 
     private Inventory createInventory(MenuPage page, String title) {
