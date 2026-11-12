@@ -8,6 +8,8 @@
 
 > **Atlas persistence hardening checkpoint (2026-11-12):** Added shared bounded, backup-aware YAML persistence for Atlas discoveries, personal waypoints and reward claims. Missing/corrupt/oversized primary files can recover from a validated backup; both-invalid states fail closed; damaged primaries are archived before a recovered save; new snapshots are validated before atomic replacement. Added focused `AtlasYamlPersistenceTest` coverage. Tests remain unexecuted under the source-first build hold. See [P0 Atlas Persistence Checkpoint](P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md).
 
+> **Shop transaction ledger hardening checkpoint (2026-11-12):** Added bounded backup-aware persistence for the paid shop order and sale-recovery ledgers. Shop orders now receive structural validation of IDs, owners, transaction IDs, prices, item snapshots and states before loading. Added focused persistence tests. Source is committed; tests remain unexecuted under the source-first build hold. See [P0 Shop Ledger Recovery Checkpoint](P0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md).
+
 **Last updated:** 2026-11-12  
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
