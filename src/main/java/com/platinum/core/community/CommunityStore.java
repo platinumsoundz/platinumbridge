@@ -52,22 +52,40 @@ public final class CommunityStore {
     public static void save(File primary, YamlConfiguration yaml) throws IOException {
         Path primaryPath = primary.toPath();
         Files.createDirectories(primaryPath.getParent());
-        rotateBackup(primary);
+        Path backupPath = backupPath(primaryPath);
         Path temporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp");
+        Path backupTemporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".bak.tmp");
+        byte[] bytes = yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         try {
-            yaml.save(temporary.toFile());
-            try (var channel = java.nio.channels.FileChannel.open(temporary,
-                    java.nio.file.StandardOpenOption.WRITE)) {
-                channel.force(true);
-            }
-            try {
-                Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING);
-            }
+            writeAndSync(temporary, bytes);
+            // Validate the candidate before it becomes either the recovery copy
+            // or the active community store.
+            loadFile(temporary);
+            writeAndSync(backupTemporary, bytes);
+            moveAtomically(backupTemporary, backupPath);
+            moveAtomically(temporary, primaryPath);
         } finally {
             Files.deleteIfExists(temporary);
+            Files.deleteIfExists(backupTemporary);
+        }
+    }
+
+    private static void writeAndSync(Path target, byte[] bytes) throws IOException {
+        try (var channel = java.nio.channels.FileChannel.open(target,
+                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                java.nio.file.StandardOpenOption.WRITE)) {
+            java.nio.ByteBuffer buffer = java.nio.ByteBuffer.wrap(bytes);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
+    }
+
+    private static void moveAtomically(Path source, Path destination) throws IOException {
+        try {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
