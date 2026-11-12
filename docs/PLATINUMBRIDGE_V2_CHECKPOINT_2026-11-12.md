@@ -213,3 +213,18 @@ Additional bounded inspection found that combat uses weapon, armour-set and elem
 Dungeon completion pays 50 Platinum XP per online participant through `ProfileRewardTransaction` with a unique run claim key. The accepted Dungeon Delver quest adds a separate 150 Platinum XP claim. Dungeon mobs are Bukkit Monsters and can also receive ordinary hostile-mob XP plus Hunter-linked Fighting rewards. Offline participants at final completion are skipped; no pending reward or join-time recovery path was found. The direct 50 XP claim and quest progress are separate commits, so a quest-progress save failure can leave the direct reward committed without quest progress. These behaviours and acceptance cases are recorded in the Phase 2 audit.
 
 **Phase 2 estimate:** 34% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
+
+
+### Phase 2 additional reward-source and leaderboard audit (2026-11-12)
+
+Additional inspected reward paths:
+
+- **Guild XP:** individual quest completion attempts +10 Guild XP and challenge completion attempts +5 Guild XP, separately from Platinum XP. Built-in daily Guild Supply Drive awards 100 Guild XP; weekly Guild Monster Hunt awards 250 Guild XP. Guild challenge progress and its Guild XP are saved together in the Community store, while quest/challenge Platinum XP and achievement grants use the player profile transaction. Cross-store partial success must be deliberately handled.
+- **Companion XP:** a qualifying owner monster kill awards default 5 companion XP to the nearest active, owned tameable companion within default 12 blocks. Companion XP is stored on its ContentInstance in the player profile, with in-memory rollback if profile save fails.
+- **Atlas points:** landmark discovery grants default 1 Atlas point using a durable world/profile/player/discovery claim ledger. Source explicitly separates Atlas points from global currency and shared character XP. The inspected ledger has a balance read but no spend/debit API.
+- **Vanilla Minecraft XP:** vehicle race completion (default 25) and Wildlife Survey completion (default 50) call Bukkit Player.giveExp, not Platinum XP. Both save their progress before granting vanilla XP, creating a potential crash gap between save and delivery. Their current messages say only XP; the currency should be named.
+- **Leaderboards:** currently live-session only (only loaded profiles supplied by caller), with a persistent privacy opt-out. Skill/profession totals use hard-coded ID lists; the profession list omits the configured enchanting profession.
+
+**Reward architecture requirement:** keep Platinum XP, skill XP, profession XP, Guild XP, achievement points, companion XP, Atlas points, vanilla Minecraft XP and spendable economy balances as explicitly named destinations. Each needs a source owner, stacking rule, transaction/retry/rollback policy, cap and module-disabled behaviour.
+
+**Phase 2 estimate:** 34% (source inspection and documentation only; broader reward call-site closure and design remain). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
