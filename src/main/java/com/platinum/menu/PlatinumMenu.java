@@ -188,7 +188,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
             case ADVENTURE -> handleAdventureClick(player, slot);
-            case COMPANIONS -> handleCompanionsClick(player, holder.payload, slot);
+            case COMPANIONS -> handleCompanionsClick(player, holder.pageIndex, holder.payload, slot);
             case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
             case MOVEMENT -> { if (slot == 26) openMain(player); }
@@ -722,7 +722,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.openInventory(inventory);
     }
 
-    private void openCompanions(Player player) {
+    private void openCompanions(Player player) { openCompanions(player, 0); }
+
+    private void openCompanions(Player player, int page) {
         if (!moduleEnabled("adventure") || !plugin.getConfig().getBoolean("core.adventure.enabled", false)
                 || !plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)) {
             unavailable(player, "Companion services are disabled.");
@@ -730,12 +732,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         var roster = plugin.getAdventureModule().companionRoster(player);
         boolean stableEnabled = plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false);
-        List<String> ids = roster.stream().limit(36)
-                .map(instance -> instance.instanceId().toString()).toList();
-        Inventory inventory = createInventory(MenuPage.COMPANIONS, 0,
+        int pageCount = Math.max(1, (roster.size() + 35) / 36);
+        int safePage = Math.max(0, Math.min(pageCount - 1, page));
+        int start = safePage * 36;
+        List<com.platinum.core.content.ContentInstance> visible = roster.stream().skip(start).limit(36).toList();
+        List<String> ids = visible.stream().map(instance -> instance.instanceId().toString()).toList();
+        Inventory inventory = createInventory(MenuPage.COMPANIONS, safePage,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Companion Roster", 54, String.join(",", ids));
         for (int i = 0; i < ids.size(); i++) {
-            var instance = roster.get(i);
+            var instance = visible.get(i);
             String state = instance.metadata().getOrDefault("state", "active");
             String type = instance.metadata().getOrDefault("entity-type", "companion")
                     .replace('_', ' ');
@@ -751,15 +756,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Type: " + type, action,
                     "Companion ID: " + instance.instanceId()));
         }
-        if (ids.isEmpty()) inventory.setItem(22, button(Material.BONE,
+        if (roster.isEmpty()) inventory.setItem(22, button(Material.BONE,
                 legacy(NamedTextColor.GRAY, "") + "No saved companions yet",
                 "Tame a supported animal while companion services are enabled."));
-        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        inventory.setItem(4, button(Material.PAPER,
+                legacy(NamedTextColor.AQUA, "") + "Page " + (safePage + 1) + "/" + pageCount,
+                roster.size() + " saved companion records."));
+        if (safePage > 0) inventory.setItem(48, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        if (safePage + 1 < pageCount) inventory.setItem(50, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Next Page"));
         player.openInventory(inventory);
     }
 
-    private void handleCompanionsClick(Player player, String payload, int slot) {
+    private void handleCompanionsClick(Player player, int page, String payload, int slot) {
         if (slot == 49) { openAdventure(player); return; }
+        if (slot == 48) { openCompanions(player, page - 1); return; }
+        if (slot == 50) { openCompanions(player, page + 1); return; }
         if (slot < 9 || slot >= 45 || payload == null || payload.isBlank()) return;
         List<String> ids = List.of(payload.split(","));
         int index = slot - 9;
