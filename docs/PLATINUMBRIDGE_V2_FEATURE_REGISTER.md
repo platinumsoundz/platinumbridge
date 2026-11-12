@@ -2,7 +2,7 @@
 
 **Version:** V2  
 **Purpose:** stable index for auditing every capability in the approved V2 catalogue against actual source and acceptance evidence.  
-**Current register state:** initial module-level index created; detailed per-feature source audit is Batch V2-01 and remains pending.
+**Current register state:** V2-01 source audit is in progress. Part 1 inventoried the active source tree, 33 registered modules, bootstrap, configuration, commands, menus, HUD and major persistence foundations. Feature-by-feature reconciliation remains pending; see [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md).
 
 ## Status definitions
 
@@ -87,3 +87,21 @@ All current records are edition-undecided. Lite/Pro is a future commercial discu
 - External hosting, Java/Bedrock proxy translation, payment processing and heavy world-editing infrastructure may remain external.
 - No third-party code/JAR may be copied or bundled without provenance and licence review.
 - No build, test, merge, deployment or live-server action is implied by a feature-register update.
+
+
+## V2-01 initial source evidence (Part 1)
+
+Reviewed branch head: `fb02d43b740dc8f588bd5e37e89976b6fa990445`.
+
+- 729 tracked files; 248 main Java files; 120 JUnit test classes.
+- 33 modules are registered in `Platinum.onEnable()`; a registered module is not proof that all its features are complete.
+- Three top-level commands are declared in `plugin.yml`: `platinum`, `menu`, `atlas`. The `/platinum` root has a broader subcommand tree that still needs a route/permission audit.
+- Module registry supports dependency ordering, cycle detection, blocked reasons, disabled-module skipping and tracked resource cleanup.
+- The bootstrap still starts legacy mechanics/rewards, global event registration, command/menu listeners and teleport countdown outside the registered module lifecycle. Feature isolation is therefore not yet complete.
+- World-profile fallback is `legacy`; current assignments and feature-ownership rules are empty. Native feature guards require explicit Platinum ownership.
+- Profile storage has UUID identity, schema handling and backup recovery foundations. Economy has a journalled transaction provider and idempotency foundations. Full multi-store recovery and crash acceptance remain unverified.
+- HUD has a current `HudModule`; older UI audits that say no central HUD owner exists need reconciliation.
+- No dedicated registered module currently represents the complete NPC framework, dungeon/instance lifecycle, world-generation lifecycle, cross-server network layer or interactive setup wizard.
+- The `sleeves` module remains registered but explicitly disabled in configuration. This is residual prototype code, not V2 scope approval.
+
+Detailed evidence and caveats: [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md).
