@@ -386,3 +386,8 @@ Added four public synchronous Bukkit events in `com.platinum.api.event`: cancell
 ## V2-04E checkpoint — typed configuration and safe reload
 
 ConfigSchema now exposes immutable typed definitions with bounds, fallback and reload policy. Current keys and unknown keys default to RESTART_REQUIRED; LIVE or SERVICE_RELOAD must be explicitly earned after a service has a safe apply contract. ConfigurationEngine compares disk candidate to active config without mutation. Generic reload refuses changed settings rather than applying a partial config while module services retain stale startup snapshots. Added contract tests. Source implemented; automated verification pending. Next: V2-04F extension guide and compatibility acceptance.
+
+
+## V2-04F checkpoint — extension guide and sample
+
+Added a standalone example extension under `examples/platinumbridge-extension`. It discovers PlatinumApi through Bukkit ServicesManager, checks the API major version, reads module status and handles ability/quest events without internal imports. Added a developer guide covering public packages, threading, event semantics, permissions, configuration restart rules and compatibility. Added MockBukkit to Maven test scope to align with Gradle's test dependencies. No runtime dependencies or deployment changes. Source/docs implemented; automated verification pending. V2-04E feature dependency consolidation remains partial: legacy path-based parent/child policy and module-ID feature dependencies remain separate for now.

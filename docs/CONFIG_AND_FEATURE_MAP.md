@@ -232,3 +232,13 @@ The Admin & Developer Systems Nether Star page exposes live toggles for safe-zon
 **Current operational rule:** edit settings, run `/platinum config preview`, then restart the plugin/server to apply changes. A no-change reload is permitted. The general module registry does not yet have a transactional hot-reload lifecycle; do not imply that module enable/disable or `JavaPlugin.reloadConfig()` is sufficient.
 
 The shop reload command uses the same guard and will refuse a changed file until the shop service has a dedicated safe catalogue-replacement transaction. This is deliberate safety behaviour, not a promise that shop changes can be hot-reloaded today.
+
+
+### Dependency policy boundary
+
+There are currently two related but non-identical dependency models:
+
+- `FeatureTogglePolicy` maps legacy YAML parent/child switch paths (for example adventure parent and pet stable child).
+- `FeatureRegistry` resolves stable module-owned feature IDs and their declared feature dependencies.
+
+They are not blindly merged because one models legacy config paths while the other models module feature identities and readiness. A future migration must map each old path to a stable feature ID, preserve defaults, and test parent/child behaviour before retiring the legacy policy. Until then, both remain explicit and documented rather than creating an unsafe implicit conversion.
