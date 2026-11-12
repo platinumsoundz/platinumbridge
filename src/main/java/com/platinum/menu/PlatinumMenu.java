@@ -1412,10 +1412,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==26){openProperty(player,0);return;}
         try{
             var service=plugin.getPropertyModule().service();boolean success=false;
-            if(slot==10)success=service.placeFurniture(player,"chair");
-            else if(slot==12)success=service.placeFurniture(player,"table");
-            else if(slot==14)success=service.placeFurniture(player,"lamp");
+            if(slot==10)success=service.beginFurniturePlacement(player,"chair");
+            else if(slot==12)success=service.beginFurniturePlacement(player,"table");
+            else if(slot==14)success=service.beginFurniturePlacement(player,"lamp");
             else if(slot==16)success=service.removeNearestFurniture(player);
+            if(success&&(slot==10||slot==12||slot==14)){
+                player.closeInventory();
+                player.sendMessage(legacy(NamedTextColor.GREEN, "")+"Selected furniture. Right-click a block inside your property to place it.");
+                return;
+            }
             player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Property furniture updated.":legacy(NamedTextColor.RED, "")+"Could not place/remove furniture. Check your property permissions, target block and inventory.");
             openPropertyFurniture(player);
         }catch(RuntimeException storageFailure){
