@@ -40,7 +40,9 @@ import java.util.UUID;
  * operator-placed marker blocks; no terrain is generated or overwritten.
  */
 public final class VehicleModule implements PlatinumModule, Listener {
+    private static final VehicleRegistry VEHICLES = VehicleRegistry.builtIn();
     private static final ContentId STARTER_VEHICLE = ContentId.parse("platinum:vehicle/starter_minecart");
+    private static final VehicleDefinition STARTER_DEFINITION = VEHICLES.require(STARTER_VEHICLE);
     private final Map<UUID, RaceState> races = new HashMap<>();
     private final Map<UUID, String> lastMarkers = new HashMap<>();
     private Platinum plugin;
@@ -171,7 +173,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
                     throw saveFailure;
                 }
             }
-            Entity entity = player.getWorld().spawnEntity(spawn, EntityType.MINECART);
+            Entity entity = player.getWorld().spawnEntity(spawn, EntityType.valueOf(STARTER_DEFINITION.entityType()));
             if (!(entity instanceof Minecart cart)) {
                 entity.remove();
                 player.sendMessage(Component.text("The vehicle could not be deployed. Your garage ownership is safe; try again later.", NamedTextColor.RED));
