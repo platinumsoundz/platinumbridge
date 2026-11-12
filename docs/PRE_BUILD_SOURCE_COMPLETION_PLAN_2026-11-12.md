@@ -165,3 +165,13 @@ The next full build is deliberately held until source consolidation is complete.
 - The player receives a clear success/failure message; pending selection is cleared when used or when the player quits.
 - This removes the old GUI-time ray-trace dependency, which made the menu's "aim and click" instruction unreliable while the inventory was open.
 - **Not verified:** no build, tests, Paper runtime or in-game furniture acceptance has been run. Removal and inventory-return paths still need dedicated runtime acceptance.
+
+
+### P0 source progress — module dependency lifecycle ordering
+
+- **Finding:** dependency validation existed, but the registry still iterated modules in registration order. Valid modules declared before their prerequisites could be blocked unnecessarily.
+- **Implemented (unverified):** stable topological startup order now places registered prerequisites before dependants while retaining registration order whenever constraints allow.
+- **Implemented (unverified):** cyclic nodes and dependants are left for the existing dependency/cycle checks to mark BLOCKED rather than being started prematurely.
+- **Implemented (unverified):** shutdown follows the reverse of the actual dependency-resolved startup order.
+- **Test source added:** out-of-order prerequisite startup and safe deferral of cycle members/dependants, using deterministic insertion-ordered test graphs.
+- **Not verified:** tests/build/runtime have not been run. A source review of all declared module dependency graphs remains part of the P0 audit.
