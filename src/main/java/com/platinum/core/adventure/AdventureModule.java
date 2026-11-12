@@ -230,6 +230,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public void onCompanionInteract(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         if (!player.isSneaking() || !(event.getRightClicked() instanceof Tameable tameable)) return;
+        if (!restoreCompanionMarker(tameable)) return;
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
