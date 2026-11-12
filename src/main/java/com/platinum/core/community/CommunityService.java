@@ -241,11 +241,23 @@ public final class CommunityService implements Listener {
         if(!saveModeration(y))plugin.getLogger().warning("Unban history could not be persisted for "+id);
         audit(moderator,"moderation.unban",id.toString(),"SUCCESS","");moderator.sendMessage(Component.text(targetName+" has been unbanned.", NamedTextColor.GREEN));return true;
     }
+    public synchronized int moderationHistoryCount(){
+        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return 0;
+        return moderationCopy().getMapList("actions").size();
+    }
+
     public synchronized List<ModerationEntry> moderationHistory(int limit){
+        return moderationHistory(0,limit);
+    }
+
+    public synchronized List<ModerationEntry> moderationHistory(int offset,int limit){
         if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return List.of();
         List<Map<?,?>> rows=moderationCopy().getMapList("actions");List<ModerationEntry> result=new ArrayList<>();
-        int start=Math.max(0,rows.size()-Math.max(1,Math.min(100,limit)));
-        for(int i=rows.size()-1;i>=start;i--){
+        int safeLimit=Math.max(1,Math.min(100,limit));
+        int safeOffset=Math.max(0,offset);
+        int end=Math.max(0,rows.size()-safeOffset);
+        int start=Math.max(0,end-safeLimit);
+        for(int i=end-1;i>=start;i--){
             Map<?,?> row=rows.get(i);Object actor=row.get("actor"),action=row.get("action"),target=row.get("target"),reason=row.get("reason"),created=row.get("created-at"),expires=row.get("expires-at");
             if(actor instanceof String a&&action instanceof String act&&target instanceof String t){
                 result.add(new ModerationEntry(a,act,t,reason instanceof String r?r:"",created instanceof Number n?n.longValue():0L,
