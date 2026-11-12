@@ -9,18 +9,19 @@ PlatinumBridge is intended to become a reusable game platform for multiple Minec
 ## Start here
 
 1. [Project Start Guide](docs/START_HERE.md) — how to resume the project and what to do first.
-2. [Master Roadmap](ROADMAP.md) — phases, gates and current status.
+2. [Master Roadmap](ROADMAP.md) — phases, batches and current status.
 3. [Implementation Backlog](docs/IMPLEMENTATION_BACKLOG.md) — dependency-ordered work packages and acceptance criteria.
 4. [Decision Register](docs/DECISION_REGISTER.md) — confirmed direction, constraints and unresolved technical decisions.
 5. [Independent Platform Specification](docs/PLATINUMBRIDGE_INDEPENDENT_PLATFORM_SPEC.md) — complete product and architecture requirements.
 6. [Development Blueprint](docs/PLATINUMBRIDGE_BLUEPRINT.md) — repository audit and delivery batches.
 7. [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md) — intended Gradle pipeline, dependency policy and clean Paper test-server setup.
-8. [IntelliJ Setup](docs/INTELLIJ_SETUP.md) — how to clone the GitHub repository and open/build it in IntelliJ IDEA.
-9. [Phase 0 Audit Report](docs/PHASE_0_AUDIT_REPORT.md) — current source/build findings and blockers.
-10. [Dependency and Source Register](docs/DEPENDENCY_AND_SOURCE_REGISTER.md) — local JAR inventory and direct API usage.
-11. [Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md) — existing config and gameplay coverage.
-12. [Tracked Server Tree Audit](docs/SERVER_TREE_AUDIT.md) — checked-in server/world data footprint.
-13. [Current Bootstrap and Lifecycle](docs/CURRENT_BOOTSTRAP_AND_LIFECYCLE.md) — startup order and lifecycle risks.
+8. [Batch 1B Build Validation](docs/BATCH_1B_BUILD_VALIDATION.md) — current Gradle/Paper/Java baseline, validation evidence required and acceptance criteria.
+9. [IntelliJ Setup](docs/INTELLIJ_SETUP.md) — how to clone the GitHub repository and open/build it in IntelliJ IDEA.
+10. [Phase 0 Audit Report](docs/PHASE_0_AUDIT_REPORT.md) — current source/build findings and blockers.
+11. [Dependency and Source Register](docs/DEPENDENCY_AND_SOURCE_REGISTER.md) — local JAR inventory and direct API usage.
+12. [Configuration and Feature Map](docs/CONFIG_AND_FEATURE_MAP.md) — existing config and gameplay coverage.
+13. [Tracked Server Tree Audit](docs/SERVER_TREE_AUDIT.md) — checked-in server/world data footprint.
+14. [Current Bootstrap and Lifecycle](docs/CURRENT_BOOTSTRAP_AND_LIFECYCLE.md) — startup order and lifecycle risks.
 
 ## Product decisions at a glance
 
@@ -52,5 +53,3 @@ Do not install the artifact on MineKeep until the Owner explicitly approves a te
 
 - Planning baseline: `docs/platinumbridge-blueprint-2026-11-08`
 - Build-foundation work: `docs/fresh-server-gradle-foundation`
-
-The roadmap is a plan, not a claim that any listed feature is implemented.
