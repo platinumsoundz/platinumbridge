@@ -2074,8 +2074,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         for (int i = 0; i < ADVENTURE_SETTING_SLOTS.length; i++) {
             if (ADVENTURE_SETTING_SLOTS[i] != slot) continue;
             String path = ADVENTURE_SETTING_PATHS[i];
-            String requiredParent = FeatureTogglePolicy.requiredParent(path);
-            if (requiredParent != null && !plugin.getConfig().getBoolean(requiredParent, false)) {
+            if (FeatureTogglePolicy.isBlocked(plugin.getConfig(), path)) {
                 player.sendMessage(legacy(NamedTextColor.RED, "") + "Enable the parent system before enabling this feature.");
                 openAdventureSettings(player);
                 return;
