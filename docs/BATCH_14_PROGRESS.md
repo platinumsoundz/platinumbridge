@@ -1,6 +1,6 @@
 # Batch 14 — Companions, Mounts, Traversal and Vehicles
 
-**Status:** REOPENED by Owner on 2026-11-12 — source implementation in progress; build and runtime verification intentionally paused.
+**Status:** Supported first source slice implemented; final static review and backlog reconciliation remain. Build and runtime verification are intentionally paused.
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`
 **Working branch:** `work/batch-14-and-source-backlog-2026-11-12`
 
