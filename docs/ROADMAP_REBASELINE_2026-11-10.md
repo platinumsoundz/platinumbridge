@@ -18,7 +18,7 @@ PlatinumBridge remains one standalone Paper plugin with internally separated mod
 - Keep specialist infrastructure (permissions, rollback/block history, world editing, proxy/protocol translation and hosting) where it is safer. Integrate rather than claim unproven replacements.
 - Java is the first acceptance target. Bedrock support is delivered through capability-aware presentation and the existing Geyser/Floodgate route; do not assume Java menus or assets automatically work on Bedrock.
 - The 5 Sleeves remains isolated as its own profile/content package and stays disabled on ordinary PlatinumSurvival.
-- Batch 14 — companions, mounts, traversal and vehicles — was reopened by the Owner on 2026-11-12. Its supported first source slice is being completed on the working branch; advanced abilities, remote recovery and additional vehicle types are explicitly deferred in `BATCH_14_PROGRESS.md`.
+- Batch 14 — companions, mounts, traversal and vehicles — was reopened by the Owner on 2026-11-12. Its supported first source slice is now source-complete; advanced abilities, remote recovery and additional vehicle types are explicitly deferred in `BATCH_14_COMPLETION.md`.
 - Design toward 100–300 concurrent players, but treat this as a measured capacity target, not a promise about the current host.
 - No merge, release, MineKeep deployment, live configuration change, player-data migration, legacy-plugin removal or paid service activation without explicit approval.
 
@@ -27,7 +27,7 @@ PlatinumBridge remains one standalone Paper plugin with internally separated mod
 | Area | Current evidence |
 |---|---|
 | Source batches 0–13 | Source scope complete for documented boundaries |
-| Batch 14 | Reopened; supported companion/mount/starter-vehicle source slice in progress; build paused |
+| Batch 14 | Supported companion/mount/starter-vehicle source slice complete; advanced extensions deferred; verification paused |
 | Batch 15 | Initial quest, exploration, dungeon and activity engine/content scope source-complete |
 | Batch 16 | Social, property, moderation, mailbox, guild bank and teleport-request integration source-complete |
 | Batch 17 | Paper/JAR verification gate; paused by Owner instruction |
