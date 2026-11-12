@@ -140,9 +140,11 @@ The next full build is deliberately held until source consolidation is complete.
 
 ## 8. Current status
 
-- Source inventory and gap reconciliation: **planning review drafted; line-by-line acceptance is still outstanding.**
-- P0 completion: **not yet proven.**
-- P1 completion: **not yet complete.**
-- P2: **deferred roadmap, not a first-build blocker.**
-- Build/tests/JAR/runtime: **not run as part of this review.**
-- Live MineKeep: **untouched; no deployment or configuration changes authorised.**
+- Source inventory and gap reconciliation: planning review drafted; line-by-line acceptance is still outstanding.
+- P0 completion: **in progress**. First concrete issue fixed: property claim persistence now uses strict YAML parsing, last-known-good backup recovery, corrupt-file preservation, fail-closed handling and focused regression tests. See [P0 Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md).
+- P0 regression tests are committed but **not executed**; no build was run under the Owner's source-first instruction.
+- Remaining P0 review: furniture/item conservation, claim protection coverage, complete menu route/readiness audit, module/config/permission reconciliation, HUD/profile lifecycle, and recovery across all economy/community data stores.
+- P1 completion: **not yet complete**.
+- P2: deferred roadmap, not a first-build blocker.
+- Build/tests/JAR/runtime: **not run as part of this source pass**.
+- Live MineKeep: untouched; no deployment or configuration changes authorised.
