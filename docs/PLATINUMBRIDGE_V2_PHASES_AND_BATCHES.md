@@ -33,7 +33,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-01 — Full source-to-feature gap audit
 
-**Status: IN PROGRESS — Part 1 source/module inventory committed.** See [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md). The feature-by-feature, command/menu, persistence, permissions, Java/Bedrock and acceptance-evidence passes remain open.
+**Status: IN PROGRESS — Part 1 source/module inventory committed.** See [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md). Part 2 now covers the first gameplay-domain matrix across progression, abilities, combat, items, professions, survival, mobs, quests, dungeons, travel, economy, shops, social, property, spawn, events, vehicles, companions, cross-platform and developer content. The command/menu, per-feature, persistence/recovery, permissions, Java/Bedrock and acceptance-evidence passes remain open. See [Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md) and [Part 2](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md).
 
 - Audit every catalogue entry against actual Java source, registration, configuration, menus, commands, permissions, persistence, tests and docs.
 - Classify each as implemented-unverified, partial, missing, external infrastructure, adapter candidate, content-pack candidate or deferred.
