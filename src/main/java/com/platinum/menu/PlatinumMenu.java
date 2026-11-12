@@ -2533,7 +2533,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         try {
             plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Your profile privacy setting was saved.");
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Your profile setting was saved.");
         } catch (java.io.IOException failure) {
             profile.setProfileVisibility(oldVisibility);
             profile.setShowOnlineStatus(oldOnline);
