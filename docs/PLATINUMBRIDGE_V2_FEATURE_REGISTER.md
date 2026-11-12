@@ -104,4 +104,4 @@ Reviewed branch head: `fb02d43b740dc8f588bd5e37e89976b6fa990445`.
 - No dedicated registered module currently represents the complete NPC framework, dungeon/instance lifecycle, world-generation lifecycle, cross-server network layer or interactive setup wizard.
 - The `sleeves` module remains registered but explicitly disabled in configuration. This is residual prototype code, not V2 scope approval.
 
-Detailed evidence and caveats: [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md).
+Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md) and [Part 2 — gameplay-domain matrix](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md).
