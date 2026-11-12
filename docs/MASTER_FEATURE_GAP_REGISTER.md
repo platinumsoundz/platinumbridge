@@ -1,3 +1,5 @@
+> **V2 scope notice (2026-11-12):** This document remains a source-aware historical feature-gap audit. The approved forward product scope is now [V2 Universal Platform Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md), tracked through [V2 Feature Register](PLATINUMBRIDGE_V2_FEATURE_REGISTER.md) and [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md). Earlier statements that limit future work to the Platinum Sword/Sleeve prototype or include The 5 Sleeves as a future profile are superseded. The 5 Sleeves is on hold and excluded from V2 universal requirements. Preserve this audit's source evidence and historical context.
+
 # PlatinumBridge Master Feature-Gap Register
 
 **Review date:** 2026-11-12  
@@ -27,7 +29,7 @@ Do not promote a feature to verified based on a config key, menu icon, class nam
 5. Every module and sub-feature has independent configuration, permissions, readiness reporting, safe defaults and explicit performance budgets.
 6. Incomplete features stay disabled or clearly marked Coming Soon. Transactions and rewards must be idempotent and recoverable.
 7. No merge, release, deployment, live server changes, migrations or player-data edits without explicit Owner approval.
-8. The current custom-equipment scope remains Platinum Sword and Sleeve prototype only; this register does not approve a new melee catalogue.
+8. Historical scope note superseded by V2: the universal roadmap includes configurable equipment and weapon systems. The 5 Sleeves-specific equipment/story systems remain excluded.
 
 ## 1. Core foundations and cross-platform experience
 
@@ -187,7 +189,7 @@ Water is represented by individual world blocks; there is no universal adjustabl
 | Feature | Status | Scope / acceptance direction |
 |---|---|---|
 | Platinum Sword | Partially implemented | Preserve canonical item identity; verify combat modifier and grants. |
-| Sleeve prototype | Partially implemented | Keep disabled and isolated until separately approved. |
+| Sleeve prototype | Existing prototype only; out of V2 scope | Preserve safely; do not expand under the universal roadmap while The 5 Sleeves remains on hold. |
 | Forge / upgrade transactions | Partially implemented | Registry/service/menu foundation; crash-safe ledger and blueprint tests required. |
 | Armour specialisation | Planned | Utility-based upgrades and protection roles; no unapproved melee catalogue. |
 | Durability / repair | Planned | Clear costs, repair caps, anti-dupe and item identity preservation. |
