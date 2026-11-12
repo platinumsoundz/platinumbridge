@@ -57,7 +57,6 @@ public final class CommunityService implements Listener {
     private YamlConfiguration cache;
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingReports=new java.util.concurrent.ConcurrentHashMap<>();
-    private final java.util.concurrent.ConcurrentHashMap<UUID,Long> lastReportNanos=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,PendingModeration> pendingModeration=new java.util.concurrent.ConcurrentHashMap<>();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
@@ -503,11 +502,11 @@ public final class CommunityService implements Listener {
         UUID id=guildId(member);return id==null?null:guildNameById(id);
     }
     public synchronized String guildNameById(UUID id){return id==null?null:load().getString("guilds."+id+".name");}
-    public void beginReport(Player reporter,UUID target){
+    public synchronized void beginReport(Player reporter,UUID target){
         if(reporter==null||target==null||reporter.getUniqueId().equals(target))return;
         if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)){reporter.sendMessage("§cPlayer reports are unavailable.");return;}
-        Long last=lastReportNanos.get(reporter.getUniqueId());
-        if(last!=null&&System.nanoTime()-last<30_000_000_000L){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
+        long last=load().getLong("report-cooldowns."+reporter.getUniqueId(),0L);
+        if(last>0L&&System.currentTimeMillis()-last<30_000L){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
         pendingMail.remove(reporter.getUniqueId());pendingReports.put(reporter.getUniqueId(),target);
         reporter.sendMessage("§eType a factual report reason in chat (10–300 characters), or type cancel.");
     }
@@ -516,16 +515,20 @@ public final class CommunityService implements Listener {
         String cleanReason=reason==null?"":plainText(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)||target==null
                 ||reporter.getUniqueId().equals(target)||cleanReason.length()<10||cleanReason.length()>300)return false;
-        YamlConfiguration y=copy();List<Map<?,?>> old=y.getMapList("reports");
+        YamlConfiguration y=copy();
+        long now=System.currentTimeMillis();
+        String cooldownPath="report-cooldowns."+reporter.getUniqueId();
+        long last=y.getLong(cooldownPath,0L);
+        if(last>0L&&now-last<30_000L)return false;
+        List<Map<?,?>> old=y.getMapList("reports");
         if(old.size()>=1000)return false;
         String id=UUID.randomUUID().toString();Map<String,Object> row=new LinkedHashMap<>();
         row.put("id",id);row.put("reporter",reporter.getUniqueId().toString());row.put("target",target.toString());
-        row.put("reason",cleanReason);row.put("created-at",System.currentTimeMillis());row.put("status","OPEN");
+        row.put("reason",cleanReason);row.put("created-at",now);row.put("status","OPEN");
         List<Map<String,Object>> reports=new ArrayList<>();for(Map<?,?> item:old){Map<String,Object> copy=new LinkedHashMap<>();item.forEach((k,v)->copy.put(String.valueOf(k),v));reports.add(copy);}
-        reports.add(row);y.set("reports",reports);
+        reports.add(row);y.set("reports",reports);y.set(cooldownPath,now);
         boolean saved=save(y,reporter,"community.report.submit",id);
         if(saved){
-            lastReportNanos.put(reporter.getUniqueId(),System.nanoTime());
             for(Player staff:Bukkit.getOnlinePlayers())if(plugin.getCapabilityService().allows(staff,"moderator.reports.review")||plugin.getCapabilityService().allows(staff,"admin.panel"))
                 staff.sendMessage("§cA new player report is awaiting review in Developer Centre → Player Reports.");
         }
