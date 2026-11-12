@@ -134,21 +134,22 @@ Required future behaviour: create a dedicated sell/deposit screen whose permitte
 
 ### Main menu sizing
 
-- Current source declares the central main menu size as 27 slots.
-- The shop category and product pages explicitly use 54 slots.
-- Owner's requested target remains a 54-slot main Platinum menu, with smaller inventory-visible screens reserved for actual item-transfer workflows (sell, marketplace listing, mail sending/retrieval, and similar actions).
+- The central main Platinum menu now opens as a 54-slot (double-chest) inventory.
+- The player inventory remains visible underneath the 54-slot top inventory; it is not an extra 58-slot menu.
+- Smaller 27-slot pages remain appropriate for ordinary navigation/detail screens only when their compact layout is intentional. Actual item-transfer screens need their own explicitly designed interaction mode; ordinary menu pages must not permit drag/drop into their controls.
+- Source change committed on the active work branch; build/runtime verification is still paused.
 - A menu page must declare its interaction mode and inventory policy; showing the player inventory is not itself permission to move items.
 
 ### Outstanding branch and legacy-menu consolidation
 
 - PR #8's Explorer/World Atlas package and its supporting design documents remain candidates for selective recovery; do not merge the PR wholesale.
-- PR #7's earlier menu/HUD additions require individual parity decisions. The older four-panel HUD and resource-bar behaviour are candidates for selective restoration; the current sidebar rotates PLAYER and SURVIVAL panels together, so thirst/stamina are not continuously visible.
+- PR #7's earlier menu/HUD additions were compared individually. The older four-panel HUD design confirms the value of keeping survival resources outside the rotating panel. Thirst and stamina are now rendered as fixed rows above the rotating PLAYER/SURVIVAL information in the current source. The old four-panel Skills/World detail panels remain a candidate for a later enhancement, not a wholesale file replacement.
 - VIP Ender Chest, Sell Items, suicide confirmation and other older menu destinations must be checked against original live DeluxeMenus/EconomyShopGUI configuration before classifying them as missing or retired.
 - Legacy menu parity is not complete until the original menu files, routes, permissions, icons and UI ownership are inventoried.
 
 ### Access and approval boundary
 
-The current repository and its branches can be inspected, but no MineKeep server connector is currently connected to expose the live EconomyShopGUI configuration. No server files were read or changed. This audit is documentation-only: no source implementation, build/test, JAR, deployment, plugin configuration, economy balance or player data was changed.
+The current repository and its branches can be inspected, but no MineKeep server connector is currently connected to expose the live EconomyShopGUI configuration. No server files were read or changed. At the time this earlier section was written, the audit was documentation-only. Subsequent source-only menu/HUD changes are recorded below. Build/test, JAR, deployment, plugin configuration, economy balance and player data remain untouched.
 
 ## 10. Uploaded EconomyShopGUI export inspected — 2026-11-12
 
@@ -196,4 +197,42 @@ Recommended migration sequence:
 - The archive does not include proof of installed EconomyShopGUI add-ons or external custom-item provider dependencies. Any references to custom providers must be inventoried separately if present on the live server.
 - No product prices, shop configuration, player balances, transactions, server files or live plugins were changed.
 - This was a read-only inspection and documentation update only. Existing build/test/JAR/deployment hold remains in force.
+
+
+
+## 11. Branch consolidation comparison and source-only recovery — 2026-11-12
+
+The active working branch was compared against the known unfinished development branches. Comparisons use the current work branch as the base; because these branches have diverged substantially, they are evidence for selective recovery, not candidates for blind merge.
+
+| Branch | Unique commits ahead of merge base | Changed files in comparison | Decision |
+|---|---:|---:|---|
+| `architecture/dual-world-legacy-compatibility` | 160 | 64 | Selectively recover Explorer/Atlas and review its tests; do not merge its old bootstrap/config wholesale |
+| `fix/compile-errors-batch-1` | 77 | 34 | Compare menu/HUD/shop ledger/spawn/survival changes individually; several are older than current source |
+| `snapshot/pre-test-2026-11-10` | 48 | 29 | Historical reference only; overlaps the compile-fix branch |
+| `feature/cross-platform-bedrock-foundation` | 0 | 0 | Already an ancestor of current work; no separate merge required |
+| `work/batch-1b-build-validation-2026-11-12` | 11 | Includes generated build/cache removals and workflow/readme changes | Keep verification and repository hygiene separate; do not merge generated-output cleanup blindly |
+
+### Source changes made on the active work branch
+
+- `PlatinumMenu.openMain` now explicitly creates a 54-slot main menu. This is the standard double-chest top inventory; the player's inventory remains underneath as normal.
+- `HudModule.refresh` now displays thirst and stamina as fixed rows above the rotating PLAYER/SURVIVAL panel, respecting the HUD survival visibility setting and individual feature toggles. The duplicated thirst/stamina rows were removed from the rotating Survival panel.
+- These changes are source edits only. No Gradle build, tests, JAR packaging, Paper runtime, MineKeep install/restart or live configuration change has been performed.
+
+### Branch findings that still need disposition
+
+- The legacy architecture branch contains 43 unique Java source files and 17 tests in its comparison, chiefly the Explorer/Atlas package, world-profile/feature-ownership foundations and optional legacy integration observation adapters. The current branch already contains much of the world-profile/ownership foundation, but does not yet contain the Explorer package. Explorer/Atlas is a selective-recovery candidate; inspect every class and its plugin registration, permissions, commands, config defaults and persistence path before importing.
+- The compile-fix branch's old `ShopSaleLedger` is not a direct upgrade: the current branch has a later implementation with a smaller file-size cap and a different row encoding. Do not replace the current ledger with the older branch copy. Compare state transitions, validation, recovery and tests before deciding whether any unique safeguard needs backporting.
+- The old compile-fix menu includes legacy destinations/actions such as VIP Ender Chest, Sell Items and suicide confirmation. Current menu parity is not yet proven for all these options. Existing professions/skills, quest, property, community and other routes must be mapped to the old live menu config before deciding what to restore.
+- The old compile-fix HUD provides a useful four-panel precedent (PLAYER, SKILLS, WORLD, SURVIVAL) and static thirst/stamina resource bars. Static resources have now been recovered; the additional SKILLS/WORLD rotating panels remain an optional parity enhancement.
+- Spawn and survival classes differ between old branches and current source. Do not overwrite current files: compare behaviour, config schema, data formats, event priority, protection checks and rollback paths first.
+- The branch comparisons do not include the original DeluxeMenus configuration. The uploaded EconomyShopGUI archive supplies shop configuration only; legacy Platinum menu destinations, icons, permission nodes and navigation routes still require the actual old menu export or a confirmed source inventory.
+
+### Next consolidation order
+
+1. Recover Explorer/Atlas as a separate feature slice with its 17 focused tests and all required registration/config/permission wiring; keep automatic chunk scanning disabled unless protection ownership is verified.
+2. Complete legacy Platinum menu parity inventory (original menu files still needed) and decide VIP Ender Chest, jobs/professions, sell GUI, suicide confirmation and any other legacy actions.
+3. Finish EconomyShopGUI product normalization and compare against native catalogue; retain all 1,580 source entries and original price/sell restrictions.
+4. Design and implement the dedicated SellGUI deposit/preview/confirm/cancel/recovery workflow. Reuse current sale-ledger and economy transaction safeguards; never open item movement on normal browse pages.
+5. Compare the remaining unique spawn/survival/shop/marketplace changes and tests from the fix branch; only backport improvements demonstrably absent from current source.
+6. After source consolidation is complete, explicitly request a separate verification window for clean build, tests, JAR and Paper staging. Production MineKeep operations remain separately approved.
 
