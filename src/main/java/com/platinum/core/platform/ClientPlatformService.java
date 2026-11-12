@@ -1,7 +1,6 @@
 package com.platinum.core.platform;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -62,6 +61,6 @@ public final class ClientPlatformService {
         if (!normalized.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) {
             throw new IllegalArgumentException("Invalid platform provider ID: " + id);
         }
-        return normalized.toLowerCase(Locale.ROOT);
+        return normalized;
     }
 }
