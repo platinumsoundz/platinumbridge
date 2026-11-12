@@ -91,6 +91,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     /** Snapshot of live incoming invitations for the Nether Star request inbox. */
     public List<IncomingRequest> incomingRequests(UUID targetId) {
+        if (!enabled()) return List.of();
         long now = System.currentTimeMillis();
         List<IncomingRequest> result = new ArrayList<>();
         invitations.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= now);
@@ -165,6 +166,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     /** Snapshot of live invitations sent by a player. */
     public List<OutgoingRequest> outgoingRequests(UUID requesterId) {
+        if (!enabled()) return List.of();
         long now = System.currentTimeMillis();
         List<OutgoingRequest> result = new ArrayList<>();
         invitations.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= now);
