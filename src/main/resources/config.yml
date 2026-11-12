@@ -185,6 +185,7 @@ core:
       fisher: 3
       explorer: 2
       forager: 1
+      woodcutter: 2
       enchanting: 3
       merchant: 1
   modules:
