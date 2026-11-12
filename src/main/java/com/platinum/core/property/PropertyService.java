@@ -233,9 +233,15 @@ public final class PropertyService implements Listener {
         Material material=switch(style==null?"":style){
             case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
         if(material==null)return false;
-        display.remove();org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
+        // Return the item before removing the display. If the inventory cannot
+        // accept it, leave the furniture in place rather than risking item loss.
+        org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
         var leftovers=actor.getInventory().addItem(returned);
-        leftovers.values().forEach(item->actor.getWorld().dropItemNaturally(actor.getLocation(),item));
+        if(!leftovers.isEmpty()){
+            actor.sendMessage("§cMake room in your inventory before collecting this furniture.");
+            return false;
+        }
+        display.remove();
         audit(actor,"property.furniture.remove",style,"SUCCESS","material:"+material);return true;
     }
 
