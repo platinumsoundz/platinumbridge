@@ -68,6 +68,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SWORD_SLOT = 7;
     private static final int SLEEVE_TEST_SLOT = 8;
     private static final int BACK_SLOT = 22;
+    private static final int CATEGORY_BACK_SLOT = 49;
     private static final int UNEQUIP_SLOT = 16;
     private static final int[] SLEEVE_SLOTS = {10, 11, 12, 13, 14};
 
@@ -187,6 +188,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int slot = event.getRawSlot();
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
+            case PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB -> handleCategoryClick(player, holder.page, slot);
             case ATLAS -> handleAtlasClick(player, slot);
             case ADVENTURE -> handleAdventureClick(player, slot);
             case COMPANIONS -> handleCompanionsClick(player, holder.pageIndex, holder.payload, slot);
@@ -257,58 +259,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleMainClick(Player player, int slot) {
         switch (slot) {
-            case 17 -> openHandbook(player);
-            case 20 -> { if (moduleEnabled("adventure")) openAdventure(player); else unavailable(player, "Adventure services are unavailable."); }
-            case 18 -> { if (moduleEnabled("quests")) openQuestBoard(player); else unavailable(player, "The quest board is unavailable."); }
-            case 19 -> { if (moduleEnabled("community")) openCommunity(player); else unavailable(player, "Community services are unavailable."); }
-            case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
-            case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(legacy(NamedTextColor.RED, "")+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
-            case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
-            case 27 -> { if (moduleEnabled("explorer")) openAtlasJournal(player); else unavailable(player, "The World Atlas is unavailable."); }
-            case 29 -> openVipEnderChest(player);
-            case 30 -> {
-                if (moduleEnabled("professions") && plugin.getProfessionModule().enabled() && moduleEnabled("profiles"))
-                    openProfessions(player);
-                else unavailable(player, "Jobs and professions are currently unavailable.");
-            }
-            case 9 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
-                    && plugin.getConfig().getBoolean("core.marketplace.enabled", true)) openMarketplace(player, 0);
-                else unavailable(player, "The player marketplace is unavailable."); }
-            case SKILLS_SLOT -> { if (moduleEnabled("skills") && moduleEnabled("profiles")) openSkills(player); else unavailable(player, "Skills are currently unavailable."); }
-            case PROFILE_SLOT -> { if (moduleEnabled("profiles")) openProfile(player); else unavailable(player, "Your profile service is unavailable."); }
-            case PROGRESS_SLOT -> { if (moduleEnabled("profiles")) openProgress(player); else unavailable(player, "Progression is currently unavailable."); }
-            case SURVIVAL_SLOT -> { if (moduleEnabled("survival") && moduleEnabled("profiles")) openSurvival(player); else unavailable(player, "Survival is currently unavailable."); }
-            case SLEEVE_COLLECTION_SLOT -> { if (sleevesEnabled() && moduleEnabled("profiles")) openSleeves(player); else unavailable(player, "The Sleeve development profile is disabled."); }
-            case 23 -> {
-                if (moduleEnabled("movement-abilities")) openMovement(player);
-                else unavailable(player, "Movement abilities are currently unavailable.");
-            }
-            case 24 -> {
-                if (moduleEnabled("hud")) openHudSettings(player);
-                else unavailable(player, "HUD settings are currently unavailable.");
-            }
-            case 25 -> { if (plugin.getCapabilityService().allows(player, "developer.tools")
-                    || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCentre(player); }
-            case 26 -> { if (plugin.getCapabilityService().allows(player, "developer.diagnostics")) openDiagnostics(player, 0, ""); }
-            case FORGE_SLOT -> { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
-            case TRADE_SLOT -> {
-                if (tradingEnabled()) openTradePlayers(player, 0);
-                else unavailable(player, tradingUnavailableReason());
-            }
-            case 4 -> {
-                if (tradingEnabled()) openTradeRequests(player, 0);
-                else unavailable(player, tradingUnavailableReason());
-            }
-            case SWORD_SLOT -> {
-                if (plugin.getCapabilityService().allows(player, "developer.tools") && moduleEnabled("items") && moduleEnabled("combat")) {
-                    givePlatinumSword(player);
-                } else {
-                    player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Platinum Sword test grants are unavailable.");
-                }
-            }
-            case SLEEVE_TEST_SLOT -> {
-                if (plugin.getCapabilityService().allows(player, "developer.tools") && sleevesEnabled()) giveSleevePrototype(player);
-                else player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Sleeve prototype grants are disabled on this server profile.");
+            case 10 -> openPlayerCategory(player);
+            case 12 -> openProgressionCategory(player);
+            case 14 -> openProfessions(player);
+            case 16 -> openWorldCategory(player);
+            case 28 -> openCommunityCategory(player);
+            case 30 -> openEconomyCategory(player);
+            case 32 -> openUtilitiesCategory(player);
+            case 34 -> openHandbook(player);
+            case 40 -> {
+                if (plugin.getCapabilityService().allows(player, "developer.tools")
+                        || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCategory(player);
             }
             default -> { }
         }
@@ -585,128 +546,196 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openMain(Player player) {
-        Inventory inventory = createInventory(MenuPage.MAIN, 0, legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge", 54);
-        boolean tradingEnabled = tradingEnabled();
-        boolean shopReady = moduleEnabled("shop") && moduleEnabled("economy");
-        boolean skillsReady = moduleEnabled("skills") && moduleEnabled("profiles");
-        boolean profileReady = moduleEnabled("profiles");
-        boolean survivalReady = moduleEnabled("survival") && profileReady;
-        boolean sleevesReady = sleevesEnabled() && profileReady;
-        boolean forgeReady = moduleEnabled("forge");
-        boolean swordReady = moduleEnabled("items") && moduleEnabled("combat");
-        int incomingTrades = tradingEnabled
-                ? plugin.getTradeModule().service().incomingRequests(player.getUniqueId()).size() : 0;
-        inventory.setItem(4, button(tradingEnabled
-                        ? (incomingTrades > 0 ? Material.WRITABLE_BOOK : Material.BOOK)
-                        : Material.GRAY_STAINED_GLASS_PANE,
-                tradingEnabled
-                        ? (incomingTrades > 0 ? legacy(NamedTextColor.GOLD, "") + "Trade Requests • " + incomingTrades
-                        : legacy(NamedTextColor.YELLOW, "") + "Trade Requests")
-                        : legacy(NamedTextColor.GRAY, "") + "Trade Requests • Coming Soon",
-                tradingEnabled ? "Review incoming player trade invitations."
-                        : "Durable escrow and restart recovery are being completed.",
-                tradingEnabled ? "Accept or decline without using chat commands."
-                        : "Player trading is not available in this test build."));
-        inventory.setItem(SHOP_SLOT, button(shopReady ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                shopReady ? legacy(NamedTextColor.GREEN, "") + "Server Shop" : legacy(NamedTextColor.GRAY, "") + "Server Shop • Coming Soon",
-                shopReady ? "Open Platinum's native shop." : "Shop and economy services are not ready."));
-        boolean marketplaceReady = moduleEnabled("marketplace") && moduleEnabled("economy")
-                && plugin.getConfig().getBoolean("core.marketplace.enabled", true);
-        inventory.setItem(9, button(marketplaceReady ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
-                marketplaceReady ? legacy(NamedTextColor.GOLD, "") + "Player Marketplace" : legacy(NamedTextColor.GRAY, "") + "Player Marketplace • Unavailable",
-                marketplaceReady ? "Browse player listings and buy safely through escrow."
-                        : "The marketplace service is unavailable.",
-                "List items with /platinum market list <price> [category] [hours]."));
-        inventory.setItem(SKILLS_SLOT, button(skillsReady ? Material.IRON_PICKAXE : Material.GRAY_STAINED_GLASS_PANE,
-                skillsReady ? legacy(NamedTextColor.YELLOW, "") + "Skills" : legacy(NamedTextColor.GRAY, "") + "Skills • Unavailable",
-                skillsReady ? "View your independent Platinum skills." : "Skills require the profile and progression modules."));
-        inventory.setItem(PROFILE_SLOT, button(profileReady ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                profileReady ? legacy(NamedTextColor.AQUA, "") + "My Profile" : legacy(NamedTextColor.GRAY, "") + "My Profile • Unavailable",
-                profileReady ? "Your Platinum profile and Sleeve loadout." : "The player profile service is unavailable."));
-        inventory.setItem(PROGRESS_SLOT, button(profileReady ? Material.EXPERIENCE_BOTTLE : Material.GRAY_STAINED_GLASS_PANE,
-                profileReady ? legacy(NamedTextColor.GOLD, "") + "Progression" : legacy(NamedTextColor.GRAY, "") + "Progression • Unavailable",
-                profileReady ? "Your Platinum level and XP progress." : "The player profile service is unavailable."));
-        inventory.setItem(SURVIVAL_SLOT, button(survivalReady ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
-                survivalReady ? legacy(NamedTextColor.AQUA, "") + "Survival & Health" : legacy(NamedTextColor.GRAY, "") + "Survival • Unavailable",
-                survivalReady ? "Hydration, stamina, injuries and conditions." : "Survival services are unavailable."));
-        inventory.setItem(SLEEVE_COLLECTION_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
-                sleevesReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Collection" : legacy(NamedTextColor.GRAY, "") + "Sleeve Collection • Coming Soon",
-                sleevesReady ? "View owned and equipped Sleeve prototypes." : "The Sleeve development module is disabled on this server profile."));
-        inventory.setItem(FORGE_SLOT, button(forgeReady ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
-                forgeReady ? legacy(NamedTextColor.GOLD, "") + "Platinum Forge" : legacy(NamedTextColor.GRAY, "") + "Platinum Forge • Unavailable",
-                forgeReady ? "View equipment upgrade paths and requirements." : "The Forge module is unavailable."));
-        inventory.setItem(TRADE_SLOT, button(tradingEnabled ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                tradingEnabled ? legacy(NamedTextColor.GREEN, "") + "Player Trading" : legacy(NamedTextColor.GRAY, "") + "Player Trading • Coming Soon",
-                tradingEnabled ? "Browse online players and send secure trade requests."
-                        : "Durable escrow and restart recovery are being completed."));
-        if (plugin.getCapabilityService().allows(player, "developer.tools")) {
-            inventory.setItem(SWORD_SLOT, button(swordReady ? Material.DIAMOND_SWORD : Material.GRAY_STAINED_GLASS_PANE,
-                    swordReady ? legacy(NamedTextColor.GOLD, "") + "Platinum Sword Test" : legacy(NamedTextColor.GRAY, "") + "Platinum Sword • Unavailable",
-                    swordReady ? "Developer test item." : "Item identity or combat service is unavailable."));
-            inventory.setItem(SLEEVE_TEST_SLOT, button(sleevesReady ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
-                    sleevesReady ? legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Prototype Test" : legacy(NamedTextColor.GRAY, "") + "Sleeve Prototype • Disabled",
-                    sleevesReady ? "Developer test item; neutral prototype only." : "Enable the Sleeve module on a dedicated development profile first."));
-        } else {
-            inventory.setItem(SWORD_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
-                    legacy(NamedTextColor.DARK_GRAY, "") + "Developer Items", "Unavailable."));
-            inventory.setItem(SLEEVE_TEST_SLOT, button(Material.GRAY_STAINED_GLASS_PANE,
-                    legacy(NamedTextColor.DARK_GRAY, "") + "Developer Items", "Unavailable."));
-        }
-        inventory.setItem(17, button(Material.BOOK, legacy(NamedTextColor.YELLOW, "") + "Player Handbook", "Getting started, quests, skills, community, property and hub services."));
-        boolean atlasReady = moduleEnabled("explorer");
-        inventory.setItem(27, button(atlasReady ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
-                atlasReady ? legacy(NamedTextColor.GOLD, "") + "World Atlas" : legacy(NamedTextColor.GRAY, "") + "World Atlas • Unavailable",
-                atlasReady ? "Review your discoveries and personal waypoints." : "Explorer services are unavailable."));
-        boolean vipChestEnabled = plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true);
-        boolean vipChestAvailable = vipChestEnabled && player.hasPermission("platinum.vip");
-        inventory.setItem(29, button(vipChestAvailable ? Material.ENDER_CHEST : Material.GRAY_STAINED_GLASS_PANE,
-                vipChestAvailable ? legacy(NamedTextColor.GOLD, "") + "VIP Ender Chest"
-                        : legacy(NamedTextColor.GRAY, "") + "VIP Ender Chest • VIP",
-                vipChestEnabled ? "Open your personal Ender Chest from anywhere."
-                        : "This VIP convenience feature is disabled.",
-                "Requires platinum.vip; grants no staff or admin access."));
+        Inventory inventory = createInventory(MenuPage.MAIN, 0,
+                legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge", 54);
+        inventory.setItem(4, button(Material.NETHER_STAR,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Welcome to PlatinumBridge",
+                "Choose a category below. Related features are grouped together.",
+                "Jobs & Professions has its own main-menu destination."));
+        inventory.setItem(10, button(moduleEnabled("profiles") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.AQUA, "") + "Player Profile",
+                "Your profile, loadout, character build and leaderboards."));
+        inventory.setItem(12, button(moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.YELLOW, "") + "Skills & Progression",
+                "Your independent skills, Platinum XP and level progress."));
         boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled()
-                && profileReady;
-        inventory.setItem(30, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
+                && moduleEnabled("profiles");
+        inventory.setItem(14, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
                 professionsReady ? legacy(NamedTextColor.GREEN, "") + "Jobs & Professions"
-                        : legacy(NamedTextColor.GRAY, "") + "Jobs • Unavailable",
-                "Choose one active job and view its level and XP progress.",
-                "Your selected job earns a profession XP bonus."));
-        inventory.setItem(20, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("adventure") ? legacy(NamedTextColor.AQUA, "") + "Adventure & Bestiary" : legacy(NamedTextColor.GRAY, "") + "Adventure • Unavailable",
-                "Explore biomes, discover creatures, manage companions and visit the garage."));
-        inventory.setItem(18, button(moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("quests") && plugin.getConfig().getBoolean("core.quests.enabled",true) ? legacy(NamedTextColor.GREEN, "") + "Quest Board" : legacy(NamedTextColor.GRAY, "") + "Quest Board • Unavailable",
-                "Starter quests, objectives and rewards."));
-        inventory.setItem(19, button(moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("community") && plugin.getConfig().getBoolean("core.community.enabled",true) ? legacy(NamedTextColor.AQUA, "") + "Community" : legacy(NamedTextColor.GRAY, "") + "Community • Unavailable",
-                "Friends, parties, guilds and mailbox."));
-        boolean spawnReady=moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true);
-        inventory.setItem(22, button(spawnReady?Material.COMPASS:Material.GRAY_STAINED_GLASS_PANE, spawnReady?legacy(NamedTextColor.GREEN, "")+"Return to Spawn":legacy(NamedTextColor.GRAY, "")+"Return to Spawn • Unavailable", "Teleport to the configured Platinum Survival hub."));
-        inventory.setItem(21, button(moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("properties") && plugin.getConfig().getBoolean("core.properties.enabled",true) ? legacy(NamedTextColor.GOLD, "") + "My Property" : legacy(NamedTextColor.GRAY, "") + "Properties • Unavailable",
-                "Claim land, set your home and manage trusted visitors."));
-        inventory.setItem(23, button(moduleEnabled("movement-abilities")
-                        && plugin.getConfig().getBoolean("core.movement.enabled", true)
-                        && plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)
-                        ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GREEN, "") + "Movement & Freerunning",
-                "View your Agility-gated movement abilities and unlock levels."));
-        inventory.setItem(24, button(moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
-                moduleEnabled("hud") ? legacy(NamedTextColor.AQUA, "") + "HUD & Display Settings" : legacy(NamedTextColor.GRAY, "") + "HUD Settings • Disabled",
-                "Toggle your personal sidebar and player nameplate."));
+                        : legacy(NamedTextColor.GRAY, "") + "Jobs & Professions • Unavailable",
+                "Choose your active job and review profession levels and XP.",
+                "This is a standalone destination, not a Skills sub-page."));
+        inventory.setItem(16, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.GOLD, "") + "World & Adventure",
+                "Adventure, quests, properties, spawn and the World Atlas."));
+        inventory.setItem(28, button(moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.AQUA, "") + "Community",
+                "Players, community features, mail and player-to-player requests."));
+        inventory.setItem(30, button(moduleEnabled("economy") ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.GOLD, "") + "Economy & Trading",
+                "Server shop, player marketplace, forge and trade access."));
+        inventory.setItem(32, button(Material.COMPARATOR,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Settings & Help",
+                "HUD, movement settings, VIP convenience and the handbook."));
+        inventory.setItem(34, button(Material.BOOK,
+                legacy(NamedTextColor.YELLOW, "") + "Player Handbook",
+                "Getting started and explanations of PlatinumBridge systems."));
         if (plugin.getCapabilityService().allows(player, "developer.tools")
                 || plugin.getCapabilityService().allows(player, "admin.panel")) {
-            inventory.setItem(25, button(Material.COMPARATOR, legacy(NamedTextColor.GOLD, "") + "Developer Centre",
-                    "Spawn Village editor, versioned blueprints and administration tools."));
-        }
-        if (plugin.getCapabilityService().allows(player, "developer.tools")) {
-            inventory.setItem(26, button(Material.REPEATER,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "System Diagnostics",
-                    "Review collected errors, warnings and recovery status.",
-                    "Latest conditions are grouped by system."));
+            inventory.setItem(40, button(Material.REPEATER,
+                    legacy(NamedTextColor.RED, "") + "Developer & Admin",
+                    "Restricted diagnostics, administration and developer tools."));
         }
         player.openInventory(inventory);
+    }
+
+    private void openCategoryMenu(Player player, MenuPage page, String title, CategoryEntry... entries) {
+        Inventory inventory = createInventory(page, 0, legacy(NamedTextColor.DARK_PURPLE, "") + title, 54);
+        ItemStack pane = button(Material.GRAY_STAINED_GLASS_PANE, " ");
+        for (int slot = 0; slot < 9; slot++) inventory.setItem(slot, pane);
+        for (int slot = 45; slot < 54; slot++) inventory.setItem(slot, pane);
+        inventory.setItem(4, button(Material.NETHER_STAR,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + title,
+                "Choose an option. Grey entries are unavailable on this server."));
+        for (CategoryEntry entry : entries) {
+            inventory.setItem(entry.slot(), button(entry.icon(), entry.title(), entry.description()));
+        }
+        inventory.setItem(CATEGORY_BACK_SLOT, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back to PlatinumBridge"));
+        player.openInventory(inventory);
+    }
+
+    private void openPlayerCategory(Player player) {
+        openCategoryMenu(player, MenuPage.PLAYER_HUB, "Player & Profile",
+                new CategoryEntry(10, Material.PLAYER_HEAD, "My Profile", "Your profile, loadout and personal rankings."),
+                new CategoryEntry(12, moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                        "Skills", "Individual skill levels and XP."),
+                new CategoryEntry(14, moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_STAINED_GLASS_PANE,
+                        "Character Build", "Your build tree, specialisation and derived attributes."),
+                new CategoryEntry(16, sleevesEnabled() ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
+                        "Sleeve Collection", "Owned and equipped Sleeve prototypes."),
+                new CategoryEntry(28, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
+                        "Survival & Health", "Hydration, stamina, injuries and conditions."));
+    }
+
+    private void openProgressionCategory(Player player) {
+        openCategoryMenu(player, MenuPage.PROGRESSION_HUB, "Skills & Progression",
+                new CategoryEntry(10, moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                        "Skills", "View each skill and its individual progression."),
+                new CategoryEntry(12, moduleEnabled("profiles") ? Material.EXPERIENCE_BOTTLE : Material.GRAY_STAINED_GLASS_PANE,
+                        "Platinum Progress", "Your overall level, total XP and next level."),
+                new CategoryEntry(14, moduleEnabled("profiles") ? Material.GOLD_INGOT : Material.GRAY_STAINED_GLASS_PANE,
+                        "Leaderboards", "Shared rankings for progression and achievements."));
+    }
+
+    private void openWorldCategory(Player player) {
+        openCategoryMenu(player, MenuPage.WORLD_HUB, "World & Adventure",
+                new CategoryEntry(10, moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
+                        "Adventure", "Bestiary, exploration, companions and vehicle garage."),
+                new CategoryEntry(12, moduleEnabled("quests") ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                        "Quest Board", "Starter quests, objectives and rewards."),
+                new CategoryEntry(14, moduleEnabled("explorer") ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
+                        "World Atlas", "Discoveries and personal waypoints."),
+                new CategoryEntry(16, moduleEnabled("properties") ? Material.OAK_DOOR : Material.GRAY_STAINED_GLASS_PANE,
+                        "My Property", "Claims, home and trusted visitors."),
+                new CategoryEntry(28, moduleEnabled("spawn-village") ? Material.LODESTONE : Material.GRAY_STAINED_GLASS_PANE,
+                        "Return to Spawn", "Begin the safe countdown to the configured hub."),
+                new CategoryEntry(30, moduleEnabled("movement-abilities") ? Material.FEATHER : Material.GRAY_STAINED_GLASS_PANE,
+                        "Movement", "Agility-gated movement abilities and unlock levels."));
+    }
+
+    private void openCommunityCategory(Player player) {
+        openCategoryMenu(player, MenuPage.COMMUNITY_HUB, "Community",
+                new CategoryEntry(10, moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
+                        "Community Hub", "Friends, parties, guilds and mailbox."),
+                new CategoryEntry(12, tradingEnabled() ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                        "Player Trading", "Browse online players and send secure trade requests."),
+                new CategoryEntry(14, tradingEnabled() ? Material.WRITABLE_BOOK : Material.GRAY_STAINED_GLASS_PANE,
+                        "Trade Requests", "Review incoming player trade invitations."));
+    }
+
+    private void openEconomyCategory(Player player) {
+        openCategoryMenu(player, MenuPage.ECONOMY_HUB, "Economy & Trading",
+                new CategoryEntry(10, moduleEnabled("shop") && moduleEnabled("economy") ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
+                        "Server Shop", "Browse Platinum's native shop."),
+                new CategoryEntry(12, moduleEnabled("marketplace") ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
+                        "Player Marketplace", "Browse player listings and buy through escrow."),
+                new CategoryEntry(14, moduleEnabled("forge") ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
+                        "Platinum Forge", "Equipment upgrade paths and requirements."));
+    }
+
+    private void openUtilitiesCategory(Player player) {
+        openCategoryMenu(player, MenuPage.UTILITIES_HUB, "Settings & Help",
+                new CategoryEntry(10, moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
+                        "HUD & Display", "Personal sidebar and player nameplate settings."),
+                new CategoryEntry(12, Material.BOOK, "Player Handbook", "Getting started and system explanations."),
+                new CategoryEntry(14, player.hasPermission("platinum.vip")
+                        && plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true)
+                        ? Material.ENDER_CHEST : Material.GRAY_STAINED_GLASS_PANE,
+                        "VIP Ender Chest", "Personal Ender Chest convenience feature; requires platinum.vip."));
+    }
+
+    private void openDeveloperCategory(Player player) {
+        openCategoryMenu(player, MenuPage.DEVELOPER_HUB, "Developer & Admin",
+                new CategoryEntry(10, Material.COMPARATOR, "Developer Centre", "Spawn Village editor and administration tools."),
+                new CategoryEntry(12, Material.REPEATER, "System Diagnostics", "Collected errors, warnings and recovery status."),
+                new CategoryEntry(14, Material.DIAMOND_SWORD, "Platinum Sword Test", "Developer-only test item."),
+                new CategoryEntry(16, Material.PAPER, "Sleeve Prototype Test", "Developer-only neutral Sleeve prototype."));
+    }
+
+    private void handleCategoryClick(Player player, MenuPage page, int slot) {
+        if (slot == CATEGORY_BACK_SLOT) { openMain(player); return; }
+        switch (page) {
+            case PLAYER_HUB -> {
+                if (slot == 10) openProfile(player);
+                else if (slot == 12) openSkills(player);
+                else if (slot == 14) openCharacterBuild(player);
+                else if (slot == 16) openSleeves(player);
+                else if (slot == 28) openSurvival(player);
+            }
+            case PROGRESSION_HUB -> {
+                if (slot == 10) openSkills(player);
+                else if (slot == 12) openProgress(player);
+                else if (slot == 14) openLeaderboards(player, 0);
+            }
+            case WORLD_HUB -> {
+                if (slot == 10) openAdventure(player);
+                else if (slot == 12) openQuestBoard(player);
+                else if (slot == 14) openAtlasJournal(player);
+                else if (slot == 16) openProperty(player, 0);
+                else if (slot == 28) {
+                    if (!plugin.getSpawnVillageModule().service().teleportToSpawn(player))
+                        player.sendMessage(legacy(NamedTextColor.RED, "") + "The spawn hub is unavailable or the countdown could not start.");
+                } else if (slot == 30) openMovement(player);
+            }
+            case COMMUNITY_HUB -> {
+                if (slot == 10) openCommunity(player);
+                else if (slot == 12) {
+                    if (tradingEnabled()) openTradePlayers(player, 0);
+                    else unavailable(player, tradingUnavailableReason());
+                } else if (slot == 14) {
+                    if (tradingEnabled()) openTradeRequests(player, 0);
+                    else unavailable(player, tradingUnavailableReason());
+                }
+            }
+            case ECONOMY_HUB -> {
+                if (slot == 10) { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
+                else if (slot == 12) { if (moduleEnabled("marketplace") && moduleEnabled("economy")) openMarketplace(player, 0); else unavailable(player, "The marketplace is unavailable."); }
+                else if (slot == 14) { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
+            }
+            case UTILITIES_HUB -> {
+                if (slot == 10) { if (moduleEnabled("hud")) openHudSettings(player); else unavailable(player, "HUD settings are unavailable."); }
+                else if (slot == 12) openHandbook(player);
+                else if (slot == 14) openVipEnderChest(player);
+            }
+            case DEVELOPER_HUB -> {
+                if (slot == 10) openDeveloperCentre(player);
+                else if (slot == 12) openDiagnostics(player, 0, "");
+                else if (slot == 14) givePlatinumSword(player);
+                else if (slot == 16) giveSleevePrototype(player);
+            }
+            default -> { }
+        }
     }
 
     private void openAdventure(Player player) {
@@ -2597,16 +2626,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
                     legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
         }
-        boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled();
-        inventory.setItem(24, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
-                professionsReady ? legacy(NamedTextColor.GREEN, "") + "Professions" : legacy(NamedTextColor.GRAY, "") + "Professions • Unavailable",
-                "Gathering, crafting and specialist progression."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
         player.openInventory(inventory);
     }
 
     private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
-        if (slot == 24) { openProfessions(player); return; }
         if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openMain(player); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = -1;
@@ -2680,12 +2704,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : "Current: " + service.activeJob(profile),
                 "Requires confirmation; profession XP is kept."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to your skills."));
+                "Return to the main menu."));
         player.openInventory(inventory);
     }
 
     private void handleProfessionsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openSkills(player); return; }
+        if (slot == BACK_SLOT) { openMain(player); return; }
         if (slot == 25) {
             Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM,
                     legacy(NamedTextColor.DARK_RED, "") + "Clear Active Job?");
@@ -3630,7 +3654,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+
+    private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
