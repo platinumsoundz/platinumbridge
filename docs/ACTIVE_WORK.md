@@ -529,3 +529,25 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 - No EconomyShopGUI entries have been imported into the live native catalogue; no live server configuration or economy values changed.
 - Next code slice should be a versioned metadata-aware product identity model and deterministic importer/parser with report-only output. Only after that should the dedicated escrow SellGUI be implemented. This avoids losing the 128 sell-disabled entries, variant distinctions, or source prices.
 - Build/test/JAR/Paper/MineKeep verification remains paused.
+
+
+## Explorer / Atlas recovery checkpoint — 2026-11-12
+
+**Recovered into standalone source:**
+- Explorer discovery registry/service/store and record models.
+- World Atlas landmark catalogue/listener and reward ledger.
+- Personal waypoint store and `/atlas` command.
+- Explorer's Scope listener/service.
+- Conservative loaded-chunk scanner interfaces, budget/scheduler and deny-all protection adapter.
+- Nine focused Explorer/Atlas regression tests.
+
+**Native integration:**
+- `ExplorerModule` registered with the first-party module registry.
+- `/atlas` bound during command bootstrap.
+- `platinum.explorer.atlas` permission added with default player access.
+- Safe opt-in config defaults added: landmark discovery disabled; Scope disabled.
+- Automatic chunk scanning remains dormant and protection adapter denies all scan access. No forced chunk loads or background discovery scans are enabled.
+
+**Verification:** source has been committed but not compiled or tested. Nine recovered tests are present but unexecuted. Build/test/JAR/Paper/MineKeep hold remains in force.
+
+**Next source consolidation slices:** legacy menu parity and original DeluxeMenus import; then metadata-aware EconomyShopGUI catalogue migration/importer; then dedicated SellGUI escrow/confirmation workflow. Continue comparing old spawn/survival and economy changes without replacing newer current implementations.
