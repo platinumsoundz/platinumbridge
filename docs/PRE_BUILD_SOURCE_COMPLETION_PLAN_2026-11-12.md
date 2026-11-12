@@ -2,8 +2,10 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `2a862beaef873e57353d4b36fb3c6236907c293c`  
+**Latest reviewed head:** `b096f32c9fa74aee92a7d154cf43cfcc9408dd42`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
+
+> **Owner scope decision (2026-11-12):** Complete and stabilise the source that already exists; do not broaden the plugin with new feature catalogues or new standalone gameplay systems during this pass. New vertical expansion work listed under P1/P2 (for example a new full SellGUI, currency-enabled trading, wider guild storage/social workflows, new banking journeys and advanced admin casework) is deferred to a later phase. Existing implementations should be connected, corrected, documented and safely disabled where incomplete. This does not waive the current P0 source review, automated test-source coverage, or the later consolidated build and disposable Paper acceptance. Trade remains disabled until its escrow passes restart/duplication acceptance. No build, deployment, merge or release is authorised by this scope decision.
 
 ## 1. Owner's build strategy
 
@@ -175,3 +177,11 @@ The next full build is deliberately held until source consolidation is complete.
 - **Implemented (unverified):** shutdown follows the reverse of the actual dependency-resolved startup order.
 - **Test source added:** out-of-order prerequisite startup and safe deferral of cycle members/dependants, using deterministic insertion-ordered test graphs.
 - **Not verified:** tests/build/runtime have not been run. A source review of all declared module dependency graphs remains part of the P0 audit.
+
+
+### P0 source progress — encounter ledger path safety (2026-11-12)
+
+- **Implemented (unverified):** encounter ledger loading and saving now reject symbolic links and non-regular ledger/backup/temporary paths.
+- **Implemented (unverified):** path validation walks every existing parent component, rejecting symlinked directories as well as a symlinked file. This prevents the encounter subdirectory from redirecting writes outside the plugin data folder.
+- **Test source added:** missing and regular paths are accepted; symlinked files, symlinked parent directories and directories used as ledger files are rejected.
+- **Not verified:** tests/build/runtime were not run under the source-first hold. Encounter ledger corruption still fails closed; automatic backup recovery is not claimed.
