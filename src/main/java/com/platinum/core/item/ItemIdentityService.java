@@ -84,7 +84,20 @@ public final class ItemIdentityService {
         }
         String value = item.getItemMeta().getPersistentDataContainer()
                 .get(identityKey, PersistentDataType.STRING);
-        return Optional.ofNullable(value);
+        return canonicalIdentityValue(value);
+    }
+
+    /**
+     * Validates an identity read from item metadata. Malformed external or
+     * legacy values are treated as absent rather than becoming trusted IDs.
+     */
+    static Optional<String> canonicalIdentityValue(String value) {
+        if (value == null) return Optional.empty();
+        try {
+            return Optional.of(normalize(value));
+        } catch (IllegalArgumentException invalid) {
+            return Optional.empty();
+        }
     }
 
     public boolean is(ItemStack item, String itemId) {
