@@ -1959,7 +1959,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void saveConfigOrThrow() {
         File target = new File(plugin.getDataFolder(), "config.yml");
         try {
-            plugin.getConfig().save(target);
+            com.platinum.config.AtomicConfigStore.save(target, plugin.getConfig());
         } catch (IOException failure) {
             throw new UncheckedIOException("Could not persist Platinum config.yml", failure);
         }
