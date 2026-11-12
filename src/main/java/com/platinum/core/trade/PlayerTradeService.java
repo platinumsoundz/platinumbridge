@@ -76,6 +76,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     public boolean request(Player requester, Player target) {
         requireOpen();
+        if (!enabled()) return false;
         Objects.requireNonNull(requester, "requester");
         Objects.requireNonNull(target, "target");
         if (!requester.isOnline() || !target.isOnline() || requester.equals(target)) return false;
@@ -113,6 +114,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     public boolean accept(Player target, UUID requesterId) {
         requireOpen();
+        if (!enabled()) return false;
         Invitation invitation = invitations.get(target.getUniqueId());
         if (invitation == null || !invitation.requester().equals(requesterId)
                 || invitation.expiresAt() <= System.currentTimeMillis()) return false;
@@ -237,6 +239,11 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             event.setCancelled(true);
             return;
         }
+        if (!enabled()) {
+            event.setCancelled(true);
+            cancelSession(session, "Trading has been disabled. All offers are being returned.");
+            return;
+        }
         int topSize = event.getView().getTopInventory().getSize();
         if (event.getRawSlot() < topSize) {
             event.setCancelled(true);
@@ -285,6 +292,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     }
 
     private void addOffer(TradeSession session, Player player, ItemStack clicked, int sourceSlot) {
+        if (!enabled()) return;
         boolean firstSide = session.first.equals(player.getUniqueId());
         if (!firstSide && !session.second.equals(player.getUniqueId())) return;
         int[] slots = firstSide ? FIRST_OFFER_SLOTS : SECOND_OFFER_SLOTS;
@@ -348,6 +356,10 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     }
 
     private void toggleConfirmation(TradeSession session, Player player, boolean firstSide) {
+        if (!enabled()) {
+            cancelSession(session, "Trading has been disabled. All offers are being returned.");
+            return;
+        }
         UUID id = player.getUniqueId();
         if (firstSide && !session.first.equals(id) || !firstSide && !session.second.equals(id)) return;
         if (firstSide) {
@@ -368,6 +380,10 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     private void complete(TradeSession session) {
         if (!session.active) return;
+        if (!enabled()) {
+            cancelSession(session, "Trading has been disabled. All offers are being returned.");
+            return;
+        }
         Player first = Bukkit.getPlayer(session.first);
         Player second = Bukkit.getPlayer(session.second);
         if (first == null || second == null || !first.isOnline() || !second.isOnline()) {
@@ -504,6 +520,10 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         return invitations.entrySet().stream().anyMatch(entry ->
                 !entry.getKey().equals(invitationTargetId)
                         && (entry.getKey().equals(id) || entry.getValue().requester().equals(id)));
+    }
+
+    private boolean enabled() {
+        return plugin.getConfig().getBoolean("core.trade.escrow-verified", false);
     }
 
     private void requireOpen() {
