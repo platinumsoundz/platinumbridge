@@ -3,6 +3,7 @@ package com.platinum.core.marketplace;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.math.BigDecimal;
@@ -17,6 +18,35 @@ class MarketplaceLedgerTest {
 
     private MarketplaceLedger open() throws Exception {
         return new MarketplaceLedger(temporaryDirectory.resolve("marketplace.yml"));
+    }
+
+
+    @Test
+    void rejectsSymlinkedPrimaryAndBackupWhileRecoveringFromSafeBackup() throws Exception {
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        Path backup = temporaryDirectory.resolve("marketplace.yml.bak");
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Files.writeString(outside, "external target must remain untouched");
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, UUID.randomUUID(), "Seller", "misc",
+                new BigDecimal("5.00"), 100L, 10_000L, 0, new ItemStack(Material.STONE));
+
+        try {
+            Files.delete(file);
+            Files.createSymbolicLink(file, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        MarketplaceLedger recovered = new MarketplaceLedger(file);
+        assertNotNull(recovered.listing(id));
+        assertEquals("external target must remain untouched", Files.readString(outside));
+
+        Files.delete(backup);
+        Files.createSymbolicLink(backup, outside);
+        assertThrows(java.io.IOException.class, () -> new MarketplaceLedger(file));
     }
 
     @Test
