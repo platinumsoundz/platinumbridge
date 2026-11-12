@@ -6,6 +6,9 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -34,6 +37,8 @@ import java.util.UUID;
  * a pickaxe. Tree and ore activation rules are independently configurable.
  */
 public final class GatheringChainService implements Listener {
+    private record FallingLog(org.bukkit.Location location, BlockData data) { }
+
     private enum GatheringType { TREE, ORE }
 
     private final ModuleContext context;
@@ -117,18 +122,31 @@ public final class GatheringChainService implements Listener {
                 candidates.sort(Comparator.comparingInt(Block::getY).reversed());
             }
             int broken = 0;
+            List<FallingLog> fallingLogs = new ArrayList<>();
+            if (type == GatheringType.TREE && origin.getWorld() != null) {
+                fallingLogs.add(new FallingLog(origin.clone(), origin.getWorld().createBlockData(originMaterial)));
+            }
             for (Block block : candidates) {
                 if (!player.isOnline() || broken >= maximumBlocks) break;
                 if (matches(type, originMaterial, block.getType())
-                        && block.isPreferredTool(player.getInventory().getItemInMainHand())
-                        && player.breakBlock(block)) {
-                    broken++;
+                        && block.isPreferredTool(player.getInventory().getItemInMainHand())) {
+                    BlockData visualData = type == GatheringType.TREE ? block.getBlockData().clone() : null;
+                    org.bukkit.Location visualLocation = type == GatheringType.TREE
+                            ? block.getLocation().clone() : null;
+                    if (player.breakBlock(block)) {
+                        broken++;
+                        if (type == GatheringType.TREE) {
+                            fallingLogs.add(new FallingLog(visualLocation, visualData));
+                        }
+                    }
                 }
             }
             if (broken > 0) {
-                if (type == GatheringType.TREE
-                        && plugin.getConfig().getBoolean("core.gathering.tree-felling.auto-replant", true)) {
-                    replantTree(player, candidates, origin, originMaterial);
+                if (type == GatheringType.TREE) {
+                    animateFallenLogs(fallingLogs);
+                    if (plugin.getConfig().getBoolean("core.gathering.tree-felling.auto-replant", true)) {
+                        replantTree(player, candidates, origin, originMaterial);
+                    }
                 }
                 player.playSound(origin, type == GatheringType.TREE
                         ? Sound.BLOCK_WOOD_BREAK : Sound.BLOCK_STONE_BREAK, 0.8F, 0.85F);
@@ -136,6 +154,59 @@ public final class GatheringChainService implements Listener {
         } finally {
             processing.remove(playerId);
         }
+    }
+
+    /**
+     * Creates a short, non-colliding falling-log visual after the real blocks
+     * have been broken and their normal drops have been awarded. Block displays
+     * are removed at ground contact, so this effect never creates replacement logs.
+     */
+    private void animateFallenLogs(List<FallingLog> logs) {
+        if (logs.isEmpty()) return;
+        int maximum = Math.max(1, Math.min(64,
+                plugin.getConfig().getInt("core.gathering.tree-felling.maximum-falling-visuals", 32)));
+        int stride = Math.max(1, (logs.size() + maximum - 1) / maximum);
+        List<BlockDisplay> displays = new ArrayList<>();
+        for (int index = 0; index < logs.size(); index += stride) {
+            FallingLog log = logs.get(index);
+            if (log.location().getWorld() == null) continue;
+            try {
+                BlockDisplay display = log.location().getWorld().spawn(
+                        log.location(), BlockDisplay.class, entity -> entity.setBlock(log.data()));
+                displays.add(display);
+            } catch (IllegalArgumentException | IllegalStateException failure) {
+                plugin.getLogger().fine("[Gathering] Could not create one falling-log visual: "
+                        + failure.getMessage());
+            }
+        }
+        if (displays.isEmpty()) return;
+        int maximumTicks = 40;
+        int[] age = {0};
+        BukkitTask[] task = new BukkitTask[1];
+        task[0] = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+            age[0]++;
+            for (BlockDisplay display : displays) {
+                if (!display.isValid()) continue;
+                org.bukkit.Location location = display.getLocation();
+                if (age[0] >= maximumTicks || location.getWorld() == null
+                        || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4,
+                                location.getBlockZ() >> 4)) {
+                    display.remove();
+                    continue;
+                }
+                Block below = location.getWorld().getBlockAt(
+                        location.getBlockX(), location.getBlockY() - 1, location.getBlockZ());
+                if (below.getType().isSolid()) {
+                    display.remove();
+                } else {
+                    display.teleport(location.subtract(0.0D, 0.25D, 0.0D));
+                }
+            }
+            if (age[0] >= maximumTicks || displays.stream().noneMatch(BlockDisplay::isValid)) {
+                displays.forEach(display -> { if (display.isValid()) display.remove(); });
+                task[0].cancel();
+            }
+        }, 1L, 1L);
     }
 
     /**
@@ -257,7 +328,7 @@ public final class GatheringChainService implements Listener {
                         int bx = x + dx, by = y + dy, bz = z + dz;
                         if (!log.getWorld().isChunkLoaded(bx >> 4, bz >> 4)) continue;
                         Block nearby = log.getWorld().getBlockAt(bx, by, bz);
-                        if (isTreeFoliage(nearby.getType())) {
+                        if (isTreeFoliage(nearby)) {
                             leaves.add(pack(bx, by, bz));
                         }
                     }
@@ -268,10 +339,15 @@ public final class GatheringChainService implements Listener {
                 plugin.getConfig().getInt("core.gathering.tree-felling.minimum-leaf-contacts", 5));
     }
 
-    private static boolean isTreeFoliage(Material material) {
+    private static boolean isTreeFoliage(Block block) {
+        Material material = block.getType();
         String name = material.name();
-        return Tag.LEAVES.isTagged(material) || name.equals("NETHER_WART_BLOCK")
-                || name.equals("WARPED_WART_BLOCK") || name.equals("SHROOMLIGHT");
+        if (Tag.LEAVES.isTagged(material)) {
+            return block.getBlockData() instanceof org.bukkit.block.data.type.Leaves leaves
+                    && !leaves.isPersistent();
+        }
+        return name.equals("NETHER_WART_BLOCK") || name.equals("WARPED_WART_BLOCK")
+                || name.equals("SHROOMLIGHT");
     }
 
     private static boolean matches(GatheringType type, Material origin, Material candidate) {
