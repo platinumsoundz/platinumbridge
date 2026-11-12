@@ -742,3 +742,6 @@ Initial findings include overlapping skill-XP award paths between progression ga
 
 
 > **Phase 1 V2-03C3 — typed transaction IDs at safe call sites (2026-11-12):** Added typed EconomyService overloads for deposit, withdraw, transfer and transaction lookup. Adopted TransactionId at Shop purchase and Forge debit while preserving exact existing serialized IDs `shop:<uuid>` and `forge:<uuid>`. Added wire-format regression coverage. Marketplace settlement, Shop sale and Guild Bank were deliberately left on existing String IDs because their current wire formats/semantics are not directly representable without changing persisted keys. Full Java25/Paper CI pending. Next: V2-03C4 crash/fault-injection recovery tests.
+
+
+> **Phase 1 V2-03C4 — recovery test coverage (2026-11-12):** Added ShopTransactionRecoveryTest covering purchase PREPARED/PAID/DELIVERED and sale PREPARED/APPLIED/COMPLETE state across independent ledger instances, exact transaction IDs and inventory snapshots, and invalid transition rejection. Existing MarketplaceLedgerTest already covers durable settlement reservations, parcel receipts, concurrency and backup recovery. Tests are authored but not yet executed; full service-level crash injection for economy/inventory/PDC boundaries, Trade and Forge remains open.

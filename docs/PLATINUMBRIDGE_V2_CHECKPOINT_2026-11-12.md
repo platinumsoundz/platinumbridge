@@ -351,3 +351,8 @@ Key follow-ups: typed transaction IDs at service call sites; stable retry IDs in
 ## V2-03C3 checkpoint — typed ID adoption
 
 EconomyService now exposes typed TransactionId overloads while preserving existing String methods. Shop purchase and Forge debit use typed IDs that serialize to their exact previous wire formats. Marketplace settlement, Shop sale and Guild Bank retain legacy String IDs because their current formats/semantics need a deliberate compatibility path. Regression tests pin the Shop/Forge wire formats. Full Java25/Paper CI remains pending.
+
+
+## V2-03C4 checkpoint — recovery test coverage
+
+Added Shop purchase/sale ledger recovery tests across reopened ledger instances, including exact item snapshots and legal/illegal state transitions. Existing Marketplace ledger tests already cover settlement and delivery restart behaviour, reservation uniqueness and backup recovery. This does not yet simulate a full server crash across economy journal, player inventory save and item PDC marker boundaries. Tests are authored but execution remains pending.
