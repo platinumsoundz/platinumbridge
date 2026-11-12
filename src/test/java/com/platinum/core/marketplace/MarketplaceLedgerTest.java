@@ -159,9 +159,9 @@ class MarketplaceLedgerTest {
         ledger.activate(id);
         Files.writeString(file, "listings: [this is not valid yaml");
         MarketplaceLedger recovered = new MarketplaceLedger(file);
-        assertEquals(MarketplaceLedger.ListingState.PREPARED, recovered.listing(id).state());
-        assertTrue(Files.readString(file).contains("PREPARED"),
-                "validated backup should be restored to the primary file before future writes");
+        assertEquals(MarketplaceLedger.ListingState.ACTIVE, recovered.listing(id).state());
+        assertTrue(Files.readString(file).contains("ACTIVE"),
+                "validated backup should reflect the latest committed state and be restored before future writes");
     }
 
     @Test
