@@ -12,6 +12,7 @@ Property claim lookup previously treated an invalid owner UUID as if the chunk h
 - Non-player world changes, explosions, fire, fluid, spread and piston movement treat unavailable property data as protected. Piston checks now include the piston base/head locations as well as each moved block and its destination, preventing a piston head from entering a claimed chunk when no movable block is present.
 - Player block/entity interaction, hanging placement/removal, bucket use, armor-stand manipulation and entity damage cancel when claim lookup is unavailable.
 - Owned-entity spawn checks fail closed when claim storage cannot be read.
+- The property menu no longer presents a malformed claim as an ordinary property; it tells the player that the area remains protected and directs them to staff. Property and furniture menu actions catch storage failures and provide safe feedback instead of leaking an exception to the click handler.
 - Added pure-rule regression coverage that malformed/unavailable claim data cannot grant build permission.
 
 ## Important boundary
