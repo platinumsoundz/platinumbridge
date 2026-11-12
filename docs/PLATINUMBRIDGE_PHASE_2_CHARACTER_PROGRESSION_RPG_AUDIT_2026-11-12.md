@@ -648,3 +648,40 @@ This remains a bounded source inspection. It does not establish that no consumer
 ### Updated Phase 2 status
 
 **Phase 2 progress estimate: 32%.** Added the vanilla-vs-Platinum XP currency boundary and inspected further combat, survival, movement, gathering, forge and vehicle paths for derived-stat use. The remaining audit should close the full call-site matrix, including dungeon completion and any less obvious activity adapters, then complete the player-facing progression design and acceptance mapping. No implementation, build, test, runtime or live-server verification was performed.
+
+
+## 15. Follow-up source pass — dungeon reward flow and offline participants
+
+### Dungeon completion reward flow
+
+The inspected `DungeonChallengeService`:
+- Runs a bounded three-wave challenge using tagged, plugin-spawned Monster entities and the shared Encounter Director.
+- Requires the run's participant to land the kill; outside kills cancel the run.
+- Records each wave's contribution and completion before advancing.
+- On final completion, loops through the run participant IDs and resolves each participant with `Bukkit.getPlayer`.
+- Only online participants are passed to `awardParticipant`.
+- Each online participant receives a fixed 50 Platinum XP via `ProfileRewardTransaction`, with claim key `dungeons.rewards.<runId>` and a profile save.
+- After the 50 Platinum XP commit, it separately calls `QuestService.recordActivity(..., "complete_dungeon")`, which can progress the accepted Dungeon Delver quest (150 Platinum XP in the current catalogue).
+- The message explicitly says +50 Platinum XP and quest progress.
+
+### Confirmed dungeon reward design and gaps
+
+- The 50 Platinum XP run reward uses the same idempotent profile claim transaction as quest/challenge rewards. The unique run ID prevents a completed run from paying the same participant twice through this path.
+- The 150 Platinum XP Dungeon Delver quest is a separate optional claim, not a duplicate of the direct 50 reward. It is a designed additive reward layer.
+- The dungeon mobs are Bukkit Monsters tagged with the dungeon run ID, but the inspected general mob XP and Profession Hunter paths only exclude spawner-created mobs. No dungeon-specific exclusion or reward policy was found. Consequently dungeon monster kills can also receive ordinary overall hostile-mob XP, Native Fighting skill XP and Hunter profession/linked Fighting XP, on top of the dungeon-clear reward. This should be explicitly included in the shared reward-source registry and dungeon balance rules.
+- **Offline participant gap:** if a participant is offline when the final wave completes, `Bukkit.getPlayer` returns no online Player and the loop does not call `awardParticipant` or record dungeon quest activity for that participant. The run is already completed, and the inspected code has no pending-reward queue or join-time recovery path. Offline participants therefore appear to miss the completion reward and quest progress.
+- **Two-stage commit gap:** the 50 Platinum XP reward is committed first; quest activity is recorded afterwards in a separate call. If quest progress persistence fails after the XP commit, the player can keep the 50 XP while missing the Dungeon Delver quest progress. That may be an acceptable separation, but it should be deliberate and visible in transaction history/recovery design.
+- Active dungeon runs are in-memory and are not resumed after restart, so a restart interrupts the run rather than replaying its final reward. This avoids duplicate completion payouts but means active-run recovery is not provided.
+
+### Acceptance requirements to add
+
+- Complete a dungeon with every participant online: each receives exactly one 50 Platinum XP reward.
+- Complete a dungeon with one participant offline at the final wave: define and verify either a durable pending reward/quest-progress claim or an explicit eligibility rule shown to players.
+- Force profile-save failure during payout: verify no duplicate payment and a recoverable claim state.
+- Force quest-progress save failure after the 50 XP transaction: verify the documented partial-success/recovery behaviour.
+- Confirm dungeon kills receive only the intended combination of ordinary mob rewards, Hunter/linked Fighting rewards and dungeon-clear rewards; no accidental stacking.
+- Restart during an active run: confirm the run is marked interrupted/cleaned up and no partial or duplicate clear reward is issued.
+
+### Updated Phase 2 status
+
+**Phase 2 progress estimate: 34%.** Added the dungeon reward path, online-only participant payout behaviour, separate quest bonus, per-run idempotency, dungeon-mob XP stacking and the two-stage persistence boundary. Remaining work includes final source-wide reward hook closure, full player progression design, class/build definitions, prestige/overflow, offline leaderboard and complete acceptance mapping. No implementation, build, test, runtime or live-server verification was performed.
