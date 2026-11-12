@@ -154,3 +154,34 @@ Every reusable loop should define:
 8. Museum, trophy hall and long-term collections.
 
 The order is provisional and depends on the shared quest, encounter, party, event, reward and economy foundations being ready.
+
+
+---
+
+## V2-01 source audit overlay — 2026-11-12
+
+This section distinguishes the planned vanilla-loop catalogue above from what current source evidence establishes. It does not remove or downgrade the approved design opportunities.
+
+### Shared source foundations confirmed
+
+- Event Director: scheduled/manual event lifecycle, validation, contribution and reward-claim methods; event kinds include Blood Moon, Acid Rain, Zombie Horde, Supply Drop, Blizzard, Heatwave, Toxic Fog, Drought, Flood and Meteor Shower.
+- Encounter Director: persistent generic BOSS, MINI_BOSS, HORDE, DUNGEON, ARENA and WAVE records; active encounters are marked interrupted on restart rather than silently replayed.
+- Boss phase rules: four health phases and capped damage-contribution XP calculation.
+- Quest service: activity hooks include block breaking, fishing, mob death, movement, villager interaction, crafting, joining/leaving and bed-leave.
+- Discovery service: idempotent first-discovery records.
+- Spawn village: bounded starter blueprint editing, safe-region controls and NPC interaction foundations.
+
+### Important limitations
+
+- Event Director domain kinds do not prove their runtime adapters are active; its domain service deliberately does not spawn entities, edit blocks, load chunks or award items.
+- Generic boss phases do not prove an Ender Dragon-specific encounter.
+- No complete Dragon first-kill, unique egg stewardship, repeat event, Dragon's Breath economy, gateway progression or public Dragon event was confirmed in the focused source audit.
+- Generic discovery does not provide the paid Wayfinder return-travel journey.
+- Generic quests do not prove authored contracts for every structure, boss, dimension or collectible.
+- The current Encounter Director interrupts active encounters on restart; each event/instance needs a deliberate resume, cancel/refund or staff-recovery policy.
+
+Detailed source comparison: [V2-01 Part 6 — Vanilla Loop Audit](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md).
+
+### Required source-status rule
+
+Use “partial generic foundation” when shared services exist but a named vanilla loop is not connected. Only mark a loop implemented when its trigger, objective, reward, unique-item policy, permissions, persistence/recovery and player-facing journey are all traceable.
