@@ -689,6 +689,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petKey, PersistentDataType.BYTE, (byte) 1);
             data.set(petOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
             data.set(petInstanceKey, PersistentDataType.STRING, instanceId.toString());
+            applyCompanionName(tameable, original);
             previousActive = profile.longStatistic("adventure.pets.active");
             CompanionRoster.reattach(profile, instanceId, tameable.getUniqueId());
             profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
