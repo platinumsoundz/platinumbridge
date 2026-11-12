@@ -141,3 +141,10 @@ Platinum is not ready to replace the old plugin stack until:
 - No live plugin is removed until its replacement is accepted by the owner.
 
 **Bottom line:** The standalone foundation has advanced substantially, but we do not have everything yet. This audit is the parity checklist; it prevents us from calling a plugin "replaced" merely because a similarly named module or adapter exists.
+
+
+## Native gathering follow-up — 2026-11-12
+
+The historical VeinMiner and TreeChopper rows above are superseded for source presence by the current feature/standalone-core implementation. A bounded native GatheringChainService now handles connected ore mining and tree felling, and Woodcutter has been added to the profession catalogue. See Gathering Feature Parity Review for the upstream source/licence comparison and exact implementation limits.
+
+This is **Implemented (unverified)**, not feature parity or release readiness: physical tree-fall animation, leaf cleanup, auto-replanting, advanced protection classification, custom ore whitelists and live MineKeep acceptance remain open. The upstream GPLv3 VeinMiner source was inspected for design comparison but not copied. No third-party gameplay JAR has been added as a runtime dependency.
