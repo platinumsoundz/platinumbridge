@@ -4,7 +4,7 @@
 **Repository:** platinumsoundz/PlatinumBridge (private)  
 **Active branch:** work/batch-14-and-source-backlog-2026-11-12  
 **Source baseline before V2 documentation:** f564486fb6d96e4fdb195b83f73b1e13a5fbd8ab  
-**Documentation reconciliation head before this final checkpoint update:** f9d26611a864332e77286713a89f175c43c9a9b2  
+**V2-00 documentation completion head before final checkpoint refresh:** f95a8b58fa5ca83299e07c68c4b75965244ec1a5  
 **Checkpoint purpose:** record the Owner-approved universal product direction, feature catalogue, phase/batch roadmap and vanilla-loop expansion.
 
 ## Owner-approved direction
@@ -52,6 +52,16 @@ The scope includes the full feature families in the V2 Universal Platform Master
 3. Continue reconciling any remaining historical documents whose future-scope statements conflict with V2, preserving historical context.
 4. Keep source status separate from build/runtime/feature verification.
 5. Continue only on this active branch unless the Owner explicitly changes the branch instruction.
+
+## V2-00 completion status
+
+- [x] Full approved feature catalogue documented.
+- [x] Dependency-ordered phases and 28 forward batches documented (V2-00 through V2-27).
+- [x] Module-level feature register created; detailed feature-by-feature source audit remains V2-01.
+- [x] Minecraft vanilla-loop reuse register documented.
+- [x] README, root roadmap, active-work handover, start guide, decision register and master gap register aligned with V2.
+- [x] 5 Sleeves future-scope decision superseded: on hold and excluded from universal V2 requirements.
+- [x] All work kept on the existing active branch; no merge.
 
 ## Verification and safety status
 
