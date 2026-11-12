@@ -126,6 +126,32 @@ public final class UIService implements AutoCloseable {
         renderTransient(player.getUniqueId(), channel);
     }
 
+    /** Removes one owner's requests from every viewer without disturbing other owners. */
+    public void clearOwned(UIChannel channel, String ownerId) {
+        requirePrimaryThread();
+        if (channel == null || ownerId == null) return;
+        if (channel == UIChannel.BOSS_BAR) {
+            for (UUID playerId : bossRequests.keySet().toArray(UUID[]::new)) {
+                Map<String, BossRequest> requests = bossRequests.get(playerId);
+                if (requests != null) {
+                    requests.remove(ownerId);
+                    if (requests.isEmpty()) bossRequests.remove(playerId);
+                }
+                renderBossBar(playerId);
+            }
+            return;
+        }
+        for (UUID playerId : entries.keySet().toArray(UUID[]::new)) {
+            Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
+            Map<String, UIRequestRules.Request> requests =
+                    playerEntries == null ? null : playerEntries.get(channel);
+            if (requests != null) {
+                requests.remove(ownerId);
+                renderTransient(playerId, channel);
+            }
+        }
+    }
+
     /** Compatibility clear: removes every Platinum request for this channel. */
     public void clear(Player player, UIChannel channel) {
         requirePrimaryThread();
