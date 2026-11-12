@@ -93,6 +93,30 @@ class UIServiceTest {
     }
 
     @Test
+    void titleOwnerCanBeClearedWithoutAffectingOtherTitleOwners() {
+        Player player = MockBukkit.getMock().addPlayer();
+        assertTrue(service.titleOwned(player, "event", "Event", "Begins", 10, 100));
+        assertTrue(service.titleOwned(player, "boss", "Boss", "Phase one", 20, 100));
+
+        service.clearOwned(player, UIChannel.TITLE, "boss");
+
+        assertEquals(1, service.activeChannels(player.getUniqueId()));
+        service.clearOwned(player, UIChannel.TITLE, "event");
+        assertEquals(0, service.activeChannels(player.getUniqueId()));
+    }
+
+    @Test
+    void expiredServiceRequestIsRemovedOnTheNextCoordinatorPass() throws InterruptedException {
+        Player player = MockBukkit.getMock().addPlayer();
+        assertTrue(service.actionBarOwned(player, "short-lived", "Brief", 10, 1));
+
+        Thread.sleep(100);
+        MockBukkit.getMock().getScheduler().performTicks(5);
+
+        assertEquals(0, service.activeChannels(player.getUniqueId()));
+    }
+
+    @Test
     void closeCancelsAllOwnedTransientChannelsAndRejectsFurtherRequests() {
         Player player = MockBukkit.getMock().addPlayer();
         assertTrue(service.actionBarOwned(player, "a", "Action", 10, 100));
