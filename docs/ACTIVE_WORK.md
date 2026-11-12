@@ -5,8 +5,8 @@
 **Last updated:** 2026-11-12  
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
-**Latest recorded checkpoint:** `dde0bb76a402cd3c099640da2ef735d3449f427f` (Batch 19 progress refresh; latest confirmed branch write at this handover).
-**Current work:** Batch 14 supported source scope is complete with explicit deferrals. Continue closing the remaining Batch 18 menu/permission source review and Batch 19 persistence/economy source gaps. Batch 18 source audit covers 52/52 menu routes, permissions, config rollback and access-star protection. Batch 19 source audit covers treasury, moderation, mailbox, marketplace, trade escrow and recovery safeguards. Source tests are being added but remain unexecuted. Build/JAR/Paper acceptance remains a separate paused gate.
+**Latest recorded checkpoint:** `e06aba1697e5e586b4b1f0d169eaee0c100b8b49` (Batch 17 verification handover refreshed; latest confirmed branch write at this handover).
+**Current work:** Batch 14 supported source scope is complete with explicit deferrals. Batch 18 menu/permission source review and Batch 19 persistence/economy source review are also complete for their documented scopes, with runtime/acceptance items explicitly deferred. Batch 18 covers 52/52 menu routes, permission boundaries, config rollback and access-star protection. Batch 19 covers treasury, moderation, mailbox, marketplace, trade escrow and recovery safeguards. Source tests are committed but remain unexecuted. The next step is Batch 17 build/JAR/Paper verification, but it remains paused until the Owner reopens it.
 **Release status:** Not release-ready. No current-head build/test, verified JAR, disposable runtime, Java/Bedrock feature acceptance or MineKeep compatibility is claimed.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
@@ -15,16 +15,16 @@
 **Latest Batch 15 integration checkpoint:** `83d1a743a4764e110cdde23ae8f0cd2603b510bc`  
 **Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`
 **Batch 17 static-audit source checkpoint:** `80f79e6067d7166709b44f5efe13983bf272f0d7`
-**Batch 17 current progress:** [BATCH_17_PROGRESS.md](BATCH_17_PROGRESS.md) (source review complete; current-head build, JAR and disposable Paper gates remain) · [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)  
-**Batch 18 current progress:** [BATCH_18_PROGRESS.md](BATCH_18_PROGRESS.md) (first source-hardening slice committed; full journeys and runtime acceptance open)  
-**Batch 19 current progress:** [BATCH_19_PROGRESS.md](BATCH_19_PROGRESS.md) (moderation backup recovery and forced atomic write slice committed with eight focused tests; restart and recovery drills open)  
+**Batch 17 current progress:** [BATCH_17_PROGRESS.md](BATCH_17_PROGRESS.md) (verification gate; current-head build, JAR and disposable Paper checks are paused by Owner instruction) · [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)  
+**Batch 18 current progress:** [BATCH_18_PROGRESS.md](BATCH_18_PROGRESS.md) (supported source review complete; GUI click-through and role acceptance remain paused)  
+**Batch 19 current progress:** [BATCH_19_PROGRESS.md](BATCH_19_PROGRESS.md) (source audit and selected fixes complete; crash/restart/restore and legacy coexistence acceptance remain paused)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Batch 16 progress:** [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md) (source complete; runtime acceptance open)  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
 **Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md) · [Source completion record](BATCH_13_COMPLETION.md)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Saved checkpoint:** [Current Checkpoint](CHECKPOINT_SNAPSHOT_2026-11-10.md) · [Revised Roadmap](ROADMAP_REBASELINE_2026-11-10.md)
-**Release status:** Not release-ready — build and tests passed, but JAR inspection/checksum and Paper runtime/feature acceptance remain open
+**Historical verification:** clean build/full tests passed at `457b0f4` only; no current-head build/test/JAR/Paper evidence is claimed.
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
 **Batch 4 first source slice commit:** `21bee6610d0d9d3dedf533582b3afd81976c5260`  
