@@ -202,3 +202,11 @@ The next full build is deliberately held until source consolidation is complete.
 - **Implemented (unverified):** primary, backup, write-temporary and restore-temporary paths reject symbolic links/non-regular files, including symlinked parent directories.
 - **Test source added:** oversized primary, symlinked primary, temporary path and parent-directory cases; existing backup recovery and damaged-primary preservation tests remain.
 - **Not verified:** no tests/build/runtime were run. Existing moderation features remain subject to Paper permission and workflow acceptance.
+
+
+### P0 source progress — atomic configuration storage (2026-11-12)
+
+- **Implemented (unverified):** configuration writes now reject symlinked/non-regular target, backup and temporary paths, including symlinked parent directories.
+- **Implemented (unverified):** existing configuration files are capped at 8 MiB before YAML parsing, and new snapshots are capped before replacement.
+- **Test source added:** symlinked target/backup/temporary/parent paths and oversized existing configuration.
+- **Not verified:** no tests/build/runtime were run. The config editor's permission and save/rollback journey still needs disposable Paper acceptance.
