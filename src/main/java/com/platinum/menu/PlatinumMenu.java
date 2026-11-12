@@ -575,7 +575,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openMain(Player player) {
-        Inventory inventory = createInventory(MenuPage.MAIN, legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge");
+        Inventory inventory = createInventory(MenuPage.MAIN, 0, legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge", 54);
         boolean tradingEnabled = tradingEnabled();
         boolean shopReady = moduleEnabled("shop") && moduleEnabled("economy");
         boolean skillsReady = moduleEnabled("skills") && moduleEnabled("profiles");
