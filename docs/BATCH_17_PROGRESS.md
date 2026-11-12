@@ -87,7 +87,7 @@ The comparison recommends native ownership for Platinum gameplay, but retaining 
 - The current plugin descriptor targets API version 26.1.
 - Existing module and event isolation foundations are present; runtime acceptance remains necessary.
 
-**Current source head for the next build:** `f1e1945cc497a18c45c3b83042cb8b95d241deec`. The current branch also contains the first Batch 18 configuration-save transaction and Batch 19 moderation recovery slices. A clean build/test on this head is required to validate all committed source together, not just the original Batch 17 menu changes.
+**Current verification commit:** `4a964192b15c38482ec714b4c8f9cc2f0b1c2825` on `work/batch-14-and-source-backlog-2026-11-12`. This commit includes the current source consolidation plus the CI branch-trigger adjustment and roadmap documentation. The Gradle Paper workflow run `43213174813` (run 2034) failed; its job `131165679417` exposed an empty step list and no downloadable logs/artifacts. A retry created job `131165889953`, which also failed with an empty step list. This is not a compiler/test failure result: the workflow did not expose evidence that Gradle actually started. A clean build/test is still required on this exact commit.
 
 ## Verification evidence
 
@@ -96,9 +96,9 @@ The comparison recommends native ownership for Platinum gameplay, but retaining 
 | Source inspection | Completed for the files listed above; current-head menu scan refreshed |
 | Upstream benchmark | Completed for the named upstream documentation |
 | Baseline clean Gradle build | User-confirmed pass at baseline commit \`457b0f4e92a26a366ed5f310a6590d8a10585e2d\` |
-| Current-head build after menu fixes and Batch 18/19 source additions | **Not yet run** |
+| Current working-branch clean build/test | **Attempted twice; workflow failed before exposing steps/logs; no compiler or test result** |
 | Automated tests on current head | **Not yet run** |
-| JAR contents and checksum | Outstanding |
+| JAR contents and checksum | Outstanding; no artifact produced |
 | Disposable Paper boot | Outstanding |
 | Enable/disable/restart | Outstanding |
 | \`/platinum\`, \`/menu\`, Nether Star menu opening | Outstanding live acceptance |
@@ -129,4 +129,4 @@ The three menu changes were committed after the user-confirmed build baseline. A
 - **Batch 20 — Java/Bedrock parity.**
 - **Batch 21 — Legacy parity and adapter completion.**
 
-Companions and vehicles remain on hold. No deployment, migration, plugin removal, production config change or paid service is included in this batch.
+Batch 14 supported companion/mount/vehicle source scope is complete; future creature taming, hostile companion commands, flying mounts and expanded vehicles are recorded in [Creature & Transportation Roadmap](CREATURE_AND_TRANSPORTATION_ROADMAP.md). No MineKeep deployment, migration, plugin removal, production config change or paid service is included in this batch.
