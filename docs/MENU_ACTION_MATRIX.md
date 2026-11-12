@@ -1,0 +1,74 @@
+# PlatinumMenu — page and action dispatch matrix
+
+**Source:** `src/main/java/com/platinum/menu/PlatinumMenu.java`  
+**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
+
+The menu enum and central `onInventoryClick` switch currently contain 52 pages and 52 matching cases. No enum page is missing from the dispatcher and no duplicate case was found.
+
+| Page | Dispatch / action handler |
+|---|---|
+| MAIN | `handleMainClick` |
+| ADVENTURE | `handleAdventureClick` |
+| COMPANIONS | `handleCompanionsClick` |
+| ADVENTURE_SETTINGS | `handleAdventureSettingsClick` |
+| HUD_SETTINGS | `handleHudSettingsClick` |
+| MOVEMENT | Back to main menu only |
+| RPG_SYSTEMS | `handleRpgSystemsClick` |
+| RPG_SYSTEMS_COMBAT | `handleRpgCombatSettingsClick` |
+| HANDBOOK | Back to main menu only |
+| QUESTS | `handleQuestClick` |
+| ACHIEVEMENTS | Opens Titles or returns to Quest Board |
+| TITLES | `handleTitlesClick` |
+| COMMUNITY | `handleCommunityClick` |
+| COMMUNITY_PLAYERS | `handleCommunityPlayersClick` |
+| COMMUNITY_MAIL | `handleCommunityMailClick` |
+| MODERATION_HISTORY | `handleModerationHistoryClick` |
+| GUILD_CHALLENGES | Back to Community only |
+| GUILD_BANK | `handleGuildBankClick` |
+| MODERATION_ACTIONS | `handleModerationActionsClick` |
+| PROPERTY | `handlePropertyClick` |
+| PROPERTY_FURNITURE | `handlePropertyFurnitureClick` |
+| DEVELOPER_CENTRE | `handleDeveloperCentreClick` |
+| SPAWN_VILLAGE | `handleSpawnVillageClick` |
+| REPORTS | `handleReportsClick` |
+| RPG_SYSTEMS_MOBS | `handleRpgMobSettingsClick` |
+| RPG_SYSTEMS_ADVANCED | `handleRpgAdvancedSettingsClick` |
+| RPG_SYSTEMS_WORLD | `handleRpgWorldSettingsClick` |
+| RPG_SYSTEMS_HUD | `handleRpgHudSettingsClick` |
+| RPG_SYSTEMS_SURVIVAL | `handleRpgSurvivalSettingsClick` |
+| TRADE_PLAYERS | `handleTradePlayerClick` |
+| TRADE_REQUESTS | `handleTradeRequestClick` |
+| TRADE_SENT_REQUESTS | `handleSentTradeRequestClick` |
+| TRADE_REQUEST_DECISION | `handleTradeRequestDecision` |
+| DIAGNOSTICS | `handleDiagnosticsClick` |
+| DIAGNOSTIC_DETAIL | `handleDiagnosticDetailClick` |
+| PROFILE | Opens Sleeves, Progress, Character Build, Skills or Leaderboards |
+| LEADERBOARDS | `handleLeaderboardsClick` |
+| PROGRESSION | Back navigation only |
+| SURVIVAL | Back navigation only |
+| SKILLS | `handleSkillsClick` |
+| PROFESSIONS | `handleProfessionsClick` |
+| PROFESSION_JOB_CONFIRM | `handleProfessionJobConfirmClick` |
+| SKILL_DETAIL | Back navigation only |
+| CHARACTER_BUILD | `handleCharacterBuildClick` |
+| CHARACTER_BUILD_RESPEC_CONFIRM | `handleCharacterBuildRespecClick` |
+| FORGE | `handleForgeClick` |
+| FORGE_CONFIRM | `handleForgeConfirmationClick` |
+| SLEEVES | `handleSleeveClick` |
+| MARKETPLACE | `handleMarketplaceClick` |
+| MARKETPLACE_CONFIRM | `handleMarketplaceConfirm` |
+| SHOP | `handleShopCategoryClick` |
+| SHOP_CATEGORY | `handleShopProductClick` |
+
+## Global click protections
+
+- Access-star items are blocked from cursor movement, hotbar swaps and offhand swaps before custom-page dispatch.
+- Clicks inside the custom menu are cancelled before dispatch.
+- Only clicks in the top inventory are actionable; clicks in the player's lower inventory are cancelled.
+- Only left- and right-click actions reach page handlers.
+- Sensitive actions must still enforce ownership/capabilities in the service layer; menu visibility is not an authorization boundary.
+
+## Remaining acceptance
+
+This matrix confirms page-to-handler routing only. It does not prove every slot has the correct destination, every action is reachable with expected inputs, every permission denial is clear, or that Java/Bedrock clients render and interact identically. Those require the paused disposable Paper/client acceptance phase. The read-only Bestiary and Exploration cards, and other explicitly deferred summary-only pages, remain intentionally non-interactive.
