@@ -1036,9 +1036,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var guild=community.guildInfo(player.getUniqueId());
         if(guild==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"You must belong to a guild.");openCommunity(player);return;}
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
+        java.math.BigDecimal amount = new java.math.BigDecimal(amounts[index]);
+        String transactionId = com.platinum.core.community.GuildBankService.transactionId(
+                player.getUniqueId(), deposit ? "deposit" : "withdraw", amount, System.currentTimeMillis());
         var result=deposit
-                ?bank.deposit(player.getUniqueId(),new java.math.BigDecimal(amounts[index]),java.util.UUID.randomUUID().toString())
-                :bank.withdraw(player.getUniqueId(),new java.math.BigDecimal(amounts[index]),java.util.UUID.randomUUID().toString());
+                ?bank.deposit(player.getUniqueId(),amount,transactionId)
+                :bank.withdraw(player.getUniqueId(),amount,transactionId);
         player.sendMessage(result.successful()
                 ?legacy(NamedTextColor.GREEN, "")+(deposit?"Deposited ":"Withdrew ")+amounts[index]+" Platinum."
                 :legacy(NamedTextColor.RED, "")+"Guild bank transaction failed: "+result.message());
