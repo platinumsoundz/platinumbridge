@@ -61,7 +61,7 @@
 **Last updated:** 2026-11-12  
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
-**Latest recorded checkpoint:** `1ecde2ecd11f5ec57555cceb3be78896b7a5600b` (P0 menu/config/permission review, furniture rollback and multi-store bounded persistence safeguards recorded; build/test verification remains paused).
+**Latest recorded checkpoint:** `2a862beaef873e57353d4b36fb3c6236907c293c` (P0 menu feedback, protection ordering, config completeness and bounded multi-store recovery safeguards recorded; build/test verification remains paused).
 **Current work:** Source completion and reconciliation first; build/test verification is intentionally deferred under the Owner's latest instruction. The pre-build source plan is now the active checklist. P0 covers connecting and hardening existing advertised systems; P1 covers the highest-value incomplete gameplay journeys; P2 remains a deferred expansion list. No current-head build/test/JAR/Paper acceptance is claimed.
 **Release status:** Not release-ready. No current-head build/test, verified JAR, disposable runtime, Java/Bedrock feature acceptance or MineKeep compatibility is claimed.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
