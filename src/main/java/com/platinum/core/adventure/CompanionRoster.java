@@ -97,6 +97,33 @@ public final class CompanionRoster {
         return updated;
     }
 
+    public record ProgressionResult(ContentInstance instance, boolean levelledUp) { }
+
+    public static ProgressionResult awardExperience(PlayerProfile profile, UUID instanceId,
+                                                      long amount, int maximumLevel,
+                                                      long experiencePerLevel) {
+        Objects.requireNonNull(profile, "profile");
+        if (amount < 1L || maximumLevel < 1 || maximumLevel > 100
+                || experiencePerLevel < 1L || experiencePerLevel > 100_000L) {
+            throw new IllegalArgumentException("Invalid companion progression settings or award.");
+        }
+        ContentInstance existing = findByInstanceId(profile, instanceId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown companion instance."));
+        if (!State.ACTIVE.name().equalsIgnoreCase(
+                existing.metadata().getOrDefault(STATE, State.ACTIVE.name()))) {
+            throw new IllegalStateException("Only active companions can gain experience.");
+        }
+        long experienceCap = (long) (maximumLevel - 1) * experiencePerLevel;
+        long nextExperience = Math.min(experienceCap,
+                existing.experience() > experienceCap - Math.min(amount, experienceCap)
+                        ? experienceCap : existing.experience() + amount);
+        int nextLevel = (int) Math.min(maximumLevel, 1L + nextExperience / experiencePerLevel);
+        ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
+                nextLevel, nextExperience, existing.customName(), existing.attributes(), existing.metadata());
+        profile.updateContentInstance(updated);
+        return new ProgressionResult(updated, nextLevel > existing.level());
+    }
+
     public static ContentInstance reattach(PlayerProfile profile, UUID instanceId, UUID newEntityId) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(newEntityId, "newEntityId");
