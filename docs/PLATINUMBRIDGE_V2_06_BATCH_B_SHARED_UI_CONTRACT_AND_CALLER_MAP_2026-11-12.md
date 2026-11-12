@@ -1,0 +1,135 @@
+# V2-06B — Shared UI channel contract and caller map
+
+**Date:** 2026-11-12  
+**Status:** Source inspection and design specification complete; documentation only. No runtime implementation or verification.
+
+## 1. Purpose
+
+Define the single ownership contract for Platinum-managed transient displays before migrating callers. Preserve the existing HUD and UIService APIs during migration, and do not take over another plugin's scoreboard, title, boss bar or action bar.
+
+This batch does not implement new visual styles or remove either current owner.
+
+## 2. Source-confirmed ownership today
+
+### UIService / UIModule
+
+- `UIModule` creates and tracks one `UIService` instance.
+- `UIService` manages transient action-bar and title entries by channel and priority/expiry.
+- Boss bars use owner-keyed requests, one selected visible Platinum boss bar per viewer, priority arbitration, expiry, explicit owner cancellation and resumption of the next valid request.
+- `clearPlayer` removes the service's transient entries and its own boss-bar state.
+- The service creates only its own Bukkit boss bars.
+
+### HudModule
+
+- Owns per-player Platinum scoreboard instances, sidebar objective, player nameplate teams and below-name health objective.
+- Also has independent owner-keyed boss bars and a separate action-bar priority claim.
+- Its boss-bar path creates a distinct Bukkit BossBar for each owner. These bars are not fed through UIService's single visible priority queue, so multiple HudModule-owned bars can coexist with the UIService bar.
+- Its action-bar path writes directly to the player and uses a separate claim map. It therefore cannot arbitrate against UIService entries.
+- Existing external-scoreboard protection must remain: do not replace a populated scoreboard or remove another plugin's objectives/teams.
+
+## 3. Caller map confirmed during this pass
+
+| Source | Current display path | Use / risk |
+|---|---|---|
+| `MovementAbilityModule` | `UIService.actionBar`; direct `Player.sendActionBar` in exhaustion/locked/failure paths | Movement cues use the service; several feedback messages bypass it |
+| `MobBehaviourModule` | `UIService.actionBar` | Nearby mob-ability feedback |
+| `SurvivalModule` | `UIService.bossBarOwned` / `clearBossBar`; direct action bars and titles | Event bars use UIService; survival warnings and event-state titles still bypass the shared coordinator |
+| `MobProfileModule` | `HudModule.showOwnedBossBar` / removal methods; direct title for a target | Mob tracker uses the second boss-bar registry |
+| `BossPhaseListener` | direct `Player.showTitle` | Boss encounter title bypasses UIService |
+| `AerialTraversalModule` | direct `Player.sendActionBar` | Exhaustion feedback bypasses the coordinator |
+| `UIModule` | constructs/tracks `UIService` | Lifecycle owner |
+| `HudModule` | exposes owner-scoped action-bar and boss-bar APIs | Second transient-display owner |
+
+`QuestService` was checked in this pass: quest/challenge/achievement feedback is chat-message based in the inspected paths, not a direct action-bar/title/boss-bar call.
+
+**Coverage limit:** this is a source-confirmed caller map for the inspected paths, not a claim that every direct Bukkit display call in all 392 Java files has been exhaustively classified. A repository-wide remaining-call scan is an explicit V2-06C migration prerequisite. Do not remove a legacy method while any caller remains.
+
+## 4. Canonical transient-channel contract
+
+The target coordinator should own these channels per viewer:
+
+1. **ACTION_BAR** — one visible Platinum message; requests are owner-scoped leases.
+2. **TITLE** — title and subtitle are one atomic display request with timing and expiry.
+3. **BOSS_BAR** — one visible Platinum bar selected from owner-scoped requests; lower-priority requests resume when the selected request expires or is cancelled.
+
+Each request must contain:
+- Stable, validated owner ID.
+- Channel and payload.
+- Priority within a documented bounded range.
+- Monotonic expiry time; no unbounded transient request.
+- Deterministic tie-break rule.
+- Optional feature/audience context where required.
+
+Required behaviour:
+- Updating an owner replaces only that owner's request.
+- Cancelling an owner never clears another owner's active request.
+- Expiry removes the expired request, then renders the next eligible request.
+- A lower-priority request cannot replace a higher-priority unexpired request.
+- Equal-priority ordering must be deterministic and tested.
+- A clear operation must be owner-scoped; avoid a global channel clear in normal feature code.
+- The coordinator must enforce global feature gates and the relevant per-player visibility preference at the boundary.
+- Calls must be server-thread safe and fail closed when the service is unavailable.
+- Quit, module disable, feature disable and plugin disable must remove only Platinum-owned requests and Bukkit objects.
+- Do not claim that Bukkit exposes ownership of another plugin's action bar/title packet. Platinum can guarantee arbitration only for calls routed through its coordinator; migrate all Platinum direct sends to achieve that guarantee.
+
+## 5. Persistent display surfaces stay distinct
+
+The following are persistent or independently managed surfaces and must not be folded into transient priority arbitration:
+
+- Platinum sidebar / scoreboard objective.
+- Player nameplate teams and below-name health.
+- Mob nameplates.
+- Tab-list formatting (future/optional).
+
+A future `HudCoordinator` may coordinate these adapters, but the first safe migration is to make `UIService` the sole transient-channel owner while `HudModule` retains its scoreboard adapter. HudModule's boss/action-bar maps should delegate to UIService during a compatibility window, then be removed only after all callers and tests migrate.
+
+Scoreboard coexistence policy:
+- Never replace a populated external main scoreboard.
+- Never remove objectives, teams or entries not created by Platinum.
+- If an external scoreboard prevents attachment, report the unavailable Platinum sidebar/nameplate surfaces without disabling independent transient channels.
+- Optional external scoreboard integrations remain optional; no mandatory dependency.
+
+## 6. Interface preference model — proposal, not an approved visual redesign
+
+Retain the existing individual controls as the underlying settings. Add a saved profile preset only as a convenience layer:
+
+- **CLASSIC:** current familiar Platinum sidebar and standard feedback.
+- **COMPACT:** fewer optional lines and shorter transient messages.
+- **RPG:** prioritise progression, skill and objective information.
+- **MINIMAL:** keep only critical warnings and explicitly requested displays.
+- **ACCESSIBILITY:** reduced decorative animation/flicker, longer readable notification timing where safe, and avoid relying on colour alone.
+
+The profile must not silently override a player's explicit per-channel choices. Recommended precedence:
+
+1. Global server feature gate / permission and privacy rules.
+2. Explicit per-player channel toggle.
+3. Selected profile defaults for settings the player has not explicitly customised.
+4. Conservative platform fallback.
+
+Store profile and explicit overrides separately so changing profile does not erase individual choices. Keep language/localisation and Java/Bedrock layout capability as separate settings/adapters; do not assume a text-size API exists. All new defaults must preserve today's behaviour unless the owner approves a different default.
+
+This model is a proposal only. No profile enum, persistence schema or menu changes are made in V2-06B.
+
+## 7. Migration order
+
+1. Complete repository-wide direct display call scan and classify every call as transient, persistent or intentionally external.
+2. Add owner-scoped action-bar and title requests to UIService with tests for priority, replacement, expiry, cancellation and cleanup.
+3. Keep existing UIService public methods as compatibility wrappers with stable legacy owner IDs.
+4. Make HudModule action-bar and boss-bar methods delegate to UIService; preserve their current method signatures until every caller is migrated.
+5. Migrate direct Platinum `sendActionBar`, `showTitle` and `clearTitle` paths to the coordinator. Do not wrap third-party API calls.
+6. Add lifecycle cleanup and feature-toggle tests, including one owner ending while another request is active.
+7. Only after tests and caller scan are complete, remove duplicate registries and obsolete cleanup paths.
+8. Design and implement saved interface profiles separately from transient-channel consolidation.
+
+## 8. Acceptance checks for V2-06B
+
+- Existing channel semantics and public compatibility paths are documented.
+- Current known caller paths and unclassified coverage limits are recorded.
+- Priority, ownership, expiry and cleanup rules are unambiguous.
+- Scoreboard/nameplate ownership remains separate and conflict-aware.
+- Profile presets are explicitly proposals and do not alter current defaults.
+- No source code, config, player data or live server behaviour was changed.
+
+## 9. Next batch
+
+**V2-06C:** finish the repository-wide display call-site inventory, add the shared transient-channel coordinator contract/tests, and migrate duplicate HudModule transient registries in small reversible steps. Keep the player profile/preset implementation behind the later UI preference sub-batch. Build and tests must be run and reported; Paper/Java/Bedrock visual acceptance remains a separate gate.
