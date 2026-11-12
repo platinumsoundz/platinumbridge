@@ -206,3 +206,10 @@ Vehicle race completion awards vanilla Minecraft XP through Bukkit `Player.giveE
 Additional bounded inspection found that combat uses weapon, armour-set and elemental modifiers; Survival maintains its own 0–100 stamina pool; movement abilities check the separate Agility skill and charge that stamina pool; and no CharacterBuildService-derived health, stamina, damage, defence, mining-speed or gathering-yield consumer was found in the inspected paths. The full repository-wide absence of consumers is not claimed.
 
 **Phase 2 estimate:** 32% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
+
+
+### Phase 2 dungeon reward audit update (2026-11-12)
+
+Dungeon completion pays 50 Platinum XP per online participant through `ProfileRewardTransaction` with a unique run claim key. The accepted Dungeon Delver quest adds a separate 150 Platinum XP claim. Dungeon mobs are Bukkit Monsters and can also receive ordinary hostile-mob XP plus Hunter-linked Fighting rewards. Offline participants at final completion are skipped; no pending reward or join-time recovery path was found. The direct 50 XP claim and quest progress are separate commits, so a quest-progress save failure can leave the direct reward committed without quest progress. These behaviours and acceptance cases are recorded in the Phase 2 audit.
+
+**Phase 2 estimate:** 34% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
