@@ -22,7 +22,7 @@ public final class ModerationStore {
     public static YamlConfiguration load(File primary) throws IOException {
         Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
-        if (!isSafePath(primaryPath) || !isSafePath(backupPath)
+        if (!isSafeParentPath(primaryPath) || !isSafePath(backupPath)
                 || !isSafePath(temporaryPath(primaryPath)) || !isSafePath(restoreTemporaryPath(primaryPath))) {
             throw new IOException("Moderation storage paths are unsafe.");
         }
@@ -100,6 +100,18 @@ public final class ModerationStore {
         }
     }
 
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     static boolean isSafePath(Path path) {
         if (path == null) return false;
         Path current = path.toAbsolutePath().normalize();
@@ -146,7 +158,7 @@ public final class ModerationStore {
 
     private static void restoreBackup(Path backup, Path primary) throws IOException {
         Path temporary = restoreTemporaryPath(primary);
-        if (!isSafePath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
+        if (!isSafeParentPath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
             throw new IOException("Moderation restore paths are unsafe.");
         }
         Files.createDirectories(primary.getParent());
