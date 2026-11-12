@@ -206,22 +206,32 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1) return;
         String owner = data.get(petOwnerKey, PersistentDataType.STRING);
         String instance = data.get(petInstanceKey, PersistentDataType.STRING);
+        PlayerProfile profile = null;
+        com.platinum.core.content.ContentInstance previousRecord = null;
+        long previousActive = 0L;
         try {
             UUID ownerId = UUID.fromString(owner);
-            PlayerProfile profile = profile(ownerId);
+            profile = profile(ownerId);
+            previousActive = profile.longStatistic("adventure.pets.active");
             if (instance != null) {
-                try { CompanionRoster.setState(profile, UUID.fromString(instance), CompanionRoster.State.DECEASED); }
-                catch (IllegalArgumentException missingRecord) {
+                UUID instanceId = UUID.fromString(instance);
+                previousRecord = CompanionRoster.findByInstanceId(profile, instanceId).orElse(null);
+                if (previousRecord != null) {
+                    CompanionRoster.setState(profile, instanceId, CompanionRoster.State.DECEASED);
+                } else {
                     plugin.getLogger().warning("Companion death had no matching durable roster record for " + tameable.getUniqueId());
                 }
             }
-            profile.setLongStatistic("adventure.pets.active",
-                    Math.max(0L, profile.longStatistic("adventure.pets.active") - 1L));
+            profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
             save(profile);
             Player onlineOwner = plugin.getServer().getPlayer(ownerId);
             if (onlineOwner != null) onlineOwner.sendMessage(Component.text("One of your registered companions has died. Its record remains in your roster history.", NamedTextColor.RED));
         } catch (RuntimeException failure) {
-            plugin.getLogger().warning("Companion death could not update its owner profile: " + failure.getMessage());
+            if (profile != null) {
+                if (previousRecord != null) profile.updateContentInstance(previousRecord);
+                profile.setLongStatistic("adventure.pets.active", previousActive);
+            }
+            plugin.getLogger().warning("Companion death could not update its owner profile; the active roster record was restored in memory: " + failure.getMessage());
         }
     }
 
