@@ -37,7 +37,6 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -652,8 +651,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
     private boolean restoreCompanionMarker(Tameable tameable) {
+        if (tameable == null) return false;
         if (isRegisteredCompanion(tameable)) return true;
-        if (tameable == null || !tameable.isTamed() || tameable.getOwner() == null) return false;
+        if (!tameable.isTamed() || tameable.getOwner() == null) return false;
         try {
             UUID ownerId = tameable.getOwner().getUniqueId();
             PlayerProfile ownerProfile = profile(ownerId);
