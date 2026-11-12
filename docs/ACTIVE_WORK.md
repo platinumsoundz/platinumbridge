@@ -574,3 +574,10 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 - Restored the permission-gated VIP Ender Chest menu destination from the legacy menu branch.
 - Added the `core.vip.ender-chest.enabled` config switch; default enabled, still requires `platinum.vip`.
 - Did not restore the legacy suicide action. Existing server shop selling remains catalogue-based; SellGUI drag/drop remains outstanding.
+
+
+## Additional legacy menu parity — 2026-11-12
+- Restored the VIP Ender Chest shortcut (requires `platinum.vip`, plus `core.vip.ender-chest.enabled`).
+- Restored HUD/display settings and Jobs & Professions shortcuts with live module/profile checks.
+- Kept the old suicide-confirmation action out of the current menu.
+- Dedicated SellGUI drag/drop remains outstanding; current catalogue selling is still bundle-based.
