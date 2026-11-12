@@ -247,3 +247,16 @@ A single action may advance an accepted quest, matching rotating challenge(s), a
 Merchant profession receives its default 1 XP award after successful ShopService player purchases and sales. Auto-Sell Chest, player-to-player Marketplace settlement and Guild Bank transfers do not invoke that Merchant callback in inspected paths. Property claim/furniture placement and social firsts (friend, party, guild creation) grant first-time achievements; each achievement gives 10 achievement points and a cosmetic, not Platinum XP.
 
 **Phase 2 estimate:** 36% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
+
+
+### Phase 2 progression UI and catalogue audit (2026-11-12)
+
+The current menus expose overall Platinum XP/level, individual skill progress, character build/derived attributes, professions/active job, live-session leaderboards, quests/challenges/achievements/titles. No unified reward history, activity timeline, pending reward inbox or transaction status view was found in the inspected progression screens.
+
+Two UI/catalogue defects were confirmed:
+- Handbook text says completed quests award vanilla XP, while QuestService actually commits Platinum XP.
+- Profession menu has 11 slots for 12 default professions and hides the final sorted entry (Miner). Leaderboard profession totals are separately hard-coded and omit Enchanting.
+
+Future UI should derive from active catalogues and clearly identify reward destination, source, amount, transaction status, stacked rewards, pending/offline rewards, caps and privacy controls.
+
+**Phase 2 estimate:** 37% (source inspection and documentation only).
