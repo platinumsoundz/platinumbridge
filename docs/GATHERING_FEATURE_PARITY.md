@@ -32,6 +32,8 @@ The native implementation is in `GatheringChainService` and is connected to the 
 | Tree felling | Enabled by default; axe required |
 | Tree activation | No sneak required by default |
 | Tree safety | Connected log-family search plus nearby leaf-evidence check |
+| Tree regrowth | Automatically plants the matching sapling at the original trunk base; dark oak uses its required 2×2 sapling arrangement |
+| Growth | Uses normal Minecraft random-tick growth; no artificial instant growth timer |
 | Tree bounds | Up to 256 additional logs; 12-block horizontal radius and 32-block vertical bound |
 | Vein mining | Enabled by default; pickaxe required |
 | Vein activation | Sneak required by default |
@@ -45,8 +47,8 @@ Existing installations receive a one-time configuration migration because their 
 ## Deliberate differences and remaining work
 
 - PlatinumBridge uses a native bounded break cascade rather than importing another plugin or its dependencies.
-- The first implementation does not yet reproduce TreeChopper's physical falling-block animation, leaf-layer cleanup, or auto-replanting.
-- Tree safety uses a bounded leaf-evidence check; it is not a full structural classifier. Test player-built log structures and large trees on a staging world before production use.
+- The native implementation does not yet reproduce TreeChopper's physical falling-block animation or leaf-layer cleanup. Automatic sapling regrowth is now implemented for supported overworld tree species.
+- Tree safety uses a bounded leaf-evidence check; it is not a full structural classifier. Automatic replanting is skipped when the original root space is blocked, the soil is unsuitable, a protection plugin cancels the simulated placement event, or the tree species has no vanilla sapling equivalent. Test player-built log structures and large trees on a staging world before production use.
 - Vein mining is limited to matching ore families and currently does not expose a custom material whitelist UI.
 - Protection plugins and custom server rules still need an in-game compatibility test on the target MineKeep Paper build.
 
