@@ -2,6 +2,7 @@ package com.platinum.core.community;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
@@ -13,6 +14,33 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CommunityStoreTest {
     @TempDir Path directory;
+
+
+    @Test
+    void refusesSymlinkedTemporaryAndBackupWriteTargets() throws Exception {
+        File primary = file("community.yml");
+        writeYaml(primary, "guilds.example.name", "Existing");
+        Path outside = directory.resolve("outside.yml");
+        Files.writeString(outside, "external data remains untouched");
+        Path temporary = directory.resolve("community.yml.tmp");
+        Path backup = directory.resolve("community.yml.bak");
+        try {
+            Files.createSymbolicLink(temporary, outside);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        YamlConfiguration replacement = new YamlConfiguration();
+        replacement.set("guilds.example.name", "Updated");
+        assertThrows(IOException.class, () -> CommunityStore.save(primary, replacement));
+        assertEquals("external data remains untouched", Files.readString(outside));
+
+        Files.delete(temporary);
+        Files.createSymbolicLink(backup, outside);
+        assertThrows(IOException.class, () -> CommunityStore.save(primary, replacement));
+        assertEquals("external data remains untouched", Files.readString(outside));
+    }
 
     @Test
     void loadsValidPrimaryAndRecoversCorruptPrimaryFromBackup() throws Exception {
