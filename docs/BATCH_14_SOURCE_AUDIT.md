@@ -106,8 +106,9 @@ Batch 14 is **not complete**. The audited code provides a useful companion and m
 The original findings above were the baseline audit, not a statement that all gaps remain open. Since that audit:
 - Companion content-instance identity is now registered and saved during taming; entity UUIDs are linked to profile records.
 - Companion death retains a deceased roster record; release removes the record with save rollback.
+- Chunk-load reconciliation removes stale/stabled/deceased marked entities and clears Platinum markers after release; interaction/mount/death paths can restore missing entity markers from an active durable record after an interrupted registration.
 - An opt-in stable/retrieve workflow and paged roster UI have been added. Retrieval uses safe loaded locations and reattaches the same roster record to the newly spawned entity.
-- Registered rideable companions now have owner-only mounting and guarded safe dismount handling.
+- Registered rideable companions now have owner-only mounting and guarded safe dismount handling; safe retrieval requires a loaded, safe destination and does not force-load chunks.
 - Starter minecarts now store a persistent entity UUID in the owner's profile, avoid global world entity scans and refuse to create duplicates when the recorded cart is unloaded.
 - Vehicle recall is restricted to the owner's current world and an existing loaded clear rail; owner destruction returns the vehicle record to stored state.
 - All of these changes remain source-only and unverified at runtime because the build and server phase is paused.
