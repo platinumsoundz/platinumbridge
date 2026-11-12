@@ -99,4 +99,15 @@ Basic land-mount support now covers registered rideable tameables: the owner can
 
 Companion renaming is now wired through an anvil-renamed name tag; the name is saved to the durable roster, applied to the entity and restored when its identity is reconciled. The pure roster rename rule has focused validation tests (not executed).
 
-Still open for Batch 14 source work: recovery of active companions whose entities are genuinely missing; companion loyalty/progression, passive bonuses and active abilities; advanced mount summon/traversal and stamina/equipment progression; additional vehicle definitions beyond the registered starter minecart; durability/repair/fuel; and the remaining interactive Bestiary/Exploration and garage actions. The garage does not yet provide automatic recovery for a vehicle entity that is externally deleted or lost with its world/chunk data; that requires a staff recovery path and acceptance policy.
+## Explicit scope dispositions
+
+The following are deliberately **not part of the supported first source slice** and remain disabled/unavailable rather than being exposed as unfinished controls:
+
+- **Missing companion recovery:** no automatic respawn is attempted when an entity UUID is not currently resolvable. An unloaded chunk and genuinely lost entity cannot be distinguished safely without loading chunks; automatic respawn could duplicate a pet. A future staff-reviewed recovery action must require explicit owner confirmation and durable audit.
+- **Companion loyalty/passive bonuses/active abilities:** basic level/XP progression is implemented. Loyalty behaviours, stat bonuses and active abilities are deferred until gameplay feedback and the shared ability/resource/cooldown design are settled. No hidden bonuses are applied.
+- **Advanced mount traversal:** current support is owner-only mounting of a loaded registered rideable companion and safe dismount checks. Remote summon, custom movement, equipment, mount stamina and Bedrock-specific controls are deferred until client/runtime acceptance.
+- **Additional vehicle types and upkeep:** the validated registry intentionally exposes only the starter minecart. Cars, boats, aircraft, fuel, durability, repair, cargo and passenger upgrades are deferred until their movement and economy transactions can be accepted safely.
+- **Remote vehicle recovery/recall:** the owner can store an empty nearby cart in the same loaded world. Remote teleport/recall is deliberately unavailable to avoid chunk loads, protection bypass and vehicle duplication. A staff recovery workflow for externally lost entities remains future work.
+- **Bestiary and Exploration:** existing pages remain clearly read-only summaries. Interactive journal/map content is future work; no dead clickable action is advertised.
+
+These dispositions close the source scope of the supported starter workflows without claiming the deferred systems exist. Any expansion requires its own implementation slice and acceptance criteria.
