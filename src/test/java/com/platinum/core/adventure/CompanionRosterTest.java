@@ -71,6 +71,21 @@ class CompanionRosterTest {
     }
 
     @Test
+    void renamePreservesCompanionIdentityAndRejectsUnsafeNames() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+
+        ContentInstance renamed = CompanionRoster.rename(profile, companion.instanceId(), "Shadow");
+
+        assertEquals(companion.instanceId(), renamed.instanceId());
+        assertEquals("Shadow", renamed.customName());
+        assertThrows(IllegalArgumentException.class,
+                () -> CompanionRoster.rename(profile, companion.instanceId(), " "));
+        assertThrows(IllegalArgumentException.class,
+                () -> CompanionRoster.rename(profile, companion.instanceId(), "x".repeat(33)));
+    }
+
+    @Test
     void retrievalReattachesStoredCompanionToNewEntityWithoutChangingInstanceIdentity() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         UUID oldEntity = UUID.randomUUID();
