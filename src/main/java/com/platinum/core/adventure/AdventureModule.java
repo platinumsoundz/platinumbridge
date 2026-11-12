@@ -33,7 +33,9 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -50,6 +52,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private NamespacedKey petOwnerKey;
     private NamespacedKey petInstanceKey;
     private String activeActivityTarget;
+    private final Set<UUID> forcedSafeDismounts = new HashSet<>();
     private long activeActivityToken;
     private long activeActivityEndsAt;
     private long nextActivityAt;
@@ -72,6 +75,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     @Override
     public void disable() {
         activeActivityTarget = null;
+        forcedSafeDismounts.clear();
         activeActivityToken = 0L;
         activeActivityEndsAt = 0L;
     }
@@ -580,6 +584,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (!(event.getEntity() instanceof Player rider)
                 || !(event.getDismounted() instanceof Tameable tameable)
                 || !isRegisteredCompanion(tameable)) return;
+        if (forcedSafeDismounts.remove(rider.getUniqueId())) return;
         Location current = rider.getLocation();
         boolean currentLoaded = current.getWorld() != null && current.getWorld().isChunkLoaded(
                 current.getBlockX() >> 4, current.getBlockZ() >> 4);
@@ -592,8 +597,15 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (rider.isOnline() && rider.isInsideVehicle()) {
-                boolean moved = rider.teleport(safe,
-                        org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+                forcedSafeDismounts.add(rider.getUniqueId());
+                boolean moved;
+                try {
+                    moved = rider.teleport(safe,
+                            org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+                    if (moved && rider.isInsideVehicle()) rider.leaveVehicle();
+                } finally {
+                    forcedSafeDismounts.remove(rider.getUniqueId());
+                }
                 if (!moved) rider.sendMessage(Component.text("Safe dismount was blocked; remain mounted until a safe spot is available.", NamedTextColor.RED));
             }
         });
