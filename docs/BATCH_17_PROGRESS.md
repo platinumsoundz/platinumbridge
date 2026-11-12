@@ -87,7 +87,7 @@ The comparison recommends native ownership for Platinum gameplay, but retaining 
 - The current plugin descriptor targets API version 26.1.
 - Existing module and event isolation foundations are present; runtime acceptance remains necessary.
 
-**Current verification commit:** `4a964192b15c38482ec714b4c8f9cc2f0b1c2825` on `work/batch-14-and-source-backlog-2026-11-12`. This commit includes the current source consolidation plus the CI branch-trigger adjustment and roadmap documentation. The Gradle Paper workflow run `43213174813` (run 2034) failed; its job `131165679417` exposed an empty step list and no downloadable logs/artifacts. A retry created job `131165889953`, which also failed with an empty step list. This is not a compiler/test failure result: the workflow did not expose evidence that Gradle actually started. A clean build/test is still required on this exact commit.
+**Current verification commit:** `775b5f830e1da5980371e39b13a8245e7c79de63` on `work/batch-14-and-source-backlog-2026-11-12`. This commit includes the current source consolidation plus the CI branch-trigger adjustment and roadmap documentation. The Gradle Paper workflow run `43213174813` (run 2034) failed; its job `131165679417` exposed an empty step list and no downloadable logs/artifacts. A retry created job `131165889953`, which also failed with an empty step list. This is not a compiler/test failure result: the workflow did not expose evidence that Gradle actually started. A clean build/test is still required on this exact commit.
 
 ## Verification evidence
 
