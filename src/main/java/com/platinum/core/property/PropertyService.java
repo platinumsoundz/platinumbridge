@@ -235,10 +235,32 @@ public final class PropertyService implements Listener {
         if(material==null)return false;
         // Return the item before removing the display. If the inventory cannot
         // accept it, leave the furniture in place rather than risking item loss.
-        org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
-        var leftovers=actor.getInventory().addItem(returned);
-        if(!leftovers.isEmpty()){
+        org.bukkit.inventory.PlayerInventory inventory=actor.getInventory();
+        boolean canFitOne=false;
+        for(org.bukkit.inventory.ItemStack existing:inventory.getStorageContents()){
+            if(existing==null||existing.getType().isAir()){
+                canFitOne=true;
+                break;
+            }
+            if(existing.isSimilar(new org.bukkit.inventory.ItemStack(material))
+                    &&existing.getAmount()<existing.getMaxStackSize()){
+                canFitOne=true;
+                break;
+            }
+        }
+        if(!canFitOne){
             actor.sendMessage("§cMake room in your inventory before collecting this furniture.");
+            return false;
+        }
+        // Capacity is checked before mutation. If the unexpected add failure occurs,
+        // keep the display and remove only the exact item just inserted.
+        org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
+        var leftovers=inventory.addItem(returned);
+        if(!leftovers.isEmpty()){
+            for(org.bukkit.inventory.ItemStack inserted:inventory.removeItem(returned).values()){
+                // removeItem returns leftovers; they are deliberately not dropped.
+            }
+            actor.sendMessage("§cFurniture could not be collected safely. Please try again.");
             return false;
         }
         display.remove();
