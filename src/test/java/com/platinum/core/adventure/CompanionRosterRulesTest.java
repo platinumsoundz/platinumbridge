@@ -39,4 +39,18 @@ class CompanionRosterRulesTest {
         assertThrows(IllegalStateException.class,
                 () -> CompanionRosterRules.countAfterRegistration(3, 3));
     }
+
+    @Test
+    void removesStabledDeceasedAndStaleLoadedEntitiesButKeepsCurrentActiveEntity() {
+        UUID current = UUID.randomUUID();
+        UUID stale = UUID.randomUUID();
+
+        assertTrue(CompanionRosterRules.shouldRemoveLoadedEntity("stabled", current, current));
+        assertTrue(CompanionRosterRules.shouldRemoveLoadedEntity("deceased", current, current));
+        assertTrue(CompanionRosterRules.shouldRemoveLoadedEntity("active", current, stale));
+        assertFalse(CompanionRosterRules.shouldRemoveLoadedEntity("active", current, current));
+        assertFalse(CompanionRosterRules.shouldRemoveLoadedEntity("active", null, current));
+        assertFalse(CompanionRosterRules.shouldRemoveLoadedEntity("active", current, null));
+    }
+
 }
