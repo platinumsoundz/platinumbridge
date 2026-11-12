@@ -330,3 +330,10 @@ The six current derived attributes are calculated and shown in the character-bui
 ### Phase 2 class and progression-cap audit (2026-11-12)
 
 No dedicated class/subclass/multiclass service or content catalogue was found in the inspected source inventory. Skill catalogue configuration is currently a list of IDs with one shared XP curve. Overall and skill levels cap while cumulative XP may continue increasing; current prestige is a one-time maximum-level milestone, not a repeatable cycle. Class framework, rich skill definitions, XP overflow and prestige policy are Phase 2 design requirements. Estimate remains 25%.
+
+
+## Autonomous batch execution agreement (2026-11-12)
+
+The phase and batch definitions above remain the canonical roadmap. The Owner has adopted a consolidated workflow: progress through dependency-ready audit/planning batches without requiring a separate “continue” prompt after each small task; group documentation updates and checkpoint at meaningful gates. Detailed sub-batch sequencing, permission boundaries, current position and exact resume point are in [Autonomous Batch Workflow and Master Checkpoint](PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md).
+
+Routine read-only inspection and documentation may proceed as a group. Source implementation, builds/tests, packaging, releases, merges, paid services, MineKeep/live-server/world/data changes remain separate explicit approval gates.
