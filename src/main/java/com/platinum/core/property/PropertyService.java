@@ -278,6 +278,7 @@ public final class PropertyService implements Listener {
         if (slot < 0) return false;
         org.bukkit.inventory.ItemStack stack = actor.getInventory().getItem(slot);
         if (stack == null || stack.getAmount() < 1) return false;
+        org.bukkit.inventory.ItemStack originalStack = stack.clone();
 
         Location location = place.getLocation().add(0.5, 0, 0.5);
         BlockDisplay display = null;
@@ -305,14 +306,26 @@ public final class PropertyService implements Listener {
         }
 
         try {
-            if (stack.getAmount() == 1) actor.getInventory().setItem(slot, null);
-            else stack.setAmount(stack.getAmount() - 1);
+            if (originalStack.getAmount() == 1) {
+                actor.getInventory().setItem(slot, null);
+            } else {
+                org.bukkit.inventory.ItemStack reducedStack = originalStack.clone();
+                reducedStack.setAmount(originalStack.getAmount() - 1);
+                actor.getInventory().setItem(slot, reducedStack);
+            }
         } catch (RuntimeException inventoryFailure) {
+            try {
+                actor.getInventory().setItem(slot, originalStack);
+            } catch (RuntimeException inventoryRollbackFailure) {
+                inventoryFailure.addSuppressed(inventoryRollbackFailure);
+                plugin.getLogger().severe("Furniture item rollback failed for "
+                        + actor.getUniqueId() + "; inspect the player's inventory and property location.");
+            }
             try {
                 if (display.isValid()) display.remove();
             } catch (RuntimeException cleanupFailure) {
                 inventoryFailure.addSuppressed(cleanupFailure);
-                plugin.getLogger().severe("Furniture placement inventory rollback failed for "
+                plugin.getLogger().severe("Furniture placement entity rollback failed for "
                         + actor.getUniqueId() + "; inspect the affected property location.");
             }
             plugin.getLogger().warning("Could not consume the furniture item for "
