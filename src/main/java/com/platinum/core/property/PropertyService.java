@@ -521,7 +521,7 @@ public final class PropertyService implements Listener {
 
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityChangeBlock(EntityChangeBlockEvent event){if(claimedOrUnavailable(event.getBlock().getLocation()))event.setCancelled(true);}
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onBlockExplosion(BlockExplodeEvent event){event.blockList().removeIf(block->claimedOrUnavailable(block.getLocation()));}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onIgnite(BlockIgniteEvent event){
@@ -534,13 +534,13 @@ public final class PropertyService implements Listener {
         boolean trusted=identified&&canBuild(claim,igniter.getUniqueId());
         if(!ClaimProtectionRules.mayIgnite(identified,trusted))event.setCancelled(true);
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onBurn(BlockBurnEvent event){if(claimedOrUnavailable(event.getBlock().getLocation()))event.setCancelled(true);}
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onSpread(BlockSpreadEvent event){if(claimedOrUnavailable(event.getBlock().getLocation()))event.setCancelled(true);}
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onFluid(BlockFromToEvent event){if(claimedOrUnavailable(event.getToBlock().getLocation()))event.setCancelled(true);}
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onPistonExtend(BlockPistonExtendEvent event){
         if(claimedOrUnavailable(event.getBlock().getLocation())
                 ||claimedOrUnavailable(event.getBlock().getRelative(event.getDirection()).getLocation())){
@@ -551,7 +551,7 @@ public final class PropertyService implements Listener {
             event.setCancelled(true);return;
         }
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onPistonRetract(BlockPistonRetractEvent event){
         if(claimedOrUnavailable(event.getBlock().getLocation())
                 ||claimedOrUnavailable(event.getBlock().getRelative(event.getDirection()).getLocation())){
@@ -562,7 +562,7 @@ public final class PropertyService implements Listener {
             event.setCancelled(true);return;
         }
     }
-    @EventHandler(ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimedOrUnavailable(block.getLocation()));}
     private void audit(Player player,String action,String target,String status,String detail){try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(player.getName(),player.getUniqueId(),action,target,status,detail);}catch(RuntimeException ignored){}}
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
