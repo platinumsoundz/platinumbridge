@@ -94,3 +94,11 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - Current audit evidence baseline: 729 tracked files, 248 main Java files, 120 JUnit test classes, 33 registered modules.
 - Important finding: transitional legacy bootstrap systems remain outside the module registry; full feature isolation is not yet established.
 - No build/tests, Paper runtime, MineKeep changes, branch creation or merge performed.
+
+
+## V2-01 gameplay-domain audit progress — 2026-11-12
+
+- Part 2 committed: `docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md`.
+- First-pass source matrix now covers RPG progression, skills, abilities, combat, items/forge, professions, survival, mobs, quests/dialogue, dungeons, exploration/travel, economy, shops/marketplace, trade/mail, community, properties, spawn, events, vehicles, companions, cross-platform and developer content.
+- 120 JUnit test classes are present in the active tree; this audit did not run them.
+- V2-01 remains IN PROGRESS. Command/menu/permission route mapping, detailed persistence/recovery review, Java/Bedrock matrix, individual catalogue reconciliation and stale-document cleanup remain open.
