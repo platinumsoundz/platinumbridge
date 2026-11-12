@@ -123,8 +123,8 @@ public final class PlayerProfileStore {
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
         }
 
-        // Schema 0 is the initial unversioned format. Schemas 0-8 remain readable;
-        // Sleeve, ability-lock, lifecycle, onboarding and privacy fields are optional in older profiles.
+        // Schema 0 is the initial unversioned format. Schemas 0-9 remain readable;
+        // newer profile fields are optional in older saves.
         long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
         int level = Math.max(1, yaml.getInt("progression.level", 1));
 
@@ -252,6 +252,14 @@ public final class PlayerProfileStore {
             profile.restorePreferences(visibility,
                     yaml.getBoolean("preferences.show-online-status", false),
                     yaml.getBoolean("preferences.show-progression", false));
+            String rawInterfaceProfile = yaml.getString("preferences.interface-profile", "CLASSIC");
+            try {
+                profile.setInterfaceProfile(InterfaceProfile.valueOf(
+                        rawInterfaceProfile.trim().toUpperCase(java.util.Locale.ROOT)));
+            } catch (IllegalArgumentException | NullPointerException invalidProfile) {
+                logger.warning("Invalid interface profile in " + playerId + "; defaulting to CLASSIC.");
+                profile.setInterfaceProfile(InterfaceProfile.CLASSIC);
+            }
         } catch (RuntimeException invalidPreferences) {
             throw new IOException("Profile " + playerId + " has invalid profile preferences.", invalidPreferences);
         }
@@ -346,6 +354,7 @@ public final class PlayerProfileStore {
         yaml.set("preferences.profile-visibility", profile.profileVisibility().name());
         yaml.set("preferences.show-online-status", profile.showOnlineStatus());
         yaml.set("preferences.show-progression", profile.showProgression());
+        yaml.set("preferences.interface-profile", profile.interfaceProfile().name());
         yaml.set("progression.experience", profile.experience());
         yaml.set("progression.level", profile.level());
         yaml.set("progression.unlocked-abilities", new java.util.ArrayList<>(profile.unlockedAbilities()));

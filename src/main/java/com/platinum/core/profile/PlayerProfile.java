@@ -23,7 +23,7 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 9;
+    public static final int CURRENT_SCHEMA_VERSION = 10;
 
     private final UUID playerId;
     private long createdAtMillis;
@@ -35,6 +35,7 @@ public final class PlayerProfile {
     private ProfileVisibility profileVisibility = ProfileVisibility.PRIVATE;
     private boolean showOnlineStatus;
     private boolean showProgression;
+    private InterfaceProfile interfaceProfile = InterfaceProfile.CLASSIC;
     private long experience;
     private int level;
     private final Set<String> unlockedAbilities;
@@ -147,6 +148,13 @@ public final class PlayerProfile {
         profileVisibility = Objects.requireNonNull(visibility, "visibility");
         showOnlineStatus = onlineStatus;
         showProgression = progression;
+    }
+
+    /** Interface profile supplies defaults only; explicit per-channel choices remain authoritative. */
+    public InterfaceProfile interfaceProfile() { return interfaceProfile; }
+
+    public void setInterfaceProfile(InterfaceProfile profile) {
+        interfaceProfile = Objects.requireNonNull(profile, "profile");
     }
 
     /** New profiles start on onboarding contract version 1; legacy saves load as version 0. */

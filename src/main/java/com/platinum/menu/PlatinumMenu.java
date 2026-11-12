@@ -2498,6 +2498,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         + "Show progression: " + (profile.showProgression() ? "ON" : "OFF"),
                 "Controls progression details on future public profile surfaces.",
                 "This does not override PRIVATE profile visibility."));
+        inventory.setItem(16, button(Material.COMPARATOR,
+                legacy(NamedTextColor.AQUA, "") + "Interface profile: " + profile.interfaceProfile().displayName(),
+                "Sets your default HUD layout and information density.",
+                "CLASSIC: familiar full HUD; COMPACT: fewer displays;",
+                "RPG: full progression HUD; MINIMAL: hide optional HUD;",
+                "ACCESSIBILITY: reduced visual clutter.",
+                "Your individual HUD toggles always override these defaults."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your Platinum profile."));
         player.openInventory(inventory);
@@ -2510,6 +2517,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         com.platinum.core.profile.ProfileVisibility oldVisibility = profile.profileVisibility();
         boolean oldOnline = profile.showOnlineStatus();
         boolean oldProgression = profile.showProgression();
+        com.platinum.core.profile.InterfaceProfile oldInterfaceProfile = profile.interfaceProfile();
         if (slot == 10) {
             profile.setProfileVisibility(oldVisibility == com.platinum.core.profile.ProfileVisibility.PRIVATE
                     ? com.platinum.core.profile.ProfileVisibility.PUBLIC
@@ -2518,6 +2526,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             profile.setShowOnlineStatus(!oldOnline);
         } else if (slot == 14) {
             profile.setShowProgression(!oldProgression);
+        } else if (slot == 16) {
+            profile.setInterfaceProfile(oldInterfaceProfile.next());
         } else {
             return;
         }
@@ -2528,8 +2538,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             profile.setProfileVisibility(oldVisibility);
             profile.setShowOnlineStatus(oldOnline);
             profile.setShowProgression(oldProgression);
+            profile.setInterfaceProfile(oldInterfaceProfile);
             player.sendMessage(legacy(NamedTextColor.RED, "")
-                    + "Could not save your privacy setting. No change was made.");
+                    + "Could not save your profile setting. No change was made.");
         }
         openProfileSettings(player);
     }

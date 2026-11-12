@@ -192,6 +192,29 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void interfaceProfileDefaultsToClassicAndRoundTrips() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        assertEquals(InterfaceProfile.CLASSIC, profile.interfaceProfile());
+        profile.setInterfaceProfile(InterfaceProfile.ACCESSIBILITY);
+        store().save(profile);
+        assertEquals(InterfaceProfile.ACCESSIBILITY, store().load(playerId).interfaceProfile());
+    }
+
+    @Test
+    void invalidPersistedInterfaceProfileFallsBackToClassic() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", 9);
+        yaml.set("player-uuid", playerId.toString());
+        yaml.set("preferences.interface-profile", "UNRECOGNISED");
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"), yaml.saveToString());
+        assertEquals(InterfaceProfile.CLASSIC, store().load(playerId).interfaceProfile());
+    }
+
+    @Test
     void profilePrivacyPreferencesDefaultPrivateAndRoundTrip() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile fresh = new PlayerProfile(playerId);

@@ -500,3 +500,14 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 - Latest CI run `43319877404` failed almost immediately. GitHub reports a completed failed job with no step list; the workflow never produced a Gradle log or artifacts. The preceding runs show the same pre-runner failure pattern. This is still an infrastructure/runner blocker, not a source compile/test result.
 - V2-06C2 remains **source implemented, verification pending**. No successful Java 25 Gradle run, Paper runtime, Java/Bedrock client acceptance, merge, release or MineKeep change.
 - **Exact resume:** run `./gradlew --no-daemon clean test build` in an available Java 25 environment; resolve any actual compile/test failures; then verify the Paper runtime before accepting V2-06C2.
+
+
+## V2-06B1 checkpoint — persistent interface profiles (2026-11-12)
+
+- Added InterfaceProfile with CLASSIC, COMPACT, RPG, MINIMAL and ACCESSIBILITY defaults for the four existing HUD surfaces.
+- Player profile schema advanced from 9 to 10. Existing profiles without the new preference default to CLASSIC; invalid values warn and fall back to CLASSIC.
+- Profile & Privacy menu now lets players cycle and save the interface profile. A failed save restores the prior profile in memory.
+- HudModule applies the profile only when no explicit per-player HUD toggle has been saved. Explicit toggles and server feature/config gates take precedence.
+- Tests were added for default/cycle, persistence round-trip and invalid-value fallback. Per Owner instruction, no tests, build or CI were run; Paper/client acceptance is also pending.
+- This is a first profile/default slice, not completion of localization, accessibility effects, Java/Bedrock-specific fallbacks or all V2-06 work.
+- Next source batch: continue the UI/navigation and accessibility backlog without waiting for automated runners.

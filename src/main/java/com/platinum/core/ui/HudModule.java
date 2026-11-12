@@ -2,6 +2,7 @@ package com.platinum.core.ui;
 
 import com.platinum.Platinum;
 import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.profile.InterfaceProfile;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.boss.BarColor;
@@ -118,25 +119,38 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     public boolean sidebarEnabled(Player player) {
         if (!featureEnabled("hud.sidebar")) return false;
         Byte value = player.getPersistentDataContainer().get(sidebarPreferenceKey, PersistentDataType.BYTE);
-        return value == null ? plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true) : value == (byte) 1;
+        return value == null ? plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)
+                && interfaceDefault(player, InterfaceProfile::sidebarDefault) : value == (byte) 1;
     }
 
     public boolean nameplatesEnabled(Player player) {
         if (!featureEnabled("hud.nameplates")) return false;
         Byte value = player.getPersistentDataContainer().get(nameplatePreferenceKey, PersistentDataType.BYTE);
-        return value == null ? plugin.getConfig().getBoolean("core.hud.nameplates.players", true) : value == (byte) 1;
+        return value == null ? plugin.getConfig().getBoolean("core.hud.nameplates.players", true)
+                && interfaceDefault(player, InterfaceProfile::nameplatesDefault) : value == (byte) 1;
     }
 
     public boolean healthEnabled(Player player) {
         if (!featureEnabled("hud.player-health")) return false;
         Byte value = player.getPersistentDataContainer().get(healthPreferenceKey, PersistentDataType.BYTE);
-        return value == null ? plugin.getConfig().getBoolean("core.hud.health.players-below-name", true) : value == (byte) 1;
+        return value == null ? plugin.getConfig().getBoolean("core.hud.health.players-below-name", true)
+                && interfaceDefault(player, InterfaceProfile::healthDefault) : value == (byte) 1;
     }
 
     public boolean mobTrackerEnabled(Player player) {
         if (!featureEnabled("hud.mob-tracker")) return false;
         Byte value = player.getPersistentDataContainer().get(mobTrackerPreferenceKey, PersistentDataType.BYTE);
-        return value == null ? plugin.getConfig().getBoolean("core.hud.mob-tracker.enabled", true) : value == (byte) 1;
+        return value == null ? plugin.getConfig().getBoolean("core.hud.mob-tracker.enabled", true)
+                && interfaceDefault(player, InterfaceProfile::mobTrackerDefault) : value == (byte) 1;
+    }
+
+    private boolean interfaceDefault(Player player, java.util.function.Predicate<InterfaceProfile> setting) {
+        try {
+            return plugin.getPlayerProfileModule().profiles().get(player.getUniqueId())
+                    .map(PlayerProfile::interfaceProfile).map(setting::test).orElse(true);
+        } catch (RuntimeException unavailable) {
+            return true;
+        }
     }
 
     public boolean toggleMobTracker(Player player) {

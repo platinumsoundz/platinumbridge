@@ -13,6 +13,15 @@ import static org.junit.jupiter.api.Assertions.*;
 class PlayerProfileTest {
 
     @Test
+    void interfaceProfileDefaultsToClassicAndCyclesDeterministically() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertEquals(InterfaceProfile.CLASSIC, profile.interfaceProfile());
+        assertEquals(InterfaceProfile.COMPACT, profile.interfaceProfile().next());
+        profile.setInterfaceProfile(InterfaceProfile.ACCESSIBILITY);
+        assertEquals(InterfaceProfile.ACCESSIBILITY, profile.interfaceProfile());
+    }
+
+    @Test
     void clampsProgressionToSafeMinimums() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setExperience(-10);
