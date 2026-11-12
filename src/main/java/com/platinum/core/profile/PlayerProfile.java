@@ -23,13 +23,15 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 7;
+    public static final int CURRENT_SCHEMA_VERSION = 8;
 
     private final UUID playerId;
     private long createdAtMillis;
     private long firstJoinedAtMillis;
     private long lastJoinedAtMillis;
     private long lastSeenAtMillis;
+    private int onboardingVersion = 1;
+    private final Map<String, Long> completedOnboardingSteps = new LinkedHashMap<>();
     private long experience;
     private int level;
     private final Set<String> unlockedAbilities;
@@ -126,6 +128,51 @@ public final class PlayerProfile {
 
     private static void requireTimestamp(long value) {
         if (value < 0L) throw new IllegalArgumentException("Profile timestamps cannot be negative.");
+    }
+
+    /** New profiles start on onboarding contract version 1; legacy saves load as version 0. */
+    public int onboardingVersion() { return onboardingVersion; }
+
+    public void setOnboardingVersion(int version) {
+        if (version < 0) throw new IllegalArgumentException("Onboarding version cannot be negative.");
+        onboardingVersion = version;
+    }
+
+    /** Returns true only on the first completion; repeated calls never rewrite its timestamp. */
+    public boolean completeOnboardingStep(String stepId, long completedAtMillis) {
+        requireTimestamp(completedAtMillis);
+        String id = normalizeId(stepId);
+        if (id.length() > 64) throw new IllegalArgumentException("Onboarding step ID exceeds 64 characters.");
+        if (completedOnboardingSteps.containsKey(id)) return false;
+        if (completedOnboardingSteps.size() >= 64) {
+            throw new IllegalStateException("Onboarding step limit reached.");
+        }
+        completedOnboardingSteps.put(id, completedAtMillis);
+        return true;
+    }
+
+    public boolean isOnboardingStepComplete(String stepId) {
+        return completedOnboardingSteps.containsKey(normalizeId(stepId));
+    }
+
+    public Map<String, Long> completedOnboardingSteps() {
+        return Collections.unmodifiableMap(completedOnboardingSteps);
+    }
+
+    void restoreOnboardingState(int version, Map<String, Long> completedSteps) {
+        if (version < 0) throw new IllegalArgumentException("Onboarding version cannot be negative.");
+        if (completedSteps.size() > 64) throw new IllegalArgumentException("Too many onboarding steps.");
+        Map<String, Long> restored = new LinkedHashMap<>();
+        completedSteps.forEach((rawId, timestamp) -> {
+            String id = normalizeId(rawId);
+            if (id.length() > 64 || timestamp == null || timestamp < 0L) {
+                throw new IllegalArgumentException("Invalid persisted onboarding step.");
+            }
+            restored.put(id, timestamp);
+        });
+        onboardingVersion = version;
+        completedOnboardingSteps.clear();
+        completedOnboardingSteps.putAll(restored);
     }
 
     public long experience() {

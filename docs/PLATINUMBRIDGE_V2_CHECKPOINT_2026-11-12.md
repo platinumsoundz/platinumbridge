@@ -401,3 +401,8 @@ Completed static source inspection of IdentityKey, PlayerProfile, PlayerProfileS
 ## V2-05B checkpoint — lifecycle metadata
 
 Profile schema 7 and explicit profile load outcomes are implemented in source. Legacy schemas 0–6 remain readable. New profile lifecycle timestamps are established on successful join, saved on session transitions, and validated on load. ProfileLoadResult distinguishes NEW, PRIMARY, BACKUP and ALREADY_LOADED. Existing load(UUID) remains compatible. Storage failure never becomes a new-player event. Tests were added but not run. No rewards/onboarding UI or profile slots. Next: V2-05C versioned idempotent onboarding state.
+
+
+## V2-05C checkpoint — versioned onboarding progress
+
+Profile schema 8 now stores an onboarding version and up to 64 validated step IDs with completion timestamps. New profiles start at contract version 1; existing saves without onboarding metadata load as version 0 and remain untouched until a step is explicitly completed. Repeated completion returns false and preserves the original timestamp. No rewards or UI. Tests added but not run. Next: V2-05D profile privacy/preferences, preserving existing leaderboard privacy.

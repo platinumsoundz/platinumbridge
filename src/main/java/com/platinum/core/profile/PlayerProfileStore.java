@@ -20,6 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Base64;
 import java.util.Objects;
 import java.util.logging.Logger;
 
@@ -220,6 +221,34 @@ public final class PlayerProfileStore {
         } catch (IllegalArgumentException invalidLifecycle) {
             throw new IOException("Profile " + playerId + " has invalid lifecycle timestamps.", invalidLifecycle);
         }
+        long createdAt = yaml.getLong("lifecycle.created-at", 0L);
+        long firstJoinedAt = yaml.getLong("lifecycle.first-joined-at", 0L);
+        long lastJoinedAt = yaml.getLong("lifecycle.last-joined-at", 0L);
+        long lastSeenAt = yaml.getLong("lifecycle.last-seen-at", 0L);
+        try {
+            profile.restoreLifecycleTimestamps(createdAt, firstJoinedAt, lastJoinedAt, lastSeenAt);
+        } catch (IllegalArgumentException invalidLifecycle) {
+            throw new IOException("Profile " + playerId + " has invalid lifecycle timestamps.", invalidLifecycle);
+        }
+        ConfigurationSection onboarding = yaml.getConfigurationSection("onboarding.completed");
+        Map<String, Long> completedSteps = new LinkedHashMap<>();
+        if (onboarding != null) {
+            for (String encodedStepId : onboarding.getKeys(false)) {
+                try {
+                    String stepId = new String(Base64.getUrlDecoder().decode(encodedStepId), StandardCharsets.UTF_8);
+                    long timestamp = onboarding.getLong(encodedStepId, -1L);
+                    if (timestamp >= 0L) completedSteps.put(stepId, timestamp);
+                    else logger.warning("Ignoring invalid onboarding completion timestamp for " + playerId);
+                } catch (IllegalArgumentException invalidKey) {
+                    logger.warning("Ignoring invalid encoded onboarding step ID in profile " + playerId);
+                }
+            }
+        }
+        try {
+            profile.restoreOnboardingState(yaml.getInt("onboarding.version", 0), completedSteps);
+        } catch (IllegalArgumentException invalidOnboarding) {
+            throw new IOException("Profile " + playerId + " has invalid onboarding state.", invalidOnboarding);
+        }
         return new ProfileLoadResult(profile,
                 file.equals(backup) ? ProfileLoadResult.Origin.BACKUP : ProfileLoadResult.Origin.PRIMARY);
     }
@@ -301,6 +330,12 @@ public final class PlayerProfileStore {
         yaml.set("lifecycle.first-joined-at", profile.firstJoinedAtMillis());
         yaml.set("lifecycle.last-joined-at", profile.lastJoinedAtMillis());
         yaml.set("lifecycle.last-seen-at", profile.lastSeenAtMillis());
+        yaml.set("onboarding.version", profile.onboardingVersion());
+        profile.completedOnboardingSteps().forEach((timestamp, stepId) -> {
+            String encodedStepId = Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(stepId.getBytes(StandardCharsets.UTF_8));
+            yaml.set("onboarding.completed." + encodedStepId, timestamp);
+        });
         yaml.set("progression.experience", profile.experience());
         yaml.set("progression.level", profile.level());
         yaml.set("progression.unlocked-abilities", new java.util.ArrayList<>(profile.unlockedAbilities()));

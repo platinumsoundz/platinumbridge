@@ -772,3 +772,6 @@ Initial findings include overlapping skill-XP award paths between progression ga
 
 
 > **V2-05B — Profile lifecycle metadata (2026-11-12):** Source implemented: schema 7 adds created/first-join/last-join/last-seen timestamps; schemas 0–6 default these to zero. Added explicit load origins NEW/PRIMARY/BACKUP/ALREADY_LOADED while retaining the old load API. Profile join/leave records timestamps and persists them. Storage errors remain exceptions and cannot become first-join events. Added source tests for origin classification, timestamp round-trip and legacy schema defaults. Verification pending; no build/test or live server run. Next: V2-05C versioned idempotent onboarding progress, with rewards explicitly excluded until separately designed.
+
+
+> **V2-05C — Versioned onboarding progress (2026-11-12):** Profile schema 8 adds onboarding contract version and a bounded map of completed step IDs to timestamps. New profiles start at version 1; legacy profiles default to version 0 with no invented completions. Completion is idempotent (first timestamp retained), step IDs are validated and capped, and the exposed map is immutable. No automatic rewards or player-facing flow yet. Tests added; verification pending.

@@ -146,6 +146,52 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void onboardingProgressIsVersionedIdempotentAndPersisted() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        assertEquals(1, profile.onboardingVersion());
+        assertTrue(profile.completeOnboardingStep("welcome.viewed", 1_700_000_000_000L));
+        assertFalse(profile.completeOnboardingStep("welcome.viewed", 1_800_000_000_000L));
+        assertEquals(1_700_000_000_000L,
+                profile.completedOnboardingSteps().get("welcome.viewed"));
+        assertThrows(UnsupportedOperationException.class,
+                () -> profile.completedOnboardingSteps().put("profile.reviewed", 10L));
+        store().save(profile);
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(1, restored.onboardingVersion());
+        assertTrue(restored.isOnboardingStepComplete("welcome.viewed"));
+        assertEquals(1_700_000_000_000L,
+                restored.completedOnboardingSteps().get("welcome.viewed"));
+    }
+
+    @Test
+    void legacyProfilesStartAtOnboardingVersionZeroWithoutInventedCompletions() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        YamlConfiguration legacy = new YamlConfiguration();
+        legacy.set("schema-version", 7);
+        legacy.set("player-uuid", playerId.toString());
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"), legacy.saveToString());
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(0, restored.onboardingVersion());
+        assertTrue(restored.completedOnboardingSteps().isEmpty());
+    }
+
+    @Test
+    void rejectsInvalidOnboardingStepIdsAndNegativeTimestamps() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertThrows(IllegalArgumentException.class,
+                () -> profile.completeOnboardingStep("not a valid id", 10L));
+        assertThrows(IllegalArgumentException.class,
+                () -> profile.completeOnboardingStep("welcome.viewed", -1L));
+        assertThrows(IllegalArgumentException.class,
+                () -> profile.setOnboardingVersion(-1));
+    }
+
+    @Test
     void roundTripsSchemaSixOwnershipInstancesAndExactCounters() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile profile = new PlayerProfile(playerId);
