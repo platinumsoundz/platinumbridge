@@ -475,3 +475,43 @@ The same principle should apply to future class, subclass, attribute, ability an
 **Phase 2 progress estimate: 25%.** The source audit now covers the main progression reward families, their transaction paths, derived-stat calculations, selected gameplay consumers, menu/HUD presentation, catalogue discrepancies and the existing unit-test source coverage.
 
 Still open: repository-wide consumer search, complete reward ownership and anti-farm matrix, final attribute model, configurable skill/build definitions, classes/subclasses, prestige/overflow policy, offline leaderboard policy, complete player journey and acceptance mapping. No builds or tests were executed.
+
+
+## 12. Follow-up source pass — classes, content definitions and progression caps
+
+### Classes and subclasses
+
+The inspected source inventory contains no dedicated class/subclass/multiclass service or class definition catalogue. The current player progression model is built from:
+- Overall Platinum level.
+- Independent configured skills.
+- A fixed character build tree.
+- One fixed specialisation choice (Vanguard, Scout or Artisan).
+- Independent professions.
+- Configured level-gated abilities.
+
+The generic content registry currently defines content kinds ITEM, BLOCK, ENTITY, VEHICLE, EFFECT, SLEEVE and OTHER. It supports numeric attributes, tags and namespaced extension references, but this does not constitute a class, subclass or skill-tree authoring system.
+
+**Design requirement:** classes should be an optional layer above the shared character profile, skill, build and ability foundations. A class definition should declare role, starting identity, allowed/bonus skills, class tree, unlocks, ability loadout, equipment restrictions (if any), progression curve, respec/change rules and versioned migration. A class should not duplicate the player's overall XP or replace the shared profile. Multiclassing remains an explicit undecided option, not an assumed feature.
+
+### Configurable skill definitions
+
+The active skill module currently loads a list of skill IDs from `core.skills.catalogue`, plus one shared XP curve. The service stores independent XP and levels by skill ID. It does not load per-skill display metadata, descriptions, icons, reward-source definitions, caps, specialisations or skill-tree branches from content definitions.
+
+**Design requirement:** evolve the simple ID list into a validated skill definition catalogue, while preserving existing IDs and profile counters. Definitions should include display metadata, category, XP curve override (optional), reward sources, progression cap, attribute links and optional unlock/tree references. The catalogue must validate all award hooks at startup and explain disabled or unknown hooks without repeated runtime errors.
+
+### Maximum-level and XP overflow policy
+
+Overall progression and skill progression cap the displayed level, but cumulative XP can continue increasing after the configured maximum level is reached. Existing tests cover the maximum-level snapshot, not the final policy for excess XP.
+
+Prestige currently awards one milestone at the configured maximum level without resetting level or XP. Because it records the maximum level as the last awarded level, the current fixed-cap method does not provide a repeatable prestige loop.
+
+**Decision required before implementation:**
+- Overall XP after cap: discard, bank separately, retain as lifetime XP, or convert to prestige progress.
+- Skill XP after cap: discard, retain as lifetime skill XP, or use a separate mastery tier.
+- Prestige: no reset, full/partial reset, or separate prestige progression; define exactly which profile fields and build choices persist.
+- Prestige rewards: cosmetic, titles, permanent small bonuses, access unlocks or other rewards; avoid uncapped power creep.
+- Level and skill caps: server-wide defaults with optional per-world/profile overrides, or fixed global caps.
+
+### Updated Phase 2 status
+
+**Phase 2 progress estimate remains 25%.** This pass adds the class/content-definition and maximum-level policy gaps to the blueprint. No implementation or verification work was performed.
