@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Status:** Source-level audit of central menu routing and high-impact actions; runtime GUI acceptance remains paused.
+**Status:** Source-level menu/permission review complete for the supported current scope; runtime GUI acceptance remains paused.
 
 ## Central menu and access-key protection
 
@@ -36,11 +36,11 @@
 
 ## Remaining gaps / disposition
 
-- Bestiary and biome pages are still read-only summaries; full journal/map interactions are not implemented.
-- Mount selection, traversal and vehicle registry controls remain incomplete; unsupported controls must stay hidden or Coming Soon.
-- Marketplace and guild-bank workflows require the separate Batch 19 service audit and recovery acceptance.
-- Some legacy settings handlers use local rollback code rather than the common transaction helper; these should be unified only where doing so does not alter live semantics.
-- Full GUI click-through, permission matrix and Bedrock input acceptance require the paused disposable-server verification phase.
+- Bestiary and biome pages intentionally remain read-only summaries; interactive journal/map content is future content scope, and the cards say so rather than presenting dead actions.
+- Batch 14 now supplies the supported companion roster/stable/retrieve, owner mount and starter-minecart deploy/store workflows. Advanced traversal, remote recovery and extra vehicle types are explicitly deferred in `BATCH_14_COMPLETION.md`.
+- Marketplace and guild-bank source paths are reviewed in `BATCH_19_SOURCE_AUDIT.md`; restart, transaction and runtime acceptance remain paused.
+- Some legacy settings handlers retain local rollback blocks. Unifying them is deferred because changing their semantics without runtime tests would add risk; the shared helper covers the audited high-impact settings.
+- Full GUI click-through, role matrix and Bedrock input acceptance are verification tasks for the paused disposable-server phase.
 
 ## Verification boundary
 
