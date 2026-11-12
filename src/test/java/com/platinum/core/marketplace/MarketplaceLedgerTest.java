@@ -165,6 +165,28 @@ class MarketplaceLedgerTest {
     }
 
     @Test
+    void corruptPrimaryIsArchivedBeforeKnownGoodBackupIsRestored() throws Exception {
+        UUID seller = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.IRON_INGOT));
+        ledger.activate(id);
+        Files.writeString(file, "listings: [damaged primary snapshot");
+        String damaged = Files.readString(file);
+
+        MarketplaceLedger recovered = new MarketplaceLedger(file);
+
+        assertEquals(MarketplaceLedger.ListingState.ACTIVE, recovered.listing(id).state());
+        try (var files = Files.list(temporaryDirectory)) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("marketplace.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, Files.readString(archive));
+        }
+    }
+
+    @Test
     void recoveryBackupRetainsSettlementReservationAcrossPrimaryCorruption() throws Exception {
         UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
         String id = UUID.randomUUID().toString();
