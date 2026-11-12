@@ -79,7 +79,7 @@ public final class UIService implements AutoCloseable {
                                 BarColor color, BarStyle style, int priority, long durationTicks) {
         requirePrimaryThread();
         if (closed || player == null || !player.isOnline() || durationTicks < 1
-                || ownerId == null || ownerId.isBlank()
+                || ownerId == null || ownerId.isBlank() || ownerId.length() > 64
                 || !channelEnabled(UIChannel.BOSS_BAR)) return false;
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(color, "color");
@@ -88,9 +88,9 @@ public final class UIService implements AutoCloseable {
         long expiresAt = now + Math.min(durationTicks, MAX_TRANSIENT_LEASE_TICKS) * 50_000_000L;
         BossRequest request = new BossRequest(ownerId, text,
                 Math.max(0.0D, Math.min(1.0D, progress)), color, style, priority, expiresAt, now);
-        if (ownerId.length() > 64) return false;
         Map<String, BossRequest> requests = bossRequests.computeIfAbsent(
                 player.getUniqueId(), ignored -> new LinkedHashMap<>());
+        requests.values().removeIf(existing -> existing.expiresAtNanos <= now);
         if (!requests.containsKey(ownerId) && requests.size() >= MAX_TRANSIENT_OWNERS_PER_CHANNEL) return false;
         if (!plugin.getConfig().getBoolean("core.hud.boss-bars.arbitration", true)) {
             requests.clear();

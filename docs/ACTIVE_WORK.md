@@ -812,3 +812,14 @@ Initial findings include overlapping skill-XP award paths between progression ga
 - Repository-wide caller inventory is still in progress; the confirmed callers inspected so far include UIService, HudModule, MovementAbilityModule, AerialTraversalModule, MobBehaviourModule, MobProfileModule, SurvivalModule, BossPhaseListener and TeleportCountdownService.
 - Verification: tests authored but not run; no Java 25 build or Paper/Java/Bedrock runtime acceptance yet. No MineKeep changes, merge or release.
 - Next: complete the remaining Java-source display-call scan, migrate any remaining Platinum-owned direct transient calls, then run tests/build when a Java 25 runner is available.
+
+
+## V2-06C2 continuation — complete main-source scan and registry edge case (2026-11-12)
+
+- Completed a line-level scan of all **262 Java files under src/main/java** on the active branch for direct transient display APIs and related coordinator calls.
+- No additional Platinum-owned raw action-bar/title/boss-bar send sites were found outside the existing UIService coordinator and the migrated wrapper/delegation paths. The remaining matches are expected calls through UIService/HudModule ownership methods, not separate raw display implementations. Ordinary chat sendMessage feedback is intentionally outside this transient-channel migration.
+- The scan also reconfirmed the known migrated paths in movement, aerial traversal, mob behaviour/profile, survival, boss phase and teleport countdown code. Scoreboard/sidebar/nameplate and vanilla XP surfaces remain separate and untouched.
+- Fixed a boss-bar registry edge case: owner IDs longer than 64 characters are now rejected before a per-player request map is allocated; expired boss-bar requests are pruned before checking the 32-owner capacity, so stale requests cannot temporarily block a new owner.
+- Added a ninth pure registry test proving expired owners release capacity for new requests. The suite now covers replacement, owner-isolated removal, capacity, expiry/fallback, priority, recency and deterministic tie-break behaviour.
+- **Not yet complete:** service-level tests against MockBukkit, Java 25 Gradle build/test, Paper runtime, Java/Bedrock UX and live server acceptance. No merge, release or MineKeep changes.
+- **Exact next step:** add service lifecycle tests for action-bar/title/boss-bar owner cleanup, feature toggles, expiry rendering and compatibility wrappers; then run `./gradlew --no-daemon clean test build` on a Java 25 runner.
