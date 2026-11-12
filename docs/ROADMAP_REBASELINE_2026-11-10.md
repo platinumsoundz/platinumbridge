@@ -1,9 +1,10 @@
 # PlatinumBridge — Roadmap Rebaseline
 
-**Rebaseline date:** 2026-11-10  
-**Branch:** `feature/standalone-core`  
-**Baseline commit:** `457b0f4e92a26a366ed5f310a6590d8a10585e2d`  
-**Status:** Source baseline and automated build/test baseline confirmed; Paper runtime and feature acceptance remain outstanding.
+**Original rebaseline:** 2026-11-10  
+**Updated:** 2026-11-12  
+**Working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Source base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
+**Status:** This remains the current 28-batch planning authority. The Owner reopened Batch 14 and has paused all build/runtime work while the supported Batch 14 and remaining Batch 18/19 source backlog are completed. The earlier successful build/test at `457b0f4` is historical baseline evidence only; no current-head build/test is claimed.
 
 This document is the current planning authority for work after the existing source batches. It supersedes the remaining-batch sequencing in the older phased roadmap and stale progress statements in historical handovers. Historical batch records remain useful for what was originally intended and delivered; use this document for what happens next.
 
@@ -17,7 +18,7 @@ PlatinumBridge remains one standalone Paper plugin with internally separated mod
 - Keep specialist infrastructure (permissions, rollback/block history, world editing, proxy/protocol translation and hosting) where it is safer. Integrate rather than claim unproven replacements.
 - Java is the first acceptance target. Bedrock support is delivered through capability-aware presentation and the existing Geyser/Floodgate route; do not assume Java menus or assets automatically work on Bedrock.
 - The 5 Sleeves remains isolated as its own profile/content package and stays disabled on ordinary PlatinumSurvival.
-- Batch 14 — companions, mounts, traversal and vehicles — remains ON HOLD. It is not silently folded into another batch.
+- Batch 14 — companions, mounts, traversal and vehicles — was reopened by the Owner on 2026-11-12. Its supported first source slice is now source-complete; advanced abilities, remote recovery and additional vehicle types are explicitly deferred in `BATCH_14_COMPLETION.md`.
 - Design toward 100–300 concurrent players, but treat this as a measured capacity target, not a promise about the current host.
 - No merge, release, MineKeep deployment, live configuration change, player-data migration, legacy-plugin removal or paid service activation without explicit approval.
 
@@ -26,20 +27,23 @@ PlatinumBridge remains one standalone Paper plugin with internally separated mod
 | Area | Current evidence |
 |---|---|
 | Source batches 0–13 | Source scope complete for documented boundaries |
-| Batch 14 | ON HOLD / deferred |
+| Batch 14 | Supported companion/mount/starter-vehicle source slice complete; advanced extensions deferred; verification paused |
 | Batch 15 | Initial quest, exploration, dungeon and activity engine/content scope source-complete |
 | Batch 16 | Social, property, moderation, mailbox, guild bank and teleport-request integration source-complete |
+| Batch 17 | Paper/JAR verification gate; paused by Owner instruction |
+| Batch 18 | Menu/permission source audit; runtime journey acceptance paused |
+| Batch 19 | Persistence/economy source audit; crash/restart acceptance paused |
 | Gradle clean build | Passed on the current branch after pulling commit `457b0f4` |
 | Automated tests | Full Gradle test task passed in the same user-run `clean build` |
 | JAR packaging task | Gradle `jar` task passed; artifact has not yet been independently inspected or checksummed |
-| Static menu audit | 51 declared menu pages; all 51 have a click-dispatch case in `PlatinumMenu` |
+| Static menu audit | 52 declared menu pages; all 52 have a click-dispatch case in `PlatinumMenu` |
 | Permission descriptor | Admin and developer default to OP; moderator and granular moderator nodes default false; VIP is not granted admin/developer capability |
 | Paper runtime | Not yet verified on a disposable Paper server |
 | Java/Bedrock acceptance | Not yet verified on actual clients |
 | MineKeep compatibility | Not yet verified; no live server change made |
 | Performance / recovery drills | Not yet verified |
 
-The user-provided Gradle result is the evidence for build/test success. The repository-side checks above are static inspections, not runtime proof. The full test suite contains 82 test classes at this baseline; the successful Gradle test task is the execution evidence.
+The user-provided Gradle result is the evidence for build/test success at the historical `457b0f4` baseline. The repository-side checks above are static inspections, not runtime proof. The full test suite contained 82 test classes at that baseline. The Owner has since explicitly paused further builds; later source commits are unverified.
 
 ## Revised phases and remaining batches
 
@@ -49,8 +53,8 @@ The user-provided Gradle result is the evidence for build/test success. The repo
 
 | Batch | Focus | Scope and exit conditions |
 |---|---|---|
-| **17 — Paper runtime and lifecycle acceptance** | First disposable test candidate | Inspect the built JAR contents, descriptor and dependencies; boot on a disposable Paper version matching the declared API; verify enable/disable/restart, clean logs, module readiness, commands, menu opening, profile creation/save/reload and safe defaults. Record exact server and Java versions. No MineKeep deployment. |
-| **18 — Player/staff journey and UI acceptance** | Make existing systems feel like one product | Walk all 51 menu pages and every visible action; test back/close, pagination, item protection, permission changes, moderator hierarchy, VIP boundaries, guild roles/bank, mail, teleport requests, properties, quests, marketplace, survival and staff diagnostics. Fix defects discovered; do not add unrelated feature scope. |
+| **17 — Paper runtime and lifecycle acceptance** | First disposable test candidate | After the Owner reopens verification, run the clean build/tests, inspect the JAR contents/descriptor/dependencies, boot disposable Paper and verify enable/disable/restart, logs, module readiness, commands, menu opening and profile save/reload. Record exact server/Java versions. No MineKeep deployment. |
+| **18 — Player/staff journey and UI acceptance** | Make existing systems feel like one product | Walk all 52 menu pages and every visible action; test back/close, pagination, item protection, permission changes, moderator hierarchy, VIP boundaries, guild roles/bank, mail, teleport requests, properties, quests, marketplace, survival and staff diagnostics. Fix defects discovered; do not add unrelated feature scope. |
 | **19 — Persistence, economy and legacy coexistence drills** | Prove the high-risk paths | Disposable restart/crash/backup/restore tests for profiles, economy journals, marketplace settlement/mailbox, guild treasury, event/encounter state and moderation records. Verify duplicate/retry/rollback cases. Confirm per-feature legacy ownership and adapter behaviour without removing legacy plugins. |
 
 **Phase exit:** private candidate has a traceable JAR/checksum, disposable Paper boot evidence, a passed acceptance checklist, recovery evidence and a rollback plan. This is not public release approval.
@@ -111,4 +115,4 @@ Every batch must include, where relevant:
 
 ## Immediate next action
 
-Do not start Batch 22 or new gameplay features yet. First complete Batch 17's disposable Paper/JAR inspection and capture the exact deprecation warning list; then proceed through the acceptance batches in order.
+Do not start Batch 22 or a new feature batch yet. The Owner has paused Batch 17 build/JAR/Paper verification. Continue source-only work until Batch 14's supported scope and the remaining Batch 18/19 source gaps are fixed or explicitly dispositioned. Then ask the Owner to reopen Batch 17 verification; complete Batches 17–21 before beginning the Batch 22 The 5 Sleeves expansion.

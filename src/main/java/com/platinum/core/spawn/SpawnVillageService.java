@@ -243,11 +243,19 @@ public final class SpawnVillageService implements Listener {
                 plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
                 (float)plugin.getConfig().getDouble(path+"pitch"));
         if(!region.contains(target)||!safeSpawnLocation(target))return false;
-        return player.teleport(target);
+        return plugin.getTeleportCountdownService().begin(player, target,
+                "§aYou arrived at the Platinum Survival hub.",
+                () -> safeSpawnLocation(target), null);
     }
 
     private boolean safeSpawnLocation(Location location){
-        if(location==null||location.getWorld()==null||!location.getWorld().getWorldBorder().isInside(location))return false;
+        if(location==null||location.getWorld()==null)return false;
+        World world=location.getWorld();
+        if(!SpawnVillageSafetyRules.isValidArrivalPosition(location.getX(),location.getY(),location.getZ(),
+                world.getMinHeight(),world.getMaxHeight()))return false;
+        // Never load a chunk merely to validate a configured arrival point.
+        if(!world.isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4)
+                ||!world.getWorldBorder().isInside(location))return false;
         Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
         return feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()
                 &&!floor.isPassable()&&!floor.isLiquid()

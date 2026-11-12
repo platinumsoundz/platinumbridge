@@ -2,6 +2,7 @@ package com.platinum.core.profile;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -21,6 +22,74 @@ class PlayerProfileStoreTest {
 
     private PlayerProfileStore store() {
         return new PlayerProfileStore(temporaryDirectory, Logger.getLogger("profile-store-test"));
+    }
+
+
+    @Test
+    void rejectsProfileDirectoryInsideSymlinkedParent() throws Exception {
+        Path real = temporaryDirectory.resolve("real-data");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-data");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        PlayerProfileStore unsafe = new PlayerProfileStore(linked, Logger.getLogger("profile-store-test"));
+        assertThrows(IOException.class, () -> unsafe.load(UUID.randomUUID()));
+        assertFalse(Files.exists(real.resolve("profiles")));
+    }
+
+    @Test
+    void recoversFromSymlinkedPrimaryWithoutReadingOrRotatingItsTarget() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve(playerId + ".yml");
+        Path backup = directory.resolve(playerId + ".yml.bak");
+        Path outside = temporaryDirectory.resolve("outside-profile.yml");
+        Files.writeString(outside, "external profile data must remain untouched");
+        YamlConfiguration knownGood = new YamlConfiguration();
+        knownGood.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
+        knownGood.set("player-uuid", playerId.toString());
+        knownGood.set("progression.experience", 80L);
+        Files.writeString(backup, knownGood.saveToString());
+        try {
+            Files.createSymbolicLink(primary, outside);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertEquals(80L, store().load(playerId).experience());
+        PlayerProfile replacement = new PlayerProfile(playerId);
+        replacement.setExperience(120L);
+        store().save(replacement);
+
+        assertEquals("external profile data must remain untouched", Files.readString(outside));
+        assertEquals(120L, new PlayerProfileStore(temporaryDirectory, Logger.getLogger("profile-store-test"))
+                .load(playerId).experience());
+        assertFalse(Files.isSymbolicLink(primary));
+    }
+
+    @Test
+    void oversizedPrimaryRecoversOnlyFromABoundedBackup() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.write(directory.resolve(playerId + ".yml"),
+                new byte[(int) PlayerProfileStore.MAX_FILE_BYTES + 1]);
+        Path backup = directory.resolve(playerId + ".yml.bak");
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
+        yaml.set("player-uuid", playerId.toString());
+        yaml.set("progression.experience", 175L);
+        Files.writeString(backup, yaml.saveToString());
+
+        assertEquals(175L, store().load(playerId).experience());
+        assertFalse(PlayerProfileStore.isValidProfileFile(
+                directory.resolve(playerId + ".yml"), playerId));
     }
 
     @Test
@@ -248,6 +317,31 @@ class PlayerProfileStoreTest {
         assertFalse(PlayerProfileStore.isValidProfileFile(damaged, playerId));
     }
 
+
+    @Test
+    void refusesSymbolicLinkPrimaryAndBackupFiles() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path outside = temporaryDirectory.resolve("outside-profile.yml");
+        Files.writeString(outside, "schema-version: 6\nplayer-uuid: " + playerId + "\n");
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve(playerId + ".yml");
+        Path backup = directory.resolve(playerId + ".yml.bak");
+
+        try {
+            Files.createSymbolicLink(primary, outside);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class, () -> store().load(playerId));
+
+        Files.delete(primary);
+        Files.createSymbolicLink(backup, outside);
+        assertThrows(IOException.class, () -> store().load(playerId));
+        assertFalse(PlayerProfileStore.isValidProfileFile(backup, playerId));
+    }
+
     @Test
     void migratesOnlyLegacyCountersThatAreExactlyRepresentableAsDoubles() {
         assertTrue(PlayerProfileStore.isSafelyMigratableLegacyCounter(9_007_199_254_740_992D));
@@ -304,6 +398,27 @@ class PlayerProfileStoreTest {
         assertEquals(2, restored.level());
         assertEquals(125L, restored.longStatistic("skills.mining.experience"));
         assertEquals(2L, restored.longStatistic("skills.mining.level"));
+    }
+
+
+    @Test
+    void roundTripsDurableCompanionEntityIdentityAndState() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        UUID entityId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        var companion = com.platinum.core.adventure.CompanionRoster.register(
+                profile, entityId, "WOLF", 3);
+        com.platinum.core.adventure.CompanionRoster.setState(profile, companion.instanceId(),
+                com.platinum.core.adventure.CompanionRoster.State.STABLED);
+        store().save(profile);
+
+        PlayerProfile restored = store().load(playerId);
+        var restoredCompanion = com.platinum.core.adventure.CompanionRoster
+                .findByEntityId(restored, entityId).orElseThrow();
+
+        assertEquals(companion.instanceId(), restoredCompanion.instanceId());
+        assertEquals("stabled", restoredCompanion.metadata().get("state"));
+        assertEquals(0, com.platinum.core.adventure.CompanionRoster.activeCount(restored));
     }
 
 }

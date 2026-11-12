@@ -17,7 +17,7 @@ PlatinumBridge is the shared gameplay and integration foundation for **Platinum 
 
 The intended delivery is **one plugin JAR with internally separated modules**. This is an active development project, not a published or production-ready release.
 
-> **Current status (2026-11-10):** Source batches 0–13 and 15–16 are complete for their documented boundaries; Batch 14 (companions/vehicles) remains on hold. The baseline clean Gradle build and full test run passed at commit `457b0f4`. Batch 17's menu-entry fixes and benchmark are committed, but current-head build/JAR/Paper acceptance remains open. Batch 18 has started: staff configuration changes now use a rollback-safe save transaction with focused tests added, but not yet executed. Full player/staff journey acceptance remains open. Batch 19's persistence/coexistence source audit has also begun, including validated moderation backup recovery, forced atomic writes and eight focused tests; restart and recovery drills remain outstanding. Do not install on the live MineKeep server. See [Batch 17 Progress](docs/BATCH_17_PROGRESS.md), [Batch 18 Progress](docs/BATCH_18_PROGRESS.md), [Batch 19 Progress](docs/BATCH_19_PROGRESS.md), [Current Plugin Benchmark](docs/PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md), [Checkpoint Snapshot](docs/CHECKPOINT_SNAPSHOT_2026-11-10.md) and [Roadmap Rebaseline](docs/ROADMAP_REBASELINE_2026-11-10.md).
+> **Current status (2026-11-12):** The Owner reopened Batch 14 and requested its supported companion/mount/vehicle source work plus all remaining Batch 18/19 source backlog before a fresh feature batch. Current work is on `work/batch-14-and-source-backlog-2026-11-12`, based on `feature/standalone-core` at `df4eee8`. Batch 14's supported source slice is complete: durable companion roster/stable/retrieve, owner mounting, rename, opt-in XP progression, claim-aware spawning and safe nearby starter-minecart storage. Advanced extensions are explicitly deferred. Batch 18 source review is complete for all 52 menu routes and permission/action boundaries. Batch 19 source review and selected recovery fixes are complete for community, treasury, trade and marketplace paths. Focused tests are source-only and unexecuted. **Batch 17 build/JAR/Paper verification remains on hold by Owner instruction.** Do not install on MineKeep. See [Active Work](docs/ACTIVE_WORK.md), [Batch 14 Progress](docs/BATCH_14_PROGRESS.md), [Batch 14 Completion](docs/BATCH_14_COMPLETION.md), [Batch 18 Audit](docs/BATCH_18_SOURCE_AUDIT.md), [Batch 19 Audit](docs/BATCH_19_SOURCE_AUDIT.md), and [Gameplay Feature Checklist Audit](docs/GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md).
 
 ---
 
@@ -31,7 +31,7 @@ The intended delivery is **one plugin JAR with internally separated modules**. T
 | Delivery | One PlatinumBridge plugin JAR |
 | Primary player interface | Nether Star menu and shared GUI framework |
 | Development source of truth | Private GitHub repository |
-| Active branch | `feature/standalone-core` |
+| Active branch | `work/batch-14-and-source-backlog-2026-11-12` (source-only working branch) |
 | First target | Platinum Survival |
 | Future profile | The 5 Sleeves, isolated and disabled by default |
 | Client support | Java first, Bedrock through the host's Geyser/Floodgate route and platform-specific presentation where required |

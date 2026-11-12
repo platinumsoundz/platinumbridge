@@ -107,6 +107,43 @@ class ModerationStoreTest {
         assertEquals("bad: [primary", Files.readString(primary.toPath()).trim());
     }
 
+    @Test
+    void rejectsSymlinkedPrimaryAndTemporaryPaths() throws Exception {
+        File target = file("target.yml");
+        writeYaml(target, "safe", "yes");
+        Path primaryLink = directory.resolve("primary-link.yml");
+        Files.createSymbolicLink(primaryLink, target.toPath().getFileName());
+        assertThrows(IOException.class, () -> ModerationStore.load(primaryLink.toFile()));
+
+        File primary = file("temporary-link.yml");
+        Path temporaryLink = directory.resolve("temporary-link.yml.tmp");
+        Files.createSymbolicLink(temporaryLink, target.toPath().getFileName());
+        YamlConfiguration next = new YamlConfiguration();
+        next.set("safe", true);
+        assertThrows(IOException.class, () -> ModerationStore.save(primary, next));
+    }
+
+    @Test
+    void rejectsSymlinkedParentDirectories() throws Exception {
+        Path real = directory.resolve("real");
+        Files.createDirectory(real);
+        Path linked = directory.resolve("linked");
+        Files.createSymbolicLink(linked, real.getFileName());
+
+        assertFalse(ModerationStore.isSafePath(linked.resolve("moderation.yml")));
+        assertThrows(IOException.class, () -> ModerationStore.load(linked.resolve("moderation.yml").toFile()));
+    }
+
+    @Test
+    void rejectsOversizedModerationFilesBeforeYamlParsing() throws Exception {
+        File primary = file("oversized.yml");
+        try (var output = Files.newOutputStream(primary.toPath())) {
+            output.write(new byte[8 * 1024 * 1024 + 1]);
+        }
+
+        assertThrows(IOException.class, () -> ModerationStore.load(primary));
+    }
+
     private File file(String name) {
         return directory.resolve(name).toFile();
     }

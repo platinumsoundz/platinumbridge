@@ -7,10 +7,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,21 +21,17 @@ final class ShopSaleLedger {
     private static final int MAX_LINES = 41;
 
     private final Path file;
+    private final ShopLedgerPersistence persistence;
     private final YamlConfiguration data = new YamlConfiguration();
 
     ShopSaleLedger(Path file) throws IOException {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
-        Files.createDirectories(this.file.getParent());
-        if (Files.isRegularFile(this.file)) {
-            if (Files.size(this.file) > 32L * 1024L * 1024L) {
-                throw new IOException("Shop sale ledger exceeds its 32 MiB safety limit.");
-            }
-            try {
-                data.load(this.file.toFile());
-                validate();
-            } catch (InvalidConfigurationException | RuntimeException invalid) {
-                throw new IOException("Shop sale ledger is invalid; refusing to discard receipts.", invalid);
-            }
+        this.persistence = new ShopLedgerPersistence(this.file, "shop sale ledger");
+        try {
+            data.loadFromString(persistence.load().saveToString());
+            validate();
+        } catch (InvalidConfigurationException | RuntimeException invalid) {
+            throw new IOException("Shop sale ledger is invalid; refusing to discard receipts.", invalid);
         }
     }
 
@@ -191,18 +184,7 @@ final class ShopSaleLedger {
     }
 
     private void persist() throws IOException {
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        Files.writeString(temporary, data.saveToString(), StandardCharsets.UTF_8);
-        try {
-            try {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (IOException failure) {
-            Files.deleteIfExists(temporary);
-            throw failure;
-        }
+        persistence.save(data);
     }
 
     enum State { PREPARED, APPLIED, COMPLETE, CANCELLED }

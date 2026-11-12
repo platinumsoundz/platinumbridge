@@ -184,6 +184,33 @@ class ConfigSchemaTest {
     }
 
     @Test
+    void validatesCompanionProgressionSettingsAndDefaults() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.adventure.pets.progression.enabled", "sometimes");
+        config.set("core.adventure.pets.progression.xp-per-kill", 0L);
+        config.set("core.adventure.pets.progression.experience-per-level", 1L);
+        config.set("core.adventure.pets.progression.maximum-level", 101);
+        config.set("core.adventure.pets.progression.range-blocks", 99);
+
+        var issues = ConfigSchema.validate(config);
+
+        assertEquals(5, issues.size());
+        assertFalse(config.getBoolean("core.adventure.pets.progression.enabled"));
+        assertEquals(5L, config.getLong("core.adventure.pets.progression.xp-per-kill"));
+        assertEquals(100L, config.getLong("core.adventure.pets.progression.experience-per-level"));
+        assertEquals(20, config.getInt("core.adventure.pets.progression.maximum-level"));
+        assertEquals(12, config.getInt("core.adventure.pets.progression.range-blocks"));
+
+        YamlConfiguration safe = new YamlConfiguration();
+        safe.set("core.adventure.pets.progression.enabled", false);
+        safe.set("core.adventure.pets.progression.xp-per-kill", 5L);
+        safe.set("core.adventure.pets.progression.experience-per-level", 100L);
+        safe.set("core.adventure.pets.progression.maximum-level", 20);
+        safe.set("core.adventure.pets.progression.range-blocks", 12);
+        assertTrue(ConfigSchema.validate(safe).isEmpty());
+    }
+
+    @Test
     void acceptsSafeDisabledAdventureAndVehicleDefaults() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.adventure.enabled", false);

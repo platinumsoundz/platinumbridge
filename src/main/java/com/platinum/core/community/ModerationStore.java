@@ -15,11 +15,17 @@ import java.nio.file.StandardCopyOption;
  * A damaged primary is never copied over the last known-good backup.
  */
 public final class ModerationStore {
+    private static final long MAXIMUM_FILE_BYTES = 8L * 1024L * 1024L;
+
     private ModerationStore() { }
 
     public static YamlConfiguration load(File primary) throws IOException {
-        Path primaryPath = primary.toPath();
+        Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
+        if (!isSafeParentPath(primaryPath) || !isSafePath(backupPath)
+                || !isSafePath(temporaryPath(primaryPath)) || !isSafePath(restoreTemporaryPath(primaryPath))) {
+            throw new IOException("Moderation storage paths are unsafe.");
+        }
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             if (!Files.exists(backupPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return new YamlConfiguration();
             YamlConfiguration recovered = loadFile(backupPath);
@@ -49,22 +55,33 @@ public final class ModerationStore {
      * A corrupt primary therefore cannot destroy a valid recovery copy.
      */
     public static void rotateBackup(File primary) throws IOException {
-        Path primaryPath = primary.toPath();
-        if (!Files.exists(primaryPath)) return;
-        loadFile(primaryPath);
+        Path primaryPath = primary.toPath().toAbsolutePath().normalize();
         Path backupPath = backupPath(primaryPath);
+        if (!isSafePath(primaryPath) || !isSafePath(backupPath)) {
+            throw new IOException("Moderation primary or backup path is unsafe.");
+        }
+        if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        loadFile(primaryPath);
         Files.createDirectories(backupPath.getParent());
         Files.copy(primaryPath, backupPath, StandardCopyOption.REPLACE_EXISTING);
     }
 
     /** Writes a validated replacement through a forced temporary file. */
     public static void save(File primary, YamlConfiguration yaml) throws IOException {
-        Path primaryPath = primary.toPath();
+        Path primaryPath = primary.toPath().toAbsolutePath().normalize();
+        Path temporary = temporaryPath(primaryPath);
+        if (!isSafePath(primaryPath) || !isSafePath(backupPath(primaryPath))
+                || !isSafePath(temporary) || !isSafePath(restoreTemporaryPath(primaryPath))) {
+            throw new IOException("Moderation storage paths are unsafe.");
+        }
         Files.createDirectories(primaryPath.getParent());
         rotateBackup(primary);
-        Path temporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp");
+
         try {
             yaml.save(temporary.toFile());
+            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
+                throw new IOException("Moderation data exceeds the 8 MiB size limit.");
+            }
             forceFile(temporary);
             try {
                 Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
@@ -83,9 +100,48 @@ public final class ModerationStore {
         }
     }
 
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static Path temporaryPath(Path primary) {
+        return primary.resolveSibling(primary.getFileName() + ".tmp");
+    }
+
+    private static Path restoreTemporaryPath(Path primary) {
+        return primary.resolveSibling(primary.getFileName() + ".restore.tmp");
+    }
+
     private static YamlConfiguration loadFile(Path path) throws IOException {
-        if (!Files.isRegularFile(path) || Files.isSymbolicLink(path)) {
-            throw new IOException("Moderation data is not a regular file: " + path.getFileName());
+        if (!isSafePath(path) || !Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Moderation data is not a safe regular file: " + path.getFileName());
+        }
+        if (Files.size(path) > MAXIMUM_FILE_BYTES) {
+            throw new IOException("Moderation data exceeds the 8 MiB size limit.");
         }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
@@ -101,8 +157,11 @@ public final class ModerationStore {
     }
 
     private static void restoreBackup(Path backup, Path primary) throws IOException {
+        Path temporary = restoreTemporaryPath(primary);
+        if (!isSafeParentPath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Moderation restore paths are unsafe.");
+        }
         Files.createDirectories(primary.getParent());
-        Path temporary = primary.resolveSibling(primary.getFileName() + ".restore.tmp");
         try {
             Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
             try {

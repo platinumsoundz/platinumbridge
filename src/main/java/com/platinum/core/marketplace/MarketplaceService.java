@@ -62,6 +62,7 @@ public final class MarketplaceService implements Listener {
     public CreateResult createListing(Player seller, int sourceSlot, BigDecimal rawPrice,
                                       String rawCategory, long durationHours) {
         requirePrimaryThread();
+        if (!enabled()) return new CreateResult(false, null, "The marketplace is disabled.");
         if (seller == null || !seller.isOnline()) return new CreateResult(false, null, "You must be online.");
         if (sourceSlot < 0 || sourceSlot >= 36) return new CreateResult(false, null, "Choose an item from your main inventory.");
         BigDecimal price;
@@ -127,6 +128,7 @@ public final class MarketplaceService implements Listener {
 
     public PurchaseResult buyNow(Player buyer, String listingId) {
         requirePrimaryThread();
+        if (!enabled()) return new PurchaseResult(false, "The marketplace is disabled.");
         if (buyer == null || !buyer.isOnline()) return new PurchaseResult(false, "You must be online to buy.");
         MarketplaceLedger.Listing listing = ledger.listing(listingId);
         if (!available(listing, buyer)) return new PurchaseResult(false, "That listing is unavailable.");
@@ -135,7 +137,7 @@ public final class MarketplaceService implements Listener {
 
     public boolean offer(Player buyer, String listingId, BigDecimal rawAmount) {
         requirePrimaryThread();
-        if (buyer == null || !buyer.isOnline()) return false;
+        if (!enabled() || buyer == null || !buyer.isOnline()) return false;
         MarketplaceLedger.Listing listing = ledger.listing(listingId);
         if (!available(listing, buyer)) return false;
         BigDecimal amount;
@@ -167,6 +169,7 @@ public final class MarketplaceService implements Listener {
 
     public PurchaseResult acceptOffer(Player seller, String listingId, String offerId) {
         requirePrimaryThread();
+        if (!enabled()) return new PurchaseResult(false, "The marketplace is disabled.");
         if (seller == null || !seller.isOnline()) return new PurchaseResult(false, "You must be online.");
         MarketplaceLedger.Listing listing = ledger.listing(listingId);
         MarketplaceLedger.Offer offer = ledger.offer(listingId, offerId);
@@ -181,6 +184,7 @@ public final class MarketplaceService implements Listener {
 
     public boolean declineOffer(Player seller, String listingId, String offerId) {
         requirePrimaryThread();
+        if (!enabled()) return false;
         MarketplaceLedger.Listing listing = ledger.listing(listingId);
         if (listing == null || seller == null || !listing.seller().equals(seller.getUniqueId())) return false;
         try {
@@ -438,6 +442,10 @@ public final class MarketplaceService implements Listener {
         BigDecimal fee = gross.multiply(rate).setScale(2, RoundingMode.HALF_UP);
         if (fee.compareTo(gross) >= 0) fee = gross.subtract(new BigDecimal("0.01")).max(BigDecimal.ZERO);
         return fee;
+    }
+
+    private boolean enabled() {
+        return plugin.getConfig().getBoolean("core.marketplace.enabled", true);
     }
 
     private boolean available(MarketplaceLedger.Listing listing, Player buyer) {

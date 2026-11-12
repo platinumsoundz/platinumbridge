@@ -49,9 +49,12 @@ import com.platinum.core.profession.ProfessionModule;
 import com.platinum.core.spawn.SpawnVillageModule;
 import com.platinum.core.quest.QuestModule;
 import com.platinum.core.community.CommunityModule;
+import com.platinum.core.teleport.TeleportCountdownService;
 import com.platinum.core.property.PropertyModule;
 import com.platinum.core.adventure.AdventureModule;
 import com.platinum.core.vehicle.VehicleModule;
+import com.platinum.core.explorer.ExplorerModule;
+import com.platinum.core.explorer.AtlasCommand;
 import com.platinum.manager.MechanicsManager;
 import com.platinum.manager.RewardsManager;
 import com.platinum.command.PlatinumCommand;
@@ -121,6 +124,8 @@ public class Platinum extends JavaPlugin implements Listener {
     private PropertyModule propertyModule;
     private AdventureModule adventureModule;
     private VehicleModule vehicleModule;
+    private ExplorerModule explorerModule;
+    private TeleportCountdownService teleportCountdownService;
 
     @Override
     public void onEnable() {
@@ -209,7 +214,9 @@ public class Platinum extends JavaPlugin implements Listener {
                     com.platinum.core.marketplace.MarketplaceModule::new);
             adventureModule = moduleRegistry.registerSafely("adventure", AdventureModule::new);
             vehicleModule = moduleRegistry.registerSafely("vehicles", VehicleModule::new);
+            explorerModule = moduleRegistry.registerSafely("explorer", ExplorerModule::new);
             moduleRegistry.enableAll();
+            teleportCountdownService = new TeleportCountdownService(this);
             try {
                 runtimeHealthMonitor = new RuntimeHealthMonitor(this, diagnosticService, moduleRegistry, configEngine);
                 runtimeHealthMonitor.start();
@@ -220,11 +227,15 @@ public class Platinum extends JavaPlugin implements Listener {
             }
 
             BootstrapStageRunner.runAll(diagnosticService,
-                    new BootstrapStageRunner.Stage("events",
-                            () -> new com.platinum.events.EventsRegister(this).registerAll()),
+                    new BootstrapStageRunner.Stage("events", () -> {
+                        new com.platinum.events.EventsRegister(this).registerAll();
+                        GuardedEventRegistrar.register(getServer().getPluginManager(), teleportCountdownService,
+                                this, diagnosticService, "teleport-countdown");
+                    }),
                     new BootstrapStageRunner.Stage("commands", () -> {
                         PlatinumCommand platinumCommand = new PlatinumCommand(this);
                         bindCommand("platinum", platinumCommand);
+                        bindCommand("atlas", new AtlasCommand(this));
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
                                 this, diagnosticService, "commands");
                     }),
@@ -283,6 +294,7 @@ public class Platinum extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (teleportCountdownService != null) teleportCountdownService.cancelAll();
         if (runtimeHealthMonitor != null) {
             try { runtimeHealthMonitor.close(); }
             catch (RuntimeException failure) {
@@ -568,6 +580,16 @@ public class Platinum extends JavaPlugin implements Listener {
     public AdventureModule getAdventureModule() {
         if (adventureModule == null) throw new IllegalStateException("Adventure module is not initialized.");
         return adventureModule;
+    }
+
+    public ExplorerModule getExplorerModule() {
+        if (explorerModule == null) throw new IllegalStateException("Explorer module is not initialized.");
+        return explorerModule;
+    }
+
+    public TeleportCountdownService getTeleportCountdownService() {
+        if (teleportCountdownService == null) throw new IllegalStateException("Teleport countdown service is not initialized.");
+        return teleportCountdownService;
     }
 
     public VehicleModule getVehicleModule() {

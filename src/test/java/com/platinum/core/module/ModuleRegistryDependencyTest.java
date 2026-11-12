@@ -64,6 +64,52 @@ class ModuleRegistryDependencyTest {
     }
 
     @Test
+    void dependencyDeclarationsAreCanonicalisedAndDeduplicatedOnlyByExplicitPolicy() {
+        assertEquals(List.of("profiles", "items.api"),
+                ModuleRegistry.normalizeDependencies(List.of(" PROFILES ", "Items.API")));
+    }
+
+    @Test
+    void nullDependencyDeclarationFailsWithClearValidationError() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ModuleRegistry.normalizeDependencies(java.util.Arrays.asList("profiles", null)));
+    }
+
+    @Test
+    void invalidDependencyIdentifierFailsWithClearValidationError() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ModuleRegistry.normalizeDependencies(List.of("../profiles")));
+    }
+
+    @Test
+    void duplicateDependencyDeclarationFailsValidation() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ModuleRegistry.normalizeDependencies(List.of("profiles", " PROFILES ")));
+    }
+
+    @Test
+    void dependencyOrderStartsPrerequisitesBeforeEarlierRegisteredDependants() {
+        Map<String, List<String>> graph = new java.util.LinkedHashMap<>();
+        graph.put("items", List.of("content"));
+        graph.put("content", List.of());
+        graph.put("profiles", List.of());
+        graph.put("shop", List.of("items", "profiles"));
+        assertEquals(List.of("content", "profiles", "items", "shop"),
+                ModuleRegistry.dependencyOrder(graph));
+    }
+
+    @Test
+    void dependencyOrderKeepsIndependentRegistrationOrderAndDefersCycles() {
+        Map<String, List<String>> graph = new java.util.LinkedHashMap<>();
+        graph.put("alpha", List.of("beta"));
+        graph.put("beta", List.of("alpha"));
+        graph.put("independent", List.of());
+        graph.put("downstream", List.of("alpha"));
+        assertEquals(List.of("independent", "alpha", "beta", "downstream"),
+                ModuleRegistry.dependencyOrder(graph));
+    }
+
+    @Test
     void detectsEveryMemberOfDependencyCycle() {
         assertEquals(java.util.Set.of("alpha", "beta", "gamma"),
                 ModuleRegistry.dependencyCycles(Map.of(

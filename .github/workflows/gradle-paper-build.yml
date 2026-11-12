@@ -5,6 +5,7 @@ on:
     branches:
       - feature/cross-platform-bedrock-foundation
       - feature/standalone-core
+      - work/batch-14-and-source-backlog-2026-11-12
     paths:
       - '.github/workflows/gradle-paper-build.yml'
       - 'build.gradle'
@@ -33,6 +34,7 @@ on:
 permissions:
   contents: read
 
+# Current consolidation branch is included in the push trigger above for owner-approved verification.
 # Do not cancel a useful build merely because another documentation/code commit lands.
 concurrency:
   group: platinumbridge-paper-build-${{ github.ref }}

@@ -9,6 +9,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -175,8 +176,30 @@ public final class EncounterDirector implements AutoCloseable {
         return encounters.get(id);
     }
 
+    /** Returns false for symbolic links, directories and other non-regular ledger paths. */
+    static boolean isSafeLedgerPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private void load() {
-        if (!Files.isRegularFile(file)) return;
+        if (!isSafeLedgerPath(file)) {
+            available = false;
+            logger.severe("[Encounter] Ledger path is unsafe; encounter creation and rewards are disabled.");
+            return;
+        }
+        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) return;
         try {
             if (Files.size(file) > MAXIMUM_FILE_BYTES) throw new IOException("Encounter ledger exceeds 8 MiB.");
             YamlConfiguration yaml = new YamlConfiguration();
@@ -237,7 +260,11 @@ public final class EncounterDirector implements AutoCloseable {
 
     private boolean persist() {
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
         try {
+            if (!isSafeLedgerPath(file) || !isSafeLedgerPath(temporary) || !isSafeLedgerPath(backup)) {
+                throw new IOException("Encounter ledger, backup or temporary path is unsafe.");
+            }
             YamlConfiguration yaml = new YamlConfiguration();
             for (MutableEncounter item : encounters.values()) {
                 String root = "encounters." + item.id;
@@ -253,8 +280,10 @@ public final class EncounterDirector implements AutoCloseable {
             Files.createDirectories(file.getParent());
             yaml.save(temporary.toFile());
             if (Files.size(temporary) > MAXIMUM_FILE_BYTES) throw new IOException("Encounter ledger exceeds 8 MiB.");
-            if (Files.isRegularFile(file)) {
-                Path backup = file.resolveSibling(file.getFileName() + ".bak");
+            if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
+                if (Files.size(file) > MAXIMUM_FILE_BYTES) {
+                    throw new IOException("Existing encounter ledger exceeds 8 MiB; refusing backup rotation.");
+                }
                 Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
             }
             try {

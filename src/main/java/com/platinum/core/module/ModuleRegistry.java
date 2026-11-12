@@ -17,8 +17,9 @@ import java.util.function.Supplier;
 /**
  * Owns the lifecycle of first-party PlatinumBridge modules.
  *
- * Modules start in registration order and stop in reverse order. A failed
- * module is rolled back without preventing independent modules from starting.
+ * Modules start in a stable dependency-resolved order and stop in the reverse
+ * of that actual order. A failed module is rolled back without preventing
+ * independent modules from starting.
  */
 public final class ModuleRegistry {
 
@@ -27,6 +28,8 @@ public final class ModuleRegistry {
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private boolean started;
     private boolean closed;
+    /** Actual dependency-resolved startup order, used for reverse-order shutdown. */
+    private List<String> lifecycleOrder = List.of();
 
     public record ModuleSnapshot(String id, String displayName, ModuleState state, String lastError) { }
 
@@ -102,10 +105,10 @@ public final class ModuleRegistry {
         started = true;
         Map<String, List<String>> dependencyGraph = dependencyGraph();
         java.util.Set<String> cyclicModules = dependencyCycles(dependencyGraph);
+        lifecycleOrder = dependencyOrder(dependencyGraph);
 
-        for (Map.Entry<String, Entry> item : entries.entrySet()) {
-            String id = item.getKey();
-            Entry entry = item.getValue();
+        for (String id : lifecycleOrder) {
+            Entry entry = entries.get(id);
             if (entry.state == ModuleState.FAILED) continue;
             if (cyclicModules.contains(id)) {
                 entry.state = ModuleState.BLOCKED;
@@ -176,10 +179,12 @@ public final class ModuleRegistry {
         if (closed) {
             return;
         }
-        List<Entry> reverse = new ArrayList<>(entries.values());
+        List<String> reverse = new ArrayList<>(lifecycleOrder.isEmpty()
+                ? entries.keySet() : lifecycleOrder);
         Collections.reverse(reverse);
 
-        for (Entry entry : reverse) {
+        for (String id : reverse) {
+            Entry entry = entries.get(id);
             if (entry.state == ModuleState.ENABLED || entry.state == ModuleState.DEGRADED) {
                 entry.state = ModuleState.DISABLING;
                 try {
@@ -232,9 +237,7 @@ public final class ModuleRegistry {
         Map<String, List<String>> graph = new LinkedHashMap<>();
         entries.forEach((id, entry) -> {
             try {
-                List<String> dependencies = Objects.requireNonNull(entry.module.dependencies(),
-                        "module dependencies");
-                graph.put(id, List.copyOf(dependencies));
+                graph.put(id, normalizeDependencies(entry.module.dependencies()));
             } catch (RuntimeException | LinkageError failure) {
                 entry.state = ModuleState.FAILED;
                 entry.lastError = "Could not read module dependencies: " + safeMessage(failure);
@@ -244,6 +247,69 @@ public final class ModuleRegistry {
             }
         });
         return graph;
+    }
+
+    /**
+     * Validates and canonicalises dependency declarations before the startup
+     * graph is evaluated. Bad declarations fail only their declaring module;
+     * they must never escape and abort the entire registry startup.
+     */
+    static List<String> normalizeDependencies(List<String> dependencies) {
+        Objects.requireNonNull(dependencies, "module dependencies");
+        java.util.LinkedHashSet<String> normalized = new java.util.LinkedHashSet<>();
+        for (String dependency : dependencies) {
+            if (dependency == null) {
+                throw new IllegalArgumentException("Module dependency IDs cannot be null.");
+            }
+            String id = dependency.trim().toLowerCase(Locale.ROOT);
+            if (!id.matches("[a-z0-9][a-z0-9._-]*")) {
+                throw new IllegalArgumentException("Invalid module dependency ID: " + dependency);
+            }
+            if (!normalized.add(id)) {
+                throw new IllegalArgumentException("Duplicate module dependency ID: " + id);
+            }
+        }
+        return List.copyOf(normalized);
+    }
+
+    /**
+     * Produces a stable topological startup order. Registration order is retained
+     * whenever dependencies permit it. Missing dependency IDs are deliberately
+     * ignored here so the normal availability check can mark that module BLOCKED;
+     * cycle members and their dependants remain in stable registration order at
+     * the end and cannot start until their requirements are enabled.
+     */
+    static List<String> dependencyOrder(Map<String, List<String>> graph) {
+        Objects.requireNonNull(graph, "graph");
+        Map<String, Integer> indegree = new LinkedHashMap<>();
+        Map<String, List<String>> dependants = new LinkedHashMap<>();
+        graph.keySet().forEach(id -> {
+            indegree.put(id, 0);
+            dependants.put(id, new ArrayList<>());
+        });
+        graph.forEach((id, dependencies) -> {
+            for (String dependency : dependencies) {
+                if (graph.containsKey(dependency)) {
+                    indegree.put(id, indegree.get(id) + 1);
+                    dependants.get(dependency).add(id);
+                }
+            }
+        });
+        List<String> ready = new ArrayList<>();
+        indegree.forEach((id, count) -> { if (count == 0) ready.add(id); });
+        List<String> ordered = new ArrayList<>(graph.size());
+        for (int index = 0; index < ready.size(); index++) {
+            String id = ready.get(index);
+            ordered.add(id);
+            for (String dependant : dependants.get(id)) {
+                int remaining = indegree.compute(dependant, (key, value) -> value - 1);
+                if (remaining == 0) ready.add(dependant);
+            }
+        }
+        // Keep unresolved nodes visible to the startup pass; cycle detection and
+        // dependency-state checks will safely block them with diagnostic reasons.
+        for (String id : graph.keySet()) if (!ordered.contains(id)) ordered.add(id);
+        return List.copyOf(ordered);
     }
 
     static java.util.Set<String> dependencyCycles(Map<String, List<String>> graph) {

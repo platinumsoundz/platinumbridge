@@ -42,21 +42,42 @@ public final class EventDirectorStore {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (EventDirectorService.PersistedEvent event : events) rows.add(encode(event));
         yaml.set("events", rows);
+        Path temporary = temporaryPath();
+        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Event director storage paths are unsafe.");
+        }
+        String snapshot = yaml.saveToString();
+        if (snapshot.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_FILE_BYTES) {
+            throw new IOException("Event director file exceeds 4 MiB.");
+        }
         Files.createDirectories(file.getParent());
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
             yaml.save(temporary.toFile());
             force(temporary);
-            if (Files.size(temporary) > MAX_FILE_BYTES) throw new IOException("Event director file exceeds 4 MiB.");
-            if (Files.exists(file)) {
-                if (Files.size(file) > MAX_FILE_BYTES) throw new IOException("Existing event director file exceeds safety limit.");
-                // Never overwrite a known-good backup with a corrupt primary file.
-                try {
-                    decode(file);
-                    Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-                    force(backup);
-                } catch (Exception invalidPreviousState) {
-                    // The in-memory state is authoritative after recovery; retain the prior backup.
+            if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !isSafeRegularFile(backup)) {
+                throw new IOException("Refusing to replace an unsafe event director backup path.");
+            }
+            if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (!isSafeRegularFile(file)) {
+                    if (!isValidStoreFile(backup)) {
+                        throw new IOException("Refusing to replace an unsafe event director primary without a validated backup.");
+                    }
+                } else {
+                    if (Files.size(file) > MAX_FILE_BYTES) {
+                        throw new IOException("Existing event director file exceeds safety limit.");
+                    }
+                    // Never overwrite a known-good backup with a corrupt primary file.
+                    try {
+                        decode(file);
+                        Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                        force(backup);
+                    } catch (Exception invalidPreviousState) {
+                        if (!isValidStoreFile(backup)) {
+                            throw new IOException("Refusing to replace an invalid event director primary without a validated backup.",
+                                    invalidPreviousState);
+                        }
+                    }
                 }
             }
             try {
@@ -72,9 +93,14 @@ public final class EventDirectorStore {
 
     /** Loads primary state or falls back to the previous validated backup. */
     public synchronized boolean loadInto(EventDirectorService director) throws IOException {
-        if (!Files.exists(file) && !Files.exists(backup)) return false;
+        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+            throw new IOException("Event director storage paths are unsafe.");
+        }
+        boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (!primaryPresent && !backupPresent) return false;
         IOException primaryFailure = null;
-        if (Files.exists(file)) {
+        if (primaryPresent) {
             try {
                 director.restoreState(decode(file));
                 return true;
@@ -82,7 +108,7 @@ public final class EventDirectorStore {
                 primaryFailure = new IOException("Primary event director state is invalid.", failure);
             }
         }
-        if (Files.exists(backup)) {
+        if (backupPresent) {
             try {
                 director.restoreState(decode(backup));
                 return true;
@@ -146,6 +172,9 @@ public final class EventDirectorStore {
 
     private static List<EventDirectorService.PersistedEvent> decode(Path source)
             throws IOException, InvalidConfigurationException {
+        if (!isSafeRegularFile(source)) {
+            throw new IOException("Event director path is not a safe regular file.");
+        }
         long size = Files.size(source);
         if (size < 1L || size > MAX_FILE_BYTES) throw new IOException("Event director file size is invalid.");
         YamlConfiguration yaml = new YamlConfiguration();
@@ -242,6 +271,41 @@ public final class EventDirectorStore {
         if (number < Integer.MIN_VALUE || number > Integer.MAX_VALUE
                 || value.doubleValue() != (double) number) throw new IOException("Invalid integer event field: " + key);
         return (int) number;
+    }
+
+
+
+    private static boolean isValidStoreFile(Path path) {
+        try {
+            decode(path);
+            return true;
+        } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
+            return false;
+        }
+    }
+
+    private Path temporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static boolean isSafeRegularFile(Path path) {
+        return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
 
     private static void force(Path path) throws IOException {

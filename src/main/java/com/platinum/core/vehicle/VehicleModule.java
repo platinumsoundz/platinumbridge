@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 
 import com.platinum.Platinum;
 import com.platinum.core.content.ContentId;
+import com.platinum.core.content.ContentInstance;
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
@@ -24,10 +25,12 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -37,7 +40,9 @@ import java.util.UUID;
  * operator-placed marker blocks; no terrain is generated or overwritten.
  */
 public final class VehicleModule implements PlatinumModule, Listener {
+    private static final VehicleRegistry VEHICLES = VehicleRegistry.builtIn();
     private static final ContentId STARTER_VEHICLE = ContentId.parse("platinum:vehicle/starter_minecart");
+    private static final VehicleDefinition STARTER_DEFINITION = VEHICLES.require(STARTER_VEHICLE);
     private final Map<UUID, RaceState> races = new HashMap<>();
     private final Map<UUID, String> lastMarkers = new HashMap<>();
     private Platinum plugin;
@@ -69,6 +74,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
         if (!enabled("garage.enabled")) return false;
         PlayerProfile profile = null;
         boolean newlyGranted = false;
+        ContentInstance createdInstance = null;
         try {
             profile = profile(player);
             if (profile.ownsContent(STARTER_VEHICLE)) {
@@ -77,11 +83,19 @@ public final class VehicleModule implements PlatinumModule, Listener {
             }
             profile.ownContent(STARTER_VEHICLE);
             newlyGranted = true;
+            createdInstance = createStarterInstance();
+            profile.addContentInstance(createdInstance);
             save(player, profile);
             player.sendMessage(Component.text("Starter minecart added to your garage.", NamedTextColor.GREEN));
             return true;
         } catch (RuntimeException failure) {
-            if (profile != null && newlyGranted) profile.releaseContent(STARTER_VEHICLE);
+            if (profile != null) {
+                if (createdInstance != null) profile.removeContentInstance(createdInstance.instanceId());
+                if (newlyGranted && profile.contentInstances().values().stream()
+                        .noneMatch(instance -> instance.contentId().equals(STARTER_VEHICLE))) {
+                    profile.releaseContent(STARTER_VEHICLE);
+                }
+            }
             player.sendMessage(Component.text("Your garage could not be saved. No vehicle was granted.", NamedTextColor.RED));
             plugin.getLogger().warning("Starter vehicle ownership could not be saved: " + failure.getMessage());
             return false;
@@ -102,28 +116,70 @@ public final class VehicleModule implements PlatinumModule, Listener {
             }
             Block rail = player.getLocation().getBlock();
             if (!isRail(rail.getType())) rail = rail.getRelative(0, -1, 0);
-            if (!isRail(rail.getType()) || !rail.getRelative(0, 1, 0).isPassable()) {
+            boolean onRail = isRail(rail.getType());
+            boolean clearSpace = onRail && rail.getRelative(0, 1, 0).isPassable();
+            if (!VehicleGarageRules.mayDeploy(enabled("garage.enabled"), true,
+                    player.isInsideVehicle(), onRail, clearSpace)) {
                 player.sendMessage(Component.text("The garage can only deploy a minecart on a clear, existing rail.", NamedTextColor.RED));
                 return false;
             }
-            for (var world : plugin.getServer().getWorlds()) {
-                for (Entity entity : world.getEntities()) {
-                    if (!(entity instanceof Minecart cart) || !cart.isValid()) continue;
-                    String owner = cart.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
-                    if (!player.getUniqueId().toString().equals(owner)) continue;
-                    if (world == player.getWorld()) {
-                        cart.addPassenger(player);
-                        player.sendMessage(Component.text("Your existing minecart has been recalled.", NamedTextColor.GREEN));
-                        return true;
-                    }
-                    cart.remove();
+            Location spawn = rail.getLocation().add(0.5D, 0.15D, 0.5D);
+            if (!maySpawnOwnedVehicle(player, spawn)) {
+                player.sendMessage(Component.text("The garage cannot deploy a vehicle inside a property where you lack build access.", NamedTextColor.RED));
+                return false;
+            }
+            ContentInstance instance = profile.contentInstances().values().stream()
+                    .filter(candidate -> candidate.contentId().equals(STARTER_VEHICLE))
+                    .findFirst().orElse(null);
+
+            if (instance != null && instance.metadata().containsKey("entity-uuid")) {
+                UUID entityId = UUID.fromString(instance.metadata().get("entity-uuid"));
+                Entity existing = plugin.getServer().getEntity(entityId);
+                if (!(existing instanceof Minecart cart) || !cart.isValid()
+                        || !isOwnedVehicle(cart) || !owns(cart, player)) {
+                    player.sendMessage(Component.text("Your saved minecart is not currently loaded. Return to its last area before deploying another; the garage will not create a duplicate.", NamedTextColor.YELLOW));
+                    return false;
+                }
+                if (cart.getWorld() != player.getWorld()) {
+                    player.sendMessage(Component.text("Your minecart is deployed in another world. Return to that world before using it.", NamedTextColor.YELLOW));
+                    return false;
+                }
+                Location cartLocation = cart.getLocation();
+                boolean cartOnRail = isRail(cartLocation.getBlock().getType())
+                        || isRail(cartLocation.getBlock().getRelative(0, -1, 0).getType());
+                boolean cartNearby = cartLocation.distanceSquared(spawn) <= 16.0D;
+                if (!VehicleGarageRules.mayRecall(player.isOnline(), true,
+                        rail.getChunk().isLoaded(), clearSpace)
+                        || !cartOnRail || !cartNearby
+                        || !cart.getPassengers().isEmpty()) {
+                    player.sendMessage(Component.text("Your minecart must be empty and on a nearby rail. Long-distance or cross-region vehicle teleporting is disabled.", NamedTextColor.RED));
+                    return false;
+                }
+                if (!cart.addPassenger(player)) {
+                    player.sendMessage(Component.text("Your existing minecart could not seat you safely.", NamedTextColor.RED));
+                    return false;
+                }
+                player.sendMessage(Component.text("You boarded your nearby garage minecart.", NamedTextColor.GREEN));
+                return true;
+            }
+
+            if (instance == null) {
+                // Persist ownership before creating a world entity. If the
+                // server stops between these steps, the garage still owns a
+                // stored vehicle and can safely retry without an orphan cart.
+                instance = createStarterInstance();
+                profile.addContentInstance(instance);
+                try {
+                    save(player, profile);
+                } catch (RuntimeException saveFailure) {
+                    profile.removeContentInstance(instance.instanceId());
+                    throw saveFailure;
                 }
             }
-            Location spawn = rail.getLocation().add(0.5D, 0.15D, 0.5D);
-            Entity entity = player.getWorld().spawnEntity(spawn, EntityType.MINECART);
+            Entity entity = player.getWorld().spawnEntity(spawn, EntityType.valueOf(STARTER_DEFINITION.entityType()));
             if (!(entity instanceof Minecart cart)) {
                 entity.remove();
-                player.sendMessage(Component.text("The vehicle could not be deployed.", NamedTextColor.RED));
+                player.sendMessage(Component.text("The vehicle could not be deployed. Your garage ownership is safe; try again later.", NamedTextColor.RED));
                 return false;
             }
             cart.getPersistentDataContainer().set(vehicleKey, PersistentDataType.STRING, STARTER_VEHICLE.toString());
@@ -132,8 +188,24 @@ public final class VehicleModule implements PlatinumModule, Listener {
             cart.setCustomNameVisible(true);
             if (!cart.addPassenger(player)) {
                 cart.remove();
-                player.sendMessage(Component.text("The vehicle could not seat you safely.", NamedTextColor.RED));
+                player.sendMessage(Component.text("The vehicle could not seat you safely. Your garage ownership is safe; try again later.", NamedTextColor.RED));
                 return false;
+            }
+
+            Map<String, String> metadata = new LinkedHashMap<>(instance.metadata());
+            metadata.put("entity-uuid", cart.getUniqueId().toString());
+            metadata.put("world-uuid", player.getWorld().getUID().toString());
+            metadata.put("state", "deployed");
+            ContentInstance updated = new ContentInstance(instance.instanceId(), instance.contentId(),
+                    instance.level(), instance.experience(), instance.customName(),
+                    instance.attributes(), metadata);
+            profile.updateContentInstance(updated);
+            try {
+                save(player, profile);
+            } catch (RuntimeException saveFailure) {
+                profile.updateContentInstance(instance);
+                cart.remove();
+                throw saveFailure;
             }
             player.sendMessage(Component.text("Starter minecart deployed. Follow the rails to your destination.", NamedTextColor.GREEN));
             return true;
@@ -141,6 +213,127 @@ public final class VehicleModule implements PlatinumModule, Listener {
             plugin.getLogger().warning("Vehicle deployment failed safely: " + failure.getMessage());
             player.sendMessage(Component.text("The garage could not deploy your vehicle.", NamedTextColor.RED));
             return false;
+        }
+    }
+
+    /**
+     * Stores the owner's nearby starter cart without teleporting it or loading
+     * its chunk. Ownership is persisted before the world entity is removed.
+     */
+    public boolean recallStarterVehicle(Player player) {
+        if (player == null || !enabled("garage.enabled")) return false;
+        PlayerProfile profile = null;
+        ContentInstance original = null;
+        boolean storedCommitted = false;
+        try {
+            profile = profile(player);
+            original = profile.contentInstances().values().stream()
+                    .filter(candidate -> candidate.contentId().equals(STARTER_VEHICLE))
+                    .findFirst().orElse(null);
+            if (original == null || !"deployed".equalsIgnoreCase(
+                    original.metadata().getOrDefault("state", "stored"))) {
+                player.sendMessage(Component.text("Your starter vehicle is already stored.", NamedTextColor.GRAY));
+                return false;
+            }
+            String rawEntityId = original.metadata().get("entity-uuid");
+            if (rawEntityId == null) {
+                player.sendMessage(Component.text("The saved vehicle location is unavailable. Return to its area; the garage will not create a duplicate.", NamedTextColor.YELLOW));
+                return false;
+            }
+            UUID entityId = UUID.fromString(rawEntityId);
+            Entity entity = plugin.getServer().getEntity(entityId);
+            boolean found = entity instanceof Minecart cart && cart.isValid()
+                    && isOwnedVehicle(cart) && owns(cart, player);
+            boolean sameWorld = found && entity.getWorld().equals(player.getWorld());
+            boolean nearby = sameWorld && entity.getLocation().distanceSquared(player.getLocation()) <= 64.0D;
+            boolean empty = found && entity.getPassengers().isEmpty();
+            boolean loaded = found && entity.getWorld().isChunkLoaded(
+                    entity.getLocation().getBlockX() >> 4, entity.getLocation().getBlockZ() >> 4);
+            if (!VehicleGarageRules.mayStore(enabled("garage.enabled"), found, found,
+                    empty, sameWorld, nearby, loaded)) {
+                player.sendMessage(Component.text("To store your cart, stand within 8 blocks of your own empty cart in the same loaded world.", NamedTextColor.YELLOW));
+                return false;
+            }
+            Map<String, String> metadata = new LinkedHashMap<>(original.metadata());
+            metadata.remove("entity-uuid");
+            metadata.remove("world-uuid");
+            metadata.put("state", "stored");
+            ContentInstance stored = new ContentInstance(original.instanceId(), original.contentId(),
+                    original.level(), original.experience(), original.customName(),
+                    original.attributes(), metadata);
+            profile.updateContentInstance(stored);
+            try {
+                save(player, profile);
+                storedCommitted = true;
+            } catch (RuntimeException saveFailure) {
+                profile.updateContentInstance(original);
+                throw saveFailure;
+            }
+            entity.remove();
+            player.sendMessage(Component.text("Your starter cart has been stored safely in the garage.", NamedTextColor.GREEN));
+            return true;
+        } catch (RuntimeException failure) {
+            if (!storedCommitted && profile != null && original != null) {
+                profile.updateContentInstance(original);
+            }
+            plugin.getLogger().warning("Starter vehicle recall failed safely: " + failure.getMessage());
+            player.sendMessage(Component.text("The garage could not store your vehicle. Its saved ownership was preserved.", NamedTextColor.RED));
+            return false;
+        }
+    }
+
+    private boolean maySpawnOwnedVehicle(Player actor, Location location) {
+        if (!plugin.getConfig().getBoolean("core.properties.enabled", true)) return true;
+        try {
+            return plugin.getPropertyModule().service()
+                    .maySpawnOwnedEntity(actor.getUniqueId(), location);
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("Vehicle deployment blocked because property protection is unavailable: "
+                    + unavailable.getMessage());
+            return false;
+        }
+    }
+
+    private ContentInstance createStarterInstance() {
+        return new ContentInstance(UUID.randomUUID(), STARTER_VEHICLE, 1, 0L, "",
+                Map.of(), Map.of("state", "stored"));
+    }
+    @EventHandler
+    public void onVehicleChunkLoad(ChunkLoadEvent event) {
+        for (Entity entity : event.getChunk().getEntities()) {
+            if (!(entity instanceof Minecart cart) || !isOwnedVehicle(cart)) continue;
+            var data = cart.getPersistentDataContainer();
+            String rawOwner = data.get(ownerKey, PersistentDataType.STRING);
+            if (rawOwner == null) {
+                cart.remove();
+                continue;
+            }
+            try {
+                UUID ownerId = UUID.fromString(rawOwner);
+                PlayerProfile ownerProfile = profile(ownerId);
+                ContentInstance record = ownerProfile.contentInstances().values().stream()
+                        .filter(instance -> instance.contentId().equals(STARTER_VEHICLE))
+                        .findFirst().orElse(null);
+                UUID storedEntityId = null;
+                if (record != null) {
+                    String storedId = record.metadata().get("entity-uuid");
+                    try { storedEntityId = storedId == null ? null : UUID.fromString(storedId); }
+                    catch (IllegalArgumentException invalidId) { storedEntityId = null; }
+                }
+                String state = record == null ? "stored" : record.metadata().getOrDefault("state", "stored");
+                if (VehicleGarageRules.shouldRemoveLoadedEntity(state, storedEntityId, cart.getUniqueId())) {
+                    // Removes orphaned/duplicate carts left by interrupted
+                    // spawn, recall or destroy operations. No chunk is loaded
+                    // by this reconciliation pass.
+                    cart.remove();
+                }
+            } catch (IllegalArgumentException invalidOwner) {
+                cart.remove();
+            } catch (RuntimeException failure) {
+                // If the profile store is unavailable, preserve the entity;
+                // deleting it without authoritative ownership data is unsafe.
+                plugin.getLogger().warning("Could not reconcile a loaded garage vehicle safely: " + failure.getMessage());
+            }
         }
     }
 
@@ -172,6 +365,42 @@ public final class VehicleModule implements PlatinumModule, Listener {
         if (!(event.getVehicle() instanceof Minecart cart) || !isOwnedVehicle(cart)) return;
         if (event.getAttacker() instanceof Player player && owns(cart, player)) return;
         event.setCancelled(true);
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOwnedVehicleDestroyed(VehicleDestroyEvent event) {
+        if (!(event.getVehicle() instanceof Minecart cart)
+                || !isOwnedVehicle(cart)
+                || !(event.getAttacker() instanceof Player player)
+                || !owns(cart, player)) return;
+        UUID ownerId = player.getUniqueId();
+        UUID entityId = cart.getUniqueId();
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (cart.isValid()) return;
+            try {
+                PlayerProfile profile = profile(ownerId);
+                for (ContentInstance instance : profile.contentInstances().values()) {
+                    if (!entityId.toString().equals(instance.metadata().get("entity-uuid"))) continue;
+                    Map<String, String> metadata = new LinkedHashMap<>(instance.metadata());
+                    metadata.remove("entity-uuid");
+                    metadata.remove("world-uuid");
+                    metadata.put("state", "stored");
+                    ContentInstance stored = new ContentInstance(instance.instanceId(),
+                            instance.contentId(), instance.level(), instance.experience(),
+                            instance.customName(), instance.attributes(), metadata);
+                    profile.updateContentInstance(stored);
+                    try {
+                        save(profile);
+                    } catch (RuntimeException saveFailure) {
+                        profile.updateContentInstance(instance);
+                        throw saveFailure;
+                    }
+                    break;
+                }
+            } catch (RuntimeException failure) {
+                plugin.getLogger().warning("Destroyed vehicle could not be returned to its garage record: " + failure.getMessage());
+            }
+        });
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -267,8 +496,11 @@ public final class VehicleModule implements PlatinumModule, Listener {
     }
 
     private boolean owns(Minecart cart, Player player) {
-        String owner = cart.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
-        return player.getUniqueId().toString().equals(owner);
+        String rawOwner = cart.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
+        UUID owner;
+        try { owner = rawOwner == null ? null : UUID.fromString(rawOwner); }
+        catch (IllegalArgumentException invalidOwner) { return false; }
+        return VehicleGarageRules.mayUse(owner, player.getUniqueId(), isOwnedVehicle(cart));
     }
 
     private boolean isRail(Material material) {
@@ -281,14 +513,18 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 && plugin.getConfig().getBoolean("core.vehicles." + feature, false);
     }
 
-    private PlayerProfile profile(Player player) {
-        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(player.getUniqueId()); }
+    private PlayerProfile profile(Player player) { return profile(player.getUniqueId()); }
+
+    private PlayerProfile profile(UUID playerId) {
+        try { return plugin.getPlayerProfileModule().profiles().getOrLoad(playerId); }
         catch (IOException failure) {
             throw new PlayerProfileService.ProfileStorageException("Could not load vehicle profile.", failure);
         }
     }
 
-    private void save(Player player, PlayerProfile profile) {
+    private void save(Player player, PlayerProfile profile) { save(profile); }
+
+    private void save(PlayerProfile profile) {
         try { plugin.getPlayerProfileModule().profiles().save(profile.playerId()); }
         catch (IOException failure) {
             throw new PlayerProfileService.ProfileStorageException("Could not save vehicle profile.", failure);

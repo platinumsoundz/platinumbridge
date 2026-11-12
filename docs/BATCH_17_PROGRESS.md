@@ -37,8 +37,8 @@ These are defensive fixes and improve error visibility. They do **not** establis
 ### 3. Initial static menu source audit
 
 Rechecked the current `PlatinumMenu.java` after the defensive changes:
-- **51/51** declared `MenuPage` values appear in the central click-dispatch switch.
-- **51/51** declared pages have at least one `createInventory(MenuPage...)` construction path.
+- **52/52** declared `MenuPage` values appear in the central click-dispatch switch.
+- **52/52** declared pages have at least one `createInventory(MenuPage...)` construction path.
 - **210** literal `inventory.setItem(...)` calls were scanned; literal slots range from 2 to 53, with no literal index outside the global 54-slot maximum.
 - The 27-slot main menu's intended slots are 0–26; the main menu's fixed button positions are within that range.
 
@@ -47,8 +47,8 @@ This is a static source scan. It does not prove each page uses the correct inven
 ### 4. Fresh static menu re-audit
 
 Re-ran a brace-aware source scan against source head `f1e1945cc497a18c45c3b83042cb8b95d241deec` (subsequent commits in this pass only updated documentation):
-- **51/51** `MenuPage` values have a central click-dispatch case.
-- **51/51** declared pages have at least one `createInventory(MenuPage...)` construction path.
+- **52/52** `MenuPage` values have a central click-dispatch case.
+- **52/52** declared pages have at least one `createInventory(MenuPage...)` construction path.
 - **214** literal `setItem` calls were found; literal slot values range from 2 to 53, with none outside the global 54-slot maximum.
 - The inventory factory rejects sizes below 9, above 54 or not divisible by 9.
 
@@ -87,7 +87,7 @@ The comparison recommends native ownership for Platinum gameplay, but retaining 
 - The current plugin descriptor targets API version 26.1.
 - Existing module and event isolation foundations are present; runtime acceptance remains necessary.
 
-**Current source head for the next build:** `f1e1945cc497a18c45c3b83042cb8b95d241deec`. The current branch also contains the first Batch 18 configuration-save transaction and Batch 19 moderation recovery slices. A clean build/test on this head is required to validate all committed source together, not just the original Batch 17 menu changes.
+**Current verification commit:** `775b5f830e1da5980371e39b13a8245e7c79de63` on `work/batch-14-and-source-backlog-2026-11-12`. This commit includes the current source consolidation plus the CI branch-trigger adjustment and roadmap documentation. The Gradle Paper workflow run `43213174813` (run 2034) failed; its job `131165679417` exposed an empty step list and no downloadable logs/artifacts. A retry created job `131165889953`, which also failed with an empty step list. This is not a compiler/test failure result: the workflow did not expose evidence that Gradle actually started. A clean build/test is still required on this exact commit.
 
 ## Verification evidence
 
@@ -96,9 +96,9 @@ The comparison recommends native ownership for Platinum gameplay, but retaining 
 | Source inspection | Completed for the files listed above; current-head menu scan refreshed |
 | Upstream benchmark | Completed for the named upstream documentation |
 | Baseline clean Gradle build | User-confirmed pass at baseline commit \`457b0f4e92a26a366ed5f310a6590d8a10585e2d\` |
-| Current-head build after menu fixes and Batch 18/19 source additions | **Not yet run** |
+| Current working-branch clean build/test | **Attempted twice; workflow failed before exposing steps/logs; no compiler or test result** |
 | Automated tests on current head | **Not yet run** |
-| JAR contents and checksum | Outstanding |
+| JAR contents and checksum | Outstanding; no artifact produced |
 | Disposable Paper boot | Outstanding |
 | Enable/disable/restart | Outstanding |
 | \`/platinum\`, \`/menu\`, Nether Star menu opening | Outstanding live acceptance |
@@ -124,9 +124,9 @@ The three menu changes were committed after the user-confirmed build baseline. A
 
 ## Next batches
 
-- **Batch 18 — Player/staff journey and UI acceptance:** walk all 51 menu pages and every visible action; verify pagination, back/close, item protection, permission changes, VIP boundaries, moderator hierarchy, guild roles/bank, mail, teleport requests, properties, quests, marketplace, survival and staff diagnostics.
-- **Batch 19 — Persistence, economy and legacy coexistence drills:** crash/restart/retry/backup/restore acceptance for profiles, economy, marketplace, mailbox, guild treasury, events and moderation records.
+- **Batch 18 — Player/staff journey and UI acceptance:** source review now covers 52 menu pages and permission/action boundaries. Runtime click-through and role matrix remain paused acceptance tasks.
+- **Batch 19 — Persistence, economy and legacy coexistence drills:** source review and selected fixes are complete; crash/restart/retry/backup/restore and installed legacy-plugin coexistence checks remain paused acceptance tasks.
 - **Batch 20 — Java/Bedrock parity.**
 - **Batch 21 — Legacy parity and adapter completion.**
 
-Companions and vehicles remain on hold. No deployment, migration, plugin removal, production config change or paid service is included in this batch.
+Batch 14 supported companion/mount/vehicle source scope is complete; future creature taming, hostile companion commands, flying mounts and expanded vehicles are recorded in [Creature & Transportation Roadmap](CREATURE_AND_TRANSPORTATION_ROADMAP.md). No MineKeep deployment, migration, plugin removal, production config change or paid service is included in this batch.

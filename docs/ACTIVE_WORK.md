@@ -1,10 +1,87 @@
+> **P0 teleport safety and menu reorganisation (2026-11-12):** Added a shared five-second countdown for Platinum-owned spawn, property-home/public-property and accepted player-to-player teleports. It closes the inventory, tells the player to stay still, and cancels on movement, positive damage, disconnect, competing teleport or combat tag; destination safety is checked again before moving. Reorganised the main menu into spaced 54-slot categories, promoted Jobs & Professions to its own direct main-menu entry, removed its shortcut from Skills, and improved submenu summaries/icons/back routes. Static source only; no build, tests or Paper GUI/runtime acceptance. See [Menu Action Matrix](MENU_ACTION_MATRIX.md). Commits: `73bf340`, `590b9d5`, `49441f1`, `8ad9340`, `315a5f7`, `252a0a4`, `97513a7`, `7eed311`, `177171a`.
+
+> **Branch/PR inventory (2026-11-12):** GitHub reports 13 branches and seven open PRs. The current source branch is 521 commits ahead of `feature/standalone-core`, 0 behind, and is not merged. PR #3/#4/#9 are a stacked build-foundation chain; #7/#8 are diverged 426 commits behind their base; #1/#2 are older docs branches behind `master`. No PRs were merged/closed and no branches deleted/rebased. See [Branch and Pull Request Audit](BRANCH_AND_PR_AUDIT_2026-11-12.md). Explicit merge approval remains required.
+
+> **P0 profile/reward/property persistence continuation (2026-11-12):** Player profiles now reject symlinked profile directories/parents before load, save or delete; primary/backup/temp paths are checked, retaining the 16 MiB bound. Reward transaction storage now rejects symlinked parent directories on startup and writes and remains fail-closed when unsafe. Property storage now checks parent/backup/temp paths and enforces a 16 MiB file bound. Added regression test source for profile/reward/property parent paths and oversized property recovery. Implemented (unverified); tests/build/runtime remain paused. Commits: `54c5afb`, `7f09710`, `a176bde`, `0a72ac6`, `a9e5e81`, `13f5399`.
+
+> **P0 shared persistence path audit continuation (2026-11-12):** Extended parent-directory and temporary-file safety checks across the economy journal, shop transaction ledgers, Event Director and marketplace ledger. Shop/Event Director serialized snapshots are size-checked before writing; Atlas and atomic config now also pre-check serialized size before writing temporary YAML. Added regression test source for symlinked parent directories across economy, shop, Event Director, marketplace and Atlas. Community's parent-directory case is also covered. All source-only/unverified; tests/build/runtime remain paused. Commits: `941815c`, `b1e1b3b`, `c6eff1c`, `1e634ef`, `c77f9ba`, `7c3ca1e`, `2cded0d`, `4d58d9c`, `aa1d9c9`, `4177b85`, `ff92d1a`.
+
+> **P0 atomic configuration storage hardening (2026-11-12):** Config saves now reject symlinked/non-regular target, backup and temporary files and symlinked parent directories. Existing config YAML is capped at 8 MiB before parsing; replacement snapshots are capped before the atomic move. Added regression test source for unsafe paths and oversized config. Implemented (unverified); tests/build/runtime remain paused. Commits: `d6b6959`, `5db8197`.
+
+> **P0 moderation persistence hardening (2026-11-12):** Moderation history now has an 8 MiB file-size limit on load and save, and rejects symlinked/non-regular primary, backup, temporary and restore-temporary paths, including symlinked parent directories. Added regression test source for oversized files and unsafe paths while retaining the existing validated-backup recovery cases. Implemented (unverified); tests/build/runtime remain paused. Commits: `37275d8`, `c64cca4`, `08259cc`.
+
+> **P0 trade-escrow storage hardening (2026-11-12):** The durable trade ledger now rejects symlinked/non-regular primary, backup, temporary and restore-temporary paths, including symlinked parent directories, and enforces a 16 MiB read limit before YAML parsing. Added regression test source for primary/backup, temporary and parent-path symlinks; existing restart/backup recovery tests remain. Implemented (unverified); trade remains disabled until staging restart/duplication/inventory-recovery acceptance. Commits: `7bfc948`, `0549f59`.
+
+> **P0 encounter-ledger path safety (2026-11-12):** Encounter history load/save now rejects symbolic links and non-regular primary, backup and temporary paths; validation also walks existing parent directories so a symlinked `encounters/` folder cannot redirect ledger writes. Added focused path-safety test source for regular/missing paths, symlinked files/directories and directory-as-file cases. Implemented (unverified); tests/build/runtime remain paused. Corrupt encounter history still fails closed; automatic backup recovery is not claimed. Commits: `55f71f1`, `aef9103`, `d2c64e8`, `b096f32`.
+
+> **Owner scope decision (2026-11-12):** Finish and stabilise existing source only; defer new feature catalogues and larger new gameplay verticals. P1/P2 expansion ideas such as a full SellGUI, currency-enabled player trading, broader guild storage/social journeys, new banking journeys and advanced admin casework are not to be started in this pass. Existing incomplete systems must remain clearly disabled or accurately described. Build/test/package, deployment, merge and release approvals remain separate.
+
+> **P0 stale-menu profile feedback (2026-11-12):** Character-build unlock/respec clicks and Sleeve equip/unequip clicks now explain when the profile or feature service is unavailable, rather than silently returning. Failed profile readiness still makes no state change. This complements existing explicit feedback on profile, skills, professions, survival and leaderboard routes. Source-only; GUI testing remains pending. Commit: `66dfdeb`.
+
+> **P0 property protection event ordering (2026-11-12):** Environmental claim protections for block explosions, entity explosions, fire burn/spread, fluid flow and piston movement now run at HIGHEST priority while respecting events already cancelled by other plugins. Player-vs-entity damage was already HIGHEST; the review confirmed the other protection listeners needed alignment. This reduces the chance that another plugin's earlier event handling allows a protected change through. Cross-plugin Paper acceptance is still required. Commit: `d161625`.
+
+> **P0 community/reward persistence hardening (2026-11-12):** Community data already rejected symlinked source files; its save, backup rotation and restore paths now also reject symlinked temporary/backup targets. The reward transaction ledger now has equivalent primary/backup/temp protection, a 16 MiB bound and fail-closed recovery. Added regression test source for community write targets and reward recovery. Implemented (unverified); no tests/build run. Commits: `83009bd`, `606790e`, `13a86c0`, `4e44745`, `7740d4d`.
+
+> **P0 reward-ledger recovery hardening (2026-11-12):** The at-most-once reward transaction ledger now rejects symlinked primary/backup/temp paths, enforces a 16 MiB file bound, validates backups before replacing damaged or unsafe primary state, and disables reward distribution if storage cannot be recovered safely. Added regression test source for symlink recovery. Implemented (unverified); tests/build not run. Commits: `4e44745`, `7740d4d`.
+
+> **P0 profile size and recovery bounds (2026-11-12):** Player profiles now have a 16 MiB file-size ceiling on load and save. An oversized primary may recover only from a bounded, safe backup; backup validity checks enforce size before YAML parsing, and invalid backups are no longer treated as adequate protection when rotating an invalid primary. Added regression test source for oversized-primary recovery. Implemented (unverified); tests/build not run. Commits: `9d9bb99`, `f737833`, `2afb92d`, `5c0feda`.
+
+> **P0 module/config reconciliation (2026-11-12):** Compared the 33 modules registered by the plugin with `core.modules.*.enabled` in config.yml. Three modules (character-build, HUD and explorer) had relied on ModuleRegistry's implicit `true` fallback; they now have explicit `enabled: true` entries, preserving the existing default behaviour. Added a config regression test covering all 33 modules and the three intentional disabled defaults (vehicles, sleeves and trade). Implemented (unverified); tests/build not run. Commits: `21b325c`, `0e498ee`.
+
+> **P0 furniture item-conservation hardening (2026-11-12):** Furniture placement now consumes a cloned/reduced inventory stack only after the display is configured, and attempts to restore the original stack and remove the display if the inventory update fails. Furniture collection snapshots the player's storage inventory before adding the return item; if adding the item or removing the display fails, it restores the snapshot while the display remains. Failed rollback paths produce staff-attention logs/messages instead of silently claiming success. Source-only; no Bukkit runtime tests/build executed. Commit: `3079565`, `ae3ca24`, `fb38a59`.
+
+> **P0 capability/permission reconciliation (2026-11-12):** Static audit compared every capability ID used by the main menu and /platinum command handlers with CapabilityService.standard(); all 15 used IDs are registered. Every distinct permission node they map to is declared in plugin.yml. Moderator capabilities remain separate from admin/developer access, and VIP has no staff capability. No permission mapping change was needed. This is a source inventory check, not a live permission test.
+
+> **P0 property/shop/Atlas persistence path hardening (2026-11-12):** Property claim, shop transaction-ledger and Atlas YAML stores now reject symlinked primary, backup and temporary paths rather than following them. They can recover from a safe backup, preserve it during recovery, and refuse writes when an unsafe primary has no safe backup. Shop and Atlas saves also check the current primary before rotating it into backup. Added focused symlink regression test source for all three stores. Implemented (unverified); no tests/build/runtime run. Commits: `c19207b`, `ded4800`, `0c7830f`, `cd3600e`, `5e94580`, `a21019b`, `c40c883`.
+
+> **P0 economy and marketplace file-path hardening (2026-11-12):** The append-only economy journal now refuses symbolic-link paths both during startup recovery and immediately before appending a transaction. The marketplace ledger now rejects unsafe primary/backup paths, validates recovery backups before replacing unsafe/corrupt primary state, and refuses to write through unsafe primary, backup or temporary paths. Added regression test source for both stores. Implemented (unverified); no tests/build/runtime run. Commits: `99e2efe`, `d1d4731`, `2aff78b`, `820acb8`.
+
+> **P0 event-director storage hardening (2026-11-12):** Event schedule/participation recovery now rejects symlinked primary and backup paths, validates backup contents before using them to justify replacement of an unsafe/corrupt primary, and refuses to overwrite unsafe state without a valid recovery copy. Added regression test source for primary and backup symlink cases. Implemented (unverified); tests/build/runtime not run. Commits: `88386c5`, `4037152`, `2af422e`, `99d263f`.
+
+> **P0 profile-storage path hardening (2026-11-12):** Profile loading, backup recovery, validity checks and existence checks now reject symbolic-link primary/backup files instead of following paths outside the plugin profile directory. A safe backup may still be used when the primary is unsafe; if neither path is a safe regular file, loading fails closed rather than manufacturing a blank profile. Added test source for symlinked primary and backup paths. Implemented (unverified); no tests/build/runtime run. Commits: `192d741`, `fc24fda`.
+
+> **P0 menu route feedback (2026-11-12):** Main-menu Player Trading and Trade Requests previously ignored clicks when the trade module or explicit escrow/restart-recovery verification gate was unavailable. They now explain the precise blocking condition and return the player to the main menu without changing any trade or inventory state. The menu action matrix records the source audit and clarifies that handbook/movement/progression summary pages are intentionally informational. Implemented (unverified); no GUI/client test, build or tests run. Commits: `c61c8b2`, `0d75ac0`.
+
+> **P0 canonical item identity hardening (2026-11-12):** Item IDs read from persistent item metadata are now validated and normalised before being returned to gameplay systems. Invalid or malformed externally supplied metadata is treated as “no identity”, rather than being trusted as a Platinum item ID. This also keeps legacy content-ID fallback on a validated identity value. Added focused test source for normalisation and malformed values. Implemented (unverified); tests/build/runtime not run. Commits: `13937f1`, `29090a8`.
+
+> **P0 HUD readiness correction (2026-11-12):** The HUD previously treated a missing SurvivalModule reference as permission to show default thirst/stamina values, which could advertise survival resources when the module constructor had failed. It now shows those fixed resource rows only when the Survival module is available and the individual feature is enabled. Added focused test source for all four availability combinations. Existing fixed thirst/stamina placement and rotating lower-priority panels remain unchanged. Implemented (unverified); no tests/build/runtime run. Commits: `680f9f2`, `f5db193`.
+
+> **P0 platform-provider hardening (2026-11-12):** The optional Java/Bedrock identity resolver now isolates both runtime exceptions and linkage failures from optional providers, so a missing/incompatible Geyser/Floodgate-side API cannot break ordinary player login/gameplay. Provider IDs are validated and duplicate registration is synchronised; focused test source covers linkage failure followed by a healthy provider, UNKNOWN fallback and duplicate IDs. Important limitation remains: the current branch has no built-in Geyser/Floodgate identity provider registered, so client identity still safely resolves to UNKNOWN unless a compatible provider is supplied. No username-prefix guessing or unsupported Bedrock feature claims. Implemented (unverified); tests/build/runtime not run. Commits: `29e98cd`, `9fe3ec9`, `c6d1011`, `ab7abb2`.
+
+> **P0 lifecycle documentation correction (2026-11-12):** Updated the ModuleRegistry class description to match the dependency-resolved startup and reverse actual startup shutdown order introduced in the earlier lifecycle fix. Commit: `4c7913d`.
+
+> **P0 source correction — module dependency startup order (2026-11-12):** Found that the registry validated dependencies but still started modules in registration order. A module registered before its prerequisite could therefore be marked BLOCKED even when that prerequisite was registered and healthy. Startup now uses a stable dependency-resolved order, preserving registration order where possible; unresolved cycle members/dependants remain visible to the existing safe BLOCKED diagnostics. Shutdown now reverses the actual resolved lifecycle order. Added deterministic test-source cases for out-of-order prerequisites and cycle deferral. Implemented (unverified); no tests/build/runtime run. Commits: `f353d7e`, `9dfb7f8`, `e7d2b31`.
+
+> **P0 source progress — property-home destination validation (2026-11-12):** Saved/public property-home destinations now use the same finite-coordinate and world-height envelope checks as spawn arrivals, in addition to the existing loaded-chunk, world-border, floor/clearance and hazard checks. This prevents malformed saved coordinates from being treated as safe arrival points. Implemented (unverified); no build or tests run. Commit: `c2849c0`.
+
+> **P0 source progress — property furniture interaction (2026-11-12):** Corrected the player journey that previously tried to ray-trace a placement target while the furniture inventory was open. Selecting chair/table/lantern now arms a one-use placement choice, closes the GUI, and places on the block above the next right-clicked world block after rechecking claim ownership/build rights and inventory. Pending choices are cleared when the player quits. Menu instructions now match the actual interaction. Source-only; no tests/build/runtime acceptance run. Commits: `90ec269`, `ec5ad80`, `0c901e9`.
+
+> **P0 source hardening update (2026-11-12):** Spawn-village arrival validation now rejects non-finite/out-of-world-height coordinates and refuses to inspect an unloaded destination chunk, preventing safety checks from loading chunks as a side effect. Focused unit-test source covers coordinate and height boundaries. This is **Implemented (unverified)** only; tests/build/runtime have not been run under the Owner's source-first hold. Commits: `83304e6`, `c5bf06e`, `256505d`.
+
 # PlatinumBridge — Active Work Handover
 
-> **Current checkpoint (2026-11-10):** Baseline clean build/tests were user-confirmed at `457b0f4`. Batch 17 menu-entry fixes and the upstream benchmark are committed, but current-head build/JAR/Paper acceptance remain open. Batch 18 has started with rollback-safe staff configuration changes and focused tests; those tests have not yet been executed. See [Batch 17 Progress](BATCH_17_PROGRESS.md), [Batch 18 Progress](BATCH_18_PROGRESS.md), [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md), [Checkpoint Snapshot](CHECKPOINT_SNAPSHOT_2026-11-10.md) and [Roadmap Rebaseline](ROADMAP_REBASELINE_2026-11-10.md).
+> **Owner continuation update (2026-11-12):** Batch 14 supported companion/mount/vehicle source work and the documented Batch 18/19 source backlog are recorded complete for source scope, with runtime acceptance outstanding. The Owner's latest instruction is to finish and stabilise existing source, defer feature expansion, and keep the consolidated build/test run on hold until the source pass is closed and approval is given. Earlier hosted Gradle attempts (runs `43213174813` and `43213411562`, including one retry) failed before exposing any job steps; no compiler/test result, JAR, checksum or artifact is available. This is not evidence of a source compilation failure. Once source work is closed, request approval before running Java 25/Gradle verification. No MineKeep deployment, live config/data changes, merge or release is authorised. Future creature/monster/flying-mount/expanded-vehicle ideas remain in [Creature & Transportation Roadmap](CREATURE_AND_TRANSPORTATION_ROADMAP.md).
 
-**Last updated:** 2026-11-10  
-**Active branch:** `feature/standalone-core`  
-**Current work:** Batch 18 — player/staff journey hardening — and the first Batch 19 persistence/recovery source slice are underway, alongside the still-open Batch 17 build/JAR/disposable-Paper acceptance gates. Batch 14 (companions and vehicles) remains ON HOLD. No current-head clean build/test, JAR checksum, disposable runtime or full player/staff/persistence acceptance is claimed.
+> **Owner source-consolidation update (2026-11-12):** The Owner has chosen to delay the next full build until as much agreed source work as practical is consolidated, to avoid repeated feature-by-feature build cycles. A source inventory and prioritised pre-build plan has been added in [PRE_BUILD_SOURCE_COMPLETION_PLAN_2026-11-12.md](PRE_BUILD_SOURCE_COMPLETION_PLAN_2026-11-12.md). This supersedes the earlier immediate instruction to run the current build now. Continue source review/implementation first; do not run builds/tests/package a JAR until the source-completion gate is reviewed and reopened. P0 existing-source stabilisation is the current target. P1 and P2 feature expansion are deferred by the Owner and must not be started during this pass. No MineKeep deployment, live config/data change, merge or release is authorised.
+
+> **P0 source hardening checkpoint (2026-11-12):** Property claim persistence previously used permissive YAML loading, risking a malformed claims file being treated as empty and later overwritten. Added `PropertyDataStore` with strict parsing, missing/corrupt-primary backup recovery, fail-closed behaviour when no valid backup exists, preservation of the known-good backup and archiving of the damaged primary. Added focused `PropertyDataStoreTest` coverage. Also corrected furniture placement so access is checked against the target claim and the actor's build rights, rather than requiring the player to stand inside that claim; added pure-rule regression coverage. These tests are committed but have not been run because the Owner has deferred builds until source consolidation is complete. See [P0 Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md). Continue P0 static review and source hardening; no MineKeep/live data changes.
+
+> **Atlas persistence hardening checkpoint (2026-11-12):** Added shared bounded, backup-aware YAML persistence for Atlas discoveries, personal waypoints and reward claims. Missing/corrupt/oversized primary files can recover from a validated backup; both-invalid states fail closed; damaged primaries are archived before a recovered save; new snapshots are validated before atomic replacement. Added focused `AtlasYamlPersistenceTest` coverage. Tests remain unexecuted under the source-first build hold. See [P0 Atlas Persistence Checkpoint](P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md).
+
+> **Shop transaction ledger hardening checkpoint (2026-11-12):** Added bounded backup-aware persistence for the paid shop order and sale-recovery ledgers. Shop orders now receive structural validation of IDs, owners, transaction IDs, prices, item snapshots and states before loading. Added focused persistence tests. Source is committed; tests remain unexecuted under the source-first build hold. See [P0 Shop Ledger Recovery Checkpoint](P0_SHOP_LEDGER_RECOVERY_CHECKPOINT_2026-11-12.md).
+> **Additional P0 hardening:** Atlas discovery history, waypoints and reward claims now share bounded, backup-aware YAML persistence with fail-closed recovery and regression coverage. Module dependency declarations are now validated before graph evaluation; malformed/null/duplicate IDs fail only the declaring module and dependent modules are blocked safely. Regression tests are committed but remain unexecuted under the source-first build hold. See [Atlas persistence checkpoint](P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md) and [module dependency validation](P0_MODULE_DEPENDENCY_VALIDATION_2026-11-12.md).
+
+> **Property protection correction:** structurally invalid claim records no longer become unclaimed chunks; malformed owner/member/guild/world/chunk data is treated as unavailable/protected. Player and environmental protection handlers now cancel relevant actions if the property store cannot be read, and owned-entity spawn checks fail closed. Piston checks include the base/head and moved-block destinations. The property menu now reports damaged/unavailable claim data safely rather than showing a fake empty plot or surfacing a click-handler exception. Pure-rule tests added; not executed. See [P0 Property Protection Checkpoint](P0_PROPERTY_PROTECTION_CHECKPOINT_2026-11-12.md).
+
+> **Marketplace recovery preservation:** when a valid backup is restored over a damaged marketplace ledger, the damaged primary is now archived first instead of being discarded. Added a regression test that verifies both listing recovery and archive preservation. Not executed. See [P0 Marketplace Recovery Checkpoint](P0_MARKETPLACE_RECOVERY_CHECKPOINT_2026-11-12.md).
+
+
+**Last updated:** 2026-11-12  
+**Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
+**Latest recorded checkpoint:** `2a862beaef873e57353d4b36fb3c6236907c293c` (P0 menu feedback, protection ordering, config completeness and bounded multi-store recovery safeguards recorded; build/test verification remains paused).
+**Current work:** Source completion and reconciliation first; build/test verification is intentionally deferred under the Owner's latest instruction. The pre-build source plan is now the active checklist. P0 covers connecting and hardening existing advertised systems; P1 covers the highest-value incomplete gameplay journeys; P2 remains a deferred expansion list. No current-head build/test/JAR/Paper acceptance is claimed.
+**Release status:** Not release-ready. No current-head build/test, verified JAR, disposable runtime, Java/Bedrock feature acceptance or MineKeep compatibility is claimed.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
 **Latest Batch 12 source checkpoint:** `6d4df3baacc99ee751ebebb14d3b23bdbdfdea19`
 **Latest Batch 13 source checkpoint:** `061a5ec0091e52f426bff2c4607b25a6a6269b93`  
@@ -12,30 +89,30 @@
 **Latest Batch 15 integration checkpoint:** `83d1a743a4764e110cdde23ae8f0cd2603b510bc`  
 **Latest Batch 16 source checkpoint:** `30fee2138deafe1de7ceb3dee905702d9e4b858f`
 **Batch 17 static-audit source checkpoint:** `80f79e6067d7166709b44f5efe13983bf272f0d7`
-**Batch 17 current progress:** [BATCH_17_PROGRESS.md](BATCH_17_PROGRESS.md) (source review complete; current-head build, JAR and disposable Paper gates remain) · [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)  
-**Batch 18 current progress:** [BATCH_18_PROGRESS.md](BATCH_18_PROGRESS.md) (first source-hardening slice committed; full journeys and runtime acceptance open)  
-**Batch 19 current progress:** [BATCH_19_PROGRESS.md](BATCH_19_PROGRESS.md) (moderation backup recovery and forced atomic write slice committed with eight focused tests; restart and recovery drills open)  
+**Batch 17 current progress:** [BATCH_17_PROGRESS.md](BATCH_17_PROGRESS.md) (verification gate; current-head build, JAR and disposable Paper checks are paused by Owner instruction) · [Current Plugin Benchmark](PLATINUMBRIDGE_CURRENT_PLUGIN_BENCHMARK_2026-11-10.md)  
+**Batch 18 current progress:** [BATCH_18_PROGRESS.md](BATCH_18_PROGRESS.md) (supported source review complete; GUI click-through and role acceptance remain paused)  
+**Batch 19 current progress:** [BATCH_19_PROGRESS.md](BATCH_19_PROGRESS.md) (source audit and selected fixes complete; crash/restart/restore and legacy coexistence acceptance remain paused)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Batch 16 progress:** [BATCH_16_PROGRESS.md](BATCH_16_PROGRESS.md) (source complete; runtime acceptance open)  
 **Batch 12 handover:** [BATCH_12_PROGRESS.md](BATCH_12_PROGRESS.md) · [Completion record](BATCH_12_COMPLETION.md)
 **Batch 13 handover:** [BATCH_13_PROGRESS.md](BATCH_13_PROGRESS.md) · [Source completion record](BATCH_13_COMPLETION.md)  
 **Batch 15 handover:** [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) · [Source completion record](BATCH_15_COMPLETION.md)  
 **Saved checkpoint:** [Current Checkpoint](CHECKPOINT_SNAPSHOT_2026-11-10.md) · [Revised Roadmap](ROADMAP_REBASELINE_2026-11-10.md)
-**Release status:** Not release-ready — build and tests passed, but JAR inspection/checksum and Paper runtime/feature acceptance remain open
+**Historical verification:** clean build/full tests passed at `457b0f4` only; no current-head build/test/JAR/Paper evidence is claimed.
 **Batch 2 final source commit:** `d40b1e53fe8b1005667ee56ac3dfba206948a035`  
 **Batch 3 final source commit:** `8c30457010201a8b4d78694f28d4c0802bdd9059`  
 **Batch 4 first source slice commit:** `21bee6610d0d9d3dedf533582b3afd81976c5260`  
 **Batch 4 recovery-log correction:** `9930454d7c61f3a4be655741931a4ee040af85a5`  
 **Batch 5 source completion commit:** `16ba2811ac7cc6709d1c1edfabf0b66e4cdf265d`
 
-## Canonical phases and latest audit — 2026-11-10
+## Historical roadmap notes — 2026-11-10 (superseded where they conflict with the Owner continuation update above)
 
-- The four-phase, 24-batch plan is now documented in [PHASED_BUILD_ROADMAP.md](PHASED_BUILD_ROADMAP.md); [ROADMAP.md](../ROADMAP.md) links to it as the canonical delivery plan.
+- The 24-batch `PHASED_BUILD_ROADMAP.md` is historical and superseded. The current authority is the 28-batch `ROADMAP_REBASELINE_2026-11-10.md`, now updated for the Owner's 2026-11-12 source-only continuation.
 - Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
 - Latest available Gradle run 42778043519 and source-triggered Maven run 42778444752 (followed by documentation-triggered Maven run 42778562551) failed before any job steps were exposed; the latest inspected job returned an empty step list and its log artifact was unavailable (404). No compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
 - Batch 9 source scope is complete: Adventure/Vehicle typed config and parent-child toggle safety; module-vs-feature readiness diagnostics; spawn-village bounds, saved-destination and hazard checks; diagnostics permission/null hardening; static 44-page dispatch audit; Adventure status-card click feedback. A real build/JAR and disposable Paper boot remain open release gates.
-- The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23. Batch 15 is source-complete; Batch 14 remains on hold; Batch 16 is next.
-- Owner roadmap decision (2026-11-10): Batch 14 — Companions, mounts, traversal and vehicles — is ON HOLD and deferred to a later feature phase. Do not start it or pull its scope into another batch without approval. Batch 15 — Quests, exploration, dungeons and activity content — is source-complete for its initial engine/content scope; see [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) and [BATCH_15_COMPLETION.md](BATCH_15_COMPLETION.md). Batch 16 is the next source batch. Keep Batch 12/13/15 verification as separate release gates; do not claim any passed.
+- Current 28-batch map: Phase 1 verification/stabilisation Batches 17–19; Phase 2 cross-platform/migration Batches 20–21; Phase 3 The 5 Sleeves Batches 22–25; Phase 4 scale/operations/release Batches 26–28. Batch 14 was reopened on 2026-11-12; Batch 15/16 remain source-complete.
+- Historical Owner roadmap decision (2026-11-10): Batch 14 was ON HOLD at that checkpoint. The Owner explicitly reopened it on 2026-11-12; see the current continuation update and [Batch 14 Progress](BATCH_14_PROGRESS.md). Batch 15 — Quests, exploration, dungeons and activity content — is source-complete for its initial engine/content scope; see [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) and [BATCH_15_COMPLETION.md](BATCH_15_COMPLETION.md). Batch 16 is the next source batch. Keep Batch 12/13/15 verification as separate release gates; do not claim any passed.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
 
 ## Batch 9 — SOURCE COMPLETE (verification open)
@@ -494,3 +571,90 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 **Not claimed:** successful clean build/test, verified JAR/checksum, Paper runtime acceptance, Java/Bedrock device acceptance, or automated whole-server backup orchestration. The workflow is prepared to retain evidence when a runner executes successfully; a runner setup failure with no job steps is skipped as infrastructure noise, not treated as a code result.
 
 **Release status remains NOT READY.** No merge, release, public publication, production config change, player-data migration or MineKeep deployment was performed or authorised.
+
+
+## Branch consolidation checkpoint — 2026-11-12
+
+**Active branch:** `work/batch-14-and-source-backlog-2026-11-12`
+
+**Source-only commits in this checkpoint:**
+- `00a3cf2c98442acaed77e65226c188a2cfba26b3` — main Platinum menu now opens as a 54-slot double-chest inventory.
+- `9161a474ea4e105de3620878ff4acb411c02beb5` — thirst and stamina are fixed HUD rows above the rotating PLAYER/SURVIVAL panel.
+- `1f484c6d167fd0d052ebe1b3977d016ce4eebb38` — branch comparison and selective-recovery findings recorded in UI preservation audit.
+
+**Branch comparison results:** the dual-world legacy architecture line has 160 unique commits / 64 changed files; the compile-fix line has 77 unique commits / 34 changed files; the pre-test snapshot has 48 unique commits / 29 changed files. The cross-platform foundation branch is already an ancestor. No branch was merged wholesale.
+
+**Selective recovery priorities:**
+1. Explorer/World Atlas package (43 Java files and 17 focused tests in the legacy architecture comparison), subject to current API/registration/config/permission compatibility review.
+2. Legacy Platinum menu parity: old menu routes include VIP Ender Chest, Sell Items and suicide confirmation; actual old DeluxeMenus export is still required to prove the complete list. Existing current routes must be retained.
+3. EconomyShopGUI migration: uploaded export has 1,580 product entries, 1,452 sell-enabled, 1,571 buy-enabled, with metadata variants. Do not flatten or overwrite current native catalogue.
+4. Dedicated SellGUI deposit workflow with preview, confirm/cancel and restart/disconnect recovery. Current shop's ordinary menu click/drag protection remains intentional until this dedicated page exists.
+5. Review old spawn/survival/shop-ledger changes individually; current implementations are newer in several places and must not be overwritten by snapshot files.
+
+**Verification boundary:** no Gradle build, tests, JAR packaging, disposable Paper runtime, MineKeep deployment/install/restart, live configuration change, or player-data migration was performed. The build hold remains active. The 54-slot menu and static HUD changes are committed source but remain unverified until an Owner-approved verification window.
+
+
+## Continued consolidation — shop migration design — 2026-11-12
+
+- Current native shop source was inspected. `ShopService` supports configured product IDs, categories, material, bundle amount, buy/sell prices, display name and spawner type. Its current sell matcher explicitly skips metadata-bearing stacks, so it cannot safely cover the complete EconomyShopGUI export.
+- Current menu click/drag handlers intentionally cancel player-inventory movement for every normal `MenuHolder`. This is correct for browse/navigation pages; a dedicated SellGUI page needs a narrowly scoped exception rather than weakening all menus.
+- Current `ShopSaleLedger` protects exact main-inventory slot snapshots for single-product sales. It must not be naively reused for a separate deposit inventory. SellGUI needs durable escrow and cancel/close/disconnect/restart return handling.
+- Added `docs/SHOP_CATALOGUE_MIGRATION_AND_SELLGUI_PLAN.md` specifying the 1,580-entry migration, metadata-aware identities, exact decimal prices, buy/sell flags, deterministic reconciliation, escrow states and acceptance tests.
+- No EconomyShopGUI entries have been imported into the live native catalogue; no live server configuration or economy values changed.
+- Next code slice should be a versioned metadata-aware product identity model and deterministic importer/parser with report-only output. Only after that should the dedicated escrow SellGUI be implemented. This avoids losing the 128 sell-disabled entries, variant distinctions, or source prices.
+- Build/test/JAR/Paper/MineKeep verification remains paused.
+
+
+## Explorer / Atlas recovery checkpoint — 2026-11-12
+
+**Recovered into standalone source:**
+- Explorer discovery registry/service/store and record models.
+- World Atlas landmark catalogue/listener and reward ledger.
+- Personal waypoint store and `/atlas` command.
+- Explorer's Scope listener/service.
+- Conservative loaded-chunk scanner interfaces, budget/scheduler and deny-all protection adapter.
+- Nine focused Explorer/Atlas regression tests.
+
+**Native integration:**
+- `ExplorerModule` registered with the first-party module registry.
+- `/atlas` bound during command bootstrap.
+- `platinum.explorer.atlas` permission added with default player access.
+- Safe opt-in config defaults added: landmark discovery disabled; Scope disabled.
+- Automatic chunk scanning remains dormant and protection adapter denies all scan access. No forced chunk loads or background discovery scans are enabled.
+
+**Verification:** source has been committed but not compiled or tested. Nine recovered tests are present but unexecuted. Build/test/JAR/Paper/MineKeep hold remains in force.
+
+**Next source consolidation slices:** legacy menu parity and original DeluxeMenus import; then metadata-aware EconomyShopGUI catalogue migration/importer; then dedicated SellGUI escrow/confirmation workflow. Continue comparing old spawn/survival and economy changes without replacing newer current implementations.
+
+
+## Atlas main-menu integration — 2026-11-12
+- Added World Atlas to the main Platinum menu and a read-only player journal page for current-world discoveries and waypoint count.
+- Normal menu click/drag protection is unchanged. The Atlas page is navigation-only.
+- Build and runtime acceptance remain pending Owner approval.
+
+
+## Metadata-aware shop product source slice — 2026-11-12
+**Implemented in `ShopService.java`:**
+- Optional serialized Bukkit ItemStack template for metadata-bearing variants.
+- Product buy/sell enable flags and per-product permission.
+- Template material/amount validation at catalogue load.
+- Sell matching now checks item similarity against the product template rather than base material alone.
+- Existing plain vanilla catalogue behaviour and old ShopProduct constructor shape are retained.
+
+**Not complete:** no EconomyShopGUI ZIP importer/report, no migration of the 1,580 legacy entries, no SellGUI deposit escrow. Metadata round-trip is not verified until the supported Paper version's serialization is tested. Build and tests remain on hold.
+
+
+## Legacy VIP perk recovery — 2026-11-12
+- Restored the permission-gated VIP Ender Chest menu destination from the legacy menu branch.
+- Added the `core.vip.ender-chest.enabled` config switch; default enabled, still requires `platinum.vip`.
+- Did not restore the legacy suicide action. Existing server shop selling remains catalogue-based; SellGUI drag/drop remains outstanding.
+
+
+## Additional legacy menu parity — 2026-11-12
+- Restored the VIP Ender Chest shortcut (requires `platinum.vip`, plus `core.vip.ender-chest.enabled`).
+- Confirmed the current HUD/display settings shortcut already existed; avoided adding a duplicate.
+- Restored Jobs & Professions at its own main-menu slot with module/profile checks.
+- Kept the old suicide-confirmation action out of the current menu.
+- Dedicated SellGUI drag/drop remains outstanding; current catalogue selling is still bundle-based.
+
+> **Profile/reward/property persistence follow-up (2026-11-12):** Added parent-directory path validation to profile load/save/delete and reward ledger load/persist; property storage now has a 16 MiB bound and parent/temp/backup checks. Profile primary backup rotation now checks the no-follow safe-file helper instead of following a symlink when deciding whether to rotate the current file. Added tests for profile symlink-primary recovery without reading/rotating its target, profile/reward/property symlinked parents and oversized property recovery. Commits: `54c5afb`, `7f09710`, `a176bde`, `0a72ac6`, `a9e5e81`, `13f5399`, `90503b3`, `96dfae5`, `4e2e34a`. Source-only/unverified.

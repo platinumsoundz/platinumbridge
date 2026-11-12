@@ -1,6 +1,7 @@
 package com.platinum.manager;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -19,6 +20,55 @@ class RewardTransactionLedgerTest {
 
     private RewardTransactionLedger ledger() {
         return new RewardTransactionLedger(temporaryDirectory, Logger.getLogger("reward-ledger-test"));
+    }
+
+
+    @Test
+    void recoversFromSafeBackupButRejectsSymlinkedRewardLedgerPaths() throws IOException {
+        RewardTransactionLedger first = ledger();
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, first.begin("reward:first"));
+        assertTrue(first.complete("reward:first"));
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, first.begin("reward:second"));
+
+        Path primary = temporaryDirectory.resolve("reward-transactions.yml");
+        Path backup = temporaryDirectory.resolve("reward-transactions.yml.bak");
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Files.writeString(outside, "external target remains untouched");
+        try {
+            Files.delete(primary);
+            Files.createSymbolicLink(primary, outside);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        RewardTransactionLedger recovered = ledger();
+        assertTrue(recovered.isAvailable());
+        assertEquals(RewardTransactionLedger.State.COMPLETED, recovered.state("reward:first"));
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, recovered.begin("reward:third"));
+        assertEquals("external target remains untouched", Files.readString(outside));
+
+        Files.delete(backup);
+        Files.createSymbolicLink(backup, outside);
+        assertFalse(ledger().isAvailable());
+    }
+
+    @Test
+    void refusesRewardLedgerInsideSymlinkedParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real-rewards");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-rewards");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        RewardTransactionLedger unsafe = new RewardTransactionLedger(linked,
+                Logger.getLogger("reward-ledger-test"));
+        assertFalse(unsafe.isAvailable());
+        assertEquals(RewardTransactionLedger.BeginResult.UNAVAILABLE, unsafe.begin("reward:blocked"));
+        assertFalse(Files.exists(real.resolve("reward-transactions.yml")));
     }
 
     @Test

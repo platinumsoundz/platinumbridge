@@ -76,6 +76,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     public boolean request(Player requester, Player target) {
         requireOpen();
+        if (!enabled()) return false;
         Objects.requireNonNull(requester, "requester");
         Objects.requireNonNull(target, "target");
         if (!requester.isOnline() || !target.isOnline() || requester.equals(target)) return false;
@@ -90,6 +91,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     /** Snapshot of live incoming invitations for the Nether Star request inbox. */
     public List<IncomingRequest> incomingRequests(UUID targetId) {
+        if (!enabled()) return List.of();
         long now = System.currentTimeMillis();
         List<IncomingRequest> result = new ArrayList<>();
         invitations.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= now);
@@ -113,6 +115,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     public boolean accept(Player target, UUID requesterId) {
         requireOpen();
+        if (!enabled()) return false;
         Invitation invitation = invitations.get(target.getUniqueId());
         if (invitation == null || !invitation.requester().equals(requesterId)
                 || invitation.expiresAt() <= System.currentTimeMillis()) return false;
@@ -163,6 +166,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     /** Snapshot of live invitations sent by a player. */
     public List<OutgoingRequest> outgoingRequests(UUID requesterId) {
+        if (!enabled()) return List.of();
         long now = System.currentTimeMillis();
         List<OutgoingRequest> result = new ArrayList<>();
         invitations.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= now);
@@ -237,6 +241,11 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             event.setCancelled(true);
             return;
         }
+        if (!enabled()) {
+            event.setCancelled(true);
+            cancelSession(session, "Trading has been disabled. All offers are being returned.");
+            return;
+        }
         int topSize = event.getView().getTopInventory().getSize();
         if (event.getRawSlot() < topSize) {
             event.setCancelled(true);
@@ -285,6 +294,7 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     }
 
     private void addOffer(TradeSession session, Player player, ItemStack clicked, int sourceSlot) {
+        if (!enabled()) return;
         boolean firstSide = session.first.equals(player.getUniqueId());
         if (!firstSide && !session.second.equals(player.getUniqueId())) return;
         int[] slots = firstSide ? FIRST_OFFER_SLOTS : SECOND_OFFER_SLOTS;
@@ -348,6 +358,10 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
     }
 
     private void toggleConfirmation(TradeSession session, Player player, boolean firstSide) {
+        if (!enabled()) {
+            cancelSession(session, "Trading has been disabled. All offers are being returned.");
+            return;
+        }
         UUID id = player.getUniqueId();
         if (firstSide && !session.first.equals(id) || !firstSide && !session.second.equals(id)) return;
         if (firstSide) {
@@ -368,6 +382,10 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 
     private void complete(TradeSession session) {
         if (!session.active) return;
+        if (!enabled()) {
+            cancelSession(session, "Trading has been disabled. All offers are being returned.");
+            return;
+        }
         Player first = Bukkit.getPlayer(session.first);
         Player second = Bukkit.getPlayer(session.second);
         if (first == null || second == null || !first.isOnline() || !second.isOnline()) {
@@ -506,6 +524,10 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
                         && (entry.getKey().equals(id) || entry.getValue().requester().equals(id)));
     }
 
+    private boolean enabled() {
+        return plugin.getConfig().getBoolean("core.trade.escrow-verified", false);
+    }
+
     private void requireOpen() {
         if (closed) throw new IllegalStateException("Player trading is disabled.");
     }
@@ -571,9 +593,16 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             var meta = delivery.getItemMeta();
             meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, offer.id());
             delivery.setItemMeta(meta);
+            if (!canFit(player.getInventory(), List.of(delivery))) {
+                player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for enough inventory space.");
+                continue;
+            }
             Map<Integer, ItemStack> leftovers = player.getInventory().addItem(delivery);
             if (!leftovers.isEmpty()) {
-                player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for inventory space.");
+                // Bukkit may partially insert a stack. Remove any marked fragment
+                // before retrying so the durable offer remains all-or-nothing.
+                removeItem(player, deliveryKey, offer.id());
+                player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for enough inventory space.");
                 continue;
             }
             markTradeDelivered(offer.id(), player);
@@ -734,21 +763,118 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 final class TradeEscrowLedger {
     private static final int MAX_SESSIONS = 10_000;
     private static final int MAX_OFFERS = 100_000;
+    private static final long MAXIMUM_FILE_BYTES = 16L * 1024L * 1024L;
     private final java.nio.file.Path file;
     private final org.bukkit.configuration.file.YamlConfiguration data =
             new org.bukkit.configuration.file.YamlConfiguration();
 
     TradeEscrowLedger(java.nio.file.Path file) throws java.io.IOException {
         this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        if (!isSafeLedgerPath(this.file) || !isSafeLedgerPath(backupPath())
+                || !isSafeLedgerPath(temporaryPath()) || !isSafeLedgerPath(restoreTemporaryPath())) {
+            throw new java.io.IOException("Trade escrow ledger paths are unsafe.");
+        }
         java.nio.file.Files.createDirectories(this.file.getParent());
-        if (java.nio.file.Files.exists(this.file)) {
+        loadPrimaryOrBackup();
+        cancelOrphanedSessions(java.util.Set.of());
+    }
+
+    /** Reject symlinks and non-regular files throughout the existing ledger path. */
+    static boolean isSafeLedgerPath(java.nio.file.Path path) {
+        if (path == null) return false;
+        java.nio.file.Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (java.nio.file.Files.isSymbolicLink(current)) return false;
+            if (java.nio.file.Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !java.nio.file.Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !java.nio.file.Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private java.nio.file.Path temporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private java.nio.file.Path restoreTemporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".restore.tmp");
+    }
+
+    private void loadPrimaryOrBackup() throws java.io.IOException {
+        java.nio.file.Path backup = backupPath();
+        if (!isSafeLedgerPath(file) || !isSafeLedgerPath(backup)
+                || !isSafeLedgerPath(temporaryPath()) || !isSafeLedgerPath(restoreTemporaryPath())) {
+            throw new java.io.IOException("Trade escrow ledger paths are unsafe.");
+        }
+        if (java.nio.file.Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
-                data.load(this.file.toFile());
+                data.loadFromString(loadStrict(file).saveToString());
+                return;
+            } catch (java.io.IOException primaryFailure) {
+                if (!java.nio.file.Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    throw new java.io.IOException("Trade escrow ledger is invalid and no backup exists; offers were preserved.", primaryFailure);
+                }
+                try {
+                    data.loadFromString(loadStrict(backup).saveToString());
+                    restoreBackup(backup);
+                    return;
+                } catch (java.io.IOException backupFailure) {
+                    backupFailure.addSuppressed(primaryFailure);
+                    throw new java.io.IOException("Trade escrow primary and backup are invalid; refusing to discard offers.", backupFailure);
+                } catch (org.bukkit.configuration.InvalidConfigurationException invalidBackup) {
+                    throw new java.io.IOException("Trade escrow backup could not be restored.", invalidBackup);
+                }
             } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
-                throw new java.io.IOException("Trade escrow ledger is invalid YAML; refusing to discard offers.", invalid);
+                throw new java.io.IOException("Recovered trade escrow YAML could not be loaded.", invalid);
             }
         }
-        cancelOrphanedSessions(java.util.Set.of());
+        if (java.nio.file.Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            try {
+                data.loadFromString(loadStrict(backup).saveToString());
+            } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+                throw new java.io.IOException("Trade escrow backup could not be loaded.", invalid);
+            }
+            restoreBackup(backup);
+        }
+    }
+
+    private org.bukkit.configuration.file.YamlConfiguration loadStrict(java.nio.file.Path path)
+            throws java.io.IOException {
+        if (!isSafeLedgerPath(path) || !java.nio.file.Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new java.io.IOException("Trade escrow is not a safe regular file: " + path.getFileName());
+        }
+        if (java.nio.file.Files.size(path) > MAXIMUM_FILE_BYTES) {
+            throw new java.io.IOException("Trade escrow exceeds the 16 MiB size limit.");
+        }
+        org.bukkit.configuration.file.YamlConfiguration loaded =
+                new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            loaded.load(path.toFile());
+            return loaded;
+        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+            throw new java.io.IOException("Invalid trade escrow YAML: " + path.getFileName(), invalid);
+        }
+    }
+
+    private java.nio.file.Path backupPath() {
+        return file.resolveSibling(file.getFileName() + ".bak");
+    }
+
+    private void restoreBackup(java.nio.file.Path backup) throws java.io.IOException {
+        java.nio.file.Path temporary = restoreTemporaryPath();
+        if (!isSafeLedgerPath(file) || !isSafeLedgerPath(backup) || !isSafeLedgerPath(temporary)) {
+            throw new java.io.IOException("Trade escrow restore paths are unsafe.");
+        }
+        try {
+            java.nio.file.Files.copy(backup, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            moveAtomically(temporary, file);
+        } finally {
+            java.nio.file.Files.deleteIfExists(temporary);
+        }
     }
 
     synchronized String createSession(java.util.UUID first, java.util.UUID second) throws java.io.IOException {
@@ -966,18 +1092,38 @@ final class TradeEscrowLedger {
     }
 
     private void persist() throws java.io.IOException {
-        java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+        java.nio.file.Path backup = backupPath();
+        java.nio.file.Path temporary = temporaryPath();
+        if (!isSafeLedgerPath(file) || !isSafeLedgerPath(backup)
+                || !isSafeLedgerPath(temporary) || !isSafeLedgerPath(restoreTemporaryPath())) {
+            throw new java.io.IOException("Trade escrow ledger paths are unsafe.");
+        }
+        if (java.nio.file.Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            loadStrict(file);
+            java.nio.file.Files.copy(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
         try {
-            try {
-                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                java.nio.file.Files.move(temporary, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+            try (var channel = java.nio.channels.FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.WRITE)) {
+                channel.force(true);
             }
-        } catch (java.io.IOException failure) {
+            loadStrict(temporary);
+            moveAtomically(temporary, file);
+        } finally {
             java.nio.file.Files.deleteIfExists(temporary);
-            throw failure;
+        }
+    }
+
+    private void moveAtomically(java.nio.file.Path source, java.nio.file.Path destination)
+            throws java.io.IOException {
+        try {
+            java.nio.file.Files.move(source, destination,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            java.nio.file.Files.move(source, destination,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

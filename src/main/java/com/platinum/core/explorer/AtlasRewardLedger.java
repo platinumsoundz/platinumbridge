@@ -4,9 +4,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,24 +44,17 @@ public final class AtlasRewardLedger {
 
     private final Path file;
     private final Logger logger;
+    private final AtlasYamlPersistence persistence;
     private final Map<String, Claim> claims = new LinkedHashMap<>();
 
     public AtlasRewardLedger(Path dataFolder, Logger logger) {
         this.file = dataFolder.resolve("atlas").resolve("rewards.yml");
         this.logger = Objects.requireNonNull(logger, "logger");
+        this.persistence = new AtlasYamlPersistence(file, MAXIMUM_FILE_BYTES, "reward ledger", logger);
     }
 
     public synchronized void load() throws IOException {
-        if (!Files.exists(file)) return;
-        if (Files.size(file) > MAXIMUM_FILE_BYTES) {
-            throw new IOException("Atlas reward ledger exceeds 16 MiB; original file was preserved.");
-        }
-        YamlConfiguration yaml = new YamlConfiguration();
-        try {
-            yaml.load(file.toFile());
-        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
-            throw new IOException("Atlas reward ledger contains invalid YAML; original file was preserved.", invalid);
-        }
+        YamlConfiguration yaml = persistence.load();
         ConfigurationSection section = yaml.getConfigurationSection("claims");
         if (section == null) {
             if (yaml.getKeys(false).isEmpty()) return;
@@ -136,21 +127,7 @@ public final class AtlasRewardLedger {
             yaml.set(root + ".points", claim.points());
             yaml.set(root + ".claimed-at", claim.claimedAt().toString());
         }
-        Files.createDirectories(file.getParent());
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        try {
-            yaml.save(temporary.toFile());
-            if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
-                throw new IOException("Atlas reward snapshot exceeds 16 MiB.");
-            }
-            try {
-                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(temporary);
-        }
+        persistence.save(yaml);
     }
 
     private static String normalize(String value) { return value.trim().toLowerCase(java.util.Locale.ROOT); }

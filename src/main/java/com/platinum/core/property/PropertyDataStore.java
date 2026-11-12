@@ -1,0 +1,180 @@
+package com.platinum.core.property;
+
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Objects;
+import java.util.logging.Logger;
+
+/**
+ * Strict, backup-aware persistence for player property claims.
+ *
+ * <p>Unlike Bukkit's loadConfiguration helper, this store never silently
+ * converts a malformed existing file into an empty configuration.</p>
+ */
+final class PropertyDataStore {
+
+    private static final long MAXIMUM_FILE_BYTES = 16L * 1024L * 1024L;
+
+    private final Path file;
+    private final Logger logger;
+    private YamlConfiguration cache;
+    private boolean recoveredFromBackup;
+    private boolean damagedPrimary;
+
+    PropertyDataStore(Path file, Logger logger) {
+        this.file = Objects.requireNonNull(file, "file");
+        this.logger = Objects.requireNonNull(logger, "logger");
+    }
+
+    synchronized YamlConfiguration load() {
+        if (cache != null) return cache;
+        Path backup = backupPath();
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+            throw new IllegalStateException("Property storage paths are unsafe: " + file);
+        }
+        boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (!primaryPresent) {
+            if (isSafeRegularFile(backup)) {
+                cache = read(backup);
+                recoveredFromBackup = true;
+                logger.warning("Primary property data is missing; loaded the last known-good backup.");
+            } else if (backupPresent) {
+                throw new IllegalStateException("Property backup is not a safe regular file: " + backup);
+            } else {
+                cache = new YamlConfiguration();
+            }
+            return cache;
+        }
+
+        try {
+            cache = read(file);
+            return cache;
+        } catch (IllegalStateException primaryFailure) {
+            if (!isSafeRegularFile(backup)) {
+                logger.severe("Property data is malformed and no valid backup exists; refusing to replace the existing file.");
+                throw primaryFailure;
+            }
+            cache = read(backup);
+            recoveredFromBackup = true;
+            damagedPrimary = true;
+            logger.severe("Property data is malformed. The damaged primary file was preserved; "
+                    + "loaded the last known-good backup. Repair the primary file before normal operation.");
+            return cache;
+        }
+    }
+
+    synchronized void save(YamlConfiguration updated) throws IOException {
+        Objects.requireNonNull(updated, "updated");
+        Path backup = backupPath();
+        Path temporary = temporaryPath();
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Property storage paths are unsafe.");
+        }
+        Files.createDirectories(file.getParent());
+        byte[] snapshot = updated.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (snapshot.length > MAXIMUM_FILE_BYTES) {
+            throw new IOException("Property data exceeds the 16 MiB safety limit.");
+        }
+        if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(backup)) {
+            throw new IOException("Refusing to replace an unsafe property backup path.");
+        }
+        if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
+            throw new IOException("Refusing to replace an unsafe property primary without a safe backup.");
+        }
+        if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(temporary)) {
+            throw new IOException("Refusing to write through an unsafe property temporary path.");
+        }
+
+        if (isSafeRegularFile(file) && recoveredFromBackup) {
+            if (damagedPrimary) {
+                Path preserved = file.resolveSibling(file.getFileName()
+                        + ".corrupt-" + System.currentTimeMillis());
+                Files.copy(file, preserved);
+            }
+            // Keep the known-good backup: the current primary was not trusted.
+        } else if (isSafeRegularFile(file)) {
+            read(file); // Do not rotate externally damaged data over the last known-good backup.
+            Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+        }
+        try {
+            updated.save(temporary.toFile());
+            try {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            cache = updated;
+            recoveredFromBackup = false;
+            damagedPrimary = false;
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private YamlConfiguration read(Path source) {
+        if (!isSafeRegularFile(source)) {
+            throw new IllegalStateException("Property data is not a safe regular file: " + source);
+        }
+        if (Files.size(source) > MAXIMUM_FILE_BYTES) {
+            throw new IllegalStateException("Property data exceeds the 16 MiB safety limit: " + source);
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(source.toFile());
+            return yaml;
+        } catch (IOException | InvalidConfigurationException failure) {
+            throw new IllegalStateException("Could not safely load property data from " + source, failure);
+        }
+    }
+
+
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static boolean isSafeRegularFile(Path path) {
+        return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private Path backupPath() {
+        return file.resolveSibling(file.getFileName() + ".bak");
+    }
+
+    private Path temporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+}

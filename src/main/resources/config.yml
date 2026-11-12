@@ -1,5 +1,19 @@
 # PlatinumBridge Core Modules
 core:
+  vip:
+    ender-chest:
+      enabled: true
+  atlas:
+    # Atlas features are opt-in; storage and journal load without activating scanning.
+    landmarks:
+      enabled: false
+      reward-points-per-discovery: 1
+      landmarks: []
+  explorer:
+    scope:
+      enabled: false
+      maximum-range: 24.0
+      cooldown-ms: 1200
   adventure:
     # Module loading (core.modules.adventure.enabled) is separate from gameplay readiness.
     # Keep gameplay switches off until staging acceptance.
@@ -9,6 +23,16 @@ core:
     pets:
       enabled: false
       maximum-per-player: 3
+      progression:
+        # Companion XP is opt-in until gameplay balance and restart acceptance.
+        enabled: false
+        xp-per-kill: 5
+        experience-per-level: 100
+        maximum-level: 20
+        range-blocks: 12
+      stable:
+        # Stabling and retrieval remain opt-in until disposable-server acceptance.
+        enabled: false
     exploration:
       enabled: false
       maximum-biomes: 256
@@ -160,6 +184,8 @@ core:
       enabled: true
     adventure:
       enabled: true
+    explorer:
+      enabled: true
     vehicles:
       # Vehicle systems remain on hold until the later roadmap phase.
       enabled: false
@@ -201,9 +227,13 @@ core:
       enabled: true
     skills:
       enabled: true
+    character-build:
+      enabled: true
     professions:
       enabled: true
     admin:
+      enabled: true
+    hud:
       enabled: true
     sleeves:
       # The 5 Sleeves is a separate development profile and is disabled on normal Platinum.

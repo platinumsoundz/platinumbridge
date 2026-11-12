@@ -3,6 +3,7 @@ package com.platinum.core.marketplace;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.math.BigDecimal;
@@ -17,6 +18,51 @@ class MarketplaceLedgerTest {
 
     private MarketplaceLedger open() throws Exception {
         return new MarketplaceLedger(temporaryDirectory.resolve("marketplace.yml"));
+    }
+
+
+    @Test
+    void rejectsSymlinkedPrimaryAndBackupWhileRecoveringFromSafeBackup() throws Exception {
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        Path backup = temporaryDirectory.resolve("marketplace.yml.bak");
+        Path outside = temporaryDirectory.resolve("outside.yml");
+        Files.writeString(outside, "external target must remain untouched");
+        String id = UUID.randomUUID().toString();
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, UUID.randomUUID(), "Seller", "misc",
+                new BigDecimal("5.00"), 100L, 10_000L, 0, new ItemStack(Material.STONE));
+
+        try {
+            Files.delete(file);
+            Files.createSymbolicLink(file, outside);
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        MarketplaceLedger recovered = new MarketplaceLedger(file);
+        assertNotNull(recovered.listing(id));
+        assertEquals("external target must remain untouched", Files.readString(outside));
+
+        Files.delete(backup);
+        Files.createSymbolicLink(backup, outside);
+        assertThrows(java.io.IOException.class, () -> new MarketplaceLedger(file));
+    }
+
+    @Test
+    void rejectsMarketplaceLedgerInsideSymlinkedParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real-marketplace");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-marketplace");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(java.io.IOException.class,
+                () -> new MarketplaceLedger(linked.resolve("marketplace.yml")));
+        assertFalse(Files.exists(real.resolve("marketplace.yml")));
     }
 
     @Test
@@ -159,9 +205,51 @@ class MarketplaceLedgerTest {
         ledger.activate(id);
         Files.writeString(file, "listings: [this is not valid yaml");
         MarketplaceLedger recovered = new MarketplaceLedger(file);
-        assertEquals(MarketplaceLedger.ListingState.PREPARED, recovered.listing(id).state());
-        assertTrue(Files.readString(file).contains("PREPARED"),
-                "validated backup should be restored to the primary file before future writes");
+        assertEquals(MarketplaceLedger.ListingState.ACTIVE, recovered.listing(id).state());
+        assertTrue(Files.readString(file).contains("ACTIVE"),
+                "validated backup should reflect the latest committed state and be restored before future writes");
+    }
+
+    @Test
+    void corruptPrimaryIsArchivedBeforeKnownGoodBackupIsRestored() throws Exception {
+        UUID seller = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.IRON_INGOT));
+        ledger.activate(id);
+        Files.writeString(file, "listings: [damaged primary snapshot");
+        String damaged = Files.readString(file);
+
+        MarketplaceLedger recovered = new MarketplaceLedger(file);
+
+        assertEquals(MarketplaceLedger.ListingState.ACTIVE, recovered.listing(id).state());
+        try (var files = Files.list(temporaryDirectory)) {
+            Path archive = files.filter(candidate -> candidate.getFileName().toString()
+                    .startsWith("marketplace.yml.corrupt-")).findFirst().orElseThrow();
+            assertEquals(damaged, Files.readString(archive));
+        }
+    }
+
+    @Test
+    void recoveryBackupRetainsSettlementReservationAcrossPrimaryCorruption() throws Exception {
+        UUID seller = UUID.randomUUID(), buyer = UUID.randomUUID();
+        String id = UUID.randomUUID().toString();
+        Path file = temporaryDirectory.resolve("marketplace.yml");
+        MarketplaceLedger ledger = new MarketplaceLedger(file);
+        ledger.createListing(id, seller, "Seller", "misc", new BigDecimal("10.00"),
+                100L, 10_000L, 4, new ItemStack(Material.GOLD_INGOT));
+        ledger.activate(id);
+        ledger.beginSettlement(id, buyer, new BigDecimal("10.00"), new BigDecimal("0.50"),
+                "marketplace:settle:" + id, null);
+
+        Files.writeString(file, "listings: [corrupt primary");
+        MarketplaceLedger recovered = new MarketplaceLedger(file);
+
+        assertEquals(MarketplaceLedger.ListingState.SETTLING, recovered.listing(id).state());
+        assertEquals(buyer, recovered.listing(id).buyer());
+        assertTrue(Files.readString(file).contains("SETTLING"));
     }
 
     @Test
