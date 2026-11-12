@@ -473,7 +473,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
             }
             int limit = CompanionRosterRules.clampLimit(
                     plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));
-            int active = CompanionRoster.activeCount(profile);
+            int active = Math.max(CompanionRoster.activeCount(profile),
+                    (int) Math.min(Integer.MAX_VALUE, profile.longStatistic("adventure.pets.active")));
             if (active >= limit) {
                 player.sendMessage(Component.text("Your active companion limit is " + limit + ". Stable another companion first.", NamedTextColor.RED));
                 return false;
