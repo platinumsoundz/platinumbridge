@@ -1,6 +1,6 @@
 # PlatinumBridge — Active Work Handover
 
-> **Owner continuation update (2026-11-12):** The Owner reopened Batch 14 and requested completion of its supported companion/mount/vehicle source work plus all remaining Batch 18/19 source backlog before starting a fresh feature batch. The build remains explicitly on hold. Do not run Gradle, package a JAR, boot disposable Paper, deploy/install/restart MineKeep, change live configuration/data, merge or release without renewed approval. Current source-only checklist comparison: [Gameplay Feature Checklist Audit](GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md).
+> **Owner continuation update (2026-11-12):** Batch 14 supported companion/mount/vehicle source work and the documented Batch 18/19 source backlog are recorded complete for source scope, with runtime acceptance outstanding. The Owner has now explicitly reopened Batch 17 current-head build and automated-test verification for the latest review. Run the canonical clean build and full automated tests on this branch; capture compiler warnings and failures honestly. JAR inspection/checksum and disposable Paper lifecycle acceptance are the next gates only after a successful build. This approval does **not** authorise MineKeep deployment, live config/data changes, merges or releases. Future creature/monster/flying-mount/expanded-vehicle ideas are recorded in [Creature & Transportation Roadmap](CREATURE_AND_TRANSPORTATION_ROADMAP.md).
 
 **Last updated:** 2026-11-12  
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
