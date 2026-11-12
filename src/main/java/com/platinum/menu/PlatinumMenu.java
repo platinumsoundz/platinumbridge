@@ -2496,7 +2496,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCharacterBuildClick(Player player, int slot) {
         if (slot == BACK_SLOT) { openProfile(player); return; }
         PlayerProfile profile = loadedProfile(player);
-        if (profile == null || !moduleEnabled("character-build")) return;
+        if (profile == null || !moduleEnabled("character-build")) {
+            unavailable(player, "Your character build service or profile is not ready; no change was made.");
+            return;
+        }
         var service = plugin.getCharacterBuildModule().service();
         if (slot >= 10 && slot <= 15) {
             var nodes = service.skillTree().values().stream().sorted(java.util.Comparator.comparing(
@@ -2537,7 +2540,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 15 || slot == BACK_SLOT) { openCharacterBuild(player); return; }
         if (slot != 11) return;
         PlayerProfile profile = loadedProfile(player);
-        if (profile == null || !moduleEnabled("character-build")) return;
+        if (profile == null || !moduleEnabled("character-build")) {
+            unavailable(player, "Your character build service or profile is not ready; no change was made.");
+            return;
+        }
         var service = plugin.getCharacterBuildModule().service();
         var before = service.snapshot(profile);
         var result = service.respec(profile, true);
@@ -2969,7 +2975,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         PlayerProfile profile = loadedProfile(player);
-        if (profile == null || !profile.hasSleeve(sleeveId)) {
+        if (profile == null) {
+            unavailable(player, "Your Sleeve profile is not ready; no loadout change was made.");
+            return;
+        }
+        if (!profile.hasSleeve(sleeveId)) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "You do not own that Sleeve prototype.");
             return;
         }
@@ -2993,7 +3003,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         PlayerProfile profile = loadedProfile(player);
-        if (profile == null) return;
+        if (profile == null) {
+            unavailable(player, "Your Sleeve profile is not ready; no loadout change was made.");
+            return;
+        }
         Optional<ContentId> previous = profile.equippedSleeve();
         if (previous.isEmpty()) {
             player.sendMessage(legacy(NamedTextColor.GRAY, "") + "You do not have a Sleeve equipped.");
