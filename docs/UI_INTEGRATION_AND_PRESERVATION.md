@@ -107,3 +107,46 @@ For the private test candidate:
 - Preserve the Platinum Sword and Sleeve prototype test scope; do not add a wider melee catalogue.
 
 See [Release Readiness](RELEASE_READINESS.md) for the menu acceptance checklist and release gates.
+
+## 9. Owner consolidation audit findings — 2026-11-12
+
+### Legacy EconomyShopGUI catalogue is not yet imported
+
+The current standalone source contains a native Platinum shop catalogue in `src/main/resources/config.yml`:
+- 101 explicitly configured products across eight categories: blocks, food, ores, weapons, redstone, misc, nether and spawners.
+- Automatic inclusion of eligible vanilla materials is enabled, using generated prices and a default sell ratio of 20%.
+- The source caps the catalogue at 3,000 products.
+- This is a Platinum-authored starter catalogue, **not** proof that the previous MineKeep EconomyShopGUI catalogue has been copied.
+- The original live EconomyShopGUI `shops/` and `sections/` configuration, pricing, custom item definitions, navigation, permissions and sell screens are not present in this repository snapshot and have not been inspected.
+
+Required recovery input: export the live EconomyShopGUI configuration, including its root `config.yml`, all section files, all shop files under `shops/` (or the legacy `shops.yml` if that server version uses it), relevant language/navigation settings, and any custom item definitions/dependencies needed to interpret entries. Preserve a read-only copy first. Compare every entry and price against the native catalogue; classify each as exact match, missing, changed price, unsupported custom item, intentionally excluded or needs owner decision. Do not overwrite the native catalogue or live EconomyShopGUI files during the audit.
+
+### Shop inventory interaction — confirmed source limitation
+
+- The native shop opens 54-slot category and product inventories.
+- The central Platinum menu listener cancels clicks involving the player inventory while a Platinum-owned menu is open.
+- The menu drag listener cancels drag operations that touch the top menu inventory.
+- Product selling is currently a right-click action on a catalogue entry. The service scans the player's storage inventory for matching plain vanilla items and sells the configured bundle. Items with any item metadata are currently skipped.
+- There is no drag-to-sell inventory session or sell-preview/confirmation area in the inspected native shop flow.
+- Therefore, the visible player inventory underneath the shop is not a usable deposit area. This explains the Owner's report that they could not drag items into the shop.
+
+Required future behaviour: create a dedicated sell/deposit screen whose permitted slots accept eligible items; show accepted items, excluded items and a live quoted total; provide explicit confirm and cancel controls; return all deposited items safely on cancel/close/timeout; use the existing durable sale ledger and idempotent economy transaction path; never accept Platinum menu keys, protected/custom items or items with unsupported identity data; handle shift-click, number-key, offhand, double-click and drag paths consistently; test Java and supported Bedrock clients independently. Keep ordinary navigation/settings pages non-interactive with the player's inventory. Do not implement this until the Owner explicitly reopens source changes and the build hold.
+
+### Main menu sizing
+
+- Current source declares the central main menu size as 27 slots.
+- The shop category and product pages explicitly use 54 slots.
+- Owner's requested target remains a 54-slot main Platinum menu, with smaller inventory-visible screens reserved for actual item-transfer workflows (sell, marketplace listing, mail sending/retrieval, and similar actions).
+- A menu page must declare its interaction mode and inventory policy; showing the player inventory is not itself permission to move items.
+
+### Outstanding branch and legacy-menu consolidation
+
+- PR #8's Explorer/World Atlas package and its supporting design documents remain candidates for selective recovery; do not merge the PR wholesale.
+- PR #7's earlier menu/HUD additions require individual parity decisions. The older four-panel HUD and resource-bar behaviour are candidates for selective restoration; the current sidebar rotates PLAYER and SURVIVAL panels together, so thirst/stamina are not continuously visible.
+- VIP Ender Chest, Sell Items, suicide confirmation and other older menu destinations must be checked against original live DeluxeMenus/EconomyShopGUI configuration before classifying them as missing or retired.
+- Legacy menu parity is not complete until the original menu files, routes, permissions, icons and UI ownership are inventoried.
+
+### Access and approval boundary
+
+The current repository and its branches can be inspected, but no MineKeep server connector is currently connected to expose the live EconomyShopGUI configuration. No server files were read or changed. This audit is documentation-only: no source implementation, build/test, JAR, deployment, plugin configuration, economy balance or player data was changed.
+
