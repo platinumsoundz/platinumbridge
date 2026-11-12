@@ -110,6 +110,18 @@ class ModuleRegistryDependencyTest {
     }
 
     @Test
+    void dependencyImpactListsRequiredModulesAndTheirDependants() {
+        Map<String, List<String>> graph = new java.util.LinkedHashMap<>();
+        graph.put("profiles", List.of());
+        graph.put("hud", List.of("profiles"));
+        graph.put("shop", List.of("profiles", "economy"));
+        graph.put("economy", List.of());
+        assertEquals(List.of("profiles", "economy"), ModuleRegistry.dependenciesOf(graph, " SHOP "));
+        assertEquals(List.of("hud", "shop"), ModuleRegistry.dependantsOf(graph, "PROFILES"));
+        assertEquals(List.of(), ModuleRegistry.dependantsOf(graph, "unknown"));
+    }
+
+    @Test
     void detectsEveryMemberOfDependencyCycle() {
         assertEquals(java.util.Set.of("alpha", "beta", "gamma"),
                 ModuleRegistry.dependencyCycles(Map.of(

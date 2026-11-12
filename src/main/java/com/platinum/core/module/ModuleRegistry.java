@@ -28,6 +28,7 @@ public final class ModuleRegistry {
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final FeatureRegistry featureRegistry = new FeatureRegistry();
     private Map<String, FeatureRegistry.Snapshot> featureSnapshots = Map.of();
+    private Map<String, List<String>> moduleDependencies = Map.of();
     private boolean started;
     private boolean closed;
     /** Actual dependency-resolved startup order, used for reverse-order shutdown. */
@@ -107,6 +108,7 @@ public final class ModuleRegistry {
         }
         started = true;
         Map<String, List<String>> dependencyGraph = dependencyGraph();
+        moduleDependencies = Collections.unmodifiableMap(new LinkedHashMap<>(dependencyGraph));
         java.util.Set<String> cyclicModules = dependencyCycles(dependencyGraph);
         lifecycleOrder = dependencyOrder(dependencyGraph);
 
@@ -247,6 +249,32 @@ public final class ModuleRegistry {
         if (featureId == null || featureId.isBlank()) return false;
         FeatureRegistry.Snapshot snapshot = featureSnapshots.get(featureId.trim().toLowerCase(Locale.ROOT));
         return snapshot != null && snapshot.state() == FeatureRegistry.State.ENABLED;
+    }
+
+    /** Required module IDs for a registered module, in declaration order. */
+    public synchronized List<String> dependenciesOf(String moduleId) {
+        return dependenciesOf(moduleDependencies, moduleId);
+    }
+
+    /** Modules that require the supplied module, in stable registration order. */
+    public synchronized List<String> dependantsOf(String moduleId) {
+        return dependantsOf(moduleDependencies, moduleId);
+    }
+
+    static List<String> dependenciesOf(Map<String, List<String>> graph, String moduleId) {
+        Objects.requireNonNull(graph, "graph");
+        if (moduleId == null || moduleId.isBlank()) return List.of();
+        return graph.getOrDefault(moduleId.trim().toLowerCase(Locale.ROOT), List.of());
+    }
+
+    static List<String> dependantsOf(Map<String, List<String>> graph, String moduleId) {
+        Objects.requireNonNull(graph, "graph");
+        if (moduleId == null || moduleId.isBlank()) return List.of();
+        String target = moduleId.trim().toLowerCase(Locale.ROOT);
+        return graph.entrySet().stream()
+                .filter(entry -> entry.getValue().contains(target))
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
     private void resolveFeatureStates() {

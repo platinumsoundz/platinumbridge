@@ -53,7 +53,8 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 - **V2-02A (implemented-unverified):** shared feature definitions, owner-module binding, config defaults, feature dependency resolution, cycle/missing dependency handling, immutable status snapshots and ModuleContext registration gates.
 - **V2-02B (implemented-unverified):** migrated seven HUD feature gates plus Atlas landmark discovery and Explorer Scope; preserved existing config paths/defaults and used feature-gated listener registration. Full CI and disposable Paper checks remain pending.
-- **V2-02C:** readiness/dependency diagnostics, impact preview and module health/first-run profile foundation.
+- **V2-02C1 (implemented-unverified):** read-only module/feature readiness report and per-module dependency impact view at `/platinum modules [module-id]`.
+- **V2-02C2 (pending):** richer readiness reasons, transitive impact preview, module health and server-profile/first-run setup foundation.
 - Define module lifecycle, feature-level registration, dependency graph and capability contracts.
 - Ensure disabled modules/features register no unnecessary listeners, tasks, menus, storage or commands.
 - Add readiness reasons and dependency impact preview before disable.

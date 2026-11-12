@@ -116,7 +116,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return true;
         }
         if (args.length > 0 && "modules".equalsIgnoreCase(args[0])) {
-            handleModuleDiagnostics(sender);
+            handleModuleDiagnostics(sender, args);
             return true;
         }
         if (args.length > 0 && "diagnostics".equalsIgnoreCase(args[0])) {
@@ -1660,7 +1660,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 + "Read-only report • no settings, packs, mappings or server files changed.");
     }
 
-    private void handleModuleDiagnostics(CommandSender sender) {
+    private void handleModuleDiagnostics(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.modules")) {
             return;
         }
@@ -1669,6 +1669,50 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_RED + "Module registry is unavailable.");
             return;
         }
+        if (args.length > 2) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum modules [module-id]");
+            return;
+        }
+
+        if (args.length == 2) {
+            String requested = args[1].trim().toLowerCase(java.util.Locale.ROOT);
+            var module = registry.snapshots().stream()
+                    .filter(snapshot -> snapshot.id().equals(requested)).findFirst().orElse(null);
+            if (module == null) {
+                sender.sendMessage(LEGACY_RED + "Unknown module: " + requested);
+                return;
+            }
+            String colour = switch (module.state()) {
+                case ENABLED -> LEGACY_GREEN;
+                case DEGRADED, ENABLING, DISABLING, BLOCKED -> LEGACY_YELLOW;
+                case FAILED -> LEGACY_RED;
+                default -> LEGACY_GRAY;
+            };
+            sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • " + module.displayName());
+            sender.sendMessage(colour + module.id() + LEGACY_GRAY + " — " + module.state());
+            if (!module.lastError().isBlank()) sender.sendMessage(LEGACY_RED + "Reason: " + module.lastError());
+            sender.sendMessage(LEGACY_GRAY + "Requires: "
+                    + (registry.dependenciesOf(requested).isEmpty() ? "none"
+                    : String.join(", ", registry.dependenciesOf(requested))));
+            sender.sendMessage(LEGACY_GRAY + "Required by: "
+                    + (registry.dependantsOf(requested).isEmpty() ? "none"
+                    : String.join(", ", registry.dependantsOf(requested))));
+            var ownedFeatures = registry.featureSnapshots().values().stream()
+                    .filter(feature -> feature.ownerModuleId().equals(requested)).toList();
+            sender.sendMessage(LEGACY_GOLD + "Owned features (" + ownedFeatures.size() + ")");
+            for (var feature : ownedFeatures) {
+                String featureColour = switch (feature.state()) {
+                    case ENABLED -> LEGACY_GREEN;
+                    case DISABLED, BLOCKED -> LEGACY_YELLOW;
+                };
+                sender.sendMessage(featureColour + feature.id() + LEGACY_GRAY + " — " + feature.state());
+                if (feature.state() != com.platinum.core.module.FeatureRegistry.State.ENABLED) {
+                    sender.sendMessage(LEGACY_GRAY + "  " + feature.reason());
+                }
+            }
+            return;
+        }
+
         sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Module health");
         for (var module : registry.snapshots()) {
             String colour = switch (module.state()) {
@@ -1680,6 +1724,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(colour + module.id() + LEGACY_GRAY + " — " + module.state());
             if (!module.lastError().isBlank()) sender.sendMessage(LEGACY_RED + "  " + module.lastError());
         }
+        var features = registry.featureSnapshots().values();
+        sender.sendMessage(LEGACY_GOLD + "Feature readiness (" + features.size() + ")");
+        for (var feature : features) {
+            String colour = switch (feature.state()) {
+                case ENABLED -> LEGACY_GREEN;
+                case DISABLED, BLOCKED -> LEGACY_YELLOW;
+            };
+            sender.sendMessage(colour + feature.id() + LEGACY_GRAY + " — " + feature.state());
+            if (feature.state() == com.platinum.core.module.FeatureRegistry.State.BLOCKED) {
+                sender.sendMessage(LEGACY_GRAY + "  " + feature.reason());
+            }
+        }
+        sender.sendMessage(LEGACY_GRAY + "Use /platinum modules <module-id> for dependency impact details.");
     }
 
     private void handleDiagnostics(CommandSender sender, String[] args) {

@@ -311,3 +311,10 @@ The FeatureRegistry has been applied to two representative existing modules.
 - Added JUnit declaration tests for the HUD and Explorer features.
 
 Full Java 25 / Paper API compile, JUnit and JAR verification remains pending. GitHub Actions runs created for the initial commit failed before the runner started (no job steps were executed); this is not a compiler/test result. A limited JDK 21 smoke compile/run of the pure FeatureRegistry passed two dependency checks, but does not replace the project build. No MineKeep, live server, world, economy, player data, merge or release changes.
+
+
+## V2-02C1 checkpoint — readiness and dependency impact
+
+Added read-only feature readiness and dependency impact diagnostics. `/platinum modules` now lists module and feature states; `/platinum modules <module-id>` shows required modules, dependent modules, and owned feature states/reasons. The existing `admin.modules` capability remains required. No live toggle/reload or config mutation was added.
+
+V2-02C2 remains for richer readiness/health and server-profile/first-run foundations. Full CI build/test remains unverified: GitHub Actions runs have no executed job steps (runner startup failure), and limited JDK21 smoke checks are not a substitute for the pinned Java25/Paper build.
