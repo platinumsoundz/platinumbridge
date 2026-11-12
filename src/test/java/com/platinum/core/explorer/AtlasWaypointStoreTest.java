@@ -1,0 +1,88 @@
+package com.platinum.core.explorer;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AtlasWaypointStoreTest {
+    @TempDir Path temporary;
+
+    @Test
+    void refusesUnexpectedYamlStructureWithoutOverwritingIt() throws Exception {
+        Path directory = temporary.resolve("atlas");
+        java.nio.file.Files.createDirectories(directory);
+        Path file = directory.resolve("waypoints.yml");
+        String original = "other-root: preserve-me\n";
+        java.nio.file.Files.writeString(file, original);
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+
+        assertThrows(java.io.IOException.class, store::load);
+        assertEquals(original, java.nio.file.Files.readString(file));
+    }
+
+    @Test
+    void keepsWaypointsSeparateAcrossWorldsAndProfiles() throws Exception {
+        UUID player = UUID.randomUUID();
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        store.add(new AtlasWaypoint("platinum", "platinum", player, "home",
+                1, 64, 2, 0, 0, Instant.EPOCH));
+
+        assertEquals(1, store.list("platinum", "platinum", player).size());
+        assertTrue(store.list("legacy", "legacy", player).isEmpty());
+        assertTrue(store.list("platinum", "legacy", player).isEmpty());
+    }
+
+    @Test
+    void persistsAndRemovesWaypoints() throws Exception {
+        UUID player = UUID.randomUUID();
+        AtlasWaypointStore first = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        first.add(new AtlasWaypoint("world", "platinum", player, "village",
+                10, 70, -4, 90, 0, Instant.EPOCH));
+
+        AtlasWaypointStore restarted = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        restarted.load();
+        assertEquals("village", restarted.list("world", "platinum", player).get(0).name());
+        assertTrue(restarted.remove("world", "platinum", player, "VILLAGE"));
+        assertTrue(restarted.list("world", "platinum", player).isEmpty());
+    }
+
+    @Test
+    void waypointLookupIsPlayerScopedAndCaseInsensitive() throws Exception {
+        UUID owner = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        store.add(new AtlasWaypoint("world", "platinum", owner, "home",
+                1, 64, 2, 0, 0, Instant.EPOCH));
+
+        assertTrue(store.find("WORLD", "PLATINUM", owner, "HOME").isPresent());
+        assertTrue(store.find("world", "platinum", other, "home").isEmpty());
+    }
+
+    @Test
+    void rejectsUnsafeNamesAndNonFiniteCoordinates() {
+        assertThrows(IllegalArgumentException.class, () ->
+                AtlasWaypoint.normalizeName("My Home"));
+        assertThrows(IllegalArgumentException.class, () ->
+                new AtlasWaypoint("world", "profile", UUID.randomUUID(), "home",
+                        Double.NaN, 64, 0, 0, 0, Instant.EPOCH));
+    }
+
+    @Test
+    void enforcesPerPlayerWorldLimit() throws Exception {
+        UUID player = UUID.randomUUID();
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+        for (int i = 0; i < AtlasWaypointStore.MAXIMUM_PER_PLAYER_SCOPE; i++) {
+            store.add(new AtlasWaypoint("world", "profile", player, "p" + i,
+                    i, 64, 0, 0, 0, Instant.EPOCH));
+        }
+        assertThrows(IllegalStateException.class, () ->
+                store.add(new AtlasWaypoint("world", "profile", player, "extra",
+                        0, 64, 0, 0, 0, Instant.EPOCH)));
+    }
+}
