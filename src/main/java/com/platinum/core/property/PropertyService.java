@@ -199,14 +199,16 @@ public final class PropertyService implements Listener {
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
     public synchronized boolean placeFurniture(Player actor,String style){
-        Claim currentClaim=current(actor);if(currentClaim==null||!canBuild(currentClaim,actor.getUniqueId()))return false;
         Material material=switch(style==null?"":style.toLowerCase(java.util.Locale.ROOT)){
             case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
         if(material==null)return false;
         org.bukkit.block.Block target=actor.getTargetBlockExact(5);
         if(target==null)return false;org.bukkit.block.Block place=target.getRelative(BlockFace.UP);
         Claim targetClaim=claimAt(place.getLocation());
-        if(!place.getType().isAir()||targetClaim==null||!canBuild(targetClaim,actor.getUniqueId()))return false;
+        boolean targetClaimed=targetClaim!=null;
+        boolean actorCanBuild=targetClaimed&&canBuild(targetClaim,actor.getUniqueId());
+        if(!place.getType().isAir()
+                ||!ClaimProtectionRules.mayPlaceFurniture(targetClaimed,actorCanBuild))return false;
         int slot=actor.getInventory().first(material);if(slot<0)return false;
         org.bukkit.inventory.ItemStack stack=actor.getInventory().getItem(slot);if(stack==null||stack.getAmount()<1)return false;
         Location location=place.getLocation().add(0.5,0,0.5);
