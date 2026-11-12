@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Status:** Source audit and selected fixes in progress. No build or test execution.
+**Status:** SOURCE REVIEW COMPLETE for the audited economy/community/recovery paths; runtime crash/restart and legacy-stack acceptance remain paused. No build or test execution.
 
 ## Verified source foundations
 
@@ -47,16 +47,16 @@
 - Mail is persisted in community data, with bounded message length and mailbox size. New messages receive immutable UUIDs; legacy messages receive deterministic fallback identities, and read-state updates address the message ID rather than its mutable list index. Mail read-state is saved through the community store.
 - Added `MailboxMessageIdentityTest` for stable legacy-row identity and recipient/index scoping. Tests are not executed.
 
-## Remaining source risks / follow-up work
+## Explicit source dispositions and remaining acceptance
 
-- Guild-bank idempotency is a short-window guard for accidental repeated menu clicks, not a replacement for a user-confirmed transaction receipt or a durable per-request idempotency token.
-- The five-second key can suppress a deliberate identical transaction made by the same player in the same window.
-- Legacy mailbox fallback IDs depend on the row's original position because older records have no stored ID; the fallback remains stable while messages are append-only. Any future delete/reorder feature must migrate all legacy IDs before changing row order.
-- The persisted report cooldown uses wall-clock time; if the system clock moves backwards, the cooldown intentionally remains active until time catches up. This is safer than allowing rapid repeat submissions.
-- Teleport requests are intentionally ephemeral; requests expire after 60 seconds, are removed when either player quits, and are pruned when inboxes are read or new requests arrive. Their cooldown is also ephemeral and resets on restart.
-- Full cross-system crash/restart/restore drills remain deferred to the paused verification phase.
-- Marketplace ledger recovery and economy-journal cross-file crash windows still require dedicated acceptance drills; source logic alone is not runtime proof. The transaction-aligned backup narrows the gap, but filesystem failure and provider durability still need staging acceptance.
+- Guild-bank repeat-click protection is a five-second deterministic action key. It is a short-window accidental-repeat guard, not a durable transaction receipt; an identical intentional action by the same player inside that window can be suppressed. A per-request GUI action token can replace it in a later UX-focused change.
+- Legacy mailbox fallback IDs depend on original row position because older records have no stored ID. This is stable while mail is append-only; any future delete/reorder feature must migrate all legacy IDs first.
+- The persisted report cooldown uses wall-clock time. If the system clock moves backwards, the cooldown remains active until time catches up, favouring anti-spam safety.
+- Teleport requests are intentionally ephemeral: they expire after 60 seconds, are removed when either player quits, and their cooldown resets on restart. This is the declared product behaviour, not missing persistence.
+- Currency is intentionally excluded from player item trading, and the trade module remains gated by `core.trade.escrow-verified` until the Owner accepts the recovery drills.
+- Live legacy-plugin ownership cannot be confirmed from source alone. The plugin inventory service is observational; actual installed-plugin metadata and per-feature coexistence must be checked on the disposable server before migration.
+- Full cross-system crash/restart/restore drills and marketplace/economy-journal interruption tests remain paused verification tasks. The transaction-aligned backup narrows the source gap but is not runtime proof.
 
 ## Verification boundary
 
-No Gradle build, test run, JAR packaging, disposable Paper startup or MineKeep operation was performed. New tests are source-only until the Owner reopens the build/verification phase.
+No Gradle build, test run, JAR packaging, disposable Paper startup or MineKeep operation was performed. New tests are source-only until the Owner reopens the build/verification phase. The audited source scope is complete with the explicit limitations above.
