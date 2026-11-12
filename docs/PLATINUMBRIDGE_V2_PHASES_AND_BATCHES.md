@@ -325,3 +325,8 @@ The Phase 2 audit now also covers fixed starter quest rewards, daily/weekly/mont
 ### Phase 2 derived-stat consumer and test-source audit (2026-11-12)
 
 The six current derived attributes are calculated and shown in the character-build menu. No gameplay consumer was found in the inspected combat, survival, profession/gathering, ability, forge or HUD source paths; perform a repository-wide trace and design a shared stat provider before implementing effects. Existing unit-test sources cover progression rules, build arithmetic/respec/prestige, professions, leaderboards and reward transactions but have not been executed. Profession leaderboard list is hard-coded to 11 IDs while the default profession catalogue has 12. Phase 2 estimate: 25%; no build/test/runtime verification.
+
+
+### Phase 2 class and progression-cap audit (2026-11-12)
+
+No dedicated class/subclass/multiclass service or content catalogue was found in the inspected source inventory. Skill catalogue configuration is currently a list of IDs with one shared XP curve. Overall and skill levels cap while cumulative XP may continue increasing; current prestige is a one-time maximum-level milestone, not a repeatable cycle. Class framework, rich skill definitions, XP overflow and prestige policy are Phase 2 design requirements. Estimate remains 25%.
