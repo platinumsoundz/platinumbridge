@@ -246,6 +246,13 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 
 ### Exact resume point
 
-V2-04 extension/API work has a guide and sample; V2-05A audit and V2-05B profile lifecycle metadata are now source implemented. Resume with V2-05C: add versioned idempotent onboarding state without automatic rewards. Verification of earlier source batches remains pending; do not claim runtime readiness. V2-04B has 13 domain-specific admin capability IDs mapped to the unchanged platinum.admin node; command gates use the named IDs and service-level moderation/spawn/developer/ability gates were confirmed. V2-03 source implementation is complete; Java25/Paper26.1.2 verification and service-level fault injection remain open. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
+- Active branch: `work/batch-14-and-source-backlog-2026-11-12`.
+- Latest starting head before this checkpoint update: `4d2daeab665906091f1cd760c9b518ca085321d4`.
+- V2-05A–F: source implementation complete; build/automated verification and Java/Bedrock runtime acceptance remain open.
+- V2-06A: menu-route and HUD ownership audit complete.
+- V2-06B: shared transient-channel contract, known caller map and proposed interface preference model documented. No source changes.
+- **Resume with V2-06C:** complete the repository-wide direct display call-site scan, then implement the transient-channel coordinator migration with focused tests. Preserve the existing HudModule compatibility methods until every caller is migrated. Keep scoreboard/nameplate surfaces separate. Do not change interface-profile defaults or persistence in this sub-batch.
+- UI caller coverage in V2-06B is partial, not exhaustive. The full scan is a required V2-06C deliverable.
+- Owner-facing RPG Phase 2 source/design progress remains separate from technical V2 numbering.
 
-**Source implementation and CI build/test are authorised for the planned batches on this active branch. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**
+**Source implementation and CI build/test are authorised for planned active-branch batches. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**
