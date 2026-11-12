@@ -52,6 +52,22 @@ class ShopLedgerPersistenceTest {
     }
 
     @Test
+    void rejectsSymlinkedLedgerParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(java.io.IOException.class, () -> new ShopLedgerPersistence(
+                linked.resolve("orders.yml"), "orders").load());
+        assertFalse(Files.exists(real.resolve("orders.yml")));
+    }
+
+    @Test
     void missingPrimaryLoadsBackup() throws Exception {
         Files.writeString(temporaryDirectory.resolve("orders.yml.bak"), yaml("known-good").saveToString());
         assertEquals("known-good", store("orders").load().getString("state"));
