@@ -51,8 +51,8 @@ The build remains on hold by the Owner's latest instruction. Do not run Gradle, 
 
 ## Remaining source backlog to close before a fresh batch
 
-- **Batch 17 source/entry work:** the normal player menu entry path and Nether Star interaction must remain permission-free for ordinary players; staff destinations remain individually gated. The source currently documents `openPlayerMenu(Player)` as available to every player and routes both command and Nether Star entry through the guarded shared path. This is code-level evidence only; normal-player runtime acceptance is still outstanding.
-- **Batch 18 source work:** finish the static and code-level audit of all 51 menu pages/actions, item protection, action-time permissions, role boundaries, rollback-safe settings saves and player-facing failure messages. Live GUI acceptance remains paused.
+- **Batch 17 verification gate:** build/JAR inspection and disposable Paper acceptance. This is not the next feature-development batch and remains paused by the Owner. The Nether Star path is required to remain permission-free for ordinary players; `openPlayerMenu(Player)` is shared by the command and Nether Star interaction, while staff destinations remain individually gated. Runtime acceptance belongs to Batch 17.
+- **Batch 18 source work:** finish the static and code-level audit of all 51 menu pages/actions, item protection, action-time permissions, role boundaries, rollback-safe settings saves and player-facing failure messages. The current audit covers central routing and high-impact paths but is not yet a complete page-by-page audit. Live GUI acceptance remains paused.
 - **Batch 19 source work:** finish code-level audits/fixes for guild treasury, moderation records, mailbox/teleport requests, marketplace settlement, profile/economy reward coupling, backup recovery and legacy coexistence. Crash/restart/restore drills remain paused.
 
 ## Explicitly not included while the build is paused
