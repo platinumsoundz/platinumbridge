@@ -168,15 +168,15 @@ public final class GatheringChainService implements Listener {
         return name.endsWith("_ORE") || name.equals("ANCIENT_DEBRIS");
     }
 
-    private static boolean isAxe(Material material) {
+    static boolean isAxe(Material material) {
         return material.name().endsWith("_AXE");
     }
 
-    private static boolean isPickaxe(Material material) {
+    static boolean isPickaxe(Material material) {
         return material.name().endsWith("_PICKAXE");
     }
 
-    private static String logFamily(Material material) {
+    static String logFamily(Material material) {
         String name = material.name();
         if (name.startsWith("STRIPPED_")) name = name.substring("STRIPPED_".length());
         for (String suffix : new String[]{"_LOG", "_WOOD", "_STEM", "_HYPHAE"}) {
@@ -185,7 +185,7 @@ public final class GatheringChainService implements Listener {
         return name;
     }
 
-    private static String oreFamily(Material material) {
+    static String oreFamily(Material material) {
         String name = material.name();
         return name.startsWith("DEEPSLATE_") ? name.substring("DEEPSLATE_".length()) : name;
     }
