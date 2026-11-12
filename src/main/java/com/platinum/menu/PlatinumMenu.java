@@ -205,7 +205,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROPERTY_FURNITURE -> handlePropertyFurnitureClick(player, slot);
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
             case REPORTS -> handleReportsClick(player, holder.pageIndex, holder.payload, slot);
-            case MODERATION_HISTORY -> { if(slot==49)openCommunity(player); }
+            case MODERATION_HISTORY -> handleModerationHistoryClick(player, holder.pageIndex, slot);
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case GUILD_BANK -> handleGuildBankClick(player, slot);
             case MODERATION_ACTIONS -> handleModerationActionsClick(player,holder.payload,slot);
@@ -1466,10 +1466,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(!started)moderator.sendMessage(legacy(NamedTextColor.RED, "")+"This action is unavailable for that player or you lack its permission.");
     }
 
-    private void openModerationHistory(Player player){
+    private void openModerationHistory(Player player){ openModerationHistory(player,0); }
+
+    private void openModerationHistory(Player player,int page){
         if(!canViewModerationHistory(player)||!moduleEnabled("community")){openCommunity(player);return;}
-        var entries=plugin.getCommunityModule().service().moderationHistory(36);
-        Inventory inventory=createInventory(MenuPage.MODERATION_HISTORY,0,legacy(NamedTextColor.DARK_RED, "")+"Staff Activity History",54);
+        var service=plugin.getCommunityModule().service();
+        int total=service.moderationHistoryCount();
+        int pageCount=Math.max(1,(total+35)/36);
+        int safePage=Math.max(0,Math.min(page,pageCount-1));
+        var entries=service.moderationHistory(safePage*36,36);
+        Inventory inventory=createInventory(MenuPage.MODERATION_HISTORY,safePage,
+                legacy(NamedTextColor.DARK_RED, "")+"Staff Activity History • "+(safePage+1)+"/"+pageCount,54);
         for(int i=0;i<entries.size();i++){
             var entry=entries.get(i);Material icon=switch(entry.action()){
                 case "WARN"->Material.PAPER;case "MUTE"->Material.BARRIER;case "UNMUTE"->Material.LIME_DYE;
@@ -1480,7 +1487,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Recorded: "+java.time.Instant.ofEpochMilli(entry.createdAt()),expiry));
         }
         if(entries.isEmpty())inventory.setItem(22,button(Material.LIME_DYE,legacy(NamedTextColor.GREEN, "")+"No Moderation Actions Recorded"));
-        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
+        if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Previous Page"));
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Next Page"));
+        player.openInventory(inventory);
+    }
+
+    private void handleModerationHistoryClick(Player player,int page,int slot){
+        if(!canViewModerationHistory(player)){openCommunity(player);return;}
+        if(slot==49){openCommunity(player);return;}
+        if(slot==48){openModerationHistory(player,page-1);return;}
+        if(slot==50){openModerationHistory(player,page+1);}
     }
 
     private void openReports(Player player){ openReports(player, 0); }
