@@ -38,7 +38,8 @@ This is the shared foundation, not the complete migration of every existing nest
 - [x] Dependency ordering and cycle/missing-dependency handling.
 - [x] Module and ModuleContext integration points.
 - [x] Unit tests authored.
-- [ ] CI compile, test and JAR verification.
+- [ ] CI compile, test and JAR verification (initial GitHub Actions runs failed before runner startup; no compiler/test steps executed).
+- [x] Limited JDK 21 smoke compile/run of the standalone FeatureRegistry and two dependency-resolution scenarios; this is not a substitute for the required Java 25 project build.
 - [ ] Migrate representative existing features and prove disabled features register no listeners/tasks.
 - [ ] Add dependency impact/readiness diagnostics and operator-facing feature status.
 - [ ] Validate per-world/profile/player override semantics in the later configuration batch.

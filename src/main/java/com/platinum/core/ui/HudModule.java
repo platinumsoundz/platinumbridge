@@ -60,18 +60,37 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         return java.util.List.of("profiles", "economy", "skills");
     }
 
+    @Override public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.core", "core.hud.enabled", List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.sidebar", "core.hud.sidebar.enabled", List.of("hud.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.nameplates", "core.hud.nameplates.players", List.of("hud.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.player-health", "core.hud.health.players-below-name", List.of("hud.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.mob-tracker", "core.hud.mob-tracker.enabled", List.of("hud.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.boss-bars", "core.hud.boss-bars.enabled", List.of("hud.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "hud.action-bars", "core.hud.action-bars.enabled", List.of("hud.core"), true)
+        );
+    }
+
     @Override public String displayName() { return "Unified HUD and Player Nameplates"; }
 
     @Override
     public void enable(com.platinum.core.module.ModuleContext context) {
         plugin = (Platinum) context.plugin();
-        enabled = plugin.getConfig().getBoolean("core.hud.enabled", true);
+        enabled = context.isFeatureEnabled("hud.core");
         sidebarPreferenceKey = new NamespacedKey(plugin, "hud_sidebar_enabled");
         nameplatePreferenceKey = new NamespacedKey(plugin, "hud_nameplates_enabled");
         healthPreferenceKey = new NamespacedKey(plugin, "hud_health_enabled");
         mobTrackerPreferenceKey = new NamespacedKey(plugin, "hud_mob_tracker_enabled");
-        context.registerListener(this);
         if (!enabled) return;
+        context.registerListener(this);
         for (Player player : Bukkit.getOnlinePlayers()) attach(player);
         long interval = Math.max(10L, plugin.getConfig().getLong("core.hud.update-interval-ticks", 20L));
         refreshTask = context.runTaskTimer(this::refreshAll, interval, interval);
@@ -96,27 +115,37 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     public boolean isEnabled() { return enabled; }
 
+    private boolean featureEnabled(String featureId) {
+        return plugin != null && plugin.getModuleRegistry() != null
+                && plugin.getModuleRegistry().isFeatureEnabled(featureId);
+    }
+
     public boolean sidebarEnabled(Player player) {
+        if (!featureEnabled("hud.sidebar")) return false;
         Byte value = player.getPersistentDataContainer().get(sidebarPreferenceKey, PersistentDataType.BYTE);
         return value == null ? plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true) : value == (byte) 1;
     }
 
     public boolean nameplatesEnabled(Player player) {
+        if (!featureEnabled("hud.nameplates")) return false;
         Byte value = player.getPersistentDataContainer().get(nameplatePreferenceKey, PersistentDataType.BYTE);
         return value == null ? plugin.getConfig().getBoolean("core.hud.nameplates.players", true) : value == (byte) 1;
     }
 
     public boolean healthEnabled(Player player) {
+        if (!featureEnabled("hud.player-health")) return false;
         Byte value = player.getPersistentDataContainer().get(healthPreferenceKey, PersistentDataType.BYTE);
         return value == null ? plugin.getConfig().getBoolean("core.hud.health.players-below-name", true) : value == (byte) 1;
     }
 
     public boolean mobTrackerEnabled(Player player) {
+        if (!featureEnabled("hud.mob-tracker")) return false;
         Byte value = player.getPersistentDataContainer().get(mobTrackerPreferenceKey, PersistentDataType.BYTE);
         return value == null ? plugin.getConfig().getBoolean("core.hud.mob-tracker.enabled", true) : value == (byte) 1;
     }
 
     public boolean toggleMobTracker(Player player) {
+        if (!featureEnabled("hud.mob-tracker")) return false;
         boolean next = !mobTrackerEnabled(player);
         player.getPersistentDataContainer().set(mobTrackerPreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
         if (!next) removeOwnedBossBar(player, "mob-tracker");
@@ -124,6 +153,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     }
 
     public boolean toggleHealth(Player player) {
+        if (!featureEnabled("hud.player-health")) return false;
         boolean next = !healthEnabled(player);
         player.getPersistentDataContainer().set(healthPreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
         refresh(player);
@@ -131,6 +161,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     }
 
     public boolean toggleSidebar(Player player) {
+        if (!featureEnabled("hud.sidebar")) return false;
         boolean next = !sidebarEnabled(player);
         player.getPersistentDataContainer().set(sidebarPreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
         lastFrames.remove(player.getUniqueId());
@@ -139,6 +170,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     }
 
     public boolean toggleNameplates(Player player) {
+        if (!featureEnabled("hud.nameplates")) return false;
         boolean next = !nameplatesEnabled(player);
         player.getPersistentDataContainer().set(nameplatePreferenceKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
         Scoreboard board = ownedBoards.get(player.getUniqueId());
@@ -163,7 +195,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
      */
     public boolean showOwnedBossBar(Player player, String ownerId, String title,
                                     BarColor color, BarStyle style, double progress) {
-        if (!enabled || !plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)
+        if (!enabled || !featureEnabled("hud.boss-bars")
+                || !plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)
                 || player == null || !player.isOnline() || ownerId == null
                 || !ownerId.matches("[a-z0-9][a-z0-9_-]{0,31}")
                 || title == null || color == null || style == null
@@ -196,7 +229,8 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
      */
     public boolean showOwnedActionBar(Player player, String ownerId, String message,
                                       int priority, long durationTicks) {
-        if (!enabled || !plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)
+        if (!enabled || !featureEnabled("hud.action-bars")
+                || !plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)
                 || player == null || !player.isOnline() || ownerId == null || message == null
                 || !ownerId.matches("[a-z0-9][a-z0-9_-]{0,31}")
                 || priority < 0 || priority > 100 || durationTicks < 1L) return false;
@@ -271,9 +305,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     private void attach(Player player) {
         if (!enabled || !player.isOnline()
-                || (!plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)
-                && !plugin.getConfig().getBoolean("core.hud.nameplates.players", true)
-                && !plugin.getConfig().getBoolean("core.hud.health.players-below-name", true))) return;
+                || (!sidebarEnabled(player) && !nameplatesEnabled(player) && !healthEnabled(player))) return;
         var manager = Bukkit.getScoreboardManager();
         if (manager == null || player.getScoreboard() != manager.getMainScoreboard()) return;
         Scoreboard mainBoard = manager.getMainScoreboard();
@@ -281,7 +313,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         Scoreboard board = manager.getNewScoreboard();
         ownedBoards.put(player.getUniqueId(), board);
         player.setScoreboard(board);
-        if (plugin.getConfig().getBoolean("core.hud.sidebar.enabled", true)) {
+        if (sidebarEnabled(player)) {
             Objective objective = board.registerNewObjective("platinum_hud", Criteria.DUMMY,
                     Component.text("PLATINUM", NamedTextColor.DARK_PURPLE).decorate(TextDecoration.BOLD));
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);

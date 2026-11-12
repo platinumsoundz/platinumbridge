@@ -229,7 +229,8 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 - **Last verified planning checkpoint:** `3fc725b340d3727d4c5f660a2fcafae59d4a7ef7`
 - **V2-00:** documentation baseline complete.
 - **V2-01:** static source audit parts 1–9 consolidated; runtime/build/Java-Bedrock acceptance remains open.
-- **V2-02A:** shared FeatureRegistry implemented on the active branch; CI compile/test/JAR verification pending.
+- **V2-02A:** shared FeatureRegistry implemented; focused tests authored.
+- **V2-02B:** HUD and Atlas feature gates migrated; dedicated listener registration is feature-aware. Full CI verification pending.
 - **Owner-facing RPG Phase 2:** 37% source-audit/design progress.
 - **HUD:** native XP-bar overlay is only a proposal; real vanilla XP must remain untouched. Verify display-only Paper API before any implementation.
 - **Compass:** Atlas private waypoints can set the compass target; landmarks currently have discovery but no confirmed navigation selector; player-finding compass path still needs a repository-wide trace.
@@ -240,6 +241,6 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 
 ### Exact resume point
 
-Resume with V2-02B: choose a small set of existing nested feature gates (start with HUD and Atlas while preserving the existing player-finding compass behaviour), declare them through FeatureRegistry, and prove disabled features do not register listeners or tasks. Then complete V2-02C readiness/diagnostics, V2-03 shared data contracts and V2-04 capabilities/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
+Resume with V2-02C: add readiness diagnostics and dependency-impact reporting for modules/features, then complete V2-03 shared data/identity/migration contracts and V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
 
 **Source implementation and CI build/test are authorised for the planned batches on this active branch. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**

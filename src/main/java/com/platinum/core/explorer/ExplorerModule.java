@@ -35,6 +35,16 @@ public final class ExplorerModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "atlas.landmark-discovery", "core.atlas.landmarks.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "explorer.scope", "core.explorer.scope.enabled", java.util.List.of(), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
         discoveries = new DiscoveryRegistry();
         boolean discoveryPersistenceReady = true;
@@ -94,14 +104,15 @@ public final class ExplorerModule implements PlatinumModule {
                 scanBudget, System::nanoTime, context.plugin().getLogger());
         scopeService = new ExplorerScopeService();
         landmarkCatalog = AtlasLandmarkCatalog.load(null);
-        if (context.plugin().getConfig().getBoolean("core.atlas.landmarks.enabled", false)) {
+        if (context.isFeatureEnabled("atlas.landmark-discovery")) {
             try {
                 landmarkCatalog = AtlasLandmarkCatalog.load(
                         context.plugin().getConfig().getConfigurationSection("core.atlas"));
                 if (discoveryPersistenceReady) {
-                    context.registerListener(new AtlasLandmarkListener(context, landmarkCatalog, discoveryService, rewardLedger,
-                            Math.max(0L, Math.min(1_000_000L, context.plugin().getConfig()
-                                    .getLong("core.atlas.reward-points-per-discovery", 1L)))));
+                    context.registerFeatureListener("atlas.landmark-discovery",
+                            new AtlasLandmarkListener(context, landmarkCatalog, discoveryService, rewardLedger,
+                                    Math.max(0L, Math.min(1_000_000L, context.plugin().getConfig()
+                                            .getLong("core.atlas.reward-points-per-discovery", 1L)))));
                     context.plugin().getLogger().info("[Atlas] Loaded " + landmarkCatalog.size()
                             + " configured landmarks; discovery still requires explicit Platinum ownership.");
                 } else {
@@ -120,10 +131,11 @@ public final class ExplorerModule implements PlatinumModule {
                 }
             }
         }
-        if (context.plugin().getConfig().getBoolean("core.explorer.scope.enabled", false)) {
+        if (context.isFeatureEnabled("explorer.scope")) {
             double range = context.plugin().getConfig().getDouble("core.explorer.scope.maximum-range", 24.0);
             long cooldown = context.plugin().getConfig().getLong("core.explorer.scope.cooldown-ms", 1200L);
-            context.registerListener(new ExplorerScopeListener(context, scopeService, range, cooldown));
+            context.registerFeatureListener("explorer.scope",
+                    new ExplorerScopeListener(context, scopeService, range, cooldown));
         }
     }
 

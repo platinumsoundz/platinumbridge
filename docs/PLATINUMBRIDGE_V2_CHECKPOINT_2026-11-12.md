@@ -298,3 +298,16 @@ The Owner explicitly authorised starting implementation. The first Phase 1 sourc
 **Boundary:** existing gameplay modules have not yet migrated to this registry; existing config gates remain unchanged. CI compile/test/JAR verification is pending. No runtime gameplay, player data, economy, world, MineKeep, merge or deployment changes were made.
 
 The consolidated V2-01 static source audit (parts 1–9) is the baseline; runtime and Java/Bedrock acceptance remain open. Next batch is V2-02B, then V2-02C, continuing through V2-03 and V2-04 toward **V2-05 — Player Identity, Profile and Onboarding** as the Owner's target for this work session. The Owner-facing RPG workstream remains separately tracked at 37%; do not confuse it with technical V2 Phase 2.
+
+
+## V2-02B checkpoint — HUD and Atlas feature migration (2026-11-12)
+
+The FeatureRegistry has been applied to two representative existing modules.
+
+- HUD declares seven independent feature gates, preserving all existing config paths/defaults and player preference overrides.
+- Disabling `hud.core` skips the shared HUD listener and repeating refresh task. Individual channels check their resolved feature state.
+- Explorer declares Atlas landmark discovery and Explorer Scope, both still opt-in. Their dedicated listeners are only registered when their features resolve enabled.
+- Atlas waypoint storage/commands remain unchanged. Player-tracking compass behaviour is protected and still requires a full source trace. No compass or XP-bar implementation was changed.
+- Added JUnit declaration tests for the HUD and Explorer features.
+
+Full Java 25 / Paper API compile, JUnit and JAR verification remains pending. GitHub Actions runs created for the initial commit failed before the runner started (no job steps were executed); this is not a compiler/test result. A limited JDK 21 smoke compile/run of the pure FeatureRegistry passed two dependency checks, but does not replace the project build. No MineKeep, live server, world, economy, player data, merge or release changes.

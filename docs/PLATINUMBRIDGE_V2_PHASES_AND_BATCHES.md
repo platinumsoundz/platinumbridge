@@ -49,10 +49,10 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-02 — Module and feature architecture
 
-**Status: IN PROGRESS — V2-02A shared FeatureRegistry foundation implemented; CI verification pending.** See [V2-02A Feature Registry Foundation](PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md).
+**Status: IN PROGRESS — V2-02A and V2-02B implemented in source; full CI verification pending.** See [V2-02A Feature Registry Foundation](PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md) and [V2-02B HUD/Atlas Feature Migration](PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md).
 
 - **V2-02A (implemented-unverified):** shared feature definitions, owner-module binding, config defaults, feature dependency resolution, cycle/missing dependency handling, immutable status snapshots and ModuleContext registration gates.
-- **V2-02B:** migrate representative existing module features to the shared registry; prove disabled features register no listeners, tasks or menus.
+- **V2-02B (implemented-unverified):** migrated seven HUD feature gates plus Atlas landmark discovery and Explorer Scope; preserved existing config paths/defaults and used feature-gated listener registration. Full CI and disposable Paper checks remain pending.
 - **V2-02C:** readiness/dependency diagnostics, impact preview and module health/first-run profile foundation.
 - Define module lifecycle, feature-level registration, dependency graph and capability contracts.
 - Ensure disabled modules/features register no unnecessary listeners, tasks, menus, storage or commands.
