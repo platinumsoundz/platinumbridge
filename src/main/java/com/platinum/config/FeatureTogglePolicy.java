@@ -16,6 +16,7 @@ public final class FeatureTogglePolicy {
                     "core.adventure.pets.enabled",
                     "core.adventure.exploration.enabled",
                     "core.adventure.activities.enabled"),
+            "core.adventure.pets.enabled", List.of("core.adventure.pets.stable.enabled"),
             "core.dungeons.enabled", List.of("core.dungeons.arena.enabled"),
             "core.vehicles.enabled", List.of(
                     "core.vehicles.garage.enabled",
@@ -25,6 +26,7 @@ public final class FeatureTogglePolicy {
     private static final Map<String, String> PARENTS = Map.of(
             "core.adventure.bestiary.enabled", "core.adventure.enabled",
             "core.adventure.pets.enabled", "core.adventure.enabled",
+            "core.adventure.pets.stable.enabled", "core.adventure.pets.enabled",
             "core.adventure.exploration.enabled", "core.adventure.enabled",
             "core.adventure.activities.enabled", "core.adventure.enabled",
             "core.dungeons.arena.enabled", "core.dungeons.enabled",
