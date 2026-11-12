@@ -268,3 +268,17 @@ AtlasCommand already supports `/atlas waypoint add|list|remove|compass`. The com
 No shared navigation target coordinator, owner arbitration, previous-target restoration, or stop-navigation flow exists in the inspected Atlas command path. The separate player-finding/player-tracking compass feature has not yet been located; the bounded filename and Atlas-path search is not sufficient to claim it is absent. Continue tracing all compass material creation, compass target writes, menus, commands and listeners before changing behaviour.
 
 The HUD specification now proposes a client-display-only Platinum XP bar overlay. It must never change real vanilla XP, level or progress; if safe display-only behaviour cannot be verified for the pinned Paper/client versions, retain vanilla XP display and use sidebar/action-bar fallback. Add independent player preference and Java/Bedrock compatibility acceptance tests. This is a documentation/source-audit update only; no implementation, build, test or server changes.
+
+
+## Autonomous batch workflow checkpoint (2026-11-12)
+
+The Owner requested consolidated batch execution so they do not need to say “continue” after every small task or approve routine documentation edits one by one. The operating rules and full phase/batch execution map are saved in [Autonomous Batch Workflow and Master Checkpoint](PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md).
+
+- Routine read-only source audits, planning, specifications and grouped documentation/index/checkpoint updates may proceed across multiple dependency-ready batches.
+- Stop for meaningful owner decisions and all permission gates: source implementation, Gradle/build/test, packaging, release, merge, external cost/dependency, MineKeep/live-server/world/data changes.
+- V2-00 documentation baseline is complete.
+- V2-01 source audit has consolidated parts 1–9; static source audit is not runtime verification and remaining evidence gaps stay open.
+- Owner-facing RPG Phase 2 remains 37% (source inspection/design only).
+- 5 Sleeves remains excluded/on hold.
+- Current exact resume: repository-wide compass/player-tracking source trace; verify pinned Paper display-only XP-bar support; inspect HUD config and display ownership; update the relevant audit/spec/checkpoint; then continue the remaining V2-01 source gaps.
+- No implementation, build, test, merge, release, deployment or MineKeep change was performed or authorised by this checkpoint.
