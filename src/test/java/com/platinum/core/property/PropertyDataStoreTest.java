@@ -58,6 +58,34 @@ class PropertyDataStoreTest {
     }
 
     @Test
+    void rejectsPropertyStoreInsideSymlinkedParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real-properties");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-properties");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        PropertyDataStore unsafe = new PropertyDataStore(linked.resolve("properties.yml"),
+                Logger.getLogger("property-store-test"));
+        assertThrows(IllegalStateException.class, unsafe::load);
+        assertFalse(Files.exists(real.resolve("properties.yml")));
+    }
+
+    @Test
+    void oversizedPropertyPrimaryRecoversFromBoundedBackup() throws Exception {
+        Path primary = temporaryDirectory.resolve("properties.yml");
+        Path backup = temporaryDirectory.resolve("properties.yml.bak");
+        Files.writeString(primary, "x".repeat(16 * 1024 * 1024 + 1));
+        Files.writeString(backup, data("known-good").saveToString());
+
+        assertEquals("known-good", store().load().getString("claims.example.owner"));
+        assertTrue(Files.size(primary) > 16L * 1024L * 1024L);
+    }
+
+    @Test
     void missingPrimaryRecoversFromKnownGoodBackup() throws Exception {
         Path backup = temporaryDirectory.resolve("properties.yml.bak");
         Files.writeString(backup, data("known-good").saveToString());
