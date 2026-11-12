@@ -222,9 +222,10 @@ public final class PropertyService implements Listener {
         Location target=new Location(world,y.getDouble(path+".x"),y.getDouble(path+".y"),y.getDouble(path+".z"),
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
         if(!safeHome(target))return false;
-        boolean moved=visitor.teleport(target);
-        if(moved)audit(visitor,"property.public_visit",owner.toString(),"SUCCESS","read-only visitor teleport");
-        return moved;
+        return plugin.getTeleportCountdownService().begin(visitor, target,
+                "§aYou arrived at the public property.",
+                () -> safeHome(target) && !isCombatTagged(visitor),
+                () -> audit(visitor,"property.public_visit",owner.toString(),"SUCCESS","read-only visitor teleport"));
     }
 
     public synchronized boolean setHome(Player actor){
@@ -243,8 +244,15 @@ public final class PropertyService implements Listener {
                 (float)y.getDouble(path+".yaw"),(float)y.getDouble(path+".pitch"));
         Claim claim=claimAt(target);
         if(claim==null||!canBuild(claim,actor.getUniqueId())||!safeHome(target))return false;
-        boolean teleported=actor.teleport(target);if(teleported)try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");}catch(RuntimeException ignored){}
-        return teleported;
+        return plugin.getTeleportCountdownService().begin(actor, target,
+                "§aYou arrived at your property home.",
+                () -> safeHome(target) && !isCombatTagged(actor),
+                () -> {
+                    try {
+                        if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit()
+                                .record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");
+                    } catch(RuntimeException ignored) { }
+                });
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
     /**
