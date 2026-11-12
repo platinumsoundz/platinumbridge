@@ -33,7 +33,7 @@ If older documents say implementation has not started, use the current branch ev
 - Keep player actions accessible through the Nether Star GUI. Commands are optional shortcuts or staff/diagnostic tools.
 - Preserve the existing menu designs and improve them in place; do not create competing menu systems.
 - Show incomplete features as Coming soon or Disabled. Do not expose broken actions, empty screens or unfinished transactions.
-- Keep the Platinum Sword and Sleeve prototype as the current test-equipment scope. No new melee catalogue without approval.
+- Existing Platinum Sword and Sleeve code is part of the current source baseline only. The V2 universal roadmap now includes configurable equipment systems; 5 Sleeves-specific mechanics remain out of scope.
 - The 5 Sleeves is on hold and excluded from the V2 universal plugin requirements. Preserve any existing prototype safely; do not expand it under this roadmap.
 - Ask before irreversible data/schema/content changes. Report exact commits, tests, limitations and rollback.
 - Never claim a build, startup or feature test passed unless the relevant evidence exists.
