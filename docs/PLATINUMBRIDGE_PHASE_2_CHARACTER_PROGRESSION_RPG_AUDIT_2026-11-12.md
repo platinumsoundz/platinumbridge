@@ -606,3 +606,45 @@ The default policy should be one authoritative skill-XP award per action/skill u
 ### Updated Phase 2 status
 
 **Phase 2 progress estimate: 30%.** This pass confirms six same-action skill overlaps, the spawner-to-Hunter/Fighting bypass, placed-block-to-Forager/Fighting-style profession gaps, boss reward stacking conditions, quest/challenge layering, event reward ownership and the current transaction-owner split. Remaining work includes the complete repository-wide call-site audit, full anti-farm matrix, attribute consumer search, configurable progression design, classes, prestige/overflow, offline leaderboard and end-to-end acceptance mapping. No implementation, build, test, runtime or live-server verification was performed.
+
+
+## 14. Follow-up source pass — XP currency boundaries and attribute consumers
+
+### XP currencies are not interchangeable
+
+The VehicleModule race completion path:
+- Saves race completion count and best time to the player profile.
+- Reads a configurable reward (default 25, clamped to 1–250).
+- Calls Bukkit `Player.giveExp(reward)`, which awards vanilla Minecraft experience.
+- Sends a generic `+N XP` message.
+
+This is not Platinum XP. It is a separate vanilla XP reward stream. It is repeatable by design when players complete races, but the player-facing message does not identify the currency. The progression catalogue and reward history must distinguish at least:
+1. Platinum XP (plugin-wide player level).
+2. Skill XP (individual Platinum skills).
+3. Profession XP (individual professions).
+4. Guild XP (guild progression).
+5. Achievement points (achievement progression).
+6. Vanilla Minecraft XP (the vanilla experience bar/levels).
+7. Other spendable currencies such as economy balance/tokens, which are not XP.
+
+Forge upgrade definitions consume Platinum XP through `ProgressionService.setExperience`, not vanilla Minecraft XP. This reinforces that the words “XP” and “experience” need explicit currency labels in menus, chat messages, reward configuration and transaction records. Race reward is a deliberate vanilla-XP reward unless the product design later chooses to migrate it; do not silently convert it.
+
+### Attribute-consumer search — additional evidence
+
+A further bounded inspection covered CombatModule/CombatService/CombatRulesListener/CombatDamageRules, SurvivalModule, AbilityService/AbilityModule, MovementAbilityModule, AerialTraversalModule, GatheringChainService, ForgeTransactionService/ForgeModule, VehicleModule and MechanicsManager/StepCounterHandler.
+
+Confirmed:
+- Combat's runtime damage pipeline applies registered weapon, armour-set and elemental modifiers. No CharacterBuildService-derived damage or defence value was found in the inspected pipeline.
+- Survival stores and updates stamina independently on a 0–100 scale. Its stamina consumption and recovery do not use the derived stamina attribute from CharacterBuildService.
+- Movement abilities check the independent Agility skill level for ability requirements and charge Survival's separate stamina pool. They do not consume the derived character stamina attribute.
+- Aerial traversal also charges Survival's separate stamina pool.
+- Vehicle race XP is vanilla Minecraft XP and does not feed Platinum progression.
+- Forge uses Platinum XP as an upgrade cost and skill-level requirements as separate gates; it does not apply derived character attributes.
+- No derived gathering-yield or mining-speed consumer was found in the inspected gathering/profession path.
+- No health-cap consumer was found in the inspected survival path; the derived health number remains a displayed build statistic in the inspected scope.
+
+This remains a bounded source inspection. It does not establish that no consumer exists anywhere in all 248 Java source files or in external integrations. The design requirement remains one shared stat provider, with explicit optional gameplay adapters and tests for each enabled consumer.
+
+### Updated Phase 2 status
+
+**Phase 2 progress estimate: 32%.** Added the vanilla-vs-Platinum XP currency boundary and inspected further combat, survival, movement, gathering, forge and vehicle paths for derived-stat use. The remaining audit should close the full call-site matrix, including dungeon completion and any less obvious activity adapters, then complete the player-facing progression design and acceptance mapping. No implementation, build, test, runtime or live-server verification was performed.
