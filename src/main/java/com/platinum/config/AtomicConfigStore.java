@@ -31,6 +31,10 @@ public final class AtomicConfigStore {
             Files.copy(targetPath, backup, StandardCopyOption.REPLACE_EXISTING);
         }
         try {
+            if (configuration.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                    > MAXIMUM_FILE_BYTES) {
+                throw new IOException("Config exceeds the 8 MiB safety limit.");
+            }
             configuration.save(temporary.toFile());
             if (Files.size(temporary) > MAXIMUM_FILE_BYTES) {
                 throw new IOException("Config exceeds the 8 MiB safety limit.");
