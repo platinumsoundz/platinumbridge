@@ -4,6 +4,7 @@ import com.platinum.Platinum;
 import com.platinum.core.combat.CombatTagService;
 import com.platinum.core.profile.PlayerProfile;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -51,7 +52,7 @@ public final class TeleportCountdownService implements Listener {
         PendingTeleport operation = new PendingTeleport();
         pending.put(id, operation);
         player.sendMessage("§eTeleport starting in 5 seconds. Stay still — moving or taking damage cancels it.");
-        player.sendActionBar(Component.text("§eTeleporting in 5 seconds • Stay still"));
+        player.sendActionBar(Component.text("Teleporting in 5 seconds • Stay still", NamedTextColor.YELLOW));
 
         operation.task = new BukkitRunnable() {
             private long elapsed;
@@ -84,7 +85,7 @@ public final class TeleportCountdownService implements Listener {
                     return;
                 }
                 int seconds = (int) ((COUNTDOWN_TICKS - elapsed + 19L) / 20L);
-                current.sendActionBar(Component.text("§eTeleporting in " + seconds + " seconds • Stay still"));
+                current.sendActionBar(Component.text("Teleporting in " + seconds + " seconds • Stay still", NamedTextColor.YELLOW));
             }
         };
         operation.task.runTaskTimer(plugin, 20L, 20L);
