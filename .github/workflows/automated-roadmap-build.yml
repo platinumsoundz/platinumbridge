@@ -4,9 +4,6 @@ on:
   schedule:
     # Offset from the top of the hour to reduce GitHub queue delays.
     - cron: '17 * * * *'
-  push:
-    branches: ['**']
-  pull_request:
   workflow_dispatch:
 
 permissions:
