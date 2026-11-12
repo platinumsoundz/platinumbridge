@@ -16,7 +16,8 @@ public final class SpawnVillageSafetyRules {
         if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
                 || minWorldHeight >= maxWorldHeight) return false;
         int feetY = (int) Math.floor(y);
-        return feetY - 1 >= minWorldHeight && feetY + 1 < maxWorldHeight;
+        // Spawn-village arrivals must remain above the zero-height safety boundary.
+        return feetY > 0 && feetY - 1 >= minWorldHeight && feetY + 1 < maxWorldHeight;
     }
 
     public static boolean isHazardous(Material material) {
