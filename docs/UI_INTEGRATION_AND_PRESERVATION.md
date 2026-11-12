@@ -150,3 +150,50 @@ Required future behaviour: create a dedicated sell/deposit screen whose permitte
 
 The current repository and its branches can be inspected, but no MineKeep server connector is currently connected to expose the live EconomyShopGUI configuration. No server files were read or changed. This audit is documentation-only: no source implementation, build/test, JAR, deployment, plugin configuration, economy balance or player data was changed.
 
+## 10. Uploaded EconomyShopGUI export inspected — 2026-11-12
+
+The Owner supplied `EconomyShopGUI (1).zip`. Its contents were inspected read-only. The archive contains 82 files, including the main config, 28 shop YAML files, 28 section YAML files, English language file and other language files, plus cache and transaction-related files. The transaction database and transaction log were not opened or modified.
+
+### Catalogue size and structure
+
+- The export identifies EconomyShopGUI config version `2.0.1.6`.
+- The 28 shop YAML files contain **1,580 configured product entries** (not 1,580 guaranteed unique Minecraft materials; item variants such as potions, enchanted books, instruments and spawners are distinct shop products).
+- **1,452 entries have a sell price enabled**; 128 use `sell: -1` and are not sellable.
+- **1,571 entries have buying enabled**; 9 use `buy: -1`.
+- Product-specific fields include 139 potion variant definitions, 130 stack-size overrides, 43 enchantment definitions, 39 spawner types, 8 goat-horn instruments, and additional firework metadata.
+- The configured shop tree includes Building (413 entries), Z_EverythingElse (348), Magic (187), Mobs (144), Combat (132), Decoration (125), Farming (63), plus Misc (62), Storage (40), Resources (36) and Music (30). Counts are based on the product-entry source files, not the number of top-level navigation buttons.
+- The export contains a 6-row main menu and a 6-row SellGUI.
+
+### Critical discovery: the old drag-to-sell workflow exists in the export
+
+The EconomyShopGUI `config.yml` contains:
+- `commands.sellgui: true`
+- `sellgui-screen.gui-rows: 6`
+- A SellGUI navigation bar whose central help item says to drop items in to sell.
+- The configured behaviour sells eligible deposited items when the SellGUI closes and returns items that could not be sold.
+- The normal transaction controls support BUY on left-click, SELL on right-click and SELL_ALL on shift-right-click.
+
+This confirms the Owner's memory: the old shop had a dedicated drag/drop sell inventory, separate from ordinary shop browsing. The current PlatinumBridge source does not yet reproduce that workflow. It should be treated as a feature-parity requirement, not a new speculative feature.
+
+### Migration implications
+
+The current PlatinumBridge catalogue has 101 explicit products plus automatic vanilla-item generation. This is materially smaller and less expressive than the uploaded EconomyShopGUI export. The old configuration is the catalogue migration source of truth for the requested parity pass.
+
+Do not simply copy 1,580 rows into the current flat product schema. The export uses distinct item identities and properties (potion effects, enchantments, spawner entity types, goat-horn instruments, fireworks and stack-size overrides) that cannot be represented safely by a plain Material + amount + price record. The current shop also skips items with metadata during selling, so metadata-sensitive products require explicit identity and transaction handling.
+
+Recommended migration sequence:
+1. Preserve the uploaded export as the read-only baseline.
+2. Normalize all 1,580 entries into a migration inventory with source file, shop/category, item ID, material, variant metadata, stack size, buy price and sell price.
+3. Compare against the 101 explicit Platinum products and generated vanilla catalogue. Mark exact matches, missing entries, duplicate/overlapping entries, price differences, unsupported variants and disabled transactions.
+4. Keep source prices exactly as imported in the comparison report; do not silently apply economy rebalance or inflation. Any balancing changes require separate Owner approval.
+5. Design a richer native product identity for metadata-dependent entries before importing them. Do not flatten potions, enchanted books, spawners, instruments or fireworks into generic base materials.
+6. Recreate a dedicated SellGUI deposit session. Prefer an explicit review/confirm step over selling automatically on close: the player must be able to cancel and receive every deposited item. Reuse the durable sale ledger/idempotent economy settlement path, with safe close, disconnect, timeout and restart recovery.
+7. Keep the player's inventory hidden on ordinary browse/navigation menus; expose item movement only on purpose-built transfer screens.
+
+### Remaining boundaries
+
+- This archive is an uploaded configuration export; it does not prove it is the latest live MineKeep configuration. Confirm the export's provenance/version with the Owner before final import.
+- The archive does not include proof of installed EconomyShopGUI add-ons or external custom-item provider dependencies. Any references to custom providers must be inventoried separately if present on the live server.
+- No product prices, shop configuration, player balances, transactions, server files or live plugins were changed.
+- This was a read-only inspection and documentation update only. Existing build/test/JAR/deployment hold remains in force.
+
