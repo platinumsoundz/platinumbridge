@@ -79,9 +79,12 @@ Added pure, independently testable safety-rule classes:
 - `MountTraversalRules`: owner-only riding, safe loaded-destination summon/dismount requirements and finite bounded speed multipliers.
 - `VehicleGarageRules`: garage deployment prerequisites, owner-only vehicle use and safe recall prerequisites.
 
+Added `CompanionRoster`, which creates durable companion content-instance records, prevents duplicate entity UUID registration, tracks active/stabled/deceased states, and enforces capacity against persisted active records. `AdventureModule` now records the companion identity before reporting registration success, stores the instance UUID on the entity, retains deceased records as history, and removes a roster record on release. Failed tame saves cancel taming; release and cancelled-event rollback restore in-memory state when saving fails. The cancellation cleanup is deferred until all tame-event listeners have finished.
+
 Added JUnit coverage:
 - `CompanionRosterRulesTest`
+- `CompanionRosterTest`
 - `MountTraversalRulesTest`
 - `VehicleGarageRulesTest`
 
-These are reusable rule foundations, **not yet wired into AdventureModule or VehicleModule**. They do not mean stable storage, actual mounts or an expanded vehicle fleet are finished. Next implementation step is to integrate the rules into server-authoritative services and add durable roster/garage records through the existing profile persistence layer, then connect the workflows to the existing menu pages. The test sources have been added but remain unexecuted because the build is paused.
+The existing `PlayerProfileStoreTest` already covers round-tripping content-instance metadata and profile backup recovery. The new companion tests have **not** been executed because the build is paused. This is a first integrated durable-roster slice, not a complete stable/retrieve system: unloaded-entity reconciliation, legacy companion migration, stable storage/retrieval, rename/progression/abilities, mounts, vehicle registry/upkeep, and the remaining menu actions are still open.
