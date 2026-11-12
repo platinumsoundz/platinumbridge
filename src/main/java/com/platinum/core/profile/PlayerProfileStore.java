@@ -338,7 +338,7 @@ public final class PlayerProfileStore {
                     || Files.isSymbolicLink(backup))) {
                 throw new IOException("Refusing to replace a non-regular profile backup: " + backup);
             }
-            if (Files.isRegularFile(target)) {
+            if (isSafeRegularFile(target)) {
                 if (isValidProfileFile(target, profile.playerId())) {
                     Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
                 } else if (!isValidProfileFile(backup, profile.playerId())) {
