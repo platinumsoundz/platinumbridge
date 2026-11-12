@@ -1,5 +1,7 @@
 package com.platinum.manager;
 
+import com.platinum.core.transaction.TransactionId;
+
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -54,6 +56,10 @@ public final class RewardTransactionLedger {
         load();
     }
 
+    public synchronized BeginResult begin(TransactionId transactionId) {
+        return begin(Objects.requireNonNull(transactionId, "transactionId").toString());
+    }
+
     public synchronized BeginResult begin(String transactionId) {
         String id = storageKey(transactionId);
         if (!available) {
@@ -70,12 +76,24 @@ public final class RewardTransactionLedger {
         return BeginResult.STARTED;
     }
 
+    public synchronized boolean complete(TransactionId transactionId) {
+        return complete(Objects.requireNonNull(transactionId, "transactionId").toString());
+    }
+
     public synchronized boolean complete(String transactionId) {
         return transition(transactionId, State.COMPLETED);
     }
 
+    public synchronized boolean fail(TransactionId transactionId) {
+        return fail(Objects.requireNonNull(transactionId, "transactionId").toString());
+    }
+
     public synchronized boolean fail(String transactionId) {
         return transition(transactionId, State.FAILED);
+    }
+
+    public synchronized State state(TransactionId transactionId) {
+        return state(Objects.requireNonNull(transactionId, "transactionId").toString());
     }
 
     public synchronized State state(String transactionId) {

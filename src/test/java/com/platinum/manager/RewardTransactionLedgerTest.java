@@ -1,6 +1,7 @@
 package com.platinum.manager;
 
 import org.junit.jupiter.api.Test;
+import com.platinum.core.transaction.TransactionId;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -142,6 +143,17 @@ class RewardTransactionLedgerTest {
         Files.writeString(damaged, "unterminated: [");
         assertFalse(RewardTransactionLedger.isValidLedgerFile(damaged));
     }
+    @Test
+    void typedTransactionIdsUseTheSameDurableAtMostOnceGate() {
+        TransactionId id = TransactionId.deterministic("quest", "player:abc:quest:opening");
+        RewardTransactionLedger ledger = ledger();
+        assertEquals(RewardTransactionLedger.BeginResult.STARTED, ledger.begin(id));
+        assertTrue(ledger.complete(id));
+        RewardTransactionLedger restored = ledger();
+        assertEquals(RewardTransactionLedger.State.COMPLETED, restored.state(id));
+        assertEquals(RewardTransactionLedger.BeginResult.ALREADY_EXISTS, restored.begin(id));
+    }
+
     @Test
     void failedTransactionsRemainAtMostOnceAndRequireManualReconciliation() {
         String id = "platinum:quest:player:partial";

@@ -2,6 +2,7 @@ package com.platinum.core.quest;
 
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.ProgressionService;
+import com.platinum.core.transaction.TransactionId;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -17,6 +18,13 @@ public final class ProfileRewardTransaction {
     public record Result<T>(boolean committed, T stagedValue) { }
 
     private ProfileRewardTransaction() { }
+
+    public static <T> Result<T> commit(PlayerProfile profile, TransactionId transactionId, long rewardXp,
+                                       ProgressionService progression, Supplier<T> stage,
+                                       Consumer<T> rollback, BooleanSupplier persist) {
+        Objects.requireNonNull(transactionId, "transactionId");
+        return commit(profile, transactionId.profileClaimKey(), rewardXp, progression, stage, rollback, persist);
+    }
 
     public static <T> Result<T> commit(PlayerProfile profile, String claimKey, long rewardXp,
                                        ProgressionService progression, Supplier<T> stage,

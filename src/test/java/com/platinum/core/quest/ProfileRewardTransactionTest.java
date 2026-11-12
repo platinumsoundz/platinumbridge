@@ -2,6 +2,7 @@ package com.platinum.core.quest;
 
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.ProgressionService;
+import com.platinum.core.transaction.TransactionId;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -27,6 +28,16 @@ class ProfileRewardTransactionTest {
         assertFalse(duplicate.committed());
         assertEquals(30L, profile.experience());
         assertEquals(1L, profile.longStatistic("quests.first.completed"));
+    }
+
+    @Test
+    void typedTransactionIdCreatesStableProfileClaimMarker() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        TransactionId id = TransactionId.deterministic("quest", "player:quest:chapter-one");
+        var result = ProfileRewardTransaction.commit(profile, id, 25L,
+                progression(), () -> "unlock", ignored -> { }, () -> true);
+        assertTrue(result.committed());
+        assertEquals(1L, profile.longStatistic(id.profileClaimKey()));
     }
 
     @Test

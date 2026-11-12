@@ -332,3 +332,10 @@ Unit tests were authored and a limited local JDK21 smoke compile/run passed for 
 Added a reusable YAML migration chain that validates contiguous schema steps and applies migrations only in memory. The store remains responsible for safe primary/backup loading and atomic persistence. Existing PlayerProfile schema version 6, economy journal record versions and other store formats have not been changed or migrated.
 
 Unit tests were authored. Full Java25/Paper CI remains unverified because GitHub Actions jobs fail before runner steps begin. Next: V2-03C transaction/idempotency and multi-store recovery contracts.
+
+
+## V2-03C1 checkpoint — typed transaction IDs
+
+Added the shared TransactionId contract and typed overloads for the durable reward ledger, economy journal and profile-level claim transaction. Deterministic IDs are intended for retryable real-world events and must use stable seeds; random IDs are reserved for newly created unique operations. Existing string APIs and persisted IDs remain unchanged.
+
+Unit tests were authored and a limited JDK21 smoke compile/run passed. Full Java25/Paper CI remains unverified because GitHub Actions jobs fail before runner steps begin. Next: V2-03C2 cross-store crash/recovery boundaries and reconciliation.

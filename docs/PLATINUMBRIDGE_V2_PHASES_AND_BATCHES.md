@@ -67,7 +67,9 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 - **V2-03A (implemented-unverified):** typed cross-domain IdentityKey for player, content, item, content-instance, world, server and server-scoped player identities, with additive adapters to existing profile/content/item/world types.
 - **V2-03B (implemented-unverified):** reusable YAML schema migration chain with contiguous N-to-N+1 steps, version validation and in-memory-only transforms. Existing stores are not migrated yet.
-- **V2-03C:** transaction/idempotency contracts for rewards, economy, inventory, mail and multi-store workflows.
+- **V2-03C1 (implemented-unverified):** typed TransactionId with deterministic retry IDs and additive adapters to RewardTransactionLedger, EconomyJournal and ProfileRewardTransaction.
+- **V2-03C2:** cross-store crash boundaries, reconciliation, inventory/mail delivery and marketplace settlement recovery.
+- **V2-03C3:** migrate additional retryable workflows to typed IDs after their current semantics are mapped.
 - Standardise player profile, character, content identity, item identity, world identity and network identity.
 - Standardise schema versioning, migrations, atomic persistence, backup/restore, file bounds and recovery.
 - Define transaction and reward idempotency contracts.

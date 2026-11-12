@@ -1,5 +1,7 @@
 package com.platinum.core.economy;
 
+import com.platinum.core.transaction.TransactionId;
+
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -45,6 +47,19 @@ public final class EconomyJournal {
     }
 
     public synchronized List<Entry> entries() { return List.copyOf(entries.values()); }
+
+    public synchronized boolean containsTransaction(TransactionId transactionId) {
+        return containsTransaction(Objects.requireNonNull(transactionId, "transactionId").toString());
+    }
+
+    public synchronized boolean append(TransactionId transactionId, Entry entry) throws IOException {
+        Objects.requireNonNull(transactionId, "transactionId");
+        Objects.requireNonNull(entry, "entry");
+        if (!transactionId.toString().equals(entry.transactionId())) {
+            throw new IllegalArgumentException("Typed transaction ID does not match the journal entry.");
+        }
+        return append(entry);
+    }
 
     public synchronized boolean containsTransaction(String transactionId) {
         return transactionId != null && entries.containsKey(transactionId);
@@ -300,6 +315,12 @@ public final class EconomyJournal {
     public record Entry(String transactionId, UUID accountId, BigDecimal amount,
                         boolean deposit, BigDecimal balanceBefore, BigDecimal balanceAfter,
                         List<AccountChange> changes) {
+        public Entry(TransactionId transactionId, UUID accountId, BigDecimal amount,
+                     boolean deposit, BigDecimal balanceBefore, BigDecimal balanceAfter) {
+            this(Objects.requireNonNull(transactionId, "transactionId").toString(),
+                    accountId, amount, deposit, balanceBefore, balanceAfter, List.of());
+        }
+
         public Entry(String transactionId, UUID accountId, BigDecimal amount,
                      boolean deposit, BigDecimal balanceBefore, BigDecimal balanceAfter) {
             this(transactionId, accountId, amount, deposit, balanceBefore, balanceAfter, List.of());
@@ -307,6 +328,10 @@ public final class EconomyJournal {
         public Entry {
             changes = changes == null ? List.of() : List.copyOf(changes);
         }
+        public static Entry transfer(TransactionId transactionId, BigDecimal amount, List<AccountChange> changes) {
+            return transfer(Objects.requireNonNull(transactionId, "transactionId").toString(), amount, changes);
+        }
+
         public static Entry transfer(String transactionId, BigDecimal amount, List<AccountChange> changes) {
             if (changes == null || changes.isEmpty()) throw new IllegalArgumentException("Transfer changes are required.");
             AccountChange sender = changes.getFirst();

@@ -1,6 +1,7 @@
 package com.platinum.core.economy;
 
 import org.junit.jupiter.api.Test;
+import com.platinum.core.transaction.TransactionId;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -71,6 +72,21 @@ class EconomyJournalTest {
         EconomyJournal reopened = new EconomyJournal(file);
         assertEquals(List.of("purchase:one", "sale:two"),
                 reopened.entries().stream().map(EconomyJournal.Entry::transactionId).toList());
+    }
+
+    @Test
+    void typedTransactionIdMustMatchJournalEntryAndRemainsIdempotent() throws Exception {
+        Path file = temporaryDirectory.resolve("typed-transactions.log");
+        TransactionId id = TransactionId.deterministic("market", "listing:one:sold");
+        EconomyJournal journal = new EconomyJournal(file);
+        EconomyJournal.Entry entry = new EconomyJournal.Entry(id,
+                UUID.fromString("00000000-0000-0000-0000-000000000001"),
+                new BigDecimal("3.00"), true, BigDecimal.ZERO, new BigDecimal("3.00"));
+        assertTrue(journal.append(id, entry));
+        assertTrue(journal.containsTransaction(id));
+        assertFalse(journal.append(id, entry));
+        assertThrows(IllegalArgumentException.class, () -> journal.append(
+                TransactionId.random("market"), entry));
     }
 
     @Test
