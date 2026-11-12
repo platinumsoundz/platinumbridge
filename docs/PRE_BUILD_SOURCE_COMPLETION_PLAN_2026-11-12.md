@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `5727658d707105962482c67a4ee75ef7284346b0`  
+**Latest reviewed head:** `2a862beaef873e57353d4b36fb3c6236907c293c`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 ## 1. Owner's build strategy
