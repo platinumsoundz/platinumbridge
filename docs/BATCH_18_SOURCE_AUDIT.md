@@ -23,6 +23,8 @@
 - Property placement, claim, trust, public visits and unclaim operations are delegated to `PropertyService`, which owns the permission and region checks.
 - Teleport request acceptance is delegated to `CommunityService`, which rechecks request expiry, combat-tag state, target safety, loaded chunk and world border.
 - Config-save failures generally restore prior in-memory values; the shared `saveConfigChange` path records rollback failures. Several legacy settings handlers retain their own explicit rollback blocks.
+- The shared config writer now uses `AtomicConfigStore`: it validates the current YAML before rotating a backup, writes and fsyncs a temporary file, validates the replacement, then atomically replaces `config.yml`. A malformed current config is preserved and blocks the write rather than being copied over or silently replaced.
+- Added `AtomicConfigStoreTest` coverage for atomic replacement, backup rotation and refusal to overwrite malformed config. Tests are not executed.
 
 ## Source changes made during this audit window
 
