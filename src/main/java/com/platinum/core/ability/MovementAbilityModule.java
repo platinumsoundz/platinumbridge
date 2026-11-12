@@ -153,10 +153,12 @@ public final class MovementAbilityModule implements PlatinumModule {
     private void doubleJump(Player player) {
         double base = plugin.getConfig().getDouble("mechanics.double-jump.base-height", 0.6D);
         double height = Math.min(1.05D, base + agility(player, 1.0D) * 0.006D);
-        if (grantedDoubleJumpFlight.contains(player.getUniqueId())) {
+        if (grantedDoubleJumpFlight.remove(player.getUniqueId())) {
+            player.setFlying(false);
             player.setAllowFlight(false);
+        } else {
+            player.setFlying(false);
         }
-        player.setFlying(false);
         Vector velocity = player.getVelocity();
         velocity.setY(Math.max(velocity.getY(), height));
         player.setVelocity(velocity);
@@ -379,10 +381,18 @@ public final class MovementAbilityModule implements PlatinumModule {
             if (!isAbilityEnabled("double_jump") || !isSurvivalPlayer(player)) return;
             event.setCancelled(true);
             AbilityResult result = abilities.activate(player, "double_jump");
-            if (result == AbilityResult.LOCKED) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Double jump unlocks at a higher Platinum level."));
-            } else if (result == AbilityResult.REQUIREMENTS_NOT_MET) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Not enough stamina to double jump."));
+            if (result == AbilityResult.LOCKED || result == AbilityResult.REQUIREMENTS_NOT_MET) {
+                // Revoke only flight permission granted by this ability. It will be
+                // restored by syncDoubleJumpFlight after the player lands.
+                if (grantedDoubleJumpFlight.remove(player.getUniqueId())) {
+                    player.setFlying(false);
+                    player.setAllowFlight(false);
+                }
+                if (result == AbilityResult.LOCKED) {
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Double jump unlocks at a higher Platinum level."));
+                } else {
+                    player.sendActionBar(net.kyori.adventure.text.Component.text("Not enough stamina to double jump."));
+                }
             }
         }
 
