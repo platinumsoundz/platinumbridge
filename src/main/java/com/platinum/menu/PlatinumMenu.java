@@ -782,8 +782,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot < 9 || slot >= 45 || payload == null || payload.isBlank()) return;
         List<String> ids = List.of(payload.split(","));
         int index = slot - 9;
-        if (index >= ids.size()
-                || !plugin.getConfig().getBoolean("core.adventure.pets.stable.enabled", false)) return;
+        if (index >= ids.size()) return;
         try {
             java.util.UUID instanceId = java.util.UUID.fromString(ids.get(index));
             var record = plugin.getAdventureModule().companionRoster(player).stream()
