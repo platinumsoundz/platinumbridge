@@ -193,6 +193,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 if (CompanionRosterRules.shouldRemoveLoadedEntity(state, storedEntityId,
                         tameable.getUniqueId())) {
                     tameable.remove();
+                } else {
+                    applyCompanionName(tameable, record);
                 }
             } catch (RuntimeException failure) {
                 plugin.getLogger().warning("Could not reconcile a loaded companion entity safely: " + failure.getMessage());
