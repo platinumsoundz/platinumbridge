@@ -195,7 +195,10 @@ public final class PropertyService implements Listener {
     private boolean safeHome(Location location) {
         if(location==null||location.getWorld()==null)return false;
         World world=location.getWorld();
-        if(!world.isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4)||!world.getWorldBorder().isInside(location))return false;
+        if(!SpawnVillageSafetyRules.isValidArrivalPosition(location.getX(),location.getY(),location.getZ(),
+                world.getMinHeight(),world.getMaxHeight())
+                ||!world.isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4)
+                ||!world.getWorldBorder().isInside(location))return false;
         Block feet=location.getBlock(),head=location.clone().add(0,1,0).getBlock(),floor=location.clone().subtract(0,1,0).getBlock();
         return feet.isPassable()&&head.isPassable()&&!feet.isLiquid()&&!head.isLiquid()
                 &&!floor.isPassable()&&!floor.isLiquid()
