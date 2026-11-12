@@ -2,6 +2,7 @@ package com.platinum.core.profile;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -246,6 +247,31 @@ class PlayerProfileStoreTest {
         Path damaged = temporaryDirectory.resolve("damaged.yml");
         Files.writeString(damaged, "schema-version: [unterminated");
         assertFalse(PlayerProfileStore.isValidProfileFile(damaged, playerId));
+    }
+
+
+    @Test
+    void refusesSymbolicLinkPrimaryAndBackupFiles() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path outside = temporaryDirectory.resolve("outside-profile.yml");
+        Files.writeString(outside, "schema-version: 6\nplayer-uuid: " + playerId + "\n");
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Path primary = directory.resolve(playerId + ".yml");
+        Path backup = directory.resolve(playerId + ".yml.bak");
+
+        try {
+            Files.createSymbolicLink(primary, outside);
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class, () -> store().load(playerId));
+
+        Files.delete(primary);
+        Files.createSymbolicLink(backup, outside);
+        assertThrows(IOException.class, () -> store().load(playerId));
+        assertFalse(PlayerProfileStore.isValidProfileFile(backup, playerId));
     }
 
     @Test
