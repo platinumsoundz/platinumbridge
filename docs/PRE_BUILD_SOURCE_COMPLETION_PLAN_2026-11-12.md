@@ -141,9 +141,9 @@ The next full build is deliberately held until source consolidation is complete.
 ## 8. Current status
 
 - Source inventory and gap reconciliation: planning review drafted; line-by-line acceptance is still outstanding.
-- P0 completion: **in progress**. First concrete issue fixed: property claim persistence now uses strict YAML parsing, last-known-good backup recovery, corrupt-file preservation, fail-closed handling and focused regression tests. See [P0 Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md).
+- P0 completion: **in progress**. First P0 slice completed: property claim persistence now uses strict YAML parsing, last-known-good backup recovery, corrupt-file preservation, fail-closed handling and focused regression tests; furniture placement now checks target-claim ownership/build permission instead of requiring the player to stand inside the claim. Focused rule coverage added. See [P0 Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md).
 - P0 regression tests are committed but **not executed**; no build was run under the Owner's source-first instruction.
-- Remaining P0 review: furniture/item conservation, claim protection coverage, complete menu route/readiness audit, module/config/permission reconciliation, HUD/profile lifecycle, and recovery across all economy/community data stores.
+- Remaining P0 review: furniture item conservation under spawn/removal failure, full claim protection coverage, complete menu route/readiness audit, module/config/permission reconciliation, HUD/profile lifecycle, and recovery across all economy/community data stores.
 - P1 completion: **not yet complete**.
 - P2: deferred roadmap, not a first-build blocker.
 - Build/tests/JAR/runtime: **not run as part of this source pass**.
