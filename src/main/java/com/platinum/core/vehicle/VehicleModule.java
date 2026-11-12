@@ -150,17 +150,23 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 return true;
             }
 
-            boolean createdInstance = false;
             if (instance == null) {
+                // Persist ownership before creating a world entity. If the
+                // server stops between these steps, the garage still owns a
+                // stored vehicle and can safely retry without an orphan cart.
                 instance = createStarterInstance();
                 profile.addContentInstance(instance);
-                createdInstance = true;
+                try {
+                    save(player, profile);
+                } catch (RuntimeException saveFailure) {
+                    profile.removeContentInstance(instance.instanceId());
+                    throw saveFailure;
+                }
             }
             Entity entity = player.getWorld().spawnEntity(spawn, EntityType.MINECART);
             if (!(entity instanceof Minecart cart)) {
                 entity.remove();
-                if (createdInstance) profile.removeContentInstance(instance.instanceId());
-                player.sendMessage(Component.text("The vehicle could not be deployed.", NamedTextColor.RED));
+                player.sendMessage(Component.text("The vehicle could not be deployed. Your garage ownership is safe; try again later.", NamedTextColor.RED));
                 return false;
             }
             cart.getPersistentDataContainer().set(vehicleKey, PersistentDataType.STRING, STARTER_VEHICLE.toString());
@@ -169,8 +175,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
             cart.setCustomNameVisible(true);
             if (!cart.addPassenger(player)) {
                 cart.remove();
-                if (createdInstance) profile.removeContentInstance(instance.instanceId());
-                player.sendMessage(Component.text("The vehicle could not seat you safely.", NamedTextColor.RED));
+                player.sendMessage(Component.text("The vehicle could not seat you safely. Your garage ownership is safe; try again later.", NamedTextColor.RED));
                 return false;
             }
 
