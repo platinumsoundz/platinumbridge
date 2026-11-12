@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -37,6 +38,7 @@ public final class EquipmentMasteryService implements Listener {
     private final NamespacedKey instanceKey;
     private final NamespacedKey experienceKey;
     private final NamespacedKey levelKey;
+    private final NamespacedKey projectileDamageBonusKey;
     private final Set<String> playerPlacedBlocks = new HashSet<>();
 
     public EquipmentMasteryService(JavaPlugin plugin) {
@@ -44,6 +46,7 @@ public final class EquipmentMasteryService implements Listener {
         instanceKey = new NamespacedKey(plugin, "equipment_mastery_id");
         experienceKey = new NamespacedKey(plugin, "equipment_mastery_xp");
         levelKey = new NamespacedKey(plugin, "equipment_mastery_level");
+        projectileDamageBonusKey = new NamespacedKey(plugin, "equipment_mastery_projectile_bonus");
     }
 
     public boolean enabled() {
@@ -82,6 +85,14 @@ public final class EquipmentMasteryService implements Listener {
         return boundedBonus(progress.level() - 1,
                 plugin.getConfig().getDouble("core.equipment.mastery.weapon-damage-per-level", 0.005D),
                 plugin.getConfig().getDouble("core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D));
+    }
+
+    public double projectileDamageBonus(Progress progress) {
+        if (progress == null || progress.level() < 2
+                || (progress.category() != Category.BOW && progress.category() != Category.CROSSBOW)) return 0.0D;
+        return boundedBonus(progress.level() - 1,
+                plugin.getConfig().getDouble("core.equipment.mastery.projectile-damage-per-level", 0.005D),
+                plugin.getConfig().getDouble("core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
     }
 
     public double armourDamageReduction(Progress progress) {
@@ -213,7 +224,23 @@ public final class EquipmentMasteryService implements Listener {
         if (category == Category.BOW || category == Category.CROSSBOW) {
             award(weapon, 2L, player, category,
                     hand == org.bukkit.inventory.EquipmentSlot.OFF_HAND ? -2 : -1);
+            double bonus = projectileDamageBonus(progress(weapon));
+            if (bonus > 0.0D && event.getProjectile() instanceof Projectile projectile) {
+                projectile.getPersistentDataContainer().set(
+                        projectileDamageBonusKey, PersistentDataType.DOUBLE, bonus);
+            }
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onProjectileDamage(EntityDamageByEntityEvent event) {
+        if (!enabled() || !(event.getDamager() instanceof Projectile projectile)) return;
+        Double bonus = projectile.getPersistentDataContainer().get(
+                projectileDamageBonusKey, PersistentDataType.DOUBLE);
+        if (bonus == null || !Double.isFinite(bonus) || bonus <= 0.0D) return;
+        double maximum = Math.max(0.0D, plugin.getConfig().getDouble(
+                "core.equipment.mastery.maximum-projectile-damage-bonus", 0.10D));
+        event.setDamage(event.getDamage() * (1.0D + Math.min(maximum, bonus)));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
