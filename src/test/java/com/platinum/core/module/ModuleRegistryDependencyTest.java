@@ -64,6 +64,30 @@ class ModuleRegistryDependencyTest {
     }
 
     @Test
+    void dependencyDeclarationsAreCanonicalisedAndDeduplicatedOnlyByExplicitPolicy() {
+        assertEquals(List.of("profiles", "items.api"),
+                ModuleRegistry.normalizeDependencies(List.of(" PROFILES ", "Items.API")));
+    }
+
+    @Test
+    void nullDependencyDeclarationFailsWithClearValidationError() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ModuleRegistry.normalizeDependencies(java.util.Arrays.asList("profiles", null)));
+    }
+
+    @Test
+    void invalidDependencyIdentifierFailsWithClearValidationError() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ModuleRegistry.normalizeDependencies(List.of("../profiles")));
+    }
+
+    @Test
+    void duplicateDependencyDeclarationFailsValidation() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ModuleRegistry.normalizeDependencies(List.of("profiles", " PROFILES ")));
+    }
+
+    @Test
     void detectsEveryMemberOfDependencyCycle() {
         assertEquals(java.util.Set.of("alpha", "beta", "gamma"),
                 ModuleRegistry.dependencyCycles(Map.of(
