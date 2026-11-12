@@ -98,7 +98,7 @@ Batches 18 and 19 still require source-level audits/fixes for menu journeys, per
 
 ## Exit decision
 
-Batch 14 is **not complete**. The audited code provides a useful companion and minecart starting point, but stable roster/recovery, mounts, multi-vehicle registry/upkeep, GUI workflows and focused tests are not yet implemented. This audit prevents those partial foundations from being mistaken for finished features.
+At the time of this baseline audit, Batch 14 was **not complete**. The follow-up implementation status below records which of these original gaps have since been addressed; the branch remains source-incomplete until the remaining supported scope is implemented or explicitly deferred.
 
 
 ## Follow-up implementation status — 2026-11-12
@@ -109,7 +109,8 @@ The original findings above were the baseline audit, not a statement that all ga
 - Owners can rename their registered companion with a name tag renamed in an anvil. Names are stripped to plain text, limited to 32 printable characters, saved to the existing content instance, applied to the entity, and reapplied during entity reconciliation.
 - Chunk-load reconciliation removes stale/stabled/deceased marked entities and clears Platinum markers after release; interaction/mount/death paths can restore missing entity markers from an active durable record after an interrupted registration. Legacy Platinum-marked pets without instance IDs are migrated on interaction after owner and roster-capacity checks; the migration now rolls back its in-memory roster/counter changes if the profile save fails.
 - An opt-in stable/retrieve workflow and paged roster UI have been added. Retrieval uses safe loaded locations and reattaches the same roster record to the newly spawned entity.
-- Registered rideable companions now have owner-only mounting and guarded safe dismount handling; safe retrieval requires a loaded, safe destination and does not force-load chunks.
+- Registered rideable companions now have owner-only mounting and guarded safe dismount handling. Unsafe dismounts are cancelled until the rider moves onto safe, loaded ground; no automatic teleport is used, avoiding protection-boundary bypass. Safe retrieval requires a loaded, safe destination and does not force-load chunks.
+- Vehicle spawning now uses a validated immutable allow-list registry. Only the starter minecart is currently registered; additional vehicle types remain unimplemented.
 - Starter minecarts now store a persistent entity UUID in the owner's profile, avoid global world entity scans and refuse to create duplicates when the recorded cart is unloaded.
 - Vehicle spawning now uses a validated immutable allow-list registry. Only the starter minecart is currently registered; unsupported types cannot be spawned by supplying arbitrary entity names.
 - Vehicle recall is restricted to the owner's current world and an existing loaded clear rail; owner destruction returns the vehicle record to stored state.
