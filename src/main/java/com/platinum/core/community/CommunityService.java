@@ -515,6 +515,7 @@ public final class CommunityService implements Listener {
         reporter.sendMessage("§eType a factual report reason in chat (10–300 characters), or type cancel.");
     }
     public synchronized boolean submitReport(Player reporter,UUID target,String reason){
+        if(reporter==null)return false;
         String cleanReason=reason==null?"":plainText(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
         if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)||target==null
                 ||reporter.getUniqueId().equals(target)||cleanReason.length()<10||cleanReason.length()>300)return false;
@@ -546,7 +547,7 @@ public final class CommunityService implements Listener {
         return List.copyOf(reports);
     }
     public synchronized boolean resolveReport(Player staff,String id){
-        if((!plugin.getCapabilityService().allows(staff,"moderator.reports.review")&&!plugin.getCapabilityService().allows(staff,"admin.panel"))||id==null)return false;
+        if(staff==null||(!plugin.getCapabilityService().allows(staff,"moderator.reports.review")&&!plugin.getCapabilityService().allows(staff,"admin.panel"))||id==null)return false;
         YamlConfiguration y=copy();List<Map<?,?>> old=y.getMapList("reports");List<Map<String,Object>> reports=new ArrayList<>();boolean found=false;
         for(Map<?,?> item:old){Map<String,Object> row=new LinkedHashMap<>();item.forEach((k,v)->row.put(String.valueOf(k),v));
             if(id.equals(row.get("id"))&&"OPEN".equalsIgnoreCase(String.valueOf(row.get("status")))){
@@ -726,6 +727,7 @@ public final class CommunityService implements Listener {
         return List.copyOf(result);
     }
     public synchronized boolean markMailRead(Player actor,int index){
+        if(actor==null)return false;
         YamlConfiguration y=copy();String path="mail."+actor.getUniqueId();List<Map<?,?>> rows=y.getMapList(path);
         if(index<0||index>=rows.size())return false;
         List<Map<String,Object>> updated=new ArrayList<>();
@@ -735,20 +737,27 @@ public final class CommunityService implements Listener {
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private static void addUnique(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));if(!list.contains(value))list.add(value);y.set(path,list);}
     private static void removeValue(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));list.remove(value);y.set(path,list);}
-    private synchronized YamlConfiguration load(){if(cache==null)cache=YamlConfiguration.loadConfiguration(file);return cache;}
+    private synchronized YamlConfiguration load(){
+        if(cache==null){
+            try { cache=CommunityStore.load(file); }
+            catch(IOException failure){
+                plugin.getLogger().severe("Community data could not be recovered safely; writes are held: "+failure.getMessage());
+                throw new IllegalStateException("Community data could not be recovered safely.",failure);
+            }
+        }
+        return cache;
+    }
     private synchronized YamlConfiguration copy(){YamlConfiguration result=new YamlConfiguration();try{result.loadFromString(load().saveToString());}catch(org.bukkit.configuration.InvalidConfigurationException impossible){throw new IllegalStateException("Cached community data became invalid.",impossible);}return result;}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
         try{
-            Files.createDirectories(file.toPath().getParent());
-            if(file.exists())Files.copy(file.toPath(),file.toPath().resolveSibling(file.getName()+".bak"),StandardCopyOption.REPLACE_EXISTING);
-            Path temp=file.toPath().resolveSibling(file.getName()+".tmp");
-            y.save(temp.toFile());
-            try{Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
-            catch(java.nio.file.AtomicMoveNotSupportedException ignored){Files.move(temp,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+            CommunityStore.save(file,y);
             try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,"SUCCESS","");}
             catch(RuntimeException ignored){}
             cache=y;
             return true;
-        }catch(IOException failure){plugin.getLogger().severe("Community data save failed: "+failure.getMessage());return false;}
+        }catch(IOException failure){
+            plugin.getLogger().severe("Community data save failed: "+failure.getMessage());
+            return false;
+        }
     }
 }
