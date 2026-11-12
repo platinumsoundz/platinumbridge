@@ -53,7 +53,7 @@ public final class PlayerProfileStore {
         }
         Path file = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
-        if (!isSafePath(file) || !isSafePath(backup)
+        if (!isSafeParentPath(file) || !isSafePath(backup)
                 || !isSafePath(profileDirectory.resolve(playerId + ".yml.tmp"))) {
             throw new IOException("Profile storage paths are unsafe for " + playerId);
         }
@@ -315,7 +315,7 @@ public final class PlayerProfileStore {
         Path target = profilePath(profile.playerId());
         Path temporary = profileDirectory.resolve(profile.playerId() + ".yml.tmp");
         Path backup = profileDirectory.resolve(profile.playerId() + ".yml.bak");
-        if (!isSafePath(target) || !isSafePath(temporary) || !isSafePath(backup)) {
+        if (!isSafeParentPath(target) || !isSafePath(temporary) || !isSafePath(backup)) {
             throw new IOException("Profile storage paths are unsafe for " + profile.playerId());
         }
         String serialized = yaml.saveToString();
@@ -385,6 +385,18 @@ public final class PlayerProfileStore {
     private static boolean isSafeDirectoryPath(Path path) {
         if (path == null) return false;
         Path current = path.toAbsolutePath().normalize();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
         while (current != null) {
             if (Files.isSymbolicLink(current)) return false;
             if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
