@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `ff92d1ad303cda2cdf62eaf8b9e490d92cfbd050`  
+**Latest reviewed head:** `0a72ac68e6fe126a67da9b8ab737aa62c3cebabe`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 > **Owner scope decision (2026-11-12):** Complete and stabilise the source that already exists; do not broaden the plugin with new feature catalogues or new standalone gameplay systems during this pass. New vertical expansion work listed under P1/P2 (for example a new full SellGUI, currency-enabled trading, wider guild storage/social workflows, new banking journeys and advanced admin casework) is deferred to a later phase. Existing implementations should be connected, corrected, documented and safely disabled where incomplete. This does not waive the current P0 source review, automated test-source coverage, or the later consolidated build and disposable Paper acceptance. Trade remains disabled until its escrow passes restart/duplication acceptance. No build, deployment, merge or release is authorised by this scope decision.
@@ -224,3 +224,11 @@ The same storage-safety rules have now been carried into more of the existing st
 - **Community store:** source audit confirmed that load/save/backup/restore reject unsafe file paths and symlinked parent directories; a dedicated parent-directory regression case is present.
 
 **Outstanding verification:** run the full Java 25 Gradle test/build once source scope is closed; inspect generated JAR/checksum; then disposable Paper install/upgrade/restart/failure recovery and Java/Bedrock acceptance. Do not mark these safeguards verified before that work.
+
+
+### P0 source progress — profile and reward-ledger parent-path protection (2026-11-12)
+
+- **Player profiles:** load, save and delete now reject symlinked profile directories or any symlinked parent directory before creating or touching profile files. Primary, backup and temporary paths are checked individually; the existing 16 MiB load/save bound and validated backup recovery remain. Added regression coverage for a symlinked data-folder parent.
+- **Reward transaction ledger:** startup recovery and persistence now reject symlinked parent directories as well as unsafe primary/backup/temp files. The ledger continues to fail closed and disables reward distribution if storage is unsafe. Added regression coverage for an unsafe parent directory.
+- **Property data:** extended the store with a 16 MiB bound, parent-directory checks and temporary/backup path checks. Added tests for oversized-primary recovery and a symlinked parent directory.
+- **Not verified:** these are source/test additions only. No Gradle test/build or Paper runtime was run.
