@@ -435,3 +435,10 @@ No V2-06 source implementation, build, GUI/client test, Java/Bedrock test or liv
 
 
 > **CI status refresh (2026-11-12 20:48 UTC):** Workflow run `43301599675` failed on both attempts (the original run and one retry) within roughly 2–3 seconds of start. GitHub exposes no step summaries or job logs for either attempt, so the failure remains unclassified; it is not evidence of a Java compilation or test failure. Do not repeatedly rerun the same job. V2-05 remains source-implemented but unverified. The next meaningful verification route is a manual Gradle `clean test build` in an available Java 25 environment, with output captured, after approval.
+
+
+## V2-06B checkpoint — shared UI channel contract and caller map
+
+Added `docs/PLATINUMBRIDGE_V2_06_BATCH_B_SHARED_UI_CONTRACT_AND_CALLER_MAP_2026-11-12.md`. Confirmed that UIService and HudModule maintain separate action-bar and boss-bar registries; UIService also owns title entries. Current caller paths found include MovementAbilityModule and MobBehaviourModule using UIService action bars; SurvivalModule using UIService event boss bars while also sending direct action bars/titles; MobProfileModule using HudModule boss bars and a direct title; BossPhaseListener and AerialTraversalModule sending direct titles/action bars. UIModule constructs UIService. The inspected QuestService feedback path is chat-based. This caller inventory is useful but not exhaustive: the full repository-wide direct display call scan is a V2-06C prerequisite. The design establishes owner-scoped transient channel requests, deterministic priority/expiry/cancellation, cleanup, feature/preference enforcement, and a strict separation between transient channels and scoreboard/nameplate surfaces. Interface profiles are proposals only; no current defaults changed. No source code, config, player data, build, runtime or live server changes in this documentation batch.
+
+**Next:** V2-06C — finish call-site inventory and implement the shared transient-channel migration in reversible steps with focused tests.
