@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `6866fea473c3d8d9d07c0f4486ef093b1383b8a5`  
+**Latest reviewed head:** `9135309757e813a9c465d24add552f4034388101`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 > **Owner scope decision (2026-11-12):** Complete and stabilise the source that already exists; do not broaden the plugin with new feature catalogues or new standalone gameplay systems during this pass. New vertical expansion work listed under P1/P2 (for example a new full SellGUI, currency-enabled trading, wider guild storage/social workflows, new banking journeys and advanced admin casework) is deferred to a later phase. Existing implementations should be connected, corrected, documented and safely disabled where incomplete. This does not waive the current P0 source review, automated test-source coverage, or the later consolidated build and disposable Paper acceptance. Trade remains disabled until its escrow passes restart/duplication acceptance. No build, deployment, merge or release is authorised by this scope decision.
@@ -55,9 +55,9 @@ These are the first things to finish because other systems depend on them or pla
 
 **P0 exit condition:** existing advertised features have a clear owner, configuration, permission, UI/command path, persistence/recovery story and test coverage. No feature is marked complete based only on a class, config key or menu icon.
 
-### P1 — Finish high-value incomplete gameplay systems
+### P1 — Deferred expansion (Owner decision, 2026-11-12)
 
-These are the main source additions to consolidate before the first full candidate build. Implement them by shared service, not as disconnected menu stubs.
+The table below remains the accepted longer-term roadmap, not work authorised for this source-completion pass. The Owner has asked to finish and stabilise existing source, then leave expansion for later. Do not start these new/extended player journeys now. Keep any incomplete feature disabled or clearly labelled, and revisit each vertical slice as a separate future scope decision.
 
 | Order | Workstream | Current gap | Target source outcome |
 |---:|---|---|---|
@@ -74,7 +74,7 @@ These are the main source additions to consolidate before the first full candida
 | 11 | Admin operations | Reports/moderation and event commands exist; several investigation/recovery workflows remain. | Add safe player inspection, searchable economy case review, listing moderation/freeze/refund, item recovery with duplicate prevention, staff notes/assignment and performance diagnostics. Destructive actions require confirmation and audit. |
 | 12 | Companion and transportation slice | Owner-bound tameable roster, supported mounts and starter minecart exist. | Finish missing-entity recovery, land-mount support, creature commands and safe ownership/target rules. Add hostile taming/summons only behind opt-in configuration, protection checks and active limits. Keep flying mounts and advanced vehicles behind a later controller-ready slice if time/safety demands it. |
 
-**P1 exit condition:** each selected vertical slice works end-to-end in source, uses shared services, has permission/config/UI wiring, persists safely, and has focused automated tests. If a slice cannot meet this bar, keep it disabled and label it accurately rather than presenting it as finished.
+**P1 status:** deferred by the Owner. The listed systems are future expansion work and are not blockers for completing the current source-stabilisation pass. Existing partial foundations must remain safe, accurately described and disabled where required.
 
 ### P2 — Valuable expansions, but not basic blockers for the first consolidated candidate
 
@@ -119,9 +119,9 @@ Every completed feature must satisfy all applicable checks:
 
 ## 6. One-build workflow
 
-The next full build is deliberately held until source consolidation is complete.
+The next full build is deliberately held until the current source-stabilisation pass is closed and the Owner approves verification.
 
-- **Source passes:** P0 audit/fixes, then P1 vertical slices in dependency order.
+- **Source passes:** finish P0 corrections and reconcile the existing systems only. P1 feature expansion is deferred and must not be started during this pass.
 - **Source review:** reconcile this plan, master register, batch progress and active-work notes; remove contradictory completion claims.
 - **Pre-build freeze:** no known P0/P1 source item remains unimplemented or silently exposed; P2 items are explicitly deferred/disabled.
 - **Consolidated verification:** one clean Java 25/Gradle test/build/package attempt; retain complete logs, reports, JAR and checksum.
@@ -131,22 +131,19 @@ The next full build is deliberately held until source consolidation is complete.
 
 ## 7. Immediate execution order
 
-1. Reconcile menu/config/permission/readiness and owner-reported UI defects (P0).
-2. Complete party/group service and shared ability/resource layer (P1).
-3. Complete encounter/loot and dungeon progression (P1).
-4. Complete shop/SellGUI and trade safety (P1).
-5. Complete guild/mail/social and progression gaps (P1).
-6. Complete companion/transport slice and admin recovery tools (P1).
-7. Add missing focused tests and reconcile documentation.
-8. Declare source freeze and begin the consolidated build only after the Owner has been shown the remaining P2 list.
+1. Finish the existing-source P0 audit: menu/readiness, profile and transaction safety, module/config behaviour, HUD lifecycle, protection and furniture recovery.
+2. Add regression-test source for high-risk boundaries and update the feature register/active handover.
+3. Mark new P1/P2 feature work as deferred; keep incomplete features disabled or accurately labelled.
+4. Reconcile the current branch and record a source-freeze checkpoint.
+5. Show the Owner the remaining verification gates and request approval before any consolidated build/test run.
 
 ## 8. Current status
 
 - Source inventory and gap reconciliation: planning review drafted; line-by-line acceptance is still outstanding.
-- P0 completion: **in progress**. P0 source hardening is in progress: property claim persistence now uses strict YAML parsing, last-known-good backup recovery, corrupt-file preservation, fail-closed handling and focused regression tests; furniture placement now checks target-claim ownership/build permission instead of requiring the player to stand inside the claim, and furniture collection preserves the display if the item cannot fit in inventory. Atlas discovery, waypoint and reward stores now share bounded backup-aware YAML persistence with focused regression tests; shop purchase-order and sale-recovery ledgers now have the same backup recovery and snapshot validation, with order-record validation added. See [Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md) and [Atlas Persistence Checkpoint](P0_ATLAS_PERSISTENCE_CHECKPOINT_2026-11-12.md). See [P0 Property Persistence Checkpoint](P0_PROPERTY_PERSISTENCE_CHECKPOINT_2026-11-12.md).
+- P0 source stabilisation: **substantially complete for the current existing-source scope**. Menu dispatch has a 52-page/52-handler source matrix; readiness feedback, module/config defaults, profile recovery, property protection/furniture handling, spawn destination safety, HUD resource availability, canonical item identity and transaction persistence have source corrections or focused regression-test additions. Multiple YAML/journal stores now reject symlinked parent/file/temp paths and oversized snapshots. This is not compile/test/runtime verification.
 - P0 regression tests are committed but **not executed**; no build was run under the Owner's source-first instruction.
-- Remaining P0 review: furniture rollback paths are now hardened in source but still need runtime fault-injection acceptance, audit remaining claim-protection event types and cross-plugin coexistence (environmental handlers now run at HIGHEST priority), finish menu route/readiness review, module/config readiness and HUD/profile lifecycle checks, plus deeper transaction/recovery validation for community moderation and reward journeys (their storage-path safeguards are now in place). Static permission mapping is reconciled; disposable Paper permission acceptance remains paused. Profile, property, shop, Atlas, community, marketplace, event, economy and reward stores have had their primary/backup/temp symlink paths hardened with unexecuted regression test source.
-- P1 completion: **not yet complete**.
+- Remaining pre-build work is chiefly verification: execute the committed regression suite, inspect any failures, run disposable Paper 26.1.2 install/upgrade/restart/fault-recovery checks, verify menu/HUD/permission behaviour and test Java/Bedrock clients. No tests have been run under the source-first hold. Static permission mapping is reconciled; live Paper acceptance remains pending. Source-only hardening now covers profile, property, shop, Atlas, community, moderation, marketplace, event, economy, reward, encounter, trade and atomic configuration storage.
+- P1 expansion: **deferred by Owner; not part of this source pass**.
 - P2: deferred roadmap, not a first-build blocker.
 - Build/tests/JAR/runtime: **not run as part of this source pass**.
 - Live MineKeep: untouched; no deployment or configuration changes authorised.
