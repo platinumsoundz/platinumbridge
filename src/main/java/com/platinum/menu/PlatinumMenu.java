@@ -759,8 +759,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ? "Click to mount if the horse is loaded nearby."
                     : "Status: " + state.toUpperCase(java.util.Locale.ROOT);
             inventory.setItem(9 + i, button(icon, legacy(NamedTextColor.GREEN, "") + name,
-                    "Type: " + type, action,
-                    "Companion ID: " + instance.instanceId()));
+                    "Type: " + type,
+                    "Level: " + instance.level() + " | XP: " + instance.experience(),
+                    action, "Companion ID: " + instance.instanceId()));
         }
         if (roster.isEmpty()) inventory.setItem(22, button(Material.BONE,
                 legacy(NamedTextColor.GRAY, "") + "No saved companions yet",
