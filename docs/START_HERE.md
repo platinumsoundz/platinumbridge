@@ -4,9 +4,11 @@ This is the current handover document. Read this before changing code.
 
 ## What we are building
 
-PlatinumBridge is one standalone Paper plugin JAR with modular internals. It will power Platinum Survival/RPG first and may later power a separate The 5 Sleeves server profile. It is not a standalone game or a bundle of separately deployed gameplay plugins.
+PlatinumBridge is one standalone Paper plugin JAR with modular internals, intended to become a universal gameplay platform for multiple Minecraft server styles. The Owner-approved V2 future-scope source of truth is [Universal Platform Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md), [Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md), [Minecraft Loop Reuse Register](PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md) and [V2 Checkpoint](PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md). The 5 Sleeves is on hold and excluded from this universal roadmap.
 
 ## Current source of truth
+
+0. [V2 Universal Platform Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) and [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) — approved future product scope and forward delivery plan.
 
 1. [Release Readiness](RELEASE_READINESS.md) — current code inventory, confidence labels, blockers and private test-candidate gates.
 2. Root [ROADMAP.md](../ROADMAP.md) — current delivery phases and priorities.
@@ -21,7 +23,7 @@ If older documents say implementation has not started, use the current branch ev
 
 ## Owner's operating rules
 
-- Work on `feature/standalone-core` or a specifically approved follow-up feature branch.
+- Continue on `work/batch-14-and-source-backlog-2026-11-12` unless the Owner explicitly changes the branch instruction. Do not create a new branch or merge as part of V2 documentation work.
 - GitHub repository is the source of truth; do not require the Owner to clone the project locally.
 - No SSH, shell access, local IDE setup or local clone is required from the Owner for normal code changes.
 - Do not merge to the default branch, create a public release, deploy, install on MineKeep, change live settings, alter live data or remove existing plugins without explicit approval.
@@ -32,7 +34,7 @@ If older documents say implementation has not started, use the current branch ev
 - Preserve the existing menu designs and improve them in place; do not create competing menu systems.
 - Show incomplete features as Coming soon or Disabled. Do not expose broken actions, empty screens or unfinished transactions.
 - Keep the Platinum Sword and Sleeve prototype as the current test-equipment scope. No new melee catalogue without approval.
-- The 5 Sleeves stays disabled by default and isolated to its own future profile.
+- The 5 Sleeves is on hold and excluded from the V2 universal plugin requirements. Preserve any existing prototype safely; do not expand it under this roadmap.
 - Ask before irreversible data/schema/content changes. Report exact commits, tests, limitations and rollback.
 - Never claim a build, startup or feature test passed unless the relevant evidence exists.
 
