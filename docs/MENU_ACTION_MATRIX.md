@@ -82,27 +82,21 @@ This is a source-level route audit only; no GUI/client test has been run.
 
 This matrix confirms page-to-handler routing only. It does not prove every slot has the correct destination, every action is reachable with expected inputs, every permission denial is clear, or that Java/Bedrock clients render and interact identically. Those require the paused disposable Paper/client acceptance phase. The read-only Bestiary and Exploration cards, and other explicitly deferred summary-only pages, remain intentionally non-interactive.
 
-## Main-menu redesign — 2026-11-12
+## Main-menu redesign — 2026-11-12 (Owner follow-up)
 
-The crowded mixed-purpose main page has been replaced with a spaced 54-slot category layout:
+The original 54-slot Platinum menu now acts as a direct-access hub rather than forcing players through category subpages.
 
-| Main entry | Destination |
-|---|---|
-| Player Profile | Player & Profile category |
-| Skills & Progression | Skills and Platinum progression category |
-| Jobs & Professions | Directly opens the dedicated profession page |
-| World & Adventure | Adventure, quests, Atlas, property, spawn and movement |
-| Community | Community hub and player requests |
-| Economy & Trading | Server shop, player marketplace and Forge |
-| Settings & Help | HUD, handbook and VIP convenience |
-| Player Handbook | Direct handbook route |
-| Developer & Admin | Restricted category, only visible to authorised users |
+- Slot 4 is the menu title/help card; the remaining slots are used for quick shortcuts and grouped destinations.
+- Top row: quick access to Profile, Jobs, Companions, Shop, Quests, Community, HUD and Handbook.
+- Player/progression row: Profile, Character Build, Sleeves, Survival, Skills, Platinum Progress, Leaderboards, Jobs and Companions.
+- World row: Adventure/Bestiary, Quests, Achievements, Titles, Atlas, Property, Spawn, Movement and Companion Roster.
+- Community row: Community Hub, Friends, Mail, Guild Bank, Guild Challenges, Player Directory, Player Trading, Trade Requests and Player Reports.
+- Economy/settings row: Server Shop, Marketplace, Forge, HUD, Movement, Handbook, VIP Ender Chest, Adventure Settings (staff) and Player Options.
+- Final row: Developer Centre, Admin/RPG Systems, Diagnostics, Report Review, Moderation History, Adventure Settings, Combat Settings, Mob Settings and World Settings. Each entry is shown only to users with the matching capability; click handlers re-check permission.
+- Companion Roster is directly accessible and its back button returns to the main menu.
+- The Jobs page now has 13 profession slots, including Woodcutter. Woodcutter has its own axe icon and receives XP from harvested logs.
 
-- Category pages use a consistent 54-slot layout, a clear heading, spaced item positions and a consistent return-to-main slot.
-- Jobs & Professions is a first-class main-menu destination. It is no longer linked from the Skills page.
-- Skill entries now use subject-matched icons where recognised; profession entries use profession-specific icons (anvil, redstone, food, brewing stand, bow, wheat, pickaxe, fishing rod, emerald, compass, sapling and enchanting table).
-- The Skills and Jobs pages now have clearer summaries and return navigation.
-- Grey entries remain non-authoritative presentation; every route still checks the relevant module/service and permissions.
+The seven category pages remain available in source for legacy routes, but the main page no longer requires players to enter them for common features. Grey staff entries are non-interactive; module and permission checks remain authoritative.
 
 ## Teleport safety — 2026-11-12
 
