@@ -26,6 +26,8 @@ public final class ModuleRegistry {
     private final JavaPlugin plugin;
     private final DiagnosticService diagnostics;
     private final Map<String, Entry> entries = new LinkedHashMap<>();
+    private final FeatureRegistry featureRegistry = new FeatureRegistry();
+    private Map<String, FeatureRegistry.Snapshot> featureSnapshots = Map.of();
     private boolean started;
     private boolean closed;
     /** Actual dependency-resolved startup order, used for reverse-order shutdown. */
@@ -55,6 +57,7 @@ public final class ModuleRegistry {
         if (entries.containsKey(id)) {
             throw new IllegalArgumentException("Duplicate module id: " + id);
         }
+        featureRegistry.registerAll(id, Objects.requireNonNull(module.features(), "module features"));
         entries.put(id, new Entry(module));
     }
 
@@ -141,6 +144,7 @@ public final class ModuleRegistry {
 
             entry.context = new ModuleContext(plugin, id, diagnostics);
             entry.state = ModuleState.ENABLING;
+            resolveFeatureStates();
 
             try {
                 entry.module.enable(entry.context);
@@ -173,6 +177,7 @@ public final class ModuleRegistry {
                 rollback(entry);
             }
         }
+        resolveFeatureStates();
     }
 
     public synchronized void disableAll() {
@@ -213,6 +218,7 @@ public final class ModuleRegistry {
             }
         }
         closed = true;
+        resolveFeatureStates();
     }
 
     public synchronized ModuleState stateOf(String moduleId) {
@@ -231,6 +237,28 @@ public final class ModuleRegistry {
         Map<String, ModuleState> snapshot = new LinkedHashMap<>();
         entries.forEach((id, entry) -> snapshot.put(id, entry.state));
         return Collections.unmodifiableMap(snapshot);
+    }
+
+    public synchronized Map<String, FeatureRegistry.Snapshot> featureSnapshots() {
+        return featureSnapshots;
+    }
+
+    public synchronized boolean isFeatureEnabled(String featureId) {
+        if (featureId == null || featureId.isBlank()) return false;
+        FeatureRegistry.Snapshot snapshot = featureSnapshots.get(featureId.trim().toLowerCase(Locale.ROOT));
+        return snapshot != null && snapshot.state() == FeatureRegistry.State.ENABLED;
+    }
+
+    private void resolveFeatureStates() {
+        Map<String, Boolean> configured = new LinkedHashMap<>();
+        featureRegistry.definitions().values().forEach(definition -> configured.put(
+                definition.configPath(), plugin.getConfig().getBoolean(
+                        definition.configPath(), definition.enabledByDefault())));
+        featureSnapshots = featureRegistry.resolve(states(), configured);
+        featureSnapshots.values().stream()
+                .filter(snapshot -> snapshot.state() == FeatureRegistry.State.BLOCKED)
+                .forEach(snapshot -> diagnose(DiagnosticSeverity.WARNING, snapshot.id(),
+                        DiagnosticPhase.VALIDATION, snapshot.reason(), null));
     }
 
     private Map<String, List<String>> dependencyGraph() {

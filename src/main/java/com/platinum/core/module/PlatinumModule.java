@@ -21,6 +21,11 @@ public interface PlatinumModule {
         return List.of();
     }
 
+    /** Independently configurable feature declarations owned by this module. */
+    default List<FeatureRegistry.Definition> features() {
+        return List.of();
+    }
+
     /**
      * Human-readable module name for diagnostics.
      */

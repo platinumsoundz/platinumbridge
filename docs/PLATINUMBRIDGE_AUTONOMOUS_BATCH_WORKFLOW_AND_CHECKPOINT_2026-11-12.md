@@ -32,8 +32,7 @@ The Owner has asked to stop requiring a separate “continue” prompt after eve
 - Record recommendations and clearly marked decisions needed from the Owner.
 
 ### Stop and request explicit approval before
-- Changing Java/source code or runtime behaviour.
-- Running Gradle builds, tests, packaging or deployment workflows.
+- Source implementation or Gradle builds/tests **outside the current Owner-authorised batch plan**. The Owner authorised starting implementation and build verification on the active work branch on 2026-11-12; this permission is scoped to planned batches and does not include live runtime changes.
 - Creating or publishing release JARs.
 - Merging branches or opening a merge into another branch.
 - Installing/updating the plugin on MineKeep or changing any live server/world/data.
@@ -217,34 +216,30 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 
 ## 5. How work should flow from now on
 
-1. Finish the remaining V2-01 static source-audit gaps, including the complete compass/player-tracking trace and XP-bar API verification.
-2. Consolidate the V2-01 final audit index and clearly separate source-confirmed facts from staging-only questions.
-3. Continue the owner-facing RPG design workstream (V2-08) in coherent groups: reward ownership/anti-farm; attributes and actual consumers; build/class design; prestige/caps; player journey and acceptance mapping.
-4. Keep a rolling idea backlog for newly suggested mechanics. Assign each idea to a phase/batch and record dependencies rather than interrupting the current batch.
-5. Once the source baseline and design decisions are ready, prepare implementation batches. Do not begin implementation until separately authorised.
-6. After implementation is authorised, deliver vertical slices with tests and a disposable Paper server gate. Live MineKeep deployment remains a separate explicit decision.
+1. Treat V2-01 Parts 1–9 as the consolidated static source baseline; carry unresolved compass/HUD and runtime evidence into their relevant later work packages rather than blocking all core architecture.
+2. Complete V2-02B and V2-02C: migrate representative features, verify disabled-resource behaviour, and add readiness/dependency diagnostics.
+3. Complete V2-03 and V2-04 in dependency order: shared identity/data/migration contracts, then capabilities/events/API/configuration.
+4. Aim to reach **V2-05 — Player Identity, Profile and Onboarding** (technical Phase 2) during the current work session; do not mark a batch complete without its evidence and acceptance checks.
+5. Continue the owner-facing RPG design workstream (V2-08) in coherent groups when dependencies permit; keep its separate 37% estimate distinct from technical phase numbering.
+6. Keep a rolling idea backlog. Source implementation and CI build/test are authorised for the planned active-branch batches; live MineKeep deployment, merges, release publication, costs and destructive data changes remain separate approval gates.
 
 ## 6. Current saved checkpoint
 
 - **Branch:** `work/batch-14-and-source-backlog-2026-11-12`
-- **Last verified branch head before this workflow document:** `028940b2d97b1f0245ddcc235da0acb0bb806040`
+- **Last verified planning checkpoint:** `3fc725b340d3727d4c5f660a2fcafae59d4a7ef7`
 - **V2-00:** documentation baseline complete.
-- **V2-01:** consolidated source audit parts 1–9 exist; static audit remains distinct from runtime verification.
+- **V2-01:** static source audit parts 1–9 consolidated; runtime/build/Java-Bedrock acceptance remains open.
+- **V2-02A:** shared FeatureRegistry implemented on the active branch; CI compile/test/JAR verification pending.
 - **Owner-facing RPG Phase 2:** 37% source-audit/design progress.
 - **HUD:** native XP-bar overlay is only a proposal; real vanilla XP must remain untouched. Verify display-only Paper API before any implementation.
 - **Compass:** Atlas private waypoints can set the compass target; landmarks currently have discovery but no confirmed navigation selector; player-finding compass path still needs a repository-wide trace.
 - **5 Sleeves:** excluded and on hold.
-- **Build/tests:** not run for this planning continuation; user asked to keep source audit/planning only.
+- **Build/tests:** source implementation and CI build/test are now authorised for planned active-branch batches. V2-02A CI result is pending.
 - **Live server:** no MineKeep installation or live changes.
 - **Merges:** none authorised.
 
 ### Exact resume point
 
-Resume with the V2-01 compass/HUD source closure:
-1. Search every Java source and plugin descriptor/config for compass target writes, compass item construction/interactions, Lodestone targets and player-tracking/finder commands/listeners/menus.
-2. Trace all callers and establish whether player tracking is PlatinumBridge-native, server-native or an external plugin integration. Treat the existing player-finding feature as protected until identified.
-3. Read the pinned Paper API dependency/version and verify the display-only XP/level API and client semantics. Never use real XP setters to draw Platinum XP.
-4. Inspect HUD configuration and all current sidebar/actionbar/bossbar/title/tab/nameplate ownership and priority.
-5. Update the HUD spec, source audit, ACTIVE_WORK and checkpoint together; then move to the next V2-01 gap without asking for a small-step continuation.
+Resume with V2-02B: choose a small set of existing nested feature gates (start with HUD and Atlas while preserving the existing player-finding compass behaviour), declare them through FeatureRegistry, and prove disabled features do not register listeners or tasks. Then complete V2-02C readiness/diagnostics, V2-03 shared data contracts and V2-04 capabilities/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
 
-**No source implementation, build, test, merge, release, deployment or MineKeep change is authorised by this checkpoint.**
+**Source implementation and CI build/test are authorised for the planned batches on this active branch. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**

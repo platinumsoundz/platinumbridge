@@ -62,6 +62,19 @@ public final class ModuleContext implements AutoCloseable {
         return diagnostics;
     }
 
+    /** Returns true only for a feature whose module, config and feature dependencies resolved. */
+    public boolean isFeatureEnabled(String featureId) {
+        return plugin instanceof Platinum platinum
+                && platinum.getModuleRegistry() != null
+                && platinum.getModuleRegistry().isFeatureEnabled(featureId);
+    }
+
+    /** Registers a listener only when its independently configured feature is available. */
+    public synchronized <T extends Listener> Optional<T> registerFeatureListener(String featureId, T listener) {
+        if (!isFeatureEnabled(featureId)) return Optional.empty();
+        return Optional.of(registerListener(listener));
+    }
+
     /** Resolves the supplied world's profile using its stable namespaced world key. */
     public WorldProfile worldProfile(World world) {
         if (!(plugin instanceof Platinum platinum)) {

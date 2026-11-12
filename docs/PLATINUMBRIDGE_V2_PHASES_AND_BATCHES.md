@@ -3,7 +3,7 @@
 **Version:** V2  
 **Approved direction:** 2026-11-12  
 **Active branch:** work/batch-14-and-source-backlog-2026-11-12  
-**Planning status:** V2-00 documentation baseline completed on 2026-11-12. V2-01 source-to-feature audit is next; batch completion must be evidenced in source and tests.
+**Planning status:** V2-00 documentation baseline completed. V2-01 static source audit consolidated; runtime acceptance remains open. Phase 1 V2-02A feature-registry foundation implemented on 2026-11-12; CI verification pending.
 
 ## How to use this plan
 
@@ -33,7 +33,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-01 — Full source-to-feature gap audit
 
-**Status: IN PROGRESS — Part 1 source/module inventory committed.** See [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md). Part 2 now covers the first gameplay-domain matrix across progression, abilities, combat, items, professions, survival, mobs, quests, dungeons, travel, economy, shops, social, property, spawn, events, vehicles, companions, cross-platform and developer content. Part 3 now inventories the command tree, capability registry, menu page router, HUD and 5 Sleeves UI residue. Part 4 now inventories the named persistence stores, recovery mechanisms and integration/platform adapters. Part 5 now maps all 33 registered modules, their declared dependencies, module-level defaults, nested feature gates and world-ownership defaults. Part 6 now compares the Minecraft Loop Reuse Register with the Event Director, Encounter Director, QuestService, DiscoveryService and SpawnVillageService. The remaining work includes dependency-vs-service-call verification, individual catalogue reconciliation, runtime event-adapter mapping, cross-store recovery, service-level permissions, Java/Bedrock and acceptance-evidence passes. See [Part 5](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md) and [Part 6](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md). See [Part 7](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md), [Part 4](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md). See [Part 3](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md). See [Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md) and [Part 2](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md).
+**Status: STATIC SOURCE AUDIT CONSOLIDATED — Parts 1–9 committed (2026-11-12); runtime/build/Java-Bedrock acceptance remains open.** See [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md). Part 2 now covers the first gameplay-domain matrix across progression, abilities, combat, items, professions, survival, mobs, quests, dungeons, travel, economy, shops, social, property, spawn, events, vehicles, companions, cross-platform and developer content. Part 3 now inventories the command tree, capability registry, menu page router, HUD and 5 Sleeves UI residue. Part 4 now inventories the named persistence stores, recovery mechanisms and integration/platform adapters. Part 5 now maps all 33 registered modules, their declared dependencies, module-level defaults, nested feature gates and world-ownership defaults. Part 6 now compares the Minecraft Loop Reuse Register with the Event Director, Encounter Director, QuestService, DiscoveryService and SpawnVillageService. The remaining work includes dependency-vs-service-call verification, individual catalogue reconciliation, runtime event-adapter mapping, cross-store recovery, service-level permissions, Java/Bedrock and acceptance-evidence passes. See [Part 5](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md) and [Part 6](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_6_VANILLA_LOOPS_2026-11-12.md). See [Part 7](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md), [Part 4](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md). See [Part 3](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md). See [Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md) and [Part 2](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md).
 
 - Audit every catalogue entry against actual Java source, registration, configuration, menus, commands, permissions, persistence, tests and docs.
 - Classify each as implemented-unverified, partial, missing, external infrastructure, adapter candidate, content-pack candidate or deferred.
@@ -48,6 +48,12 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Goal:** make new modules safe, independent and inexpensive to add.
 
 ### Batch V2-02 — Module and feature architecture
+
+**Status: IN PROGRESS — V2-02A shared FeatureRegistry foundation implemented; CI verification pending.** See [V2-02A Feature Registry Foundation](PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md).
+
+- **V2-02A (implemented-unverified):** shared feature definitions, owner-module binding, config defaults, feature dependency resolution, cycle/missing dependency handling, immutable status snapshots and ModuleContext registration gates.
+- **V2-02B:** migrate representative existing module features to the shared registry; prove disabled features register no listeners, tasks or menus.
+- **V2-02C:** readiness/dependency diagnostics, impact preview and module health/first-run profile foundation.
 - Define module lifecycle, feature-level registration, dependency graph and capability contracts.
 - Ensure disabled modules/features register no unnecessary listeners, tasks, menus, storage or commands.
 - Add readiness reasons and dependency impact preview before disable.

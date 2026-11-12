@@ -282,3 +282,19 @@ The Owner requested consolidated batch execution so they do not need to say “c
 - 5 Sleeves remains excluded/on hold.
 - Current exact resume: repository-wide compass/player-tracking source trace; verify pinned Paper display-only XP-bar support; inspect HUD config and display ownership; update the relevant audit/spec/checkpoint; then continue the remaining V2-01 source gaps.
 - No implementation, build, test, merge, release, deployment or MineKeep change was performed or authorised by this checkpoint.
+
+
+## Build checkpoint — V2-02A Feature Registry (2026-11-12)
+
+The Owner explicitly authorised starting implementation. The first Phase 1 source slice adds a shared feature registry beneath the existing module lifecycle:
+
+- New `FeatureRegistry` defines feature IDs, config paths/defaults, owner modules and feature dependencies.
+- Resolver reports ENABLED, DISABLED or BLOCKED and handles missing dependencies, cycles and unavailable owners.
+- `PlatinumModule.features()` is an optional declaration contract.
+- `ModuleRegistry` registers and resolves feature declarations and exposes immutable status snapshots.
+- `ModuleContext` can query feature availability and register a listener only when the feature is enabled.
+- Focused JUnit tests have been authored for defaults, overrides, module state, dependency order, disabled/missing dependencies, cycles, invalid/duplicate declarations and immutable snapshots.
+
+**Boundary:** existing gameplay modules have not yet migrated to this registry; existing config gates remain unchanged. CI compile/test/JAR verification is pending. No runtime gameplay, player data, economy, world, MineKeep, merge or deployment changes were made.
+
+The consolidated V2-01 static source audit (parts 1–9) is the baseline; runtime and Java/Bedrock acceptance remain open. Next batch is V2-02B, then V2-02C, continuing through V2-03 and V2-04 toward **V2-05 — Player Identity, Profile and Onboarding** as the Owner's target for this work session. The Owner-facing RPG workstream remains separately tracked at 37%; do not confuse it with technical V2 Phase 2.
