@@ -354,7 +354,10 @@ public final class MovementAbilityModule implements PlatinumModule {
 
         private void syncDoubleJumpFlight(Player player) {
             UUID id = player.getUniqueId();
-            boolean eligible = isAbilityEnabled("double_jump") && isSurvivalPlayer(player)
+            int requiredAgility = Math.max(1,
+                    plugin.getConfig().getInt("core.movement.unlocks.double-jump", 1));
+            boolean unlocked = agility(player, 1.0D) >= requiredAgility;
+            boolean eligible = isAbilityEnabled("double_jump") && unlocked && isSurvivalPlayer(player)
                     && !player.isInsideVehicle() && !player.isGliding();
             if (eligible && isGrounded(player) && !player.getAllowFlight()) {
                 player.setAllowFlight(true);
