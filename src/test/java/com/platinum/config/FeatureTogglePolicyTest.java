@@ -30,7 +30,9 @@ class FeatureTogglePolicyTest {
 
     @Test
     void parentSwitchesExposeOnlyTheirOwnChildren() {
-        assertEquals(4, FeatureTogglePolicy.childrenOf("core.adventure.enabled").size());
+        assertEquals(5, FeatureTogglePolicy.childrenOf("core.adventure.enabled").size());
+        assertTrue(FeatureTogglePolicy.childrenOf("core.adventure.enabled")
+                .contains("core.adventure.pets.stable.enabled"));
         assertEquals(1, FeatureTogglePolicy.childrenOf("core.adventure.pets.enabled").size());
         assertEquals(2, FeatureTogglePolicy.childrenOf("core.vehicles.enabled").size());
         assertEquals(1, FeatureTogglePolicy.childrenOf("core.dungeons.enabled").size());
