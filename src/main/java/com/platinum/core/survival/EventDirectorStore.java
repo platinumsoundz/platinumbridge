@@ -54,7 +54,7 @@ public final class EventDirectorStore {
             }
             if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 if (!isSafeRegularFile(file)) {
-                    if (!isSafeRegularFile(backup)) {
+                    if (!isValidStoreFile(backup)) {
                         throw new IOException("Refusing to replace an unsafe event director primary without a validated backup.");
                     }
                 } else {
@@ -264,6 +264,16 @@ public final class EventDirectorStore {
         return (int) number;
     }
 
+
+
+    private static boolean isValidStoreFile(Path path) {
+        try {
+            decode(path);
+            return true;
+        } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
+            return false;
+        }
+    }
 
     private static boolean isSafeRegularFile(Path path) {
         return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
