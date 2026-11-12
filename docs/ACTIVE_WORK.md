@@ -518,3 +518,14 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 5. Review old spawn/survival/shop-ledger changes individually; current implementations are newer in several places and must not be overwritten by snapshot files.
 
 **Verification boundary:** no Gradle build, tests, JAR packaging, disposable Paper runtime, MineKeep deployment/install/restart, live configuration change, or player-data migration was performed. The build hold remains active. The 54-slot menu and static HUD changes are committed source but remain unverified until an Owner-approved verification window.
+
+
+## Continued consolidation — shop migration design — 2026-11-12
+
+- Current native shop source was inspected. `ShopService` supports configured product IDs, categories, material, bundle amount, buy/sell prices, display name and spawner type. Its current sell matcher explicitly skips metadata-bearing stacks, so it cannot safely cover the complete EconomyShopGUI export.
+- Current menu click/drag handlers intentionally cancel player-inventory movement for every normal `MenuHolder`. This is correct for browse/navigation pages; a dedicated SellGUI page needs a narrowly scoped exception rather than weakening all menus.
+- Current `ShopSaleLedger` protects exact main-inventory slot snapshots for single-product sales. It must not be naively reused for a separate deposit inventory. SellGUI needs durable escrow and cancel/close/disconnect/restart return handling.
+- Added `docs/SHOP_CATALOGUE_MIGRATION_AND_SELLGUI_PLAN.md` specifying the 1,580-entry migration, metadata-aware identities, exact decimal prices, buy/sell flags, deterministic reconciliation, escrow states and acceptance tests.
+- No EconomyShopGUI entries have been imported into the live native catalogue; no live server configuration or economy values changed.
+- Next code slice should be a versioned metadata-aware product identity model and deterministic importer/parser with report-only output. Only after that should the dedicated escrow SellGUI be implemented. This avoids losing the 128 sell-disabled entries, variant distinctions, or source prices.
+- Build/test/JAR/Paper/MineKeep verification remains paused.
