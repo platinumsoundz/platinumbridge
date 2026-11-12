@@ -44,7 +44,7 @@ This inventory is a source/test inspection only. It is not evidence that those t
 ## Additional source work completed — 2026-11-12
 
 - Guild treasury deposits/withdrawals now use a short-window deterministic action key to prevent accidental repeat-click transfers from creating separate journal entries. This is a guard, not a permanent user transaction receipt; identical intentional actions inside the window can be suppressed.
-- Community YAML now loads through strict validated primary/backup recovery and uses staged, forced writes with an atomic replacement path. The recovery copy is aligned to the candidate committed state. Tests are source-only.
+- Community YAML now loads through strict validated primary/backup recovery, rejects files over 16 MiB and uses staged, forced writes with an atomic replacement path. The recovery copy is aligned to the candidate committed state. Tests include oversized-primary recovery and remain source-only.
 - Report submission cooldowns are persisted and checked at form-start and submit time.
 - Mail messages have immutable UUIDs; legacy rows use deterministic fallback identities. Read-state writes now target message IDs rather than mutable list indexes. Legacy fallback IDs rely on append-only ordering until a future migration before deletion/reordering.
 - Marketplace recovery backup is updated to the same candidate state as the primary transaction, and a test covers restoration of an interrupted SETTLING reservation. Cross-file economy-journal recovery still requires staging drills.
