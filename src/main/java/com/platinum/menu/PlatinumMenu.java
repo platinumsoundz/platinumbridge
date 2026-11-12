@@ -1357,7 +1357,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     public void openProperty(Player player,int confirm){
         if(!moduleEnabled("properties")||!plugin.getConfig().getBoolean("core.properties.enabled",true)){unavailable(player,"Property services are unavailable.");return;}
-        var service=plugin.getPropertyModule().service();var claim=service.current(player);
+        final com.platinum.core.property.PropertyService service;
+        final com.platinum.core.property.PropertyService.Claim claim;
+        try {
+            service=plugin.getPropertyModule().service();
+            claim=service.current(player);
+        } catch (RuntimeException storageFailure) {
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    +"Property data is currently unavailable. Your existing claims have been protected; please contact staff.");
+            return;
+        }
         Inventory inventory=createInventory(MenuPage.PROPERTY,confirm,legacy(NamedTextColor.DARK_GREEN, "")+"My Property");
         if(claim==null)inventory.setItem(4,button(Material.MAP,legacy(NamedTextColor.YELLOW, "")+"No claimed property",
                 "Claim the chunk you are standing in. One claim per player by default."));
