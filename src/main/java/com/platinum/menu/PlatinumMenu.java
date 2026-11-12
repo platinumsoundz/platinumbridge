@@ -1104,7 +1104,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var bank=new com.platinum.core.community.GuildBankService(plugin,plugin.getEconomyModule().service(),community);
         java.math.BigDecimal amount = new java.math.BigDecimal(amounts[index]);
         String transactionId = com.platinum.core.community.GuildBankService.transactionId(
-                player.getUniqueId(), deposit ? "deposit" : "withdraw", amount, System.currentTimeMillis());
+                player.getUniqueId(), guild.id(), deposit ? "deposit" : "withdraw",
+                amount, System.currentTimeMillis());
         var result=deposit
                 ?bank.deposit(player.getUniqueId(),amount,transactionId)
                 :bank.withdraw(player.getUniqueId(),amount,transactionId);
