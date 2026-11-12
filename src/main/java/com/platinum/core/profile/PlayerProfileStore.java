@@ -79,17 +79,17 @@ public final class PlayerProfileStore {
         YamlConfiguration yaml = new YamlConfiguration();
         try {
             yaml.load(file.toFile());
-        } catch (InvalidConfigurationException exception) {
+        } catch (IOException | InvalidConfigurationException exception) {
             if (file.equals(backup) || !isSafeRegularFile(backup)
                     || Files.size(backup) > MAX_FILE_BYTES) {
-                throw new IOException("Profile file is invalid YAML and no backup is available: " + file, exception);
+                throw new IOException("Profile file could not be read safely and no backup is available: " + file, exception);
             }
             try {
                 yaml = new YamlConfiguration();
                 yaml.load(backup.toFile());
                 logger.warning("Loaded the last known-good backup for profile " + playerId
                         + "; the damaged primary file was preserved for inspection.");
-            } catch (InvalidConfigurationException backupFailure) {
+            } catch (IOException | InvalidConfigurationException backupFailure) {
                 backupFailure.addSuppressed(exception);
                 throw new IOException("Both primary and backup profile files are invalid for " + playerId, backupFailure);
             }
@@ -322,7 +322,7 @@ public final class PlayerProfileStore {
             if (Files.isRegularFile(target)) {
                 if (isValidProfileFile(target, profile.playerId())) {
                     Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
-                } else if (!Files.isRegularFile(backup)) {
+                } else if (!isValidProfileFile(backup, profile.playerId())) {
                     throw new IOException("Refusing to replace an invalid profile without a known-good backup: " + target);
                 }
             }
@@ -340,6 +340,11 @@ public final class PlayerProfileStore {
 
     static boolean isValidProfileFile(Path file, UUID expectedPlayerId) {
         if (!isSafeRegularFile(file)) return false;
+        try {
+            if (Files.size(file) > MAX_FILE_BYTES) return false;
+        } catch (IOException unavailable) {
+            return false;
+        }
         YamlConfiguration existing = new YamlConfiguration();
         try {
             existing.load(file.toFile());
@@ -348,13 +353,8 @@ public final class PlayerProfileStore {
         }
         String storedId = existing.getString("player-uuid");
         int schema = existing.getInt("schema-version", 0);
-        try {
-            return Files.size(file) <= MAX_FILE_BYTES
-                    && (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
-                    && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
-        } catch (IOException unavailable) {
-            return false;
-        }
+        return (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
+                && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
     }
 
     public boolean exists(UUID playerId) {
