@@ -221,15 +221,6 @@ public final class PlayerProfileStore {
         } catch (IllegalArgumentException invalidLifecycle) {
             throw new IOException("Profile " + playerId + " has invalid lifecycle timestamps.", invalidLifecycle);
         }
-        long createdAt = yaml.getLong("lifecycle.created-at", 0L);
-        long firstJoinedAt = yaml.getLong("lifecycle.first-joined-at", 0L);
-        long lastJoinedAt = yaml.getLong("lifecycle.last-joined-at", 0L);
-        long lastSeenAt = yaml.getLong("lifecycle.last-seen-at", 0L);
-        try {
-            profile.restoreLifecycleTimestamps(createdAt, firstJoinedAt, lastJoinedAt, lastSeenAt);
-        } catch (IllegalArgumentException invalidLifecycle) {
-            throw new IOException("Profile " + playerId + " has invalid lifecycle timestamps.", invalidLifecycle);
-        }
         ConfigurationSection onboarding = yaml.getConfigurationSection("onboarding.completed");
         Map<String, Long> completedSteps = new LinkedHashMap<>();
         if (onboarding != null) {
