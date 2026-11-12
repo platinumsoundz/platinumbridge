@@ -64,7 +64,8 @@ public final class UIService implements AutoCloseable {
 
     public boolean titleOwned(Player player, String ownerId, String title, String subtitle,
                               int priority, long durationTicks) {
-        if (!plugin.getConfig().getBoolean("core.hud.titles.enabled", true)) return false;
+        if (!plugin.getConfig().getBoolean("core.hud.titles.enabled", true)
+                || !featureEnabled("hud.titles")) return false;
         return put(player, UIChannel.TITLE, ownerId,
                 Objects.requireNonNullElse(title, ""),
                 Objects.requireNonNullElse(subtitle, ""), priority, durationTicks);
