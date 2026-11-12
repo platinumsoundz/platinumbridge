@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `9135309757e813a9c465d24add552f4034388101`  
+**Latest reviewed head:** `4e2e34a5fd4a778c4a87d1ea44ed9d40dc1c4c42`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 > **Owner scope decision (2026-11-12):** Complete and stabilise the source that already exists; do not broaden the plugin with new feature catalogues or new standalone gameplay systems during this pass. New vertical expansion work listed under P1/P2 (for example a new full SellGUI, currency-enabled trading, wider guild storage/social workflows, new banking journeys and advanced admin casework) is deferred to a later phase. Existing implementations should be connected, corrected, documented and safely disabled where incomplete. This does not waive the current P0 source review, automated test-source coverage, or the later consolidated build and disposable Paper acceptance. Trade remains disabled until its escrow passes restart/duplication acceptance. No build, deployment, merge or release is authorised by this scope decision.
@@ -139,7 +139,7 @@ The next full build is deliberately held until the current source-stabilisation 
 
 ## 8. Current status
 
-- Source inventory and gap reconciliation: planning review drafted; line-by-line acceptance is still outstanding.
+- Source inventory and gap reconciliation: static source review and 52-page menu dispatch matrix are recorded; interactive client acceptance remains for the later verification window.
 - P0 source stabilisation: **substantially complete for the current existing-source scope**. Menu dispatch has a 52-page/52-handler source matrix; readiness feedback, module/config defaults, profile recovery, property protection/furniture handling, spawn destination safety, HUD resource availability, canonical item identity and transaction persistence have source corrections or focused regression-test additions. Multiple YAML/journal stores now reject symlinked parent/file/temp paths and oversized snapshots. This is not compile/test/runtime verification.
 - P0 regression tests are committed but **not executed**; no build was run under the Owner's source-first instruction.
 - Remaining pre-build work is chiefly verification: execute the committed regression suite, inspect any failures, run disposable Paper 26.1.2 install/upgrade/restart/fault-recovery checks, verify menu/HUD/permission behaviour and test Java/Bedrock clients. No tests have been run under the source-first hold. Static permission mapping is reconciled; live Paper acceptance remains pending. Source-only hardening now covers profile, property, shop, Atlas, community, moderation, marketplace, event, economy, reward, encounter, trade and atomic configuration storage.
@@ -237,3 +237,10 @@ The same storage-safety rules have now been carried into more of the existing st
 - Reward transaction ledger load and persist now reject symlinked parent directories in addition to its primary/backup/temp checks; unsafe storage leaves rewards unavailable.
 - Property claim storage now rejects symlinked parent directories, checks primary/backup/temp paths and applies a 16 MiB bound to both loaded and outgoing YAML snapshots.
 - Regression test source covers the profile/reward/property symlink-parent cases and oversized property recovery. These tests have not been run.
+
+
+### Final source-pass checkpoint — 2026-11-12
+
+The Owner's instruction is now reflected in this plan and the master register: **finish the existing source; defer expanding the feature set**. The current branch has received additional path/size safeguards for profile, property, reward, economy, shop, marketplace, event, encounter, trade, moderation, community, Atlas and configuration persistence, with regression tests added for the new boundaries. Existing player-facing systems have source-level readiness, permission, menu, HUD and recovery corrections recorded in the active handover.
+
+The source changes are still **unverified** because the consolidated build/test cycle has not been run. The next step after source review is a source-freeze checkpoint and explicit Owner approval for Java 25/Gradle tests/build; then disposable Paper acceptance. P1/P2 expansion is not part of this pass. No merge, release, MineKeep deployment or live-data/config change is authorised.
