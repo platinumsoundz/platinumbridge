@@ -4,7 +4,7 @@
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
 
-The menu enum and central `onInventoryClick` switch currently contain 52 pages and 52 matching cases. No enum page is missing from the dispatcher and no duplicate case was found.
+The menu enum and central `onInventoryClick` switch currently contain 59 pages. All 59 enum pages are covered by the dispatcher (the seven new category pages share one category handler); no page is intentionally left without a route.
 
 | Page | Dispatch / action handler |
 |---|---|
@@ -81,3 +81,38 @@ This is a source-level route audit only; no GUI/client test has been run.
 ## Remaining acceptance
 
 This matrix confirms page-to-handler routing only. It does not prove every slot has the correct destination, every action is reachable with expected inputs, every permission denial is clear, or that Java/Bedrock clients render and interact identically. Those require the paused disposable Paper/client acceptance phase. The read-only Bestiary and Exploration cards, and other explicitly deferred summary-only pages, remain intentionally non-interactive.
+
+## Main-menu redesign — 2026-11-12
+
+The crowded mixed-purpose main page has been replaced with a spaced 54-slot category layout:
+
+| Main entry | Destination |
+|---|---|
+| Player Profile | Player & Profile category |
+| Skills & Progression | Skills and Platinum progression category |
+| Jobs & Professions | Directly opens the dedicated profession page |
+| World & Adventure | Adventure, quests, Atlas, property, spawn and movement |
+| Community | Community hub and player requests |
+| Economy & Trading | Server shop, player marketplace and Forge |
+| Settings & Help | HUD, handbook and VIP convenience |
+| Player Handbook | Direct handbook route |
+| Developer & Admin | Restricted category, only visible to authorised users |
+
+- Category pages use a consistent 54-slot layout, a clear heading, spaced item positions and a consistent return-to-main slot.
+- Jobs & Professions is a first-class main-menu destination. It is no longer linked from the Skills page.
+- Skill entries now use subject-matched icons where recognised; profession entries use profession-specific icons (anvil, redstone, food, brewing stand, bow, wheat, pickaxe, fishing rod, emerald, compass, sapling and enchanting table).
+- The Skills and Jobs pages now have clearer summaries and return navigation.
+- Grey entries remain non-authoritative presentation; every route still checks the relevant module/service and permissions.
+
+## Teleport safety — 2026-11-12
+
+Platinum-owned spawn, property-home/public-property and accepted player-to-player teleports now use a shared five-second countdown:
+
+- The open inventory is closed as soon as the countdown begins.
+- The player is told to stay still; an action-bar countdown runs for five seconds.
+- Any movement, positive damage event, disconnect, competing teleport or active combat tag cancels the pending move.
+- The destination is checked again at the end of the countdown, and the teleport only occurs if the safety check still passes.
+- The player is never moved on a failed or cancelled countdown.
+
+This is source-level integration only. Teleports owned by third-party plugins are not silently intercepted or rewritten; they require their own integration to use the shared countdown.
+
