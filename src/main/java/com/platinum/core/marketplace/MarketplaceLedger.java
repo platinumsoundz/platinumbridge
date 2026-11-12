@@ -58,33 +58,44 @@ final class MarketplaceLedger {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         Files.createDirectories(this.file.getParent());
         Path backup = this.file.resolveSibling(this.file.getFileName() + ".bak");
-        if (Files.isRegularFile(this.file) && Files.size(this.file) > MAX_FILE_BYTES) {
-            throw new IOException("Marketplace ledger exceeds its 64 MiB safety limit.");
+        boolean primaryPresent = Files.exists(this.file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+
+        if (backupPresent && !isSafeRegularFile(backup)) {
+            throw new IOException("Marketplace backup path is not a safe regular file.");
         }
-        if (Files.isRegularFile(backup) && Files.size(backup) > MAX_FILE_BYTES) {
-            throw new IOException("Marketplace backup ledger exceeds its 64 MiB safety limit.");
+        if (primaryPresent && !isSafeRegularFile(this.file)) {
+            if (!isValidLedgerFile(backup)) {
+                throw new IOException("Marketplace primary path is unsafe and no validated backup is available.");
+            }
+            loadAndValidate(backup);
+            restoreBackup(backup);
+            return;
         }
-        if (Files.isRegularFile(this.file)) {
+        if (isSafeRegularFile(this.file)) {
+            if (Files.size(this.file) > MAX_FILE_BYTES) {
+                throw new IOException("Marketplace ledger exceeds its 64 MiB safety limit.");
+            }
             try {
-                data.load(this.file.toFile());
-                validate();
+                loadAndValidate(this.file);
             } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
-                if (!Files.isRegularFile(backup)) {
-                    throw new IOException("Marketplace ledger is invalid and no backup is available.", invalid);
+                if (!isValidLedgerFile(backup)) {
+                    throw new IOException("Marketplace ledger is invalid and no validated backup is available.", invalid);
                 }
                 try {
-                    data.load(backup.toFile());
-                    validate();
+                    loadAndValidate(backup);
                     restoreBackup(backup);
                 } catch (IOException | InvalidConfigurationException | RuntimeException backupFailure) {
                     backupFailure.addSuppressed(invalid);
                     throw new IOException("Marketplace primary and backup ledgers are invalid.", backupFailure);
                 }
             }
-        } else if (Files.isRegularFile(backup)) {
+        } else if (backupPresent) {
+            if (Files.size(backup) > MAX_FILE_BYTES) {
+                throw new IOException("Marketplace backup ledger exceeds its 64 MiB safety limit.");
+            }
             try {
-                data.load(backup.toFile());
-                validate();
+                loadAndValidate(backup);
                 restoreBackup(backup);
             } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
                 throw new IOException("Marketplace backup ledger is invalid.", invalid);
@@ -92,10 +103,36 @@ final class MarketplaceLedger {
         }
     }
 
+    private void loadAndValidate(Path source)
+            throws IOException, InvalidConfigurationException {
+        if (!isSafeRegularFile(source)) {
+            throw new IOException("Marketplace ledger path is not a safe regular file.");
+        }
+        if (Files.size(source) > MAX_FILE_BYTES) {
+            throw new IOException("Marketplace ledger exceeds its 64 MiB safety limit.");
+        }
+        data.load(source.toFile());
+        validate();
+    }
+
+    private boolean isValidLedgerFile(Path source) {
+        try {
+            loadAndValidate(source);
+            return true;
+        } catch (IOException | InvalidConfigurationException | RuntimeException invalid) {
+            return false;
+        }
+    }
+
+    private static boolean isSafeRegularFile(Path path) {
+        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path);
+    }
+
     private void restoreBackup(Path backup) throws IOException {
         // Preserve a damaged primary for later forensic inspection before restoring
         // the validated backup over it. Never overwrite the backup itself here.
-        if (Files.isRegularFile(file)) {
+        if (isSafeRegularFile(file)) {
             Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
             Files.copy(file, archive);
         }
@@ -545,6 +582,10 @@ final class MarketplaceLedger {
         Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
         boolean primaryCommitted = false;
         try {
+            assertSafeWritePath(file);
+            assertSafeWritePath(backup);
+            assertSafeWritePath(temporary);
+            assertSafeWritePath(backupTemporary);
             mutation.run();
             byte[] bytes = data.saveToString().getBytes(StandardCharsets.UTF_8);
             if (bytes.length > MAX_FILE_BYTES) throw new IOException("Marketplace ledger reached its 64 MiB safety limit.");
@@ -569,7 +610,18 @@ final class MarketplaceLedger {
         }
     }
 
+    private static void assertSafeWritePath(Path target) throws IOException {
+        if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(target)) {
+            throw new IOException("Refusing to replace an unsafe marketplace file path: " + target.getFileName());
+        }
+    }
+
     private void writeAndSync(Path target, byte[] bytes) throws IOException {
+        if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(target)) {
+            throw new IOException("Refusing to write through an unsafe marketplace file path: " + target.getFileName());
+        }
         try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(target,
                 java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
                 java.nio.file.StandardOpenOption.WRITE)) {
