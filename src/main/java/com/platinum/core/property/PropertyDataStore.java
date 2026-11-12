@@ -47,7 +47,10 @@ final class PropertyDataStore {
             cache = read(file);
             return cache;
         } catch (IllegalStateException primaryFailure) {
-            if (!Files.isRegularFile(backup)) throw primaryFailure;
+            if (!Files.isRegularFile(backup)) {
+                logger.severe("Property data is malformed and no valid backup exists; refusing to replace the existing file.");
+                throw primaryFailure;
+            }
             cache = read(backup);
             recoveredFromBackup = true;
             damagedPrimary = true;
