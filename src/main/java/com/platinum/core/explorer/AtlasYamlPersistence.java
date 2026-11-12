@@ -89,6 +89,9 @@ final class AtlasYamlPersistence {
             throw new IOException("[Atlas] " + label + " primary is unsafe and no safe backup is available.");
         }
         try {
+            if (yaml.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > maximumBytes) {
+                throw new IOException("[Atlas] " + label + " snapshot exceeds its " + maximumBytes + " byte safety limit.");
+            }
             yaml.save(temporary.toFile());
             read(temporary); // Validate the complete snapshot before replacing durable data.
 
