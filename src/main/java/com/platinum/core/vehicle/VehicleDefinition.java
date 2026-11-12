@@ -11,6 +11,9 @@ public record VehicleDefinition(ContentId contentId, String entityType, boolean 
         Objects.requireNonNull(contentId, "contentId");
         Objects.requireNonNull(entityType, "entityType");
         Objects.requireNonNull(displayName, "displayName");
+        if (!contentId.namespace().equals("platinum") || !contentId.value().startsWith("vehicle/")) {
+            throw new IllegalArgumentException("Vehicle content IDs must use the platinum:vehicle namespace.");
+        }
         if (!entityType.matches("[A-Z0-9_]+")) {
             throw new IllegalArgumentException("Vehicle entity type must be a canonical Bukkit type name.");
         }
