@@ -1,0 +1,261 @@
+package com.platinum.core.item;
+
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Per-item mastery. Progress lives on the item itself, so it survives
+ * relogging, containers, anvil renames and player-to-player transfers.
+ */
+public final class EquipmentMasteryService implements Listener {
+    public enum Category { PICKAXE, AXE, SHOVEL, HOE, SWORD, BOW, CROSSBOW, ARMOUR }
+
+    public record Progress(Category category, int level, long experience, long nextLevelAt) { }
+
+    private final JavaPlugin plugin;
+    private final NamespacedKey instanceKey;
+    private final NamespacedKey experienceKey;
+    private final NamespacedKey levelKey;
+
+    public EquipmentMasteryService(JavaPlugin plugin) {
+        this.plugin = plugin;
+        instanceKey = new NamespacedKey(plugin, "equipment_mastery_id");
+        experienceKey = new NamespacedKey(plugin, "equipment_mastery_xp");
+        levelKey = new NamespacedKey(plugin, "equipment_mastery_level");
+    }
+
+    public boolean enabled() {
+        return plugin.getConfig().getBoolean("core.equipment.mastery.enabled", true);
+    }
+
+    public Progress progress(ItemStack item) {
+        Category category = category(item);
+        if (category == null || !item.hasItemMeta()) return null;
+        var data = item.getItemMeta().getPersistentDataContainer();
+        long xp = Math.max(0L, data.getOrDefault(experienceKey, PersistentDataType.LONG, 0L));
+        int maximum = maximumLevel();
+        int level = levelForExperience(xp, baseXp(), incrementXp(), maximum);
+        long next = totalXpForLevel(level + 1, baseXp(), incrementXp(), maximum);
+        return new Progress(category, level, xp, next);
+    }
+
+    public static Category category(ItemStack item) {
+        if (item == null || item.getType().isAir()) return null;
+        String name = item.getType().name();
+        if (name.endsWith("_PICKAXE")) return Category.PICKAXE;
+        if (name.endsWith("_AXE")) return Category.AXE;
+        if (name.endsWith("_SHOVEL")) return Category.SHOVEL;
+        if (name.endsWith("_HOE")) return Category.HOE;
+        if (name.endsWith("_SWORD")) return Category.SWORD;
+        if (item.getType() == Material.BOW) return Category.BOW;
+        if (item.getType() == Material.CROSSBOW) return Category.CROSSBOW;
+        if (name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE")
+                || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS")
+                || item.getType() == Material.TURTLE_HELMET || item.getType() == Material.ELYTRA) {
+            return Category.ARMOUR;
+        }
+        return null;
+    }
+
+    public static long totalXpForLevel(int targetLevel, long base, long increment, int maximum) {
+        int target = Math.max(1, Math.min(maximum, targetLevel));
+        long total = 0L;
+        for (int level = 1; level < target; level++) {
+            total = Math.addExact(total, Math.addExact(base, Math.multiplyExact(level - 1L, increment)));
+        }
+        return total;
+    }
+
+    public static int levelForExperience(long experience, long base, long increment, int maximum) {
+        long remaining = Math.max(0L, experience);
+        int level = 1;
+        while (level < maximum) {
+            long required = Math.addExact(base, Math.multiplyExact(level - 1L, increment));
+            if (remaining < required) break;
+            remaining -= required;
+            level++;
+        }
+        return level;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockBreak(BlockBreakEvent event) {
+        if (!enabled() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE
+                || event.getPlayer().getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
+        ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
+        Category category = category(tool);
+        if (category != null && category != Category.SWORD && category != Category.BOW
+                && category != Category.CROSSBOW && category != Category.ARMOUR
+                && suitableForBlock(category, event.getBlock().getType())) {
+            award(tool, 1L, event.getPlayer(), category);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onWeaponDamage(EntityDamageByEntityEvent event) {
+        if (!enabled() || !(event.getDamager() instanceof Player player)) return;
+        ItemStack weapon = player.getInventory().getItemInMainHand();
+        Category category = category(weapon);
+        if (category != Category.SWORD && category != Category.AXE) return;
+        Progress progress = progress(weapon);
+        if (progress == null || progress.level() < 2) return;
+        double bonus = Math.min(0.10D, progress.level() * 0.005D);
+        event.setDamage(event.getDamage() * (1.0D + bonus));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMeleeHit(EntityDamageByEntityEvent event) {
+        if (!enabled() || event.getFinalDamage() <= 0.0D) return;
+        if (event.getDamager() instanceof Player player) {
+            ItemStack weapon = player.getInventory().getItemInMainHand();
+            Category category = category(weapon);
+            if (category == Category.SWORD || category == Category.AXE) {
+                award(weapon, 2L, player, category);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onProjectileHit(ProjectileHitEvent event) {
+        if (!enabled() || !(event.getEntity().getShooter() instanceof Player player)) return;
+        ItemStack weapon = player.getInventory().getItemInMainHand();
+        Category category = category(weapon);
+        if (category == Category.BOW || category == Category.CROSSBOW) {
+            award(weapon, 2L, player, category);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onArmourMitigation(EntityDamageEvent event) {
+        if (!enabled() || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
+        double reduction = 0.0D;
+        for (ItemStack armour : player.getInventory().getArmorContents()) {
+            Progress progress = progress(armour);
+            if (progress != null && progress.category() == Category.ARMOUR) {
+                reduction += Math.min(0.02D, progress.level() * 0.001D);
+            }
+        }
+        reduction = Math.min(0.08D, reduction);
+        if (reduction > 0.0D) event.setDamage(event.getDamage() * (1.0D - reduction));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onArmourUse(EntityDamageEvent event) {
+        if (!enabled() || !(event.getEntity() instanceof Player player) || event.getFinalDamage() <= 0.0D) return;
+        for (ItemStack armour : player.getInventory().getArmorContents()) {
+            if (category(armour) == Category.ARMOUR) award(armour, 1L, player, Category.ARMOUR);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDurabilityUse(PlayerItemDamageEvent event) {
+        if (!enabled() || event.getDamage() <= 0) return;
+        Progress progress = progress(event.getItem());
+        if (progress == null || progress.level() < 5) return;
+        double chance = Math.min(0.50D, progress.level() * 0.02D);
+        if (ThreadLocalRandom.current().nextDouble() < chance) {
+            event.setDamage(Math.max(0, event.getDamage() - 1));
+        }
+    }
+
+    private void award(ItemStack item, long amount, Player player, Category expected) {
+        if (item == null || item.getAmount() != 1 || category(item) != expected || amount <= 0L) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
+        var data = meta.getPersistentDataContainer();
+        if (!data.has(instanceKey, PersistentDataType.STRING)) {
+            data.set(instanceKey, PersistentDataType.STRING, UUID.randomUUID().toString());
+        }
+        long beforeXp = Math.max(0L, data.getOrDefault(experienceKey, PersistentDataType.LONG, 0L));
+        long afterXp;
+        try {
+            afterXp = Math.addExact(beforeXp, amount);
+        } catch (ArithmeticException overflow) {
+            return;
+        }
+        int beforeLevel = levelForExperience(beforeXp, baseXp(), incrementXp(), maximumLevel());
+        int afterLevel = levelForExperience(afterXp, baseXp(), incrementXp(), maximumLevel());
+        data.set(experienceKey, PersistentDataType.LONG, afterXp);
+        data.set(levelKey, PersistentDataType.INTEGER, afterLevel);
+        item.setItemMeta(meta);
+        if (afterLevel > beforeLevel) {
+            for (int level = beforeLevel + 1; level <= afterLevel; level++) {
+                if (level == 5) unlockEnchantment(item, expected, 5);
+                if (level == 10) unlockEnchantment(item, expected, 10);
+            }
+            player.sendMessage("§6Equipment mastery increased! §e" + expected.name().toLowerCase(Locale.ROOT)
+                    + " §7reached level §a" + afterLevel + "§7.");
+        }
+    }
+
+    private void unlockEnchantment(ItemStack item, Category category, int milestone) {
+        String enchantmentId = switch (category) {
+            case PICKAXE, AXE, SHOVEL, HOE -> milestone == 5 ? "efficiency" : "unbreaking";
+            case SWORD -> milestone == 5 ? "sharpness" : "unbreaking";
+            case BOW -> milestone == 5 ? "power" : "unbreaking";
+            case CROSSBOW -> milestone == 5 ? "quick_charge" : "unbreaking";
+            case ARMOUR -> milestone == 5 ? "protection" : "unbreaking";
+        };
+        var enchantment = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(enchantmentId));
+        if (enchantment == null || !enchantment.canEnchantItem(item)) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null || meta.hasEnchant(enchantment)) return;
+        boolean conflict = meta.getEnchants().keySet().stream()
+                .anyMatch(existing -> existing.conflictsWith(enchantment) || enchantment.conflictsWith(existing));
+        if (conflict) return;
+        meta.addEnchant(enchantment, Math.min(1, enchantment.getMaxLevel()), false);
+        item.setItemMeta(meta);
+    }
+
+    private static boolean suitableForBlock(Category category, Material material) {
+        String name = material.name();
+        return switch (category) {
+            case PICKAXE -> name.contains("ORE") || name.contains("STONE") || name.contains("DEEPSLATE")
+                    || name.contains("NETHERRACK") || name.contains("END_STONE") || name.contains("TUFF")
+                    || name.contains("OBSIDIAN") || name.contains("GRANITE") || name.contains("DIORITE")
+                    || name.contains("ANDESITE") || name.contains("COBBLE") || name.contains("BRICK");
+            case AXE -> name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM")
+                    || name.endsWith("_HYPHAE") || name.endsWith("_PLANKS") || name.endsWith("_MUSHROOM_BLOCK");
+            case SHOVEL -> name.contains("DIRT") || name.contains("SAND") || name.contains("GRAVEL")
+                    || name.contains("SNOW") || name.contains("CLAY") || name.contains("SOUL_SOIL")
+                    || name.contains("SOUL_SAND") || name.equals("GRASS_BLOCK") || name.equals("MUD");
+            case HOE -> name.endsWith("_LEAVES") || name.contains("WHEAT") || name.contains("CARROTS")
+                    || name.contains("POTATOES") || name.contains("BEETROOT") || name.contains("MELON")
+                    || name.contains("PUMPKIN") || name.contains("NETHER_WART") || name.contains("COCOA");
+            default -> false;
+        };
+    }
+
+    private long baseXp() {
+        return Math.max(1L, plugin.getConfig().getLong("core.equipment.mastery.base-xp-per-level", 100L));
+    }
+
+    private long incrementXp() {
+        return Math.max(0L, plugin.getConfig().getLong("core.equipment.mastery.increment-per-level", 50L));
+    }
+
+    private int maximumLevel() {
+        return Math.max(1, Math.min(100, plugin.getConfig().getInt("core.equipment.mastery.maximum-level", 20)));
+    }
+}
