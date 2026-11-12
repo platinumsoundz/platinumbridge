@@ -1471,10 +1471,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openModerationHistory(Player player,int page){
         if(!canViewModerationHistory(player)||!moduleEnabled("community")){openCommunity(player);return;}
         var service=plugin.getCommunityModule().service();
-        int total=service.moderationHistoryCount();
+        int total=service.moderationHistoryCount(player);
         int pageCount=Math.max(1,(total+35)/36);
         int safePage=Math.max(0,Math.min(page,pageCount-1));
-        var entries=service.moderationHistory(safePage*36,36);
+        var entries=service.moderationHistory(player,safePage*36,36);
         Inventory inventory=createInventory(MenuPage.MODERATION_HISTORY,safePage,
                 legacy(NamedTextColor.DARK_RED, "")+"Staff Activity History • "+(safePage+1)+"/"+pageCount,54);
         for(int i=0;i<entries.size();i++){
