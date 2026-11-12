@@ -294,12 +294,10 @@ public final class VehicleModule implements PlatinumModule, Listener {
         }
     }
 
-            Location spawn = rail.getLocation().add(0.5D, 0.15D, 0.5D);
-            ContentInstance instance = profile.contentInstances().values().stream()
+    private ContentInstance createStarterInstance() {
         return new ContentInstance(UUID.randomUUID(), STARTER_VEHICLE, 1, 0L, "",
                 Map.of(), Map.of("state", "stored"));
     }
-
     @EventHandler
     public void onVehicleChunkLoad(ChunkLoadEvent event) {
         for (Entity entity : event.getChunk().getEntities()) {
