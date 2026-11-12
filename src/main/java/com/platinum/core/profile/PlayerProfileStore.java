@@ -53,7 +53,7 @@ public final class PlayerProfileStore {
         }
         Path file = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
-        if (!isSafeParentPath(file) || !isSafePath(backup)
+        if (!isSafeParentPath(file)
                 || !isSafePath(profileDirectory.resolve(playerId + ".yml.tmp"))) {
             throw new IOException("Profile storage paths are unsafe for " + playerId);
         }
