@@ -33,8 +33,10 @@ class GuildBankServiceTest {
                 new BigDecimal("100.00"), 100_000L));
         assertNotEquals(deposit, GuildBankService.transactionId(UUID.randomUUID(), guild, "deposit",
                 new BigDecimal("10.00"), 100_000L));
-        assertNotEquals(deposit, GuildBankService.transactionId(member, "deposit",
+        assertNotEquals(deposit, GuildBankService.transactionId(member, guild, "deposit",
                 new BigDecimal("10.00"), 105_000L));
+        assertNotEquals(deposit, GuildBankService.transactionId(member, UUID.randomUUID(), "deposit",
+                new BigDecimal("10.00"), 100_000L));
     }
 
     @Test
