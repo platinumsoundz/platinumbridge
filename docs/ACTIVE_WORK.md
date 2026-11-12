@@ -5,7 +5,7 @@
 **Last updated:** 2026-11-12  
 **Active working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
-**Latest recorded checkpoint:** `e06aba1697e5e586b4b1f0d169eaee0c100b8b49` (Batch 17 verification handover refreshed; latest confirmed branch write at this handover).
+**Latest recorded checkpoint:** `0ea5ad8c3bbc5bfd62ee7b38672907e492de8386` (active handover refreshed after Batch 14/18/19 source dispositions).
 **Current work:** Batch 14 supported source scope is complete with explicit deferrals. Batch 18 menu/permission source review and Batch 19 persistence/economy source review are also complete for their documented scopes, with runtime/acceptance items explicitly deferred. Batch 18 covers 52/52 menu routes, permission boundaries, config rollback and access-star protection. Batch 19 covers treasury, moderation, mailbox, marketplace, trade escrow and recovery safeguards. Source tests are committed but remain unexecuted. The next step is Batch 17 build/JAR/Paper verification, but it remains paused until the Owner reopens it.
 **Release status:** Not release-ready. No current-head build/test, verified JAR, disposable runtime, Java/Bedrock feature acceptance or MineKeep compatibility is claimed.
 **Latest Batch 11 audit checkpoint:** `f6523f8f3b6005b46ecedc5bc20ec8c09c21e299`  
