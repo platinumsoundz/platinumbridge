@@ -22,6 +22,10 @@ Added `PropertyDataStore` and connected `PropertyService` to it.
 - Uses a temporary file and atomic replacement where supported.
 - Keeps the existing property service API and claim format unchanged.
 
+## Additional property furniture correction
+
+The menu called the furniture placement method correctly, but the service also required the player to be physically standing inside a claim before it checked the target block. This rejected a legitimate placement when the player stood outside/on the edge and aimed at a block inside their own or trusted claim. Placement now validates the target block's claim and the actor's build permission, without requiring the player's feet to be inside the same claim. A focused pure-rule test covers claimed/unclaimed and permitted/denied target cases. This does not weaken claim protection: the target location must still be claimed and the actor must still have build rights.
+
 ## Regression coverage added
 
 `PropertyDataStoreTest` covers:
@@ -30,13 +34,14 @@ Added `PropertyDataStore` and connected `PropertyService` to it.
 3. Saving after recovery while preserving the good backup and archiving the damaged primary.
 4. Fail-closed behaviour when malformed primary data has no backup.
 5. Normal backup rotation after loading a valid primary.
+6. Furniture placement is based on target-claim ownership/build permission, not the player's standing location.
 
 ## Evidence boundary
 
 - Source and regression test files are committed.
 - Tests have **not** been executed; the build hold remains active.
 - This is a focused P0 persistence hardening fix, not proof that all property workflows are correct.
-- Furniture placement/removal behaviour, claim protection integrations, multi-world edge cases, permissions and GUI journeys still require further static review and later disposable Paper acceptance.
+- Furniture item conservation on spawn/removal failure, claim protection integrations, multi-world edge cases, permissions and GUI journeys still require further static review and later disposable Paper acceptance.
 - No live property data, MineKeep configuration, player data or server files were changed.
 
 ## Next P0 checks
