@@ -496,8 +496,12 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 return false;
             }
             Location destination = safeCompanionSpawn(player);
-            if (destination == null) {
-                player.sendMessage(Component.text("There is no safe, loaded space nearby to retrieve your companion.", NamedTextColor.RED));
+            boolean destinationLoaded = destination != null && destination.getWorld().isChunkLoaded(
+                    destination.getBlockX() >> 4, destination.getBlockZ() >> 4);
+            boolean destinationSafe = destination != null && safeCompanionLocation(destination);
+            if (!MountTraversalRules.maySummon(enabled("pets.stable.enabled"),
+                    player.isInsideVehicle(), destinationLoaded, destinationSafe)) {
+                player.sendMessage(Component.text("There is no safe, loaded space nearby to retrieve your companion, or you are already mounted.", NamedTextColor.RED));
                 return false;
             }
             var entity = destination.getWorld().spawnEntity(destination, type);
