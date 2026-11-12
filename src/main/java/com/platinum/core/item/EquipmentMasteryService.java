@@ -62,36 +62,37 @@ public final class EquipmentMasteryService implements Listener {
         return new Progress(category, level, xp, next);
     }
 
+    public static double boundedBonus(int level, double perLevel, double maximum) {
+        if (!Double.isFinite(perLevel) || !Double.isFinite(maximum)) return 0.0D;
+        return Math.min(Math.max(0.0D, maximum), Math.max(0, level) * Math.max(0.0D, perLevel));
+    }
+
     public double weaponDamageBonus(Progress progress) {
         if (progress == null || (progress.category() != Category.SWORD && progress.category() != Category.AXE)) return 0.0D;
-        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D)),
-                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.weapon-damage-per-level", 0.005D)));
+        return boundedBonus(progress.level(),
+                plugin.getConfig().getDouble("core.equipment.mastery.weapon-damage-per-level", 0.005D),
+                plugin.getConfig().getDouble("core.equipment.mastery.maximum-weapon-damage-bonus", 0.10D));
     }
 
     public double armourDamageReduction(Progress progress) {
         if (progress == null || progress.category() != Category.ARMOUR) return 0.0D;
-        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D)),
-                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.armour-reduction-per-level", 0.001D)));
+        return boundedBonus(progress.level(),
+                plugin.getConfig().getDouble("core.equipment.mastery.armour-reduction-per-level", 0.001D),
+                plugin.getConfig().getDouble("core.equipment.mastery.maximum-armour-reduction-per-piece", 0.02D));
     }
 
     public double miningExperienceBonus(Progress progress) {
         if (progress == null || progress.category() != Category.PICKAXE) return 0.0D;
-        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.maximum-mining-experience-bonus", 0.20D)),
-                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.mining-experience-per-level", 0.01D)));
+        return boundedBonus(progress.level(),
+                plugin.getConfig().getDouble("core.equipment.mastery.mining-experience-per-level", 0.01D),
+                plugin.getConfig().getDouble("core.equipment.mastery.maximum-mining-experience-bonus", 0.20D));
     }
 
     public double durabilitySaveChance(Progress progress) {
         if (progress == null || progress.level() < 5) return 0.0D;
-        return Math.min(Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.maximum-durability-save-chance", 0.50D)),
-                progress.level() * Math.max(0.0D, plugin.getConfig().getDouble(
-                        "core.equipment.mastery.durability-save-chance-per-level", 0.02D)));
+        return boundedBonus(progress.level(),
+                plugin.getConfig().getDouble("core.equipment.mastery.durability-save-chance-per-level", 0.02D),
+                plugin.getConfig().getDouble("core.equipment.mastery.maximum-durability-save-chance", 0.50D));
     }
 
     public static Category category(ItemStack item) {
