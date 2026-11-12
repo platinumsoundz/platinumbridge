@@ -101,7 +101,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-05 — Player identity, profile and onboarding
 
-**Sub-batches:** V2-05A source audit/lifecycle contract (documented); V2-05B lifecycle metadata and load outcomes (source implemented; verification pending); **V2-05C versioned idempotent onboarding progress (source implemented; verification pending)**; V2-05D preferences/privacy; V2-05E first-join/return flow; V2-05F recovery and acceptance. See [V2-05A audit](PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md).
+**Sub-batches:** V2-05A source audit/lifecycle contract (documented); V2-05B lifecycle metadata and load outcomes (source implemented; verification pending); **V2-05C versioned idempotent onboarding progress (source implemented; verification pending)**; **V2-05D privacy preference storage (source implemented; verification pending)**; V2-05E first-join/return flow; V2-05F recovery and acceptance. See [V2-05A audit](PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md).
 - Complete first join, returning player, profile settings, privacy and player-facing status.
 - Add onboarding progress, starter guidance, new-player protection and return-player support.
 - Ensure profile persistence, restart recovery, migration and offline-player handling.

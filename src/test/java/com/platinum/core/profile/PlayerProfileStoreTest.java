@@ -192,6 +192,57 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void profilePrivacyPreferencesDefaultPrivateAndRoundTrip() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile fresh = new PlayerProfile(playerId);
+        assertEquals(ProfileVisibility.PRIVATE, fresh.profileVisibility());
+        assertFalse(fresh.showOnlineStatus());
+        assertFalse(fresh.showProgression());
+
+        fresh.setProfileVisibility(ProfileVisibility.PUBLIC);
+        fresh.setShowOnlineStatus(true);
+        fresh.setShowProgression(true);
+        store().save(fresh);
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(ProfileVisibility.PUBLIC, restored.profileVisibility());
+        assertTrue(restored.showOnlineStatus());
+        assertTrue(restored.showProgression());
+    }
+
+    @Test
+    void legacyProfilesDefaultToPrivateWithoutChangingLeaderboardPrivacy() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        YamlConfiguration legacy = new YamlConfiguration();
+        legacy.set("schema-version", 8);
+        legacy.set("player-uuid", playerId.toString());
+        legacy.set("counters.leaderboards.hidden", 1L);
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"), legacy.saveToString());
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(ProfileVisibility.PRIVATE, restored.profileVisibility());
+        assertFalse(restored.showOnlineStatus());
+        assertFalse(restored.showProgression());
+        assertTrue(LeaderboardService.hidden(restored));
+    }
+
+    @Test
+    void invalidPersistedProfileVisibilityFailsClosedToPrivate() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", 8);
+        yaml.set("player-uuid", playerId.toString());
+        yaml.set("preferences.profile-visibility", "EVERYONE_AND_THEIR_DOG");
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.writeString(directory.resolve(playerId + ".yml"), yaml.saveToString());
+
+        assertEquals(ProfileVisibility.PRIVATE, store().load(playerId).profileVisibility());
+    }
+
+    @Test
     void roundTripsSchemaSixOwnershipInstancesAndExactCounters() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile profile = new PlayerProfile(playerId);

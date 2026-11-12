@@ -406,3 +406,8 @@ Profile schema 7 and explicit profile load outcomes are implemented in source. L
 ## V2-05C checkpoint — versioned onboarding progress
 
 Profile schema 8 now stores an onboarding version and up to 64 validated step IDs with completion timestamps. New profiles start at contract version 1; existing saves without onboarding metadata load as version 0 and remain untouched until a step is explicitly completed. Repeated completion returns false and preserves the original timestamp. No rewards or UI. Tests added but not run. Next: V2-05D profile privacy/preferences, preserving existing leaderboard privacy.
+
+
+## V2-05D checkpoint — privacy preference storage
+
+Profile schema 9 stores a profile visibility enum (PRIVATE/PUBLIC), online-status visibility and progression visibility. Defaults are PRIVATE/hidden for new and legacy profiles. Invalid visibility values fall back to PRIVATE. Existing leaderboard privacy remains a separate unchanged counter. No public display route is enabled yet; consumers must enforce the preference before exposing data. Tests added but not run.

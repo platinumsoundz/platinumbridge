@@ -23,7 +23,7 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 8;
+    public static final int CURRENT_SCHEMA_VERSION = 9;
 
     private final UUID playerId;
     private long createdAtMillis;
@@ -32,6 +32,9 @@ public final class PlayerProfile {
     private long lastSeenAtMillis;
     private int onboardingVersion = 1;
     private final Map<String, Long> completedOnboardingSteps = new LinkedHashMap<>();
+    private ProfileVisibility profileVisibility = ProfileVisibility.PRIVATE;
+    private boolean showOnlineStatus;
+    private boolean showProgression;
     private long experience;
     private int level;
     private final Set<String> unlockedAbilities;
@@ -128,6 +131,22 @@ public final class PlayerProfile {
 
     private static void requireTimestamp(long value) {
         if (value < 0L) throw new IllegalArgumentException("Profile timestamps cannot be negative.");
+    }
+
+    /** Privacy defaults are deliberately conservative for newly created profiles. */
+    public ProfileVisibility profileVisibility() { return profileVisibility; }
+    public void setProfileVisibility(ProfileVisibility visibility) {
+        profileVisibility = Objects.requireNonNull(visibility, "visibility");
+    }
+    public boolean showOnlineStatus() { return showOnlineStatus; }
+    public void setShowOnlineStatus(boolean visible) { showOnlineStatus = visible; }
+    public boolean showProgression() { return showProgression; }
+    public void setShowProgression(boolean visible) { showProgression = visible; }
+
+    void restorePreferences(ProfileVisibility visibility, boolean onlineStatus, boolean progression) {
+        profileVisibility = Objects.requireNonNull(visibility, "visibility");
+        showOnlineStatus = onlineStatus;
+        showProgression = progression;
     }
 
     /** New profiles start on onboarding contract version 1; legacy saves load as version 0. */

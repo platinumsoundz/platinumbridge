@@ -249,6 +249,22 @@ public final class PlayerProfileStore {
         } catch (IllegalArgumentException invalidOnboarding) {
             throw new IOException("Profile " + playerId + " has invalid onboarding state.", invalidOnboarding);
         }
+        try {
+            String rawVisibility = yaml.getString("preferences.profile-visibility", "PRIVATE");
+            ProfileVisibility visibility;
+            try {
+                visibility = ProfileVisibility.valueOf(rawVisibility.trim().toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException | NullPointerException invalidVisibility) {
+                logger.warning("Invalid profile visibility in " + playerId + "; defaulting to PRIVATE.");
+                visibility = ProfileVisibility.PRIVATE;
+            }
+            profile.restorePreferences(visibility,
+                    yaml.getBoolean("preferences.show-online-status", false),
+                    yaml.getBoolean("preferences.show-progression", false));
+        } catch (RuntimeException invalidPreferences) {
+            throw new IOException("Profile " + playerId + " has invalid profile preferences.", invalidPreferences);
+        }
+
         return new ProfileLoadResult(profile,
                 file.equals(backup) ? ProfileLoadResult.Origin.BACKUP : ProfileLoadResult.Origin.PRIMARY);
     }
@@ -336,6 +352,9 @@ public final class PlayerProfileStore {
                     .encodeToString(stepId.getBytes(StandardCharsets.UTF_8));
             yaml.set("onboarding.completed." + encodedStepId, timestamp);
         });
+        yaml.set("preferences.profile-visibility", profile.profileVisibility().name());
+        yaml.set("preferences.show-online-status", profile.showOnlineStatus());
+        yaml.set("preferences.show-progression", profile.showProgression());
         yaml.set("progression.experience", profile.experience());
         yaml.set("progression.level", profile.level());
         yaml.set("progression.unlocked-abilities", new java.util.ArrayList<>(profile.unlockedAbilities()));
