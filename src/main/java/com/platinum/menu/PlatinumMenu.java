@@ -2825,6 +2825,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         details.add(legacy(NamedTextColor.GRAY, "") + "Type: " + progress.category().name());
         details.add(legacy(NamedTextColor.GRAY, "") + "Mastery level: " + progress.level());
         details.add(legacy(NamedTextColor.GRAY, "") + "Total mastery XP: " + progress.experience());
+        details.add(mastery.progressPercent(progress) >= 100.0D
+                ? legacy(NamedTextColor.GREEN, "") + "Mastery progress: MAX"
+                : progressBar(mastery.progressPercent(progress)));
         if (progress.level() >= mastery.maximumLevel()) {
             details.add(legacy(NamedTextColor.GREEN, "") + "Maximum mastery level");
         } else {
