@@ -9,9 +9,12 @@ import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
 import com.platinum.core.spawn.SpawnVillageSafetyRules;
+import com.platinum.core.vehicle.MountTraversalRules;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.AbstractHorse;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -22,6 +25,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -523,6 +528,79 @@ public final class AdventureModule implements PlatinumModule, Listener {
             plugin.getLogger().warning("Companion retrieval failed safely: " + failure.getMessage());
             return false;
         }
+    }
+
+    public boolean mountCompanion(Player player, UUID instanceId) {
+        if (!enabled("pets.enabled") || player == null || player.isInsideVehicle()) return false;
+        try {
+            PlayerProfile profile = profile(player);
+            com.platinum.core.content.ContentInstance instance =
+                    CompanionRoster.findByInstanceId(profile, instanceId).orElse(null);
+            if (instance == null || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
+                    instance.metadata().getOrDefault(CompanionRoster.STATE, "active"))) return false;
+            String rawEntity = instance.metadata().get(CompanionRoster.ENTITY_UUID);
+            if (rawEntity == null) return false;
+            Entity entity = plugin.getServer().getEntity(UUID.fromString(rawEntity));
+            if (!(entity instanceof AbstractHorse horse) || !horse.isValid()
+                    || !horse.isTamed() || !isRegisteredCompanion(horse)) return false;
+            String rawOwner = horse.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING);
+            UUID owner = rawOwner == null ? null : UUID.fromString(rawOwner);
+            if (!MountTraversalRules.mayRide(owner, player.getUniqueId(), enabled("pets.enabled"))) {
+                player.sendMessage(Component.text("Only the registered owner can ride this companion.", NamedTextColor.RED));
+                return false;
+            }
+            if (!horse.addPassenger(player)) {
+                player.sendMessage(Component.text("Your companion could not be mounted safely.", NamedTextColor.RED));
+                return false;
+            }
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion mount request failed safely: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCompanionMount(EntityMountEvent event) {
+        if (!(event.getEntity() instanceof Player rider)
+                || !(event.getMount() instanceof Tameable tameable)
+                || !isRegisteredCompanion(tameable)) return;
+        String rawOwner = tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING);
+        UUID owner;
+        try { owner = rawOwner == null ? null : UUID.fromString(rawOwner); }
+        catch (IllegalArgumentException invalidOwner) { owner = null; }
+        if (!MountTraversalRules.mayRide(owner, rider.getUniqueId(), enabled("pets.enabled"))) {
+            event.setCancelled(true);
+            rider.sendMessage(Component.text("This registered mount belongs to another player.", NamedTextColor.RED));
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCompanionDismount(EntityDismountEvent event) {
+        if (!(event.getEntity() instanceof Player rider)
+                || !(event.getDismounted() instanceof Tameable tameable)
+                || !isRegisteredCompanion(tameable)) return;
+        Location safe = safeCompanionSpawn(rider);
+        boolean loaded = safe != null && safe.getWorld().isChunkLoaded(
+                safe.getBlockX() >> 4, safe.getBlockZ() >> 4);
+        if (MountTraversalRules.mayDismount(loaded, safe != null)) return;
+        event.setCancelled(true);
+        if (safe == null) {
+            rider.sendMessage(Component.text("Move your mount to safe ground before dismounting.", NamedTextColor.YELLOW));
+            return;
+        }
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (rider.isOnline() && rider.isInsideVehicle()) {
+                boolean moved = rider.teleport(safe,
+                        org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+                if (!moved) rider.sendMessage(Component.text("Safe dismount was blocked; remain mounted until a safe spot is available.", NamedTextColor.RED));
+            }
+        });
+    }
+
+    private boolean isRegisteredCompanion(Tameable tameable) {
+        return tameable.getPersistentDataContainer().getOrDefault(
+                petKey, PersistentDataType.BYTE, (byte) 0) == 1;
     }
 
     private Location safeCompanionSpawn(Player player) {
