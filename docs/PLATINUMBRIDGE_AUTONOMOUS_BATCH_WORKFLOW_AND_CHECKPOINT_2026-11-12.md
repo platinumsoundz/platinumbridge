@@ -258,3 +258,14 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 - Owner-facing RPG Phase 2 progress remains a separate workstream and is not the technical V2 phase numbering.
 
 **Source implementation and CI build/test are authorised for planned active-branch batches. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**
+
+
+## V2-06C2 checkpoint update — shared UI coordinator hardening
+
+The V2-06C2 implementation slice now uses a dedicated owner-indexed transient request registry for action bars and titles. The registry supports same-owner replacement, owner-specific removal, bounded capacity, expiry pruning and restoration of the next eligible request. Focused tests cover those behaviours alongside priority/recency arbitration.
+
+UIService now uses one per-channel feature/config gate for rendering and expiry cleanup. Quit and plugin shutdown clear only channels with active Platinum-owned requests rather than unconditionally clearing both action bars and titles. Boss-bar requests also receive the bounded owner limit. Known direct-display caller migration remains incomplete pending the rest of the Java-source scan.
+
+**Verification remains pending:** tests are authored but have not been executed; no Java 25 build or Paper runtime acceptance has passed. Do not treat source implementation as a green build. No merge, release, paid service or MineKeep/live-server change is authorised.
+
+**Exact resume:** continue V2-06C2 by completing the remaining repository-wide display-call inventory, migrating any remaining Platinum-owned transient sends, and running tests/build in an available Java 25 environment.

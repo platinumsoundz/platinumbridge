@@ -148,3 +148,18 @@ The first coordinator migration slice is now source implemented:
 This is a partial caller migration, not a claim that all direct display calls across the repository have been found. V2-06C2 must complete the remaining scan and add service-level tests before this batch can be accepted. No build/test or runtime verification has passed.
 
 The latest push workflow run `43307988921` failed before a runner was allocated (`runner_id: 0`, empty steps). This does not identify a Java compile failure and does not establish a green build.
+
+
+## Implementation update — V2-06C2 (2026-11-12)
+
+The transient ACTION_BAR/TITLE request maps now use an owner-indexed registry. Updating one owner replaces only that owner's request; cancelling an owner leaves other owners intact. Capacity and expiry pruning are enforced by the registry, and tests cover replacement, isolated owner cleanup, bounded capacity and restoration of the next live request.
+
+UIService now checks global and per-channel feature/config gates during both rendering and expiry cleanup. Quit and plugin shutdown clear only channels with active Platinum-owned requests, rather than unconditionally clearing action bars and titles. Boss-bar owner requests are capped at 32 per viewer.
+
+### Additional caller scan results
+
+Further inspected command/menu, combat, ability, quest, community, adventure, shop, forge, trade, profession, spawn, vehicle, explorer, profile and legacy mechanics paths. No additional direct transient-channel calls were found in those inspected files. Chat sendMessage calls are intentionally not migrated because they are chat feedback, not transient display-channel sends.
+
+**Coverage limit:** this scan is still not a mechanically exhaustive scan of all 262 main Java files. Do not treat the current inventory as complete. The remaining source paths must be searched before V2-06C is accepted.
+
+**Verification:** tests are authored but not run. No Java 25 build, Paper runtime, Java/Bedrock UX test or MineKeep change has occurred.

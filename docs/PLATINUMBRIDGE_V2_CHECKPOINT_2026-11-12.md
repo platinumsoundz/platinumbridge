@@ -451,3 +451,15 @@ Added pure `UIRequestRules` arbitration and four focused tests. UIService now ma
 **Verification:** GitHub Actions run `43307988921` failed before runner allocation (`runner_id: 0`, no steps, no runner name). Earlier push runs show the same pattern. No compile/test step ran; source remains unverified. No local Gradle build, Paper runtime, Java/Bedrock client test or MineKeep change was performed.
 
 **Next:** V2-06C2 — complete the remaining direct display call-site inventory, migrate remaining Platinum-owned transient sends, add service-level tests for owner replacement/expiry/cleanup, then verify in an available Java 25 environment.
+
+
+## V2-06C2 — shared UI coordinator hardening (in progress)
+
+- Added an owner-indexed transient request registry for action-bar/title requests. Same-owner updates replace that owner's request; owner cleanup leaves other requests intact.
+- Added bounded-capacity, expiry/fallback and owner-cleanup tests. Existing priority, recency, expiry-selection and deterministic tie-break tests remain.
+- UIService uses a shared channel gate for action bars, titles and boss bars. Feature-gate disable is now checked during rendering and expiry cleanup.
+- Quit and plugin shutdown clear only the channels that have active Platinum-owned requests, avoiding unnecessary clearing of unrelated transient UI.
+- Boss-bar owner requests are also capped at 32 per viewer.
+- Caller scan is not yet exhaustive; inspected paths include UIService/HudModule and the known movement, aerial traversal, mob behaviour/profile, survival, boss phase and teleport countdown modules.
+- Tests are authored but not run. Java 25 build, Paper runtime and Java/Bedrock UX remain unverified. No live server, merge or release changes.
+- Resume point: finish the full Java-source display-call scan, migrate any remaining Platinum-owned direct sends, then verify.

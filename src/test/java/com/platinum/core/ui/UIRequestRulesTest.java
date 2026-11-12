@@ -9,6 +9,47 @@ import static org.junit.jupiter.api.Assertions.*;
 class UIRequestRulesTest {
 
     @Test
+    void replacingAnOwnerUpdatesOnlyThatOwnersRequest() {
+        var registry = new UIRequestRules.Registry();
+        assertTrue(registry.put(new UIRequestRules.Request("movement", "old", "", 10, 500, 1), 2));
+        assertTrue(registry.put(new UIRequestRules.Request("survival", "warning", "", 20, 500, 2), 2));
+        assertTrue(registry.put(new UIRequestRules.Request("movement", "new", "", 30, 600, 3), 2));
+        assertEquals(2, registry.size());
+        assertEquals("new", registry.selected(100).orElseThrow().text());
+        assertEquals("warning", registry.snapshot().stream()
+                .filter(request -> request.ownerId().equals("survival"))
+                .findFirst().orElseThrow().text());
+    }
+
+    @Test
+    void ownerCleanupDoesNotRemoveAnotherOwnersRequest() {
+        var registry = new UIRequestRules.Registry();
+        registry.put(new UIRequestRules.Request("movement", "dash", "", 10, 500, 1), 4);
+        registry.put(new UIRequestRules.Request("survival", "thirst", "", 20, 500, 2), 4);
+        assertTrue(registry.remove("movement"));
+        assertFalse(registry.remove("movement"));
+        assertEquals("survival", registry.selected(100).orElseThrow().ownerId());
+    }
+
+    @Test
+    void capacityIsBoundedButExistingOwnersCanUpdate() {
+        var registry = new UIRequestRules.Registry();
+        assertTrue(registry.put(new UIRequestRules.Request("a", "one", "", 1, 500, 1), 1));
+        assertFalse(registry.put(new UIRequestRules.Request("b", "two", "", 1, 500, 2), 1));
+        assertTrue(registry.put(new UIRequestRules.Request("a", "updated", "", 1, 500, 3), 1));
+        assertEquals(1, registry.size());
+    }
+
+    @Test
+    void expiryRemovesOnlyExpiredRequestsAndRestoresNextLiveOwner() {
+        var registry = new UIRequestRules.Registry();
+        registry.put(new UIRequestRules.Request("short", "short", "", 50, 100, 1), 4);
+        registry.put(new UIRequestRules.Request("long", "long", "", 20, 500, 2), 4);
+        assertEquals(1, registry.removeExpired(101));
+        assertEquals("long", registry.selected(101).orElseThrow().ownerId());
+    }
+
+    @Test
     void highestPriorityLiveRequestWins() {
         var low = new UIRequestRules.Request("low", "low", "", 10, 500, 1);
         var high = new UIRequestRules.Request("high", "high", "", 50, 500, 2);

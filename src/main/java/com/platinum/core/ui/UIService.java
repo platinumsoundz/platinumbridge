@@ -33,7 +33,7 @@ public final class UIService implements AutoCloseable {
     private static final long MAX_TRANSIENT_LEASE_TICKS = 12_000L;
 
     private final JavaPlugin plugin;
-    private final Map<UUID, Map<UIChannel, Map<String, UIRequestRules.Request>>> entries = new HashMap<>();
+    private final Map<UUID, Map<UIChannel, UIRequestRules.Registry>> entries = new HashMap<>();
     private final Map<UUID, BossBar> bossBars = new HashMap<>();
     private final Map<UUID, Map<String, BossRequest>> bossRequests = new HashMap<>();
     private final BukkitTask expiryTask;
@@ -51,8 +51,7 @@ public final class UIService implements AutoCloseable {
 
     public boolean actionBarOwned(Player player, String ownerId, String text,
                                   int priority, long durationTicks) {
-        if (!plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)
-                || !featureEnabled("hud.action-bars")) return false;
+        if (!channelEnabled(UIChannel.ACTION_BAR)) return false;
         return put(player, UIChannel.ACTION_BAR, ownerId, text, "", priority, durationTicks);
     }
 
@@ -64,8 +63,7 @@ public final class UIService implements AutoCloseable {
 
     public boolean titleOwned(Player player, String ownerId, String title, String subtitle,
                               int priority, long durationTicks) {
-        if (!plugin.getConfig().getBoolean("core.hud.titles.enabled", true)
-                || !featureEnabled("hud.titles")) return false;
+        if (!channelEnabled(UIChannel.TITLE)) return false;
         return put(player, UIChannel.TITLE, ownerId,
                 Objects.requireNonNullElse(title, ""),
                 Objects.requireNonNullElse(subtitle, ""), priority, durationTicks);
@@ -82,9 +80,7 @@ public final class UIService implements AutoCloseable {
         requirePrimaryThread();
         if (closed || player == null || !player.isOnline() || durationTicks < 1
                 || ownerId == null || ownerId.isBlank()
-                || !plugin.getConfig().getBoolean("core.hud.enabled", true)
-                || !plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)
-                || !featureEnabled("hud.boss-bars")) return false;
+                || !channelEnabled(UIChannel.BOSS_BAR)) return false;
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(color, "color");
         Objects.requireNonNull(style, "style");
@@ -92,8 +88,10 @@ public final class UIService implements AutoCloseable {
         long expiresAt = now + Math.min(durationTicks, MAX_TRANSIENT_LEASE_TICKS) * 50_000_000L;
         BossRequest request = new BossRequest(ownerId, text,
                 Math.max(0.0D, Math.min(1.0D, progress)), color, style, priority, expiresAt, now);
+        if (ownerId.length() > 64) return false;
         Map<String, BossRequest> requests = bossRequests.computeIfAbsent(
                 player.getUniqueId(), ignored -> new LinkedHashMap<>());
+        if (!requests.containsKey(ownerId) && requests.size() >= MAX_TRANSIENT_OWNERS_PER_CHANNEL) return false;
         if (!plugin.getConfig().getBoolean("core.hud.boss-bars.arbitration", true)) {
             requests.clear();
         }
@@ -106,10 +104,9 @@ public final class UIService implements AutoCloseable {
         requirePrimaryThread();
         if (player == null || ownerId == null) return;
         Map<String, BossRequest> requests = bossRequests.get(player.getUniqueId());
-        if (requests != null) {
-            requests.remove(ownerId);
-            if (requests.isEmpty()) bossRequests.remove(player.getUniqueId());
-        }
+        if (requests == null || !requests.containsKey(ownerId)) return;
+        requests.remove(ownerId);
+        if (requests.isEmpty()) bossRequests.remove(player.getUniqueId());
         renderBossBar(player.getUniqueId());
     }
 
@@ -121,11 +118,9 @@ public final class UIService implements AutoCloseable {
             clearBossBar(player, ownerId);
             return;
         }
-        Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(player.getUniqueId());
-        if (playerEntries == null) return;
-        Map<String, UIRequestRules.Request> requests = playerEntries.get(channel);
-        if (requests == null) return;
-        requests.remove(ownerId);
+        Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(player.getUniqueId());
+        UIRequestRules.Registry requests = playerEntries == null ? null : playerEntries.get(channel);
+        if (requests == null || !requests.remove(ownerId)) return;
         renderTransient(player.getUniqueId(), channel);
     }
 
@@ -136,22 +131,17 @@ public final class UIService implements AutoCloseable {
         if (channel == UIChannel.BOSS_BAR) {
             for (UUID playerId : bossRequests.keySet().toArray(UUID[]::new)) {
                 Map<String, BossRequest> requests = bossRequests.get(playerId);
-                if (requests != null) {
-                    requests.remove(ownerId);
+                if (requests != null && requests.remove(ownerId)) {
                     if (requests.isEmpty()) bossRequests.remove(playerId);
+                    renderBossBar(playerId);
                 }
-                renderBossBar(playerId);
             }
             return;
         }
         for (UUID playerId : entries.keySet().toArray(UUID[]::new)) {
-            Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
-            Map<String, UIRequestRules.Request> requests =
-                    playerEntries == null ? null : playerEntries.get(channel);
-            if (requests != null) {
-                requests.remove(ownerId);
-                renderTransient(playerId, channel);
-            }
+            Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(playerId);
+            UIRequestRules.Registry requests = playerEntries == null ? null : playerEntries.get(channel);
+            if (requests != null && requests.remove(ownerId)) renderTransient(playerId, channel);
         }
     }
 
@@ -160,27 +150,25 @@ public final class UIService implements AutoCloseable {
         requirePrimaryThread();
         if (player == null || channel == null) return;
         if (channel == UIChannel.BOSS_BAR) {
-            bossRequests.remove(player.getUniqueId());
-            removeBossBar(player.getUniqueId());
+            if (bossRequests.remove(player.getUniqueId()) != null) removeBossBar(player.getUniqueId());
             return;
         }
-        Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(player.getUniqueId());
-        if (playerEntries != null) {
-            playerEntries.remove(channel);
-            if (playerEntries.isEmpty()) entries.remove(player.getUniqueId());
-        }
+        Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(player.getUniqueId());
+        if (playerEntries == null || playerEntries.remove(channel) == null) return;
+        if (playerEntries.isEmpty()) entries.remove(player.getUniqueId());
         clearVisible(player, channel);
     }
 
     public void clearPlayer(UUID playerId) {
         requirePrimaryThread();
         if (playerId == null) return;
-        entries.remove(playerId);
+        Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.remove(playerId);
         bossRequests.remove(playerId);
         Player player = Bukkit.getPlayer(playerId);
-        if (player != null) {
-            player.sendActionBar(Component.empty());
-            player.clearTitle();
+        if (player != null && playerEntries != null) {
+            for (Map.Entry<UIChannel, UIRequestRules.Registry> entry : playerEntries.entrySet()) {
+                if (entry.getValue() != null && !entry.getValue().isEmpty()) clearVisible(player, entry.getKey());
+            }
         }
         removeBossBar(playerId);
     }
@@ -188,9 +176,9 @@ public final class UIService implements AutoCloseable {
     public int activeChannels(UUID playerId) {
         requirePrimaryThread();
         int count = 0;
-        Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
+        Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(playerId);
         if (playerEntries != null) {
-            for (Map<String, UIRequestRules.Request> requests : playerEntries.values()) {
+            for (UIRequestRules.Registry requests : playerEntries.values()) {
                 if (requests != null && !requests.isEmpty()) count++;
             }
         }
@@ -208,32 +196,33 @@ public final class UIService implements AutoCloseable {
         Objects.requireNonNull(text, "text");
         long now = System.nanoTime();
         long expiresAt = now + Math.min(durationTicks, MAX_TRANSIENT_LEASE_TICKS) * 50_000_000L;
-        Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries =
+        Map<UIChannel, UIRequestRules.Registry> playerEntries =
                 entries.computeIfAbsent(player.getUniqueId(), ignored -> new EnumMap<>(UIChannel.class));
-        Map<String, UIRequestRules.Request> requests =
-                playerEntries.computeIfAbsent(channel, ignored -> new LinkedHashMap<>());
-        if (!requests.containsKey(ownerId) && requests.size() >= MAX_TRANSIENT_OWNERS_PER_CHANNEL) return false;
-        requests.put(ownerId, new UIRequestRules.Request(ownerId, text, subtitle,
-                priority, expiresAt, now));
+        UIRequestRules.Registry requests =
+                playerEntries.computeIfAbsent(channel, ignored -> new UIRequestRules.Registry());
+        if (!requests.put(new UIRequestRules.Request(ownerId, text, subtitle,
+                priority, expiresAt, now), MAX_TRANSIENT_OWNERS_PER_CHANNEL)) return false;
         renderTransient(player.getUniqueId(), channel);
         return true;
     }
 
     private void renderTransient(UUID playerId, UIChannel channel) {
-        Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
-        Map<String, UIRequestRules.Request> requests =
-                playerEntries == null ? null : playerEntries.get(channel);
+        if (!channelEnabled(channel)) {
+            clearTransientChannel(playerId, channel);
+            return;
+        }
+        Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(playerId);
+        UIRequestRules.Registry requests = playerEntries == null ? null : playerEntries.get(channel);
         long now = System.nanoTime();
-        if (requests != null) requests.values().removeIf(request -> request.expiresAtNanos() <= now);
-        UIRequestRules.Request selected = requests == null ? null
-                : UIRequestRules.select(requests.values(), now).orElse(null);
+        if (requests != null) requests.removeExpired(now);
+        UIRequestRules.Request selected = requests == null ? null : requests.selected(now).orElse(null);
         Player player = Bukkit.getPlayer(playerId);
         if (selected == null) {
-            if (playerEntries != null) {
+            if (playerEntries != null && requests != null) {
                 playerEntries.remove(channel);
                 if (playerEntries.isEmpty()) entries.remove(playerId);
             }
-            if (player != null) clearVisible(player, channel);
+            if (player != null && requests != null) clearVisible(player, channel);
             return;
         }
         if (player == null || !player.isOnline()) return;
@@ -251,6 +240,18 @@ public final class UIService implements AutoCloseable {
     private static void clearVisible(Player player, UIChannel channel) {
         if (channel == UIChannel.ACTION_BAR) player.sendActionBar(Component.empty());
         else if (channel == UIChannel.TITLE) player.clearTitle();
+    }
+
+    private boolean channelEnabled(UIChannel channel) {
+        if (closed || !plugin.getConfig().getBoolean("core.hud.enabled", true)) return false;
+        return switch (channel) {
+            case ACTION_BAR -> plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)
+                    && featureEnabled("hud.action-bars");
+            case TITLE -> plugin.getConfig().getBoolean("core.hud.titles.enabled", true)
+                    && featureEnabled("hud.titles");
+            case BOSS_BAR -> plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)
+                    && featureEnabled("hud.boss-bars");
+        };
     }
 
     private boolean featureEnabled(String featureId) {
@@ -276,7 +277,7 @@ public final class UIService implements AutoCloseable {
                 requests = null;
             }
         }
-        if (requests == null) {
+        if (requests == null || !channelEnabled(UIChannel.BOSS_BAR)) {
             removeBossBar(playerId);
             return;
         }
@@ -312,25 +313,23 @@ public final class UIService implements AutoCloseable {
             bossRequests.clear();
             return;
         }
-        if (!plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)) {
+        if (!channelEnabled(UIChannel.BOSS_BAR)) {
             bossRequests.clear();
             for (UUID id : bossBars.keySet().toArray(UUID[]::new)) removeBossBar(id);
         }
-        if (!plugin.getConfig().getBoolean("core.hud.action-bars.enabled", true)) {
+        if (!channelEnabled(UIChannel.ACTION_BAR)) {
             for (UUID id : entries.keySet().toArray(UUID[]::new)) clearTransientChannel(id, UIChannel.ACTION_BAR);
         }
-        if (!plugin.getConfig().getBoolean("core.hud.titles.enabled", true)) {
+        if (!channelEnabled(UIChannel.TITLE)) {
             for (UUID id : entries.keySet().toArray(UUID[]::new)) clearTransientChannel(id, UIChannel.TITLE);
         }
         long now = System.nanoTime();
         for (UUID playerId : entries.keySet().toArray(UUID[]::new)) {
-            Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
+            Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(playerId);
             if (playerEntries == null) continue;
             for (UIChannel channel : playerEntries.keySet().toArray(UIChannel[]::new)) {
-                Map<String, UIRequestRules.Request> requests = playerEntries.get(channel);
-                if (requests != null && requests.values().removeIf(request -> request.expiresAtNanos() <= now)) {
-                    renderTransient(playerId, channel);
-                }
+                UIRequestRules.Registry requests = playerEntries.get(channel);
+                if (requests != null && requests.removeExpired(now) > 0) renderTransient(playerId, channel);
             }
         }
         for (UUID playerId : bossRequests.keySet().toArray(UUID[]::new)) {
@@ -343,13 +342,11 @@ public final class UIService implements AutoCloseable {
     }
 
     private void clearTransientChannel(UUID playerId, UIChannel channel) {
-        Map<UIChannel, Map<String, UIRequestRules.Request>> playerEntries = entries.get(playerId);
-        if (playerEntries != null) {
-            playerEntries.remove(channel);
-            if (playerEntries.isEmpty()) entries.remove(playerId);
-        }
+        Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(playerId);
+        UIRequestRules.Registry removed = playerEntries == null ? null : playerEntries.remove(channel);
+        if (playerEntries != null && playerEntries.isEmpty()) entries.remove(playerId);
         Player player = Bukkit.getPlayer(playerId);
-        if (player != null) clearVisible(player, channel);
+        if (player != null && removed != null && !removed.isEmpty()) clearVisible(player, channel);
     }
 
     private void removeBossBar(UUID playerId) {
@@ -374,9 +371,11 @@ public final class UIService implements AutoCloseable {
         expiryTask.cancel();
         for (UUID playerId : entries.keySet().toArray(UUID[]::new)) {
             Player player = Bukkit.getPlayer(playerId);
-            if (player != null) {
-                player.sendActionBar(Component.empty());
-                player.clearTitle();
+            Map<UIChannel, UIRequestRules.Registry> playerEntries = entries.get(playerId);
+            if (player != null && playerEntries != null) {
+                for (Map.Entry<UIChannel, UIRequestRules.Registry> entry : playerEntries.entrySet()) {
+                    if (entry.getValue() != null && !entry.getValue().isEmpty()) clearVisible(player, entry.getKey());
+                }
             }
         }
         entries.clear();
