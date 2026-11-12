@@ -47,6 +47,21 @@ class EconomyJournalTest {
     }
 
     @Test
+    void rejectsJournalInsideSymlinkedParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(IOException.class, () -> new EconomyJournal(linked.resolve("transactions.log")));
+        assertFalse(Files.exists(real.resolve("transactions.log")));
+    }
+
+    @Test
     void appendsAndReloadsDurableEntriesInOrder() throws Exception {
         Path file = temporaryDirectory.resolve("transactions.log");
         EconomyJournal journal = new EconomyJournal(file);
