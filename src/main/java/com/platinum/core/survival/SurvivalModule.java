@@ -489,14 +489,14 @@ public final class SurvivalModule implements PlatinumModule {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
             double before = Math.max(0.0D, Math.min(100.0D, profile.statistic(STAMINA)));
             if (before + 0.0001D < cost) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Too exhausted to " + action.toLowerCase() + "."));
+                showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Too exhausted to " + action.toLowerCase() + "."), 45, 40L);
                 return false;
             }
             double after = Math.max(0.0D, before - cost);
             profile.setStatistic(STAMINA, after);
             if (after <= 0.0D) player.setSprinting(false);
-            player.sendActionBar(net.kyori.adventure.text.Component.text(
-                    action + " • Stamina " + Math.round(after) + "%"));
+            showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text(
+                    action + " • Stamina " + Math.round(after) + "%"), 45, 40L);
             return true;
         } catch (IOException | RuntimeException ex) {
             com.platinum.Platinum.getInstance().getLogger().warning(
@@ -514,10 +514,10 @@ public final class SurvivalModule implements PlatinumModule {
             profile.setStatistic(STAMINA, after);
             if (after <= 0.0D && before > 0.0D) {
                 player.setSprinting(false);
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Exhausted! Rest to recover stamina."));
+                showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Exhausted! Rest to recover stamina."), 45, 40L);
             } else if (after <= 20.0D) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
-                        action + " stamina: " + Math.round(after) + "%"));
+                showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text(
+                        action + " stamina: " + Math.round(after) + "%"), 45, 40L);
             }
         } catch (IOException | RuntimeException ex) {
             com.platinum.Platinum.getInstance().getLogger().warning(
@@ -539,9 +539,9 @@ public final class SurvivalModule implements PlatinumModule {
                 profile.setStatistic(STAMINA, stamina);
                 if (stamina <= 0.0D && player.isSprinting()) {
                     player.setSprinting(false);
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Exhausted! Recover your stamina."));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Exhausted! Recover your stamina."), 45, 40L);
                 } else if (stamina <= 20.0D) {
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Stamina: " + Math.round(stamina) + "%"));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Stamina: " + Math.round(stamina) + "%"), 45, 40L);
                 }
             } catch (IOException | RuntimeException ex) {
                 reportFailure("stamina update", player, ex);
@@ -566,9 +566,9 @@ public final class SurvivalModule implements PlatinumModule {
                 if (thirst <= 0 && player.getHealth() > 1) {
                     player.damage(SurvivalTickMath.scalePerMinute(
                             config.getDouble("core.survival.thirst.dehydration-damage", 1.0D), simulationTickSeconds));
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Dehydrated! Find safe drinking water."));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Dehydrated! Find safe drinking water."), 45, 40L);
                 } else if (thirst <= 20) {
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Thirst: " + Math.round(thirst) + "%"), 45, 40L);
                 }
                 }
                 if (isFeatureEnabled("temperature")) {
@@ -587,10 +587,10 @@ public final class SurvivalModule implements PlatinumModule {
                 p.setStatistic(TEMPERATURE, nextTemperature);
                 if (nextTemperature <= config.getDouble("core.survival.temperature.hypothermia-threshold", 35.0)) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, conditionEffectTicks, 0, true, false, true));
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Hypothermia: find warmth!"));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Hypothermia: find warmth!"), 45, 40L);
                 } else if (nextTemperature >= config.getDouble("core.survival.temperature.heatstroke-threshold", 39.0)) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, conditionEffectTicks, 0, true, false, true));
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Heatstroke: cool down and hydrate!"));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Heatstroke: cool down and hydrate!"), 45, 40L);
                 }
                 }
                 if (isFeatureEnabled("food-illness") && p.statistic(FOOD_POISONING) > 0) {
@@ -624,7 +624,7 @@ public final class SurvivalModule implements PlatinumModule {
                     double previousInfectionMinutes = Math.max(0.0D, p.statistic(INFECTION_MINUTES));
                     double infectionMinutes = previousInfectionMinutes + simulationTickSeconds / 60.0D;
                     p.setStatistic(INFECTION_MINUTES, infectionMinutes);
-                    player.sendActionBar(net.kyori.adventure.text.Component.text("Infection: medical treatment required"));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Infection: medical treatment required"), 45, 40L);
                     if (SurvivalTickMath.crossedInterval(previousInfectionMinutes, infectionMinutes, 5.0D)) {
                         player.damage(config.getDouble("core.survival.injuries.infection-damage-per-stage", 0.5D)
                                 * Math.max(1.0D, p.statistic(INFECTION)));
@@ -898,7 +898,7 @@ public final class SurvivalModule implements PlatinumModule {
         for (Player player : world.getPlayers()) {
             if (!participants.contains(player.getUniqueId())
                     && !regionPlayers.contains(player.getUniqueId())) continue;
-            player.showTitle(adventureTitle(title, subtitle, 10, 60, 10));
+            showTitle(player, "survival-event-status", title, subtitle, 60, 80L);
             player.sendMessage(message);
         }
     }
@@ -1261,7 +1261,7 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.blood-moon-duration-minutes", 5));
                 bloodMoons.put(world.getUID(), now + duration * 60_000L);
                 bloodMoonStarts.put(world.getUID(), now);
-                world.getPlayers().forEach(p -> p.showTitle(adventureTitle("§4§lBLOOD MOON", "§cThe night grows dangerous...", 10, 80, 20)));
+                world.getPlayers().forEach(p -> showTitle(p, "world-event", "§4§lBLOOD MOON", "§cThe night grows dangerous...", 70, 100L));
             }
             if (context.plugin().getConfig().getBoolean("core.survival.events.acid-rain-enabled", true)
                     && world.hasStorm() && !world.isThundering() && !acidStorms.containsKey(world.getUID())
@@ -1270,7 +1270,7 @@ public final class SurvivalModule implements PlatinumModule {
                 long duration = Math.max(1, context.plugin().getConfig().getLong("core.survival.events.acid-rain-duration-minutes", 3));
                 acidStorms.put(world.getUID(), now + duration * 60_000L);
                 acidStormStarts.put(world.getUID(), now);
-                world.getPlayers().forEach(p -> p.showTitle(adventureTitle("§2§lACID RAIN", "§aSeek shelter immediately!", 10, 80, 20)));
+                world.getPlayers().forEach(p -> showTitle(p, "world-event", "§2§lACID RAIN", "§aSeek shelter immediately!", 70, 100L));
             }
             } catch (RuntimeException failure) {
                 reportFailure("world event processing", null, failure);
@@ -1338,8 +1338,8 @@ public final class SurvivalModule implements PlatinumModule {
                 if (protectedDamage <= 0.0D) continue;
                 player.damage(protectedDamage);
                 lastAcidExposure.put(id, now);
-                player.sendActionBar(net.kyori.adventure.text.Component.text(
-                        "Acid rain is burning your skin! Find shelter."));
+                showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text(
+                        "Acid rain is burning your skin! Find shelter."), 45, 40L);
             } catch (RuntimeException failure) {
                 reportFailure("acid rain exposure", player, failure);
             }
@@ -1396,6 +1396,29 @@ public final class SurvivalModule implements PlatinumModule {
                 .getBoolean("core.survival.events.acid-rain-enabled", true)) return false;
         Long end = acidStorms.get(world.getUID());
         return end != null && System.currentTimeMillis() < end && world.hasStorm() && !world.isThundering();
+    }
+
+    private void showActionBar(Player player, String ownerId, Component message,
+                                int priority, long durationTicks) {
+        if (player == null || message == null) return;
+        try {
+            String serialized = LegacyComponentSerializer.legacySection().serialize(message);
+            com.platinum.Platinum.getInstance().getUiModule().service()
+                    .actionBarOwned(player, ownerId, serialized, priority, durationTicks);
+        } catch (RuntimeException ignored) {
+            // HUD feedback is optional; survival mechanics must continue without it.
+        }
+    }
+
+    private void showTitle(Player player, String ownerId, String title, String subtitle,
+                           int priority, long durationTicks) {
+        if (player == null) return;
+        try {
+            com.platinum.Platinum.getInstance().getUiModule().service()
+                    .titleOwned(player, ownerId, title, subtitle, priority, durationTicks);
+        } catch (RuntimeException ignored) {
+            // Event progression must not depend on the transient display service.
+        }
     }
 
     private void clearEventBar(Player player, String eventId) {
@@ -1616,8 +1639,8 @@ public final class SurvivalModule implements PlatinumModule {
             }
             elapsed[0] += 5L;
             if (elapsed[0] < 100L) {
-                player.sendActionBar(net.kyori.adventure.text.Component.text("Medical treatment: "
-                        + Math.min(100, elapsed[0]) + "% — stay beside the station."));
+                showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text("Medical treatment: "
+                        + Math.min(100, elapsed[0]) + "% — stay beside the station."), 45, 40L);
                 return;
             }
             medicalStationTasks.remove(playerId);
@@ -1921,8 +1944,8 @@ public final class SurvivalModule implements PlatinumModule {
                 UUID playerId = player.getUniqueId();
                 if (medicalStationTasks.containsKey(playerId)) {
                     cancelMedicalStationTreatment(playerId, null);
-                    player.sendActionBar(net.kyori.adventure.text.Component.text(
-                            "Treatment interrupted by damage. Return to the medical station and try again."));
+                    showActionBar(player, "survival-feedback", net.kyori.adventure.text.Component.text(
+                            "Treatment interrupted by damage. Return to the medical station and try again."), 45, 40L);
                 }
             }
             if (!isFeatureEnabled("injuries") || player.getGameMode() == GameMode.CREATIVE
