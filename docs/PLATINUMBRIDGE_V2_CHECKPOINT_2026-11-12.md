@@ -3,7 +3,8 @@
 **Version:** V2 — Universal Modular Platform  
 **Repository:** platinumsoundz/PlatinumBridge (private)  
 **Active branch:** work/batch-14-and-source-backlog-2026-11-12  
-**Parent commit before V2 documentation:** f564486fb6d96e4fdb195b83f73b1e13a5fbd8ab  
+**Source baseline before V2 documentation:** f564486fb6d96e4fdb195b83f73b1e13a5fbd8ab  
+**Documentation reconciliation head before this final checkpoint update:** f9d26611a864332e77286713a89f175c43c9a9b2  
 **Checkpoint purpose:** record the Owner-approved universal product direction, feature catalogue, phase/batch roadmap and vanilla-loop expansion.
 
 ## Owner-approved direction
@@ -39,15 +40,16 @@ The scope includes the full feature families in the V2 Universal Platform Master
 ## New V2 documents
 
 - docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md — full approved direction and feature catalogue.
+- docs/PLATINUMBRIDGE_V2_FEATURE_REGISTER.md — module-level source/status index and required audit fields; detailed feature audit is V2-01.
 - docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md — dependency-ordered phases, batches and exit criteria.
 - docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md — vanilla activity reuse and repeatable endgame opportunities.
 - docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md — this checkpoint.
 
 ## Immediate next work
 
-1. Complete V2-00 documentation reconciliation and cross-linking.
-2. Run V2-01 source-to-feature audit against actual source, registration, configuration, menus, permissions, persistence, tests and docs.
-3. Reconcile older documents whose future-scope statements conflict with V2, preserving historical context.
+1. V2-00 documentation reconciliation and cross-linking is complete for the V2 master plan, feature register, phase/batch plan, loop register, README, root roadmap, active-work handover, start guide, decision register and master gap register.
+2. V2-01 source-to-feature audit is the next planned batch: reconcile every catalogue entry against actual source, registration, configuration, menus, permissions, persistence, tests and docs.
+3. Continue reconciling any remaining historical documents whose future-scope statements conflict with V2, preserving historical context.
 4. Keep source status separate from build/runtime/feature verification.
 5. Continue only on this active branch unless the Owner explicitly changes the branch instruction.
 
@@ -62,3 +64,13 @@ The scope includes the full feature families in the V2 Universal Platform Master
 - No live data migration or configuration change.
 
 This checkpoint records the approved product direction and roadmap. It does not certify implementation completeness or release readiness.
+
+
+## Documentation commit trail
+
+- V2 master plan: 50200c2ee5cb9dba5e1a7d194101ef61cf103b64
+- V2 phases and batches: 7287a847bbcd47f94483bab9c8cce9d18c43c62d
+- V2 Minecraft loop register: 94c8c6acb98b5c76427a69abf1ed59e98ec91e25
+- V2 initial checkpoint: 7e3e63a6a1443b075e989e9ee9643781d40e2296
+- V2 feature register: c5440a97d74b7145695056749485f13e2545b0c4
+- README, roadmap, handover, decision and source-gap reconciliation commits are on this same branch; no merge was performed.
