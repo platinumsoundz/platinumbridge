@@ -1,0 +1,50 @@
+# Batch 19 — Economy, Community and Recovery Source Audit
+
+**Audit date:** 2026-11-12  
+**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Status:** Source audit and selected fixes in progress. No build or test execution.
+
+## Verified source foundations
+
+### Guild treasury
+- `GuildBankService` transfers between the player's wallet and a deterministic guild treasury account through the native economy transfer journal.
+- Deposits require guild membership; withdrawals recheck the current guild role and allow only owners/officers.
+- The menu previously generated a fresh random transaction ID for every click, so repeated clicks could become separate transfers. It now uses a deterministic five-second action key based on member, operation and amount. Same-action repeat clicks within that window reuse the same economy journal key.
+- Added `GuildBankServiceTest` coverage for repeat-click keys and distinct operations/amounts/members/windows. Tests are not executed.
+
+### Community persistence
+- The community YAML cache previously loaded through Bukkit's permissive `loadConfiguration` path, which could silently turn malformed primary data into an empty configuration before the next write.
+- Added `CommunityStore`: strict YAML parsing, validated primary/backup recovery, atomic temporary-file replacement and backup rotation only after validating the current primary.
+- `CommunityService` now refuses to continue when neither primary nor backup can be recovered, rather than overwriting damaged data with an empty cache.
+- Added null guards to report submission, report resolution and mailbox-read entry points.
+- Added `CommunityStoreTest` recovery and backup-rotation coverage. Tests are not executed.
+
+### Moderation
+- Moderation service methods recheck capabilities at action time, reject self-targeting and protected staff targets, validate reason lengths, and persist action history before applying most player-facing actions.
+- Temporary bans are tagged with a PlatinumBridge source and rollback removes only the ban created by this service.
+- Moderation persistence already uses its own strict primary/backup store.
+- Report resolution rechecks the reviewer capability in the service; menu visibility is not the only gate.
+
+### Marketplace
+- Listing creation uses a durable PREPARED state, inventory escrow markers, player-data save, then activation. Join recovery resolves interrupted prepared listings.
+- Settlement reserves the listing, uses a stable transaction ID derived from the listing, and checks the economy journal before completing or restoring a pending settlement.
+- Parcel delivery is retried from a durable mailbox and tagged inventory markers to avoid duplicate delivery.
+- Player transaction methods now recheck `core.marketplace.enabled`; listing cancellation remains available so sellers can recover their items if the marketplace is switched off.
+
+### Teleport requests and mailbox
+- Teleport requests are intentionally short-lived in-memory requests with expiry, duplicate/capacity checks, cooldown, combat-tag checks and safe loaded-chunk/world-border destination validation. They do not survive restart; no durable teleport-request promise is made.
+- Mail is persisted in community data, with bounded message length and mailbox size. Mail read-state is saved through the community store.
+
+## Remaining source risks / follow-up work
+
+- Guild-bank idempotency is a short-window guard for accidental repeated menu clicks, not a replacement for a user-confirmed transaction receipt or a durable per-request idempotency token.
+- The five-second key can suppress a deliberate identical transaction made by the same player in the same window.
+- Community mailbox read actions address messages by list index rather than immutable message ID; concurrent list changes should be reviewed before expanding mail features.
+- Report rate limiting is held in memory and resets on restart; consider a persisted per-player cooldown if abuse patterns justify it.
+- Teleport requests are not persisted, and their in-memory maps need bounded cleanup when recipients disconnect or requests expire.
+- Full cross-system crash/restart/restore drills remain deferred to the paused verification phase.
+- Marketplace ledger corruption/recovery and economy-journal cross-file crash windows still require dedicated acceptance drills; source logic alone is not runtime proof.
+
+## Verification boundary
+
+No Gradle build, test run, JAR packaging, disposable Paper startup or MineKeep operation was performed. New tests are source-only until the Owner reopens the build/verification phase.
