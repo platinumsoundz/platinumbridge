@@ -116,6 +116,23 @@ class CommunityStoreTest {
     }
 
     @Test
+    void recoversFromSymlinkedPrimaryWithoutTouchingItsTarget() throws Exception {
+        File primary = file("symlink-primary.yml");
+        File backup = file("symlink-primary.yml.bak");
+        writeYaml(backup, "guilds.example.name", "Known good");
+        Path outside = directory.resolve("outside.yml");
+        Files.writeString(outside, "external data remains untouched");
+        Files.createSymbolicLink(primary.toPath(), outside.getFileName());
+
+        YamlConfiguration recovered = CommunityStore.load(primary);
+
+        assertEquals("Known good", recovered.getString("guilds.example.name"));
+        assertEquals("external data remains untouched", Files.readString(outside));
+        assertFalse(Files.isSymbolicLink(primary.toPath()));
+        assertEquals("Known good", CommunityStore.load(primary).getString("guilds.example.name"));
+    }
+
+    @Test
     void rejectsSymlinkedCommunityParentDirectory() throws Exception {
         Path real = directory.resolve("real");
         Files.createDirectory(real);
