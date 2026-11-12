@@ -73,6 +73,10 @@ final class PropertyDataStore {
                 && !isSafeRegularFile(backup)) {
             throw new IOException("Refusing to replace an unsafe property backup path.");
         }
+        if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
+            throw new IOException("Refusing to replace an unsafe property primary without a safe backup.");
+        }
         if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(temporary)) {
             throw new IOException("Refusing to write through an unsafe property temporary path.");
