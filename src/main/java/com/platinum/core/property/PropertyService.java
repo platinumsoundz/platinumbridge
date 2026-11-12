@@ -81,11 +81,15 @@ public final class PropertyService implements Listener {
                 return unavailableClaim(claimKey,location,chunkX,chunkZ);
             }
             List<UUID> members=new ArrayList<>();
-            for(String value:data.getStringList(path+".members")){
-                if(value==null||value.isBlank())return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            List<?> rawMembers=data.getList(path+".members",List.of());
+            for(Object rawMember:rawMembers){
+                if(!(rawMember instanceof String value)||value.isBlank())
+                    return unavailableClaim(claimKey,location,chunkX,chunkZ);
                 members.add(UUID.fromString(value));
             }
             String guildRaw=data.getString(path+".guild-id");
+            if(data.contains(path+".guild-id")&&guildRaw==null)
+                return unavailableClaim(claimKey,location,chunkX,chunkZ);
             UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
             return new Claim(claimKey,owner,guildId,storedWorld,chunkX,chunkZ,List.copyOf(members),
                     data.getString(path+".name","Player Property"),false);
