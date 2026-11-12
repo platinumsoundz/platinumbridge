@@ -790,7 +790,11 @@ final class TradeEscrowLedger {
             }
         }
         if (java.nio.file.Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            data.loadFromString(loadStrict(backup).saveToString());
+            try {
+                data.loadFromString(loadStrict(backup).saveToString());
+            } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+                throw new java.io.IOException("Trade escrow backup could not be loaded.", invalid);
+            }
             restoreBackup(backup);
         }
     }
