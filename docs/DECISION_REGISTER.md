@@ -85,3 +85,22 @@ For any decision change, record: ID, previous decision, new decision, reason, ev
 | D-025 | Owner will test a private candidate on a separate server; do not deploy to MineKeep or ask Owner to set up a local clone/IDE. | Confirmed |
 | D-026 | A private test handover, public release and production deployment are separate approval gates. | Confirmed |
 
+
+
+## C. V2 Owner decisions — 2026-11-12 (supersede conflicting future-scope entries)
+
+| ID | Decision | Status |
+|---|---|---|
+| D-018 | PlatinumBridge's approved long-term direction is a universal modular Paper gameplay platform for multiple Minecraft server styles, delivered as one plugin with shared services and independently configurable modules/features. | Confirmed |
+| D-019 | The V2 Universal Platform Plan is the approved feature catalogue; the V2 Phases and Batches document is the forward delivery plan. Historical batches remain unchanged as implementation evidence. | Confirmed |
+| D-020 | The 5 Sleeves is on hold and excluded from the universal V2 requirements. Existing prototype code may be preserved safely but is not to be expanded under this roadmap unless separately reopened. | Confirmed |
+| D-021 | Prefer native gameplay systems, with optional adapters for specialist providers and content packs for developer-authored content. External infrastructure should remain external where appropriate. | Confirmed |
+| D-022 | Support server profiles for Survival, SMP, RPG/MMO, towns/nations, factions, hardcore/seasonal, prison, skyblock/OneBlock, creative, minigames and custom hybrids. Profiles are presets, not separate codebases. | Confirmed |
+| D-023 | Modules/features must support dependency-aware enable/disable, permissions, readiness reasons, safe persistence/recovery, performance budgets and acceptance criteria. Disabled features should not leave unnecessary listeners, tasks, menus or dead actions. | Confirmed |
+| D-024 | Nether Star remains the primary player hub; NPCs, signs, commands and physical locations are optional alternative access methods. Spawn may be a starter village, custom build or natural survival start. | Confirmed |
+| D-025 | Platinum Wayfinder is an approved roadmap concept: record discovered regions/biomes, allow destinations to be unlocked, then allow return travel for earned in-game currency, with distinct Nether/End progression and safety rules. | Confirmed |
+| D-026 | Reuse Minecraft's vanilla structures, bosses, resources and collection loops for repeatable quests, events, contracts, progression and community activities while preserving vanilla behaviour by default. | Confirmed |
+| D-027 | Lite/Pro is only a possible future edition model. Commercial split, licensing, payments and feature locks remain undecided and are not authorised for implementation. Essential survival and basic RPG should not be paywalled. | Confirmed direction; commercial details deferred |
+| D-028 | Continue V2 documentation and planning on the existing active branch. No merge, deployment, MineKeep installation, live configuration/data change or release is authorised by the V2 checkpoint. | Confirmed |
+
+**Supersession note:** D-012 through D-015 above record an earlier plan to include The 5 Sleeves as an optional profile/content pack. That future-scope decision is superseded by D-020. Historical records are retained for traceability; do not treat them as current V2 scope.
