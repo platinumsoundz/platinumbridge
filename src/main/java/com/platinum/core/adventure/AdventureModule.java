@@ -254,7 +254,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         event.setCancelled(true);
         org.bukkit.inventory.ItemStack heldItem = event.getHand() == EquipmentSlot.HAND
                 ? player.getInventory().getItemInMainHand() : player.getInventory().getItemInOffHand();
-        if (heldItem != null && heldItem.getType() == Material.NAME_TAG) {
+        if (enabled("pets.enabled") && heldItem != null && heldItem.getType() == Material.NAME_TAG) {
             renameCompanion(player, tameable, event.getHand(), heldItem);
             return;
         }
