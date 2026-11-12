@@ -197,3 +197,12 @@ The reward-source pass confirmed overlapping Native Skills and Profession-linked
 The audit now records the current reward transaction owners (`RewardTransactionLedger`, `ProfileRewardTransaction`, profile autosave/session-save, direct staff save/rollback and Guild progression), plus anti-farm gaps and a proposed shared reward-source registry. See [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md).
 
 **Phase 2 estimate:** 30% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
+
+
+### Phase 2 XP currency and derived-stat consumer update (2026-11-12)
+
+Vehicle race completion awards vanilla Minecraft XP through Bukkit `Player.giveExp` (default 25, configurable 1–250), while Forge upgrade costs consume Platinum XP. These are separate progression currencies and player-facing messages/configuration must label them clearly.
+
+Additional bounded inspection found that combat uses weapon, armour-set and elemental modifiers; Survival maintains its own 0–100 stamina pool; movement abilities check the separate Agility skill and charge that stamina pool; and no CharacterBuildService-derived health, stamina, damage, defence, mining-speed or gathering-yield consumer was found in the inspected paths. The full repository-wide absence of consumers is not claimed.
+
+**Phase 2 estimate:** 32% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
