@@ -57,7 +57,7 @@ final class MarketplaceLedger {
     MarketplaceLedger(Path file) throws IOException {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         Path backup = backupPath();
-        if (!isSafePath(this.file) || !isSafePath(backup)
+        if (!isSafeParentPath(this.file) || !isSafePath(backup)
                 || !isSafePath(temporaryPath()) || !isSafePath(backupTemporaryPath())
                 || !isSafePath(restoreTemporaryPath())) {
             throw new IOException("Marketplace storage paths are unsafe.");
@@ -149,6 +149,18 @@ final class MarketplaceLedger {
                 if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
             }
             first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
             current = current.getParent();
         }
         return true;
