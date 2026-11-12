@@ -33,11 +33,11 @@
 
 ## Historical roadmap notes — 2026-11-10 (superseded where they conflict with the Owner continuation update above)
 
-- The four-phase, 24-batch plan is now documented in [PHASED_BUILD_ROADMAP.md](PHASED_BUILD_ROADMAP.md); [ROADMAP.md](../ROADMAP.md) links to it as the canonical delivery plan.
+- The 24-batch `PHASED_BUILD_ROADMAP.md` is historical and superseded. The current authority is the 28-batch `ROADMAP_REBASELINE_2026-11-10.md`, now updated for the Owner's 2026-11-12 source-only continuation.
 - Phase 1 Batches 0–8 are source-scope complete only. No clean build, full test run, verified JAR, Paper boot or Java/Bedrock acceptance is recorded.
 - Latest available Gradle run 42778043519 and source-triggered Maven run 42778444752 (followed by documentation-triggered Maven run 42778562551) failed before any job steps were exposed; the latest inspected job returned an empty step list and its log artifact was unavailable (404). No compiler/test result or artifact exists. Treat this as runner/setup failure, not evidence of a source failure.
 - Batch 9 source scope is complete: Adventure/Vehicle typed config and parent-child toggle safety; module-vs-feature readiness diagnostics; spawn-village bounds, saved-destination and hazard checks; diagnostics permission/null hardening; static 44-page dispatch audit; Adventure status-card click feedback. A real build/JAR and disposable Paper boot remain open release gates.
-- The canonical phase map is: Phase 1 Batches 0–8; Phase 2 ordinary PlatinumSurvival Batches 9–16; Phase 3 isolated The 5 Sleeves Batches 17–20; Phase 4 scale/operations/release Batches 21–23. Batch 15 is source-complete; Batch 14 remains on hold; Batch 16 is next.
+- Current 28-batch map: Phase 1 verification/stabilisation Batches 17–19; Phase 2 cross-platform/migration Batches 20–21; Phase 3 The 5 Sleeves Batches 22–25; Phase 4 scale/operations/release Batches 26–28. Batch 14 was reopened on 2026-11-12; Batch 15/16 remain source-complete.
 - Historical Owner roadmap decision (2026-11-10): Batch 14 was ON HOLD at that checkpoint. The Owner explicitly reopened it on 2026-11-12; see the current continuation update and [Batch 14 Progress](BATCH_14_PROGRESS.md). Batch 15 — Quests, exploration, dungeons and activity content — is source-complete for its initial engine/content scope; see [BATCH_15_PROGRESS.md](BATCH_15_PROGRESS.md) and [BATCH_15_COMPLETION.md](BATCH_15_COMPLETION.md). Batch 16 is the next source batch. Keep Batch 12/13/15 verification as separate release gates; do not claim any passed.
 - Keep working on `feature/standalone-core`. No merge, release, production setting change, MineKeep deployment, player-data migration or legacy-plugin removal is authorised.
 
