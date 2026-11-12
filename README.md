@@ -37,15 +37,13 @@ PlatinumBridge is intended to become a reusable game platform for multiple Minec
 
 ## Repository notes
 
-The current repository contains an existing Java plugin and mechanics/integration code. It has both Gradle and Maven descriptors, a Gradle wrapper configured for 9.6.1, a Java 21 / Paper 1.20.1 Gradle target, a plugin descriptor with hard dependencies on AuraSkills and PlaceholderAPI, a Node-oriented hourly workflow, and a tracked `server/` directory plus numerous JARs under `libs/`.
+The default-branch audit recorded an older Gradle configuration targeting Paper API 1.20.1 and Java 21. The current build-foundation branch has since moved to Paper API `26.1.2.build.+` and Java 25, while retaining the Gradle 9.6.1 wrapper. These are observed branch configurations, not a verified compatibility promise. The repository also retains a Maven descriptor, local JARs under `libs/`, and tracked server material; none should be removed or rewritten as part of build validation.
 
-Gradle is the **intended authoritative build path**, pending a reproducible build and dependency audit. The Maven descriptor is retained for now because it declares a different dependency set and has not been proven redundant. The current Paper/Java versions are repository settings, not a verified compatibility promise.
-
-These are **audit findings and readiness tasks**, not permission to delete or rewrite anything. See the [Start Guide](docs/START_HERE.md), [Decision Register](docs/DECISION_REGISTER.md) and [Build and Fresh Server Plan](docs/BUILD_AND_FRESH_SERVER_PLAN.md).
+Gradle is the **intended authoritative build path**, pending a reproducible build and dependency audit. The Maven descriptor is retained because it declares a different dependency set and has not been proven redundant. See [Batch 1B Build Validation](docs/BATCH_1B_BUILD_VALIDATION.md) for the current branch baseline and the evidence required before source repairs.
 
 ## Build and release
 
-A dedicated Gradle Paper build workflow has been added on the build-foundation branch. It deliberately runs the current Gradle baseline (compile, tests and package) so existing failures are visible. A green workflow is not yet a production release: the Paper/Java target, dependencies, tests and fresh-server integration still need verification.
+A dedicated Gradle Paper build workflow has been added on the build-foundation branch. It runs the Gradle wrapper to compile, test and package the plugin, and attempts to preserve diagnostics and artifacts. A green workflow is not yet a production release: the Paper/Java target, dependencies, tests and fresh-server integration still need verification.
 
 Do not install the artifact on MineKeep until the Owner explicitly approves a tested release.
 
