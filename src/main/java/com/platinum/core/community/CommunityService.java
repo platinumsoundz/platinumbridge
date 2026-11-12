@@ -37,7 +37,7 @@ import java.util.UUID;
 
 /** Durable social, guild, moderation and mailbox services. */
 public final class CommunityService implements Listener {
-    public record Mail(String from,String subject,String body,long sentAt,boolean read) { }
+    public record Mail(String id,String from,String subject,String body,long sentAt,boolean read) { }
     public record GuildInfo(UUID id,String name,int level,long xp,String role,long nextLevelXp) { }
     public record GuildChallenge(String id,String title,String description,String objective,String period,long target,long rewardXp) { }
     public record GuildChallengeState(GuildChallenge challenge,long progress,boolean completed) { }
@@ -726,7 +726,7 @@ public final class CommunityService implements Listener {
         if(old.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-mailbox-size",50))))return false;
         List<Map<String,Object>> messages=new ArrayList<>();
         for(Map<?,?> row:old){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));messages.add(copy);}
-        Map<String,Object> message=new java.util.LinkedHashMap<>();message.put("from",actor.getUniqueId().toString());
+        Map<String,Object> message=new java.util.LinkedHashMap<>();message.put("id",UUID.randomUUID().toString());message.put("from",actor.getUniqueId().toString());
         message.put("subject",cleanSubject);message.put("body",cleanBody);message.put("sent-at",System.currentTimeMillis());message.put("read",false);
         messages.add(message);y.set(path,messages);
         boolean saved = save(y,actor,"community.mail.send",recipient.toString());
@@ -738,20 +738,38 @@ public final class CommunityService implements Listener {
     }
     public synchronized List<Mail> inbox(UUID recipient){
         List<Mail> result=new ArrayList<>();
-        for(Map<?,?> row:load().getMapList("mail."+recipient)){
+        List<Map<?,?>> rows=load().getMapList("mail."+recipient);
+        for(int index=0;index<rows.size();index++){
+            Map<?,?> row=rows.get(index);
             Object from=row.get("from"),subject=row.get("subject"),body=row.get("body"),time=row.get("sent-at"),read=row.get("read");
-            if(from instanceof String f&&subject instanceof String s&&body instanceof String b)
-                result.add(new Mail(f,s,b,time instanceof Number n?n.longValue():0L,Boolean.TRUE.equals(read)));
+            if(from instanceof String f&&subject instanceof String s&&body instanceof String b){
+                Object rawId=row.get("id");
+                String id=rawId instanceof String value&&!value.isBlank()?value:legacyMailId(recipient,index,row);
+                result.add(new Mail(id,f,s,b,time instanceof Number n?n.longValue():0L,Boolean.TRUE.equals(read)));
+            }
         }
         return List.copyOf(result);
     }
-    public synchronized boolean markMailRead(Player actor,int index){
-        if(actor==null)return false;
+    public synchronized boolean markMailRead(Player actor,String messageId){
+        if(actor==null||messageId==null||messageId.isBlank())return false;
         YamlConfiguration y=copy();String path="mail."+actor.getUniqueId();List<Map<?,?>> rows=y.getMapList(path);
-        if(index<0||index>=rows.size())return false;
         List<Map<String,Object>> updated=new ArrayList<>();
-        for(Map<?,?> row:rows){Map<String,Object> copy=new java.util.LinkedHashMap<>();row.forEach((k,v)->copy.put(String.valueOf(k),v));updated.add(copy);}
-        updated.get(index).put("read",true);y.set(path,updated);return save(y,actor,"community.mail.read",Integer.toString(index));
+        boolean found=false;
+        for(int index=0;index<rows.size();index++){
+            Map<?,?> row=rows.get(index);Map<String,Object> value=new java.util.LinkedHashMap<>();
+            row.forEach((k,v)->value.put(String.valueOf(k),v));
+            Object rawId=value.get("id");
+            String id=rawId instanceof String stored&&!stored.isBlank()?stored:legacyMailId(actor.getUniqueId(),index,row);
+            if(id.equals(messageId)){value.put("id",id);value.put("read",true);found=true;}
+            updated.add(value);
+        }
+        if(!found)return false;
+        y.set(path,updated);return save(y,actor,"community.mail.read",messageId);
+    }
+    private String legacyMailId(UUID recipient,int index,Map<?,?> row){
+        String seed=recipient+":"+index+":"+row.get("from")+":"+row.get("sent-at")+":"
+                +row.get("subject")+":"+row.get("body");
+        return UUID.nameUUIDFromBytes(seed.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
     }
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private static void addUnique(YamlConfiguration y,String path,String value){List<String> list=new ArrayList<>(y.getStringList(path));if(!list.contains(value))list.add(value);y.set(path,list);}
