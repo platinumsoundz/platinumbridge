@@ -148,3 +148,11 @@ The next full build is deliberately held until source consolidation is complete.
 - P2: deferred roadmap, not a first-build blocker.
 - Build/tests/JAR/runtime: **not run as part of this source pass**.
 - Live MineKeep: untouched; no deployment or configuration changes authorised.
+
+
+### P0 source progress — spawn arrival safety
+
+- **Implemented (unverified):** spawn destination validation rejects NaN/infinite coordinates and positions without room for a floor block plus two clear arrival blocks inside world height.
+- **Implemented (unverified):** validation checks that the destination chunk is already loaded before reading its blocks. A configured spawn check must not force-load terrain.
+- **Test source added:** ordinary safe coordinates, non-finite coordinates, lower/upper world-height edges and invalid height ranges.
+- **Not verified:** no test task, build, Paper runtime or player teleport acceptance was run. This remains inside the source-first hold.
