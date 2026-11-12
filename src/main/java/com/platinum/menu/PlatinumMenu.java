@@ -1343,7 +1343,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "market" -> {if(moduleEnabled("shop")&&moduleEnabled("economy"))openShop(player);else player.sendMessage(legacy(NamedTextColor.YELLOW, "")+"The village market is not available yet.");}
             case "blacksmith" -> {if(moduleEnabled("forge"))openForge(player);else player.sendMessage(legacy(NamedTextColor.YELLOW, "")+"The blacksmith is not available yet.");}
             case "adventurers_guild" -> openCommunity(player);
-            case "stable" -> player.sendMessage(legacy(NamedTextColor.YELLOW, "")+"The stable is reserved for the upcoming mount and vehicle systems.");
+            case "stable" -> openCompanions(player);
             default -> player.sendMessage(legacy(NamedTextColor.GRAY, "")+"This village character has no service assigned.");
         }
     }
@@ -2039,14 +2039,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final String[] ADVENTURE_SETTING_PATHS = {
             "core.adventure.enabled", "core.adventure.bestiary.enabled",
             "core.adventure.pets.enabled", "core.adventure.exploration.enabled",
-            "core.adventure.activities.enabled", "core.vehicles.enabled",
-            "core.vehicles.garage.enabled", "core.vehicles.racing.enabled"
+            "core.adventure.activities.enabled", "core.adventure.pets.stable.enabled",
+            "core.vehicles.enabled", "core.vehicles.garage.enabled", "core.vehicles.racing.enabled"
     };
     private static final String[] ADVENTURE_SETTING_LABELS = {
             "Adventure Systems", "Bestiary", "Companion Pets", "Biome Exploration",
-            "Wildlife Activities", "Vehicles", "Vehicle Garage", "Checkpoint Racing"
+            "Wildlife Activities", "Companion Stable", "Vehicles", "Vehicle Garage", "Checkpoint Racing"
     };
-    private static final int[] ADVENTURE_SETTING_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17};
+    private static final int[] ADVENTURE_SETTING_SLOTS = {10, 11, 12, 13, 14, 18, 15, 16, 17};
 
     private void openAdventureSettings(Player player) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) return;
