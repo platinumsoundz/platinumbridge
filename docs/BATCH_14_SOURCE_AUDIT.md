@@ -3,7 +3,7 @@
 **Audit date:** 2026-11-12  
 **Audited branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Audited base:** `feature/standalone-core` at `df4eee82d1bb5cf4db149472f22bf03a6f138f88`  
-**Status:** Source audit completed; implementation remains open. Build and runtime verification remain intentionally paused.
+**Status:** Supported first source slice implemented; advanced extensions explicitly deferred. Build and runtime verification remain intentionally paused.
 
 ## Evidence reviewed
 
