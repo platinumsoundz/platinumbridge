@@ -9,7 +9,7 @@
 ### Guild treasury
 - `GuildBankService` transfers between the player's wallet and a deterministic guild treasury account through the native economy transfer journal.
 - Deposits require guild membership; withdrawals recheck the current guild role and allow only owners/officers.
-- The menu previously generated a fresh random transaction ID for every click, so repeated clicks could become separate transfers. It now uses a deterministic five-second action key based on member, operation and amount. Same-action repeat clicks within that window reuse the same economy journal key.
+- The menu previously generated a fresh random transaction ID for every click, so repeated clicks could become separate transfers. It now uses a deterministic five-second action key based on guild, member, operation and amount. Same-action repeat clicks within that window reuse the same economy journal key.
 - Added `GuildBankServiceTest` coverage for repeat-click keys and distinct operations/amounts/members/windows. Tests are not executed.
 
 ### Community persistence
