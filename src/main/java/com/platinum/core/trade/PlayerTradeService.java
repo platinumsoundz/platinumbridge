@@ -593,9 +593,16 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
             var meta = delivery.getItemMeta();
             meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, offer.id());
             delivery.setItemMeta(meta);
+            if (!canFit(player.getInventory(), List.of(delivery))) {
+                player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for enough inventory space.");
+                continue;
+            }
             Map<Integer, ItemStack> leftovers = player.getInventory().addItem(delivery);
             if (!leftovers.isEmpty()) {
-                player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for inventory space.");
+                // Bukkit may partially insert a stack. Remove any marked fragment
+                // before retrying so the durable offer remains all-or-nothing.
+                removeItem(player, deliveryKey, offer.id());
+                player.sendMessage(LEGACY_YELLOW + "A trade item is waiting for enough inventory space.");
                 continue;
             }
             markTradeDelivered(offer.id(), player);
