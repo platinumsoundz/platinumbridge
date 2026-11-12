@@ -372,3 +372,106 @@ Each has a distinct purpose, but Phase 2 must define one shared reward contract 
 ### Updated Phase 2 estimate
 
 **Phase 2 progress estimate: 20%.** The source inventory now includes the main overall-XP award families and their distinct transaction paths. Full source reconciliation, derived-stat consumer tracing, attribute/class/build design and complete acceptance mapping remain open.
+
+
+## 11. Follow-up source pass — derived attributes, UI, tests and catalogue consistency
+
+### Derived attribute values and actual gameplay consumers
+
+Source: `core/profile/CharacterBuildService.java`
+
+The current derived-stat calculation starts from:
+- Health: 20
+- Stamina: 100
+- Mining speed: 1.0
+- Gathering yield: 1.0
+- Damage: 1.0
+- Defence: 0.0
+
+It adds skill-level contributions:
+- Defense skill -> defence.
+- Agility skill -> stamina.
+- Mining skill -> mining speed.
+- Farming and Foraging skills -> gathering yield.
+
+It adds build-node and specialisation bonuses. These are calculations over the profile and are returned as a `DerivedAttributes` snapshot.
+
+The character-build menu displays these six values. The menu is therefore a confirmed presentation consumer.
+
+### Gameplay consumer trace performed
+
+The following sources were inspected for calls to the character-build service or consumption of its derived attributes:
+- `core/combat/CombatService.java`
+- `core/combat/CombatModule.java`
+- `core/combat/PlatinumSwordDamageModifier.java`
+- `core/combat/ArmorSetDamageModifier.java`
+- `core/combat/ElementalDamageModifier.java`
+- `core/profession/ProfessionModule.java`
+- `core/profession/GatheringChainService.java`
+- `core/survival/SurvivalModule.java`
+- `core/ability/AbilityService.java` and `AbilityModule.java`
+- `core/forge/ForgeTransactionService.java` and `ForgeModule.java`
+- `core/ui/HudModule.java`
+
+**Finding:** no runtime gameplay consumption of the six CharacterBuildService-derived values was found in these inspected paths. The combat pipeline currently applies its registered sword, armour-set and elemental modifiers; profession gathering and rewards use their own configuration and cooldown rules; survival stamina and health systems use their own profile/configuration values. The HUD displays level, XP, agility skill level and survival resources, but not the derived character-build values.
+
+This is a bounded source inspection, not proof that no consumer exists anywhere in the repository. The next pass must search every remaining gameplay and legacy mechanic source before finalising the consumer matrix.
+
+### Required attribute integration contract
+
+Do not directly change Bukkit attributes from the menu or duplicate formulas in individual modules. Phase 2 should define a shared, read-only character-stat provider that:
+- Resolves the current profile and active build consistently.
+- Exposes named base, additive and multiplicative values with clear units.
+- Defines whether each stat is a flat amount, percentage, multiplier, cap or rating.
+- Has one authoritative formula and explicit bounds.
+- Is consumed by combat, survival, gathering, crafting and movement through small optional adapters.
+- Has no effect when Character Builds or the relevant feature is disabled.
+- Does not silently overwrite vanilla attributes or third-party modifiers.
+- Is refreshed safely after level-up, skill-up, build unlock, specialisation change, respec, profile load and relevant equipment change.
+- Has a clear policy for temporary buffs/debuffs stacking with permanent build stats.
+
+Initial intended mapping (design proposal only):
+| Derived stat | Intended gameplay owner | Intended effect to define |
+|---|---|---|
+| Health | Survival/character vitals | Maximum health and/or survivability; avoid changing current health unexpectedly |
+| Stamina | Survival/abilities | Maximum stamina and/or action-cost efficiency |
+| Mining speed | Gathering | Break-time modifier with tool, block and world restrictions |
+| Gathering yield | Gathering/professions | Additional yield chance or amount, with anti-farm and drop-safety rules |
+| Damage | Combat | Outgoing damage modifier, with PvP/boss/weapon caps |
+| Defence | Combat/survival | Incoming damage reduction or defence rating, with strict caps |
+
+These are not approved balance values; they are the consumers that need to be designed and connected.
+
+### Test-source coverage review
+
+Test files are present for:
+- Overall XP curves, exact level boundaries, setting level, invalid XP/levels and maximum-level snapshots.
+- Independent skill curves, exact long counters, invalid skills/XP and maximum-level snapshots.
+- Character build point milestones, prerequisites, one-time specialisation, confirmed respec, derived-stat arithmetic, prestige milestone and build snapshot restoration.
+- Profession catalogue, XP/level changes, active-job bonus and invalid awards.
+- Leaderboard ranking, privacy opt-out and combined skill/profession totals.
+- Profile-level quest/challenge reward transaction duplicate claims and save-failure rollback.
+- Reward transaction ledger recovery, duplicate prevention, malformed data and manual reconciliation.
+
+These test sources provide useful unit-level acceptance foundations. They do **not** prove tests have passed, because no tests were run. The inspected suite also does not establish complete integration coverage for:
+- Duplicate XP from overlapping Bukkit event listeners.
+- Skill catalogue/configuration mismatch.
+- Missing reward-ledger service at runtime.
+- Derived attributes affecting actual combat/survival/gathering behaviour.
+- Prestige repeat cycles.
+- Offline leaderboard loading and privacy.
+- Full profile restart and Java/Bedrock player journeys.
+
+### Skill and profession catalogue reconciliation
+
+The default skill catalogue has 11 IDs. The leaderboard's fixed skill list also has 11 IDs, but it is maintained separately from the configured skill catalogue.
+
+The profession progression service has a default catalogue of 12 IDs, while the leaderboard's fixed profession list contains 11 IDs. This means at least one default profession is omitted from the combined-profession leaderboard. Both metric lists should be derived from the authoritative active catalogue, rather than maintained as independent hard-coded lists.
+
+The same principle should apply to future class, subclass, attribute, ability and build content: one validated definition source, consumed by gameplay, UI, persistence migration and leaderboards.
+
+### Updated Phase 2 status
+
+**Phase 2 progress estimate: 25%.** The source audit now covers the main progression reward families, their transaction paths, derived-stat calculations, selected gameplay consumers, menu/HUD presentation, catalogue discrepancies and the existing unit-test source coverage.
+
+Still open: repository-wide consumer search, complete reward ownership and anti-farm matrix, final attribute model, configurable skill/build definitions, classes/subclasses, prestige/overflow policy, offline leaderboard policy, complete player journey and acceptance mapping. No builds or tests were executed.
