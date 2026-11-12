@@ -20,6 +20,7 @@ Experience thresholds start at 100 XP for level 2 and increase by 50 XP for each
 
 - Level 5: Efficiency I for mining tools, Sharpness I for swords, Power I for bows, Quick Charge I for crossbows, or Protection I for compatible armour.
 - Level 10: Unbreaking I, when compatible and not already present.
+- Pickaxe mastery increases experience dropped by eligible mined blocks by 1% per level, capped at 20%. Player-placed blocks do not receive this bonus.
 - Weapon mastery increases melee damage by 0.5% per level, capped at 10%.
 - Armour mastery reduces incoming damage by 0.1% per level per equipped piece, capped at 2% per piece and 8% total.
 - Mastered equipment has a chance to prevent one durability point of damage, increasing by 2 percentage points per level. At the default level-20 cap this reaches 40%; the configurable hard cap is 50%.
