@@ -25,7 +25,7 @@ GitHub returned 13 branches:
 
 **Important:** Branch existence does not mean that a branch has been merged. The working source branch is not merged into `feature/standalone-core` or `master`.
 
-At the audit point, `work/batch-14-and-source-backlog-2026-11-12` compared with `feature/standalone-core` as **526 commits ahead, 0 behind**. This is a large consolidated source delta, not a routine small PR.
+At the latest comparison, `work/batch-14-and-source-backlog-2026-11-12` compared with `feature/standalone-core` as **536 commits ahead, 0 behind** (working head `6c3c42b84154a97b3c8163ab9ac3bb27572f558b`). This is a large consolidated source delta, not a routine small PR.
 
 ## Open pull requests
 
