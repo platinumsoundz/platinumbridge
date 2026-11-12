@@ -9,7 +9,7 @@ The menu enum and central `onInventoryClick` switch currently contain 52 pages a
 | Page | Dispatch / action handler |
 |---|---|
 | MAIN | `handleMainClick` |
-| ADVENTURE | `handleAdventureClick` |
+| ADVENTURE | `handleAdventureClick` — Bestiary/Exploration status cards, Companion Roster, starter minecart claim/deploy, nearby minecart storage and back navigation |
 | COMPANIONS | `handleCompanionsClick` |
 | ADVENTURE_SETTINGS | `handleAdventureSettingsClick` |
 | HUD_SETTINGS | `handleHudSettingsClick` |
