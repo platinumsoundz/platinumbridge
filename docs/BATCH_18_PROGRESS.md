@@ -1,7 +1,7 @@
 # Batch 18 — Player/staff journeys and UI acceptance
 
-**Status:** first source-hardening slice committed; full journey audit and runtime acceptance remain open.  
-**Branch:** `feature/standalone-core`  
+**Status:** source-level menu/permission audit completed for the current slice; remaining action review and runtime acceptance remain open.  
+**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Start date:** 2026-11-10
 
 ## Objective
@@ -44,7 +44,7 @@ On failure, the GUI reports that the previous in-memory values were restored; if
 
 ## Remaining journey audit
 
-- Walk all 51 menu pages and every visible action.
+- The current static enum-to-dispatch comparison covers **52/52** menu pages; see [Batch 18 Source Audit](BATCH_18_SOURCE_AUDIT.md) and [Menu Action Matrix](MENU_ACTION_MATRIX.md). The matrix still needs player click-through acceptance.
 - Check page sizes, slot bounds, pagination, back/close paths and stale payload handling.
 - Test access-star protection against drop, shift-click, cursor swaps, offhand swaps, container movement and death.
 - Recheck every action's permission at click/action time, not only when the page opens.
@@ -61,11 +61,21 @@ On failure, the GUI reports that the previous in-memory values were restored; if
 | Source changes | Committed |
 | Focused tests | Added; not executed on current head |
 | Full Gradle clean build/test | Not run on current head |
-| 51-page static dispatch audit | Prior static audit: 51/51; needs fresh regression review |
+| 52-page static dispatch audit | 52/52 source dispatch cases recorded; runtime click-through remains open |
 | Live Java client journey | Not run |
 | Bedrock journey | Batch 20 |
 | MineKeep changes | None; no deployment or restart |
 
 ## Next
 
-Continue the source audit of staff/player journeys and fix concrete defects found. Then Batch 19 covers persistence, economy and legacy coexistence drills. Batch 14 vehicles/companions remain on hold.
+Continue the source audit of staff/player journeys and fix concrete defects found. Then Batch 19 covers persistence, economy and legacy coexistence drills. Batch 14 was reopened by the Owner on 2026-11-12 and is being completed in parallel on the approved working branch.
+
+## Current source-audit update — 2026-11-12
+
+- All 52 declared menu pages have central dispatch cases; the exact page/route inventory is in `MENU_ACTION_MATRIX.md`.
+- The Nether Star access item remains permission-free for ordinary players. Staff destinations and staff actions recheck their own capabilities.
+- Added/recorded access-star protections for death, respawn, drop, drag, inventory movement, hopper pickup and cursor/hotbar/offhand swap paths; `/menu` remains the full-inventory fallback.
+- Nested feature-toggle checks resolve parent ancestry recursively; disabling a parent clears descendants.
+- Added `AtomicConfigStore` and focused tests for validated current config, safe backup rotation and atomic replacement. Tests are unexecuted.
+- The detailed action-boundary review is in `BATCH_18_SOURCE_AUDIT.md`. Bestiary and exploration remain honest read-only summaries; advanced actions must stay disabled/Coming Soon until implemented.
+- Build, tests, GUI click-through, Paper runtime, Java/Bedrock and MineKeep acceptance remain paused.
