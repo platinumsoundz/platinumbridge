@@ -67,6 +67,16 @@ public final class EquipmentMasteryService implements Listener {
         return Math.min(Math.max(0.0D, maximum), Math.max(0, level) * Math.max(0.0D, perLevel));
     }
 
+    public double progressPercent(Progress progress) {
+        if (progress == null) return 0.0D;
+        if (progress.level() >= maximumLevel()) return 100.0D;
+        long levelStart = totalXpForLevel(progress.level(), baseXp(), incrementXp(), maximumLevel());
+        long required = progress.nextLevelAt() - levelStart;
+        if (required <= 0L) return 100.0D;
+        long earned = Math.max(0L, progress.experience() - levelStart);
+        return Math.min(100.0D, earned * 100.0D / required);
+    }
+
     public double weaponDamageBonus(Progress progress) {
         if (progress == null || (progress.category() != Category.SWORD && progress.category() != Category.AXE)) return 0.0D;
         return boundedBonus(progress.level(),
