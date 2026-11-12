@@ -22,6 +22,13 @@ public final class VehicleGarageRules {
         return ownerOnline && vehicleFound && destinationLoaded && destinationSafe;
     }
 
+    public static boolean mayStore(boolean garageEnabled, boolean owner, boolean vehicleFound,
+                                    boolean vehicleEmpty, boolean sameWorld, boolean nearby,
+                                    boolean chunkLoaded) {
+        return garageEnabled && owner && vehicleFound && vehicleEmpty
+                && sameWorld && nearby && chunkLoaded;
+    }
+
     public static boolean shouldRemoveLoadedEntity(String state, UUID storedEntityId,
                                                    UUID loadedEntityId) {
         return !"deployed".equalsIgnoreCase(state) || storedEntityId == null
