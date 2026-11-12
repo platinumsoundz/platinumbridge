@@ -21,4 +21,10 @@ public final class VehicleGarageRules {
                                     boolean destinationLoaded, boolean destinationSafe) {
         return ownerOnline && vehicleFound && destinationLoaded && destinationSafe;
     }
+
+    public static boolean shouldRemoveLoadedEntity(String state, UUID storedEntityId,
+                                                   UUID loadedEntityId) {
+        return !"deployed".equalsIgnoreCase(state) || storedEntityId == null
+                || loadedEntityId == null || !storedEntityId.equals(loadedEntityId);
+    }
 }
