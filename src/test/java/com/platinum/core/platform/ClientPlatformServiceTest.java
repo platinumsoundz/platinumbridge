@@ -70,7 +70,7 @@ class ClientPlatformServiceTest {
         ClientPlatformService service = new ClientPlatformService();
         service.registerProvider(provider("Geyser", ClientPlatform.BEDROCK));
 
-        assertEquals(java.util.List.of("geyser"), service.providerIds());
+        assertEquals(java.util.List.of("Geyser"), service.providerIds());
         assertThrows(IllegalArgumentException.class,
                 () -> service.registerProvider(provider("GEYSER", ClientPlatform.BEDROCK)));
         assertThrows(IllegalArgumentException.class,
