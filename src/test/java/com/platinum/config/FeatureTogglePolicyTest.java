@@ -25,6 +25,8 @@ class FeatureTogglePolicyTest {
         assertFalse(FeatureTogglePolicy.isBlocked(config, "core.dungeons.arena.enabled"));
         config.set("core.adventure.enabled", true);
         assertFalse(FeatureTogglePolicy.isBlocked(config, "core.adventure.pets.enabled"));
+        config.set("core.adventure.pets.enabled", false);
+        assertTrue(FeatureTogglePolicy.isBlocked(config, "core.adventure.pets.stable.enabled"));
         assertFalse(FeatureTogglePolicy.isBlocked(config, "core.adventure.enabled"));
     }
 
