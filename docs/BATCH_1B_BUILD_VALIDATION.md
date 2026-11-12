@@ -61,8 +61,10 @@ If GitHub Actions again fails before exposing usable steps or artifacts, reprodu
 |---|---:|---|---|
 | Gradle Paper plugin build | [43187951650](https://github.com/platinumsoundz/platinumbridge/actions/runs/43187951650) | Failed on attempts 1 and 2 | `runner_id: 0`, blank runner name, no steps/logs |
 | Automated roadmap build | [43187951739](https://github.com/platinumsoundz/platinumbridge/actions/runs/43187951739) | Failed | No steps/logs |
+| Gradle Paper plugin build (after cleanup) | [43188944084](https://github.com/platinumsoundz/platinumbridge/actions/runs/43188944084) | Failed | `runner_id: 0`, blank runner name, zero steps |
+| Automated roadmap build (after cleanup) | [43188944207](https://github.com/platinumsoundz/platinumbridge/actions/runs/43188944207) | Failed | `runner_id: 0`, blank runner name, zero steps |
 
-The Gradle job was retried once. It failed again in approximately three seconds with no runner assigned. GitHub's job-log download returned `404 BlobNotFound`. This points to a GitHub Actions execution/runner availability problem before the build steps start; it is **not evidence of a Gradle or Java source error**.
+The Gradle job was retried once and the workflow was triggered again after repository cleanup. Both attempts failed in approximately three seconds with no runner assigned. The roadmap workflow showed the same runnerless failure. The roadmap workflow has now been limited to its hourly schedule and manual dispatch so it no longer launches duplicate runs on every push and pull request. GitHub's job-log download returned `404 BlobNotFound`. This points to a GitHub Actions execution/runner availability problem before the build steps start; it is **not evidence of a Gradle or Java source error**.
 
 **Next diagnostic:** verify that Actions are enabled for this private repository and GitHub-hosted runners are permitted under Repository Settings → Actions → General. Once a runner can start, rerun this workflow. If repository Actions settings are already correct, investigate GitHub Actions service/runner availability before changing source.
 
