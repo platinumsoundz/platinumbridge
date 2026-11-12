@@ -84,3 +84,13 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - V2 initial checkpoint: 7e3e63a6a1443b075e989e9ee9643781d40e2296
 - V2 feature register: c5440a97d74b7145695056749485f13e2545b0c4
 - README, roadmap, handover, decision and source-gap reconciliation commits are on this same branch; no merge was performed.
+
+
+## V2-01 audit progress — 2026-11-12
+
+- Source audit Part 1 committed: `docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md`.
+- Feature register updated with source inventory evidence and audit state.
+- V2-01 remains IN PROGRESS; no feature-by-feature audit completion is claimed.
+- Current audit evidence baseline: 729 tracked files, 248 main Java files, 120 JUnit test classes, 33 registered modules.
+- Important finding: transitional legacy bootstrap systems remain outside the module registry; full feature isolation is not yet established.
+- No build/tests, Paper runtime, MineKeep changes, branch creation or merge performed.
