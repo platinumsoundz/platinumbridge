@@ -10,6 +10,7 @@ public enum AbilityResult {
     NO_PERMISSION,
     LOCKED,
     REQUIREMENTS_NOT_MET,
+    CANCELLED,
     ON_COOLDOWN,
     EXECUTION_FAILED
 }

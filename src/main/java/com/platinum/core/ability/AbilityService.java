@@ -1,6 +1,9 @@
 package com.platinum.core.ability;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import com.platinum.api.event.PlatinumAbilityPreActivateEvent;
+import com.platinum.api.event.PlatinumAbilityActivatedEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import com.platinum.Platinum;
 import com.platinum.core.profile.ProgressionUnlockService;
@@ -80,12 +83,38 @@ public final class AbilityService {
             if (!ability.canUse(player)) {
                 return AbilityResult.REQUIREMENTS_NOT_MET;
             }
+
+            PlatinumAbilityPreActivateEvent preEvent =
+                    new PlatinumAbilityPreActivateEvent(player, ability.id());
+            Bukkit.getPluginManager().callEvent(preEvent);
+            if (preEvent.isCancelled()) {
+                return AbilityResult.CANCELLED;
+            }
+
+            // Event listeners may have changed player state or ability eligibility.
+            if (!player.isOnline() || player.isDead()) return AbilityResult.PLAYER_UNAVAILABLE;
+            if (ability.permission() != null && !player.hasPermission(ability.permission())) {
+                return AbilityResult.NO_PERMISSION;
+            }
+            if (progressionUnlocks != null && progressionUnlocks.isLevelGated(ability.id())
+                    && !progressionUnlocks.isUnlocked(player, ability.id())) {
+                return AbilityResult.LOCKED;
+            }
+            if (!ability.canUse(player)) return AbilityResult.REQUIREMENTS_NOT_MET;
+
+            long activationTime = System.nanoTime();
+            long currentExpiry = cooldowns.getOrDefault(player.getUniqueId(), Collections.emptyMap())
+                    .getOrDefault(ability.id(), 0L);
+            if (currentExpiry > activationTime) return AbilityResult.ON_COOLDOWN;
+
             ability.execute(player);
             if (ability.cooldownMillis() > 0) {
                 long duration = ability.cooldownMillis() * 1_000_000L;
                 cooldowns.computeIfAbsent(player.getUniqueId(), ignored -> new LinkedHashMap<>())
-                        .put(ability.id(), now + duration);
+                        .put(ability.id(), activationTime + duration);
             }
+            Bukkit.getPluginManager().callEvent(
+                    new PlatinumAbilityActivatedEvent(player, ability.id(), ability.cooldownMillis()));
             return AbilityResult.ACTIVATED;
         } catch (RuntimeException exception) {
             plugin.getLogger().severe("Ability '" + ability.id() + "' failed for "

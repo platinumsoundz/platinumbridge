@@ -86,7 +86,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - **V2-04A (audit complete):** current module lifecycle, permissions, Bukkit events, public API and config contracts. See [V2-04A Platform Contract Audit](PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md).
 - **V2-04B (implemented-unverified):** added 13 domain-specific admin capability IDs mapped to the existing `platinum.admin` node; updated staff command gates; verified service-boundary enforcement for moderation, spawn editing, developer settings, ability activation and Atlas. See [V2-04B Authorization Audit](PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md).
 - **V2-04C (implemented-unverified):** registered versioned read-only `PlatinumApi` v1 through Bukkit ServicesManager; exposes immutable module/feature/progression snapshots and capability checks; preserves RewardProvider, LevelAPI and SkillsAPI. See [Public API v1](PLATINUMBRIDGE_PUBLIC_API_V1.md).
-- **V2-04D:** stable Bukkit custom domain events and extension lifecycle documentation (no second event bus).
+- **V2-04D (implemented-unverified):** added cancellable pre-activation and post-success ability events plus post-commit quest/challenge completion events. These use Bukkit's normal synchronous event bus; no second event system. See [Public API v1](PLATINUMBRIDGE_PUBLIC_API_V1.md).
 - **V2-04E:** typed config metadata, dependency consolidation and safe module-aware reload design.
 - **V2-04F:** developer documentation, sample extension and compatibility/acceptance tests.
 - Keep specialist permissions providers optional; never pretend Platinum's internal capabilities replace a mature external permissions platform unless full parity is deliberately delivered.

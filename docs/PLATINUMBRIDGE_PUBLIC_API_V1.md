@@ -57,3 +57,17 @@ Use the Bukkit server thread for integration calls that inspect player state, pe
 ## Future additions
 
 New read-only snapshots may be added in compatible minor releases. Mutating APIs, economy transactions, event contracts and extension registration require separate design, permission, lifecycle and compatibility review; they are not implied by v1.
+
+
+## Bukkit domain events (V2-04D)
+
+Public event classes are in `com.platinum.api.event` and use Bukkit's standard `PluginManager.registerEvents(...)` listener registration.
+
+| Event | Timing | Cancellable |
+|---|---|---|
+| `PlatinumAbilityPreActivateEvent` | After built-in checks, immediately before ability execution | Yes |
+| `PlatinumAbilityActivatedEvent` | After ability action succeeds and its cooldown is applied | No |
+| `PlatinumQuestCompletedEvent` | After the quest reward transaction commits | No |
+| `PlatinumChallengeCompletedEvent` | After the challenge reward transaction commits | No |
+
+All four are synchronous server-thread events. A cancelled pre-activation prevents the ability action and returns `AbilityResult.CANCELLED`. Ability permissions, progression unlocks, player availability and use requirements are rechecked after listeners run. Post-commit completion events are notifications only: they cannot cancel, reverse or repeat rewards. Event listeners should remain fast and must not perform blocking network or file work.

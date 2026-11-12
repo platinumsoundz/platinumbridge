@@ -11,6 +11,8 @@ import com.platinum.core.content.ContentId;
 import com.platinum.core.profile.PlayerProfileModule;
 import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.Bukkit;
+import com.platinum.api.event.PlatinumQuestCompletedEvent;
+import com.platinum.api.event.PlatinumChallengeCompletedEvent;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -151,6 +153,8 @@ public final class QuestService implements Listener {
                 p.setLongStatistic(progressKey,previousProgress);
                 return false;
             }
+            Bukkit.getPluginManager().callEvent(
+                    new PlatinumQuestCompletedEvent(player, q.id(), q.title(), q.rewardXp()));
             player.sendMessage(LEGACY_GOLD+"Quest complete: "+q.title()+"! "+LEGACY_GREEN+"+"+q.rewardXp()+" Platinum XP");
             notifyAchievement(player,reward.stagedValue());
             try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
@@ -269,6 +273,8 @@ public final class QuestService implements Listener {
             }
             AchievementGrant achievement=reward==null?null:reward.stagedValue();
             if(next>=challenge.target()){
+                Bukkit.getPluginManager().callEvent(new PlatinumChallengeCompletedEvent(
+                        player, challenge.id(), challenge.title(), challenge.period(), challenge.rewardXp()));
                 player.sendMessage(LEGACY_GOLD+"Challenge complete: "+challenge.title()+"! +"+challenge.rewardXp()+" Platinum XP");
                 notifyAchievement(player,achievement);
                 try{plugin.getCommunityModule().service().awardGuildXp(player,5L);}catch(RuntimeException ignored){}
@@ -391,6 +397,8 @@ public final class QuestService implements Listener {
             }
             AchievementGrant achievement=reward==null?null:reward.stagedValue();
             if(next>=q.target()){
+                Bukkit.getPluginManager().callEvent(
+                        new PlatinumQuestCompletedEvent(player, q.id(), q.title(), q.rewardXp()));
                 player.sendMessage(LEGACY_GOLD+"Quest complete: "+q.title()+"! "+LEGACY_GREEN+"+"+q.rewardXp()+" Platinum XP");
                 notifyAchievement(player,achievement);
                 try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}

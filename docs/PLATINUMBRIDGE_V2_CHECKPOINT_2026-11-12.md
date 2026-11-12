@@ -376,3 +376,8 @@ Added 13 domain-specific administrative capability IDs mapped to the existing `p
 ## V2-04C checkpoint — versioned public API
 
 Added API v1.0 in `com.platinum.api.PlatinumApi`, registered through Bukkit ServicesManager after module startup and unregistered before module shutdown. It returns immutable module/feature status snapshots, feature-enabled checks, named capability checks and read-only progression snapshots. Progression access is limited to self or `admin.progression.inspect`, requires an already-loaded profile and is server-thread-only; no profile I/O or mutation is exposed. Added API contract tests and public integration guide. Existing RewardProvider, LevelAPI and SkillsAPI remain available. Source implemented; build/test verification pending. Next: V2-04D stable Bukkit custom domain events.
+
+
+## V2-04D checkpoint — Bukkit domain events
+
+Added four public synchronous Bukkit events in `com.platinum.api.event`: cancellable pre-ability activation, successful ability activation, committed quest completion and committed challenge completion. Ability checks are repeated after cancellable listeners so a listener cannot leave stale permission/eligibility state. Quest/challenge events are post-commit notifications and cannot cancel or undo rewards. Added MockBukkit contract tests. No second event bus or new dependency. Source implemented; automated verification pending. Next: V2-04E typed configuration and safe reload contracts.
