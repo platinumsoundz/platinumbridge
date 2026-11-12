@@ -2,7 +2,7 @@
 
 **Review date:** 2026-11-12  
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
-**Latest reviewed head:** `b096f32c9fa74aee92a7d154cf43cfcc9408dd42`  
+**Latest reviewed head:** `0549f598cc1602d7cc699b7f6b5f60f229b5957b`  
 **Purpose:** Reconcile the master feature-gap register with the current source tree and define one consolidated source-completion target before the next full build.
 
 > **Owner scope decision (2026-11-12):** Complete and stabilise the source that already exists; do not broaden the plugin with new feature catalogues or new standalone gameplay systems during this pass. New vertical expansion work listed under P1/P2 (for example a new full SellGUI, currency-enabled trading, wider guild storage/social workflows, new banking journeys and advanced admin casework) is deferred to a later phase. Existing implementations should be connected, corrected, documented and safely disabled where incomplete. This does not waive the current P0 source review, automated test-source coverage, or the later consolidated build and disposable Paper acceptance. Trade remains disabled until its escrow passes restart/duplication acceptance. No build, deployment, merge or release is authorised by this scope decision.
@@ -185,3 +185,12 @@ The next full build is deliberately held until source consolidation is complete.
 - **Implemented (unverified):** path validation walks every existing parent component, rejecting symlinked directories as well as a symlinked file. This prevents the encounter subdirectory from redirecting writes outside the plugin data folder.
 - **Test source added:** missing and regular paths are accepted; symlinked files, symlinked parent directories and directories used as ledger files are rejected.
 - **Not verified:** tests/build/runtime were not run under the source-first hold. Encounter ledger corruption still fails closed; automatic backup recovery is not claimed.
+
+
+### P0 source progress — trade escrow storage hardening (2026-11-12)
+
+- **Implemented (unverified):** durable trade escrow now rejects symbolic links and non-regular paths for its primary ledger, backup, write temporary and restore temporary files.
+- **Implemented (unverified):** validation checks all existing parent path components, so a symlinked trade directory cannot redirect escrow reads or writes.
+- **Implemented (unverified):** strict ledger reads now enforce a 16 MiB file-size limit before YAML parsing.
+- **Test source added:** symlinked primary/backup, temporary path and parent-directory cases. Existing recovery tests remain in place.
+- **Not verified:** no tests/build/runtime were run. Trade remains disabled until disposable-server restart, duplicate-delivery and inventory-recovery acceptance is passed.
