@@ -44,9 +44,19 @@ public final class PlayerProfileStore {
     }
 
     public PlayerProfile load(UUID playerId) throws IOException {
+        if (!isSafeDirectoryPath(profileDirectory)) {
+            throw new IOException("Profile directory or one of its parents is unsafe: " + profileDirectory);
+        }
         Files.createDirectories(profileDirectory);
+        if (!isSafeDirectoryPath(profileDirectory)) {
+            throw new IOException("Profile directory became unsafe during creation: " + profileDirectory);
+        }
         Path file = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
+        if (!isSafePath(file) || !isSafePath(backup)
+                || !isSafePath(profileDirectory.resolve(playerId + ".yml.tmp"))) {
+            throw new IOException("Profile storage paths are unsafe for " + playerId);
+        }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         if (primaryPresent && !isSafeRegularFile(file)) {
@@ -262,7 +272,13 @@ public final class PlayerProfileStore {
     }
 
     public void save(PlayerProfile profile) throws IOException {
+        if (!isSafeDirectoryPath(profileDirectory)) {
+            throw new IOException("Profile directory or one of its parents is unsafe: " + profileDirectory);
+        }
         Files.createDirectories(profileDirectory);
+        if (!isSafeDirectoryPath(profileDirectory)) {
+            throw new IOException("Profile directory became unsafe during creation: " + profileDirectory);
+        }
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
         yaml.set("player-uuid", profile.playerId().toString());
@@ -299,6 +315,9 @@ public final class PlayerProfileStore {
         Path target = profilePath(profile.playerId());
         Path temporary = profileDirectory.resolve(profile.playerId() + ".yml.tmp");
         Path backup = profileDirectory.resolve(profile.playerId() + ".yml.bak");
+        if (!isSafePath(target) || !isSafePath(temporary) || !isSafePath(backup)) {
+            throw new IOException("Profile storage paths are unsafe for " + profile.playerId());
+        }
         String serialized = yaml.saveToString();
         byte[] serializedBytes = serialized.getBytes(StandardCharsets.UTF_8);
         if (serializedBytes.length > MAX_FILE_BYTES) {
@@ -363,17 +382,53 @@ public final class PlayerProfileStore {
         return isSafeRegularFile(primary) || isSafeRegularFile(backup);
     }
 
+    private static boolean isSafeDirectoryPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static boolean isSafeRegularFile(Path file) {
-        return Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                && !Files.isSymbolicLink(file);
+        return isSafePath(file) && Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
 
     /** Deletes primary, recovery backup and interrupted-write temporary files together. */
     public boolean delete(UUID playerId) throws IOException {
+        if (!isSafeDirectoryPath(profileDirectory)) {
+            throw new IOException("Profile directory or one of its parents is unsafe: " + profileDirectory);
+        }
+        Path primary = profilePath(playerId);
+        Path backup = profileDirectory.resolve(playerId + ".yml.bak");
+        Path temporary = profileDirectory.resolve(playerId + ".yml.tmp");
+        if (!isSafePath(primary) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Refusing to delete through an unsafe profile path for " + playerId);
+        }
         boolean deleted = false;
-        deleted |= Files.deleteIfExists(profilePath(playerId));
-        deleted |= Files.deleteIfExists(profileDirectory.resolve(playerId + ".yml.bak"));
-        deleted |= Files.deleteIfExists(profileDirectory.resolve(playerId + ".yml.tmp"));
+        deleted |= Files.deleteIfExists(primary);
+        deleted |= Files.deleteIfExists(backup);
+        deleted |= Files.deleteIfExists(temporary);
         return deleted;
     }
 
