@@ -2831,6 +2831,27 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             details.add(legacy(NamedTextColor.YELLOW, "") + Math.max(0L,
                     progress.nextLevelAt() - progress.experience()) + " XP to next level");
         }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.SWORD
+                || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.AXE) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Melee damage bonus: "
+                    + Math.round(mastery.weaponDamageBonus(progress) * 1000.0D) / 10.0D + "%");
+        }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.ARMOUR) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Damage reduction: "
+                    + Math.round(mastery.armourDamageReduction(progress) * 1000.0D) / 10.0D + "%");
+        }
+        double durabilityChance = mastery.durabilitySaveChance(progress);
+        if (durabilityChance > 0.0D) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Durability save chance: "
+                    + Math.round(durabilityChance * 1000.0D) / 10.0D + "%");
+        }
+        if (item.getEnchantments().isEmpty()) {
+            details.add(legacy(NamedTextColor.GRAY, "") + "No enchantments unlocked yet.");
+        } else {
+            item.getEnchantments().forEach((enchantment, level) -> details.add(
+                    legacy(NamedTextColor.AQUA, "") + "Enchantment: "
+                            + enchantment.getKey().getKey().replace('_', ' ') + " " + level));
+        }
         details.add(legacy(NamedTextColor.AQUA, "") + "Use this exact item to keep progressing it.");
         inventory.setItem(slot, button(item.getType(), legacy(NamedTextColor.GOLD, "") + label,
                 details.toArray(String[]::new)));
