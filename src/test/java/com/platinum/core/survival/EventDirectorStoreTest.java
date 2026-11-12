@@ -54,6 +54,22 @@ class EventDirectorStoreTest {
     }
 
     @Test
+    void rejectsSymlinkedEventDirectory() throws Exception {
+        Path real = temporary.resolve("real-events");
+        Files.createDirectory(real);
+        Path linked = temporary.resolve("events");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        assertThrows(java.io.IOException.class, () -> new EventDirectorStore(temporary)
+                .loadInto(new EventDirectorService()));
+        assertFalse(Files.exists(real.resolve("director.yml")));
+    }
+
+    @Test
     void roundTripsPausedEventAndContributionHistory() throws Exception {
         EventDirectorService original = new EventDirectorService();
         UUID eventId = UUID.randomUUID();
