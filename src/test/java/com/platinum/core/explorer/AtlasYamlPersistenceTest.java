@@ -54,6 +54,23 @@ class AtlasYamlPersistenceTest {
     }
 
     @Test
+    void rejectsAtlasStoreInsideSymlinkedParentDirectory() throws Exception {
+        Path real = temporaryDirectory.resolve("real-atlas");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-atlas");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | java.io.IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        AtlasYamlPersistence persistence = new AtlasYamlPersistence(linked.resolve("waypoints.yml"),
+                1024, "waypoints", Logger.getLogger("atlas-yaml-test"));
+        assertThrows(java.io.IOException.class, persistence::load);
+        assertFalse(Files.exists(real.resolve("waypoints.yml")));
+    }
+
+    @Test
     void missingPrimaryLoadsTheKnownGoodBackup() throws Exception {
         Path backup = temporaryDirectory.resolve("waypoints.yml.bak");
         Files.writeString(backup, yaml("good").saveToString());
