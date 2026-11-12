@@ -32,6 +32,9 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Exit:** the approved feature catalogue, source baseline, decisions and forward roadmap are discoverable from README and START_HERE.
 
 ### Batch V2-01 — Full source-to-feature gap audit
+
+**Status: IN PROGRESS — Part 1 source/module inventory committed.** See [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md). The feature-by-feature, command/menu, persistence, permissions, Java/Bedrock and acceptance-evidence passes remain open.
+
 - Audit every catalogue entry against actual Java source, registration, configuration, menus, commands, permissions, persistence, tests and docs.
 - Classify each as implemented-unverified, partial, missing, external infrastructure, adapter candidate, content-pack candidate or deferred.
 - Identify dead menu routes, config-only features, unregistered classes, duplicate services and incomplete player journeys.
