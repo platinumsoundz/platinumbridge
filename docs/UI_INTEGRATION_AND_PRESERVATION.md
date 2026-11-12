@@ -269,3 +269,12 @@ Safety note: this is source consolidation only. The package has not been compile
 - The page provides a return route to the main menu; waypoint management remains available through `/atlas waypoint`.
 - The page does not permit item movement and therefore does not weaken normal menu inventory protections.
 - Source is committed but remains uncompiled and untested.
+
+
+## 14. Legacy VIP Ender Chest recovery — 2026-11-12
+- Restored the VIP Ender Chest destination to the current 54-slot main menu.
+- The action is separately permission-checked using the existing `platinum.vip` permission and opens only the player's own Bukkit Ender Chest.
+- Added `core.vip.ender-chest.enabled: true` as a default configuration switch.
+- This perk grants no admin, moderator or developer capability.
+- The old suicide-confirmation action was not restored: it is a destructive player action with no demonstrated requirement in the current menu and should not be reintroduced by default.
+- The old "Sell Items" entry is superseded by the current native catalogue's right-click sale flow; the dedicated drag/drop SellGUI remains a separate unfinished feature.
