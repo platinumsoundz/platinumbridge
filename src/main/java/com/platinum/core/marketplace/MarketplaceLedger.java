@@ -178,7 +178,7 @@ final class MarketplaceLedger {
             Files.copy(file, archive);
         }
         Path temporary = restoreTemporaryPath();
-        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
             throw new IOException("Marketplace restore paths are unsafe.");
         }
         Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
