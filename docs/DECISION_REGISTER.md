@@ -2,6 +2,8 @@
 
 This register separates confirmed product direction from technical choices that still require evidence or Owner confirmation. Update it when a decision changes; do not silently reinterpret old decisions.
 
+> **Current V2 direction:** [Universal Platform Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) · [Feature Register](PLATINUMBRIDGE_V2_FEATURE_REGISTER.md) · [Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) · [Minecraft Loop Reuse Register](PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md) · [V2 Checkpoint](PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md). D-018 through D-028 supersede conflicting earlier future-scope decisions.
+
 ## A. Confirmed product direction
 
 | ID | Decision | Status |
