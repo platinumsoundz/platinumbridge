@@ -35,6 +35,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
@@ -42,7 +43,9 @@ import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Chunk-sized player property claims, trusted builders and persistent home points. */
@@ -54,6 +57,7 @@ public final class PropertyService implements Listener {
     private final PropertyDataStore dataStore;
     private final NamespacedKey furnitureKey;
     private final NamespacedKey furnitureOwnerKey;
+    private final Map<UUID,String> pendingFurniturePlacements=new HashMap<>();
     public PropertyService(Platinum plugin){this.plugin=plugin;
         this.dataStore=new PropertyDataStore(plugin.getDataFolder().toPath().resolve("properties").resolve("properties.yml"),
                 plugin.getLogger());
@@ -240,24 +244,45 @@ public final class PropertyService implements Listener {
         return teleported;
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
-    public synchronized boolean placeFurniture(Player actor,String style){
-        Material material=switch(style==null?"":style.toLowerCase(java.util.Locale.ROOT)){
+    /**
+     * Starts a placement action after the player chooses a furniture item in the GUI.
+     * The player then closes the GUI and right-clicks a world block; ray-tracing while
+     * an inventory is open is deliberately avoided.
+     */
+    public synchronized boolean beginFurniturePlacement(Player actor,String style){
+        if(actor==null||!actor.isOnline())return false;
+        String normalized=style==null?"":style.toLowerCase(java.util.Locale.ROOT);
+        Material material=furnitureMaterial(normalized);
+        if(material==null||actor.getInventory().first(material)<0)return false;
+        pendingFurniturePlacements.put(actor.getUniqueId(),normalized);
+        return true;
+    }
+
+    private Material furnitureMaterial(String style){
+        return switch(style==null?"":style){
             case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
-        if(material==null)return false;
-        org.bukkit.block.Block target=actor.getTargetBlockExact(5);
-        if(target==null)return false;org.bukkit.block.Block place=target.getRelative(BlockFace.UP);
+    }
+
+    private boolean placeFurnitureAt(Player actor,String style,Block place){
+        Material material=furnitureMaterial(style);
+        if(material==null||place==null||!place.getType().isAir())return false;
         Claim targetClaim=claimAt(place.getLocation());
         boolean targetClaimed=targetClaim!=null;
         boolean actorCanBuild=targetClaimed&&canBuild(targetClaim,actor.getUniqueId());
-        if(!place.getType().isAir()
-                ||!ClaimProtectionRules.mayPlaceFurniture(targetClaimed,actorCanBuild))return false;
+        if(!ClaimProtectionRules.mayPlaceFurniture(targetClaimed,actorCanBuild))return false;
         int slot=actor.getInventory().first(material);if(slot<0)return false;
-        org.bukkit.inventory.ItemStack stack=actor.getInventory().getItem(slot);if(stack==null||stack.getAmount()<1)return false;
+        org.bukkit.inventory.ItemStack stack=actor.getInventory().getItem(slot);
+        if(stack==null||stack.getAmount()<1)return false;
         Location location=place.getLocation().add(0.5,0,0.5);
-        BlockDisplay display=place.getWorld().spawn(location,BlockDisplay.class);
-        display.setBlock(material.createBlockData());display.setPersistent(true);display.setInvulnerable(true);
-        display.getPersistentDataContainer().set(furnitureKey,PersistentDataType.STRING,style.toLowerCase(java.util.Locale.ROOT));
-        display.getPersistentDataContainer().set(furnitureOwnerKey,PersistentDataType.STRING,actor.getUniqueId().toString());
+        try{
+            BlockDisplay display=place.getWorld().spawn(location,BlockDisplay.class);
+            display.setBlock(material.createBlockData());display.setPersistent(true);display.setInvulnerable(true);
+            display.getPersistentDataContainer().set(furnitureKey,PersistentDataType.STRING,style);
+            display.getPersistentDataContainer().set(furnitureOwnerKey,PersistentDataType.STRING,actor.getUniqueId().toString());
+        }catch(RuntimeException spawnFailure){
+            plugin.getLogger().warning("Could not place property furniture for "+actor.getUniqueId()+": "+spawnFailure.getMessage());
+            return false;
+        }
         stack.setAmount(stack.getAmount()-1);if(stack.getAmount()==0)actor.getInventory().setItem(slot,null);
         achievement(actor,"decorator");audit(actor,"property.furniture.place",style,"SUCCESS","material:"+material);return true;
     }
@@ -345,8 +370,26 @@ public final class PropertyService implements Listener {
     public void onBreak(BlockBreakEvent event){protect(event.getPlayer(),event.getBlock(),event);}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onInteract(PlayerInteractEvent event){
+        if(event.getAction()==org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
+                &&event.getClickedBlock()!=null){
+            String pending=pendingFurniturePlacements.remove(event.getPlayer().getUniqueId());
+            if(pending!=null){
+                event.setCancelled(true);
+                boolean placed=placeFurnitureAt(event.getPlayer(),pending,
+                        event.getClickedBlock().getRelative(BlockFace.UP));
+                event.getPlayer().sendMessage(placed
+                        ?"§aFurniture placed."
+                        :"§cCould not place furniture. Use an empty block inside a property where you have build permission, and carry the matching item.");
+                return;
+            }
+        }
         if(event.getClickedBlock()==null)return;
         if(!mayBuildAt(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation()))event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event){
+        pendingFurniturePlacements.remove(event.getPlayer().getUniqueId());
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onFurnitureInteract(PlayerInteractEntityEvent event){
