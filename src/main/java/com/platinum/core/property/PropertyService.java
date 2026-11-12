@@ -266,29 +266,65 @@ public final class PropertyService implements Listener {
             case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
     }
 
-    private boolean placeFurnitureAt(Player actor,String style,Block place){
-        Material material=furnitureMaterial(style);
-        if(material==null||place==null||!place.getType().isAir())return false;
-        Claim targetClaim=claimAt(place.getLocation());
-        boolean targetClaimed=targetClaim!=null;
-        boolean actorCanBuild=targetClaimed&&canBuild(targetClaim,actor.getUniqueId());
-        if(!ClaimProtectionRules.mayPlaceFurniture(targetClaimed,actorCanBuild))return false;
-        int slot=actor.getInventory().first(material);if(slot<0)return false;
-        org.bukkit.inventory.ItemStack stack=actor.getInventory().getItem(slot);
-        if(stack==null||stack.getAmount()<1)return false;
-        Location location=place.getLocation().add(0.5,0,0.5);
-        try{
-            BlockDisplay display=place.getWorld().spawn(location,BlockDisplay.class);
-            display.setBlock(material.createBlockData());display.setPersistent(true);display.setInvulnerable(true);
-            display.getPersistentDataContainer().set(furnitureKey,PersistentDataType.STRING,style);
-            display.getPersistentDataContainer().set(furnitureOwnerKey,PersistentDataType.STRING,actor.getUniqueId().toString());
-        }catch(RuntimeException spawnFailure){
-            plugin.getLogger().warning("Could not place property furniture for "+actor.getUniqueId()+": "+spawnFailure.getMessage());
+    private boolean placeFurnitureAt(Player actor, String style, Block place) {
+        Material material = furnitureMaterial(style);
+        if (material == null || place == null || !place.getType().isAir()) return false;
+        Claim targetClaim = claimAt(place.getLocation());
+        boolean targetClaimed = targetClaim != null;
+        boolean actorCanBuild = targetClaimed && canBuild(targetClaim, actor.getUniqueId());
+        if (!ClaimProtectionRules.mayPlaceFurniture(targetClaimed, actorCanBuild)) return false;
+
+        int slot = actor.getInventory().first(material);
+        if (slot < 0) return false;
+        org.bukkit.inventory.ItemStack stack = actor.getInventory().getItem(slot);
+        if (stack == null || stack.getAmount() < 1) return false;
+
+        Location location = place.getLocation().add(0.5, 0, 0.5);
+        BlockDisplay display = null;
+        try {
+            display = place.getWorld().spawn(location, BlockDisplay.class);
+            display.getPersistentDataContainer().set(furnitureKey, PersistentDataType.STRING, style);
+            display.getPersistentDataContainer().set(furnitureOwnerKey, PersistentDataType.STRING,
+                    actor.getUniqueId().toString());
+            display.setBlock(material.createBlockData());
+            display.setPersistent(true);
+            display.setInvulnerable(true);
+        } catch (RuntimeException spawnFailure) {
+            if (display != null && display.isValid()) {
+                try {
+                    display.remove();
+                } catch (RuntimeException cleanupFailure) {
+                    spawnFailure.addSuppressed(cleanupFailure);
+                    plugin.getLogger().severe("Furniture spawn rollback failed for "
+                            + actor.getUniqueId() + "; inspect the affected property location.");
+                }
+            }
+            plugin.getLogger().warning("Could not place property furniture for "
+                    + actor.getUniqueId() + ": " + spawnFailure.getMessage());
             return false;
         }
-        stack.setAmount(stack.getAmount()-1);if(stack.getAmount()==0)actor.getInventory().setItem(slot,null);
-        achievement(actor,"decorator");audit(actor,"property.furniture.place",style,"SUCCESS","material:"+material);return true;
+
+        try {
+            if (stack.getAmount() == 1) actor.getInventory().setItem(slot, null);
+            else stack.setAmount(stack.getAmount() - 1);
+        } catch (RuntimeException inventoryFailure) {
+            try {
+                if (display.isValid()) display.remove();
+            } catch (RuntimeException cleanupFailure) {
+                inventoryFailure.addSuppressed(cleanupFailure);
+                plugin.getLogger().severe("Furniture placement inventory rollback failed for "
+                        + actor.getUniqueId() + "; inspect the affected property location.");
+            }
+            plugin.getLogger().warning("Could not consume the furniture item for "
+                    + actor.getUniqueId() + ": " + inventoryFailure.getMessage());
+            return false;
+        }
+
+        achievement(actor, "decorator");
+        audit(actor, "property.furniture.place", style, "SUCCESS", "material:" + material);
+        return true;
     }
+
     public synchronized boolean removeNearestFurniture(Player actor){
         if(!actor.isSneaking())return false;
         for(org.bukkit.entity.Entity entity:actor.getNearbyEntities(3,3,3)){
@@ -298,40 +334,74 @@ public final class PropertyService implements Listener {
         }
         return false;
     }
-    private boolean removeFurniture(Player actor,BlockDisplay display){
-        String style=display.getPersistentDataContainer().get(furnitureKey,PersistentDataType.STRING);
-        Material material=switch(style==null?"":style){
-            case "chair"->Material.OAK_STAIRS;case "table"->Material.OAK_SLAB;case "lamp"->Material.LANTERN;default->null;};
-        if(material==null)return false;
-        // Return the item before removing the display. If the inventory cannot
-        // accept it, leave the furniture in place rather than risking item loss.
-        org.bukkit.inventory.PlayerInventory inventory=actor.getInventory();
-        boolean canFitOne=false;
-        for(org.bukkit.inventory.ItemStack existing:inventory.getStorageContents()){
-            if(existing==null||existing.getType().isAir()){
-                canFitOne=true;
-                break;
-            }
-            if(existing.isSimilar(new org.bukkit.inventory.ItemStack(material))
-                    &&existing.getAmount()<existing.getMaxStackSize()){
-                canFitOne=true;
+    private boolean removeFurniture(Player actor, BlockDisplay display) {
+        String style = display.getPersistentDataContainer().get(furnitureKey, PersistentDataType.STRING);
+        Material material = switch (style == null ? "" : style) {
+            case "chair" -> Material.OAK_STAIRS;
+            case "table" -> Material.OAK_SLAB;
+            case "lamp" -> Material.LANTERN;
+            default -> null;
+        };
+        if (material == null) return false;
+
+        org.bukkit.inventory.PlayerInventory inventory = actor.getInventory();
+        org.bukkit.inventory.ItemStack[] before = inventory.getStorageContents();
+        for (int i = 0; i < before.length; i++) {
+            if (before[i] != null) before[i] = before[i].clone();
+        }
+
+        boolean canFitOne = false;
+        for (org.bukkit.inventory.ItemStack existing : before) {
+            if (existing == null || existing.getType().isAir()
+                    || (existing.isSimilar(new org.bukkit.inventory.ItemStack(material))
+                    && existing.getAmount() < existing.getMaxStackSize())) {
+                canFitOne = true;
                 break;
             }
         }
-        if(!canFitOne){
+        if (!canFitOne) {
             actor.sendMessage("§cMake room in your inventory before collecting this furniture.");
             return false;
         }
-        // Capacity is checked before mutation. If the unexpected add failure occurs,
-        // keep the display and remove only the exact item just inserted.
-        org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
-        var leftovers=inventory.addItem(returned);
-        if(!leftovers.isEmpty()){
-            actor.sendMessage("§cFurniture could not be collected safely. Please try again.");
+
+        var leftovers = inventory.addItem(new org.bukkit.inventory.ItemStack(material));
+        if (!leftovers.isEmpty()) {
+            restoreFurnitureInventory(actor, before, "Furniture collection could not fit the returned item.");
             return false;
         }
-        display.remove();
-        audit(actor,"property.furniture.remove",style,"SUCCESS","material:"+material);return true;
+
+        try {
+            display.remove();
+        } catch (RuntimeException removalFailure) {
+            if (display.isValid()) {
+                restoreFurnitureInventory(actor, before,
+                        "Furniture could not be removed safely. Your item has been kept in place.");
+                plugin.getLogger().warning("Could not remove property furniture for "
+                        + actor.getUniqueId() + ": " + removalFailure.getMessage());
+                return false;
+            }
+            // Some entity implementations may report a failure after removal succeeded.
+        }
+        if (display.isValid()) {
+            restoreFurnitureInventory(actor, before,
+                    "Furniture could not be removed safely. Your item has been kept in place.");
+            return false;
+        }
+
+        audit(actor, "property.furniture.remove", style, "SUCCESS", "material:" + material);
+        return true;
+    }
+
+    private void restoreFurnitureInventory(Player actor, org.bukkit.inventory.ItemStack[] snapshot,
+                                           String message) {
+        try {
+            actor.getInventory().setStorageContents(snapshot);
+            actor.sendMessage("§c" + message);
+        } catch (RuntimeException rollbackFailure) {
+            plugin.getLogger().severe("Could not roll back a property furniture inventory change for "
+                    + actor.getUniqueId() + ": " + rollbackFailure.getMessage());
+            actor.sendMessage("§cFurniture recovery needs staff attention. Please stop moving items and contact staff.");
+        }
     }
 
     /**
