@@ -43,11 +43,10 @@ public final class TeleportCountdownService implements Listener {
             return false;
         }
 
-        Location origin = player.getLocation().clone();
         Location target = destination.clone();
         UUID id = player.getUniqueId();
         player.closeInventory();
-        PendingTeleport operation = new PendingTeleport(origin, target, successMessage,
+        PendingTeleport operation = new PendingTeleport(target, successMessage,
                 destinationStillSafe, onSuccess);
         pending.put(id, operation);
         player.sendMessage("§eTeleport starting in 5 seconds. Stay still — moving or taking damage cancels it.");
@@ -152,16 +151,14 @@ public final class TeleportCountdownService implements Listener {
     }
 
     private static final class PendingTeleport {
-        private final Location origin;
         private final Location destination;
         private final String successMessage;
         private final BooleanSupplier destinationStillSafe;
         private final Runnable onSuccess;
         private BukkitRunnable task;
 
-        private PendingTeleport(Location origin, Location destination, String successMessage,
+        private PendingTeleport(Location destination, String successMessage,
                                 BooleanSupplier destinationStillSafe, Runnable onSuccess) {
-            this.origin = origin;
             this.destination = destination;
             this.successMessage = successMessage;
             this.destinationStillSafe = destinationStillSafe;
