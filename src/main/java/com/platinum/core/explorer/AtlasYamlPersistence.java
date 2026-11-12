@@ -32,16 +32,21 @@ final class AtlasYamlPersistence {
 
     synchronized YamlConfiguration load() throws IOException {
         Path backup = backupPath();
-        if (!Files.exists(file)) {
-            if (!Files.isRegularFile(backup)) return new YamlConfiguration();
-            recoveredFromBackup = true;
-            logger.warning("[Atlas] " + label + " primary file is missing; loaded its last known-good backup.");
-            return read(backup);
+        boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (!primaryPresent) {
+            if (isSafeRegularFile(backup)) {
+                recoveredFromBackup = true;
+                logger.warning("[Atlas] " + label + " primary file is missing; loaded its last known-good backup.");
+                return read(backup);
+            }
+            if (backupPresent) throw new IOException("[Atlas] " + label + " backup is not a safe regular file.");
+            return new YamlConfiguration();
         }
         try {
             return read(file);
         } catch (IOException primaryFailure) {
-            if (!Files.isRegularFile(backup)) {
+            if (!isSafeRegularFile(backup)) {
                 throw new IOException("[Atlas] " + label
                         + " primary file is invalid and no backup exists; original file was preserved.",
                         primaryFailure);
@@ -67,18 +72,25 @@ final class AtlasYamlPersistence {
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
         Path backup = backupPath();
+        assertSafeWritePath(temporary);
+        assertSafeWritePath(backupTemporary);
+        assertSafeWritePath(backup);
+        if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
+            throw new IOException("[Atlas] " + label + " primary is unsafe and no safe backup is available.");
+        }
         try {
             yaml.save(temporary.toFile());
             read(temporary); // Validate the complete snapshot before replacing durable data.
 
-            if (Files.isRegularFile(file) && recoveredFromBackup) {
+            if (isSafeRegularFile(file) && recoveredFromBackup) {
                 if (damagedPrimary) {
                     Path archive = file.resolveSibling(file.getFileName()
                             + ".corrupt-" + System.currentTimeMillis());
                     Files.copy(file, archive);
                 }
                 // Do not rotate the damaged primary over the known-good backup.
-            } else if (Files.isRegularFile(file)) {
+            } else if (isSafeRegularFile(file)) {
                 read(file); // Never rotate an externally damaged primary over a good backup.
                 Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
                 move(backupTemporary, backup);
@@ -94,8 +106,8 @@ final class AtlasYamlPersistence {
     }
 
     private YamlConfiguration read(Path source) throws IOException {
-        if (!Files.isRegularFile(source)) {
-            throw new IOException(label + " file is not a regular file: " + source);
+        if (!isSafeRegularFile(source)) {
+            throw new IOException(label + " file is not a safe regular file: " + source);
         }
         if (Files.size(source) > maximumBytes) {
             throw new IOException(label + " file exceeds its " + maximumBytes + " byte safety limit: " + source);
@@ -106,6 +118,20 @@ final class AtlasYamlPersistence {
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException(label + " file contains invalid YAML: " + source, invalid);
+        }
+    }
+
+
+    private static boolean isSafeRegularFile(Path path) {
+        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path);
+    }
+
+    private void assertSafeWritePath(Path path) throws IOException {
+        if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(path)) {
+            throw new IOException("[Atlas] Refusing to write through an unsafe " + label + " path: "
+                    + path.getFileName());
         }
     }
 
