@@ -551,3 +551,9 @@ See [Batch 7 World & Adventure](BATCH_7_WORLD_ADVENTURE.md) for implementation i
 **Verification:** source has been committed but not compiled or tested. Nine recovered tests are present but unexecuted. Build/test/JAR/Paper/MineKeep hold remains in force.
 
 **Next source consolidation slices:** legacy menu parity and original DeluxeMenus import; then metadata-aware EconomyShopGUI catalogue migration/importer; then dedicated SellGUI escrow/confirmation workflow. Continue comparing old spawn/survival and economy changes without replacing newer current implementations.
+
+
+## Atlas main-menu integration — 2026-11-12
+- Added World Atlas to the main Platinum menu and a read-only player journal page for current-world discoveries and waypoint count.
+- Normal menu click/drag protection is unchanged. The Atlas page is navigation-only.
+- Build and runtime acceptance remain pending Owner approval.
