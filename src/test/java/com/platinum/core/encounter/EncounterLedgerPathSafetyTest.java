@@ -32,6 +32,17 @@ class EncounterLedgerPathSafetyTest {
         assertFalse(EncounterDirector.isSafeLedgerPath(link));
     }
 
+
+    @Test
+    void rejectsLedgerPathsInsideSymbolicLinkDirectories() throws Exception {
+        Path realDirectory = directory.resolve("real");
+        Files.createDirectory(realDirectory);
+        Path linkDirectory = directory.resolve("linked");
+        Files.createSymbolicLink(linkDirectory, realDirectory.getFileName());
+
+        assertFalse(EncounterDirector.isSafeLedgerPath(linkDirectory.resolve("ledger.yml")));
+    }
+
     @Test
     void rejectsDirectoriesAsLedgerFiles() throws Exception {
         Path directoryPath = directory.resolve("ledger.yml");
