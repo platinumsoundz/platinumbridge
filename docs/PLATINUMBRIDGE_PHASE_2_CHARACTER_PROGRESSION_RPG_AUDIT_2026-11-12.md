@@ -843,3 +843,36 @@ Quest and rotating challenge objectives share the same normalized objective acti
 ### Phase 2 progress
 
 Progress estimate moves from 34% to 36%: the native quest objective trigger set and several remaining commerce/social/achievement paths are now traced. This remains source inspection and documentation only. No code, build, tests, runtime or live-server actions were performed.
+
+
+## Player-facing progression UI and catalogue reconciliation (2026-11-12)
+
+### Current player-facing screens
+
+The PlatinumMenu currently exposes separate destinations for:
+- Overall Platinum level, total XP and next-level progress.
+- Individual skill level, total skill XP, progress bar and XP to next level.
+- Character build, fixed build tree, specialisation and derived attribute display.
+- Professions, active job, per-profession level/XP and active-job bonus.
+- Live-session leaderboards with a saved visibility opt-out.
+- Quests, rotating challenges, achievements and titles.
+
+The inspected progression screens are snapshot-oriented. No unified per-player reward history, activity timeline, source breakdown, pending reward inbox or transaction reconciliation view was found in these menu paths. Those should be designed as part of the future progression journey, especially because the same action may pay multiple distinct destinations and cross-store partial success can occur.
+
+### Two additional player-facing correctness issues
+
+1. The Handbook text in PlatinumMenu says "Completed quests award vanilla XP", but QuestService commits quest rewards through ProfileRewardTransaction and ProgressionService and labels them "Platinum XP". This is a misleading currency label and should be corrected during the later UI/content implementation.
+2. The Profession menu has 11 display slots, but ProfessionProgressionService's default catalogue contains 12 professions. The menu sorts the catalogue and stops when its 11 slots are full, so the final sorted profession (Miner in the current default list) is not displayed. Separately, LeaderboardService's hard-coded profession totals omit Enchanting. Both should be generated from the active catalogue and paginated rather than maintained as separate fixed lists.
+
+### Player journey requirements
+
+The complete player journey should show:
+- One clear identity/profile overview and overall Platinum level.
+- Skill, profession, class, build, attribute and prestige pages with consistent XP currency labels.
+- Activity/reward history with source, destination, amount, timestamp, transaction status and any bonus/stacked reward.
+- Pending/offline rewards and a clear explanation of eligibility/claim expiry.
+- Clear cap/maximum-level and XP-overflow status.
+- Privacy controls for leaderboard visibility, public profile details and optional statistics.
+- Readable explanations when a progression module is disabled, unavailable or its catalogue entry has been retired.
+
+**Phase 2 progress:** estimate moves from 36% to **37%**. This adds a focused player-facing screen and catalogue audit; broader design and acceptance work remains. Source inspection and documentation only.
