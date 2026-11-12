@@ -580,11 +580,12 @@ public final class AdventureModule implements PlatinumModule, Listener {
         if (!(event.getEntity() instanceof Player rider)
                 || !(event.getDismounted() instanceof Tameable tameable)
                 || !isRegisteredCompanion(tameable)) return;
-        Location safe = safeCompanionSpawn(rider);
-        boolean loaded = safe != null && safe.getWorld().isChunkLoaded(
-                safe.getBlockX() >> 4, safe.getBlockZ() >> 4);
-        if (MountTraversalRules.mayDismount(loaded, safe != null)) return;
+        Location current = rider.getLocation();
+        boolean currentLoaded = current.getWorld() != null && current.getWorld().isChunkLoaded(
+                current.getBlockX() >> 4, current.getBlockZ() >> 4);
+        if (MountTraversalRules.mayDismount(currentLoaded, safeCompanionLocation(current))) return;
         event.setCancelled(true);
+        Location safe = safeCompanionSpawn(rider);
         if (safe == null) {
             rider.sendMessage(Component.text("Move your mount to safe ground before dismounting.", NamedTextColor.YELLOW));
             return;
@@ -614,22 +615,28 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     int x = origin.getBlockX() + dx;
                     int y = origin.getBlockY();
                     int z = origin.getBlockZ() + dz;
-                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                     Location candidate = new Location(world, x + 0.5D, y, z + 0.5D,
                             origin.getYaw(), origin.getPitch());
-                    if (!world.getWorldBorder().isInside(candidate)) continue;
-                    Block feet = world.getBlockAt(x, y, z);
-                    Block head = world.getBlockAt(x, y + 1, z);
-                    Block floor = world.getBlockAt(x, y - 1, z);
-                    if (feet.isPassable() && head.isPassable() && !feet.isLiquid() && !head.isLiquid()
-                            && !floor.isPassable() && !floor.isLiquid()
-                            && !SpawnVillageSafetyRules.isHazardous(feet.getType())
-                            && !SpawnVillageSafetyRules.isHazardous(head.getType())
-                            && !SpawnVillageSafetyRules.isHazardous(floor.getType())) return candidate;
+                    if (safeCompanionLocation(candidate)) return candidate;
                 }
             }
         }
         return null;
+    }
+
+    private boolean safeCompanionLocation(Location location) {
+        if (location == null || location.getWorld() == null) return false;
+        var world = location.getWorld();
+        int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
+        if (!world.isChunkLoaded(x >> 4, z >> 4) || !world.getWorldBorder().isInside(location)) return false;
+        Block feet = world.getBlockAt(x, y, z);
+        Block head = world.getBlockAt(x, y + 1, z);
+        Block floor = world.getBlockAt(x, y - 1, z);
+        return feet.isPassable() && head.isPassable() && !feet.isLiquid() && !head.isLiquid()
+                && !floor.isPassable() && !floor.isLiquid()
+                && !SpawnVillageSafetyRules.isHazardous(feet.getType())
+                && !SpawnVillageSafetyRules.isHazardous(head.getType())
+                && !SpawnVillageSafetyRules.isHazardous(floor.getType());
     }
 
     public String activeActivity() {
