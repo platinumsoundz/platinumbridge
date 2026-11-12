@@ -774,7 +774,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 admin ? legacy(NamedTextColor.RED, "") + "ADMIN • Mob Settings"
                         : legacy(NamedTextColor.GRAY, "") + "ADMIN • Restricted",
                 "Configure mob health, ranks and behaviours."));
-        inventory.setItem(53, button(admin ? Material.WORLD : Material.GRAY_STAINED_GLASS_PANE,
+        inventory.setItem(53, button(admin ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
                 admin ? legacy(NamedTextColor.RED, "") + "ADMIN • World Settings"
                         : legacy(NamedTextColor.GRAY, "") + "ADMIN • Restricted",
                 "Configure world, difficulty and advanced systems."));
@@ -2882,7 +2882,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         ? "None" : service.activeJob(profile)),
                 "Choose one profession to receive its 25% XP bonus.",
                 "Your profession levels and XP are kept when changing jobs."));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
         int index = 0;
         for (String profession : service.professions().stream().sorted().toList()) {
             if (index >= slots.length) break;
@@ -2921,7 +2921,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.openInventory(confirm);
             return;
         }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
