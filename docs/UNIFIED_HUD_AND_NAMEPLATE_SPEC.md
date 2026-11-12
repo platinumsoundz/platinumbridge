@@ -205,3 +205,36 @@ The HUD coordinator should arbitrate the experience-bar overlay as its own chann
 ### Source-audit status and caution
 
 The current HudModule source reads Platinum profile level and XP for its sidebar and owns scoreboard/action-bar/boss-bar channels; the inspected implementation does not yet provide a native experience-bar overlay. The Atlas source already contains configured landmark records and player-owned waypoint models. This makes the feature a natural extension of the existing HUD/Atlas architecture, but it is still a design proposal, not an implementation or a claim that player-tracking compass source has been fully traced.
+
+## Compass source audit follow-up — 2026-11-12
+
+### Confirmed existing Atlas navigation
+
+- `AtlasCommand` implements `/atlas waypoint <add|list|remove|compass> [name]`.
+- `waypoint add` saves the player's current position, rotation, world and active world-profile scope.
+- `waypoint list` shows only the calling player's waypoints in the current world/profile.
+- `waypoint remove` deletes only the calling player's named waypoint in that scope.
+- `waypoint compass` looks up that player's waypoint and directly calls `Player.setCompassTarget(...)` with its coordinates.
+- `AtlasWaypoint` records are player-owned and scoped to world and profile. `AtlasWaypointStore` persists them with bounded storage and a maximum of 25 per player/world/profile scope.
+- Configured `AtlasLandmark` records are world/profile-scoped and used by `AtlasLandmarkListener` to detect proximity and award discovery records/Atlas points. The inspected listener does not itself expose a command/menu to select a landmark as a compass destination.
+
+### Confirmed limitations / design consequences
+
+- Waypoint compass selection directly overwrites the player's current compass target. No shared target arbitration, target ownership token, prior-target restoration, or explicit navigation-stop flow is present in the inspected `AtlasCommand` path.
+- The current command does not show distance, bearing, ETA, route safety, destination status, or arrival notification.
+- The current waypoint is tied to the current world and profile. Cross-world waypoint routing is not implemented by this command.
+- Landmark discovery is implemented, but landmark navigation selection is not established by the inspected Atlas files.
+- A bounded filename scan and the inspected command/Atlas files did not identify the separate player-finding compass behaviour mentioned by the user. This is not enough to conclude it does not exist: it may be implemented under a generic item, menu, ability, or utility class, or supplied by another plugin. Search all compass material creation, inventory interactions, compass target assignments, and player tracking commands/listeners before changing navigation.
+
+### Navigation architecture requirement
+
+Introduce a central navigation-target coordinator rather than allowing each feature to call `setCompassTarget` independently. It should track target owner/type, destination, scope, priority, privacy/permission policy, activation time and cleanup/restore behaviour. Candidate target types: personal Atlas waypoint, public Atlas landmark, spawn, party member, explicitly permitted player-tracking target, dungeon/event objective, and Lodestone-bound target. Lodestone or externally managed targets must be treated as protected and not overwritten by default. A player explicitly chooses one active target; the compass needle cannot point to several destinations simultaneously. The navigation HUD can show a selected target's name, direction and distance while the physical needle remains owned by the selected target.
+
+### Next source-audit tasks
+
+1. Search all Java sources and plugin descriptors/configuration for `setCompassTarget`, compass item creation/material checks, `CompassMeta`, lodestone target methods, player-tracking commands, and menu actions.
+2. Identify whether player tracking is native PlatinumBridge code, a third-party integration, or a separate server feature; record its permission, privacy, target lifecycle and existing user journey.
+3. Inspect the pinned Paper API version and client compatibility for a display-only experience-bar update. Do not implement until the method's effect on real vanilla XP and Java/Bedrock client behaviour is verified.
+4. Add Atlas landmark selection and waypoint selection to the future navigation UI, retaining `/atlas waypoint compass` as a backwards-compatible entry point that delegates to the coordinator.
+
+**Status:** Source audit only. No compass, HUD, XP, gameplay or server code was changed; no build or runtime tests were run.
