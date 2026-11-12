@@ -164,3 +164,12 @@ Added [Part 9 — Consolidated Remaining Source Audit](PLATINUMBRIDGE_V2_01_SOUR
 **Status:** Static source audit consolidated; build/JUnit/Paper/Bedrock/runtime and live-server verification outstanding. V2-01 is not release-verified. No build, tests, merge, deployment, migration or MineKeep change was performed.
 
 **Latest Part 9 audit commit:** 07971e77c20a268cec23829fa2bd2e9b58750c08.
+
+
+## Owner-facing Phase 2 start — Character Progression and RPG (2026-11-12)
+
+The Owner approved starting Phase 2 from the new owner-facing roadmap. Its detailed source/design checkpoint is [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md).
+
+Initial source inspection confirms overall XP/levels, 11 default skills, a six-node character build tree, three specialisations, derived-stat calculations, limited prestige, ability unlocks, event-driven awards, profession progression, player UI/commands, leaderboards and profile persistence. Important gaps include overlapping skill-XP event paths, catalogue/hook mismatch, reward-ledger readiness, hard-coded build content, non-repeatable prestige, XP cap policy, derived-stat consumer tracing and online-only leaderboards.
+
+**Phase 2 estimate:** 15% (initial source inventory and gap identification only). No source code changes, builds, tests, runtime checks, merges, deployments, MineKeep changes or live data operations were performed. The 5 Sleeves scope remains excluded.
