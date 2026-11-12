@@ -47,6 +47,7 @@ public final class CommunityStore {
         if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         loadFile(primaryPath);
         Path backupPath = backupPath(primaryPath);
+        assertSafeWritePath(backupPath);
         Files.createDirectories(backupPath.getParent());
         Files.copy(primaryPath, backupPath, StandardCopyOption.REPLACE_EXISTING);
     }
@@ -61,6 +62,9 @@ public final class CommunityStore {
         if (bytes.length > MAX_FILE_BYTES) {
             throw new IOException("Community data exceeds its 16 MiB safety limit.");
         }
+        assertSafeWritePath(temporary);
+        assertSafeWritePath(backupTemporary);
+        assertSafeWritePath(backupPath);
         try {
             writeAndSync(temporary, bytes);
             // Validate the candidate before it becomes either the recovery copy
@@ -76,6 +80,7 @@ public final class CommunityStore {
     }
 
     private static void writeAndSync(Path target, byte[] bytes) throws IOException {
+        assertSafeWritePath(target);
         try (var channel = java.nio.channels.FileChannel.open(target,
                 java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
                 java.nio.file.StandardOpenOption.WRITE)) {
@@ -107,6 +112,16 @@ public final class CommunityStore {
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException("Invalid community YAML: " + path.getFileName(), invalid);
+        }
+    }
+
+
+    private static void assertSafeWritePath(Path path) throws IOException {
+        if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && (!Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                || Files.isSymbolicLink(path))) {
+            throw new IOException("Refusing to write through an unsafe community data path: "
+                    + path.getFileName());
         }
     }
 
