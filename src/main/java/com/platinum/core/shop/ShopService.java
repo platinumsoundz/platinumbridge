@@ -96,7 +96,11 @@ public final class ShopService implements Listener {
                     boolean buyEnabled = item.getBoolean("buy-enabled", true);
                     boolean sellEnabled = item.getBoolean("sell-enabled", sellPrice.signum() > 0);
                     String permission = item.getString("permission", "").trim();
+                    boolean hasConfiguredTemplate = item.contains("item-stack");
                     ItemStack configuredTemplate = item.getItemStack("item-stack");
+                    if (hasConfiguredTemplate && configuredTemplate == null) {
+                        throw new IllegalArgumentException("Configured item-stack could not be decoded; refusing to replace it with a plain item.");
+                    }
                     if (configuredTemplate != null) {
                         configuredTemplate = configuredTemplate.clone();
                         if (configuredTemplate.getType() != material || configuredTemplate.getAmount() != amount
