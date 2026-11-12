@@ -29,16 +29,21 @@ final class ShopLedgerPersistence {
 
     synchronized YamlConfiguration load() throws IOException {
         Path backup = backupPath();
-        if (!Files.exists(file)) {
-            if (!Files.isRegularFile(backup)) return new YamlConfiguration();
-            recoveredFromBackup = true;
-            logger.warning("[Shop] " + label + " primary file missing; recovered the last known-good backup.");
-            return read(backup);
+        boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (!primaryPresent) {
+            if (isSafeRegularFile(backup)) {
+                recoveredFromBackup = true;
+                logger.warning("[Shop] " + label + " primary file missing; recovered the last known-good backup.");
+                return read(backup);
+            }
+            if (backupPresent) throw new IOException(label + " backup is not a safe regular file.");
+            return new YamlConfiguration();
         }
         try {
             return read(file);
         } catch (IOException primaryFailure) {
-            if (!Files.isRegularFile(backup)) {
+            if (!isSafeRegularFile(backup)) {
                 throw new IOException(label + " is invalid and no backup exists; original file was preserved.",
                         primaryFailure);
             }
@@ -62,16 +67,24 @@ final class ShopLedgerPersistence {
         Files.createDirectories(file.getParent());
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
+        Path backup = backupPath();
+        assertSafeWritePath(backup);
+        assertSafeWritePath(temporary);
+        assertSafeWritePath(backupTemporary);
+        if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
+            throw new IOException(label + " primary is unsafe and no safe backup is available.");
+        }
         try {
             yaml.save(temporary.toFile());
             read(temporary);
-            if (Files.isRegularFile(file) && recoveredFromBackup) {
+            if (isSafeRegularFile(file) && recoveredFromBackup) {
                 if (damagedPrimary) {
                     Path archive = file.resolveSibling(file.getFileName()
                             + ".corrupt-" + System.currentTimeMillis());
                     Files.copy(file, archive);
                 }
-            } else if (Files.isRegularFile(file)) {
+            } else if (isSafeRegularFile(file)) {
                 read(file);
                 Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
                 move(backupTemporary, backupPath());
@@ -86,7 +99,7 @@ final class ShopLedgerPersistence {
     }
 
     private YamlConfiguration read(Path source) throws IOException {
-        if (!Files.isRegularFile(source)) throw new IOException(label + " is not a regular file: " + source);
+        if (!isSafeRegularFile(source)) throw new IOException(label + " is not a safe regular file: " + source);
         if (Files.size(source) > MAXIMUM_FILE_BYTES) {
             throw new IOException(label + " exceeds the 32 MiB safety limit: " + source);
         }
@@ -96,6 +109,19 @@ final class ShopLedgerPersistence {
             return yaml;
         } catch (InvalidConfigurationException invalid) {
             throw new IOException(label + " contains invalid YAML: " + source, invalid);
+        }
+    }
+
+
+    private static boolean isSafeRegularFile(Path path) {
+        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path);
+    }
+
+    private void assertSafeWritePath(Path path) throws IOException {
+        if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(path)) {
+            throw new IOException("Refusing to write through an unsafe " + label + " path: " + path.getFileName());
         }
     }
 
