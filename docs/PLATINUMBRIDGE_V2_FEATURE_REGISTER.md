@@ -2,7 +2,7 @@
 
 **Version:** V2  
 **Purpose:** stable index for auditing every capability in the approved V2 catalogue against actual source and acceptance evidence.  
-**Current register state:** V2-01 source audit is in progress. Part 1 inventoried the active source tree, 33 registered modules, bootstrap, configuration, commands, menus, HUD and major persistence foundations. Feature-by-feature reconciliation remains pending; see [V2-01 Source Audit Part 1](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md).
+**Current register state:** V2-01 source audit is in progress. Part 1 inventoried the active source tree, 33 registered modules, bootstrap, configuration, commands, menus, HUD and major persistence foundations. Feature-by-feature reconciliation remains pending; see [Part 1 — architecture and source inventory](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_1_2026-11-12.md), [Part 2 — gameplay domains](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_2_GAMEPLAY_2026-11-12.md), [Part 3 — commands/UI/permissions](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md), [Part 4 — persistence/integrations](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md) and [Part 5 — modules/configuration](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md).
 
 ## Status definitions
 
@@ -127,3 +127,15 @@ Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module 
 - Platform identity and pack metadata helpers exist, but they do not prove Bedrock gameplay parity or a complete proxy/network layer.
 - Specialist adapters remain incomplete/uncertain; plugin inventory/observation is not itself an adapter.
 - Detailed evidence: [V2-01 Part 4](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_4_PERSISTENCE_INTEGRATIONS_2026-11-12.md).
+
+
+## V2-01 Part 5 — module and configuration evidence
+
+- All 33 registered module classes were inspected for declared dependencies and feature/config gates.
+- 21 modules declare dependencies; 12 currently declare none. Dependency declarations must be compared against real service calls before treating the graph as complete.
+- The current configuration enables 30 of 33 module switches; vehicles, trade and Sleeves are disabled.
+- Loaded modules can have their gameplay disabled independently. Adventure and mob gameplay are examples; dungeons and flight are also separately gated.
+- World profile fallback is legacy; assignments and feature ownership are empty. The future setup wizard must guide explicit world ownership and show readiness separately from module state.
+- High-value dependency review items: quests' broad dependency chain, movement's dependency on UI, marketplace's dependency on community, Forge's dependency on skills, and Trade's currently empty dependency declaration.
+- The older gameplay feature map and some menu counts are stale relative to current source; use the current 60-page menu matrix and V2 audit parts as the source of truth.
+- Detailed evidence: [V2-01 Part 5](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_5_MODULES_CONFIGURATION_2026-11-12.md).
