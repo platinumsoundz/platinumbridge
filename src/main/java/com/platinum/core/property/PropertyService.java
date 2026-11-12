@@ -47,7 +47,9 @@ import java.util.UUID;
 
 /** Chunk-sized player property claims, trusted builders and persistent home points. */
 public final class PropertyService implements Listener {
-    public record Claim(String key,UUID owner,UUID guildId,String world,int chunkX,int chunkZ,List<UUID> members,String name) { }
+    public record Claim(String key,UUID owner,UUID guildId,String world,int chunkX,int chunkZ,
+                        List<UUID> members,String name,boolean unavailable) { }
+    private static final UUID UNAVAILABLE_OWNER = new UUID(0L, 0L);
     private final Platinum plugin;
     private final PropertyDataStore dataStore;
     private final NamespacedKey furnitureKey;
@@ -63,15 +65,51 @@ public final class PropertyService implements Listener {
     public synchronized Claim current(Player player){return claimAt(player.getLocation());}
     public synchronized Claim claimAt(Location location){
         if(location==null||location.getWorld()==null)return null;
-        String key=key(location.getWorld(),location.getBlockX()>>4,location.getBlockZ()>>4);
-        String path="claims."+key;String owner=load().getString(path+".owner");
-        if(owner==null)return null;
+        int chunkX=location.getBlockX()>>4,chunkZ=location.getBlockZ()>>4;
+        String claimKey=key(location.getWorld(),chunkX,chunkZ);
+        String path="claims."+claimKey;
+        YamlConfiguration data=load();
+        if(!data.contains(path))return null;
         try{
-            List<UUID> members=new ArrayList<>();for(String value:load().getStringList(path+".members"))try{members.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
-            String guildRaw=load().getString(path+".guild-id");UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
-            return new Claim(key,UUID.fromString(owner),guildId,load().getString(path+".world",location.getWorld().getName()),
-                    load().getInt(path+".chunk-x"),load().getInt(path+".chunk-z"),List.copyOf(members),load().getString(path+".name","Player Property"));
-        }catch(IllegalArgumentException corrupt){return null;}
+            String ownerRaw=data.getString(path+".owner");
+            if(ownerRaw==null||ownerRaw.isBlank())return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            UUID owner=UUID.fromString(ownerRaw);
+            String storedWorld=data.getString(path+".world");
+            if(storedWorld==null||!storedWorld.equals(location.getWorld().getName())
+                    ||data.getInt(path+".chunk-x",Integer.MIN_VALUE)!=chunkX
+                    ||data.getInt(path+".chunk-z",Integer.MIN_VALUE)!=chunkZ){
+                return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            }
+            List<UUID> members=new ArrayList<>();
+            for(String value:data.getStringList(path+".members")){
+                if(value==null||value.isBlank())return unavailableClaim(claimKey,location,chunkX,chunkZ);
+                members.add(UUID.fromString(value));
+            }
+            String guildRaw=data.getString(path+".guild-id");
+            UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
+            return new Claim(claimKey,owner,guildId,storedWorld,chunkX,chunkZ,List.copyOf(members),
+                    data.getString(path+".name","Player Property"),false);
+        }catch(IllegalArgumentException corrupt){
+            plugin.getLogger().severe("Property claim data is invalid for "+claimKey+"; the affected chunk is protected until repaired.");
+            return unavailableClaim(claimKey,location,chunkX,chunkZ);
+        }
+    }
+    private Claim unavailableClaim(String claimKey,Location location,int chunkX,int chunkZ){
+        return new Claim(claimKey,UNAVAILABLE_OWNER,null,location.getWorld().getName(),
+                chunkX,chunkZ,List.of(),"Property data unavailable",true);
+    }
+    /** Storage or record corruption must never be interpreted as unclaimed land. */
+    private boolean mayBuildAt(UUID actor,Location location){
+        try{
+            Claim claim=claimAt(location);
+            return claim==null||canBuild(claim,actor);
+        }catch(RuntimeException unavailable){
+            return false;
+        }
+    }
+    private boolean claimedOrUnavailable(Location location){
+        try{return claimAt(location)!=null;}
+        catch(RuntimeException unavailable){return true;}
     }
     public synchronized boolean claim(Player actor){
         if(!plugin.getConfig().getBoolean("core.properties.enabled",true))return false;
@@ -275,6 +313,7 @@ public final class PropertyService implements Listener {
     }
 
     private boolean canBuild(Claim claim,UUID player){
+        if(claim.unavailable())return false;
         if(claim.owner().equals(player)||claim.members().contains(player))return true;
         if(claim.guildId()!=null)try{
             var community=plugin.getCommunityModule().service();
@@ -284,8 +323,12 @@ public final class PropertyService implements Listener {
         return false;
     }
     private void protect(Player player,Block block,org.bukkit.event.Cancellable event){
-        Claim claim=claimAt(block.getLocation());if(claim!=null&&!canBuild(claim,player.getUniqueId())){
-            event.setCancelled(true);player.sendMessage("§cThis property belongs to "+Bukkit.getOfflinePlayer(claim.owner()).getName()+".");
+        if(!mayBuildAt(player.getUniqueId(),block.getLocation())){
+            event.setCancelled(true);
+            Claim claim;
+            try{claim=claimAt(block.getLocation());}catch(RuntimeException unavailable){claim=null;}
+            if(claim==null||claim.unavailable())player.sendMessage("§cProperty protection is temporarily unavailable here. This action was blocked for safety.");
+            else player.sendMessage("§cThis property belongs to "+Bukkit.getOfflinePlayer(claim.owner()).getName()+".");
         }
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
@@ -295,27 +338,24 @@ public final class PropertyService implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onInteract(PlayerInteractEvent event){
         if(event.getClickedBlock()==null)return;
-        Claim claim=claimAt(event.getClickedBlock().getLocation());
-        if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);
+        if(!mayBuildAt(event.getPlayer().getUniqueId(),event.getClickedBlock().getLocation()))event.setCancelled(true);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onFurnitureInteract(PlayerInteractEntityEvent event){
         if(event.getRightClicked() instanceof Hanging hanging){
-            Claim claim=claimAt(hanging.getLocation());
-            if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);
+            if(!mayBuildAt(event.getPlayer().getUniqueId(),hanging.getLocation()))event.setCancelled(true);
             return;
         }
         if(!(event.getRightClicked() instanceof BlockDisplay display)||!display.getPersistentDataContainer().has(furnitureKey,PersistentDataType.STRING))return;
-        event.setCancelled(true);Claim claim=claimAt(display.getLocation());
-        if(claim!=null&&canBuild(claim,event.getPlayer().getUniqueId())){
+        event.setCancelled(true);
+        if(mayBuildAt(event.getPlayer().getUniqueId(),display.getLocation())){
             if(!event.getPlayer().isSneaking()){event.getPlayer().sendMessage("§eSneak while interacting to pick up this furniture.");return;}
             if(removeFurniture(event.getPlayer(),display))event.getPlayer().sendMessage("§aFurniture picked up.");
         }
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onArmorStandManipulate(PlayerArmorStandManipulateEvent event){
-        Claim claim=claimAt(event.getRightClicked().getLocation());
-        if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);
+        if(!mayBuildAt(event.getPlayer().getUniqueId(),event.getRightClicked().getLocation()))event.setCancelled(true);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onEntityDamage(EntityDamageByEntityEvent event){
@@ -323,25 +363,26 @@ public final class PropertyService implements Listener {
         if(event.getDamager() instanceof Player direct)player=direct;
         else if(event.getDamager() instanceof Projectile projectile&&projectile.getShooter() instanceof Player shooter)player=shooter;
         if(player==null)return;
-        Claim claim=claimAt(event.getEntity().getLocation());
-        if(claim!=null&&!canBuild(claim,player.getUniqueId()))event.setCancelled(true);
+        if(!mayBuildAt(player.getUniqueId(),event.getEntity().getLocation()))event.setCancelled(true);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
-    public void onBucketEmpty(PlayerBucketEmptyEvent event){Block target=event.getBlockClicked().getRelative(event.getBlockFace());Claim claim=claimAt(target.getLocation());if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);}
+    public void onBucketEmpty(PlayerBucketEmptyEvent event){Block target=event.getBlockClicked().getRelative(event.getBlockFace());if(!mayBuildAt(event.getPlayer().getUniqueId(),target.getLocation()))event.setCancelled(true);}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
-    public void onBucketFill(PlayerBucketFillEvent event){Claim claim=claimAt(event.getBlockClicked().getLocation());if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);}
+    public void onBucketFill(PlayerBucketFillEvent event){if(!mayBuildAt(event.getPlayer().getUniqueId(),event.getBlockClicked().getLocation()))event.setCancelled(true);}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
-    public void onHangingPlace(HangingPlaceEvent event){Claim claim=claimAt(event.getBlock().getLocation());if(claim!=null&&!canBuild(claim,event.getPlayer().getUniqueId()))event.setCancelled(true);}
+    public void onHangingPlace(HangingPlaceEvent event){if(!mayBuildAt(event.getPlayer().getUniqueId(),event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
-    public void onHangingBreak(HangingBreakByEntityEvent event){if(!(event.getRemover() instanceof Player player))return;Claim claim=claimAt(event.getEntity().getLocation());if(claim!=null&&!canBuild(claim,player.getUniqueId()))event.setCancelled(true);}
+    public void onHangingBreak(HangingBreakByEntityEvent event){if(!(event.getRemover() instanceof Player player))return;if(!mayBuildAt(player.getUniqueId(),event.getEntity().getLocation()))event.setCancelled(true);}
 
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
-    public void onEntityChangeBlock(EntityChangeBlockEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
+    public void onEntityChangeBlock(EntityChangeBlockEvent event){if(claimedOrUnavailable(event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
-    public void onBlockExplosion(BlockExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
+    public void onBlockExplosion(BlockExplodeEvent event){event.blockList().removeIf(block->claimedOrUnavailable(block.getLocation()));}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onIgnite(BlockIgniteEvent event){
-        Claim claim=claimAt(event.getBlock().getLocation());
+        Claim claim;
+        try{claim=claimAt(event.getBlock().getLocation());}
+        catch(RuntimeException unavailable){event.setCancelled(true);return;}
         if(claim==null)return;
         Player igniter=event.getPlayer();
         boolean identified=igniter!=null;
@@ -349,21 +390,21 @@ public final class PropertyService implements Listener {
         if(!ClaimProtectionRules.mayIgnite(identified,trusted))event.setCancelled(true);
     }
     @EventHandler(ignoreCancelled=true)
-    public void onBurn(BlockBurnEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
+    public void onBurn(BlockBurnEvent event){if(claimedOrUnavailable(event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
-    public void onSpread(BlockSpreadEvent event){if(claimAt(event.getBlock().getLocation())!=null)event.setCancelled(true);}
+    public void onSpread(BlockSpreadEvent event){if(claimedOrUnavailable(event.getBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
-    public void onFluid(BlockFromToEvent event){if(claimAt(event.getToBlock().getLocation())!=null)event.setCancelled(true);}
+    public void onFluid(BlockFromToEvent event){if(claimedOrUnavailable(event.getToBlock().getLocation()))event.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)
     public void onPistonExtend(BlockPistonExtendEvent event){
-        for(Block block:event.getBlocks())if(claimAt(block.getLocation())!=null||claimAt(block.getRelative(event.getDirection()).getLocation())!=null){event.setCancelled(true);return;}
+        for(Block block:event.getBlocks())if(claimedOrUnavailable(block.getLocation())||claimedOrUnavailable(block.getRelative(event.getDirection()).getLocation())){event.setCancelled(true);return;}
     }
     @EventHandler(ignoreCancelled=true)
     public void onPistonRetract(BlockPistonRetractEvent event){
         for(Block block:event.getBlocks())if(claimAt(block.getLocation())!=null||claimAt(block.getRelative(event.getDirection()).getLocation())!=null){event.setCancelled(true);return;}
     }
     @EventHandler(ignoreCancelled=true)
-    public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimAt(block.getLocation())!=null);}
+    public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimedOrUnavailable(block.getLocation()));}
     private void audit(Player player,String action,String target,String status,String detail){try{if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit().record(player.getName(),player.getUniqueId(),action,target,status,detail);}catch(RuntimeException ignored){}}
     private void achievement(Player player,String id){try{plugin.getQuestModule().service().awardAchievement(player,id);}catch(RuntimeException ignored){}}
     private boolean save(YamlConfiguration y,Player actor,String action,String target){
