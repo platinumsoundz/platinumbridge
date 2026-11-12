@@ -159,3 +159,10 @@ Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module 
 - DungeonChallengeService is connected through QuestModule and supports gated Forgotten Crypt/Arena three-wave challenges in already-loaded terrain; it is not an isolated cloned-world instance engine.
 - Shared five-second teleport countdown exists for selected Platinum-owned routes; Wayfinder unlock-and-paid-return is not confirmed.
 - Detailed evidence: [V2-01 Part 7](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_7_NPC_SOCIAL_DUNGEON_TRAVEL_2026-11-12.md).
+
+
+## V2-01 Part 8 — Feature evidence and acceptance baselines (2026-11-12)
+
+See [Part 8 — Feature Evidence](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md). This pass maps concrete source and authored test evidence for character builds, skills, professions, item identity, mob profiles, survival, quests/dialogue, dungeon waves, Atlas bookmarks and spawn-village editing. It distinguishes implemented progression engines from incomplete gameplay breadth and records acceptance baselines for progression, professions, item/economy workflows, mobs/survival, quests/dialogue/dungeons, exploration and spawn. All statuses remain source-only/unverified; no test execution or runtime claim is made.
+
+**Important status corrections/clarifications:** Character build and independent skill progression have coherent implemented foundations (unverified); professions, mobs, survival, quests/dialogue, dungeons and spawn remain partial; item identity and Atlas waypoint persistence are implemented only for their narrow foundation, not the complete V2 item or Wayfinder journeys. Detailed feature-level reconciliation is still in progress.
