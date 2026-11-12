@@ -296,3 +296,8 @@ Every batch must document:
 4. Once the Owner authorises the next source phase, proceed with V2-02 through V2-04 before expanding gameplay verticals.
 5. Keep the V2 roadmap expandable; new ideas enter the register with dependencies and acceptance criteria rather than being improvised as isolated code.
 
+
+
+### V2-01 continuation — Part 8 evidence pass (2026-11-12)
+
+[Part 8 — Feature Evidence and Acceptance Baselines](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md) now maps concrete source/test paths and acceptance baselines for character builds, independent skills, professions, item identity, mob profiles, survival, quests/dialogue, dungeon waves, Atlas bookmarks and spawn-village editing. The pass explicitly distinguishes progression engines from full gameplay loops, and wave challenges from instanced dungeons. V2-01 remains IN PROGRESS; all evidence is source-only and unverified. Remaining work is the full catalogue, lifecycle/service dependency trace, command/menu/NPC permission matrix, persistence failure review, Java/Bedrock and adapter matrix, and acceptance criteria for every feature.
