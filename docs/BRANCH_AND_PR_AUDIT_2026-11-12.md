@@ -66,3 +66,28 @@ A small source comparison was performed rather than treating branch mergeability
 
 These checks establish that the old branches are not simply absent, but they do not prove every PR-specific fix is already present. The remaining unique changes need a line-by-line review before the PRs can be marked superseded or closed.
 
+
+
+## Targeted historical PR reconciliation follow-up — 2026-11-12
+
+The current source branch was compared against the divergent PR #7 and PR #8 implementations before considering any port or merge.
+
+### PR #7 — compile-error repair branch
+
+- **CommunityService:** the current branch already uses moderator-aware protected-staff checks for warn, mute, kick and temporary-ban actions. The PR's relevant fix is present; no port is required.
+- **ShopSaleLedger:** the current branch has moved beyond the PR's standalone ledger implementation and uses the shared `ShopLedgerPersistence` recovery/path-safety layer. The old file must not replace the current implementation.
+- **PlatinumCommand:** the PR's root-command-to-player-menu behaviour is already provided by the current command route. Its older VIP allow-list and nearest-village scan helpers are not ported: VIP remains an explicit permission boundary, while the old spawn scan path does not use the current bounded/loaded-chunk-safe destination workflow or atomic config-save path.
+- **MobProfileModule:** the current module has evolved independently. A current-source defect was found during comparison: changing HUD nameplate or health visibility could leave old entity custom names visible until another refresh. Added a one-time loaded-entity refresh when either setting changes, so disabling nameplates clears owned labels and toggling health updates existing labels. Commits: `6187b381320be0eb8ea0f23b340f85705ecaeb18`, `c1fbd93be649cd15944603f9225d0c88392910db`. Source-only; no build/test verification.
+- **SpawnVillageService:** the PR's `scanNearestVillageAndSetSpawn` / `isSpawnReady` additions are not ported. The older helper uses a separate direct config-save path and reads candidate surface blocks without the current explicit loaded-chunk guard. The existing protected-region editor and safe-arrival checks remain authoritative.
+- **PlatinumMenu:** the old compact 27-slot layout is superseded by the current 54-slot category menu and its updated route matrix. Do not port the old layout.
+
+These are targeted findings, not approval to merge PR #7. The other changed files and tests still require exact-current-head verification before the PR can be closed as superseded.
+
+### PR #8 — dual-world / legacy compatibility branch
+
+- `FeatureOwnershipService.java`, `WorldProfileContextResolver.java` and `WorldProfileRegistry.java` are byte-for-byte identical to the current branch.
+- `WorldProfileConfiguration.java` has intentionally evolved: the current branch safely falls back to legacy defaults when an older installation contains an empty/partial world-profile section, instead of aborting plugin startup. Keep the current implementation.
+- `Platinum.java` has evolved with newer bootstrap, diagnostics, plugin-inventory and teleport-service wiring. Do not replace it with the older PR version.
+- The PR's two architecture/audit documents are not present at their original paths in the current branch; useful decisions must be reconciled into the current world-profile and source-plan documentation rather than merging the old branch wholesale.
+
+PR #8 remains open and unmerged. The full set of its divergent files has not been line-by-line revalidated against the current head, so no closure or merge action is recorded.
