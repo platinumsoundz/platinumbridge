@@ -95,6 +95,18 @@ class CompanionRosterTest {
     }
 
     @Test
+    void maximumExperienceAwardCannotOverflowTheConfiguredCap() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+
+        var result = CompanionRoster.awardExperience(profile, companion.instanceId(),
+                Long.MAX_VALUE, 3, 100L);
+
+        assertEquals(200L, result.instance().experience());
+        assertEquals(3, result.instance().level());
+    }
+
+    @Test
     void stabledCompanionsCannotGainExperience() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
