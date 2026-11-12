@@ -83,11 +83,14 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **V2-04A audit complete:** current module/feature lifecycle, CapabilityService, Bukkit event registration, public API and config validation have been inspected. See [V2-04A Platform Contract Audit](PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md).
 
 ### Batch V2-04 — Shared permissions, events, API and configuration
-- **V2-04B:** capability catalogue and service-boundary authorization audit.
+- **V2-04A (audit complete):** current module lifecycle, permissions, Bukkit events, public API and config contracts. See [V2-04A Platform Contract Audit](PLATINUMBRIDGE_V2_04_BATCH_01_PLATFORM_CONTRACT_AUDIT_2026-11-12.md).
+- **V2-04B (implemented-unverified):** added 13 domain-specific admin capability IDs mapped to the existing `platinum.admin` node; updated staff command gates; verified service-boundary enforcement for moderation, spawn editing, developer settings, ability activation and Atlas. See [V2-04B Authorization Audit](PLATINUMBRIDGE_V2_04_BATCH_02_AUTHORIZATION_AUDIT_2026-11-12.md).
 - **V2-04C:** versioned read-only PlatinumApi facade, preserving legacy APIs.
 - **V2-04D:** stable Bukkit custom domain events and extension lifecycle documentation (no second event bus).
 - **V2-04E:** typed config metadata, dependency consolidation and safe module-aware reload design.
 - **V2-04F:** developer documentation, sample extension and compatibility/acceptance tests.
+- Keep specialist permissions providers optional; never pretend Platinum's internal capabilities replace a mature external permissions platform unless full parity is deliberately delivered.
+
 - Keep specialist permissions providers optional; never pretend Platinum's internal capabilities replace a mature external permissions platform unless full parity is deliberately delivered.
 
 **Phase exit:** modules can be enabled/disabled independently; dependencies are visible; data and service contracts are stable enough for vertical gameplay slices.

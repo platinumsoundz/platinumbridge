@@ -625,7 +625,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if ("give".equalsIgnoreCase(args[1])) {
-            if (!requireCapability(sender, "admin.panel")) {
+            if (!requireCapability(sender, "admin.survival.manage")) {
                 return;
             }
             if (args.length < 4 || args.length > 5) {
@@ -747,7 +747,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             return;
         }
-        if (!requireCapability(sender, "admin.config")) return;
+        if (!requireCapability(sender, "admin.events.manage")) return;
         var survival = plugin.getSurvivalModule();
         if (survival == null || plugin.getModuleRegistry().stateOf("survival")
                 != com.platinum.core.module.ModuleState.ENABLED) {
@@ -944,7 +944,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleEconomyReconciliation(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.config")) return;
+        if (!requireCapability(sender, "admin.economy.reconcile")) return;
         if (args.length != 2 || !("reconcile".equalsIgnoreCase(args[1])
                 || "analytics".equalsIgnoreCase(args[1]))) {
             sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum economy reconcile|analytics");
@@ -1070,7 +1070,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleMarket(CommandSender sender, String[] args) {
         if (args.length >= 2 && "analytics".equalsIgnoreCase(args[1])) {
-            if (!requireCapability(sender, "admin.config")) return;
+            if (!requireCapability(sender, "admin.marketplace.manage")) return;
             try {
                 var summary = plugin.getMarketplaceModule().service().analyticsSummary();
                 sender.sendMessage(LEGACY_GOLD + "Marketplace • Sales and Pricing");
@@ -1094,7 +1094,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (args.length >= 2 && "reconcile".equalsIgnoreCase(args[1])) {
-            if (!requireCapability(sender, "admin.config")) return;
+            if (!requireCapability(sender, "admin.marketplace.manage")) return;
             try {
                 var result = plugin.getMarketplaceModule().service().reconcilePending();
                 sender.sendMessage(LEGACY_GOLD + "Marketplace reconciliation");
@@ -1296,7 +1296,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     /** Read-only inventory of installed plugins; this command never changes providers. */
     private void handlePluginInventory(CommandSender sender) {
-        if (!requireCapability(sender, "admin.panel")) return;
+        if (!requireCapability(sender, "admin.plugins.inspect")) return;
         java.util.List<com.platinum.core.integration.PluginInventoryEntry> entries =
                 plugin.getPluginInventory();
         sender.sendMessage(LEGACY_GOLD + "PlatinumBridge Plugin Inventory "
@@ -1351,7 +1351,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     /** Read-only staff report; this command never edits balances or journal records. */
     private void handleShopCommand(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.config")) {
+        if (!requireCapability(sender, "admin.shop.manage")) {
             return;
         }
         if (args.length != 2 || !"reload".equalsIgnoreCase(args[1])) {
@@ -1374,7 +1374,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     private void handleSkills(CommandSender sender, String[] args) {
         if (args.length >= 2 && "give".equalsIgnoreCase(args[1])) {
-            if (!requireCapability(sender, "admin.panel")) {
+            if (!requireCapability(sender, "admin.skills.manage")) {
                 return;
             }
             if (args.length != 5) {
@@ -1416,7 +1416,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         Player target;
         if (args.length == 2) {
-            if (!requireCapability(sender, "admin.panel")) {
+            if (!requireCapability(sender, "admin.skills.manage")) {
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -1489,7 +1489,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         Player target;
         if (args.length == 2) {
-            if (!requireCapability(sender, "admin.panel")) {
+            if (!requireCapability(sender, "admin.economy.inspect")) {
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -1518,7 +1518,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleMoney(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.panel")) {
+        if (!requireCapability(sender, "admin.economy.manage")) {
             return;
         }
         if (args.length != 4 || !("add".equalsIgnoreCase(args[2])
@@ -1913,7 +1913,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         Player target;
         if (args.length == 2) {
-            if (!requireCapability(sender, "admin.panel")) {
+            if (!requireCapability(sender, "admin.progression.inspect")) {
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -1962,7 +1962,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleExperienceCommand(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.panel")) {
+        if (!requireCapability(sender, "admin.progression.manage")) {
             return;
         }
         if (args.length != 4) {
@@ -2026,7 +2026,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleLevelCommand(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.panel")) {
+        if (!requireCapability(sender, "admin.progression.manage")) {
             return;
         }
         int maximumLevel = plugin.getProgressionService().maximumLevel();
@@ -2142,7 +2142,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         Player target;
         if (args.length == 2) {
-            if (!requireCapability(sender, "admin.panel")) {
+            if (!requireCapability(sender, "admin.abilities.inspect")) {
                 return;
             }
             target = Bukkit.getPlayerExact(args[1]);
@@ -2188,7 +2188,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     private void handleAbilityCommand(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.panel")) {
+        if (!requireCapability(sender, "admin.abilities.manage")) {
             return;
         }
         if (args.length != 4 || !("unlock".equalsIgnoreCase(args[2]) || "revoke".equalsIgnoreCase(args[2]))) {

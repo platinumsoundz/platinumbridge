@@ -15,6 +15,22 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void domainAdminCapabilitiesRetainTheExistingAdminPermissionNode() {
+        CapabilityService service = CapabilityService.standard();
+        for (String id : java.util.List.of(
+                "admin.survival.manage", "admin.events.manage", "admin.economy.reconcile",
+                "admin.economy.inspect", "admin.economy.manage", "admin.marketplace.manage",
+                "admin.shop.manage", "admin.skills.manage", "admin.progression.inspect",
+                "admin.progression.manage", "admin.abilities.inspect", "admin.abilities.manage",
+                "admin.plugins.inspect")) {
+            assertEquals("platinum.admin", service.find(id).permission(), id);
+            assertTrue(service.allows(id, "platinum.admin"::equals), id);
+            assertFalse(service.allows(id, "platinum.developer"::equals), id);
+            assertFalse(service.allows(id, "platinum.moderator.reports"::equals), id);
+        }
+    }
+
+    @Test
     void moderatorReportAccessDoesNotImplyAdministratorOrDeveloperAccess() {
         CapabilityService service = CapabilityService.standard();
         assertEquals("platinum.moderator.reports", service.find("moderator.reports.review").permission());

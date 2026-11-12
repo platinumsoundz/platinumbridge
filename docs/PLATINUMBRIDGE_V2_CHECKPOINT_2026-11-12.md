@@ -366,3 +366,8 @@ Source contracts now include IdentityKey, SchemaMigration/YamlSchemaMigrationCha
 ## V2-04A checkpoint — platform contract audit
 
 Current module/feature lifecycle and resource cleanup are strong foundations. CapabilityService is a fail-closed allowlist used by command gates, but direct permission and service-specific checks remain across the codebase. Bukkit is the event bus; GuardedEventRegistrar isolates listener failures; no stable public custom domain-event catalogue exists. Public APIs are limited to RewardProvider and legacy LevelAPI/SkillsAPI facades, with no versioned root API. ConfigSchema validates allowlisted primitive values, while service-specific settings and reload lifecycle remain fragmented. Next: V2-04B authorization/capability coverage, then versioned API/events/configuration.
+
+
+## V2-04B checkpoint — capability catalogue and authorization
+
+Added 13 domain-specific administrative capability IDs mapped to the existing `platinum.admin` node. Updated command gates while preserving current permission grants and defaults. Audited service-boundary enforcement in Community moderation, SpawnVillage, DeveloperSettings and AbilityService; Atlas permission remains unchanged. Added catalogue mapping/role separation tests. Source implementation is unverified pending Java25/Paper26.1.2 CI. No live permission grants or server state changed.
