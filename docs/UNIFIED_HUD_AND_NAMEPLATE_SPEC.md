@@ -148,3 +148,60 @@ Every channel is independently switchable. Disabling the HUD must not affect gam
 - Successful Ground Hunter, Agile Skirmisher and Climbing movement bursts send a short, nearby-player action-bar cue. The action bar is intentionally used instead of the boss bar: boss bars remain reserved for boss/event progress and keep their priority arbitration.
 - Player health display is individually toggleable in the Nether Star HUD settings. Server-wide health lines and mob ability cues are independently configurable from the admin Health & Combat Feedback page.
 - This tranche is source-only and not build/runtime verified. Scoreboard interoperability and visual clutter require separate Paper gameplay testing.
+
+## Player request — native experience bar and compass navigation — 2026-11-12
+
+**Design direction:** The vanilla experience-bar area should become a configurable PlatinumBridge status display, with Platinum progression as the preferred mode, while preserving the actual vanilla XP system and all existing compass/player-location behaviour.
+
+### Native XP-bar overlay
+
+- Preferred display: show the player's Platinum level as the displayed level number and Platinum XP progress-to-next-level as the bar fill. The canonical values come from the existing player profile and progression service; never infer progress from vanilla XP.
+- Use a client-display-only experience update where the supported Paper/Bukkit API permits it (for example, the player's fake experience display method), rather than changing the player's real vanilla experience points, level, or progress. Verify the exact API and client behaviour against the project's pinned Paper version before implementation.
+- Never call real XP setters merely to draw the Platinum bar. Vanilla XP must continue to work for enchanting, anvils, mending, orb pickup, death drops and any other vanilla/plugin consumers.
+- Reapply the display after server-driven vanilla experience updates where necessary, but avoid a high-frequency packet loop. Refresh on progression changes and relevant vanilla XP events, with a low-frequency reconciliation only if testing proves necessary.
+- If the server/API/client combination cannot safely separate display from real XP, fall back to the existing sidebar/action-bar presentation. Do not sacrifice vanilla XP integrity.
+- Per-player modes: Platinum progression bar; vanilla XP bar; hidden/vanilla-only; optionally an admin-configured default. The player may switch modes from HUD settings. A server may disable the overlay globally.
+- Platinum XP, vanilla XP, skill XP and profession XP remain distinct currencies. The bar is a display, not a currency conversion.
+- On disable, reload, disconnect, profile-load failure or overlay toggle-off, restore the player's normal vanilla XP display using their actual current vanilla state. Do not restore a stale snapshot that overwrites XP earned or spent while the overlay was active.
+- If Platinum progression is disabled or the profile is unavailable, gracefully show vanilla XP rather than a false level or empty Platinum bar.
+
+### Compass and navigation preservation
+
+- Existing player-finding / player-tracking compass behaviour is a protected compatibility requirement. Do not replace, repurpose, or silently change its target selection, permissions, range, visibility, or item interactions while adding HUD features.
+- The current bounded source-path audit found Atlas landmarks and player-owned Atlas waypoints, but did not yet identify a dedicated source file named for a player-tracking compass. Trace all compass item creation, compass-target writes, commands, menus and event listeners before implementation; absence from a filename search is not proof the behaviour is absent.
+- Add optional Atlas landmark navigation: select a configured landmark or a player's saved waypoint, then show direction and distance in a compact action-bar/sidebar/navigation HUD. If using the physical compass needle, change its target only while the player explicitly activates a navigation destination, and restore the previous target safely when navigation ends.
+- A single compass needle can point to only one selected destination at a time. Player tracking and landmark navigation therefore need explicit selectable target modes, not simultaneous competing writes.
+- Never override a compass bound to a Lodestone or other player-owned destination without clear opt-in and a reversible saved target. Do not force-load chunks to calculate routes.
+- Respect world/profile boundaries, permissions, hidden/vanished players, party/team rules, privacy settings, and cross-world restrictions. Do not expose a player's location merely because another player owns a compass.
+- Landmark destinations may include spawn, villages, player-built public hubs, dungeons, portals, event locations, shops, transport stops, and admin-authored points. Private player waypoints remain private unless explicitly shared.
+- Navigation should distinguish exact distance from approximate direction/range where privacy or world rules require it. Nether/Overworld coordinate scaling must not be presented as a direct safe route; End and custom dimensions need their own destination validation.
+
+### Other useful XP-bar / HUD modes to evaluate
+
+- Skill focus: temporarily show the selected skill's level and progress while training it, without changing the underlying Platinum overall XP.
+- Ability charge/cooldown: a temporary bar for a selected ability, only when no higher-priority navigation or progression display is active.
+- Vehicle state: fuel/energy or race progress while mounted, if that vehicle feature is enabled.
+- Event/objective progress: a short-lived objective meter, coordinated with boss-bar/action-bar priority rather than competing for the same space.
+- Reward feedback: brief earned-XP progress feedback after a reward, without making the bar permanently flash or animate.
+- Survival resources such as stamina should remain in their existing dedicated HUD/sidebar channels; do not overload the XP bar with several values at once.
+
+### HUD channel ownership and priority
+
+The HUD coordinator should arbitrate the experience-bar overlay as its own channel, independent of sidebar, action bar, boss bar, nameplates and compass destination. Suggested priority: explicit player-selected navigation/ability mode; temporary event/objective feedback; normal Platinum progression; vanilla XP display. Exact priorities and user override rules require a final design decision. Every channel must have an owner, expiry or persistent mode, cleanup path and independent config/player preference.
+
+### Required acceptance tests before release
+
+- Platinum level/progress display updates correctly at exact level boundaries and after every reward source.
+- Vanilla XP value, level and progress remain unchanged by displaying Platinum progression.
+- Orb pickup, enchanting, anvil use, mending, death, respawn, reconnect and other XP consumers continue to behave normally with the overlay enabled.
+- Switching between Platinum and vanilla display never grants, removes or duplicates either XP currency.
+- Disable/reload/profile-unavailable paths restore the current real vanilla display.
+- Existing player-tracking compass behaviour is regression-tested before and after the feature.
+- Selecting a landmark points to the correct same-world destination; changing or ending navigation restores the prior compass target.
+- Player tracking and landmark navigation cannot silently overwrite each other or a Lodestone binding.
+- Permissions, vanish, privacy, world changes, death, disconnect and destination deletion clean up tracking safely.
+- Java and Bedrock clients are tested separately, including server/client version differences.
+
+### Source-audit status and caution
+
+The current HudModule source reads Platinum profile level and XP for its sidebar and owns scoreboard/action-bar/boss-bar channels; the inspected implementation does not yet provide a native experience-bar overlay. The Atlas source already contains configured landmark records and player-owned waypoint models. This makes the feature a natural extension of the existing HUD/Atlas architecture, but it is still a design proposal, not an implementation or a claim that player-tracking compass source has been fully traced.
