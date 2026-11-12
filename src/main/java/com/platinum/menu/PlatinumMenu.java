@@ -784,7 +784,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         } catch (IllegalArgumentException invalidId) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "That companion record is invalid.");
         }
-        openCompanions(player);
+        openCompanions(player, page);
     }
 
     private static String[] appendLore(List<String> lines, String note) {
