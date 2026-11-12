@@ -61,7 +61,7 @@ class CommunityStoreTest {
     }
 
     @Test
-    void savesNewStateAndKeepsPreviousValidCopy() throws Exception {
+    void savesNewStateAndKeepsTheLatestCommittedRecoveryCopy() throws Exception {
         File primary = file("community.yml");
         writeYaml(primary, "guilds.example.name", "Old");
         YamlConfiguration replacement = new YamlConfiguration();
@@ -70,7 +70,7 @@ class CommunityStoreTest {
         CommunityStore.save(primary, replacement);
 
         assertEquals("New", CommunityStore.load(primary).getString("guilds.example.name"));
-        assertEquals("Old", CommunityStore.load(file("community.yml.bak")).getString("guilds.example.name"));
+        assertEquals("New", CommunityStore.load(file("community.yml.bak")).getString("guilds.example.name"));
         assertFalse(file("community.yml.tmp").exists());
     }
 
