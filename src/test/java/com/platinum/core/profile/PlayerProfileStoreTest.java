@@ -24,6 +24,28 @@ class PlayerProfileStoreTest {
         return new PlayerProfileStore(temporaryDirectory, Logger.getLogger("profile-store-test"));
     }
 
+
+    @Test
+    void oversizedPrimaryRecoversOnlyFromABoundedBackup() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        Path directory = temporaryDirectory.resolve("profiles");
+        Files.createDirectories(directory);
+        Files.write(directory.resolve(playerId + ".yml"),
+                new byte[(int) PlayerProfileStore.MAX_FILE_BYTES + 1]);
+        PlayerProfile backupProfile = new PlayerProfile(playerId);
+        backupProfile.setExperience(175L);
+        Path backup = directory.resolve(playerId + ".yml.bak");
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
+        yaml.set("player-uuid", playerId.toString());
+        yaml.set("progression.experience", 175L);
+        Files.writeString(backup, yaml.saveToString());
+
+        assertEquals(175L, store().load(playerId).experience());
+        assertFalse(PlayerProfileStore.isValidProfileFile(
+                directory.resolve(playerId + ".yml"), playerId));
+    }
+
     @Test
     void roundTripsSchemaSixOwnershipInstancesAndExactCounters() throws IOException {
         UUID playerId = UUID.randomUUID();
