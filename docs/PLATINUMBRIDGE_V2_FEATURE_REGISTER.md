@@ -171,3 +171,23 @@ See [Part 8 — Feature Evidence](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATU
 ## V2-01 Part 9 — Consolidated remaining audit (2026-11-12)
 
 See [Part 9 — Consolidated Remaining Source Audit](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md). This consolidates module lifecycle/resource ownership, service dependency risks, command/menu/capability routing, persistence and transaction recovery, world ownership, Java/Bedrock and optional integrations, stale audit reconciliation, and V2-01 acceptance gates. Static audit is consolidated, but build/JUnit/Paper/Bedrock/live-server verification remains outstanding. Do not describe V2-01 as completed or release-verified.
+
+
+## Owner-facing Phase 2 — Character Progression and RPG (2026-11-12)
+
+See [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md).
+
+Initial source status:
+- Overall XP/level engine: implemented in source, unverified.
+- Independent skill engine: implemented in source, unverified; 11 default skills.
+- Character build: partial; six hard-coded nodes and three hard-coded specialisations.
+- Derived attributes: calculation foundation exists; full gameplay consumer wiring still needs tracing.
+- Prestige: limited maximum-level award method; no repeatable player journey established.
+- Gameplay awards: partial; event hooks exist, but overlapping profession/skill award paths need resolution.
+- Professions: partial; 12 default professions, active-job bonus and action-based awards.
+- Leaderboards: partial; four metrics, loaded profiles only, fixed skill/profession metric catalogues.
+- Player UI and commands: progression, skills, character build, professions and leaderboards have source routes.
+
+Priority audit issues: possible duplicate skill XP from overlapping event listeners; configurable skill catalogue versus hard-coded award IDs; reward-ledger readiness not declared as a module dependency; maximum-level XP policy; attribute consumers; prestige design; offline leaderboard policy.
+
+Phase 2 is source/design work only. No build, test or runtime status is promoted.
