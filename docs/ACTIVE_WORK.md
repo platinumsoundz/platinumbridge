@@ -769,3 +769,6 @@ Initial findings include overlapping skill-XP award paths between progression ga
 
 
 > **V2-05A — Player identity/profile/onboarding audit (2026-11-12):** Completed source baseline for identity, profile model, YAML schema 6 persistence/recovery, session loading/autosave and existing profile menu. Confirmed one UUID-backed profile per player; no multi-character slots. Identified missing lifecycle timestamps, onboarding state and general preferences/privacy contract. Added strict rule: storage failure must never be mistaken for first join or trigger starter rewards. No source/runtime changes. Next: V2-05B profile lifecycle metadata with backward-compatible schema migration and explicit load outcome.
+
+
+> **V2-05B — Profile lifecycle metadata (2026-11-12):** Source implemented: schema 7 adds created/first-join/last-join/last-seen timestamps; schemas 0–6 default these to zero. Added explicit load origins NEW/PRIMARY/BACKUP/ALREADY_LOADED while retaining the old load API. Profile join/leave records timestamps and persists them. Storage errors remain exceptions and cannot become first-join events. Added source tests for origin classification, timestamp round-trip and legacy schema defaults. Verification pending; no build/test or live server run. Next: V2-05C versioned idempotent onboarding progress, with rewards explicitly excluded until separately designed.

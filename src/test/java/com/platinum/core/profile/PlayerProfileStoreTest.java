@@ -93,6 +93,59 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void distinguishesNewPrimaryAndBackupProfileLoads() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        assertEquals(ProfileLoadResult.Origin.NEW, store().loadWithStatus(playerId).origin());
+
+        PlayerProfile profile = new PlayerProfile(playerId);
+        profile.recordJoin(1_700_000_000_000L);
+        store().save(profile);
+        assertEquals(ProfileLoadResult.Origin.PRIMARY, store().loadWithStatus(playerId).origin());
+
+        PlayerProfile update = new PlayerProfile(playerId);
+        update.recordJoin(1_700_000_001_000L);
+        store().save(update);
+        Files.writeString(temporaryDirectory.resolve("profiles").resolve(playerId + ".yml"),
+                "schema-version: [broken");
+        assertEquals(ProfileLoadResult.Origin.BACKUP, store().loadWithStatus(playerId).origin());
+    }
+
+    @Test
+    void lifecycleTimestampsRoundTripAndLegacyProfilesReceiveZeroDefaults() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        profile.recordJoin(1_700_000_000_000L);
+        profile.recordLeave(1_700_000_003_000L);
+        profile.recordJoin(1_700_000_010_000L);
+        store().save(profile);
+
+        PlayerProfile restored = store().load(playerId);
+        assertEquals(1_700_000_000_000L, restored.createdAtMillis());
+        assertEquals(1_700_000_000_000L, restored.firstJoinedAtMillis());
+        assertEquals(1_700_000_010_000L, restored.lastJoinedAtMillis());
+        assertEquals(1_700_000_003_000L, restored.lastSeenAtMillis());
+
+        UUID legacyId = UUID.randomUUID();
+        YamlConfiguration legacy = new YamlConfiguration();
+        legacy.set("schema-version", 6);
+        legacy.set("player-uuid", legacyId.toString());
+        legacy.set("progression.experience", 99L);
+        Path legacyFile = temporaryDirectory.resolve("profiles").resolve(legacyId + ".yml");
+        Files.writeString(legacyFile, legacy.saveToString());
+        PlayerProfile legacyProfile = store().load(legacyId);
+        assertEquals(99L, legacyProfile.experience());
+        assertEquals(0L, legacyProfile.createdAtMillis());
+        assertEquals(0L, legacyProfile.firstJoinedAtMillis());
+    }
+
+    @Test
+    void rejectsNonChronologicalLifecycleTimestamps() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertThrows(IllegalArgumentException.class,
+                () -> profile.restoreLifecycleTimestamps(200L, 100L, 300L, 400L));
+    }
+
+    @Test
     void roundTripsSchemaSixOwnershipInstancesAndExactCounters() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile profile = new PlayerProfile(playerId);

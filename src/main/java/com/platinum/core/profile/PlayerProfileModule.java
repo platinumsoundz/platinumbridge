@@ -59,7 +59,9 @@ public final class PlayerProfileModule implements PlatinumModule {
 
     private void load(java.util.UUID playerId) {
         try {
-            profiles.load(playerId);
+            var result = profiles.loadWithStatus(playerId);
+            result.profile().recordJoin(System.currentTimeMillis());
+            profiles.save(playerId);
         } catch (IOException exception) {
             throw new PlayerProfileService.ProfileStorageException(
                     "Failed to load player profile " + playerId, exception);
@@ -71,7 +73,9 @@ public final class PlayerProfileModule implements PlatinumModule {
         @EventHandler
         public void onJoin(PlayerJoinEvent event) {
             try {
-                profiles.load(event.getPlayer().getUniqueId());
+                var result = profiles.loadWithStatus(event.getPlayer().getUniqueId());
+                result.profile().recordJoin(System.currentTimeMillis());
+                profiles.save(event.getPlayer().getUniqueId());
             } catch (IOException exception) {
                 contextLog("Could not load profile for " + event.getPlayer().getUniqueId(), exception);
                 event.getPlayer().sendMessage("§cYour Platinum profile could not be loaded. Please contact staff.");
@@ -81,6 +85,8 @@ public final class PlayerProfileModule implements PlatinumModule {
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
             try {
+                profiles.get(event.getPlayer().getUniqueId()).ifPresent(profile ->
+                        profile.recordLeave(System.currentTimeMillis()));
                 profiles.unload(event.getPlayer().getUniqueId());
             } catch (IOException exception) {
                 contextLog("Could not save profile for " + event.getPlayer().getUniqueId(), exception);

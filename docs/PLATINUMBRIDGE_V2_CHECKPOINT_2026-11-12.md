@@ -396,3 +396,8 @@ Added a standalone example extension under `examples/platinumbridge-extension`. 
 ## V2-05A checkpoint — Player identity/profile/onboarding audit
 
 Completed static source inspection of IdentityKey, PlayerProfile, PlayerProfileStore, PlayerProfileService, PlayerProfileModule and the profile menu. Existing player identity is Minecraft UUID; profile schema is 6; load/save recovery includes bounded YAML, atomic replacement and backup recovery. Existing leaderboard privacy is stored as a long statistic. No explicit first-join marker, onboarding state/version, lifecycle timestamps or general profile preference contract was confirmed. See [V2-05A audit](PLATINUMBRIDGE_V2_05_BATCH_A_PLAYER_IDENTITY_PROFILE_ONBOARDING_AUDIT_2026-11-12.md). No code, build/test or live server changes. Next: V2-05B, schema-safe lifecycle metadata and a load result that distinguishes new, existing, recovered and failed profiles.
+
+
+## V2-05B checkpoint — lifecycle metadata
+
+Profile schema 7 and explicit profile load outcomes are implemented in source. Legacy schemas 0–6 remain readable. New profile lifecycle timestamps are established on successful join, saved on session transitions, and validated on load. ProfileLoadResult distinguishes NEW, PRIMARY, BACKUP and ALREADY_LOADED. Existing load(UUID) remains compatible. Storage failure never becomes a new-player event. Tests were added but not run. No rewards/onboarding UI or profile slots. Next: V2-05C versioned idempotent onboarding state.

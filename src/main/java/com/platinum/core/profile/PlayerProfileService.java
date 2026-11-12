@@ -27,20 +27,24 @@ public final class PlayerProfileService {
     }
 
     public PlayerProfile load(UUID playerId) throws IOException {
+        return loadWithStatus(playerId).profile();
+    }
+
+    public ProfileLoadResult loadWithStatus(UUID playerId) throws IOException {
         requirePrimaryThread();
         PlayerProfile existing = loaded.get(playerId);
         if (existing != null) {
-            return existing;
+            return new ProfileLoadResult(existing, ProfileLoadResult.Origin.ALREADY_LOADED);
         }
-        PlayerProfile profile;
+        ProfileLoadResult result;
         try {
-            profile = store.load(playerId);
+            result = store.loadWithStatus(playerId);
         } catch (IOException failure) {
             reportStorageFailure("load", playerId, failure);
             throw failure;
         }
-        loaded.put(playerId, profile);
-        return profile;
+        loaded.put(playerId, result.profile());
+        return result;
     }
 
     public Optional<PlayerProfile> get(UUID playerId) {

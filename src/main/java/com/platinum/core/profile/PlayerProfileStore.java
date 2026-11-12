@@ -44,6 +44,10 @@ public final class PlayerProfileStore {
     }
 
     public PlayerProfile load(UUID playerId) throws IOException {
+        return loadWithStatus(playerId).profile();
+    }
+
+    public ProfileLoadResult loadWithStatus(UUID playerId) throws IOException {
         if (!isSafeDirectoryPath(profileDirectory)) {
             throw new IOException("Profile directory or one of its parents is unsafe: " + profileDirectory);
         }
@@ -73,7 +77,7 @@ public final class PlayerProfileStore {
             } else if (backupPresent) {
                 throw new IOException("Profile backup is not a safe regular file: " + backup);
             } else {
-                return new PlayerProfile(playerId);
+                return new ProfileLoadResult(new PlayerProfile(playerId), ProfileLoadResult.Origin.NEW);
             }
         }
 
@@ -97,6 +101,7 @@ public final class PlayerProfileStore {
             try {
                 yaml = new YamlConfiguration();
                 yaml.load(backup.toFile());
+                file = backup;
                 logger.warning("Loaded the last known-good backup for profile " + playerId
                         + "; the damaged primary file was preserved for inspection.");
             } catch (IOException | InvalidConfigurationException backupFailure) {
@@ -206,7 +211,17 @@ public final class PlayerProfileStore {
                 logger.warning("Ignoring inexact legacy skill counter " + key + " for profile " + playerId);
             }
         }
-        return profile;
+        long createdAt = yaml.getLong("lifecycle.created-at", 0L);
+        long firstJoinedAt = yaml.getLong("lifecycle.first-joined-at", 0L);
+        long lastJoinedAt = yaml.getLong("lifecycle.last-joined-at", 0L);
+        long lastSeenAt = yaml.getLong("lifecycle.last-seen-at", 0L);
+        try {
+            profile.restoreLifecycleTimestamps(createdAt, firstJoinedAt, lastJoinedAt, lastSeenAt);
+        } catch (IllegalArgumentException invalidLifecycle) {
+            throw new IOException("Profile " + playerId + " has invalid lifecycle timestamps.", invalidLifecycle);
+        }
+        return new ProfileLoadResult(profile,
+                file.equals(backup) ? ProfileLoadResult.Origin.BACKUP : ProfileLoadResult.Origin.PRIMARY);
     }
 
 
@@ -282,6 +297,10 @@ public final class PlayerProfileStore {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", PlayerProfile.CURRENT_SCHEMA_VERSION);
         yaml.set("player-uuid", profile.playerId().toString());
+        yaml.set("lifecycle.created-at", profile.createdAtMillis());
+        yaml.set("lifecycle.first-joined-at", profile.firstJoinedAtMillis());
+        yaml.set("lifecycle.last-joined-at", profile.lastJoinedAtMillis());
+        yaml.set("lifecycle.last-seen-at", profile.lastSeenAtMillis());
         yaml.set("progression.experience", profile.experience());
         yaml.set("progression.level", profile.level());
         yaml.set("progression.unlocked-abilities", new java.util.ArrayList<>(profile.unlockedAbilities()));

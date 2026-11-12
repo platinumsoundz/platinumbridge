@@ -23,9 +23,13 @@ import java.util.Optional;
  */
 public final class PlayerProfile {
 
-    public static final int CURRENT_SCHEMA_VERSION = 6;
+    public static final int CURRENT_SCHEMA_VERSION = 7;
 
     private final UUID playerId;
+    private long createdAtMillis;
+    private long firstJoinedAtMillis;
+    private long lastJoinedAtMillis;
+    private long lastSeenAtMillis;
     private long experience;
     private int level;
     private final Set<String> unlockedAbilities;
@@ -81,6 +85,47 @@ public final class PlayerProfile {
     /** Stable typed identity for this player's single current Platinum profile/character. */
     public IdentityKey identityKey() {
         return IdentityKey.player(playerId);
+    }
+
+    /** Millisecond timestamps are zero until a real player session establishes them. */
+    public long createdAtMillis() { return createdAtMillis; }
+    public long firstJoinedAtMillis() { return firstJoinedAtMillis; }
+    public long lastJoinedAtMillis() { return lastJoinedAtMillis; }
+    public long lastSeenAtMillis() { return lastSeenAtMillis; }
+
+    /** Records a successful player session; profile construction never fabricates first join. */
+    public void recordJoin(long timestampMillis) {
+        requireTimestamp(timestampMillis);
+        if (createdAtMillis == 0L) createdAtMillis = timestampMillis;
+        if (firstJoinedAtMillis == 0L) firstJoinedAtMillis = timestampMillis;
+        lastJoinedAtMillis = timestampMillis;
+    }
+
+    /** Records the latest confirmed session end. */
+    public void recordLeave(long timestampMillis) {
+        requireTimestamp(timestampMillis);
+        if (lastJoinedAtMillis == 0L) recordJoin(timestampMillis);
+        lastSeenAtMillis = timestampMillis;
+    }
+
+    void restoreLifecycleTimestamps(long createdAt, long firstJoinedAt, long lastJoinedAt, long lastSeenAt) {
+        requireTimestamp(createdAt);
+        requireTimestamp(firstJoinedAt);
+        requireTimestamp(lastJoinedAt);
+        requireTimestamp(lastSeenAt);
+        if ((firstJoinedAt > 0L && createdAt > 0L && firstJoinedAt < createdAt)
+                || (lastJoinedAt > 0L && firstJoinedAt > 0L && lastJoinedAt < firstJoinedAt)
+                || (lastSeenAt > 0L && firstJoinedAt > 0L && lastSeenAt < firstJoinedAt)) {
+            throw new IllegalArgumentException("Profile lifecycle timestamps are not chronological.");
+        }
+        createdAtMillis = createdAt;
+        firstJoinedAtMillis = firstJoinedAt;
+        lastJoinedAtMillis = lastJoinedAt;
+        lastSeenAtMillis = lastSeenAt;
+    }
+
+    private static void requireTimestamp(long value) {
+        if (value < 0L) throw new IllegalArgumentException("Profile timestamps cannot be negative.");
     }
 
     public long experience() {
