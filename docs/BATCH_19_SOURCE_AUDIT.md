@@ -29,6 +29,7 @@
 ### Player trading
 - Trading uses a durable item-escrow ledger. Each offer is persisted before the source inventory slot is cleared; commit records both recipients before either side receives items.
 - Open sessions are cancelled on restart and escrow offers return to their owners through the delivery recovery path. Committed offers remain pending until delivery is durably marked.
+- Recovery first simulates full-stack inventory capacity; it does not mark an offer delivered after only part of a stack was inserted. An unexpected partial insertion is rolled back by its per-offer item marker and retried later.
 - The ledger now validates primary and backup YAML, restores a valid backup when the primary is damaged, fsyncs temporary writes and atomically replaces the primary. It refuses startup if both copies are invalid.
 - The `core.trade.escrow-verified` flag is rechecked for new requests, acceptance and active trade-window actions. If it is disabled during a session, the next interaction cancels the session and returns offers; explicit cancel/decline remains available.
 - Currency is deliberately excluded from this first trade release because the economy does not yet provide a single atomic two-account transfer.
