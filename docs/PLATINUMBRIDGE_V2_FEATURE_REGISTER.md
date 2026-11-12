@@ -194,3 +194,10 @@ Phase 2 is source/design work only. No build, test or runtime status is promoted
 
 
 Phase 2 follow-up source pass also traced quest/challenge XP, Event Director participation rewards, boss contribution calculations and staff XP/level adjustments. Overall XP currently has multiple transaction owners: `RewardTransactionLedger`, `ProfileRewardTransaction` and direct staff save/rollback. Define a shared reward contract or explicit ownership boundaries and acceptance tests. Boss contribution calculation alone does not prove runtime payout wiring. Phase 2 estimate updated to 20%; all evidence remains source-only/unverified.
+
+
+### Phase 2 derived-stat and test coverage update (2026-11-12)
+
+CharacterBuildService calculates health, stamina, mining speed, gathering yield, damage and defence. The character menu displays these values. No runtime consumer was found in the inspected combat, survival, profession/gathering, ability, forge or HUD source paths; continue repository-wide search before making a definitive absence claim. Design one shared character-stat provider with named units, caps, stacking rules, safe refresh lifecycle and feature/module gates.
+
+Test source files exist for XP curves, skills, build arithmetic/respec/prestige, professions, leaderboards and reward transactions; none were run. The default profession catalogue has 12 entries, but LeaderboardService hard-codes 11 profession IDs, so its total omits at least one default profession. Derive leaderboards from authoritative active catalogues. Phase 2 estimate: 25%, source/design only.
