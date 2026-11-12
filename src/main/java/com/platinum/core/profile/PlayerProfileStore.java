@@ -29,6 +29,8 @@ import java.util.logging.Logger;
  */
 public final class PlayerProfileStore {
 
+    static final long MAX_FILE_BYTES = 16L * 1024L * 1024L;
+
     private final Logger logger;
     private final Path profileDirectory;
 
@@ -65,11 +67,21 @@ public final class PlayerProfileStore {
             }
         }
 
+        if (Files.size(file) > MAX_FILE_BYTES) {
+            if (file.equals(backup) || !isSafeRegularFile(backup)
+                    || Files.size(backup) > MAX_FILE_BYTES) {
+                throw new IOException("Profile file exceeds the 16 MiB safety limit and no bounded backup is available: " + file);
+            }
+            file = backup;
+            logger.warning("Primary profile exceeded the 16 MiB safety limit; loading the bounded backup for " + playerId);
+        }
+
         YamlConfiguration yaml = new YamlConfiguration();
         try {
             yaml.load(file.toFile());
         } catch (InvalidConfigurationException exception) {
-            if (file.equals(backup) || !isSafeRegularFile(backup)) {
+            if (file.equals(backup) || !isSafeRegularFile(backup)
+                    || Files.size(backup) > MAX_FILE_BYTES) {
                 throw new IOException("Profile file is invalid YAML and no backup is available: " + file, exception);
             }
             try {
@@ -287,8 +299,21 @@ public final class PlayerProfileStore {
         Path target = profilePath(profile.playerId());
         Path temporary = profileDirectory.resolve(profile.playerId() + ".yml.tmp");
         Path backup = profileDirectory.resolve(profile.playerId() + ".yml.bak");
+        String serialized = yaml.saveToString();
+        byte[] serializedBytes = serialized.getBytes(StandardCharsets.UTF_8);
+        if (serializedBytes.length > MAX_FILE_BYTES) {
+            throw new IOException("Profile exceeds the 16 MiB safety limit.");
+        }
+        if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(temporary)) {
+            throw new IOException("Refusing to write through an unsafe profile temporary path: " + temporary);
+        }
+        if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(target) && !isSafeRegularFile(backup)) {
+            throw new IOException("Refusing to replace an unsafe profile primary without a safe backup: " + target);
+        }
         try {
-            Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
+            Files.write(temporary, serializedBytes);
             if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     || Files.isSymbolicLink(backup))) {
@@ -323,8 +348,13 @@ public final class PlayerProfileStore {
         }
         String storedId = existing.getString("player-uuid");
         int schema = existing.getInt("schema-version", 0);
-        return (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
-                && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
+        try {
+            return Files.size(file) <= MAX_FILE_BYTES
+                    && (storedId == null || expectedPlayerId.toString().equalsIgnoreCase(storedId))
+                    && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
+        } catch (IOException unavailable) {
+            return false;
+        }
     }
 
     public boolean exists(UUID playerId) {
