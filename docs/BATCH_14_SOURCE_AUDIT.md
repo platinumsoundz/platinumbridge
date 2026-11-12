@@ -113,5 +113,5 @@ The original findings above were the baseline audit, not a statement that all ga
 - Vehicle spawning now uses a validated immutable allow-list registry. Only the starter minecart is currently registered; additional vehicle types remain unimplemented.
 - Starter minecarts now store a persistent entity UUID in the owner's profile, avoid global world entity scans and refuse to create duplicates when the recorded cart is unloaded.
 - Vehicle spawning now uses a validated immutable allow-list registry. Only the starter minecart is currently registered; unsupported types cannot be spawned by supplying arbitrary entity names.
-- Vehicle recall is restricted to the owner's current world and an existing loaded clear rail; owner destruction returns the vehicle record to stored state, with in-memory rollback if the persistence update fails.
+- Existing garage carts can only be re-used when empty, on a nearby rail and in the owner's current world; long-distance/cross-region teleporting is disabled. Owner destruction returns the vehicle record to stored state, with in-memory rollback if the persistence update fails.
 - All of these changes remain source-only and unverified at runtime because the build and server phase is paused.
