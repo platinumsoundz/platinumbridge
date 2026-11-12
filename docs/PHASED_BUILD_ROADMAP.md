@@ -1,14 +1,14 @@
-> **Superseded planning note (2026-11-10):** Use [ROADMAP_REBASELINE_2026-11-10.md](ROADMAP_REBASELINE_2026-11-10.md) for the current remaining phases and batches. The plan below is retained as historical planning context; its older verification statements and 'Batch 16 next' status are no longer current. The current build/test checkpoint is [CHECKPOINT_SNAPSHOT_2026-11-10.md](CHECKPOINT_SNAPSHOT_2026-11-10.md).
+> **Historical plan — superseded (updated 2026-11-12):** This 24-batch map is retained only as historical planning context. The authoritative plan is [ROADMAP_REBASELINE_2026-11-10.md](ROADMAP_REBASELINE_2026-11-10.md), which defines the current 28-batch sequence. Do not use the batch numbers or phase assignments below for new work.
 
-# PlatinumBridge — Canonical Phased Build Roadmap
+# PlatinumBridge — Historical Phased Build Roadmap (Superseded)
 
-**Status:** Batches 0–13 and 15 source implementation scopes are complete for their documented boundaries. Batch 14 (companions and vehicles) is ON HOLD by Owner decision and deferred to a later feature phase. Batch 16 is next. Build, test, runtime and feature verification remain open.
-**Branch:** `feature/standalone-core`
-**Planning baseline:** 2026-11-10
+**Status:** Historical 24-batch planning snapshot; superseded by the 28-batch rebaseline. Batch 14 was reopened by the Owner on 2026-11-12.  
+**Historical branch:** `feature/standalone-core`  
+**Planning baseline:** 2026-11-10 (historical)
 **Product target:** one modular PlatinumBridge Paper JAR; Java and Bedrock access; ordinary PlatinumSurvival first; The 5 Sleeves isolated as a separate profile/content pack.
 **Scale ambition:** design and measure toward 100–300 concurrent players; this is a capacity target, not a guarantee for the current MineKeep plan or hardware.
 
-This document is the canonical phase/batch map. The master feature-gap register remains the full feature inventory. A feature is not complete because it has a class, menu icon or config key: each slice must include persistence, permissions, recovery, player/staff UI, limits, documentation and acceptance evidence.
+This document is not the current phase/batch authority. The master feature-gap register remains the full feature inventory. A feature is not complete because it has a class, menu icon or config key: each slice must include persistence, permissions, recovery, player/staff UI, limits, documentation and acceptance evidence.
 
 ## 1. Overall plan
 
