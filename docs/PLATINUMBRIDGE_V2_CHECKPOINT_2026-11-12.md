@@ -423,3 +423,12 @@ The profile module now uses one shared session loader for already-online players
 Added a Profile & Privacy Settings page from My Platinum Profile. PRIVATE/PUBLIC, show-online-status and show-progression controls are persisted immediately; failed saves roll all three in-memory settings back. Public exposure is not implemented; the page explicitly describes these as controls for future public profile surfaces. First join shows a welcome only for a confirmed NEW profile; backup recovery has a distinct notice; failed storage load never creates a new profile. V2-05 source work is complete for this pass, but automated tests/build, Paper runtime, Java/Bedrock UX and MineKeep acceptance are still unverified.
 
 > **CI note:** Latest push-triggered workflow run ID `43300688258` failed within seconds with no step summaries/log artifact exposed. Cause unclassified. Source implementation is not build-verified; manual build/test remains an approval gate.
+
+
+## V2-06A checkpoint — menu routes and HUD ownership audit
+
+Static source review counted 61 MenuPage values. The six category pages (PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB and DEVELOPER_HUB) are explicitly grouped with PLAYER_HUB in one dispatcher case; there is no uncovered enum page. Updated MENU_ACTION_MATRIX count and documented category routing.
+
+HUD source currently has two overlapping display owners: HudModule owns scoreboard/sidebar/player-nameplate state plus a separate set of owner-scoped boss bars/action-bar claims; UIService owns action-bar/title entries and priority-arbitrated boss-bar requests. These separate registries do not yet form one shared arbitration contract. HudModule also conservatively avoids replacing populated main scoreboards, which protects external scoreboard ownership but means its sidebar/nameplates may be absent for players using another scoreboard. Per-player toggles currently cover sidebar, health, player nameplates and mob tracker; interface profiles, localization and accessibility settings are not yet a complete shared preference model.
+
+No V2-06 source implementation, build, GUI/client test, Java/Bedrock test or live-server change was made. Next: V2-06B define the canonical UI channel ownership contract and menu navigation/accessibility profile model before changing display code.

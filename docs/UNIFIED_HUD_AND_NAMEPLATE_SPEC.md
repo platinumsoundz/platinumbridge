@@ -238,3 +238,10 @@ Introduce a central navigation-target coordinator rather than allowing each feat
 4. Add Atlas landmark selection and waypoint selection to the future navigation UI, retaining `/atlas waypoint compass` as a backwards-compatible entry point that delegates to the coordinator.
 
 **Status:** Source audit only. No compass, HUD, XP, gameplay or server code was changed; no build or runtime tests were run.
+
+
+## V2-06A ownership reconciliation — 2026-11-12
+
+The source audit has identified two independent transient-display registries: HudModule has its own action-bar claims and boss bars, while UIService owns action-bar/title entries and a separate priority-arbitrated boss-bar queue. These are not yet one shared owner, so future event/mob/ability integrations must not assume that a request submitted to one coordinator competes with requests submitted to the other. V2-06B must map callers and define migration/compatibility before consolidation.
+
+The 61-page menu dispatcher is fully covered at enum-to-switch level; seven category pages share one branch. The updated `MENU_ACTION_MATRIX.md` records the current count. This does not replace client-side route and inventory safety testing.

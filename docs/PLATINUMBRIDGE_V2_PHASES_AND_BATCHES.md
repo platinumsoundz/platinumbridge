@@ -108,12 +108,15 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Provide clean disabled/unavailable/locked feedback.
 
 ### Batch V2-06 — Unified UI, HUD and accessibility
+
+**Sub-batches:** **V2-06A menu route and UI ownership audit (documented; source-only)**; V2-06B standard navigation and interface profiles; V2-06C unified display-channel ownership and priority; V2-06D accessibility, localization and Java/Bedrock fallbacks; V2-06E inventory/menu safety and acceptance.
 - Finish menu route/action audit and standard navigation.
 - Add shared UI ownership/priority across sidebar, action bar, boss bar, title, tab and nameplate.
 - Add configurable interface profiles: Compact, Classic, RPG, Minimal and Accessibility.
 - Support reduced particles/sounds, visibility controls, localization and Java/Bedrock fallbacks.
 - Make Nether Star the main player hub while supporting optional NPC/sign/command access.
 - Test every inventory menu for item movement, loss and duplication.
+- See [V2-06A UI and route audit](PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md).
 
 ### Batch V2-07 — Spawn and server setup
 - Add first-run server-mode wizard and spawn-mode selection.
