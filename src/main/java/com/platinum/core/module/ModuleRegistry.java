@@ -232,9 +232,7 @@ public final class ModuleRegistry {
         Map<String, List<String>> graph = new LinkedHashMap<>();
         entries.forEach((id, entry) -> {
             try {
-                List<String> dependencies = Objects.requireNonNull(entry.module.dependencies(),
-                        "module dependencies");
-                graph.put(id, List.copyOf(dependencies));
+                graph.put(id, normalizeDependencies(entry.module.dependencies()));
             } catch (RuntimeException | LinkageError failure) {
                 entry.state = ModuleState.FAILED;
                 entry.lastError = "Could not read module dependencies: " + safeMessage(failure);
@@ -244,6 +242,29 @@ public final class ModuleRegistry {
             }
         });
         return graph;
+    }
+
+    /**
+     * Validates and canonicalises dependency declarations before the startup
+     * graph is evaluated. Bad declarations fail only their declaring module;
+     * they must never escape and abort the entire registry startup.
+     */
+    static List<String> normalizeDependencies(List<String> dependencies) {
+        Objects.requireNonNull(dependencies, "module dependencies");
+        java.util.LinkedHashSet<String> normalized = new java.util.LinkedHashSet<>();
+        for (String dependency : dependencies) {
+            if (dependency == null) {
+                throw new IllegalArgumentException("Module dependency IDs cannot be null.");
+            }
+            String id = dependency.trim().toLowerCase(Locale.ROOT);
+            if (!id.matches("[a-z0-9][a-z0-9._-]*")) {
+                throw new IllegalArgumentException("Invalid module dependency ID: " + dependency);
+            }
+            if (!normalized.add(id)) {
+                throw new IllegalArgumentException("Duplicate module dependency ID: " + id);
+            }
+        }
+        return List.copyOf(normalized);
     }
 
     static java.util.Set<String> dependencyCycles(Map<String, List<String>> graph) {
