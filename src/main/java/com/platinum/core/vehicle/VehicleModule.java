@@ -305,10 +305,16 @@ public final class VehicleModule implements PlatinumModule, Listener {
                     metadata.remove("entity-uuid");
                     metadata.remove("world-uuid");
                     metadata.put("state", "stored");
-                    profile.updateContentInstance(new ContentInstance(instance.instanceId(),
+                    ContentInstance stored = new ContentInstance(instance.instanceId(),
                             instance.contentId(), instance.level(), instance.experience(),
-                            instance.customName(), instance.attributes(), metadata));
-                    save(profile);
+                            instance.customName(), instance.attributes(), metadata);
+                    profile.updateContentInstance(stored);
+                    try {
+                        save(profile);
+                    } catch (RuntimeException saveFailure) {
+                        profile.updateContentInstance(instance);
+                        throw saveFailure;
+                    }
                     break;
                 }
             } catch (RuntimeException failure) {
