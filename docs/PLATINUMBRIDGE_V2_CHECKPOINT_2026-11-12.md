@@ -188,3 +188,12 @@ The character-build menu displays six calculated derived stats, but no runtime c
 ### Phase 2 class and XP-cap findings (2026-11-12)
 
 The inspected source inventory has no dedicated class/subclass/multiclass framework. Skills use a configurable ID list and shared curve rather than rich definitions. Level caps do not yet define what happens to cumulative XP beyond the cap; current prestige is a one-time maximum-level milestone, not a repeatable cycle. These decisions are documented in the Phase 2 audit. Estimate remains 25%.
+
+
+### Phase 2 reward ownership and anti-farming update (2026-11-12)
+
+The reward-source pass confirmed overlapping Native Skills and Profession-linked skill awards for mining, farming, foraging, fishing, fighting and enchanting. It also found that Profession Hunter does not apply the general spawner-mob exclusion, and the profession block-break path does not consult the Native Skills placed-block tracker. Custom boss entities that are also Bukkit Monsters can receive three Fighting-related reward routes; vanilla boss types are handled through the separate contribution route. Quest/challenge rewards, Guild XP, achievement grants and Event Director claims were mapped as distinct reward layers with separate ownership.
+
+The audit now records the current reward transaction owners (`RewardTransactionLedger`, `ProfileRewardTransaction`, profile autosave/session-save, direct staff save/rollback and Guild progression), plus anti-farm gaps and a proposed shared reward-source registry. See [Phase 2 — Character Progression and RPG Source Audit](PLATINUMBRIDGE_PHASE_2_CHARACTER_PROGRESSION_RPG_AUDIT_2026-11-12.md).
+
+**Phase 2 estimate:** 30% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
