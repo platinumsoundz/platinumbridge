@@ -102,3 +102,11 @@ This checkpoint records the approved product direction and roadmap. It does not 
 - First-pass source matrix now covers RPG progression, skills, abilities, combat, items/forge, professions, survival, mobs, quests/dialogue, dungeons, exploration/travel, economy, shops/marketplace, trade/mail, community, properties, spawn, events, vehicles, companions, cross-platform and developer content.
 - 120 JUnit test classes are present in the active tree; this audit did not run them.
 - V2-01 remains IN PROGRESS. Command/menu/permission route mapping, detailed persistence/recovery review, Java/Bedrock matrix, individual catalogue reconciliation and stale-document cleanup remain open.
+
+
+## V2-01 command/menu/permission audit progress — 2026-11-12
+
+- Part 3 committed: `docs/PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md`.
+- Found three top-level commands, a broad 31-branch /platinum subcommand router, a fail-closed named capability registry, and a very large multi-page menu router.
+- Found remaining 5 Sleeves menu/command routes despite the module being disabled; keep the prototype preserved but treat those player-facing routes as out of V2 scope.
+- V2-01 remains IN PROGRESS; per-action command/menu audit, permission coverage, data recovery and Java/Bedrock checks remain open.
