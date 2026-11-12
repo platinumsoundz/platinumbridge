@@ -141,7 +141,7 @@ public final class GatheringChainService implements Listener {
                         int bx = x + dx, by = y + dy, bz = z + dz;
                         if (!log.getWorld().isChunkLoaded(bx >> 4, bz >> 4)) continue;
                         Block nearby = log.getWorld().getBlockAt(bx, by, bz);
-                        if (Tag.LEAVES.isTagged(nearby.getType())) {
+                        if (isTreeFoliage(nearby.getType())) {
                             leaves.add(pack(bx, by, bz));
                         }
                     }
@@ -150,6 +150,12 @@ public final class GatheringChainService implements Listener {
         }
         return leaves.size() >= Math.max(3,
                 plugin.getConfig().getInt("core.gathering.tree-felling.minimum-leaf-contacts", 5));
+    }
+
+    private static boolean isTreeFoliage(Material material) {
+        String name = material.name();
+        return Tag.LEAVES.isTagged(material) || name.equals("NETHER_WART_BLOCK")
+                || name.equals("WARPED_WART_BLOCK") || name.equals("SHROOMLIGHT");
     }
 
     private static boolean matches(GatheringType type, Material origin, Material candidate) {
