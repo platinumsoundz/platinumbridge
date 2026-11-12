@@ -123,8 +123,8 @@ public final class PlayerProfileStore {
                     + "; this plugin supports " + PlayerProfile.CURRENT_SCHEMA_VERSION + ".");
         }
 
-        // Schema 0 is the initial unversioned format. Schemas 0-5 remain readable;
-        // Sleeve and explicit ability-lock fields are optional in older profiles.
+        // Schema 0 is the initial unversioned format. Schemas 0-8 remain readable;
+        // Sleeve, ability-lock, lifecycle, onboarding and privacy fields are optional in older profiles.
         long experience = Math.max(0L, yaml.getLong("progression.experience", 0L));
         int level = Math.max(1, yaml.getInt("progression.level", 1));
 

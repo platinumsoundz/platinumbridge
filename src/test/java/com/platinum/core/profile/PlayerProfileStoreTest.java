@@ -255,7 +255,7 @@ class PlayerProfileStoreTest {
     }
 
     @Test
-    void roundTripsSchemaSixOwnershipInstancesAndExactCounters() throws IOException {
+    void roundTripsCurrentSchemaOwnershipInstancesAndExactCounters() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile profile = new PlayerProfile(playerId);
         var creature = new com.platinum.core.content.ContentId("platinum", "storm_wolf");

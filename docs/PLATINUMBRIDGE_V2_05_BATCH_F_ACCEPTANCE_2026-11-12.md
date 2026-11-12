@@ -39,3 +39,7 @@
 - Returning players are not spammed with first-join messages; they retain their existing profile/menu access. A richer returning-player tutorial is a future content/UI decision.
 - Starter kits, new-player protection, tutorials, first quest acceptance and reward policies remain outside this pass.
 - No MineKeep deployment, world/data change, merge or release was performed.
+
+## Post-commit verification note
+
+The existing push-triggered GitHub Actions workflow ran for the V2-05 source commits and reported failure. The latest run (ID `43300688258`, commit `1b9ca7bfdd829df78f24e5b5acce9dc9979bc34c`) completed in approximately three seconds; GitHub exposed no step summaries or job log URL, and the log download returned a missing artifact. This does not establish whether the cause is workflow/runner setup or a source compile/test failure. Keep the result classified as **CI failed — cause unclassified**, not as a confirmed Java failure. A manual Gradle build/test remains a separate approval gate.
