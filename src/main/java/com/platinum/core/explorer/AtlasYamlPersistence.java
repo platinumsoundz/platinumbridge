@@ -32,6 +32,12 @@ final class AtlasYamlPersistence {
 
     synchronized YamlConfiguration load() throws IOException {
         Path backup = backupPath();
+        if (!isSafePath(file) || !isSafePath(backup)
+                || !isSafePath(file.resolveSibling(file.getFileName() + ".tmp"))
+                || !isSafePath(file.resolveSibling(file.getFileName() + ".bak.tmp"))
+                || !isSafePath(file.resolveSibling(file.getFileName() + ".restore.tmp"))) {
+            throw new IOException("[Atlas] " + label + " storage paths are unsafe.");
+        }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         if (!primaryPresent) {
@@ -68,13 +74,16 @@ final class AtlasYamlPersistence {
 
     synchronized void save(YamlConfiguration yaml) throws IOException {
         Objects.requireNonNull(yaml, "yaml");
-        Files.createDirectories(file.getParent());
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
         Path backup = backupPath();
+        Path restoreTemporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
+        assertSafeWritePath(file);
         assertSafeWritePath(temporary);
         assertSafeWritePath(backupTemporary);
         assertSafeWritePath(backup);
+        assertSafeWritePath(restoreTemporary);
+        Files.createDirectories(file.getParent());
         if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(file) && !isSafeRegularFile(backup)) {
             throw new IOException("[Atlas] " + label + " primary is unsafe and no safe backup is available.");
@@ -122,12 +131,31 @@ final class AtlasYamlPersistence {
     }
 
 
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static boolean isSafeRegularFile(Path path) {
-        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                && !Files.isSymbolicLink(path);
+        return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
 
     private void assertSafeWritePath(Path path) throws IOException {
+        if (!isSafePath(path)) {
+            throw new IOException("[Atlas] Refusing to write through an unsafe " + label + " path: "
+                    + path.getFileName());
+        }
         if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                 && !isSafeRegularFile(path)) {
             throw new IOException("[Atlas] Refusing to write through an unsafe " + label + " path: "
