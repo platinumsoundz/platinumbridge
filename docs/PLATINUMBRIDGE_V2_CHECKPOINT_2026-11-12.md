@@ -155,3 +155,12 @@ This checkpoint records the approved product direction and roadmap. It does not 
 Added [Part 8 — Feature Evidence and Acceptance Baselines](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_8_FEATURE_EVIDENCE_2026-11-12.md). Source and authored test evidence is mapped for character build/specialisation, independent skills, professions/gathering, item identity, mob profile/scaling, survival/environment, quests/dialogue, dungeon wave challenges, Atlas waypoint storage and spawn-village editing. The audit records precise limitations and implementation acceptance baselines. Character build and skill progression engines have coherent foundations; several broader verticals remain partial. Dungeon wave challenges are not represented as instanced dungeons. No tests/build/runtime were run. V2-01 remains IN PROGRESS.
 
 **Latest documentation commit at this checkpoint refresh:** `7553a9cbd1c32b45d3dac25f154d420c0346e693` (checkpoint file commit; branch head is the commit produced by this final checkpoint refresh).
+
+
+## V2-01 progress update — Part 9 consolidated remaining audit (2026-11-12)
+
+Added [Part 9 — Consolidated Remaining Source Audit](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_9_CONSOLIDATED_REMAINING_AUDIT_2026-11-12.md). The remaining static audit areas are consolidated: module lifecycle and resource ownership; declared-vs-actual dependencies; command/menu/NPC permission/readiness routing; persistence and multi-store recovery; trade gating; world feature ownership; Java/Bedrock and external adapter limits; stale historical audit reconciliation; and explicit acceptance gates.
+
+**Status:** Static source audit consolidated; build/JUnit/Paper/Bedrock/runtime and live-server verification outstanding. V2-01 is not release-verified. No build, tests, merge, deployment, migration or MineKeep change was performed.
+
+**Latest Part 9 audit commit:** 07971e77c20a268cec23829fa2bd2e9b58750c08.
