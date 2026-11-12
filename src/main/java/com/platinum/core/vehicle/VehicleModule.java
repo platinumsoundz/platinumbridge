@@ -140,23 +140,22 @@ public final class VehicleModule implements PlatinumModule, Listener {
                     player.sendMessage(Component.text("Your minecart is deployed in another world. Return to that world before using it.", NamedTextColor.YELLOW));
                     return false;
                 }
+                Location cartLocation = cart.getLocation();
+                boolean cartOnRail = isRail(cartLocation.getBlock().getType())
+                        || isRail(cartLocation.getBlock().getRelative(0, -1, 0).getType());
+                boolean cartNearby = cartLocation.distanceSquared(spawn) <= 16.0D;
                 if (!VehicleGarageRules.mayRecall(player.isOnline(), true,
                         rail.getChunk().isLoaded(), clearSpace)
-                        || cart.getPassengers().stream().anyMatch(passenger -> !passenger.equals(player))) {
-                    player.sendMessage(Component.text("The garage cannot recall your vehicle to this rail safely while it is occupied or the destination is unsafe.", NamedTextColor.RED));
-                    return false;
-                }
-                Location previousLocation = cart.getLocation().clone();
-                if (!cart.teleport(spawn)) {
-                    player.sendMessage(Component.text("Your existing minecart could not be recalled safely.", NamedTextColor.RED));
+                        || !cartOnRail || !cartNearby
+                        || !cart.getPassengers().isEmpty()) {
+                    player.sendMessage(Component.text("Your minecart must be empty and on a nearby rail. Long-distance or cross-region vehicle teleporting is disabled.", NamedTextColor.RED));
                     return false;
                 }
                 if (!cart.addPassenger(player)) {
-                    cart.teleport(previousLocation);
-                    player.sendMessage(Component.text("Your existing minecart could not seat you; its previous location was restored.", NamedTextColor.RED));
+                    player.sendMessage(Component.text("Your existing minecart could not seat you safely.", NamedTextColor.RED));
                     return false;
                 }
-                player.sendMessage(Component.text("Your existing minecart was recalled to this clear rail.", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("You boarded your nearby garage minecart.", NamedTextColor.GREEN));
                 return true;
             }
 
