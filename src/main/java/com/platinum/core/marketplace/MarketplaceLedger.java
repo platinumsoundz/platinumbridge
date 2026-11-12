@@ -73,7 +73,11 @@ final class MarketplaceLedger {
             if (!isValidLedgerFile(backup)) {
                 throw new IOException("Marketplace primary path is unsafe and no validated backup is available.");
             }
-            loadAndValidate(backup);
+            try {
+                loadAndValidate(backup);
+            } catch (InvalidConfigurationException invalidBackup) {
+                throw new IOException("Marketplace backup ledger contains invalid YAML.", invalidBackup);
+            }
             restoreBackup(backup);
             return;
         }
