@@ -81,6 +81,21 @@ public final class CompanionRoster {
         return updated;
     }
 
+    public static ContentInstance reattach(PlayerProfile profile, UUID instanceId, UUID newEntityId) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(newEntityId, "newEntityId");
+        ContentInstance existing = findByInstanceId(profile, instanceId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown companion instance."));
+        Map<String, String> metadata = new LinkedHashMap<>(existing.metadata());
+        metadata.put(ENTITY_UUID, newEntityId.toString());
+        metadata.put(STATE, State.ACTIVE.name().toLowerCase(java.util.Locale.ROOT));
+        ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
+                existing.level(), existing.experience(), existing.customName(),
+                existing.attributes(), metadata);
+        profile.updateContentInstance(updated);
+        return updated;
+    }
+
     public static Optional<ContentInstance> remove(PlayerProfile profile, UUID instanceId) {
         Objects.requireNonNull(profile, "profile");
         if (findByInstanceId(profile, instanceId).isEmpty()) return Optional.empty();
