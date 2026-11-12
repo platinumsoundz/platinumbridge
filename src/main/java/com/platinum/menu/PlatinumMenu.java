@@ -265,6 +265,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(legacy(NamedTextColor.RED, "")+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
             case 27 -> { if (moduleEnabled("explorer")) openAtlasJournal(player); else unavailable(player, "The World Atlas is unavailable."); }
+            case 29 -> openVipEnderChest(player);
             case 9 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
                     && plugin.getConfig().getBoolean("core.marketplace.enabled", true)) openMarketplace(player, 0);
                 else unavailable(player, "The player marketplace is unavailable."); }
@@ -649,6 +650,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(27, button(atlasReady ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
                 atlasReady ? legacy(NamedTextColor.GOLD, "") + "World Atlas" : legacy(NamedTextColor.GRAY, "") + "World Atlas • Unavailable",
                 atlasReady ? "Review your discoveries and personal waypoints." : "Explorer services are unavailable."));
+        boolean vipChestEnabled = plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true);
+        boolean vipChestAvailable = vipChestEnabled && player.hasPermission("platinum.vip");
+        inventory.setItem(29, button(vipChestAvailable ? Material.ENDER_CHEST : Material.GRAY_STAINED_GLASS_PANE,
+                vipChestAvailable ? legacy(NamedTextColor.GOLD, "") + "VIP Ender Chest"
+                        : legacy(NamedTextColor.GRAY, "") + "VIP Ender Chest • VIP",
+                vipChestEnabled ? "Open your personal Ender Chest from anywhere."
+                        : "This VIP convenience feature is disabled.",
+                "Requires platinum.vip; grants no staff or admin access."));
         inventory.setItem(20, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("adventure") ? legacy(NamedTextColor.AQUA, "") + "Adventure & Bestiary" : legacy(NamedTextColor.GRAY, "") + "Adventure • Unavailable",
                 "Explore biomes, discover creatures, manage companions and visit the garage."));
@@ -3301,6 +3310,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         player.sendMessage(result.successful() ? legacy(NamedTextColor.GREEN, "") + result.message()
                 : legacy(NamedTextColor.RED, "") + result.message());
         openMarketplace(player, 0);
+    }
+
+    private void openVipEnderChest(Player player) {
+        if (!plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true)) {
+            unavailable(player, "The VIP Ender Chest feature is disabled.");
+            return;
+        }
+        if (!player.hasPermission("platinum.vip")) {
+            player.sendMessage(legacy(NamedTextColor.GOLD, "") + "VIP perk: the remote Ender Chest requires platinum.vip.");
+            return;
+        }
+        player.openInventory(player.getEnderChest());
     }
 
     private void openAtlasJournal(Player player) {
