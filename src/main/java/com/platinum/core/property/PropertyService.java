@@ -308,8 +308,12 @@ public final class PropertyService implements Listener {
      */
     public synchronized boolean maySpawnOwnedEntity(UUID actor, Location location) {
         if (actor == null || location == null || location.getWorld() == null) return false;
-        Claim claim = claimAt(location);
-        return claim == null || canBuild(claim, actor);
+        try {
+            Claim claim = claimAt(location);
+            return claim == null || canBuild(claim, actor);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private boolean canBuild(Claim claim,UUID player){
@@ -401,7 +405,7 @@ public final class PropertyService implements Listener {
     }
     @EventHandler(ignoreCancelled=true)
     public void onPistonRetract(BlockPistonRetractEvent event){
-        for(Block block:event.getBlocks())if(claimAt(block.getLocation())!=null||claimAt(block.getRelative(event.getDirection()).getLocation())!=null){event.setCancelled(true);return;}
+        for(Block block:event.getBlocks())if(claimedOrUnavailable(block.getLocation())||claimedOrUnavailable(block.getRelative(event.getDirection()).getLocation())){event.setCancelled(true);return;}
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event){event.blockList().removeIf(block->claimedOrUnavailable(block.getLocation()));}
