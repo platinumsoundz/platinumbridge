@@ -8,7 +8,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockExpEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -155,21 +154,12 @@ public final class EquipmentMasteryService implements Listener {
                 && category != Category.CROSSBOW && category != Category.ARMOUR
                 && suitableForBlock(category, event.getBlock().getType())) {
             award(tool, 1L, event.getPlayer(), category, -1);
+            if (category == Category.PICKAXE && event.getExpToDrop() > 0) {
+                double bonus = miningExperienceBonus(progress(tool));
+                int extra = (int) Math.floor(event.getExpToDrop() * bonus);
+                if (extra > 0) event.setExpToDrop(event.getExpToDrop() + extra);
+            }
         }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onMiningExperience(BlockExpEvent event) {
-        if (!enabled() || event.getExpToDrop() <= 0 || !(event instanceof BlockBreakEvent breakEvent)) return;
-        Player player = breakEvent.getPlayer();
-        if (player == null || player.getGameMode() == org.bukkit.GameMode.CREATIVE
-                || player.getGameMode() == org.bukkit.GameMode.SPECTATOR
-                || playerPlacedBlocks.contains(blockKey(event.getBlock()))) return;
-        ItemStack tool = player.getInventory().getItemInMainHand();
-        if (category(tool) != Category.PICKAXE || !suitableForBlock(Category.PICKAXE, event.getBlock().getType())) return;
-        double bonus = miningExperienceBonus(progress(tool));
-        int extra = (int) Math.floor(event.getExpToDrop() * bonus);
-        if (extra > 0) event.setExpToDrop(event.getExpToDrop() + extra);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
