@@ -26,6 +26,22 @@ class PlayerProfileStoreTest {
 
 
     @Test
+    void rejectsProfileDirectoryInsideSymlinkedParent() throws Exception {
+        Path real = temporaryDirectory.resolve("real-data");
+        Files.createDirectory(real);
+        Path linked = temporaryDirectory.resolve("linked-data");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+        PlayerProfileStore unsafe = new PlayerProfileStore(linked, Logger.getLogger("profile-store-test"));
+        assertThrows(IOException.class, () -> unsafe.load(UUID.randomUUID()));
+        assertFalse(Files.exists(real.resolve("profiles")));
+    }
+
+    @Test
     void oversizedPrimaryRecoversOnlyFromABoundedBackup() throws IOException {
         UUID playerId = UUID.randomUUID();
         Path directory = temporaryDirectory.resolve("profiles");
