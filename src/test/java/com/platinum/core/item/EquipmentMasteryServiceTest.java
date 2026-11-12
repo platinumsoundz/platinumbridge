@@ -35,6 +35,15 @@ class EquipmentMasteryServiceTest {
     }
 
     @Test
+    void masteryStatBonusesRespectCapsAndIgnoreInvalidValues() {
+        assertEquals(0.0D, EquipmentMasteryService.boundedBonus(-2, 0.01D, 0.20D));
+        assertEquals(0.05D, EquipmentMasteryService.boundedBonus(5, 0.01D, 0.20D), 0.000001D);
+        assertEquals(0.20D, EquipmentMasteryService.boundedBonus(50, 0.01D, 0.20D), 0.000001D);
+        assertEquals(0.0D, EquipmentMasteryService.boundedBonus(10, Double.NaN, 0.20D));
+        assertEquals(0.0D, EquipmentMasteryService.boundedBonus(10, 0.01D, Double.POSITIVE_INFINITY));
+    }
+
+    @Test
     void calculatesCumulativeExperienceRequiredForEachLevel() {
         assertEquals(0, EquipmentMasteryService.totalXpForLevel(1, 100, 50, 20));
         assertEquals(100, EquipmentMasteryService.totalXpForLevel(2, 100, 50, 20));
