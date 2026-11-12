@@ -1,0 +1,106 @@
+package com.platinum.core.community;
+
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+/** Validated primary/backup persistence for community.yml. */
+public final class CommunityStore {
+    private CommunityStore() { }
+
+    public static YamlConfiguration load(File primary) throws IOException {
+        Path primaryPath = primary.toPath();
+        Path backupPath = backupPath(primaryPath);
+        if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            if (!Files.exists(backupPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return new YamlConfiguration();
+            YamlConfiguration recovered = loadFile(backupPath);
+            restoreBackup(backupPath, primaryPath);
+            return recovered;
+        }
+        try {
+            return loadFile(primaryPath);
+        } catch (IOException primaryFailure) {
+            if (!Files.exists(backupPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Community primary is invalid and no backup exists.", primaryFailure);
+            }
+            try {
+                YamlConfiguration recovered = loadFile(backupPath);
+                restoreBackup(backupPath, primaryPath);
+                return recovered;
+            } catch (IOException backupFailure) {
+                backupFailure.addSuppressed(primaryFailure);
+                throw new IOException("Community primary and backup are both invalid.", backupFailure);
+            }
+        }
+    }
+
+    public static void rotateBackup(File primary) throws IOException {
+        Path primaryPath = primary.toPath();
+        if (!Files.exists(primaryPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        loadFile(primaryPath);
+        Path backupPath = backupPath(primaryPath);
+        Files.createDirectories(backupPath.getParent());
+        Files.copy(primaryPath, backupPath, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    public static void save(File primary, YamlConfiguration yaml) throws IOException {
+        Path primaryPath = primary.toPath();
+        Files.createDirectories(primaryPath.getParent());
+        rotateBackup(primary);
+        Path temporary = primaryPath.resolveSibling(primaryPath.getFileName() + ".tmp");
+        try {
+            yaml.save(temporary.toFile());
+            try (var channel = java.nio.channels.FileChannel.open(temporary,
+                    java.nio.file.StandardOpenOption.WRITE)) {
+                channel.force(true);
+            }
+            try {
+                Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, primaryPath, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private static YamlConfiguration loadFile(Path path) throws IOException {
+        if (!Files.isRegularFile(path) || Files.isSymbolicLink(path)) {
+            throw new IOException("Community data is not a regular file: " + path.getFileName());
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.load(path.toFile());
+            return yaml;
+        } catch (InvalidConfigurationException invalid) {
+            throw new IOException("Invalid community YAML: " + path.getFileName(), invalid);
+        }
+    }
+
+    private static Path backupPath(Path primary) {
+        return primary.resolveSibling(primary.getFileName() + ".bak");
+    }
+
+    private static void restoreBackup(Path backup, Path primary) throws IOException {
+        Files.createDirectories(primary.getParent());
+        Path temporary = primary.resolveSibling(primary.getFileName() + ".restore.tmp");
+        try {
+            Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+}
