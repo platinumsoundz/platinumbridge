@@ -25,6 +25,8 @@ import java.util.logging.Logger;
  */
 public final class RewardTransactionLedger {
 
+    static final long MAX_FILE_BYTES = 16L * 1024L * 1024L;
+
     public enum State {
         STARTED,
         COMPLETED,
@@ -111,8 +113,21 @@ public final class RewardTransactionLedger {
     private void load() {
         Path backup = file.resolveSibling(file.getFileName() + ".bak");
         try {
-            if (!Files.isRegularFile(file)) {
-                if (Files.isRegularFile(backup)) {
+            boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+            boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+            if (backupPresent && !isSafeRegularFile(backup)) {
+                throw new IOException("Reward ledger backup path is not a safe regular file.");
+            }
+            if (primaryPresent && !isSafeRegularFile(file)) {
+                if (!isValidLedgerFile(backup)) {
+                    throw new IOException("Reward ledger primary path is unsafe and no validated backup is available.");
+                }
+                transactions.putAll(readLedger(backup));
+                logger.warning("Unsafe primary reward ledger path; recovered the last known-good backup.");
+                return;
+            }
+            if (!primaryPresent) {
+                if (backupPresent) {
                     transactions.putAll(readLedger(backup));
                     logger.warning("Primary reward ledger missing; recovered its last known-good backup.");
                 }
@@ -121,7 +136,7 @@ public final class RewardTransactionLedger {
             try {
                 transactions.putAll(readLedger(file));
             } catch (Exception primaryFailure) {
-                if (!Files.isRegularFile(backup)) throw primaryFailure;
+                if (!isValidLedgerFile(backup)) throw primaryFailure;
                 transactions.putAll(readLedger(backup));
                 logger.warning("Primary reward ledger was invalid; loaded the last known-good backup. "
                         + "The damaged primary file was preserved for inspection.");
@@ -134,6 +149,12 @@ public final class RewardTransactionLedger {
     }
 
     private static Map<String, State> readLedger(Path source) throws IOException {
+        if (!isSafeRegularFile(source)) {
+            throw new IOException("Reward ledger path is not a safe regular file.");
+        }
+        if (Files.size(source) > MAX_FILE_BYTES) {
+            throw new IOException("Reward ledger exceeds its 16 MiB safety limit.");
+        }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
             yaml.load(source.toFile());
@@ -155,7 +176,12 @@ public final class RewardTransactionLedger {
     }
 
     static boolean isValidLedgerFile(Path candidate) {
-        if (!Files.isRegularFile(candidate)) return false;
+        if (!isSafeRegularFile(candidate)) return false;
+        try {
+            if (Files.size(candidate) > MAX_FILE_BYTES) return false;
+        } catch (IOException unavailable) {
+            return false;
+        }
         try {
             readLedger(candidate);
             return true;
@@ -168,16 +194,32 @@ public final class RewardTransactionLedger {
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
             Files.createDirectories(file.getParent());
+            Path backup = file.resolveSibling(file.getFileName() + ".bak");
+            if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !isSafeRegularFile(backup)) {
+                throw new IOException("Reward ledger backup path is unsafe.");
+            }
+            if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !isSafeRegularFile(temporary)) {
+                throw new IOException("Reward ledger temporary path is unsafe.");
+            }
+            if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !isSafeRegularFile(file) && !isValidLedgerFile(backup)) {
+                throw new IOException("Refusing to replace an unsafe reward ledger primary without a valid backup.");
+            }
             YamlConfiguration yaml = new YamlConfiguration();
             for (Map.Entry<String, State> entry : transactions.entrySet()) {
                 yaml.set(entry.getKey(), entry.getValue().name());
             }
-            Files.writeString(temporary, yaml.saveToString(), StandardCharsets.UTF_8);
-            Path backup = file.resolveSibling(file.getFileName() + ".bak");
-            if (Files.isRegularFile(file)) {
+            String serialized = yaml.saveToString();
+            if (serialized.getBytes(StandardCharsets.UTF_8).length > MAX_FILE_BYTES) {
+                throw new IOException("Reward ledger exceeds its 16 MiB safety limit.");
+            }
+            Files.writeString(temporary, serialized, StandardCharsets.UTF_8);
+            if (isSafeRegularFile(file)) {
                 if (isValidLedgerFile(file)) {
                     Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-                } else if (!Files.isRegularFile(backup)) {
+                } else if (!isValidLedgerFile(backup)) {
                     throw new IOException("Refusing to replace an invalid reward ledger without a known-good backup.");
                 }
             }
@@ -200,6 +242,12 @@ public final class RewardTransactionLedger {
             }
             return false;
         }
+    }
+
+
+    private static boolean isSafeRegularFile(Path path) {
+        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path);
     }
 
     private static String storageKey(String transactionId) {
