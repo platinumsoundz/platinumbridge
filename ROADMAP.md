@@ -2,9 +2,9 @@
 
 # PlatinumBridge Master Roadmap
 
-**Current branch:** `feature/standalone-core`  
-**Last status review:** 2026-11-10  
-**Overall status:** Source batches 0–13 and 15–16 are complete for their documented boundaries; Batch 14 is on hold. The current clean Gradle build and full automated test task passed at baseline `457b0f4`; Paper runtime, feature acceptance, Java/Bedrock and MineKeep verification remain open; release not ready.  
+**Current working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Last status review:** 2026-11-12  
+**Overall status:** Batches 0–13 and 15–16 are source-complete for their documented boundaries. Batch 14 has been reopened for its supported companion/mount/starter-vehicle source slice; Batch 18/19 source audits and fixes are in progress. Batch 17 build/JAR/Paper verification is paused by the Owner. The successful clean build/test at `457b0f4` is historical baseline evidence only; the current branch head is unverified. Release not ready.  
 **Source of truth for release gates:** [Release Readiness](docs/RELEASE_READINESS.md).  
 **Latest handover:** [Current Checkpoint](docs/CHECKPOINT_SNAPSHOT_2026-11-10.md) · [Roadmap Rebaseline](docs/ROADMAP_REBASELINE_2026-11-10.md).
 
@@ -14,7 +14,7 @@ Deliver one standalone Paper plugin JAR with a stable modular foundation, workin
 
 This roadmap tracks actual code and evidence, not just design documents. A class, menu icon, config switch or successful compile alone does not make a feature complete.
 
-## Current state (2026-11-10)
+## Current state (2026-11-12)
 
 | Area | Current state | Next proof required |
 |---|---|---|
@@ -50,18 +50,18 @@ Batch 3 closes the survival source tranche: elapsed-time simulation math, bounde
 
 Batch 4 adds durable economy/shop/trade foundations and read-only reconciliation. Batch 5 adds combat tags/safe zones, elemental affinities, optional armour bonuses, boss phases/target-acquisition warnings/contribution/bonus loot, bounded optional vein mining/tree felling, and eleven profile-backed professions with Nether Star player/admin pages. Four focused Batch 5 test classes (ten test cases) are committed but unexecuted. Batch 5 source completion is not runtime verification.
 
-**Current work package:** Batch 13 — Combat, mobs, crafting and encounter director (**in progress**). First slice adds deterministic rank/level/preset mob difficulty composition with hard caps and one-time persistent scaling. See [Batch 13 Progress](docs/BATCH_13_PROGRESS.md). Batch 12 remains source-complete with verification open; see [Batch 12 Completion](docs/BATCH_12_COMPLETION.md).
+**Current work package:** Batch 14 supported companion/mount/starter-vehicle source work, plus Batch 18 menu/permission and Batch 19 persistence/economy source backlog. Batch 14 now includes durable roster/stable/retrieve, owner mount, rename, opt-in XP progression and safe local starter-minecart storage. Advanced abilities, remote recovery and extra vehicles are explicitly deferred. Build/JAR/Paper verification remains paused. See [Active Work](docs/ACTIVE_WORK.md), [Batch 14 Progress](docs/BATCH_14_PROGRESS.md), [Batch 18 Audit](docs/BATCH_18_SOURCE_AUDIT.md) and [Batch 19 Audit](docs/BATCH_19_SOURCE_AUDIT.md).
 
-## Canonical phased build plan (2026-11-10)
+## Current phased build plan — 2026-11-12
 
-The former Phase A–G headings are superseded by the canonical four-phase, 24-batch structure in [docs/PHASED_BUILD_ROADMAP.md](docs/PHASED_BUILD_ROADMAP.md).
+The 24-batch [Phased Build Roadmap](docs/PHASED_BUILD_ROADMAP.md) is historical and superseded. The current planning authority is the 28-batch [Roadmap Rebaseline](docs/ROADMAP_REBASELINE_2026-11-10.md).
 
-- **Phase 1 — Foundation:** Batches 0–8. Source scope complete; build, JAR, Paper runtime and feature verification remain open.
-- **Phase 2 — Ordinary PlatinumSurvival:** Batches 9–16. Batches 9–12 have delivered the current progression, economy and survival/event foundations. Batch 13 continues with combat/mobs, companions/vehicles, quests/exploration and social/administration. The first verified private test JAR remains a separate evidence gate and must not be claimed until a clean build and runtime checks pass.
-- **Phase 3 — The 5 Sleeves:** Batches 17–20. Isolated profile/content pack, approved Sleeve mechanics, unique creatures/world content, story and multiplayer acceptance.
-- **Phase 4 — Scale and public release:** Batches 21–23. Performance/security, compatibility/operations/migration, private beta and staged public launch.
+- **Phase 1 — Stabilise and accept PlatinumSurvival:** Batches 17–19. Batch 17 is the build/JAR/disposable-Paper gate (currently paused); Batch 18 covers player/staff journeys; Batch 19 covers persistence, economy and legacy coexistence. Source-only work on Batches 14, 18 and 19 is being completed before verification is reopened.
+- **Phase 2 — Cross-platform and migration readiness:** Batches 20–21. Java/Bedrock acceptance and legacy parity/adapters.
+- **Phase 3 — The 5 Sleeves:** Batches 22–25. Isolated profile/content, sleeve progression, authored story/world content and multiplayer acceptance.
+- **Phase 4 — Scale, operations and release:** Batches 26–28. Capacity, security/operations/recovery, staged migration and release decision.
 
-The phased document is the detailed batch source of truth. The [Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md) remains the complete feature inventory and must be reconciled against every batch before work is closed.
+Do not treat Batch 17 as a feature-development batch. Do not start Batch 22 or a new gameplay feature batch until Batches 14 and 18/19 source work is closed or dispositioned, then Batches 17–21 are accepted. Build/runtime work remains paused until the Owner explicitly reopens it. The [Master Feature-Gap Register](docs/MASTER_FEATURE_GAP_REGISTER.md) and [Gameplay Feature Checklist Audit](docs/GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md) remain the feature inventory.
 
 ### Phase 1 audit follow-up
 
