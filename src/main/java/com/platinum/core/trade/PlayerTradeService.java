@@ -763,19 +763,53 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
 final class TradeEscrowLedger {
     private static final int MAX_SESSIONS = 10_000;
     private static final int MAX_OFFERS = 100_000;
+    private static final long MAXIMUM_FILE_BYTES = 16L * 1024L * 1024L;
     private final java.nio.file.Path file;
     private final org.bukkit.configuration.file.YamlConfiguration data =
             new org.bukkit.configuration.file.YamlConfiguration();
 
     TradeEscrowLedger(java.nio.file.Path file) throws java.io.IOException {
         this.file = java.util.Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        if (!isSafeLedgerPath(this.file) || !isSafeLedgerPath(backupPath())
+                || !isSafeLedgerPath(temporaryPath()) || !isSafeLedgerPath(restoreTemporaryPath())) {
+            throw new java.io.IOException("Trade escrow ledger paths are unsafe.");
+        }
         java.nio.file.Files.createDirectories(this.file.getParent());
         loadPrimaryOrBackup();
         cancelOrphanedSessions(java.util.Set.of());
     }
 
+    /** Reject symlinks and non-regular files throughout the existing ledger path. */
+    static boolean isSafeLedgerPath(java.nio.file.Path path) {
+        if (path == null) return false;
+        java.nio.file.Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (java.nio.file.Files.isSymbolicLink(current)) return false;
+            if (java.nio.file.Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !java.nio.file.Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !java.nio.file.Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private java.nio.file.Path temporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private java.nio.file.Path restoreTemporaryPath() {
+        return file.resolveSibling(file.getFileName() + ".restore.tmp");
+    }
+
     private void loadPrimaryOrBackup() throws java.io.IOException {
         java.nio.file.Path backup = backupPath();
+        if (!isSafeLedgerPath(file) || !isSafeLedgerPath(backup)
+                || !isSafeLedgerPath(temporaryPath()) || !isSafeLedgerPath(restoreTemporaryPath())) {
+            throw new java.io.IOException("Trade escrow ledger paths are unsafe.");
+        }
         if (java.nio.file.Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try {
                 data.loadFromString(loadStrict(file).saveToString());
@@ -810,8 +844,11 @@ final class TradeEscrowLedger {
 
     private org.bukkit.configuration.file.YamlConfiguration loadStrict(java.nio.file.Path path)
             throws java.io.IOException {
-        if (!java.nio.file.Files.isRegularFile(path) || java.nio.file.Files.isSymbolicLink(path)) {
-            throw new java.io.IOException("Trade escrow is not a regular file: " + path.getFileName());
+        if (!isSafeLedgerPath(path) || !java.nio.file.Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new java.io.IOException("Trade escrow is not a safe regular file: " + path.getFileName());
+        }
+        if (java.nio.file.Files.size(path) > MAXIMUM_FILE_BYTES) {
+            throw new java.io.IOException("Trade escrow exceeds the 16 MiB size limit.");
         }
         org.bukkit.configuration.file.YamlConfiguration loaded =
                 new org.bukkit.configuration.file.YamlConfiguration();
@@ -828,7 +865,10 @@ final class TradeEscrowLedger {
     }
 
     private void restoreBackup(java.nio.file.Path backup) throws java.io.IOException {
-        java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
+        java.nio.file.Path temporary = restoreTemporaryPath();
+        if (!isSafeLedgerPath(file) || !isSafeLedgerPath(backup) || !isSafeLedgerPath(temporary)) {
+            throw new java.io.IOException("Trade escrow restore paths are unsafe.");
+        }
         try {
             java.nio.file.Files.copy(backup, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             moveAtomically(temporary, file);
@@ -1052,11 +1092,16 @@ final class TradeEscrowLedger {
     }
 
     private void persist() throws java.io.IOException {
+        java.nio.file.Path backup = backupPath();
+        java.nio.file.Path temporary = temporaryPath();
+        if (!isSafeLedgerPath(file) || !isSafeLedgerPath(backup)
+                || !isSafeLedgerPath(temporary) || !isSafeLedgerPath(restoreTemporaryPath())) {
+            throw new java.io.IOException("Trade escrow ledger paths are unsafe.");
+        }
         if (java.nio.file.Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             loadStrict(file);
-            java.nio.file.Files.copy(file, backupPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            java.nio.file.Files.copy(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
-        java.nio.file.Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
             java.nio.file.Files.writeString(temporary, data.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
             try (var channel = java.nio.channels.FileChannel.open(temporary,
