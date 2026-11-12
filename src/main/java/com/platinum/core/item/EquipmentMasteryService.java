@@ -266,7 +266,7 @@ public final class EquipmentMasteryService implements Listener {
         return Math.max(0L, plugin.getConfig().getLong("core.equipment.mastery.increment-per-level", 50L));
     }
 
-    private int maximumLevel() {
+    public int maximumLevel() {
         return Math.max(1, Math.min(100, plugin.getConfig().getInt("core.equipment.mastery.maximum-level", 20)));
     }
 }
