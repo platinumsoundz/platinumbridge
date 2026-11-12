@@ -685,3 +685,80 @@ The inspected `DungeonChallengeService`:
 ### Updated Phase 2 status
 
 **Phase 2 progress estimate: 34%.** Added the dungeon reward path, online-only participant payout behaviour, separate quest bonus, per-run idempotency, dungeon-mob XP stacking and the two-stage persistence boundary. Remaining work includes final source-wide reward hook closure, full player progression design, class/build definitions, prestige/overflow, offline leaderboard and complete acceptance mapping. No implementation, build, test, runtime or live-server verification was performed.
+
+
+## Additional reward-source audit — guild, companion, Atlas and adventure rewards (2026-11-12)
+
+### Guild XP and Guild challenges
+
+The Guild progression path is distinct from player Platinum XP and skill/profession XP.
+
+- CommunityService stores guild XP and guild level in the community data store. Guild level is capped at 10 by the current read path.
+- Two built-in guild challenges are defined: daily Guild Supply Drive (gather_wood, target 100, reward 100 Guild XP) and weekly Guild Monster Hunt (monster_hunter, target 100, reward 250 Guild XP).
+- Guild challenge progress advances from QuestService objective activity routing. Progress is shared at guild level; completion updates Guild XP and level in the same community-store save.
+- Individual quest completion also attempts to award 10 Guild XP; individual daily/weekly/monthly challenge completion attempts to award 5 Guild XP. These are separate from the Platinum XP granted by the quest/challenge.
+- Guild XP awards are conditional on the Community module being enabled and the player belonging to a guild. The quest path catches failures from Guild XP calls, so a failed Guild XP save does not roll back an already-committed Platinum XP quest reward.
+- Guild challenge reward is committed with its challenge progress and guild XP in the same YAML save, but this is not the same transaction owner as player profile reward transactions.
+
+**Design requirements:** keep Guild XP as its own destination; define whether individual quest/challenge bonuses should remain additive with Guild challenge rewards; make cross-store partial success visible/recoverable; define guild-member contribution rules and anti-farming; ensure disabling Community/Guild features does not break player quests or Platinum XP.
+
+### Companion / pet XP
+
+AdventureModule awards companion XP when the owner kills an eligible Bukkit Monster:
+
+- Pet progression and pets must both be enabled.
+- The active companion must be a valid, alive, owned tameable entity in the same world and within the configured range (default 12 blocks).
+- Only the nearest eligible active companion receives the award.
+- Default award is 5 companion XP per kill; configurable 1–25.
+- Default maximum companion level is 20; configurable 1–100. Default XP per level is 100; configurable 10–10,000.
+- Companion XP and level are stored on the companion ContentInstance inside the player's profile, not in player Platinum XP or skill XP.
+- The profile is saved after the award; on save failure the selected companion instance is restored in memory.
+
+**Design requirements:** treat companion progression as an independent progression track with its own caps, reward-source definitions, owner/companion eligibility, offline/summoned state rules, and persistence tests. Clarify whether a companion should receive credit for every qualifying monster kill or only kills it actively assists with.
+
+### Atlas discovery points
+
+- AtlasLandmarkListener grants configurable Atlas points when a player discovers a landmark. Default is 1 point per discovery; configured amount is clamped from 0 to 1,000,000.
+- AtlasRewardLedger is a durable claim ledger scoped by world, world profile, player and discovery ID. Duplicate claims are rejected; the ledger is capped at 100,000 claims.
+- Atlas points are explicitly documented in source as separate from global currency and shared character XP. The ledger exposes a balance calculation but no spend/debit API was found in the inspected Atlas implementation.
+- Atlas reward persistence is separate from player profile persistence and the general economy journal.
+
+**Design requirements:** do not reuse Atlas points as the future general wallet, teleport currency or economy balance without an explicit migration/design decision. If Atlas points become spendable, add a transactional debit/credit ledger, balance display, audit and recovery rules.
+
+### Other vanilla Minecraft XP reward paths
+
+Two additional reward sources use Bukkit Player.giveExp, which awards vanilla Minecraft experience rather than Platinum XP:
+
+- Vehicle race completion: saves race completion/best-time profile statistics, then awards configurable vanilla XP (default 25; clamped 1–250).
+- Wildlife Survey completion: the first player to reach the configured target for the active species (default 10 qualifying kills) receives configurable vanilla XP (default 50; clamped 1–500). Activity progress/completion is saved before giveExp.
+
+Both messages currently say +N XP without naming vanilla Minecraft XP. Because the progress/claim save happens before the vanilla XP grant, a crash between the save and giveExp may leave the activity marked complete while the XP is not delivered. This is a potential lost-reward boundary, not a confirmed runtime failure.
+
+**Design requirements:** name the currency in messages, menus and configuration; use a durable pending-reward/claim transaction or a deliberate at-most-once policy; test crashes between activity save and vanilla XP delivery.
+
+### Reward destination matrix — additional confirmed destinations
+
+| Activity/source | Destination | Current owner / storage | Notes |
+|---|---|---|---|
+| Quest completion | Platinum XP + achievement grant; attempts Guild XP bonus | ProfileRewardTransaction in player profile, then separate Community save | Guild bonus is not atomic with player reward |
+| Challenge completion | Platinum XP + achievement grant; attempts Guild XP bonus | ProfileRewardTransaction in player profile, then separate Community save | Guild bonus is not atomic with player reward |
+| Guild daily/weekly challenge | Guild XP | Community YAML save | Shared guild challenge progress and XP committed together |
+| Owner monster kill near active companion | Companion XP | Companion ContentInstance in player profile | Nearest eligible active companion only |
+| Atlas landmark discovery | Atlas points | Separate world/profile/player discovery claim ledger | Separate from global currency and Platinum XP |
+| Vehicle race completion | Vanilla Minecraft XP | Profile stats saved before Bukkit giveExp | Potential crash gap after save |
+| Wildlife Survey completion | Vanilla Minecraft XP | Activity progress saved before Bukkit giveExp | Potential crash gap after save |
+
+### Leaderboard scope and catalogue gap
+
+LeaderboardService currently ranks only the profiles supplied by the live-session caller. Its own class documentation explicitly says only currently loaded profiles are ranked. A durable player opt-out flag (leaderboards.hidden) is respected.
+
+- Overall Platinum XP, achievement points, combined skill levels and combined profession levels are supported.
+- The skill IDs are hard-coded separately from the configurable skill catalogue.
+- The profession IDs are hard-coded and omit the currently configured enchanting profession.
+- This is not an all-time/offline/global leaderboard; offline players are absent from the ranking set.
+
+**Design requirements:** define live-session versus all-time/offline leaderboard modes; derive totals from active catalogues; preserve privacy opt-out across every mode; specify whether deleted/disabled skills or professions count in historical totals.
+
+### Phase 2 audit coverage update
+
+The source audit now includes the Guild, companion, Atlas, vehicle-race and Wildlife Survey reward paths, plus the live-session leaderboard limitation. The broader reward matrix remains open until the remaining activity adapters and cross-module call sites have been closed out. No code, build, test, runtime or live-server work was performed.
