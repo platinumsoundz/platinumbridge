@@ -1,0 +1,311 @@
+# PlatinumBridge — Phase 2: Character Progression and RPG
+
+**Date:** 2026-11-12  
+**Owner-facing roadmap phase:** Phase 2 — Character Progression and RPG  
+**Technical V2 cross-reference:** V2-08 (Character progression and attributes) and related parts of V2-09/V2-10  
+**Repository:** platinumsoundz/PlatinumBridge  
+**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Source checkpoint:** `1ae354c1f663f7886d7faa30f34dea84bca9ab44`  
+**Audit type:** read-only source inspection and design planning  
+**Verification boundary:** no source code changed; no Gradle build, JUnit test, Paper runtime, Bedrock runtime, deployment or MineKeep operation was performed.
+
+## 1. Purpose and scope
+
+Phase 2 is the owner-facing roadmap's character progression and RPG phase. This document starts the phase by identifying what already exists, what is only a foundation, what is missing, and what must be designed before implementation.
+
+The aim is to extend the existing PlatinumBridge systems rather than replace them. The 5 Sleeves prototype remains on hold and is excluded from universal requirements.
+
+This is a source audit, not a feature-completion or release certification. Test files are evidence that tests were authored; they were not executed.
+
+## 2. Executive result
+
+PlatinumBridge already has meaningful native progression foundations:
+
+- Overall cumulative Platinum XP and levels.
+- Independent skill XP and levels.
+- A six-node character build tree.
+- Three specialisations: Vanguard, Scout and Artisan.
+- Derived attribute calculations.
+- Respec and a limited prestige milestone.
+- Level-based ability unlocks.
+- Event-driven XP awards for several player actions.
+- Profession progression and active-job bonuses.
+- A player-facing menu, command routes and live-session leaderboards.
+- Profile persistence for exact integer counters, including legacy skill-counter migration.
+
+However, the current system is not yet a complete configurable RPG character platform. The major missing or incomplete areas are a broad attribute allocation system, configurable/authored trees, classes and subclasses, repeatable prestige design, complete progression-source ownership, balanced anti-farming, and proof that derived attributes are applied consistently across gameplay systems.
+
+**Source assessment:** substantial foundations exist; the full Phase 2 player journey remains partial and unverified.
+
+## 3. Existing source inventory
+
+| Area | Source evidence | Current source assessment |
+|---|---|---|
+| Overall XP and levels | `core/profile/ProgressionService.java` | Implemented (unverified): cumulative XP, configurable curve, level cap and progress snapshot |
+| Independent skills | `core/profile/SkillProgressionService.java`, `SkillProgressionModule.java` | Implemented (unverified) as an independent progression engine |
+| Character builds | `core/profile/CharacterBuildService.java`, `CharacterBuildModule.java` | Partial: six fixed nodes, three fixed specialisations, build points and respec |
+| Gameplay XP awards | `core/profile/ProgressionGameplayModule.java` | Partial: event-driven award hooks and some anti-farm controls |
+| Ability unlocks | `core/profile/ProgressionUnlockService.java` | Implemented (unverified) for configured level-gated ability IDs |
+| Profile persistence | `core/profile/PlayerProfile.java`, `PlayerProfileStore.java`, `PlayerProfileService.java`, `PlayerProfileModule.java` | Strong persistence foundation; synchronous file operations and runtime durability remain unverified |
+| Leaderboards | `core/profile/LeaderboardService.java` | Partial: four metrics, loaded-player-only ranking and privacy opt-out |
+| Profession progression | `core/profession/ProfessionProgressionService.java`, `ProfessionModule.java` | Partial: 12 fixed professions, active job and action-based XP |
+| Player UI | `com/platinum/menu/PlatinumMenu.java` | Source routes exist for progression, skills, character build, professions and leaderboards |
+| Player/admin commands | `com/platinum/command/PlatinumCommand.java` | Source routes exist for progress, skills, staff XP adjustments and staff level adjustments |
+
+### 3.1 Overall Platinum XP
+
+- `ProgressionService` uses cumulative XP.
+- The configured curve defaults to 100 XP for the first level and an additional 50 XP per completed level.
+- The configured maximum level is 1,000,000.
+- The service calculates levels from cumulative XP and provides current-level progress snapshots.
+- Negative XP and invalid level values are rejected.
+- The menu and `/platinum progress` command display the player's current progress.
+- Staff-only `/platinum xp` and `/platinum level` routes adjust online player profiles and attempt to save and audit the change.
+
+### 3.2 Independent skills
+
+The default catalogue contains 11 skills:
+
+- Archery
+- Fighting
+- Defense
+- Farming
+- Foraging
+- Mining
+- Fishing
+- Excavation
+- Agility
+- Alchemy
+- Enchanting
+
+Each skill has its own cumulative XP and level curve. Current defaults are 50 base XP, 25 additional XP per level and a maximum level of 10,000.
+
+The service uses exact long-integer counters in player profiles. The skill menu lists the configured catalogue and individual skill progress.
+
+### 3.3 Character build and attributes
+
+The current character-build service contains six fixed nodes:
+
+- Endurance
+- Fortitude
+- Precision
+- Efficient Miner
+- Resourcefulness
+- Trailblazer
+
+Build points are earned from overall level milestones, currently one point per five levels by default. Nodes can have prerequisites and contribute fixed derived-stat bonuses.
+
+The three fixed specialisations are:
+
+- **Vanguard:** health and defence bonuses.
+- **Scout:** stamina and damage bonuses.
+- **Artisan:** gathering yield and mining speed bonuses.
+
+The service also provides:
+- Available and spent point calculations.
+- Node unlock validation.
+- One-time specialisation selection until a confirmed respec.
+- A build snapshot and restoration method for failed saves.
+- A confirmed respec that clears only build-owned choices.
+- A prestige counter and a maximum-level prestige award method.
+
+The current tree and specialisation catalogue are hard-coded in Java. They are not yet a configurable content catalogue.
+
+### 3.4 Prestige limitation
+
+The existing prestige method awards a milestone once the configured maximum level is reached. It records the maximum level at which prestige was last awarded, but it does not reset or otherwise advance the player's level. With a fixed maximum-level setting, the current method therefore does not establish a repeatable prestige cycle.
+
+The character-build menu displays the prestige count, but no player-facing prestige claim action was identified in the inspected menu route. Treat prestige as a narrow service foundation, not a completed prestige system.
+
+### 3.5 Progression unlocks
+
+`ProgressionUnlockService` reads configured level gates and reconciles eligible ability unlocks. Current defaults include movement abilities at levels 5, 10 and 20. Existing manual unlocks and explicit locks are preserved.
+
+The broader RPG unlock system still needs a unified model for classes, skills, build nodes, abilities, items, titles, professions and content progression.
+
+### 3.6 Gameplay award sources
+
+The inspected progression gameplay module awards overall XP for:
+- Hostile mob kills, excluding mobs marked as spawner-created.
+- Grounded movement milestones, using the legacy step-counter's recorded movement distance.
+
+It awards skill XP for:
+- Mining, farming, foraging and excavation block breaks.
+- Fishing catches.
+- Archery hits.
+- Defending against damage, with a cooldown.
+- Brewing potions.
+- Enchanting items.
+- Agility movement milestones.
+- Fighting through hostile mob kills.
+
+Some awards use the loaded profile and rely on profile autosave/session-save rather than synchronously writing a profile for every ordinary action. Hostile-mob and movement rewards use the reward transaction ledger and profile saves.
+
+### 3.7 Professions
+
+The profession service currently has 12 default professions and supports:
+- Independent profession XP and levels.
+- One active job selection.
+- A 25% active-job XP bonus.
+- Action cooldowns and profile-backed last-award timestamps.
+- Event-driven awards for gathering, fishing, mob kills, crafting, refining, enchanting, potion use and exploration.
+
+Professions are adjacent to the character progression phase because they contribute to player identity and progression, but their full gameplay loops remain a separate expansion area.
+
+### 3.8 Menus, commands and leaderboards
+
+The Nether Star menu has source routes for:
+- Overall Platinum progression.
+- Skills and individual skill detail.
+- Character build, node unlocks, specialisations and confirmed respec.
+- Professions and active-job selection.
+- Leaderboards and player leaderboard visibility.
+
+The command tree includes:
+- `/platinum progress [online-player]`
+- `/platinum skills [online-player]`
+- `/platinum skills give <online-player> <skill> <xp>`
+- Staff-only `/platinum xp` and `/platinum level` adjustment routes.
+
+The inspected leaderboard ranks only currently loaded profiles. It supports overall XP, achievement points, combined skill levels and combined profession levels, with a player visibility opt-out.
+
+### 3.9 Profile storage
+
+- Overall XP and level are stored in the player profile.
+- Exact long counters are persisted under the profile's counter section.
+- Skill XP/level counters are loaded and saved as exact integer values.
+- Legacy skill counters stored as doubles are migrated only when they are safely representable as whole numbers.
+- The profile module autosaves loaded profiles at a configurable interval (300 seconds by default), saves on unload/quit and saves during module shutdown.
+- The profile store documents synchronous main-thread file operations and has bounded YAML, backup and safe-path protections.
+
+This is meaningful source protection, but it does not replace later restart, disk-failure, performance and player-acceptance testing.
+
+## 4. Important findings and risks
+
+### P0 — Skill XP may be awarded through overlapping event paths
+
+Both `ProgressionGameplayModule` and `ProfessionModule` listen to overlapping gameplay actions and can award the same skill:
+
+- Mining and ore breaking.
+- Farming harvests.
+- Foraging.
+- Fishing.
+- Fighting/mob kills.
+- Enchanting.
+
+The two modules have separate reward configuration values. This may be intentional stacking, but the effective player reward is not obvious and may be higher than either configuration suggests. Create one documented reward-source policy and ensure every action has one authoritative skill-XP award path, unless explicit stacking is deliberately designed.
+
+### P0 — Configurable skill catalogue and hard-coded award hooks can disagree
+
+The skills module accepts a configurable catalogue, while gameplay award handlers call fixed skill IDs. If an administrator removes a built-in skill from the catalogue but leaves the relevant gameplay award enabled, the award call can fail and log an error repeatedly.
+
+Acceptance requirement: validate reward hooks against the active catalogue, disable or clearly diagnose unavailable hooks, and never generate repeated error logs during normal play.
+
+### P0 — Progression gameplay relies on a global reward manager without a declared module dependency
+
+Bootstrap can continue when reward-ledger construction fails and leaves the reward manager unavailable. The progression gameplay module declares profile and skill dependencies, but its movement and hostile-mob reward paths directly use the global reward manager.
+
+Acceptance requirement: expose reward-ledger readiness as an explicit dependency/service, or disable only the affected reward paths safely with a clear diagnostic. A missing reward service must never cause an event-handler failure.
+
+### P1 — Character build is fixed and narrow
+
+The current six-node tree and three specialisations are hard-coded. There is no established content-authoring route for server owners to create, reorder, balance or version trees without a code change.
+
+### P1 — Attribute allocation and RPG stat catalogue are incomplete
+
+The derived-stat calculation currently covers health, stamina, mining speed, gathering yield, damage and defence. The wider planned attribute catalogue (for example strength, dexterity, intelligence, vitality, luck, wisdom, charisma and endurance) is not established as a complete player allocation system.
+
+### P1 — Derived-stat consumers need tracing
+
+The build service calculates derived values and the menu displays them. The complete list of gameplay services that consume those values has not yet been established. Before adding more attributes, map each value to the combat, survival, movement, crafting and profession systems that should use it.
+
+### P1 — Prestige is not a repeatable player journey
+
+The current prestige method does not define a repeatable cycle, player claim action, prestige rewards, reset policy, prestige caps or interaction with saved builds and skill levels.
+
+### P1 — XP and skill caps need an explicit overflow policy
+
+At maximum level, the progression snapshots show the cap as reached, but the underlying cumulative XP counters can still increase. Decide whether excess XP is discarded, banked, converted, or retained for a future prestige system. Apply the same policy consistently to overall XP and independent skills.
+
+### P1 — Skill anti-farming is uneven
+
+The current source has spawner-kill exclusion, a hostile-mob cooldown, a defence cooldown and a temporary in-memory non-natural-block tracker. It does not yet establish one consistent, durable anti-farming policy across every skill award source. Some ordinary skill awards have no dedicated cooldown in the progression gameplay module.
+
+### P1 — Leaderboards are session-limited and use fixed metric catalogues
+
+Only loaded profiles are ranked. Skill and profession totals use fixed ID lists rather than deriving from the active configured catalogues. Decide whether leaderboards should include offline players and derive their totals from the same catalogue used by the progression services.
+
+### P1 — Main-thread persistence and reward handling need performance review
+
+Profile storage is synchronous and main-thread-only. Some reward paths save profiles and write reward-ledger records during gameplay events. Keep the current safe persistence contract for now, but measure event cost and define batching/queueing only through a separately designed storage contract.
+
+### P2 — Broader RPG identity features are not established
+
+The inspected progression systems do not establish a complete class/subclass/multiclass framework, saved build presets, full branching skill trees, progression biographies, progression history, rested/catch-up XP, seasonal progression or a complete public character profile journey.
+
+These remain roadmap requirements, not implemented features.
+
+## 5. Phase 2 work packages
+
+| Work package | Objective | Priority |
+|---|---|---|
+| P2-01 — Reward-source ownership | Map every XP/skill/profession award, remove accidental duplication, define stacking and anti-farm policy | Critical |
+| P2-02 — Attributes and derived stats | Define the attribute catalogue, point earning/spending, caps, formulas and gameplay consumers | Critical |
+| P2-03 — Character builds and skill trees | Make trees, nodes, prerequisites, unlocks and saved builds configurable and versioned | High |
+| P2-04 — Classes and specialisations | Design classes, subclasses, role identity, class changes and optional multiclass rules | High |
+| P2-05 — Prestige, ranks and reputation | Define repeatable prestige, ranks, fame/reputation and reward policies | High |
+| P2-06 — Player progression journey | Complete profile UI, skill details, progression history, privacy, leaderboard policy and feedback | High |
+| P2-07 — Persistence and acceptance design | Define save/restart/migration/failure tests and manual Paper acceptance scenarios | Critical |
+
+No package in this list authorises a build, test, runtime action or live-server change. Those remain separately gated.
+
+## 6. Required acceptance criteria
+
+- XP curves are deterministic, bounded, configurable and consistent at exact level boundaries.
+- Maximum-level and overflow behaviour is explicit for overall XP and every skill.
+- Every reward source is mapped to one authoritative service, with documented stacking where intentional.
+- Duplicate event delivery cannot award XP twice.
+- Spawner, placed-block, repeated-action, alt-account and other relevant farming paths have documented controls.
+- Configured skill IDs and reward hooks cannot silently diverge.
+- Attribute points cannot be overspent; caps and formulas are validated; respec requires confirmation and only resets owned fields.
+- Classes, subclasses and specialisations have explicit prerequisites, switching rules and persistence.
+- Saved builds survive restart and content-definition updates without silently changing player choices.
+- Prestige is repeatable only if deliberately designed; each award/reset/reward is idempotent and recoverable.
+- Derived stats have named gameplay consumers and consistent formulas; UI values match actual gameplay effects.
+- Leaderboard privacy is respected and the online/offline ranking policy is clear.
+- Player-facing menus, commands and any future NPC/sign access use the same service rules.
+- Profile save failure restores the prior progression state or leaves a recoverable transaction.
+- Disabled modules and features cannot award progression through alternate event paths.
+- Java and Bedrock clients receive understandable equivalent progression feedback.
+- Automated tests are authored and later executed; Paper player journeys are separately accepted.
+
+## 7. Decisions intentionally left open
+
+No assumptions are being silently locked in for:
+- The final attribute list and whether players spend points manually or use hybrid automatic growth.
+- The class/subclass catalogue and whether multiclassing is allowed.
+- Whether skill trees are shared, class-specific, profession-specific or a combination.
+- How often players may respec and whether it costs currency/items or has a cooldown.
+- Whether prestige resets level, preserves level, or uses a separate prestige level.
+- What happens to XP after reaching the maximum level.
+- Whether offline players appear on leaderboards.
+- Whether reward sources intentionally stack between skills and professions.
+- Which content definitions are built in versus server-authored content packs.
+
+## 8. Next source/design sequence
+
+1. Complete a single reward-source matrix across progression gameplay, professions, quests, challenges, events, combat and staff grants.
+2. Trace every derived attribute consumer before expanding formulas.
+3. Produce the complete player attribute/build/class design, with no code changes.
+4. Define prestige and maximum-level policies.
+5. Finalise player-facing progression flows and permission boundaries.
+6. Add exact acceptance cases to the feature register before implementation is proposed.
+
+## 9. Current status
+
+- Phase 2 has started.
+- Initial source inspection is complete for the core XP engine, skill engine, character-build service, progression gameplay award module, ability unlock service, profile persistence, menus/commands, leaderboards and adjacent profession progression.
+- This is a first source pass, not a complete catalogue reconciliation.
+- **Phase 2 progress estimate: 15%** (initial source inventory and gap identification; detailed design, full reward-source trace and acceptance mapping remain).
+- No source code changed.
+- No build, test, Paper/Bedrock runtime, deployment, merge, MineKeep change or live data operation was performed.
