@@ -224,11 +224,15 @@ public final class VehicleModule implements PlatinumModule, Listener {
                 PlayerProfile ownerProfile = profile(ownerId);
                 ContentInstance record = ownerProfile.contentInstances().values().stream()
                         .filter(instance -> instance.contentId().equals(STARTER_VEHICLE))
-                        .filter(instance -> cart.getUniqueId().toString().equals(
-                                instance.metadata().get("entity-uuid")))
                         .findFirst().orElse(null);
-                if (record == null || !"deployed".equalsIgnoreCase(
-                        record.metadata().getOrDefault("state", "stored"))) {
+                UUID storedEntityId = null;
+                if (record != null) {
+                    String storedId = record.metadata().get("entity-uuid");
+                    try { storedEntityId = storedId == null ? null : UUID.fromString(storedId); }
+                    catch (IllegalArgumentException invalidId) { storedEntityId = null; }
+                }
+                String state = record == null ? "stored" : record.metadata().getOrDefault("state", "stored");
+                if (VehicleGarageRules.shouldRemoveLoadedEntity(state, storedEntityId, cart.getUniqueId())) {
                     // Removes orphaned/duplicate carts left by interrupted
                     // spawn, recall or destroy operations. No chunk is loaded
                     // by this reconciliation pass.
