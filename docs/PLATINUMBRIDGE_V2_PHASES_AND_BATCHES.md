@@ -320,3 +320,8 @@ The initial source inventory is complete for the main XP, skill, character-build
 ### Phase 2 source audit continuation — reward-source mapping (2026-11-12)
 
 The Phase 2 audit now also covers fixed starter quest rewards, daily/weekly/monthly challenge rewards, Event Director participation XP, boss contribution calculations and staff XP/level adjustments. Quest/challenge/event XP uses `ProfileRewardTransaction`; progression movement/mob rewards use `RewardTransactionLedger`; staff adjustments use direct save-and-rollback logic. A single reward contract or explicit transaction ownership rules are still required. Phase 2 estimate is 20%, source/design only.
+
+
+### Phase 2 derived-stat consumer and test-source audit (2026-11-12)
+
+The six current derived attributes are calculated and shown in the character-build menu. No gameplay consumer was found in the inspected combat, survival, profession/gathering, ability, forge or HUD source paths; perform a repository-wide trace and design a shared stat provider before implementing effects. Existing unit-test sources cover progression rules, build arithmetic/respec/prestige, professions, leaderboards and reward transactions but have not been executed. Profession leaderboard list is hard-coded to 11 IDs while the default profession catalogue has 12. Phase 2 estimate: 25%; no build/test/runtime verification.
