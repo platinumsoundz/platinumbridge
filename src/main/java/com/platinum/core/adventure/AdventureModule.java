@@ -8,12 +8,16 @@ import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
+import com.platinum.core.spawn.SpawnVillageSafetyRules;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sittable;
 import org.bukkit.entity.Tameable;
+import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -190,6 +194,12 @@ public final class AdventureModule implements PlatinumModule, Listener {
             return;
         }
         event.setCancelled(true);
+        boolean holdingLead = player.getInventory().getItemInMainHand().getType() == Material.LEAD
+                || player.getInventory().getItemInOffHand().getType() == Material.LEAD;
+        if (holdingLead && enabled("pets.stable.enabled")) {
+            stableCompanion(player, tameable);
+            return;
+        }
         boolean holdingShears = player.getInventory().getItemInMainHand().getType() == Material.SHEARS
                 || player.getInventory().getItemInOffHand().getType() == Material.SHEARS;
         if (holdingShears) {
@@ -401,8 +411,146 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
     public int ownedPetCount(Player player) {
-        try { return (int) Math.min(Integer.MAX_VALUE, profile(player).longStatistic("adventure.pets.active")); }
-        catch (RuntimeException failure) { return 0; }
+        try {
+            PlayerProfile profile = profile(player);
+            return (int) Math.min(Integer.MAX_VALUE,
+                    Math.max(profile.longStatistic("adventure.pets.active"), CompanionRoster.activeCount(profile)));
+        } catch (RuntimeException failure) { return 0; }
+    }
+
+    public java.util.List<com.platinum.core.content.ContentInstance> companionRoster(Player player) {
+        try {
+            return profile(player).contentInstances().values().stream()
+                    .filter(CompanionRoster::isCompanion)
+                    .sorted(java.util.Comparator.comparing(instance -> instance.instanceId().toString()))
+                    .toList();
+        } catch (RuntimeException failure) { return java.util.List.of(); }
+    }
+
+    private void stableCompanion(Player player, Tameable tameable) {
+        String rawInstance = tameable.getPersistentDataContainer()
+                .get(petInstanceKey, PersistentDataType.STRING);
+        if (rawInstance == null) {
+            player.sendMessage(Component.text("This older companion has no saved roster identity yet and cannot be stabled safely.", NamedTextColor.YELLOW));
+            return;
+        }
+        PlayerProfile profile = null;
+        long previousActive = 0L;
+        try {
+            profile = profile(player);
+            previousActive = profile.longStatistic("adventure.pets.active");
+            UUID instanceId = UUID.fromString(rawInstance);
+            CompanionRoster.setState(profile, instanceId, CompanionRoster.State.STABLED);
+            profile.setLongStatistic("adventure.pets.active", Math.max(0L, previousActive - 1L));
+            try {
+                save(profile);
+            } catch (RuntimeException failure) {
+                CompanionRoster.setState(profile, instanceId, CompanionRoster.State.ACTIVE);
+                profile.setLongStatistic("adventure.pets.active", previousActive);
+                throw failure;
+            }
+            tameable.remove();
+            player.sendMessage(Component.text("Companion safely stabled. Open Adventure → Companions to retrieve it.", NamedTextColor.GREEN));
+        } catch (RuntimeException failure) {
+            player.sendMessage(Component.text("The companion could not be stabled because its roster record could not be saved.", NamedTextColor.RED));
+            plugin.getLogger().warning("Companion stable operation failed: " + failure.getMessage());
+        }
+    }
+
+    public boolean retrieveCompanion(Player player, UUID instanceId) {
+        if (!enabled("pets.enabled") || !enabled("pets.stable.enabled")) return false;
+        PlayerProfile profile = null;
+        com.platinum.core.content.ContentInstance original = null;
+        Tameable spawned = null;
+        long previousActive = 0L;
+        try {
+            profile = profile(player);
+            original = CompanionRoster.findByInstanceId(profile, instanceId).orElse(null);
+            if (original == null || !CompanionRoster.State.STABLED.name().equalsIgnoreCase(
+                    original.metadata().getOrDefault(CompanionRoster.STATE, ""))) {
+                player.sendMessage(Component.text("That companion is not currently stabled.", NamedTextColor.YELLOW));
+                return false;
+            }
+            int limit = CompanionRosterRules.clampLimit(
+                    plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));
+            int active = CompanionRoster.activeCount(profile);
+            if (active >= limit) {
+                player.sendMessage(Component.text("Your active companion limit is " + limit + ". Stable another companion first.", NamedTextColor.RED));
+                return false;
+            }
+            String typeName = original.metadata().get(CompanionRoster.ENTITY_TYPE);
+            EntityType type;
+            try { type = EntityType.valueOf(typeName.toUpperCase(Locale.ROOT)); }
+            catch (RuntimeException invalidType) {
+                player.sendMessage(Component.text("This companion type cannot be retrieved safely.", NamedTextColor.RED));
+                return false;
+            }
+            Location destination = safeCompanionSpawn(player);
+            if (destination == null) {
+                player.sendMessage(Component.text("There is no safe, loaded space nearby to retrieve your companion.", NamedTextColor.RED));
+                return false;
+            }
+            var entity = destination.getWorld().spawnEntity(destination, type);
+            if (!(entity instanceof Tameable tameable)) {
+                entity.remove();
+                player.sendMessage(Component.text("This companion type is no longer supported.", NamedTextColor.RED));
+                return false;
+            }
+            spawned = tameable;
+            tameable.setOwner(player);
+            tameable.setTamed(true);
+            var data = tameable.getPersistentDataContainer();
+            data.set(petKey, PersistentDataType.BYTE, (byte) 1);
+            data.set(petOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
+            data.set(petInstanceKey, PersistentDataType.STRING, instanceId.toString());
+            previousActive = profile.longStatistic("adventure.pets.active");
+            CompanionRoster.reattach(profile, instanceId, tameable.getUniqueId());
+            profile.setLongStatistic("adventure.pets.active", previousActive + 1L);
+            try {
+                save(profile);
+            } catch (RuntimeException failure) {
+                profile.updateContentInstance(original);
+                profile.setLongStatistic("adventure.pets.active", previousActive);
+                tameable.remove();
+                throw failure;
+            }
+            player.sendMessage(Component.text("Your companion has been retrieved safely.", NamedTextColor.GREEN));
+            return true;
+        } catch (RuntimeException failure) {
+            if (spawned != null && spawned.isValid()) spawned.remove();
+            player.sendMessage(Component.text("Your companion could not be retrieved. Your stable record has been kept.", NamedTextColor.RED));
+            plugin.getLogger().warning("Companion retrieval failed safely: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    private Location safeCompanionSpawn(Player player) {
+        Location origin = player.getLocation();
+        var world = origin.getWorld();
+        if (world == null) return null;
+        for (int radius = 1; radius <= 3; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int x = origin.getBlockX() + dx;
+                    int y = origin.getBlockY();
+                    int z = origin.getBlockZ() + dz;
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                    Location candidate = new Location(world, x + 0.5D, y, z + 0.5D,
+                            origin.getYaw(), origin.getPitch());
+                    if (!world.getWorldBorder().isInside(candidate)) continue;
+                    Block feet = world.getBlockAt(x, y, z);
+                    Block head = world.getBlockAt(x, y + 1, z);
+                    Block floor = world.getBlockAt(x, y - 1, z);
+                    if (feet.isPassable() && head.isPassable() && !feet.isLiquid() && !head.isLiquid()
+                            && !floor.isPassable() && !floor.isLiquid()
+                            && !SpawnVillageSafetyRules.isHazardous(feet.getType())
+                            && !SpawnVillageSafetyRules.isHazardous(head.getType())
+                            && !SpawnVillageSafetyRules.isHazardous(floor.getType())) return candidate;
+                }
+            }
+        }
+        return null;
     }
 
     public String activeActivity() {
