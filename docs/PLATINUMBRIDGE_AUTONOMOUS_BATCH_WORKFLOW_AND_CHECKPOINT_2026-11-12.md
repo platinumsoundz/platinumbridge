@@ -247,12 +247,14 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 ### Exact resume point
 
 - Active branch: `work/batch-14-and-source-backlog-2026-11-12`.
-- Latest starting head before this checkpoint update: `4d2daeab665906091f1cd760c9b518ca085321d4`.
+- Latest source checkpoint: `c15b73a1cf281cbe4e696ba8864ecdd53c6e1141`.
 - V2-05A–F: source implementation complete; build/automated verification and Java/Bedrock runtime acceptance remain open.
 - V2-06A: menu-route and HUD ownership audit complete.
-- V2-06B: shared transient-channel contract, known caller map and proposed interface preference model documented. No source changes.
-- **Resume with V2-06C:** complete the repository-wide direct display call-site scan, then implement the transient-channel coordinator migration with focused tests. Preserve the existing HudModule compatibility methods until every caller is migrated. Keep scoreboard/nameplate surfaces separate. Do not change interface-profile defaults or persistence in this sub-batch.
-- UI caller coverage in V2-06B is partial, not exhaustive. The full scan is a required V2-06C deliverable.
-- Owner-facing RPG Phase 2 source/design progress remains separate from technical V2 numbering.
+- V2-06B: shared transient-channel contract, known caller map and proposed interface preference model documented.
+- **V2-06C1:** owner-scoped ACTION_BAR/TITLE request registry, bounded leases, owner cleanup, independent title feature gate and HudModule compatibility delegation implemented; known gameplay callers migrated. Four focused arbitration tests authored and HUD feature test updated. Not built or run.
+- **Resume with V2-06C2:** finish the repository-wide direct display call-site scan, migrate remaining Platinum-owned direct sends, add service-level owner/expiry/cleanup tests and verify on Java 25. Do not remove legacy wrappers until all callers are accounted for.
+- UI caller coverage is not yet exhaustive. Scoreboard/nameplate surfaces remain separate.
+- CI is currently blocked before runner allocation: latest run `43307988921` has runner ID 0 and no job steps. Do not treat this as a compile/test result or repeatedly rerun identical workflows.
+- Owner-facing RPG Phase 2 progress remains a separate workstream and is not the technical V2 phase numbering.
 
 **Source implementation and CI build/test are authorised for planned active-branch batches. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**

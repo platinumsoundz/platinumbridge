@@ -133,3 +133,18 @@ This model is a proposal only. No profile enum, persistence schema or menu chang
 ## 9. Next batch
 
 **V2-06C:** finish the repository-wide display call-site inventory, add the shared transient-channel coordinator contract/tests, and migrate duplicate HudModule transient registries in small reversible steps. Keep the player profile/preset implementation behind the later UI preference sub-batch. Build and tests must be run and reported; Paper/Java/Bedrock visual acceptance remains a separate gate.
+
+
+## Implementation update — V2-06C1 (2026-11-12)
+
+The first coordinator migration slice is now source implemented:
+
+- Added `UIRequestRules` with deterministic priority/recency selection and four focused unit tests.
+- UIService now stores owner-scoped action-bar and title requests, bounds each transient channel to 32 owners, caps transient leases at 12,000 ticks and supports per-owner cancellation for one viewer or all viewers.
+- Added the `hud.titles` feature gate; action-bar, title and boss-bar paths enforce their respective HUD feature gates.
+- HudModule's compatibility action-bar and boss-bar methods now delegate to UIService; its separate transient registries have been removed. Scoreboard/sidebar/nameplate state remains in HudModule.
+- Migrated known direct transient feedback paths in MovementAbilityModule, MobBehaviourModule, SurvivalModule, MobProfileModule, BossPhaseListener, AerialTraversalModule and TeleportCountdownService.
+
+This is a partial caller migration, not a claim that all direct display calls across the repository have been found. V2-06C2 must complete the remaining scan and add service-level tests before this batch can be accepted. No build/test or runtime verification has passed.
+
+The latest push workflow run `43307988921` failed before a runner was allocated (`runner_id: 0`, empty steps). This does not identify a Java compile failure and does not establish a green build.
