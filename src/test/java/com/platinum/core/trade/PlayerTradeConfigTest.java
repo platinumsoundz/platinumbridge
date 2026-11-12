@@ -88,4 +88,32 @@ class TradeEscrowLedgerTest {
         assertTrue(pending.stream().anyMatch(offer -> offer.id().equals(traded)
                 && offer.state() == TradeEscrowLedger.OfferState.DELIVERY_PENDING));
     }
+
+    @Test
+    void corruptPrimaryRecoversFromValidatedBackup() throws Exception {
+        java.nio.file.Path file = directory.resolve("escrow.yml");
+        TradeEscrowLedger ledger = new TradeEscrowLedger(file);
+        String session = ledger.createSession(FIRST, SECOND);
+        String offer = ledger.addOffer(session, FIRST, 1,
+                new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLD_INGOT, 2));
+        java.nio.file.Files.copy(file, directory.resolve("escrow.yml.bak"),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        java.nio.file.Files.writeString(file, "sessions: [broken\\n");
+
+        TradeEscrowLedger recovered = new TradeEscrowLedger(file);
+
+        assertTrue(java.nio.file.Files.readString(file).contains("RETURN_PENDING"));
+        assertEquals(offer, recovered.pendingFor(FIRST).getFirst().id());
+    }
+
+    @Test
+    void refusesToStartWhenBothLedgerCopiesAreInvalid() throws Exception {
+        java.nio.file.Path file = directory.resolve("escrow.yml");
+        java.nio.file.Files.writeString(file, "sessions: [primary\\n");
+        java.nio.file.Files.writeString(directory.resolve("escrow.yml.bak"), "sessions: [backup\\n");
+
+        assertThrows(java.io.IOException.class, () -> new TradeEscrowLedger(file));
+        assertTrue(java.nio.file.Files.readString(file).contains("primary"));
+    }
+
 }
