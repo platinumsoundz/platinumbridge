@@ -9,6 +9,13 @@ core:
     pets:
       enabled: false
       maximum-per-player: 3
+      progression:
+        # Companion XP is opt-in until gameplay balance and restart acceptance.
+        enabled: false
+        xp-per-kill: 5
+        experience-per-level: 100
+        maximum-level: 20
+        range-blocks: 12
       stable:
         # Stabling and retrieval remain opt-in until disposable-server acceptance.
         enabled: false
