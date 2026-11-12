@@ -3,6 +3,8 @@ package com.platinum.core.profession;
 import com.platinum.core.module.ModuleContext;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -11,17 +13,25 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * Optional bounded chain gathering. Every extra block is broken through
- * Player.breakBlock so ordinary BlockBreakEvent protection plugins still see
- * and may cancel each individual block.
+ * Bounded native tree-felling and connected-ore gathering.
+ *
+ * Every additional block is broken through Player.breakBlock so ordinary
+ * BlockBreakEvent protection plugins still see and may cancel each block.
+ * Tree felling requires an axe and nearby leaf evidence; vein mining requires
+ * a pickaxe. Tree and ore activation rules are independently configurable.
  */
 public final class GatheringChainService implements Listener {
+    private enum GatheringType { TREE, ORE }
+
     private final ModuleContext context;
     private final org.bukkit.plugin.java.JavaPlugin plugin;
     private final Set<UUID> processing = new HashSet<>();
@@ -34,49 +44,148 @@ public final class GatheringChainService implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        var config = plugin.getConfig();
-        boolean requireSneak = config.getBoolean("core.gathering.require-sneak", true);
-        boolean veinEnabled = config.getBoolean("core.gathering.safe-vein-mining.enabled", false);
-        boolean treeEnabled = config.getBoolean("core.gathering.tree-felling.enabled", false);
-        if (processing.contains(player.getUniqueId()) || (requireSneak && !player.isSneaking())) return;
+        if (processing.contains(player.getUniqueId())
+                || (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE)) return;
+
         Material material = event.getBlock().getType();
-        boolean vein = veinEnabled && isOre(material);
-        boolean tree = treeEnabled && (material.name().endsWith("_LOG")
-                || material.name().endsWith("_WOOD")
-                || material.name().endsWith("_STEM")
-                || material.name().endsWith("_HYPHAE"));
-        if (!vein && !tree) return;
+        var config = plugin.getConfig();
+        GatheringType type;
+        if (config.getBoolean("core.gathering.tree-felling.enabled", true) && isLog(material)) {
+            if (!isAxe(player.getInventory().getItemInMainHand().getType())) return;
+            boolean requireSneak = config.getBoolean("core.gathering.tree-felling.require-sneak", false);
+            if (requireSneak && !player.isSneaking()) return;
+            type = GatheringType.TREE;
+        } else if (config.getBoolean("core.gathering.safe-vein-mining.enabled", true) && isOre(material)) {
+            if (!isPickaxe(player.getInventory().getItemInMainHand().getType())) return;
+            boolean requireSneak = config.getBoolean("core.gathering.safe-vein-mining.require-sneak",
+                    config.getBoolean("core.gathering.require-sneak", true));
+            if (requireSneak && !player.isSneaking()) return;
+            type = GatheringType.ORE;
+        } else {
+            return;
+        }
+
         var origin = event.getBlock().getLocation().clone();
-        context.runTaskLater(() -> chain(player, origin, material), 1L);
+        Material originMaterial = material;
+        context.runTaskLater(() -> chain(player, origin, originMaterial, type), 1L);
     }
 
-    private void chain(Player player, org.bukkit.Location origin, Material material) {
+    private void chain(Player player, org.bukkit.Location origin, Material originMaterial, GatheringType type) {
         if (!player.isOnline() || (player.getGameMode() != GameMode.SURVIVAL
                 && player.getGameMode() != GameMode.ADVENTURE)
                 || player.getWorld() != origin.getWorld()
-                || player.getLocation().distanceSquared(origin) > 64.0D) return;
+                || player.getLocation().distanceSquared(origin) > 256.0D) return;
+
+        Material toolType = player.getInventory().getItemInMainHand().getType();
+        if (type == GatheringType.TREE ? !isAxe(toolType) : !isPickaxe(toolType)) return;
+
         UUID playerId = player.getUniqueId();
         if (!processing.add(playerId)) return;
         try {
-            int maximumBlocks = Math.max(1, Math.min(16, plugin.getConfig().getInt("core.gathering.maximum-chain-blocks", 8)));
-            int radius = Math.max(1, Math.min(6, plugin.getConfig().getInt("core.gathering.maximum-radius", 4)));
+            String prefix = type == GatheringType.TREE
+                    ? "core.gathering.tree-felling." : "core.gathering.safe-vein-mining.";
+            int defaultMaximum = type == GatheringType.TREE ? 256 : 64;
+            int maximumBlocks = Math.max(1, Math.min(512,
+                    plugin.getConfig().getInt(prefix + "maximum-blocks", defaultMaximum)));
+            int defaultRadius = type == GatheringType.TREE ? 12 : 8;
+            int radius = Math.max(1, Math.min(24,
+                    plugin.getConfig().getInt(prefix + "maximum-radius", defaultRadius)));
+
             Queue<Block> queue = new ArrayDeque<>();
             Set<Long> visited = new HashSet<>();
             enqueueNeighbours(queue, visited, origin);
-            int broken = 0;
-            while (!queue.isEmpty() && broken < maximumBlocks && player.isOnline()) {
+            List<Block> candidates = new ArrayList<>();
+            while (!queue.isEmpty() && candidates.size() < maximumBlocks && player.isOnline()) {
                 Block block = queue.remove();
-                if (block.getType() != material || !withinRadius(block, origin, radius)
+                if (!withinRadius(block, origin, radius, type == GatheringType.TREE ? 32 : radius)
+                        || !matches(type, originMaterial, block.getType())
+                        || !block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)
                         || !block.isPreferredTool(player.getInventory().getItemInMainHand())) continue;
-                if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) continue;
-                if (player.breakBlock(block)) {
+                candidates.add(block);
+                enqueueNeighbours(queue, visited, block.getLocation());
+            }
+
+            // A connected log structure is not automatically a tree. Require
+            // several nearby leaf contacts before felling to avoid log buildings.
+            if (type == GatheringType.TREE && !hasNaturalTreeLeafEvidence(candidates)) return;
+
+            if (type == GatheringType.TREE) {
+                candidates.sort(Comparator.comparingInt(Block::getY).reversed());
+            }
+            int broken = 0;
+            for (Block block : candidates) {
+                if (!player.isOnline() || broken >= maximumBlocks) break;
+                if (matches(type, originMaterial, block.getType())
+                        && block.isPreferredTool(player.getInventory().getItemInMainHand())
+                        && player.breakBlock(block)) {
                     broken++;
-                    enqueueNeighbours(queue, visited, block.getLocation());
                 }
+            }
+            if (broken > 0) {
+                player.playSound(origin, type == GatheringType.TREE
+                        ? Sound.BLOCK_WOOD_BREAK : Sound.BLOCK_STONE_BREAK, 0.8F, 0.85F);
             }
         } finally {
             processing.remove(playerId);
         }
+    }
+
+    private boolean hasNaturalTreeLeafEvidence(List<Block> logs) {
+        Set<Long> leaves = new HashSet<>();
+        for (Block log : logs) {
+            int x = log.getX(), y = log.getY(), z = log.getZ();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx == 0 && dy == 0 && dz == 0) continue;
+                        int bx = x + dx, by = y + dy, bz = z + dz;
+                        if (!log.getWorld().isChunkLoaded(bx >> 4, bz >> 4)) continue;
+                        Block nearby = log.getWorld().getBlockAt(bx, by, bz);
+                        if (Tag.LEAVES.isTagged(nearby.getType())) {
+                            leaves.add(pack(bx, by, bz));
+                        }
+                    }
+                }
+            }
+        }
+        return leaves.size() >= Math.max(3,
+                plugin.getConfig().getInt("core.gathering.tree-felling.minimum-leaf-contacts", 5));
+    }
+
+    private static boolean matches(GatheringType type, Material origin, Material candidate) {
+        if (type == GatheringType.TREE) return isLog(candidate) && logFamily(origin).equals(logFamily(candidate));
+        return isOre(candidate) && oreFamily(origin).equals(oreFamily(candidate));
+    }
+
+    private static boolean isLog(Material material) {
+        return Tag.LOGS.isTagged(material);
+    }
+
+    private static boolean isOre(Material material) {
+        String name = material.name();
+        return name.endsWith("_ORE") || name.equals("ANCIENT_DEBRIS");
+    }
+
+    private static boolean isAxe(Material material) {
+        return material.name().endsWith("_AXE");
+    }
+
+    private static boolean isPickaxe(Material material) {
+        return material.name().endsWith("_PICKAXE");
+    }
+
+    private static String logFamily(Material material) {
+        String name = material.name();
+        if (name.startsWith("STRIPPED_")) name = name.substring("STRIPPED_".length());
+        for (String suffix : new String[]{"_LOG", "_WOOD", "_STEM", "_HYPHAE"}) {
+            if (name.endsWith(suffix)) return name.substring(0, name.length() - suffix.length());
+        }
+        return name;
+    }
+
+    private static String oreFamily(Material material) {
+        String name = material.name();
+        return name.startsWith("DEEPSLATE_") ? name.substring("DEEPSLATE_".length()) : name;
     }
 
     private void enqueueNeighbours(Queue<Block> queue, Set<Long> visited, org.bukkit.Location centre) {
@@ -88,25 +197,22 @@ public final class GatheringChainService implements Listener {
                 for (int dz = -1; dz <= 1; dz++) {
                     if (dx == 0 && dy == 0 && dz == 0) continue;
                     int bx = x + dx, by = y + dy, bz = z + dz;
-                    long key = (((long) bx & 0x3ffffffL) << 38)
-                            | (((long) bz & 0x3ffffffL) << 12)
-                            | ((long) by & 0xfffL);
-                    if (!visited.add(key)) continue;
                     if (!world.isChunkLoaded(bx >> 4, bz >> 4)) continue;
-                    queue.add(world.getBlockAt(bx, by, bz));
+                    if (visited.add(pack(bx, by, bz))) queue.add(world.getBlockAt(bx, by, bz));
                 }
             }
         }
     }
 
-    private boolean withinRadius(Block block, org.bukkit.Location origin, int radius) {
-        return Math.abs(block.getX() - origin.getBlockX()) <= radius
-                && Math.abs(block.getY() - origin.getBlockY()) <= radius
-                && Math.abs(block.getZ() - origin.getBlockZ()) <= radius;
+    private static long pack(int x, int y, int z) {
+        return (((long) x & 0x3ffffffL) << 38)
+                | (((long) z & 0x3ffffffL) << 12)
+                | ((long) y & 0xfffL);
     }
 
-    private static boolean isOre(Material material) {
-        String name = material.name();
-        return name.endsWith("_ORE") || name.equals("ANCIENT_DEBRIS");
+    private static boolean withinRadius(Block block, org.bukkit.Location origin, int horizontal, int vertical) {
+        return Math.abs(block.getX() - origin.getBlockX()) <= horizontal
+                && Math.abs(block.getY() - origin.getBlockY()) <= vertical
+                && Math.abs(block.getZ() - origin.getBlockZ()) <= horizontal;
     }
 }
