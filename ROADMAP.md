@@ -1,3 +1,5 @@
+> **V2 is now the approved future-scope roadmap:** [Universal Platform Plan](docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) · [Phases and Batches](docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) · [Minecraft Loop Reuse Register](docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md) · [V2 Checkpoint](docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md). The historical batch ledger and source-status tables below are retained as evidence for the existing implementation; V2 defines the forward product scope and does not rewrite historical batch numbers.
+
 > **Current roadmap:** [Roadmap Rebaseline — 2026-11-10](docs/ROADMAP_REBASELINE_2026-11-10.md). This supersedes the earlier remaining-batch sequence in the historical phased roadmap. [Current Checkpoint](docs/CHECKPOINT_SNAPSHOT_2026-11-10.md).
 
 # PlatinumBridge Master Roadmap
@@ -10,7 +12,7 @@
 
 ## Product goal
 
-Deliver one standalone Paper plugin JAR with a stable modular foundation, working core player journey and consistent Nether Star control centre. Keep implemented features available once verified. Hide or disable incomplete systems cleanly so players are not sent into unfinished workflows. Continue expanding the major systems after the foundation is proven.
+Deliver one standalone, universal Paper gameplay plugin JAR with internally modular systems, shared services and independently configurable features. Support multiple server styles through profiles rather than separate codebases. The V2 Universal Platform Plan is the approved long-term feature catalogue; the V2 Phases and Batches document defines future delivery order. Keep implemented features available once verified and hide or disable incomplete systems cleanly. The status tables below describe the existing source baseline, not the full V2 target.
 
 This roadmap tracks actual code and evidence, not just design documents. A class, menu icon, config switch or successful compile alone does not make a feature complete.
 
