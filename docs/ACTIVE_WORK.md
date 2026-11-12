@@ -745,3 +745,6 @@ Initial findings include overlapping skill-XP award paths between progression ga
 
 
 > **Phase 1 V2-03C4 — recovery test coverage (2026-11-12):** Added ShopTransactionRecoveryTest covering purchase PREPARED/PAID/DELIVERED and sale PREPARED/APPLIED/COMPLETE state across independent ledger instances, exact transaction IDs and inventory snapshots, and invalid transition rejection. Existing MarketplaceLedgerTest already covers durable settlement reservations, parcel receipts, concurrency and backup recovery. Tests are authored but not yet executed; full service-level crash injection for economy/inventory/PDC boundaries, Trade and Forge remains open.
+
+
+> **V2-03 phase exit (2026-11-12):** Shared identity, schema migration and transaction primitives are in place; typed IDs are adopted at safe Shop purchase and Forge debit call sites; Marketplace/Shop/Trade/Guild Bank/Forge/Property recovery boundaries are documented; Shop ledger recovery tests have been authored. Decision: do not add a global transaction coordinator because Bukkit inventory, economy providers, profile storage and domain ledgers cannot be made one atomic store. Preserve store-specific recovery and receipts. Full Java25/Paper26.1.2 verification and service-level fault injection remain open. Next phase batch: V2-04 shared permissions, events, API and configuration.

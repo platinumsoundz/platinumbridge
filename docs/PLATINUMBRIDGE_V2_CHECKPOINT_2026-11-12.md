@@ -356,3 +356,8 @@ EconomyService now exposes typed TransactionId overloads while preserving existi
 ## V2-03C4 checkpoint — recovery test coverage
 
 Added Shop purchase/sale ledger recovery tests across reopened ledger instances, including exact item snapshots and legal/illegal state transitions. Existing Marketplace ledger tests already cover settlement and delivery restart behaviour, reservation uniqueness and backup recovery. This does not yet simulate a full server crash across economy journal, player inventory save and item PDC marker boundaries. Tests are authored but execution remains pending.
+
+
+## V2-03 phase exit
+
+Source contracts now include IdentityKey, SchemaMigration/YamlSchemaMigrationChain and TransactionId, with safe typed ID adoption at Shop purchase and Forge debit. Store-specific crash/recovery boundaries were audited; a global transaction coordinator was rejected. Shop recovery tests are authored, Marketplace recovery tests exist. Full Java25/Paper26.1.2 verification and service-level fault injection remain open. Resume at V2-04 shared permissions, events, API and configuration.

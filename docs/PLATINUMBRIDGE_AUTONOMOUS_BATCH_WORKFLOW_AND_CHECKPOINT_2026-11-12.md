@@ -246,6 +246,6 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 
 ### Exact resume point
 
-Resume with V2-03C5: decide whether a small shared operation/reconciliation contract is justified by the current flow inventory, then complete remaining service-level crash/fault injection for Marketplace, Trade, Forge and profile rewards. After V2-03, move to V2-04 capabilities/events/API/configuration. Tests authored in V2-03C4 are not verified until run on Java25/Paper26.1.2. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
+Resume with V2-04A: audit current capability/permission checks, event dispatch, public API and configuration validation. Design compatibility-preserving shared contracts first, then implement the smallest missing foundation. V2-03 source implementation is complete; Java25/Paper26.1.2 verification and service-level fault injection remain open. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
 
 **Source implementation and CI build/test are authorised for the planned batches on this active branch. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**

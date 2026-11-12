@@ -78,6 +78,8 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Add data export/import, backup verification and migration preview.
 - Define single-server storage first and optional SQL/network adapters later.
 
+**V2-03 phase exit (source complete, verification pending):** V2-03A/B/C1/C2/C3/C4/C5 are implemented or audited. A global transaction coordinator was rejected; store-specific recovery remains authoritative. See [V2-03C5 Architecture Decision](PLATINUMBRIDGE_V2_03_BATCH_06_TRANSACTION_ARCHITECTURE_DECISION_2026-11-12.md).
+
 ### Batch V2-04 — Shared permissions, events, API and configuration
 - Standardise capability and role checks across menus, commands, NPCs and service methods.
 - Define event bus, public versioned API, service contracts and extension lifecycle.
