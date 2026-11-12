@@ -1,0 +1,24 @@
+package com.platinum.core.item;
+
+import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.PlatinumModule;
+
+/** Lifecycle owner for per-item equipment experience, perks and enchantment unlocks. */
+public final class EquipmentMasteryModule implements PlatinumModule {
+    private EquipmentMasteryService service;
+
+    @Override public String id() { return "equipment-mastery"; }
+    @Override public String displayName() { return "Equipment Mastery"; }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "items"); }
+
+    @Override
+    public void enable(ModuleContext context) {
+        service = new EquipmentMasteryService(context.plugin());
+        context.registerListener(service);
+    }
+
+    public EquipmentMasteryService service() {
+        if (service == null) throw new IllegalStateException("Equipment mastery module is not enabled.");
+        return service;
+    }
+}
