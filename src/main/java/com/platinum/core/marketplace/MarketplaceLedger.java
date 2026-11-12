@@ -56,8 +56,13 @@ final class MarketplaceLedger {
 
     MarketplaceLedger(Path file) throws IOException {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        Path backup = backupPath();
+        if (!isSafePath(this.file) || !isSafePath(backup)
+                || !isSafePath(temporaryPath()) || !isSafePath(backupTemporaryPath())
+                || !isSafePath(restoreTemporaryPath())) {
+            throw new IOException("Marketplace storage paths are unsafe.");
+        }
         Files.createDirectories(this.file.getParent());
-        Path backup = this.file.resolveSibling(this.file.getFileName() + ".bak");
         boolean primaryPresent = Files.exists(this.file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
 
@@ -124,9 +129,29 @@ final class MarketplaceLedger {
         }
     }
 
+    private Path backupPath() { return file.resolveSibling(file.getFileName() + ".bak"); }
+    private Path temporaryPath() { return file.resolveSibling(file.getFileName() + ".tmp"); }
+    private Path backupTemporaryPath() { return file.resolveSibling(file.getFileName() + ".bak.tmp"); }
+    private Path restoreTemporaryPath() { return file.resolveSibling(file.getFileName() + ".restore.tmp"); }
+
+    private static boolean isSafePath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static boolean isSafeRegularFile(Path path) {
-        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                && !Files.isSymbolicLink(path);
+        return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
 
     private void restoreBackup(Path backup) throws IOException {
@@ -136,7 +161,10 @@ final class MarketplaceLedger {
             Path archive = file.resolveSibling(file.getFileName() + ".corrupt-" + UUID.randomUUID());
             Files.copy(file, archive);
         }
-        Path temporary = file.resolveSibling(file.getFileName() + ".restore.tmp");
+        Path temporary = restoreTemporaryPath();
+        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Marketplace restore paths are unsafe.");
+        }
         Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
         try {
             Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -577,9 +605,9 @@ final class MarketplaceLedger {
 
     private void mutate(Runnable mutation) throws IOException {
         String snapshot = data.saveToString();
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        Path backup = file.resolveSibling(file.getFileName() + ".bak");
-        Path backupTemporary = file.resolveSibling(file.getFileName() + ".bak.tmp");
+        Path temporary = temporaryPath();
+        Path backup = backupPath();
+        Path backupTemporary = backupTemporaryPath();
         boolean primaryCommitted = false;
         try {
             assertSafeWritePath(file);
@@ -611,15 +639,15 @@ final class MarketplaceLedger {
     }
 
     private static void assertSafeWritePath(Path target) throws IOException {
-        if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                && !isSafeRegularFile(target)) {
+        if (!isSafePath(target) || (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(target))) {
             throw new IOException("Refusing to replace an unsafe marketplace file path: " + target.getFileName());
         }
     }
 
     private void writeAndSync(Path target, byte[] bytes) throws IOException {
-        if (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
-                && !isSafeRegularFile(target)) {
+        if (!isSafePath(target) || (Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(target))) {
             throw new IOException("Refusing to write through an unsafe marketplace file path: " + target.getFileName());
         }
         try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(target,
