@@ -361,3 +361,8 @@ Added Shop purchase/sale ledger recovery tests across reopened ledger instances,
 ## V2-03 phase exit
 
 Source contracts now include IdentityKey, SchemaMigration/YamlSchemaMigrationChain and TransactionId, with safe typed ID adoption at Shop purchase and Forge debit. Store-specific crash/recovery boundaries were audited; a global transaction coordinator was rejected. Shop recovery tests are authored, Marketplace recovery tests exist. Full Java25/Paper26.1.2 verification and service-level fault injection remain open. Resume at V2-04 shared permissions, events, API and configuration.
+
+
+## V2-04A checkpoint — platform contract audit
+
+Current module/feature lifecycle and resource cleanup are strong foundations. CapabilityService is a fail-closed allowlist used by command gates, but direct permission and service-specific checks remain across the codebase. Bukkit is the event bus; GuardedEventRegistrar isolates listener failures; no stable public custom domain-event catalogue exists. Public APIs are limited to RewardProvider and legacy LevelAPI/SkillsAPI facades, with no versioned root API. ConfigSchema validates allowlisted primitive values, while service-specific settings and reload lifecycle remain fragmented. Next: V2-04B authorization/capability coverage, then versioned API/events/configuration.
