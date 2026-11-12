@@ -60,6 +60,17 @@ public final class ProfessionModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         var config = context.plugin().getConfig();
+        // Existing installations carried explicit false defaults for these
+        // unfinished features. Migrate that old default once so the completed
+        // native mechanics are active after upgrading; later user changes persist.
+        if (config.getInt("core.gathering.settings-version", 0) < 1) {
+            config.set("core.gathering.tree-felling.enabled", true);
+            config.set("core.gathering.safe-vein-mining.enabled", true);
+            config.set("core.gathering.tree-felling.require-sneak", false);
+            config.set("core.gathering.safe-vein-mining.require-sneak", true);
+            config.set("core.gathering.settings-version", 1);
+            context.plugin().saveConfig();
+        }
         cooldownMillis = Math.max(250L, Math.min(60_000L,
                 config.getLong("core.professions.action-cooldown-ms", 2_000L)));
         explorationCooldownMillis = Math.max(30_000L, Math.min(3_600_000L,
