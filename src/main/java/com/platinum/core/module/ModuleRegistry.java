@@ -17,8 +17,9 @@ import java.util.function.Supplier;
 /**
  * Owns the lifecycle of first-party PlatinumBridge modules.
  *
- * Modules start in registration order and stop in reverse order. A failed
- * module is rolled back without preventing independent modules from starting.
+ * Modules start in a stable dependency-resolved order and stop in the reverse
+ * of that actual order. A failed module is rolled back without preventing
+ * independent modules from starting.
  */
 public final class ModuleRegistry {
 
