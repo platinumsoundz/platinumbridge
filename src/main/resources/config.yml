@@ -1,5 +1,16 @@
 # PlatinumBridge Core Modules
 core:
+  atlas:
+    # Atlas features are opt-in; storage and journal load without activating scanning.
+    landmarks:
+      enabled: false
+      reward-points-per-discovery: 1
+      landmarks: []
+  explorer:
+    scope:
+      enabled: false
+      maximum-range: 24.0
+      cooldown-ms: 1200
   adventure:
     # Module loading (core.modules.adventure.enabled) is separate from gameplay readiness.
     # Keep gameplay switches off until staging acceptance.
