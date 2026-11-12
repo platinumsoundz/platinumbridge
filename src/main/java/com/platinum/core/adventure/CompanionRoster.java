@@ -81,6 +81,22 @@ public final class CompanionRoster {
         return updated;
     }
 
+    public static ContentInstance rename(PlayerProfile profile, UUID instanceId, String customName) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(customName, "customName");
+        String cleanName = customName.trim();
+        if (cleanName.isBlank() || cleanName.length() > 32
+                || cleanName.chars().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("Companion names must contain 1–32 printable characters.");
+        }
+        ContentInstance existing = findByInstanceId(profile, instanceId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown companion instance."));
+        ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
+                existing.level(), existing.experience(), cleanName, existing.attributes(), existing.metadata());
+        profile.updateContentInstance(updated);
+        return updated;
+    }
+
     public static ContentInstance reattach(PlayerProfile profile, UUID instanceId, UUID newEntityId) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(newEntityId, "newEntityId");
