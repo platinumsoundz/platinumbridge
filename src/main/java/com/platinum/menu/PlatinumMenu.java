@@ -866,7 +866,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Unclaiming removes protection, not the blocks."));
         inventory.setItem(22,button(Material.VILLAGER_SPAWN_EGG,legacy(NamedTextColor.GREEN, "")+"Village Services",
                 "The Guide opens quests, Market opens the Shop, Blacksmith opens Forge.",
-                "The Stable is a placeholder for future mounts and vehicles."));
+                "The Stable Keeper opens your saved Companion Roster.",
+                "Sneak-interact with a companion while holding a lead to store it safely.",
+                "The Vehicle Garage is in Adventure & Bestiary and currently supports the starter minecart."));
         inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
 
