@@ -14,7 +14,7 @@ Equipment Mastery is a native PlatinumBridge module. It stores mastery experienc
 - Bows and crossbows gain 2 XP when fired. XP is awarded at the shot, so switching items before the arrow lands does not lose the reward.
 - Worn armour pieces gain 1 XP when their wearer takes damage.
 
-Experience thresholds start at 100 XP for level 2 and increase by 50 XP for each following level. The default maximum is level 20. Blocks placed by players do not grant tool mastery XP when broken, reducing simple place-and-break farming.
+Experience thresholds start at 100 XP for level 2 and increase by 50 XP for each following level. The default maximum is level 20. Blocks placed by players during the current server session do not grant tool mastery XP when broken, reducing simple place-and-break farming. This placement ledger is currently in memory and resets on server restart; persistent placed-block tracking remains a hardening task.
 
 ### Unlocks and bonuses
 
