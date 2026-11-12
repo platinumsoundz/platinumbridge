@@ -1,0 +1,72 @@
+package com.platinum.core.adventure;
+
+import com.platinum.core.content.ContentInstance;
+import com.platinum.core.profile.PlayerProfile;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CompanionRosterTest {
+    @Test
+    void registersUniqueOwnerBoundCompanionInstances() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        UUID entity = UUID.randomUUID();
+
+        ContentInstance registered = CompanionRoster.register(profile, entity, "WOLF", 3);
+
+        assertEquals(entity.toString(), registered.metadata().get(CompanionRoster.ENTITY_UUID));
+        assertEquals("wolf", registered.contentId().value().substring("companion/".length()));
+        assertEquals(1, CompanionRoster.activeCount(profile));
+        assertEquals(registered.instanceId(),
+                CompanionRoster.findByEntityId(profile, entity).orElseThrow().instanceId());
+        assertThrows(IllegalStateException.class,
+                () -> CompanionRoster.register(profile, entity, "WOLF", 3));
+    }
+
+    @Test
+    void rosterLimitIsEnforcedAgainstPersistedActiveRecords() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 1);
+
+        assertThrows(IllegalStateException.class,
+                () -> CompanionRoster.register(profile, UUID.randomUUID(), "CAT", 1));
+        assertEquals(1, CompanionRoster.activeCount(profile));
+    }
+
+    @Test
+    void stableAndDeceasedRecordsDoNotCountAsActive() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+
+        CompanionRoster.setState(profile, companion.instanceId(), CompanionRoster.State.STABLED);
+        assertEquals(0, CompanionRoster.activeCount(profile));
+
+        CompanionRoster.setState(profile, companion.instanceId(), CompanionRoster.State.ACTIVE);
+        assertEquals(1, CompanionRoster.activeCount(profile));
+
+        CompanionRoster.setState(profile, companion.instanceId(), CompanionRoster.State.DECEASED);
+        assertEquals(0, CompanionRoster.activeCount(profile));
+        assertTrue(CompanionRoster.findByInstanceId(profile, companion.instanceId()).isPresent());
+    }
+
+    @Test
+    void removesOnlyKnownCompanionInstances() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "FOX", 3);
+
+        assertTrue(CompanionRoster.remove(profile, companion.instanceId()).isPresent());
+        assertTrue(CompanionRoster.remove(profile, companion.instanceId()).isEmpty());
+        assertEquals(0, CompanionRoster.activeCount(profile));
+    }
+
+    @Test
+    void rejectsInvalidEntityTypeAndNullInputs() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        assertThrows(IllegalArgumentException.class,
+                () -> CompanionRoster.register(profile, UUID.randomUUID(), "wolf/../cat", 3));
+        assertThrows(NullPointerException.class,
+                () -> CompanionRoster.findByEntityId(profile, null));
+    }
+}
