@@ -111,7 +111,7 @@ public final class SurvivalModule implements PlatinumModule {
         this.itemModule = itemModule;
     }
     @Override public String id() { return "survival"; }
-    @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "items"); }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "items", "ui"); }
     @Override public String displayName() { return "Platinum Survival, Health & Events"; }
 
     public EventDirectorService eventDirector() {
