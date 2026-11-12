@@ -306,4 +306,25 @@ class PlayerProfileStoreTest {
         assertEquals(2L, restored.longStatistic("skills.mining.level"));
     }
 
+
+    @Test
+    void roundTripsDurableCompanionEntityIdentityAndState() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        UUID entityId = UUID.randomUUID();
+        PlayerProfile profile = new PlayerProfile(playerId);
+        var companion = com.platinum.core.adventure.CompanionRoster.register(
+                profile, entityId, "WOLF", 3);
+        com.platinum.core.adventure.CompanionRoster.setState(profile, companion.instanceId(),
+                com.platinum.core.adventure.CompanionRoster.State.STABLED);
+        store().save(profile);
+
+        PlayerProfile restored = store().load(playerId);
+        var restoredCompanion = com.platinum.core.adventure.CompanionRoster
+                .findByEntityId(restored, entityId).orElseThrow();
+
+        assertEquals(companion.instanceId(), restoredCompanion.instanceId());
+        assertEquals("stabled", restoredCompanion.metadata().get("state"));
+        assertEquals(0, com.platinum.core.adventure.CompanionRoster.activeCount(restored));
+    }
+
 }
