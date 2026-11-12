@@ -236,3 +236,14 @@ The legacy RewardProvider/RewardsManager pipeline is still constructed at startu
 
 The central reward architecture should preserve the shared durable ledger while routing each explicitly named reward destination through a source registry with stable IDs, idempotency and partial-failure recovery.
 
+
+
+### Phase 2 native quest objectives and commerce audit (2026-11-12)
+
+QuestService's confirmed objective triggers include: breaking logs/wood/stems; killing any player-killed Bukkit Monster; catching fish; breaking ore/ancient debris; crafting; first-time biome discovery; right-clicking a Villager; leaving a bed in morning; brushing suspicious sand/gravel; discovering a vanilla buried-treasure loot chest; plus explicit dungeon completion, unique event participation and successful Platinum Mailbox message send adapters.
+
+A single action may advance an accepted quest, matching rotating challenge(s), and a matching Guild challenge. New anti-farm gaps: the QuestService Monster objective does not exclude spawner-created mobs, and the wood objective does not check placed-block provenance. Guild Monster Hunt and Guild Supply Drive inherit these objective rules. AdventureModule and QuestService maintain separate biome discovery records.
+
+Merchant profession receives its default 1 XP award after successful ShopService player purchases and sales. Auto-Sell Chest, player-to-player Marketplace settlement and Guild Bank transfers do not invoke that Merchant callback in inspected paths. Property claim/furniture placement and social firsts (friend, party, guild creation) grant first-time achievements; each achievement gives 10 achievement points and a cosmetic, not Platinum XP.
+
+**Phase 2 estimate:** 36% (source inspection and documentation only). No code changes, builds, tests, runtime, merge, deployment or MineKeep/live-server changes.
