@@ -340,11 +340,13 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         // above the rotating information so players never have to wait for them.
         var survival = plugin.getSurvivalModule();
         if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
-            if (survival == null || survival.isFeatureEnabled("thirst")) {
+            if (survivalResourceVisible(survival != null,
+                    survival != null && survival.isFeatureEnabled("thirst"))) {
                 lines.add(legacy(NamedTextColor.AQUA, "Thirst: ")
                         + legacy(NamedTextColor.WHITE, stat(profile, "survival.thirst", 100)));
             }
-            if (survival == null || survival.isFeatureEnabled("stamina")) {
+            if (survivalResourceVisible(survival != null,
+                    survival != null && survival.isFeatureEnabled("stamina"))) {
                 lines.add(legacy(NamedTextColor.GREEN, "Stamina: ")
                         + legacy(NamedTextColor.WHITE, stat(profile, "survival.stamina", 100)));
             }
@@ -458,6 +460,10 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (profile == null) return 1;
         try { return plugin.getSkillProgressionModule().service().snapshot(profile, skill).level(); }
         catch (RuntimeException ignored) { return 1; }
+    }
+
+    static boolean survivalResourceVisible(boolean survivalModuleAvailable, boolean featureEnabled) {
+        return survivalModuleAvailable && featureEnabled;
     }
 
     private String stat(PlayerProfile profile, String key, int fallback) {
