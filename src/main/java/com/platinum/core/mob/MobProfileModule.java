@@ -51,6 +51,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private NamespacedKey packKey;
     private org.bukkit.scheduler.BukkitTask healthNameplateTask;
     private long mobTrackerPulse;
+    private boolean nameplateConfigInitialized;
+    private boolean lastNameplatesVisible;
+    private boolean lastMobHealthVisible;
 
     @Override public String id() { return "mob-profiles"; }
     @Override public String displayName() { return "Mob Profiles and Rank Foundation"; }
@@ -357,6 +360,9 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 else clearOwnedNameplate(monster);
             }
         }
+        lastNameplatesVisible = visible;
+        lastMobHealthVisible = plugin.getConfig().getBoolean("core.hud.health.mobs", true);
+        nameplateConfigInitialized = true;
     }
 
     private void refreshHealthNameplates() {
@@ -367,9 +373,16 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 refreshViewerMobTrackers(platinum);
             }
         }
-        if (!plugin.getConfig().getBoolean("core.hud.enabled", true)
-                || !plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true)
-                || !plugin.getConfig().getBoolean("core.hud.health.mobs", true)) return;
+        boolean visible = plugin.getConfig().getBoolean("core.hud.enabled", true)
+                && plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true);
+        boolean healthVisible = plugin.getConfig().getBoolean("core.hud.health.mobs", true);
+        // A settings change refreshes loaded mobs once, so disabling the feature or
+        // hiding health cannot leave stale global entity names visible indefinitely.
+        if (!nameplateConfigInitialized || visible != lastNameplatesVisible
+                || healthVisible != lastMobHealthVisible) {
+            refreshLoadedEntities();
+        }
+        if (!visible || !healthVisible) return;
         // Refresh only nearby mobs, with hard per-pulse scan/update budgets.
         Set<UUID> seen = new HashSet<>();
         int scanned = 0;
