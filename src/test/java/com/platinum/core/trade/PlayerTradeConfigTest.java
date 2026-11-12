@@ -107,6 +107,35 @@ class TradeEscrowLedgerTest {
     }
 
     @Test
+    void rejectsSymlinkedPrimaryAndBackupPaths() throws Exception {
+        java.nio.file.Path target = directory.resolve("target.yml");
+        java.nio.file.Files.writeString(target, "sessions: {}\\n");
+        java.nio.file.Path primary = directory.resolve("primary.yml");
+        java.nio.file.Files.createSymbolicLink(primary, target.getFileName());
+        assertThrows(java.io.IOException.class, () -> new TradeEscrowLedger(primary));
+
+        java.nio.file.Path file = directory.resolve("backup-ledger.yml");
+        new TradeEscrowLedger(file);
+        java.nio.file.Path backup = directory.resolve("backup-ledger.yml.bak");
+        java.nio.file.Files.createSymbolicLink(backup, target.getFileName());
+        assertThrows(java.io.IOException.class, () -> new TradeEscrowLedger(file));
+    }
+
+    @Test
+    void rejectsSymlinkedTemporaryAndParentPaths() throws Exception {
+        java.nio.file.Path target = directory.resolve("target-dir");
+        java.nio.file.Files.createDirectory(target);
+        java.nio.file.Path linkedDirectory = directory.resolve("linked-dir");
+        java.nio.file.Files.createSymbolicLink(linkedDirectory, target.getFileName());
+        assertFalse(TradeEscrowLedger.isSafeLedgerPath(linkedDirectory.resolve("escrow.yml")));
+
+        java.nio.file.Path file = directory.resolve("temp-ledger.yml");
+        java.nio.file.Path temporary = directory.resolve("temp-ledger.yml.tmp");
+        java.nio.file.Files.createSymbolicLink(temporary, directory.resolve("target.yml"));
+        assertThrows(java.io.IOException.class, () -> new TradeEscrowLedger(file));
+    }
+
+    @Test
     void refusesToStartWhenBothLedgerCopiesAreInvalid() throws Exception {
         java.nio.file.Path file = directory.resolve("escrow.yml");
         java.nio.file.Files.writeString(file, "sessions: [primary\\n");
