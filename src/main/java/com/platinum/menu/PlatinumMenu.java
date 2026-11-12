@@ -719,6 +719,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 garageReady ? "Claim or deploy your profile-owned starter minecart."
                         : "Vehicle deployment remains disabled until staging acceptance.",
                 "Vehicles deploy only on existing clear rails."));
+        inventory.setItem(24, button(garageReady ? Material.CHEST_MINECART : Material.GRAY_STAINED_GLASS_PANE,
+                garageReady ? legacy(NamedTextColor.AQUA, "") + "Store Nearby Minecart"
+                        : legacy(NamedTextColor.GRAY, "") + "Vehicle Storage • Coming Soon",
+                garageReady ? "Store your own empty starter cart when you are within 8 blocks."
+                        : "Vehicle storage is unavailable while the garage is disabled.",
+                "The cart must be in the same loaded world.",
+                "No teleporting or chunk loading is performed."));
         inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         player.openInventory(inventory);
     }
@@ -832,6 +839,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         if (slot == 16) {
             player.sendMessage(legacy(NamedTextColor.GRAY, "") + "World activity progress is earned through normal gameplay; this card is a read-only status summary.");
+            return;
+        }
+        if (slot == 24) {
+            if (!moduleEnabled("vehicles")
+                    || !plugin.getConfig().getBoolean("core.vehicles.enabled", false)
+                    || !plugin.getConfig().getBoolean("core.vehicles.garage.enabled", false)) {
+                unavailable(player, "The vehicle garage is not enabled on this server profile.");
+                return;
+            }
+            plugin.getVehicleModule().recallStarterVehicle(player);
+            openAdventure(player);
             return;
         }
         if (slot != 22) return;
