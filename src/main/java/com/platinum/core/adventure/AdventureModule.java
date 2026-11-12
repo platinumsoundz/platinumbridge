@@ -748,12 +748,18 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 // Migrate old Platinum-marked pets that predate durable instance IDs.
                 int limit = CompanionRosterRules.clampLimit(
                         plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));
+                long previousActive = ownerProfile.longStatistic("adventure.pets.active");
                 record = CompanionRoster.register(ownerProfile, tameable.getUniqueId(),
                         tameable.getType().name(), limit);
                 ownerProfile.setLongStatistic("adventure.pets.active",
-                        Math.max(ownerProfile.longStatistic("adventure.pets.active"),
-                                CompanionRoster.activeCount(ownerProfile)));
-                save(ownerProfile);
+                        Math.max(previousActive, CompanionRoster.activeCount(ownerProfile)));
+                try {
+                    save(ownerProfile);
+                } catch (RuntimeException saveFailure) {
+                    CompanionRoster.remove(ownerProfile, record.instanceId());
+                    ownerProfile.setLongStatistic("adventure.pets.active", previousActive);
+                    throw saveFailure;
+                }
             }
             if (record == null || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
                     record.metadata().getOrDefault(CompanionRoster.STATE, "active"))
