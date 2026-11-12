@@ -364,7 +364,15 @@ public final class PropertyService implements Listener {
             return false;
         }
 
-        var leftovers = inventory.addItem(new org.bukkit.inventory.ItemStack(material));
+        java.util.Map<Integer, org.bukkit.inventory.ItemStack> leftovers;
+        try {
+            leftovers = inventory.addItem(new org.bukkit.inventory.ItemStack(material));
+        } catch (RuntimeException inventoryFailure) {
+            restoreFurnitureInventory(actor, before, "Furniture collection failed; your original inventory was restored.");
+            plugin.getLogger().warning("Could not return property furniture to "
+                    + actor.getUniqueId() + ": " + inventoryFailure.getMessage());
+            return false;
+        }
         if (!leftovers.isEmpty()) {
             restoreFurnitureInventory(actor, before, "Furniture collection could not fit the returned item.");
             return false;
