@@ -69,7 +69,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - **V2-03B (implemented-unverified):** reusable YAML schema migration chain with contiguous N-to-N+1 steps, version validation and in-memory-only transforms. Existing stores are not migrated yet.
 - **V2-03C1 (implemented-unverified):** typed TransactionId with deterministic retry IDs and additive adapters to RewardTransactionLedger, EconomyJournal and ProfileRewardTransaction.
 - **V2-03C2 (audit complete):** cross-store crash/recovery audit for Marketplace, Shop, Trade, Guild Bank, Forge, Property and profile rewards. See [V2-03C2 Recovery Audit](PLATINUMBRIDGE_V2_03_BATCH_03_RECOVERY_AUDIT_2026-11-12.md).
-- **V2-03C3:** adopt typed TransactionId at selected service call sites without changing stored string IDs.
+- **V2-03C3 (implemented-unverified):** typed EconomyService overloads plus safe Shop purchase and Forge debit adoption, preserving exact existing `shop:<uuid>` and `forge:<uuid>` transaction strings. See [V2-03C3 Typed ID Adoption](PLATINUMBRIDGE_V2_03_BATCH_04_TYPED_ID_ADOPTION_2026-11-12.md).
 - **V2-03C4:** fault-injection and crash-boundary recovery tests.
 - **V2-03C5:** minimal shared operation/reconciliation contract where justified.
 - Standardise player profile, character, content identity, item identity, world identity and network identity.

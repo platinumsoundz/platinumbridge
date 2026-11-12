@@ -18,6 +18,14 @@ class TransactionIdTest {
     }
 
     @Test
+    void typedIdsPreserveExistingShopAndForgeWireFormats() {
+        UUID orderId = UUID.fromString("00000000-0000-0000-0000-000000000042");
+        assertEquals("shop:" + orderId, new TransactionId("shop", orderId.toString()).toString());
+        TransactionId forge = TransactionId.random("forge");
+        assertTrue(forge.toString().matches("forge:[0-9a-f-]{36}"));
+    }
+
+    @Test
     void namespaceSeparatesOtherwiseIdenticalStableSeeds() {
         assertNotEquals(
                 TransactionId.deterministic("quest", "same-seed"),

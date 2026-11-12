@@ -1,6 +1,7 @@
 package com.platinum.core.economy;
 
 import com.platinum.core.audit.AuditLogService;
+import com.platinum.core.transaction.TransactionId;
 import org.bukkit.Bukkit;
 
 import java.math.BigDecimal;
@@ -79,6 +80,11 @@ public final class EconomyService {
         return value.setScale(2, RoundingMode.UNNECESSARY);
     }
 
+    /** Typed durable transaction lookup used by restart recovery. */
+    public boolean hasProcessedTransaction(TransactionId transactionId) {
+        return hasProcessedTransaction(Objects.requireNonNull(transactionId, "transactionId").toString());
+    }
+
     /** Durable transaction lookup used by restart recovery for dependent workflows. */
     public boolean hasProcessedTransaction(String transactionId) {
         requirePrimaryThread();
@@ -97,6 +103,13 @@ public final class EconomyService {
         return java.util.List.of();
     }
 
+    /** Typed exact idempotency check used by dependent transfer workflows. */
+    public boolean hasProcessedTransfer(UUID sender, UUID recipient, BigDecimal amount,
+                                        BigDecimal fee, UUID feeAccount, TransactionId transactionId) {
+        return hasProcessedTransfer(sender, recipient, amount, fee, feeAccount,
+                Objects.requireNonNull(transactionId, "transactionId").toString());
+    }
+
     /** Exact idempotency check used before completing dependent item-delivery workflows. */
     public boolean hasProcessedTransfer(UUID sender, UUID recipient, BigDecimal amount,
                                         BigDecimal fee, UUID feeAccount, String transactionId) {
@@ -106,13 +119,30 @@ public final class EconomyService {
     }
 
     public EconomyResult deposit(UUID accountId, BigDecimal amount,
+                                 TransactionId transactionId, String reason) {
+        return deposit(accountId, amount, Objects.requireNonNull(transactionId, "transactionId").toString(), reason);
+    }
+
+    public EconomyResult deposit(UUID accountId, BigDecimal amount,
                                  String transactionId, String reason) {
         return transact(accountId, amount, transactionId, reason, true);
     }
 
     public EconomyResult withdraw(UUID accountId, BigDecimal amount,
+                                  TransactionId transactionId, String reason) {
+        return withdraw(accountId, amount, Objects.requireNonNull(transactionId, "transactionId").toString(), reason);
+    }
+
+    public EconomyResult withdraw(UUID accountId, BigDecimal amount,
                                   String transactionId, String reason) {
         return transact(accountId, amount, transactionId, reason, false);
+    }
+
+    public EconomyTransferResult transfer(UUID sender, UUID recipient, BigDecimal amount,
+                                           BigDecimal fee, UUID feeAccount,
+                                           TransactionId transactionId, String reason) {
+        return transfer(sender, recipient, amount, fee, feeAccount,
+                Objects.requireNonNull(transactionId, "transactionId").toString(), reason);
     }
 
     public EconomyTransferResult transfer(UUID sender, UUID recipient, BigDecimal amount,

@@ -246,6 +246,6 @@ The detailed definitions and acceptance requirements remain in [PLATINUMBRIDGE_V
 
 ### Exact resume point
 
-Resume with V2-03C3: adopt typed TransactionId at selected service call sites (EconomyService, Marketplace, Shop and Guild Bank) while preserving existing serialized string IDs; then V2-03C4 fault-injection/recovery tests and V2-03C5 a minimal shared reconciliation contract if justified. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
+Resume with V2-03C4: add fault-injection and recovery tests for marketplace settlement, shop purchase/sale, trade escrow, forge compensation and profile reward commits. Do not rewrite legacy transaction IDs; first define a compatible adapter/migration if Marketplace, Shop sale or Guild Bank needs typed representation. Then complete V2-04 capabilities/events/API/configuration. Carry the full compass/player-tracking and display-only XP API investigation as explicit HUD follow-up work. Target V2-05 (technical Phase 2) this session if the batch acceptance gates are met.
 
 **Source implementation and CI build/test are authorised for the planned batches on this active branch. No merge, release publication, paid service, deployment or MineKeep/live-server change is authorised.**

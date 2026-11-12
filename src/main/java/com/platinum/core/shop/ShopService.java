@@ -6,6 +6,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.economy.EconomyService;
+import com.platinum.core.transaction.TransactionId;
 import org.bukkit.Material;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
@@ -307,7 +308,8 @@ public final class ShopService implements Listener {
 
         EconomyService economy = plugin.getEconomyModule().service();
         String orderId = UUID.randomUUID().toString();
-        String transactionId = "shop:" + orderId;
+        TransactionId transactionKey = new TransactionId("shop", orderId);
+        String transactionId = transactionKey.toString();
         try {
             orders.create(orderId, player.getUniqueId(), transactionId, product.price(), delivery);
         } catch (IOException failure) {
@@ -316,7 +318,7 @@ public final class ShopService implements Listener {
                     "The purchase could not be safely started. Please try again.");
         }
 
-        EconomyResult debit = economy.withdraw(player.getUniqueId(), product.price(), transactionId,
+        EconomyResult debit = economy.withdraw(player.getUniqueId(), product.price(), transactionKey,
                 "Shop purchase: " + product.id());
         if (!debit.successful()) {
             try {

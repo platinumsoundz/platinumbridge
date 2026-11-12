@@ -739,3 +739,6 @@ Initial findings include overlapping skill-XP award paths between progression ga
 
 
 > **Phase 1 V2-03C2 — cross-store recovery audit (2026-11-12):** Inspected Marketplace settlement and parcel delivery, Shop purchase/sale, PlayerTrade escrow, Guild Bank transfers, Forge upgrades, Property claims/furniture and profile reward commits. Existing systems already use several good intent-before-effect and recovery patterns. Main gaps are short-window Guild Bank operation IDs, typed IDs not yet adopted across major call sites, lack of fault-injection coverage, and Forge compensation/refund state not being a durable first-class workflow. No persisted formats changed. Next: V2-03C3 typed ID adoption, then V2-03C4 crash-point tests.
+
+
+> **Phase 1 V2-03C3 — typed transaction IDs at safe call sites (2026-11-12):** Added typed EconomyService overloads for deposit, withdraw, transfer and transaction lookup. Adopted TransactionId at Shop purchase and Forge debit while preserving exact existing serialized IDs `shop:<uuid>` and `forge:<uuid>`. Added wire-format regression coverage. Marketplace settlement, Shop sale and Guild Bank were deliberately left on existing String IDs because their current wire formats/semantics are not directly representable without changing persisted keys. Full Java25/Paper CI pending. Next: V2-03C4 crash/fault-injection recovery tests.

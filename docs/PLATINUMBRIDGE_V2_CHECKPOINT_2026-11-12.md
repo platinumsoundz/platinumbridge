@@ -346,3 +346,8 @@ Unit tests were authored and a limited JDK21 smoke compile/run passed. Full Java
 Completed a source audit of Marketplace, Shop, PlayerTrade, Guild Bank, Forge, Property and profile reward workflows. The systems have different recovery boundaries; no global atomic transaction can cover Bukkit inventory, profile YAML, economy provider, audit queue and third-party plugins. Preserve per-store authority and recovery.
 
 Key follow-ups: typed transaction IDs at service call sites; stable retry IDs instead of five-second-only duplicate guards for Guild Bank; crash/fault-injection tests for inventory markers and payment/delivery boundaries; durable Forge compensation/reconciliation state. No persisted formats or live data changed.
+
+
+## V2-03C3 checkpoint — typed ID adoption
+
+EconomyService now exposes typed TransactionId overloads while preserving existing String methods. Shop purchase and Forge debit use typed IDs that serialize to their exact previous wire formats. Marketplace settlement, Shop sale and Guild Bank retain legacy String IDs because their current formats/semantics need a deliberate compatibility path. Regression tests pin the Shop/Forge wire formats. Full Java25/Paper CI remains pending.

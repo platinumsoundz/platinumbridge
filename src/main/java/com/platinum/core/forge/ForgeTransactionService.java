@@ -7,6 +7,7 @@ import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.SkillProgressionService;
+import com.platinum.core.transaction.TransactionId;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -96,11 +97,12 @@ public final class ForgeTransactionService {
             return Result.failure(Status.MISSING_INGREDIENTS, "You do not have all required materials.");
         }
 
-        String transactionId = "forge:" + UUID.randomUUID();
+        TransactionId transactionKey = TransactionId.random("forge");
+        String transactionId = transactionKey.toString();
         boolean paid = definition.currencyCost().signum() > 0;
         if (paid) {
             EconomyResult debit = plugin.getEconomyModule().service().withdraw(
-                    player.getUniqueId(), definition.currencyCost(), transactionId,
+                    player.getUniqueId(), definition.currencyCost(), transactionKey,
                     "Platinum Forge upgrade " + definition.id());
             if (!debit.successful()) {
                 return Result.failure(Status.PAYMENT_FAILED, debit.message());
