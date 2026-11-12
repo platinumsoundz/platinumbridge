@@ -149,8 +149,8 @@ public final class EquipmentMasteryService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMiningExperience(BlockExpEvent event) {
-        if (!enabled() || event.getExpToDrop() <= 0) return;
-        Player player = event.getPlayer();
+        if (!enabled() || event.getExpToDrop() <= 0 || !(event instanceof BlockBreakEvent breakEvent)) return;
+        Player player = breakEvent.getPlayer();
         if (player == null || player.getGameMode() == org.bukkit.GameMode.CREATIVE
                 || player.getGameMode() == org.bukkit.GameMode.SPECTATOR
                 || playerPlacedBlocks.contains(blockKey(event.getBlock()))) return;
