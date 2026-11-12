@@ -1302,7 +1302,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var messages=plugin.getCommunityModule().service().inbox(player.getUniqueId());
         int messageIndex=com.platinum.core.community.MailboxPageRules.messageIndex(page,visibleIndex,messages.size());
         if(messageIndex<0)return;
-        plugin.getCommunityModule().service().markMailRead(player,messageIndex);openCommunityMail(player,page);
+        String messageId=messages.get(messageIndex).id();
+        plugin.getCommunityModule().service().markMailRead(player,messageId);openCommunityMail(player,page);
     }
 
     public void openProperty(Player player,int confirm){
