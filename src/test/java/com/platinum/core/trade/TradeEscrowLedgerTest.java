@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -59,7 +60,7 @@ class TradeEscrowLedgerTest {
         TradeEscrowLedger first = new TradeEscrowLedger(file);
         String session = first.createSession(owner, recipient);
         String offer = first.addOffer(session, owner, 1, new ItemStack(Material.GOLD_INGOT, 2));
-        Files.copy(file, directory.resolve("escrow.yml.bak"));
+        Files.copy(file, directory.resolve("escrow.yml.bak"), StandardCopyOption.REPLACE_EXISTING);
         Files.writeString(file, "sessions: [broken\n");
 
         TradeEscrowLedger recovered = new TradeEscrowLedger(file);
