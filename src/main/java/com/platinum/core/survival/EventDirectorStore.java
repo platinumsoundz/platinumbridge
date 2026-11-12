@@ -48,15 +48,30 @@ public final class EventDirectorStore {
             yaml.save(temporary.toFile());
             force(temporary);
             if (Files.size(temporary) > MAX_FILE_BYTES) throw new IOException("Event director file exceeds 4 MiB.");
-            if (Files.exists(file)) {
-                if (Files.size(file) > MAX_FILE_BYTES) throw new IOException("Existing event director file exceeds safety limit.");
-                // Never overwrite a known-good backup with a corrupt primary file.
-                try {
-                    decode(file);
-                    Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
-                    force(backup);
-                } catch (Exception invalidPreviousState) {
-                    // The in-memory state is authoritative after recovery; retain the prior backup.
+            if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !isSafeRegularFile(backup)) {
+                throw new IOException("Refusing to replace an unsafe event director backup path.");
+            }
+            if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (!isSafeRegularFile(file)) {
+                    if (!isSafeRegularFile(backup)) {
+                        throw new IOException("Refusing to replace an unsafe event director primary without a validated backup.");
+                    }
+                } else {
+                    if (Files.size(file) > MAX_FILE_BYTES) {
+                        throw new IOException("Existing event director file exceeds safety limit.");
+                    }
+                    // Never overwrite a known-good backup with a corrupt primary file.
+                    try {
+                        decode(file);
+                        Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                        force(backup);
+                    } catch (Exception invalidPreviousState) {
+                        if (!isSafeRegularFile(backup)) {
+                            throw new IOException("Refusing to replace an invalid event director primary without a validated backup.",
+                                    invalidPreviousState);
+                        }
+                    }
                 }
             }
             try {
@@ -72,9 +87,11 @@ public final class EventDirectorStore {
 
     /** Loads primary state or falls back to the previous validated backup. */
     public synchronized boolean loadInto(EventDirectorService director) throws IOException {
-        if (!Files.exists(file) && !Files.exists(backup)) return false;
+        boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (!primaryPresent && !backupPresent) return false;
         IOException primaryFailure = null;
-        if (Files.exists(file)) {
+        if (primaryPresent) {
             try {
                 director.restoreState(decode(file));
                 return true;
@@ -82,7 +99,7 @@ public final class EventDirectorStore {
                 primaryFailure = new IOException("Primary event director state is invalid.", failure);
             }
         }
-        if (Files.exists(backup)) {
+        if (backupPresent) {
             try {
                 director.restoreState(decode(backup));
                 return true;
@@ -146,6 +163,9 @@ public final class EventDirectorStore {
 
     private static List<EventDirectorService.PersistedEvent> decode(Path source)
             throws IOException, InvalidConfigurationException {
+        if (!isSafeRegularFile(source)) {
+            throw new IOException("Event director path is not a safe regular file.");
+        }
         long size = Files.size(source);
         if (size < 1L || size > MAX_FILE_BYTES) throw new IOException("Event director file size is invalid.");
         YamlConfiguration yaml = new YamlConfiguration();
@@ -242,6 +262,12 @@ public final class EventDirectorStore {
         if (number < Integer.MIN_VALUE || number > Integer.MAX_VALUE
                 || value.doubleValue() != (double) number) throw new IOException("Invalid integer event field: " + key);
         return (int) number;
+    }
+
+
+    private static boolean isSafeRegularFile(Path path) {
+        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path);
     }
 
     private static void force(Path path) throws IOException {
