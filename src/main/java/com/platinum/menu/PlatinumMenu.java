@@ -187,6 +187,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int slot = event.getRawSlot();
         switch (holder.page) {
             case MAIN -> handleMainClick(player, slot);
+            case ATLAS -> handleAtlasClick(player, slot);
             case ADVENTURE -> handleAdventureClick(player, slot);
             case COMPANIONS -> handleCompanionsClick(player, holder.pageIndex, holder.payload, slot);
             case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
@@ -263,6 +264,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 21 -> { if (moduleEnabled("properties")) openProperty(player, 0); else unavailable(player, "Property services are unavailable."); }
             case 22 -> { if(moduleEnabled("spawn-village")&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){if(!plugin.getSpawnVillageModule().service().teleportToSpawn(player))player.sendMessage(legacy(NamedTextColor.RED, "")+"The server spawn is not configured or is unsafe.");}else unavailable(player,"The spawn hub is not configured."); }
             case SHOP_SLOT -> { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
+            case 27 -> { if (moduleEnabled("explorer")) openAtlasJournal(player); else unavailable(player, "The World Atlas is unavailable."); }
             case 9 -> { if (moduleEnabled("marketplace") && moduleEnabled("economy")
                     && plugin.getConfig().getBoolean("core.marketplace.enabled", true)) openMarketplace(player, 0);
                 else unavailable(player, "The player marketplace is unavailable."); }
@@ -643,6 +645,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     legacy(NamedTextColor.DARK_GRAY, "") + "Developer Items", "Unavailable."));
         }
         inventory.setItem(17, button(Material.BOOK, legacy(NamedTextColor.YELLOW, "") + "Player Handbook", "Getting started, quests, skills, community, property and hub services."));
+        boolean atlasReady = moduleEnabled("explorer");
+        inventory.setItem(27, button(atlasReady ? Material.FILLED_MAP : Material.GRAY_STAINED_GLASS_PANE,
+                atlasReady ? legacy(NamedTextColor.GOLD, "") + "World Atlas" : legacy(NamedTextColor.GRAY, "") + "World Atlas • Unavailable",
+                atlasReady ? "Review your discoveries and personal waypoints." : "Explorer services are unavailable."));
         inventory.setItem(20, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
                 moduleEnabled("adventure") ? legacy(NamedTextColor.AQUA, "") + "Adventure & Bestiary" : legacy(NamedTextColor.GRAY, "") + "Adventure • Unavailable",
                 "Explore biomes, discover creatures, manage companions and visit the garage."));
@@ -3297,6 +3303,51 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         openMarketplace(player, 0);
     }
 
+    private void openAtlasJournal(Player player) {
+        if (!player.hasPermission("platinum.explorer.atlas") || !moduleEnabled("explorer")) {
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "The World Atlas is unavailable to you.");
+            return;
+        }
+        try {
+            var explorer = plugin.getExplorerModule();
+            var world = plugin.getWorldProfileContext(player);
+            var records = explorer.discoveries().recordsForPlayer(player.getUniqueId()).stream()
+                    .filter(record -> record.worldName().equalsIgnoreCase(world.worldName())
+                            && record.profileId().equalsIgnoreCase(world.profile().id()))
+                    .sorted(java.util.Comparator.comparing(com.platinum.core.explorer.DiscoveryRecord::discoveredAt).reversed())
+                    .limit(28).toList();
+            int waypointCount = explorer.waypointStore().list(
+                    world.worldName(), world.profile().id(), player.getUniqueId()).size();
+            Inventory inventory = createInventory(MenuPage.ATLAS, 0,
+                    legacy(NamedTextColor.DARK_GREEN, "") + "World Atlas", 54);
+            inventory.setItem(4, button(Material.COMPASS,
+                    legacy(NamedTextColor.GOLD, "") + "Your Exploration Journal",
+                    "World: " + world.worldName(), "Profile: " + world.profile().id(),
+                    "Discoveries: " + records.size(), "Saved waypoints: " + waypointCount,
+                    "Manage waypoints with /atlas waypoint add|list|remove|compass <name>."));
+            int slot = 10;
+            for (var record : records) {
+                String display = explorer.landmarkCatalog().landmarks().stream()
+                        .filter(item -> item.discoveryId().equalsIgnoreCase(record.discoveryId()))
+                        .map(com.platinum.core.explorer.AtlasLandmark::displayName)
+                        .findFirst().orElse(record.discoveryId());
+                inventory.setItem(slot++, button(Material.MAP,
+                        legacy(NamedTextColor.YELLOW, "") + display,
+                        "Discovered: " + record.discoveredAt(),
+                        "World: " + record.worldName()));
+                if (slot == 17 || slot == 26 || slot == 35 || slot == 44) slot += 2;
+            }
+            inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Platinum"));
+            player.openInventory(inventory);
+        } catch (RuntimeException unavailable) {
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "The World Atlas could not be opened. Your saved data was not changed.");
+        }
+    }
+
+    private void handleAtlasClick(Player player, int slot) {
+        if (slot == 49) openMain(player);
+    }
+
     private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
@@ -3491,7 +3542,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final MenuPage page;
