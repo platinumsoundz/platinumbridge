@@ -20,6 +20,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.persistence.PersistentDataType;
@@ -435,6 +436,16 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                     nearest.getHealth() / Math.max(1.0D, maxHealth(nearest))));
             hud.showOwnedBossBar(viewer, "mob-tracker", label, color, BarStyle.SOLID, progress);
         }
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void refreshHealthNameplateAfterDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Monster monster)) return;
+        // Bukkit applies the final health change after the damage event. Run one
+        // tick later so the displayed value is the actual post-hit health.
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (monster.isValid() && !monster.isDead()) updateNameplate(monster);
+        }, 1L);
     }
 
     private void updateNameplate(Monster monster) {
