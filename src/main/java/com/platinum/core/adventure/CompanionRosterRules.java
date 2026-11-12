@@ -33,6 +33,13 @@ public final class CompanionRosterRules {
         return activeCount + 1;
     }
 
+    public static boolean shouldRemoveLoadedEntity(String storedState, UUID storedEntityId,
+                                                    UUID loadedEntityId) {
+        if (loadedEntityId == null) return false;
+        if (!"active".equalsIgnoreCase(storedState)) return true;
+        return storedEntityId != null && !storedEntityId.equals(loadedEntityId);
+    }
+
     public static int countAfterRelease(int activeCount) {
         if (activeCount < 0) throw new IllegalArgumentException("Active count cannot be negative.");
         return Math.max(0, activeCount - 1);
