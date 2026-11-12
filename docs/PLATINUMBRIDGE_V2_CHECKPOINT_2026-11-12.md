@@ -489,3 +489,14 @@ Expanded `UIServiceTest` to eight MockBukkit-backed tests. The added cases cover
 ## V2-06C2 boss-bar arbitration edge case (2026-11-12)
 
 Corrected the no-arbitration path so it clears previous boss-bar owners before applying the 32-owner capacity check. This ensures the configured single-owner replacement behaviour still works when the registry had previously reached its limit. Added a MockBukkit test that fills the registry to capacity, disables arbitration, and confirms a replacement owner is accepted. **18 focused UI tests are now authored** (nine pure registry tests and nine UIService tests); none has been executed yet.
+
+
+## V2-06C2 latest checkpoint and verification blocker (2026-11-12 22:26 UTC)
+
+- Main-source audit is complete: all 262 `src/main/java/**/*.java` files were scanned for transient action-bar/title/boss-bar APIs and related ownership calls. No additional raw Platinum-owned transient send sites were identified beyond the central coordinator and already-migrated compatibility/delegation paths.
+- Added registry edge-case coverage and corrected boss-bar no-arbitration replacement ordering.
+- Current focused tests authored: **9 UIRequestRules tests + 9 UIService MockBukkit tests = 18**.
+- Latest source commit: `3643db5be48bb81f5558542e3da2193f7467ad9f`.
+- Latest CI run `43319877404` failed almost immediately. GitHub reports a completed failed job with no step list; the workflow never produced a Gradle log or artifacts. The preceding runs show the same pre-runner failure pattern. This is still an infrastructure/runner blocker, not a source compile/test result.
+- V2-06C2 remains **source implemented, verification pending**. No successful Java 25 Gradle run, Paper runtime, Java/Bedrock client acceptance, merge, release or MineKeep change.
+- **Exact resume:** run `./gradlew --no-daemon clean test build` in an available Java 25 environment; resolve any actual compile/test failures; then verify the Paper runtime before accepting V2-06C2.
