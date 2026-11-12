@@ -116,6 +116,22 @@ class CommunityStoreTest {
     }
 
     @Test
+    void rejectsSymlinkedCommunityParentDirectory() throws Exception {
+        Path real = directory.resolve("real");
+        Files.createDirectory(real);
+        Path linked = directory.resolve("linked");
+        try {
+            Files.createSymbolicLink(linked, real.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unsupported) {
+            Assumptions.assumeTrue(false, "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        assertThrows(IOException.class,
+                () -> CommunityStore.load(linked.resolve("community.yml").toFile()));
+    }
+
+    @Test
     void emptyMissingStoreLoadsAsNewConfiguration() throws Exception {
         assertTrue(CommunityStore.load(file("community.yml")).getKeys(false).isEmpty());
     }
