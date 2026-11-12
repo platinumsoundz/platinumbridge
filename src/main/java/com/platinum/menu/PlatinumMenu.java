@@ -1035,7 +1035,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleCompanionsClick(Player player, int page, String payload, int slot) {
-        if (slot == 49) { openAdventure(player); return; }
+        if (slot == 49) { openMain(player); return; }
         if (slot == 48) { openCompanions(player, page - 1); return; }
         if (slot == 50) { openCompanions(player, page + 1); return; }
         if (slot < 9 || slot >= 45 || payload == null || payload.isBlank()) return;
