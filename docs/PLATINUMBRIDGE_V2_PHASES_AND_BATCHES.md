@@ -1,0 +1,290 @@
+# PlatinumBridge V2 — Phases and Batches
+
+**Version:** V2  
+**Approved direction:** 2026-11-12  
+**Active branch:** work/batch-14-and-source-backlog-2026-11-12  
+**Planning status:** Roadmap baseline; batch completion must be evidenced in source and tests.
+
+## How to use this plan
+
+This plan adds a new universal-platform delivery structure without rewriting or renumbering historical batches 0–19. Existing batch records remain historical evidence. The V2 work packages below are the forward roadmap after the current source-only backlog and the first consolidated verification gate.
+
+A batch may be split when it becomes too large to review or test safely. A batch may be combined with a neighbour only when dependencies and acceptance tests remain coherent. Do not start a dependent gameplay feature before its shared foundation is ready.
+
+## Phase 0 — V2 scope reconciliation and current-source baseline
+
+**Goal:** make the repository's existing documents agree with the newly approved universal direction, preserve historical evidence and establish a trustworthy feature register.
+
+### Batch V2-00 — Direction, register and documentation baseline
+- Record the Owner-approved V2 product direction and all feature families.
+- Reconcile old scope statements, especially 5 Sleeves and the earlier "finish existing source only" hold, with the new approved long-term direction.
+- Preserve historical batch completion reports and release evidence.
+- Build the feature register with stable IDs, source status, dependencies, configuration scope, implementation route, priority and acceptance criteria.
+- Cross-link existing parity audits, feature specifications, menu audit and release readiness.
+- Identify duplicate systems that must converge on one shared service.
+- Record every unresolved design choice rather than silently choosing defaults.
+
+**Exit:** the approved feature catalogue, source baseline, decisions and forward roadmap are discoverable from README and START_HERE.
+
+### Batch V2-01 — Full source-to-feature gap audit
+- Audit every catalogue entry against actual Java source, registration, configuration, menus, commands, permissions, persistence, tests and docs.
+- Classify each as implemented-unverified, partial, missing, external infrastructure, adapter candidate, content-pack candidate or deferred.
+- Identify dead menu routes, config-only features, unregistered classes, duplicate services and incomplete player journeys.
+- Compare capability coverage against the historical plugin parity audit and specialist plugin benchmarks.
+- Add evidence links to source paths and test classes; do not mark a feature implemented from a name alone.
+
+**Exit:** no feature is presented as complete without traceable source evidence; all unknowns are explicitly listed.
+
+## Phase 1 — Universal core architecture
+
+**Goal:** make new modules safe, independent and inexpensive to add.
+
+### Batch V2-02 — Module and feature architecture
+- Define module lifecycle, feature-level registration, dependency graph and capability contracts.
+- Ensure disabled modules/features register no unnecessary listeners, tasks, menus, storage or commands.
+- Add readiness reasons and dependency impact preview before disable.
+- Add server-profile presets and first-run configuration wizard foundation.
+- Define module health, failure isolation and emergency disable behaviour.
+
+### Batch V2-03 — Shared data, identity and migration contracts
+- Standardise player profile, character, content identity, item identity, world identity and network identity.
+- Standardise schema versioning, migrations, atomic persistence, backup/restore, file bounds and recovery.
+- Define transaction and reward idempotency contracts.
+- Add data export/import, backup verification and migration preview.
+- Define single-server storage first and optional SQL/network adapters later.
+
+### Batch V2-04 — Shared permissions, events, API and configuration
+- Standardise capability and role checks across menus, commands, NPCs and service methods.
+- Define event bus, public versioned API, service contracts and extension lifecycle.
+- Standardise config validation, presets, feature overrides, localization and diagnostics.
+- Add developer documentation, sample module and content-definition validation.
+- Keep specialist permissions providers optional; never pretend Platinum's internal capabilities replace a mature external permissions platform unless full parity is deliberately delivered.
+
+**Phase exit:** modules can be enabled/disabled independently; dependencies are visible; data and service contracts are stable enough for vertical gameplay slices.
+
+## Phase 2 — Complete player journey and interface foundation
+
+**Goal:** make every advertised feature discoverable, understandable and safe to use.
+
+### Batch V2-05 — Player identity, profile and onboarding
+- Complete first join, returning player, profile settings, privacy and player-facing status.
+- Add onboarding progress, starter guidance, new-player protection and return-player support.
+- Ensure profile persistence, restart recovery, migration and offline-player handling.
+- Provide clean disabled/unavailable/locked feedback.
+
+### Batch V2-06 — Unified UI, HUD and accessibility
+- Finish menu route/action audit and standard navigation.
+- Add shared UI ownership/priority across sidebar, action bar, boss bar, title, tab and nameplate.
+- Add configurable interface profiles: Compact, Classic, RPG, Minimal and Accessibility.
+- Support reduced particles/sounds, visibility controls, localization and Java/Bedrock fallbacks.
+- Make Nether Star the main player hub while supporting optional NPC/sign/command access.
+- Test every inventory menu for item movement, loss and duplication.
+
+### Batch V2-07 — Spawn and server setup
+- Add first-run server-mode wizard and spawn-mode selection.
+- Support starter village, custom spawn and natural survival start.
+- Add safe spawn/respawn, tutorial route, starter kits, information points and optional portal/server selector.
+- Add configurable NPC hub templates and menu bindings.
+- Support physical menu points and non-NPC alternatives.
+- Preview and confirm any block placement, schematic/template generation or world change; keep rollback.
+
+**Phase exit:** a new server owner can select a profile, configure a spawn and present a complete first-player journey without enabling unfinished features.
+
+## Phase 3 — RPG, combat and item progression
+
+**Goal:** create one coherent character-to-combat-to-reward loop.
+
+### Batch V2-08 — Character progression and attributes
+- Complete XP/level curves, attributes, derived stats, points, caps and respec.
+- Add skill-tree branches, prerequisites, passive/active unlocks and saved builds.
+- Add classes, specialisations, ranks, prestige and optional multiclass rules.
+- Add privacy-aware profiles, titles, biographies and progression history.
+- Define catch-up/rested XP and party progression policies.
+
+### Batch V2-09 — Shared ability and combat engine
+- Unify ability registry, costs, cooldowns, targeting, input, feedback and cancellation.
+- Complete melee/ranged combat rules, block/parry/dodge/counter, criticals and status effects.
+- Add optional magic/resource model only where it has a distinct purpose.
+- Complete combat tagging, safe zones, PvP rules, logout handling and contribution attribution.
+- Add training/practice tools and combat telemetry.
+- Ensure region, permission and protection checks are part of every ability.
+
+### Batch V2-10 — Equipment, item identity and crafting
+- Complete canonical item identity and metadata validation.
+- Add rarity/affixes, item levels, enchantments, sockets/gems, reforging and evolution as independently configurable systems.
+- Add repair, durability, salvage, binding, set bonuses, transmog and loadouts.
+- Complete recipe discovery, crafting quality/queues/stations and item inspection.
+- Add item-conservation tests across every inventory and transaction workflow.
+
+**Phase exit:** character progression, combat, equipment and rewards use shared services, not parallel implementations.
+
+## Phase 4 — Survival, professions, resources and creatures
+
+**Goal:** make the world a repeatable source of meaningful activity.
+
+### Batch V2-11 — Survival and environment expansion
+- Complete configurable thirst/stamina/temperature/injuries/illness/contamination/fatigue.
+- Add shelter, weather exposure, food freshness, water purification and treatment stations.
+- Add seasonal effects and environmental events.
+- Keep every survival mechanic independently switchable and balanced for server profiles.
+
+### Batch V2-12 — Professions and living resources
+- Complete gathering and crafting professions.
+- Add custom nodes, resource regeneration and living resource regions.
+- Add crop quality, seasons, livestock, fishing species, bait, treasure and tournaments.
+- Add contracts, work orders, crafting orders, delivery jobs and profession leaderboards.
+- Add bounded vein mining/tree felling and anti-farming protections.
+
+### Batch V2-13 — Mobs, ecology, bosses and loot
+- Complete mob profiles, levels, variants, spawn rules and population limits.
+- Add elite mobs, boss phases, telegraphs, contribution and reward recovery.
+- Add bestiary, creature discovery, taming/domestication and hunting contracts.
+- Add faction/ecology reputation and dynamic population/world-state rules.
+- Reuse the encounter director for dungeons, events and boss content.
+
+**Phase exit:** gathering, survival, creature encounters and reward loops are reusable and configurable.
+
+## Phase 5 — Quests, exploration, travel and repeatable world content
+
+**Goal:** turn Minecraft's existing world into a progression network.
+
+### Batch V2-14 — Quest, dialogue and NPC framework
+- Complete objective types, quest chains, prerequisites, branching dialogue, journals and history.
+- Add NPC services, routines, schedules, patrols, factions, shops and configurable menu links.
+- Add reusable content templates and developer-authored definitions.
+- Support quest sharing and party objectives with safe reward claims.
+
+### Batch V2-15 — Exploration, discovery and Platinum Wayfinder
+- Complete homes, warps, TPA, /back, random teleport, requests and safe-landing rules.
+- Add biome/region discovery, landmarks, maps, waypoints and exploration journal.
+- Implement visit → record discovery → unlock destination → pay earned currency to return.
+- Define separate Nether/End access, costs, progression and safe destination rules.
+- Add party travel, guild hubs, event destinations and travel passes.
+- Route every teleport through one shared cancellation/refund/audit pipeline.
+
+### Batch V2-16 — Dungeons, instances and challenge activities
+- Add public/private instances, party matchmaking, rooms, objectives, bosses and checkpoints.
+- Add failure/revival/restart/disconnect recovery.
+- Add wave arenas, tournaments, parkour, races, archery, fishing, treasure, puzzles and survival challenges.
+- Add player-created challenge definitions with moderation and reward controls.
+
+### Batch V2-17 — Vanilla loop reuse and Endgame content
+- Deliver repeatable content based on dragon, Wither, raids, monuments, trial chambers, ancient cities, bastions, fortresses, strongholds, End Cities and other vanilla structures.
+- Add boss contracts, public events, contribution rewards, trophies, collections and regional progression.
+- Preserve vanilla mechanics where possible; use separate event instances where necessary to avoid disrupting a server's main world.
+- See V2 Minecraft Loop Reuse Register for full opportunities and safety notes.
+
+**Phase exit:** players have ongoing objectives across biomes, dimensions, structures, bosses and repeatable activities.
+
+## Phase 6 — Economy, ownership and community
+
+**Goal:** connect player effort to meaningful trade, ownership and social play.
+
+### Batch V2-18 — Economy and market completion
+- Complete wallet/bank/treasury, NPC and player shops, physical stalls, auctions, buy/sell orders and escrow.
+- Add mail/parcels/offline delivery, stock, dynamic pricing and regional economy.
+- Add transaction receipts, audit, anti-inflation sinks and safe staff reconciliation.
+- Add currency sinks for travel, services, crafting, property and events.
+- Every transaction must be idempotent and restart-safe.
+
+### Batch V2-19 — Parties, guilds, factions, towns and nations
+- Complete durable parties, invitations, roles, leadership and party chat.
+- Add guild/clan progression, treasury, storage, quests, territory and wars.
+- Add town/nation ownership, elections, taxes, upkeep, alliances and diplomacy.
+- Add cross-system access control and community reputation.
+- Reuse one permission and group model where possible.
+
+### Batch V2-20 — Land, housing and settlement simulation
+- Complete claims, subdivisions, trust, flags, rent, taxes and rollback.
+- Add properties, islands, guild HQs, settlement upgrades and functional buildings.
+- Add residents/NPC populations, resource management, reputation and community projects.
+- Add furniture, decorations, mailboxes, stalls and interactive spaces with protection integration.
+
+### Batch V2-21 — Social, chat and community tools
+- Complete friends, blocking, private messages, channels, profiles, noticeboards and mail.
+- Add moderation reports/appeals, polls, voting, suggestions, feedback and recruitment.
+- Add optional Discord/webhook integrations.
+- Add community events, announcements and player-facing activity history.
+
+**Phase exit:** economic and social systems share profiles, permissions, transactions and world ownership.
+
+## Phase 7 — World operations, events and network support
+
+**Goal:** provide changing worlds and scalable multi-server capability without making external infrastructure mandatory.
+
+### Batch V2-22 — Event Director and dynamic world state
+- Complete scheduled/manual events, participation, announcements, contribution, cancellation and recovery.
+- Add world bosses, invasions, weather/disaster events, supply drops, festivals, guild wars and community challenges.
+- Add temporary regional changes to mobs, prices, resources, weather and NPC schedules.
+
+### Batch V2-23 — World generation and lifecycle
+- Add world presets, resource worlds, resets, borders, protected reset zones and world-specific policies.
+- Add structure/landmark discovery, optional structure placement and event arena templates.
+- Add safe import/export and optional pre-generation integration.
+- Keep heavy world operations asynchronous/bounded and admin-confirmed.
+
+### Batch V2-24 — Multi-server and proxy adapters
+- Add optional proxy identity, server selector, cross-server profiles, currency, parties, guilds, events, leaderboards and messaging.
+- Add transfer recovery and cross-server moderation/audit.
+- Provide safe single-server fallback without proxy infrastructure.
+
+**Phase exit:** events and world lifecycle are reliable, with optional network scale-out.
+
+## Phase 8 — Administration, developer ecosystem and packaging
+
+**Goal:** make PlatinumBridge maintainable by server owners and extensible by other developers.
+
+### Batch V2-25 — Admin, security and operations centre
+- Complete staff tools, moderation, inspection, audit, backup/restore, rollback and diagnostics.
+- Add performance/resource monitoring, compatibility reports, emergency shutdown and maintenance mode.
+- Add anti-exploit protections and optional anti-cheat/protection adapters.
+- Verify permissions and audit every sensitive action.
+
+### Batch V2-26 — Public API, extension framework and content packs
+- Publish stable versioned APIs, lifecycle hooks, service contracts and events.
+- Add extension module framework, content pack schemas, validators and sample packs.
+- Allow custom NPCs, menus, items, recipes, quests, mobs, loot, skills, abilities, events and regions without core edits.
+- Add developer diagnostics, dependency viewer, migration tooling and documentation.
+
+### Batch V2-27 — Editions, compatibility and release engineering
+- Revisit Lite/Pro only after a clear commercial decision.
+- If approved, define separate artefacts/modules and verifiable entitlements; do not rely on a client-side or config-only lock.
+- Complete Paper version compatibility, Java/Bedrock matrix, optional adapters, performance testing, migration and release documentation.
+- Build, test and verify a disposable Paper candidate before any live-server discussion.
+- No payment/licensing implementation without separate approval.
+
+**Phase exit:** a documented, testable, extensible universal platform with a release process and no accidental live deployment.
+
+## Batch execution template
+
+Every batch must document:
+- Objective and scope.
+- Exact source branch and starting commit.
+- Dependencies and impacted modules.
+- Files/services/config/data migrations likely to change.
+- User journeys and acceptance criteria.
+- Permission, region, world and platform checks.
+- Persistence, restart, failure and rollback behaviour.
+- Automated test cases and manual Paper acceptance steps.
+- Java/Bedrock compatibility notes.
+- Performance budgets and diagnostics.
+- Source status, build/test evidence and unresolved risks.
+- Documentation/index updates and next batch.
+
+## Verification gates
+
+- Source review is not a build.
+- A successful build is not runtime verification.
+- Runtime startup is not feature acceptance.
+- Feature acceptance is not production release approval.
+- Build/test execution, disposable Paper testing, JAR publication, merge, MineKeep deployment and live data changes each require their own explicit gate.
+- Keep the current user instruction to continue documentation and planning on the active branch; do not run builds or tests unless separately authorised.
+
+## Immediate forward sequence
+
+1. V2-00 documentation and scope baseline.
+2. V2-01 source-to-feature audit and feature register.
+3. Reconcile the existing P0 source backlog and historical batches without losing evidence.
+4. Once the Owner authorises the next source phase, proceed with V2-02 through V2-04 before expanding gameplay verticals.
+5. Keep the V2 roadmap expandable; new ideas enter the register with dependencies and acceptance criteria rather than being improvised as isolated code.
+
