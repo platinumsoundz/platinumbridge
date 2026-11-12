@@ -5,6 +5,9 @@ api-version: "26.1"
 description: "Standalone Platinum survival and gameplay platform."
 
 permissions:
+  platinum.explorer.atlas:
+    description: Access the personal World Atlas and waypoint commands.
+    default: true
   platinum.vip:
     description: VIP cosmetics and reward eligibility only; grants no staff capabilities.
     default: false
@@ -46,3 +49,6 @@ commands:
   menu:
     description: Opens the Platinum main menu.
     usage: /menu
+  atlas:
+    description: Opens your World Atlas and manages personal waypoints.
+    usage: /atlas [list|waypoint]
