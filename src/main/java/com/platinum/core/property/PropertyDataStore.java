@@ -32,11 +32,15 @@ final class PropertyDataStore {
     synchronized YamlConfiguration load() {
         if (cache != null) return cache;
         Path backup = backupPath();
-        if (!Files.exists(file)) {
-            if (Files.isRegularFile(backup)) {
+        boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean backupPresent = Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (!primaryPresent) {
+            if (isSafeRegularFile(backup)) {
                 cache = read(backup);
                 recoveredFromBackup = true;
                 logger.warning("Primary property data is missing; loaded the last known-good backup.");
+            } else if (backupPresent) {
+                throw new IllegalStateException("Property backup is not a safe regular file: " + backup);
             } else {
                 cache = new YamlConfiguration();
             }
@@ -47,7 +51,7 @@ final class PropertyDataStore {
             cache = read(file);
             return cache;
         } catch (IllegalStateException primaryFailure) {
-            if (!Files.isRegularFile(backup)) {
+            if (!isSafeRegularFile(backup)) {
                 logger.severe("Property data is malformed and no valid backup exists; refusing to replace the existing file.");
                 throw primaryFailure;
             }
@@ -64,19 +68,27 @@ final class PropertyDataStore {
         Objects.requireNonNull(updated, "updated");
         Files.createDirectories(file.getParent());
         Path backup = backupPath();
+        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+        if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(backup)) {
+            throw new IOException("Refusing to replace an unsafe property backup path.");
+        }
+        if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(temporary)) {
+            throw new IOException("Refusing to write through an unsafe property temporary path.");
+        }
 
-        if (Files.isRegularFile(file) && recoveredFromBackup) {
+        if (isSafeRegularFile(file) && recoveredFromBackup) {
             if (damagedPrimary) {
                 Path preserved = file.resolveSibling(file.getFileName()
                         + ".corrupt-" + System.currentTimeMillis());
                 Files.copy(file, preserved);
             }
             // Keep the known-good backup: the current primary was not trusted.
-        } else if (Files.isRegularFile(file)) {
+        } else if (isSafeRegularFile(file)) {
+            read(file); // Do not rotate externally damaged data over the last known-good backup.
             Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
         }
-
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
             updated.save(temporary.toFile());
             try {
@@ -94,6 +106,9 @@ final class PropertyDataStore {
     }
 
     private YamlConfiguration read(Path source) {
+        if (!isSafeRegularFile(source)) {
+            throw new IllegalStateException("Property data is not a safe regular file: " + source);
+        }
         YamlConfiguration yaml = new YamlConfiguration();
         try {
             yaml.load(source.toFile());
@@ -101,6 +116,12 @@ final class PropertyDataStore {
         } catch (IOException | InvalidConfigurationException failure) {
             throw new IllegalStateException("Could not safely load property data from " + source, failure);
         }
+    }
+
+
+    private static boolean isSafeRegularFile(Path path) {
+        return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !Files.isSymbolicLink(path);
     }
 
     private Path backupPath() {
