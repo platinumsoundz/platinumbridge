@@ -257,9 +257,6 @@ public final class PropertyService implements Listener {
         org.bukkit.inventory.ItemStack returned=new org.bukkit.inventory.ItemStack(material);
         var leftovers=inventory.addItem(returned);
         if(!leftovers.isEmpty()){
-            for(org.bukkit.inventory.ItemStack inserted:inventory.removeItem(returned).values()){
-                // removeItem returns leftovers; they are deliberately not dropped.
-            }
             actor.sendMessage("§cFurniture could not be collected safely. Please try again.");
             return false;
         }
