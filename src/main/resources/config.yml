@@ -1,5 +1,8 @@
 # PlatinumBridge Core Modules
 core:
+  vip:
+    ender-chest:
+      enabled: true
   atlas:
     # Atlas features are opt-in; storage and journal load without activating scanning.
     landmarks:
