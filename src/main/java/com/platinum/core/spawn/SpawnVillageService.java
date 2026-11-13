@@ -238,18 +238,27 @@ public final class SpawnVillageService implements Listener {
         return new Result(true,"Server spawn saved at your current location.",0);
     }
     public boolean teleportToSpawn(Player player){
-        String path="core.spawn-village.spawn-location.";
-        String worldName=plugin.getConfig().getString(path+"world","");
-        if(!SpawnVillageSafetyRules.hasConfiguredSpawn(worldName,plugin.getConfig().contains(path+"x")))return false;
-        World world=Bukkit.getWorld(worldName);
-        if(world==null)return false;
-        Location target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
-                plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
-                (float)plugin.getConfig().getDouble(path+"pitch"));
+        if(player==null||!enabled())return false;
+        SpawnMode mode=SpawnMode.fromConfig(plugin.getConfig().getString("core.spawn-village.mode","WORLD_SPAWN"));
+        Location target;
+        if(mode.usesConfiguredLocation()){
+            String path="core.spawn-village.spawn-location.";
+            String worldName=plugin.getConfig().getString(path+"world","");
+            if(!SpawnVillageSafetyRules.hasConfiguredSpawn(worldName,plugin.getConfig().contains(path+"x")))return false;
+            World world=Bukkit.getWorld(worldName);
+            if(world==null)return false;
+            target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
+                    plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
+                    (float)plugin.getConfig().getDouble(path+"pitch"));
+        }else{
+            target=player.getWorld().getSpawnLocation();
+        }
         if(!safeSpawnLocation(target))return false;
+        String message=mode==SpawnMode.VILLAGE_HUB
+                ?"§aYou arrived at the Platinum Survival hub."
+                :"§aYou arrived at the server spawn.";
         return plugin.getTeleportCountdownService().begin(player, target,
-                "§aYou arrived at the Platinum Survival hub.",
-                () -> safeSpawnLocation(target), null);
+                message, () -> safeSpawnLocation(target), null);
     }
 
     private boolean safeSpawnLocation(Location location){
