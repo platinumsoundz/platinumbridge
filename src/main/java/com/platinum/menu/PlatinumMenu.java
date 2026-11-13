@@ -3855,6 +3855,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
         int sold = 0;
         java.math.BigDecimal earned = java.math.BigDecimal.ZERO;
+        List<String> soldLines = new ArrayList<>();
         List<String> failures = new ArrayList<>();
         for (var entry : quantities.entrySet()) {
             var product = products.get(entry.getKey());
@@ -3862,6 +3863,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if (result.successful()) {
                 sold += result.amount();
                 earned = earned.add(shop.saleValue(product, result.amount()));
+                soldLines.add(result.amount() + "x " + product.name());
             } else {
                 failures.add(product.name() + ": " + result.message());
             }
@@ -3870,6 +3872,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (sold > 0) {
             player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Sale complete: " + sold
                     + " item(s) sold for $" + earned.toPlainString() + ".");
+            String receiptItems = String.join(", ", soldLines);
+            if (receiptItems.length() > 180) receiptItems = receiptItems.substring(0, 177) + "...";
+            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Items: " + receiptItems);
         } else {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "No items were sold. Your items have been returned.");
         }
