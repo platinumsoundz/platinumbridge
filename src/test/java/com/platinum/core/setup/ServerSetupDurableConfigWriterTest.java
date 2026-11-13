@@ -27,8 +27,8 @@ class ServerSetupDurableConfigWriterTest {
     }
 
     private byte[] originalYaml() {
-        return (MODE + ": WORLD_SPAWN\n"
-                + "core:\n  spawn-village:\n    respawn-mode: WORLD_DEFAULT\n"
+        return ("core:\n  spawn-village:\n    mode: WORLD_SPAWN\n"
+                + "    respawn-mode: WORLD_DEFAULT\n"
                 + "    spawn-location:\n      world: world\n      x: 1\n      y: 64\n"
                 + "      z: 2\n      yaw: 0\n      pitch: 0\n")
                 .getBytes(StandardCharsets.UTF_8);
