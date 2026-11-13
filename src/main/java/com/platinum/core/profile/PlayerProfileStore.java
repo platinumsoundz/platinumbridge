@@ -422,6 +422,10 @@ public final class PlayerProfileStore {
             if (isSafeRegularFile(target)) {
                 if (isValidProfileFile(target, profile.playerId())) {
                     Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+                    forceFile(backup);
+                    if (!isValidProfileFile(backup, profile.playerId())) {
+                        throw new IOException("Profile backup failed validation before replacement: " + backup);
+                    }
                 } else if (!isValidProfileFile(backup, profile.playerId())) {
                     throw new IOException("Refusing to replace an invalid profile without a known-good backup: " + target);
                 }
