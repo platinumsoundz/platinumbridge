@@ -66,8 +66,10 @@ public final class PopulationPatrolMovementCoordinator {
                 unsafe++;
                 continue;
             }
+            int worldTime = (int) Math.floorMod(mannequin.getWorld().getTime(),
+                    (long) PopulationSchedule.TICKS_PER_DAY);
             PopulationSchedule schedule = behaviours.schedule(npcId).orElse(null);
-            if (schedule == null || schedule.actionAt(mannequin.getWorld().getTime())
+            if (schedule == null || schedule.actionAt(worldTime)
                     != PopulationSchedule.Action.PATROL) {
                 movement.stop(mannequin);
                 continue;
@@ -87,7 +89,7 @@ public final class PopulationPatrolMovementCoordinator {
                 unsafe++;
                 continue;
             }
-            int configuredIndex = schedule.routeIndexAt(mannequin.getWorld().getTime()).orElse(0);
+            int configuredIndex = schedule.routeIndexAt(worldTime).orElse(0);
             PopulationRouteProgress cursor = progress.get(npcId);
             if (cursor == null || !cursor.groupId().equals(group.groupId())
                     || cursor.routeSize() != route.size()) {
