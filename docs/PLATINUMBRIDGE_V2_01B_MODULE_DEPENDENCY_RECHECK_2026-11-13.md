@@ -58,6 +58,7 @@ These are the highest-value places where the declared dependency graph and runti
 5. **PopulationModule → SpawnVillageModule / PropertyModule:** Spawn-village and property checks are optional service lookups with conservative fallback/denial paths. Verify these paths remain fail-closed when a provider is disabled or unavailable.
 6. **VehicleModule → PropertyModule:** Vehicle deployment uses property protection when the feature gate is enabled; an unavailable property service blocks deployment. The property dependency is not declared, so the optional/fail-closed contract should remain explicit.
 7. **QuestModule → profiles/combat/community/properties/spawn-village**, **MarketplaceModule → economy/community**, **CommunityModule → profiles/audit/economy**, **PropertyModule → profiles/audit/community**, **ForgeModule → profiles/economy/items/audit/skills**, and **ShopModule → economy/items** are declared in their module contracts and should remain the source-of-truth dependency edges.
+8. **PopulationBuiltInActions → QuestModule / EconomyModule / AdventureModule:** these are optional NPC actions. They check the corresponding gameplay config gates, attempt the service lookup inside a guarded action and return a denied/failed result when the service is unavailable. They are not hard Population module dependencies; preserve the action-level failure response and never dispatch an unguarded console command.
 
 ## Resource ownership observations
 
@@ -85,3 +86,8 @@ Changed:
 - `src/test/java/com/platinum/core/profession/ProfessionModuleTest.java` — authored state-gate test for ENABLED, DISABLED, FAILED, BLOCKED and null states.
 
 The test was not executed. No build or runtime operation was performed.
+
+
+### Additional optional action review
+
+`PopulationBuiltInActions` was inspected separately from `PopulationModule`. Its quest-board/acceptance and banker-balance actions wrap service lookups in runtime guards and return safe denied/failed results when Quest/Economy is disabled or unavailable. Companion actions similarly guard the optional Adventure service. These calls do not justify hard dependencies for the whole Population module; they are action-level optional integrations.
