@@ -48,6 +48,8 @@ public final class CapabilityService {
         service.register(new Capability("admin.abilities.manage", "platinum.admin", "Grant or revoke player abilities."));
         service.register(new Capability("admin.plugins.inspect", "platinum.admin", "Inspect installed plugin integrations."));
         service.register(new Capability("admin.tombstones.review", "platinum.tombstone.admin", "Review interrupted permanent tombstone claims."));
+        service.register(new Capability("vip.ender-chest", "platinum.vip", "Use the VIP Ender Chest convenience feature."));
+        service.register(new Capability("explorer.atlas", "platinum.explorer.atlas", "Access the personal World Atlas."));
         service.register(new Capability("population.view", "platinum.population.view", "View registered Living Population NPCs."));
         service.register(new Capability("population.interact", "platinum.population.interact", "Use enabled Living Population services."));
         service.register(new Capability("population.manage", "platinum.population.manage", "Manage Living Population identities and behaviour."));
