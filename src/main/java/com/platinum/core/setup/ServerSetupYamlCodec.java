@@ -38,6 +38,8 @@ public final class ServerSetupYamlCodec {
             throw new IOException("Configuration is not valid UTF-8", malformed);
         }
         YamlConfiguration configuration = new YamlConfiguration();
+        // Preserve operator comments when the isolated candidate is serialized.
+        configuration.options().parseComments(true);
         try {
             configuration.loadFromString(yaml);
         } catch (InvalidConfigurationException malformed) {
