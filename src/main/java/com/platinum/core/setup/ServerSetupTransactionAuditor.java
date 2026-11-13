@@ -25,7 +25,7 @@ public final class ServerSetupTransactionAuditor {
         ServerSetupAuditStore.Outcome outcome = switch (state.phase()) {
             case VERIFIED -> ServerSetupAuditStore.Outcome.APPLIED;
             case ROLLED_BACK -> ServerSetupAuditStore.Outcome.ROLLED_BACK;
-            case FAILED -> ServerSetupAuditStore.Outcome.FAILED;
+            case FAILED, WRITE_NOT_APPLIED -> ServerSetupAuditStore.Outcome.FAILED;
             case RECOVERY_FAILED -> ServerSetupAuditStore.Outcome.RECOVERY_FAILED;
             default -> throw new IllegalArgumentException(
                     "Only terminal transaction phases can be written as terminal audit records");
