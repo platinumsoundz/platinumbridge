@@ -138,7 +138,7 @@ public final class ServerSetupAuditStore {
     }
 
     public enum Outcome {
-        PREPARED, APPLIED, ROLLED_BACK, FAILED
+        PREPARED, APPLIED, ROLLED_BACK, FAILED, RECOVERY_FAILED
     }
 
     public record AuditRecord(long timestampEpochMillis, Outcome outcome, String ownerId,
