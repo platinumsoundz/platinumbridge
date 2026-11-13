@@ -2813,7 +2813,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
         if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openProgressionCategory(player); return; }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("skills") || !moduleEnabled("profiles")) return;
