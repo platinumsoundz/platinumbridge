@@ -56,6 +56,7 @@ public final class TombstoneService implements Listener {
     private static final long MAX_FILE_BYTES = 2L * 1024L * 1024L;
     private static final int MAX_RECORDS = 2_000;
     private static final int MAX_ITEMS = 45;
+    private static final int LIST_PAGE_SIZE = 20;
     private static final long MAX_TOTAL_STORAGE_BYTES = 32L * 1024L * 1024L;
     private final Platinum plugin;
     private final Path directory;
@@ -295,12 +296,22 @@ public final class TombstoneService implements Listener {
     }
 
     public List<Summary> list(UUID owner, boolean includePublic) {
+        return list(owner, includePublic, 0);
+    }
+
+    public List<Summary> list(UUID owner, boolean includePublic, int page) {
+        long offset = (long) Math.max(0, page) * LIST_PAGE_SIZE;
         return records.values().stream()
                 .filter(r -> includePublic || r.owner.equals(owner))
                 .sorted(Comparator.comparingLong((Tombstone r) -> r.createdAt).reversed())
+                .skip(offset).limit(LIST_PAGE_SIZE)
                 .map(r -> new Summary(r.id, r.owner, r.createdAt, r.cause, r.worldName,
                         r.x, r.y, r.z, r.claimPending ? r.pendingItems.size() : r.items.size(),
                         r.claimPending, r.pendingActor)).toList();
+    }
+
+    public int ownedCount(UUID owner) {
+        return (int) records.values().stream().filter(r -> r.owner.equals(owner)).count();
     }
 
     public List<Summary> recoveryQueue() {
@@ -311,13 +322,26 @@ public final class TombstoneService implements Listener {
 
     /** Lists only graves whose ten-minute owner-only window has elapsed. */
     public List<Summary> publicList() {
+        return publicList(0);
+    }
+
+    public List<Summary> publicList(int page) {
         long now = System.currentTimeMillis();
+        long offset = (long) Math.max(0, page) * LIST_PAGE_SIZE;
         return records.values().stream()
                 .filter(r -> !r.claimPending
                         && !TombstoneAccessRules.ownerProtectionActive(r.createdAt, now))
                 .sorted(Comparator.comparingLong((Tombstone r) -> r.createdAt).reversed())
+                .skip(offset).limit(LIST_PAGE_SIZE)
                 .map(r -> new Summary(r.id, r.owner, r.createdAt, r.cause, r.worldName,
                         r.x, r.y, r.z, r.items.size(), false, null)).toList();
+    }
+
+    public int publicCount() {
+        long now = System.currentTimeMillis();
+        return (int) records.values().stream()
+                .filter(r -> !r.claimPending
+                        && !TombstoneAccessRules.ownerProtectionActive(r.createdAt, now)).count();
     }
 
     public List<String> recoveryDetails(UUID id) {
