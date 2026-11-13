@@ -34,6 +34,18 @@ class CompanionRescueEncounterServiceTest {
     }
 
     @Test
+    void encounterCanBeFoundOnlyByItsOriginalOwnerAndExactRescueIdentity() {
+        CompanionRescueEncounterService service = new CompanionRescueEncounterService();
+        UUID owner = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        service.begin(owner, "npc-rescue:123:wolf", "wolf", 1_000L, 60_000L).orElseThrow();
+
+        assertTrue(service.find(owner, "npc-rescue:123:wolf", "wolf", 2_000L).isPresent());
+        assertTrue(service.find(other, "npc-rescue:123:wolf", "wolf", 2_000L).isEmpty());
+        assertTrue(service.find(owner, "npc-rescue:123:cat", "cat", 2_000L).isEmpty());
+    }
+
+    @Test
     void duplicateActiveEncounterCannotMintAnotherToken() {
         CompanionRescueEncounterService service = new CompanionRescueEncounterService();
         UUID owner = UUID.randomUUID();
