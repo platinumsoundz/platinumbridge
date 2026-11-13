@@ -603,6 +603,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     /** Opens the standard player-facing menu; available to every player. */
     public void openPlayerMenu(Player player) {
         if (player == null || !player.isOnline()) return;
+        pendingShopSearch.remove(player.getUniqueId());
         try {
             openMain(player);
         } catch (RuntimeException | LinkageError failure) {
