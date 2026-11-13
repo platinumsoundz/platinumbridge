@@ -42,9 +42,9 @@ public final class NativeSpawnerService implements Listener {
 
     public NativeSpawnerService(JavaPlugin plugin) {
         this.plugin = plugin;
-        this.itemTypeKey = new NamespacedKey(plugin, "spawner_type");
-        this.blockTypeKey = new NamespacedKey(plugin, "platinum_spawner_type");
-        this.ownerKey = new NamespacedKey(plugin, "platinum_spawner_owner");
+        this.itemTypeKey = com.platinum.core.persistence.PersistentDataKeys.key("spawner_type");
+        this.blockTypeKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_spawner_type");
+        this.ownerKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_spawner_owner");
     }
 
     @EventHandler(ignoreCancelled = true)
