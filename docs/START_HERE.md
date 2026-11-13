@@ -8,6 +8,8 @@ PlatinumBridge is one standalone Paper plugin JAR with modular internals, intend
 
 ## Current source of truth
 
+- [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md) — current first-pass feature-family classifications and source fixes.
+
 0. [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md) — authoritative V1/V2 boundary, current branch state and source/verification status.
 
 0. [V2 Universal Platform Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) and [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) — approved future product scope and forward delivery plan.
@@ -24,6 +26,9 @@ PlatinumBridge is one standalone Paper plugin JAR with modular internals, intend
 If older documents say implementation has not started, use the current branch evidence and Release Readiness instead. Historical audits are retained for traceability; they are not the current project status.
 
 ## Owner's operating rules
+
+- **Single development line:** continue on the repository's main/default branch after consolidation. Do not create a branch for each batch or feature. Make normal incremental commits on the same line. Create a temporary branch only when a genuinely isolated experiment or conflict-resolution requirement makes it necessary.
+- Keep V1/V2 as product roadmap stages, not separate long-lived development branches. Release versions are assigned separately when the Owner is ready to publish.
 
 - Continue on `work/batch-14-and-source-backlog-2026-11-12` unless the Owner explicitly changes the branch instruction. This closeout had explicit approval for safe historical branch merges; PR #3 and #4 were merged into their historical parent branches. Do not merge the active branch into `master` or perform future merges without explicit approval.
 - GitHub repository is the source of truth; do not require the Owner to clone the project locally.
