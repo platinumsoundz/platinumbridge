@@ -182,6 +182,11 @@ public final class PlayerProfile {
         return completedOnboardingSteps.containsKey(normalizeId(stepId));
     }
 
+    /** Clears one optional onboarding marker without altering any other progress. */
+    public boolean clearOnboardingStep(String stepId) {
+        return completedOnboardingSteps.remove(normalizeId(stepId)) != null;
+    }
+
     public Map<String, Long> completedOnboardingSteps() {
         return Collections.unmodifiableMap(completedOnboardingSteps);
     }
