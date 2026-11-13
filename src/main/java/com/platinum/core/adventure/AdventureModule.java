@@ -27,6 +27,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -443,6 +444,42 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 : Component.text("Your companion will follow you.", NamedTextColor.GREEN));
     }
 
+
+    @EventHandler(ignoreCancelled = true)
+    public void onOwnerDamaged(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player owner)
+                || !(event.getDamager() instanceof Monster attacker)
+                || !enabled("pets.enabled")) return;
+        PlayerProfile ownerProfile;
+        try {
+            ownerProfile = profile(owner);
+        } catch (RuntimeException unavailable) {
+            return;
+        }
+        for (Entity nearby : owner.getNearbyEntities(16.0D, 8.0D, 16.0D)) {
+            if (!(nearby instanceof Tameable tameable)
+                    || !(nearby instanceof org.bukkit.entity.Mob mob)
+                    || !isRegisteredCompanion(tameable)
+                    || !owner.getUniqueId().toString().equals(
+                            tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))) continue;
+            String rawInstance = tameable.getPersistentDataContainer()
+                    .get(petInstanceKey, PersistentDataType.STRING);
+            if (rawInstance == null) continue;
+            try {
+                UUID instanceId = UUID.fromString(rawInstance);
+                var record = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+                if (record == null
+                        || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
+                                record.metadata().getOrDefault(CompanionRoster.STATE, ""))) continue;
+                if (CompanionRoster.stance(record) == CompanionStance.DEFEND) {
+                    mob.setTarget(attacker);
+                }
+            } catch (IllegalArgumentException ignored) {
+                // Invalid legacy entity metadata is not allowed to influence targeting.
+            }
+        }
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onMobDeath(EntityDeathEvent event) {
         if (!(event.getEntity() instanceof Monster monster) || monster.fromMobSpawner()
@@ -812,6 +849,49 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     .orElse(false);
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Companion stable request failed safely: " + failure.getMessage());
+            return false;
+        }
+    }
+
+
+    public boolean setCompanionStance(Player player, UUID instanceId, CompanionStance stance) {
+        if (player == null || instanceId == null || stance == null || !enabled("pets.enabled")) return false;
+        PlayerProfile ownerProfile = null;
+        com.platinum.core.content.ContentInstance previous = null;
+        try {
+            ownerProfile = profile(player);
+            previous = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+            if (previous == null || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
+                    previous.metadata().getOrDefault(CompanionRoster.STATE, ""))) return false;
+            String rawEntity = previous.metadata().get(CompanionRoster.ENTITY_UUID);
+            if (rawEntity == null) return false;
+            Entity entity = plugin.getServer().getEntity(UUID.fromString(rawEntity));
+            if (!(entity instanceof Tameable tameable) || !tameable.isValid()
+                    || !restoreCompanionMarker(tameable)
+                    || !player.getUniqueId().toString().equals(
+                            tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))) return false;
+            CompanionRoster.setStance(ownerProfile, instanceId, stance);
+            try {
+                save(ownerProfile);
+            } catch (RuntimeException failure) {
+                ownerProfile.updateContentInstance(previous);
+                throw failure;
+            }
+            if (tameable instanceof Sittable sittable) {
+                sittable.setSitting(stance == CompanionStance.STAY);
+            }
+            if (stance != CompanionStance.DEFEND && tameable instanceof org.bukkit.entity.Mob mob) {
+                mob.setTarget(null);
+            }
+            return true;
+        } catch (RuntimeException failure) {
+            if (ownerProfile != null && previous != null) {
+                ownerProfile.updateContentInstance(previous);
+                try { save(ownerProfile); } catch (RuntimeException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+            }
+            plugin.getLogger().warning("Companion stance update failed safely: " + failure.getMessage());
             return false;
         }
     }
