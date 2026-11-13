@@ -80,6 +80,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private final Map<UUID, Long> lastDefenseAward = new HashMap<>();
     private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
     private final java.util.LinkedHashSet<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
+    private boolean rewardLedgerUnavailableLogged;
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -210,7 +211,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
             }
 
             String transactionId = "platinum:movement:" + player.getUniqueId() + ":" + milestone;
-            RewardTransactionLedger ledger = plugin.getRewardsManager().ledger();
+            RewardTransactionLedger ledger = rewardLedger();
+            if (ledger == null) return;
             RewardTransactionLedger.BeginResult begin;
             try {
                 begin = ledger.begin(transactionId);
@@ -450,7 +452,8 @@ public final class ProgressionGameplayModule implements PlatinumModule {
 
             String transactionId = "platinum:mob-kill:"
                     + killer.getUniqueId() + ":" + monster.getUniqueId();
-            RewardTransactionLedger ledger = plugin.getRewardsManager().ledger();
+            RewardTransactionLedger ledger = rewardLedger();
+            if (ledger == null) return;
             RewardTransactionLedger.BeginResult begin;
             try {
                 begin = ledger.begin(transactionId);
@@ -530,6 +533,17 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         + killer.getUniqueId() + ": " + failure.getMessage());
             }
         }
+    }
+
+    /** Returns the optional bootstrap reward ledger without letting its startup failure break gameplay events. */
+    private RewardTransactionLedger rewardLedger() {
+        var rewards = plugin.getRewardsManager();
+        if (rewards != null) return rewards.ledger();
+        if (!rewardLedgerUnavailableLogged) {
+            rewardLedgerUnavailableLogged = true;
+            plugin.getLogger().severe("[Progression] Reward ledger is unavailable; movement and hostile-mob Platinum XP rewards are disabled.");
+        }
+        return null;
     }
 
     /**
