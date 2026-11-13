@@ -1273,8 +1273,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     /**
-     * Read-only first entry point for the server setup preview workflow.
-     * Explicit mode arguments are previewed only; this command never saves config.
+     * Owner-gated entry point for setup preview, individual approvals,
+     * read-only review and the protected transaction executor.
      */
     private void handleSetupCommand(CommandSender sender, String[] args) {
         if ("apply".equalsIgnoreCase(args.length > 1 ? args[1] : "") && args.length == 5) {
@@ -1580,7 +1580,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approve <profile> <spawn-mode> <respawn-mode> <setting-path> - approve one setting.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup apply <profile> <spawn-mode> <respawn-mode> - apply only after every individual owner approval is valid.");
             sender.sendMessage(LEGACY_DARK_GRAY
-                    + "Preview only. No settings are changed; each effective change needs separate owner approval.");
+                    + "Preview and review are read-only. Apply requires a valid, separate owner approval for every effective setting change.");
             return;
         }
 
