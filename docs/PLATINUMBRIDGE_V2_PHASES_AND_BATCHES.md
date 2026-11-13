@@ -120,7 +120,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-07 — Spawn and server setup
 
-**Sub-batches:** **V2-07A1 standalone custom server spawn (source implemented; verification pending)**; remaining first-run server-mode wizard, spawn-mode selection and first-player journey.
+**Sub-batches:** **V2-07A1 standalone custom server spawn (source implemented; verification pending)**; **V2-07A2 explicit spawn modes (source implemented; verification pending)**; remaining first-run server-mode wizard and first-player journey.
 
 - Add first-run server-mode wizard and spawn-mode selection.
 - Support starter village, custom spawn and natural survival start.
