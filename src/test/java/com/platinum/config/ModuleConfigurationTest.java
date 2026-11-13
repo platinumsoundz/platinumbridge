@@ -17,6 +17,7 @@ class ModuleConfigurationTest {
             Map.entry("combat", true),
             Map.entry("content", true),
             Map.entry("items", true),
+            Map.entry("equipment-mastery", true),
             Map.entry("platform", true),
             Map.entry("ui", true),
             Map.entry("mob-profiles", true),
