@@ -73,6 +73,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SLEEVE_TEST_SLOT = 8;
     private static final int BACK_SLOT = 22;
     private static final int CATEGORY_BACK_SLOT = 49;
+    private static final int[] CATEGORY_TAB_SLOTS = {0, 1, 2, 3, 5, 6, 7};
     private static final int SELL_FIRST_SLOT = 9;
     private static final int SELL_LAST_SLOT = 44;
     private static final int SELL_BACK_SLOT = 45;
@@ -629,61 +630,68 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
+    /**
+     * The player menu opens on the Player tab. Category tabs stay in the same
+     * inventory layout so players can move between sections without returning
+     * to a separate root screen.
+     */
     private void openMain(Player player) {
-        Inventory inventory = createInventory(MenuPage.MAIN, 0,
-                legacy(NamedTextColor.DARK_PURPLE, "") + "PlatinumBridge", 54);
-        inventory.setItem(4, button(Material.NETHER_STAR,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Welcome to PlatinumBridge",
-                "Choose a category below. Related features are grouped together.",
-                "Jobs & Professions has its own main-menu destination."));
-        inventory.setItem(10, button(moduleEnabled("profiles") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.AQUA, "") + "Player Profile",
-                "Your profile, loadout, character build and leaderboards."));
-        inventory.setItem(12, button(moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.YELLOW, "") + "Skills & Progression",
-                "Your independent skills, Platinum XP and level progress."));
-        boolean professionsReady = moduleEnabled("professions") && plugin.getProfessionModule().enabled()
-                && moduleEnabled("profiles");
-        inventory.setItem(14, button(professionsReady ? Material.ANVIL : Material.GRAY_STAINED_GLASS_PANE,
-                professionsReady ? legacy(NamedTextColor.GREEN, "") + "Jobs & Professions"
-                        : legacy(NamedTextColor.GRAY, "") + "Jobs & Professions • Unavailable",
-                "Choose your active job and review profession levels and XP.",
-                "This is a standalone destination, not a Skills sub-page."));
-        inventory.setItem(16, button(moduleEnabled("adventure") ? Material.COMPASS : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GOLD, "") + "World & Adventure",
-                "Adventure, quests, properties, spawn and the World Atlas."));
-        inventory.setItem(28, button(moduleEnabled("community") ? Material.PLAYER_HEAD : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.AQUA, "") + "Community",
-                "Players, community features, mail and player-to-player requests."));
-        inventory.setItem(30, button(moduleEnabled("economy") ? Material.EMERALD : Material.GRAY_STAINED_GLASS_PANE,
-                legacy(NamedTextColor.GOLD, "") + "Economy & Trading",
-                "Server shop, player marketplace, forge and trade access."));
-        inventory.setItem(32, button(Material.COMPARATOR,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Settings & Help",
-                "HUD, movement settings, VIP convenience and the handbook."));
-        if (plugin.getCapabilityService().allows(player, "developer.tools")
-                || plugin.getCapabilityService().allows(player, "admin.panel")) {
-            inventory.setItem(40, button(Material.REPEATER,
-                    legacy(NamedTextColor.RED, "") + "Developer & Admin",
-                    "Restricted diagnostics, administration and developer tools."));
-        }
-        player.openInventory(inventory);
+        openPlayerCategory(player);
     }
 
     private void openCategoryMenu(Player player, MenuPage page, String title, CategoryEntry... entries) {
-        Inventory inventory = createInventory(page, 0, legacy(NamedTextColor.DARK_PURPLE, "") + title, 54);
-        ItemStack pane = button(Material.GRAY_STAINED_GLASS_PANE, " ");
-        for (int slot = 0; slot < 9; slot++) inventory.setItem(slot, pane);
-        for (int slot = 45; slot < 54; slot++) inventory.setItem(slot, pane);
-        inventory.setItem(4, button(Material.NETHER_STAR,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + title,
-                "Choose an option. Grey entries are unavailable on this server."));
+        Inventory inventory = createInventory(page, 0,
+                legacy(NamedTextColor.DARK_PURPLE, "") + "Platinum • " + title, 54);
+        addCategoryTabs(player, inventory, page);
         for (CategoryEntry entry : entries) {
+            if (entry.icon() == null || entry.icon() == Material.GRAY_STAINED_GLASS_PANE) continue;
             inventory.setItem(entry.slot(), button(entry.icon(), entry.title(), entry.description()));
         }
-        inventory.setItem(CATEGORY_BACK_SLOT, button(Material.ARROW,
-                legacy(NamedTextColor.YELLOW, "") + "Back to PlatinumBridge"));
+        inventory.setItem(CATEGORY_BACK_SLOT, button(Material.BARRIER,
+                legacy(NamedTextColor.GRAY, "") + "Close Menu", "Close the Platinum menu."));
         player.openInventory(inventory);
+    }
+
+    private void addCategoryTabs(Player player, Inventory inventory, MenuPage selected) {
+        boolean developer = plugin.getCapabilityService().allows(player, "developer.tools")
+                || plugin.getCapabilityService().allows(player, "admin.panel");
+        MenuPage[] pages = {
+                MenuPage.PLAYER_HUB, MenuPage.PROGRESSION_HUB, MenuPage.WORLD_HUB,
+                MenuPage.COMMUNITY_HUB, MenuPage.ECONOMY_HUB, MenuPage.UTILITIES_HUB,
+                MenuPage.DEVELOPER_HUB
+        };
+        Material[] icons = {
+                Material.PLAYER_HEAD, Material.ENCHANTED_BOOK, Material.COMPASS,
+                Material.CAMPFIRE, Material.EMERALD, Material.BOOK, Material.REPEATER
+        };
+        String[] labels = {
+                "Player", "Progress", "World", "Community", "Economy", "Settings", "Admin"
+        };
+        for (int i = 0; i < pages.length; i++) {
+            if (pages[i] == MenuPage.DEVELOPER_HUB && !developer) continue;
+            String colour = pages[i] == selected
+                    ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.YELLOW, "");
+            inventory.setItem(CATEGORY_TAB_SLOTS[i], button(icons[i], colour + labels[i],
+                    pages[i] == selected ? "Current category" : "Switch to " + labels[i]));
+        }
+    }
+
+    private void openCategoryTab(Player player, int slot) {
+        switch (slot) {
+            case 0 -> openPlayerCategory(player);
+            case 1 -> openProgressionCategory(player);
+            case 2 -> openWorldCategory(player);
+            case 3 -> openCommunityCategory(player);
+            case 5 -> openEconomyCategory(player);
+            case 6 -> openUtilitiesCategory(player);
+            case 7 -> {
+                if (plugin.getCapabilityService().allows(player, "developer.tools")
+                        || plugin.getCapabilityService().allows(player, "admin.panel")) {
+                    openDeveloperCategory(player);
+                }
+            }
+            default -> { }
+        }
     }
 
     private void openPlayerCategory(Player player) {
@@ -703,8 +711,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "Skills", "View each skill and its individual progression."),
                 new CategoryEntry(12, moduleEnabled("profiles") ? Material.EXPERIENCE_BOTTLE : Material.GRAY_STAINED_GLASS_PANE,
                         "Platinum Progress", "Your overall level, total XP and next level."),
-                new CategoryEntry(14, moduleEnabled("profiles") ? Material.GOLD_INGOT : Material.GRAY_STAINED_GLASS_PANE,
-                        "Leaderboards", "Shared rankings for progression and achievements."));
+                new CategoryEntry(14, moduleEnabled("profiles") ? Material.GOLD_INGOT : null,
+                        "Leaderboards", "Shared rankings for progression and achievements."),
+                new CategoryEntry(16, moduleEnabled("professions") ? Material.ANVIL : null,
+                        "Jobs & Professions", "Choose an active job and view profession levels and rewards."));
     }
 
     private void openWorldCategory(Player player) {
@@ -797,7 +807,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleCategoryClick(Player player, MenuPage page, int slot) {
-        if (slot == CATEGORY_BACK_SLOT) { openMain(player); return; }
+        if (java.util.Arrays.stream(CATEGORY_TAB_SLOTS).anyMatch(tab -> tab == slot)) {
+            openCategoryTab(player, slot);
+            return;
+        }
+        if (slot == CATEGORY_BACK_SLOT) { player.closeInventory(); return; }
         String unavailableReason = categoryEntryUnavailableReason(player, page, slot);
         if (unavailableReason != null) {
             player.sendMessage(legacy(NamedTextColor.YELLOW, "") + unavailableReason);
@@ -814,6 +828,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == 10) openSkills(player);
                 else if (slot == 12) openProgress(player);
                 else if (slot == 14) openLeaderboards(player, 0);
+                else if (slot == 16) openProfessions(player);
             }
             case WORLD_HUB -> {
                 if (slot == 10) openAdventure(player);
@@ -2985,12 +3000,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : "Current: " + service.activeJob(profile),
                 "Requires confirmation; profession XP is kept."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to the main menu."));
+                "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
     private void handleProfessionsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openMain(player); return; }
+        if (slot == BACK_SLOT) { openProgressionCategory(player); return; }
         if (slot == 25) {
             Inventory confirm = createInventory(MenuPage.PROFESSION_JOB_CONFIRM,
                     legacy(NamedTextColor.DARK_RED, "") + "Clear Active Job?");
@@ -3385,6 +3400,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private ItemStack button(Material material, String title, String... descriptions) {
+        // Grey stained glass is reserved for deliberately marked future
+        // features. Disabled or unavailable features are left genuinely empty.
+        if (material == null || material == Material.GRAY_STAINED_GLASS_PANE) return null;
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
