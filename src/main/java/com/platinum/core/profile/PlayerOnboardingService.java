@@ -73,6 +73,12 @@ public final class PlayerOnboardingService {
         return Objects.requireNonNull(profile, "profile").isOnboardingStepComplete("guide.skipped");
     }
 
+    /** Reopens the optional guide after an explicit skip. */
+    public boolean resume(PlayerProfile profile) {
+        Objects.requireNonNull(profile, "profile");
+        return profile.clearOnboardingStep("guide.skipped");
+    }
+
     public boolean isComplete(PlayerProfile profile) {
         Objects.requireNonNull(profile, "profile");
         return isSkipped(profile) || STEPS.stream()
