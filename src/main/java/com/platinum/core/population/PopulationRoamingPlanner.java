@@ -56,8 +56,10 @@ public final class PopulationRoamingPlanner {
         Objects.requireNonNull(regionAllows, "regionAllows");
         World world = location.getWorld();
         if (world == null || !world.isChunkLoaded(location.getBlockX() >> 4,
-                location.getBlockZ() >> 4) || !world.getWorldBorder().isInside(location)
-                || !regionAllows.test(location.clone())) {
+                location.getBlockZ() >> 4) || !world.getWorldBorder().isInside(location)) return false;
+        try {
+            if (!regionAllows.test(location.clone())) return false;
+        } catch (RuntimeException unavailable) {
             return false;
         }
 
