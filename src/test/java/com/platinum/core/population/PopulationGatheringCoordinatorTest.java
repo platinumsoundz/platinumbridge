@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class PopulationGatheringCoordinatorTest {
     @Test
     void candidateCapIsStrictlyBounded() {
-        assertDoesNotThrow(() -> new PopulationGatheringCoordinator(null, null, null, null, 1));
-        assertDoesNotThrow(() -> new PopulationGatheringCoordinator(null, null, null, null, 8));
+        assertThrows(NullPointerException.class,
+                () -> new PopulationGatheringCoordinator(null, null, null, null, 1));
+        assertThrows(NullPointerException.class,
+                () -> new PopulationGatheringCoordinator(null, null, null, null, 8));
         assertThrows(IllegalArgumentException.class,
                 () -> new PopulationGatheringCoordinator(null, null, null, null, 0));
         assertThrows(IllegalArgumentException.class,
