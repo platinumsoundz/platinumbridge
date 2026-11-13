@@ -15,6 +15,7 @@ class ProfessionProgressionServiceTest {
                 100L, 50L, 100, ProfessionProgressionService.DEFAULT_PROFESSIONS);
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         assertTrue(service.professions().contains("enchanting"));
+        assertTrue(service.professions().contains("woodcutter"));
         var change = service.award(profile, "enchanting", 3L);
         assertEquals(3L, change.after().totalExperience());
     }
