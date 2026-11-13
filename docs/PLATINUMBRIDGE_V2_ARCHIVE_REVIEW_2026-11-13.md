@@ -10,6 +10,21 @@
 
 The archive is a temporary preservation snapshot, not a second development line. Its unique feature work is transferred to the V2 planning backlog as candidates for audit and later implementation. It is **not** merged wholesale into V1. Keep the archive until this review is checked in and the owner has confirmed the branch cleanup can be completed; then retire it. The long-term repository target is one branch: `master`.
 
+## Important clarification — archive does not mean abandoned
+
+This review describes what was present on the historical archive snapshot at the time of comparison. It is not a decision to abandon Owner-requested features and it is not a statement that those capabilities are absent from the active working branch.
+
+A fresh source check on `feature/standalone-core` (2026-11-13) confirms:
+
+- `EquipmentMasteryModule` exists and is registered in the active plugin bootstrap; its menu/configuration path is present.
+- `GatheringChainService` exists and includes bounded tree-felling and connected-ore gathering paths.
+- The active configuration contains independent tree-felling and safe-vein-mining gates.
+- `ProfessionModule` and active configuration contain Woodcutter and Forager profession entries.
+
+These are therefore **existing active-source capabilities to reconcile and harden**, not features to reimplement from the archive. Their runtime behaviour, anti-farm persistence, protection-plugin compatibility, balance and acceptance remain unverified. Keep their feature rows in the main V1/V2 register and preserve the known archive limitations as acceptance requirements.
+
+The archive remains useful as historical evidence for unique changes and tests. Import only missing, reviewed improvements; do not wholesale merge the archive or relabel approved work as abandoned. See [V1 Core and Expansion Readiness Track](V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md).
+
 ## What the archive contains
 
 The branch is 99 commits ahead and 685 commits behind the reviewed master head, with 34 changed files in the compare response. It is heavily divergent, so a wholesale merge would risk reintroducing obsolete code and conflicting project history.
