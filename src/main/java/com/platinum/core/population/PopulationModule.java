@@ -54,6 +54,9 @@ public final class PopulationModule implements PlatinumModule {
         lifeDirectory = loadedLifeDirectory;
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
         movementAdapter = new PopulationMannequinMovementAdapter();
+        if (plugin.getConfig().getBoolean("core.population.enabled", false)) {
+            context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
+        }
     }
 
     @Override
