@@ -8,7 +8,8 @@ PlatinumBridge is one standalone Paper plugin JAR with modular internals, intend
 
 ## Current source of truth
 
-- [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md) — current first-pass feature-family classifications and source fixes.
+- [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md) — completed source-level family-row reconciliation.
+- [V2-01B Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md), [Source Package Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Module Dependency Recheck](PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md) — current source/config/route/capability/persistence/test evidence.
 
 0. [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md) — authoritative V1/V2 boundary, current branch state and source/verification status.
 
@@ -30,7 +31,7 @@ If older documents say implementation has not started, use the current branch ev
 - **Single development line:** continue on the repository's main/default branch after consolidation. Do not create a branch for each batch or feature. Make normal incremental commits on the same line. Create a temporary branch only when a genuinely isolated experiment or conflict-resolution requirement makes it necessary.
 - Keep V1/V2 as product roadmap stages, not separate long-lived development branches. Release versions are assigned separately when the Owner is ready to publish.
 
-- Continue on `master` unless the Owner explicitly changes the branch instruction. This closeout had explicit approval for safe historical branch merges; PR #3 and #4 were merged into their historical parent branches. Do not merge the active branch into `master` or perform future merges without explicit approval.
+- Continue on `feature/standalone-core` as the active development branch. `master` is retained as the legacy/reference branch, not the development target. Do not merge, rename or delete branches without explicit Owner approval.
 - GitHub repository is the source of truth; do not require the Owner to clone the project locally.
 - No SSH, shell access, local IDE setup or local clone is required from the Owner for normal code changes.
 - Do not merge to the default branch, create a public release, deploy, install on MineKeep, change live settings, alter live data or remove existing plugins without explicit approval.
@@ -47,11 +48,12 @@ If older documents say implementation has not started, use the current branch ev
 
 ## Current branch and verification
 
-**Current/default working branch:** `master`  
+**Current active development branch:** `feature/standalone-core`  
+**Legacy/reference branch:** `master`  
 **Latest source checkpoint before documentation closeout:** `4cd8cdde658d9d41387f0eccfba79786ae9e1603`  
 **Tracked source status:** active sequence B1–B41 complete (41/41); historical original B1–B39 complete (39/39); V2-08 B21–B41 complete (21/21). V1 is the initial Platinum Survival product generation, not a label for every numbered batch. This closes the tracked source batches, not every feature in the V2 catalogue.
 
-The active source contains 33 module registrations, plus substantial shared foundations. V2-01 Parts 1–9 are consolidated, but feature-row reconciliation remains open and is now the first V2 gate (V2-01B). V2-02C2 follows that audit.
+The active source contains 35 registered modules, 35 explicit module switches, 35 expected-default test rows and 47 declared permission nodes. V2-01B's 30-family source-row reconciliation is complete; the broader V2-01 audit remains open for deeper sub-feature, resource ownership, runtime event-adapter and Java/Bedrock evidence. Next source batch: V2-02C2 — server-profile preset model and read-only preview.
 
 No build/test/CI/Paper runtime/Java/Bedrock acceptance was performed during this closeout. The owner-run consolidated verification gate remains open. No live-server change, release or deployment is authorised.
 
