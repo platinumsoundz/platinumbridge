@@ -17,7 +17,7 @@ PlatinumBridge is a **universal modular Minecraft Paper gameplay platform**. Its
 
 The intended delivery is **one plugin JAR with internally separated modules**. This is an active development project, not a published or production-ready release. The Owner-approved V2 product catalogue, phased roadmap and Minecraft loop register are the current future-scope source of truth: [V2 Universal Platform Plan](docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md), [V2 Feature Register](docs/PLATINUMBRIDGE_V2_FEATURE_REGISTER.md), [V2 Phases and Batches](docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md), [V2 Minecraft Loop Reuse Register](docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md), and [V2 Checkpoint](docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md).
 
-> **Current status (2026-11-13):** The active tracked source sequence B1–B41 is complete (41/41); the historical original B1–B39 sequence is complete (39/39), and V2-08 B21–B41 is separately complete (21/21). V1 describes the initial Platinum Survival product generation, not every numbered batch. This is source completion, not release certification: feature-row reconciliation, builds/tests, disposable Paper, Java and Bedrock acceptance remain open. Main development branch: `master` (the repository default). The current V2 task is **V2-01B — feature-row and evidence reconciliation**; V2-02C2 preset preview follows after the full audit exit criteria are met. See [V1 Closeout and V2 Handover](docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [V2-01B Feature Reconciliation](docs/PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md), [Active Work](docs/ACTIVE_WORK.md) and [Release Readiness](docs/RELEASE_READINESS.md).
+> **Current status (2026-11-13):** The tracked B1–B41 source sequence is complete (41/41), and the focused CORE-05 through CORE-12 source/documentation pass is now closed on `feature/standalone-core`. `master` is preserved as the legacy/reference branch; it is not the active development target. The CORE pass adds the persistence/recovery matrix, permission cross-reference, configuration hardening, UI localization foundation, setup approval review, optional onboarding/profile transfer, API/content contract and release compatibility evidence. This is still **not release certification**: builds, tests, CI, JAR inspection, Paper startup, persistence drills and Java/Bedrock acceptance have not been run. Release status remains NOT READY. See [V1 Core and Expansion Readiness Track](docs/V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md), [V1 Closeout and V2 Handover](docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [Active Work](docs/ACTIVE_WORK.md) and [Release Readiness](docs/RELEASE_READINESS.md).
 
 ---
 
@@ -31,7 +31,7 @@ The intended delivery is **one plugin JAR with internally separated modules**. T
 | Delivery | One PlatinumBridge plugin JAR |
 | Primary player interface | Nether Star menu and shared GUI framework |
 | Development source of truth | Private GitHub repository |
-| Main development branch | `master` (default branch; one continuous development line) |
+| Main development branch | `feature/standalone-core` (active); `master` retained as legacy/reference |
 | First target | Platinum Survival |
 | Deferred scope | The 5 Sleeves is on hold and excluded from the V2 universal roadmap |
 | Client support | Java first, Bedrock through the host's Geyser/Floodgate route and platform-specific presentation where required |
@@ -58,7 +58,8 @@ The roadmap is broader than the current implementation. A feature appearing in a
 
 ## Start here
 
-- [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md) — first V2 feature-family status matrix, confirmed source fixes and exact implementation order.
+- [V1 Core and Expansion Readiness Track](docs/V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md) — current CORE-05 through CORE-12 source closeout and verification gates.
+- [CORE-05–12 closeout](docs/CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md) — persistence/recovery matrix; the linked readiness track contains the remaining core reports.
 
 - [Ecosystem alignment](docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md) — SmartHub remains optional; PlatinumBridge is independently owned and operated.
 
