@@ -83,47 +83,10 @@ public final class AdventureModule implements PlatinumModule, Listener {
         activeActivityEndsAt = 0L;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onTame(EntityTameEvent event) {
-        if (!enabled("pets.enabled") || !(event.getOwner() instanceof Player owner)
-                || !(event.getEntity() instanceof Tameable tameable)) return;
-        int limit = CompanionRosterRules.clampLimit(
-                plugin.getConfig().getInt("core.adventure.pets.maximum-per-player", 3));
-        PlayerProfile profile = null;
-        long previousActive = 0L, previousTamed = 0L;
-        java.util.UUID instanceId = null;
-        try {
-            profile = profile(owner);
-            previousActive = profile.longStatistic("adventure.pets.active");
-            previousTamed = profile.longStatistic("adventure.pets.tamed");
-            int recordedActive = CompanionRoster.activeCount(profile);
-            if (recordedActive >= limit || previousActive >= limit) {
-                event.setCancelled(true);
-                owner.sendMessage(Component.text("Your companion limit is " + limit + ". Sneak-interact with a companion while holding shears to release it from your Platinum roster.", NamedTextColor.RED));
-                return;
-            }
-            var instance = CompanionRoster.register(profile, tameable.getUniqueId(),
-                    tameable.getType().name(), limit);
-            instanceId = instance.instanceId();
-            profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
-            profile.setLongStatistic("adventure.pets.tamed", previousTamed + 1L);
-            save(owner, profile);
-            var data = tameable.getPersistentDataContainer();
-            data.set(petKey, PersistentDataType.BYTE, (byte) 1);
-            data.set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
-            data.set(petInstanceKey, PersistentDataType.STRING, instanceId.toString());
-            data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE, 1.0D);
-            owner.sendMessage(Component.text("Companion registered in your saved roster. Sneak-interact with shears to release it.", NamedTextColor.GREEN));
-        } catch (RuntimeException failure) {
-            if (profile != null) {
-                if (instanceId != null) CompanionRoster.remove(profile, instanceId);
-                profile.setLongStatistic("adventure.pets.active", previousActive);
-                profile.setLongStatistic("adventure.pets.tamed", previousTamed);
-            }
-            event.setCancelled(true);
-            plugin.getLogger().warning("Companion ownership could not be saved; taming was cancelled: " + failure.getMessage());
-        }
-    }
+    // Wild creature taming remains vanilla behaviour and does not automatically
+    // create a Platinum companion. CP-02 acquisition is through the explicit
+    // recruitment, rescue, achievement, quest, exploration, event or marketplace
+    // routes represented by CompanionCatalogue and CompanionAcquisitionSource.
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onTameFinalized(EntityTameEvent event) {
