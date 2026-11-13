@@ -119,10 +119,23 @@ public final class ServerSetupConfigurationWriter {
                 throw new IllegalArgumentException("Setup coordinate must be numeric: " + path, invalid);
             }
         }
-        if (path.equals("core.spawn-village.mode")
-                || path.equals("core.spawn-village.respawn-mode")
-                || path.equals("core.spawn-village.spawn-location.world")) {
-            return value;
+        if (path.equals("core.spawn-village.mode")) {
+            try {
+                return com.platinum.core.spawn.SpawnMode.valueOf(
+                        value.trim().toUpperCase(java.util.Locale.ROOT)).name();
+            } catch (IllegalArgumentException invalid) {
+                throw new IllegalArgumentException("Unsupported spawn mode: " + value, invalid);
+            }
+        }
+        if (path.equals("core.spawn-village.respawn-mode")) {
+            String normalized = value.trim().toUpperCase(java.util.Locale.ROOT);
+            if (!normalized.equals("WORLD_DEFAULT") && !normalized.equals("SERVER_SPAWN")) {
+                throw new IllegalArgumentException("Unsupported respawn mode: " + value);
+            }
+            return normalized;
+        }
+        if (path.equals("core.spawn-village.spawn-location.world")) {
+            return value.trim();
         }
         throw new IllegalArgumentException("No safe value converter exists for setup setting: " + path);
     }
