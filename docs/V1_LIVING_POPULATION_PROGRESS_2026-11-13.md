@@ -205,3 +205,11 @@ The approved V2 plan identifies direct overlap rather than unrelated scope to pu
 - **Creature collection/progression:** existing companion roster/progression and bestiary foundations are reused; no separate creature XP, currency or reward system is being introduced.
 
 Only reusable foundations are being implemented now. V2 service actions, faction reputation, territory control, settlement economy, quest rewards and marketplace integrations remain in their own future batches so we do not create duplicate systems or bypass existing permission/protection/transaction services.
+
+## Command naming correction (2026-11-13)
+
+- Added the standalone /population command root for Living Population. Its status, create and spawn subcommands no longer require the /platinum population prefix.
+- Registered /population to the existing permission-checked population handler; the plugin-namespaced form will also be available from the plugin command registry.
+- Registered /platinum:menu as a short explicit namespace alias for the existing menu command. It does not replace another plugin's command if that namespace is already occupied.
+- The plugin descriptor is still named platinum-core-v1 at this checkpoint. Renaming it to platinum-core is held for a persistent-data namespace compatibility audit: Bukkit keys created from the plugin object inherit the plugin name, and changing that name without preserving or migrating those keys could make existing saved item/entity metadata unreadable. The target remains platinum-core, with /platinum:menu as the preferred short entry point and /platinum-core:menu as the automatic plugin namespace.
+- No builds, tests, compilation, CI, deployment or server changes were performed.
