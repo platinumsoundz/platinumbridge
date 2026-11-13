@@ -493,6 +493,9 @@ public final class PlayerProfileStore {
             throw new IOException("Profile export snapshot failed UUID/schema validation.");
         }
         if (Files.exists(destination, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.size(destination) > MAX_FILE_BYTES) {
+                throw new IOException("Existing profile export exceeds the 16 MiB limit.");
+            }
             byte[] existingExport = Files.readAllBytes(destination);
             if (!isValidProfileSnapshot(existingExport, playerId)) {
                 throw new IOException("Existing profile export is damaged; refusing to overwrite it.");
