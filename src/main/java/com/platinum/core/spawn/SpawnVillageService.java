@@ -218,11 +218,14 @@ public final class SpawnVillageService implements Listener {
     }
     public int pendingChanges(UUID playerId) { return sessionChanges.getOrDefault(playerId,List.of()).size(); }
     public String regionSummary(){Bounds b=bounds();return b==null?"Not configured":b.world().getName()+" | X "+b.minX()+".."+b.maxX()+" | Y "+b.minY()+".."+b.maxY()+" | Z "+b.minZ()+".."+b.maxZ();}
+    /**
+     * Saves the server arrival point independently of the optional village-builder region.
+     * The spawn must still be inside the world border, in an already-loaded chunk,
+     * and have a safe floor plus two clear blocks above it.
+     */
     public Result setServerSpawn(Player actor){
-        if(!enabled())return new Result(false,"Spawn village tools are disabled.",0);
         if(!plugin.getCapabilityService().allows(actor,"developer.spawn.edit"))return new Result(false,"Developer permission is required.",0);
-        Bounds region=bounds();if(region==null||!region.contains(actor.getLocation()))return new Result(false,"Stand inside the configured spawn-village region first.",0);
-        Location l=actor.getLocation();if(!safeSpawnLocation(l))return new Result(false,"Choose a safe arrival point with solid ground and two clear blocks above it.",0);
+        Location l=actor.getLocation();if(!safeSpawnLocation(l))return new Result(false,"Choose a safe arrival point in a loaded chunk, with solid ground and two clear blocks above it.",0);
         String path="core.spawn-village.spawn-location.";
         Map<String,Object> previous=new HashMap<>();
         for(String key:List.of("world","x","y","z","yaw","pitch"))previous.put(key,plugin.getConfig().get(path+key));
@@ -235,14 +238,15 @@ public final class SpawnVillageService implements Listener {
         return new Result(true,"Server spawn saved at your current location.",0);
     }
     public boolean teleportToSpawn(Player player){
-        if(!enabled())return false;
-        String path="core.spawn-village.spawn-location.";World world=Bukkit.getWorld(plugin.getConfig().getString(path+"world",""));
-        if(world==null||!plugin.getConfig().contains(path+"x"))return false;
-        Bounds region=bounds();if(region==null)return false;
+        String path="core.spawn-village.spawn-location.";
+        String worldName=plugin.getConfig().getString(path+"world","");
+        if(!SpawnVillageSafetyRules.hasConfiguredSpawn(worldName,plugin.getConfig().contains(path+"x")))return false;
+        World world=Bukkit.getWorld(worldName);
+        if(world==null)return false;
         Location target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
                 plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
                 (float)plugin.getConfig().getDouble(path+"pitch"));
-        if(!region.contains(target)||!safeSpawnLocation(target))return false;
+        if(!safeSpawnLocation(target))return false;
         return plugin.getTeleportCountdownService().begin(player, target,
                 "§aYou arrived at the Platinum Survival hub.",
                 () -> safeSpawnLocation(target), null);
