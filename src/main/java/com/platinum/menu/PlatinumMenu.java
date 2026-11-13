@@ -419,7 +419,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (entries.isEmpty()) inventory.setItem(22, button(Material.LIME_DYE,
                 legacy(NamedTextColor.GREEN, "") + "No matching diagnostics", "No conditions match this search."));
         if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Platinum menu"));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Developer & Admin"));
         if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
         player.openInventory(inventory);
     }
@@ -887,7 +887,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         : "Vehicle storage is unavailable while the garage is disabled.",
                 "The cart must be in the same loaded world.",
                 "No teleporting or chunk loading is performed."));
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to World & Adventure."));
         player.openInventory(inventory);
     }
 
@@ -1799,7 +1799,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
     private void handleSpawnVillageClick(Player player,int confirm,int slot){
         if(!moduleEnabled("spawn-village")||!plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){openDeveloperCentre(player);return;}
-        if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){openMain(player);return;}
+        if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){openDeveloperCentre(player);return;}
         var service=plugin.getSpawnVillageModule().service();
         if(slot==26){openDeveloperCentre(player);return;}
         com.platinum.core.spawn.SpawnVillageService.Result result=null;
@@ -2354,7 +2354,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleAdventureSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
-        if (slot == 26) { openAdventure(player); return; }
+        if (slot == 26) { openRpgWorldSettings(player); return; }
         for (int i = 0; i < ADVENTURE_SETTING_SLOTS.length; i++) {
             if (ADVENTURE_SETTING_SLOTS[i] != slot) continue;
             String path = ADVENTURE_SETTING_PATHS[i];
@@ -2428,7 +2428,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Platinum level: " + overall, "Agility level: " + agilityRequired,
                     "Use your normal jump/sneak controls in-game."));
         }
-        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to World & Adventure."));
         player.openInventory(inventory);
     }
 
@@ -2452,7 +2452,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Track the nearest hostile mob with a personal boss bar.",
                 "Includes rank, level and current health.",
                 "This setting affects only your own display."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Settings & Help."));
         player.openInventory(inventory);
     }
 
@@ -2515,7 +2515,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(22, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "No visible players yet",
                     "Players must be online and have leaderboard visibility enabled."));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your profile."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
@@ -2685,7 +2685,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Respec Build",
                 "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
                 "Requires a separate confirmation."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your profile."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
     }
 
@@ -2797,7 +2797,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
                     legacy(NamedTextColor.AQUA, "") + "Click for skill details"));
         }
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
@@ -3107,7 +3107,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 !eventsEnabled ? legacy(NamedTextColor.RED, "") + "Disabled by server configuration."
                         : acidRain ? legacy(NamedTextColor.RED, "") + "ACTIVE • Take shelter immediately"
                         : legacy(NamedTextColor.GRAY, "") + "Inactive • Shelter protects you during storms."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
     }
 
@@ -3141,7 +3141,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         inventory.setItem(13, button(Material.EXPERIENCE_BOTTLE,
                 legacy(NamedTextColor.GOLD, "") + "Your Progress", lore.toArray(String[]::new)));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to Skills & Progression."));
         player.openInventory(inventory);
     }
 
@@ -3171,7 +3171,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         inventory.setItem(UNEQUIP_SLOT, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Unequip Sleeve",
                 "Remove your currently equipped Sleeve."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
     }
 
@@ -3378,7 +3378,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (start + 36 < online.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
         inventory.setItem(47, button(Material.WRITABLE_BOOK, legacy(NamedTextColor.GOLD, "") + "My Sent Requests",
                 "Review or cancel invitations you have sent."));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Community."));
         viewer.openInventory(inventory);
     }
 
@@ -3428,7 +3428,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "New invitations will appear here."));
         if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
         if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Community."));
         player.openInventory(inventory);
     }
 
@@ -3563,7 +3563,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
         if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Platinum"));
+        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Economy & Trading"));
         inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Marketplace",
                 "Browse active player listings.",
                 "Purchases reserve the listing and use one atomic economy transfer.",
@@ -3662,7 +3662,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "World: " + record.worldName()));
                 if (slot == 17 || slot == 26 || slot == 35 || slot == 44) slot += 2;
             }
-            inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Platinum"));
+            inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to World & Adventure"));
             player.openInventory(inventory);
         } catch (RuntimeException unavailable) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "The World Atlas could not be opened. Your saved data was not changed.");
