@@ -12,12 +12,15 @@ class PopulationFeatureFlagsTest {
         yaml.set("enabled", false);
         yaml.set("features.spawning", true);
         yaml.set("features.combat", true);
+        yaml.set("features.respawning", true);
+        yaml.set("features.respawning", true);
 
         PopulationFeatureFlags flags = PopulationFeatureFlags.from(yaml);
 
         assertFalse(flags.enabled());
         assertFalse(flags.spawning());
         assertFalse(flags.combat());
+        assertFalse(flags.respawning());
         assertFalse(flags.isFeatureEnabled("spawning"));
     }
 
@@ -34,6 +37,7 @@ class PopulationFeatureFlagsTest {
         assertTrue(flags.isFeatureEnabled("spawning"));
         assertFalse(flags.isFeatureEnabled("roaming"));
         assertTrue(flags.isFeatureEnabled("combat"));
+        assertTrue(flags.isFeatureEnabled("respawning"));
         assertFalse(flags.isFeatureEnabled("gathering"));
     }
 }
