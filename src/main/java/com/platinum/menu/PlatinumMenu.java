@@ -2974,7 +2974,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
                     legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
                     legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession, 1.0D),
-                    legacy(NamedTextColor.GRAY, "") + "Daily cap: $" + plugin.getConfig().getDouble("core.professions.money-daily-caps." + profession, 0.0D),
+                    legacy(NamedTextColor.GRAY, "") + "Daily cap: $" + plugin.getConfig().getDouble("core.professions.money-daily-caps." + profession, 100.0D),
                     progressBar(snapshot.percentComplete()),
                     snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
                             : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
