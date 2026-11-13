@@ -165,6 +165,19 @@ public final class PopulationLoadedEntityIndex implements Listener {
     public int size() { return entities.size(); }
     public int queuedChunkCount() { return initialChunks.size(); }
 
+    /** True only when both the world and destination chunk remain below their configured caps. */
+    public boolean hasCapacity(org.bukkit.Location location) {
+        if (location == null || location.getWorld() == null
+                || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4,
+                location.getBlockZ() >> 4)) return false;
+        UUID worldId = location.getWorld().getUID();
+        if (countsByWorld.getOrDefault(worldId, 0) >= maximumPerWorld) return false;
+        ChunkKey key = key(location.getWorld(), location.getBlockX() >> 4,
+                location.getBlockZ() >> 4);
+        Set<UUID> members = byChunk.get(key);
+        return members == null || members.size() < maximumPerChunk;
+    }
+
     public void clear() {
         entities.clear();
         byChunk.clear();
