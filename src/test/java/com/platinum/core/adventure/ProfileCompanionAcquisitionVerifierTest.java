@@ -27,8 +27,8 @@ class ProfileCompanionAcquisitionVerifierTest {
         profile.setLongStatistic("adventure.biomes.deep_dark", 1L);
         assertTrue(verifier.verify(profile, wolf, evidence(CompanionAcquisitionSource.EXPLORATION,
                 "deep_dark", "deep_dark")));
-        assertFalse(verifier.verify(profile, wolf, evidence(CompanionAcquisitionSource.EXPLORATION,
-                "../deep_dark", "../deep_dark")));
+        assertThrows(IllegalArgumentException.class, () -> evidence(
+                CompanionAcquisitionSource.EXPLORATION, "../deep_dark", "../deep_dark"));
     }
 
     @Test
