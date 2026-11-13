@@ -1,9 +1,20 @@
 # V1 Command Register and Interaction Standard
 
 **Date:** 2026-11-13  
-**Status:** Owner-approved direction; inventory baseline recorded, standalone aliases and NPC bindings not yet implemented  
+**Status:** CMD-01 command-root source changes implemented (unverified); full command catalogue and plugin identity migration remain open  
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Branch:** `master`
+
+## CMD-01 source checkpoint — 2026-11-13
+
+- `/population` is a declared root command routed to the existing population handler; the `/platinum population` path remains available.
+- `/menu` remains the ordinary menu command. `/platinum:menu` is registered as the preferred short namespaced alias, with collision detection rather than overwriting another plugin's command.
+- `/grave` and `/tombstones` are declared roots and share the same tombstone command handler.
+- Command handlers remain shared; aliases do not duplicate gameplay logic.
+- The plugin descriptor still says `platinum-core-v1`. Renaming it to `platinum-core` is not yet safe to claim complete: plugin-derived persistent-data namespaces and the existing plugin data-folder migration must be audited and preserved first. This is a compatibility task, not a reason to change existing player/world data blindly.
+- Other short roots in the larger register remain planned until each has a real handler, permission mapping, tab completion and source acceptance.
+- NPC action binding remains a separate later feature; this batch does not execute arbitrary commands from NPC clicks.
+- No build, tests, CI, server or deployment action was performed.
 
 ## Owner-approved command direction
 
