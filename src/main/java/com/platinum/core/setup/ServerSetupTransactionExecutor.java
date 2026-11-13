@@ -86,7 +86,7 @@ public final class ServerSetupTransactionExecutor {
             state = ServerSetupTransactionCoordinator.begin(owner.ownerId(),
                     plan.previewFingerprint(), original.snapshot().snapshotFingerprint(),
                     original.sourceSha256(), now);
-            writeJournal(state, candidateSha, "", "");
+            writeJournal(state, candidateSha, null, null);
 
             backupFile = backups.createBackup(original);
             backup = backups.readVerified(backupFile);
