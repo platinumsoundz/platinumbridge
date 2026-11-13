@@ -3,6 +3,9 @@ package com.platinum.core.marketplace;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import com.platinum.test.MockBukkitExtension;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -13,6 +16,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(MockBukkitExtension.class)
 class MarketplaceLedgerTest {
     @TempDir Path temporaryDirectory;
 
