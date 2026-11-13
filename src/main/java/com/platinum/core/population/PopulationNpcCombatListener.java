@@ -35,8 +35,10 @@ public final class PopulationNpcCombatListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
-            if (event.getDamager() instanceof Player
-                    && identity.role() != PopulationNpcIdentity.Role.HOSTILE) {
+            boolean playerAttack = event.getDamager() instanceof Player
+                    || (event.getDamager() instanceof org.bukkit.entity.Projectile projectile
+                    && projectile.getShooter() instanceof Player);
+            if (playerAttack && identity.role() != PopulationNpcIdentity.Role.HOSTILE) {
                 event.setCancelled(true);
                 return;
             }
