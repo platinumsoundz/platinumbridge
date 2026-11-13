@@ -55,12 +55,14 @@ class ServerSetupDurableConfigWriterTest {
         candidate.loadFromString(new String(capture.sourceBytes(), StandardCharsets.UTF_8));
         ServerSetupConfigurationWriter.applyToCandidate(candidate, prepared.preparedWrite(), NOW + 2);
         byte[] serialized = candidate.saveToString().getBytes(StandardCharsets.UTF_8);
+        var backupStore = new ServerSetupConfigBackupStore(directory.resolve("backups"));
+        Path backupFile = backupStore.createBackup(capture);
         var gate = new ServerSetupFinalExecutionGate.Result(true, List.of(), OWNER,
                 plan.previewFingerprint(), snapshot.snapshotFingerprint(), capture.sourceSha256(),
-                "setup-config-test.backup", capture.sourceSha256());
+                backupFile.getFileName().toString(), capture.sourceSha256());
 
         var saved = ServerSetupDurableConfigWriter.save(capture, gate,
-                prepared.preparedWrite(), serialized, this::parse, NOW + 3);
+                prepared.preparedWrite(), backupStore, backupFile, serialized, this::parse, NOW + 3);
 
         assertEquals(sha256(original), saved.previousSha256());
         assertEquals(sha256(serialized), saved.writtenSha256());
@@ -82,12 +84,15 @@ class ServerSetupDurableConfigWriterTest {
         byte[] changed = (new String(capture.sourceBytes(), StandardCharsets.UTF_8) + "# external edit\n")
                 .getBytes(StandardCharsets.UTF_8);
         Files.write(configFile, changed);
+        var backupStore = new ServerSetupConfigBackupStore(directory.resolve("backups"));
+        Path backupFile = backupStore.createBackup(capture);
         var gate = new ServerSetupFinalExecutionGate.Result(true, List.of(), OWNER,
                 noOp.previewFingerprint(), snapshot.snapshotFingerprint(), capture.sourceSha256(),
-                "setup-config-test.backup", capture.sourceSha256());
+                backupFile.getFileName().toString(), capture.sourceSha256());
 
         assertThrows(java.io.IOException.class, () -> ServerSetupDurableConfigWriter.save(
-                capture, gate, prepared.preparedWrite(), changed, this::parse, NOW + 2));
+                capture, gate, prepared.preparedWrite(), backupStore, backupFile,
+                changed, this::parse, NOW + 2));
         assertArrayEquals(changed, Files.readAllBytes(configFile));
     }
 
@@ -103,12 +108,15 @@ class ServerSetupDurableConfigWriterTest {
                 new ServerSetupApprovalSet(List.of()), OWNER, NOW + 1);
         byte[] altered = (new String(capture.sourceBytes(), StandardCharsets.UTF_8)
                 .replace("WORLD_SPAWN", "CUSTOM")).getBytes(StandardCharsets.UTF_8);
+        var backupStore = new ServerSetupConfigBackupStore(directory.resolve("backups"));
+        Path backupFile = backupStore.createBackup(capture);
         var gate = new ServerSetupFinalExecutionGate.Result(true, List.of(), OWNER,
                 noOp.previewFingerprint(), snapshot.snapshotFingerprint(), capture.sourceSha256(),
-                "setup-config-test.backup", capture.sourceSha256());
+                backupFile.getFileName().toString(), capture.sourceSha256());
 
         assertThrows(java.io.IOException.class, () -> ServerSetupDurableConfigWriter.save(
-                capture, gate, prepared.preparedWrite(), altered, this::parse, NOW + 2));
+                capture, gate, prepared.preparedWrite(), backupStore, backupFile,
+                altered, this::parse, NOW + 2));
         assertArrayEquals(capture.sourceBytes(), Files.readAllBytes(configFile));
     }
 
