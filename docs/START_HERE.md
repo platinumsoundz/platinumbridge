@@ -44,7 +44,7 @@ If older documents say implementation has not started, use the current branch ev
 
 **Current working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Latest source checkpoint before documentation closeout:** `4cd8cdde658d9d41387f0eccfba79786ae9e1603`  
-**Tracked source status:** B1–B41 complete (41/41); V2-08 B21–B41 complete (21/21). This closes the tracked source batches, not every feature in the V2 catalogue.
+**Tracked source status:** active sequence B1–B41 complete (41/41); historical original B1–B39 complete (39/39); V2-08 B21–B41 complete (21/21). V1 is the initial Platinum Survival product generation, not a label for every numbered batch. This closes the tracked source batches, not every feature in the V2 catalogue.
 
 The active source contains 33 module registrations, plus substantial shared foundations. V2-01 Parts 1–9 are consolidated, but feature-row reconciliation remains open and is now the first V2 gate (V2-01B). V2-02C2 follows that audit.
 
