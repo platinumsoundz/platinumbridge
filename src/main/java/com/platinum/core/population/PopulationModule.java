@@ -19,6 +19,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationBehaviourDirectory behaviourDirectory;
     private PopulationMannequinMovementAdapter movementAdapter;
     private PopulationNpcLifeDirectory lifeDirectory;
+    private PopulationNpcInventoryDirectory inventoryDirectory;
 
     @Override
     public String id() {
@@ -49,9 +50,13 @@ public final class PopulationModule implements PlatinumModule {
         PopulationNpcLifeDirectory loadedLifeDirectory = new PopulationNpcLifeDirectory(
                 new PopulationNpcLifeRepository(plugin), loadedDirectory);
         loadedLifeDirectory.load();
+        PopulationNpcInventoryDirectory loadedInventoryDirectory = new PopulationNpcInventoryDirectory(
+                new PopulationNpcInventoryRepository(plugin), loadedDirectory);
+        loadedInventoryDirectory.load();
         directory = loadedDirectory;
         behaviourDirectory = loadedBehaviourDirectory;
         lifeDirectory = loadedLifeDirectory;
+        inventoryDirectory = loadedInventoryDirectory;
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
         movementAdapter = new PopulationMannequinMovementAdapter();
         if (plugin.getConfig().getBoolean("core.population.enabled", false)) {
@@ -66,6 +71,7 @@ public final class PopulationModule implements PlatinumModule {
         entityAdapter = null;
         movementAdapter = null;
         lifeDirectory = null;
+        inventoryDirectory = null;
     }
 
     public PopulationNpcDirectory directory() {
@@ -84,6 +90,14 @@ public final class PopulationModule implements PlatinumModule {
     }
 
 
+
+
+    public PopulationNpcInventoryDirectory inventoryDirectory() {
+        if (inventoryDirectory == null) {
+            throw new IllegalStateException("Living Population inventory directory is not initialized.");
+        }
+        return inventoryDirectory;
+    }
 
     public PopulationNpcLifeDirectory lifeDirectory() {
         if (lifeDirectory == null) {
