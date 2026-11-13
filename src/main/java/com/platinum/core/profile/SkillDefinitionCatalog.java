@@ -49,12 +49,9 @@ public final class SkillDefinitionCatalog {
                     throw new IllegalArgumentException("Invalid skill category for " + id + ".", invalid);
                 }
             }
-            long base = section == null ? sharedBase
-                    : Math.max(1L, section.getLong("base-xp-per-level", sharedBase));
-            long increment = section == null ? sharedIncrement
-                    : Math.max(0L, section.getLong("increment-per-level", sharedIncrement));
-            int maximum = section == null ? sharedMaximum
-                    : Math.max(1, section.getInt("maximum-level", sharedMaximum));
+            long base = section == null ? sharedBase : section.getLong("base-xp-per-level", sharedBase);
+            long increment = section == null ? sharedIncrement : section.getLong("increment-per-level", sharedIncrement);
+            int maximum = section == null ? sharedMaximum : section.getInt("maximum-level", sharedMaximum);
             Set<String> attributes = section == null || !section.contains("linked-attributes")
                     ? defaults.linkedAttributes()
                     : new LinkedHashSet<>(section.getStringList("linked-attributes"));
@@ -67,6 +64,15 @@ public final class SkillDefinitionCatalog {
             definitions.put(id, definition);
         }
         if (definitions.isEmpty()) throw new IllegalArgumentException("The skill catalogue must not be empty.");
+        ConfigurationSection configuredDefinitions = config.getConfigurationSection("core.skills.definitions");
+        if (configuredDefinitions != null) {
+            for (String configuredId : configuredDefinitions.getKeys(false)) {
+                String id = SkillDefinition.normalizeId(configuredId);
+                if (!definitions.containsKey(id)) {
+                    throw new IllegalArgumentException("Skill definition is not present in core.skills.catalogue: " + id);
+                }
+            }
+        }
         return new SkillDefinitionCatalog(definitions);
     }
 
