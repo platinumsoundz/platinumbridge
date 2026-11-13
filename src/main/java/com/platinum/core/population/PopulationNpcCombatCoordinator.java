@@ -109,9 +109,8 @@ public final class PopulationNpcCombatCoordinator {
             }
         }
         cursor = (start + Math.max(1, visited)) % snapshot.size();
-        if (lastAttackTick.size() > PopulationNpcRepository.MAX_NPCS) {
-            lastAttackTick.keySet().removeIf(id -> npcs.find(id).isEmpty());
-        }
+        lastAttackTick.keySet().removeIf(id -> npcs.find(id).isEmpty());
+        pursuing.removeIf(id -> npcs.find(id).isEmpty());
         return new TickResult(inspected, pursuing, attacks, blocked, skipped);
     }
 
