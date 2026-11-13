@@ -153,10 +153,12 @@ public final class MovementAbilityModule implements PlatinumModule {
     private void doubleJump(Player player) {
         double base = plugin.getConfig().getDouble("mechanics.double-jump.base-height", 0.6D);
         double height = Math.min(1.05D, base + agility(player, 1.0D) * 0.006D);
-        if (grantedDoubleJumpFlight.contains(player.getUniqueId())) {
+        if (grantedDoubleJumpFlight.remove(player.getUniqueId())) {
+            player.setFlying(false);
             player.setAllowFlight(false);
+        } else {
+            player.setFlying(false);
         }
-        player.setFlying(false);
         Vector velocity = player.getVelocity();
         velocity.setY(Math.max(velocity.getY(), height));
         player.setVelocity(velocity);
@@ -363,7 +365,10 @@ public final class MovementAbilityModule implements PlatinumModule {
 
         private void syncDoubleJumpFlight(Player player) {
             UUID id = player.getUniqueId();
-            boolean eligible = isAbilityEnabled("double_jump") && isSurvivalPlayer(player)
+            int requiredAgility = Math.max(1,
+                    plugin.getConfig().getInt("core.movement.unlocks.double-jump", 1));
+            boolean unlocked = agility(player, 1.0D) >= requiredAgility;
+            boolean eligible = isAbilityEnabled("double_jump") && unlocked && isSurvivalPlayer(player)
                     && !player.isInsideVehicle() && !player.isGliding();
             if (eligible && isGrounded(player) && !player.getAllowFlight()) {
                 player.setAllowFlight(true);
@@ -390,10 +395,16 @@ public final class MovementAbilityModule implements PlatinumModule {
             if (!isAbilityEnabled("double_jump") || !isSurvivalPlayer(player)) return;
             event.setCancelled(true);
             AbilityResult result = abilities.activate(player, "double_jump");
-            if (result == AbilityResult.LOCKED) {
-                showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("Double jump unlocks at a higher Platinum level."), 45, 40L);
-            } else if (result == AbilityResult.REQUIREMENTS_NOT_MET) {
-                showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("Not enough stamina to double jump."), 45, 40L);
+            if (result == AbilityResult.LOCKED || result == AbilityResult.REQUIREMENTS_NOT_MET) {
+                if (grantedDoubleJumpFlight.remove(player.getUniqueId())) {
+                    player.setFlying(false);
+                    player.setAllowFlight(false);
+                }
+                if (result == AbilityResult.LOCKED) {
+                    showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("Double jump unlocks at a higher Platinum level."), 45, 40L);
+                } else {
+                    showActionBar(player, "movement-feedback", net.kyori.adventure.text.Component.text("Not enough stamina to double jump."), 45, 40L);
+                }
             }
         }
 
