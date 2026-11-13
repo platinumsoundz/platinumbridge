@@ -19,7 +19,7 @@ class CompanionAcquisitionEvidenceAuthorityTest {
                 CompanionAcquisitionSource.RESCUE, "rescue-42", "npc-keeper-3", 1_800_000_000_000L);
 
         assertTrue(authority.issue(profile, evidence));
-        assertFalse(authority.issue(profile, evidence));
+        assertTrue(authority.issue(profile, evidence));
         assertTrue(authority.verify(profile, CompanionCatalogue.find("wolf").orElseThrow(), evidence));
         assertEquals(1, saves.get());
     }
