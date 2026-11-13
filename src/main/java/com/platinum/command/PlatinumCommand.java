@@ -1281,6 +1281,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
 
+        if (!ServerSetupProfile.isRecognizedInput(args[2])) {
+            sender.sendMessage(LEGACY_RED + "Unknown setup profile. Choose survival, rpg, town-community, mini-games or custom.");
+            return;
+        }
+
         try {
             ServerSetupProfile profile = ServerSetupProfile.fromInput(args[2]);
             ServerSetupSnapshot snapshot = ServerSetupSnapshotReader.capture(plugin.getConfig());
