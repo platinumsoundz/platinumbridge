@@ -58,7 +58,7 @@ public final class ServerSetupTransactionReconciler {
             ServerSetupAuditStore.AuditRecord expected =
                     ServerSetupTransactionAuditor.terminalRecord(state, nowEpochMillis);
             List<ServerSetupAuditStore.AuditRecord> existing = audit.load();
-            String transactionMarker = "transaction=" + record.transactionId() + "; phase=" + record.phase() + ";";
+            String transactionMarker = "transaction=" + record.transactionId() + ";";
             ServerSetupAuditStore.AuditRecord matching = null;
             for (ServerSetupAuditStore.AuditRecord candidate : existing) {
                 if (!candidate.detail().contains(transactionMarker)) continue;
