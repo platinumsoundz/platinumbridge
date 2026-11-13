@@ -139,8 +139,15 @@ public final class PopulationLoadedEntityIndex implements Listener {
             }
             ChunkKey currentChunk = key(mannequin.getWorld(), mannequin.getLocation().getBlockX() >> 4,
                     mannequin.getLocation().getBlockZ() >> 4);
-            ChunkKey previousChunk = entityChunks.put(entry.getKey(), currentChunk);
+            ChunkKey previousChunk = entityChunks.get(entry.getKey());
             if (!currentChunk.equals(previousChunk)) {
+                Set<UUID> destinationMembers = byChunk.get(currentChunk);
+                if (destinationMembers != null && destinationMembers.size() >= maximumPerChunk) {
+                    iterator.remove();
+                    removeIndexedMetadata(entry.getKey());
+                    continue;
+                }
+                entityChunks.put(entry.getKey(), currentChunk);
                 if (previousChunk != null) {
                     Set<UUID> previousMembers = byChunk.get(previousChunk);
                     if (previousMembers != null) {
@@ -194,6 +201,18 @@ public final class PopulationLoadedEntityIndex implements Listener {
         countsByWorld.put(worldId, count + 1);
         entityChunks.put(id, key);
         byChunk.computeIfAbsent(key, ignored -> new HashSet<>()).add(id);
+    }
+
+    private void removeIndexedMetadata(UUID entityId) {
+        UUID worldId = entityWorlds.remove(entityId);
+        if (worldId != null) countsByWorld.computeIfPresent(worldId,
+                (ignored, count) -> count <= 1 ? null : count - 1);
+        ChunkKey key = entityChunks.remove(entityId);
+        Set<UUID> members = byChunk.get(key);
+        if (members != null) {
+            members.remove(entityId);
+            if (members.isEmpty()) byChunk.remove(key);
+        }
     }
 
     private void removeChunk(Chunk chunk) {
