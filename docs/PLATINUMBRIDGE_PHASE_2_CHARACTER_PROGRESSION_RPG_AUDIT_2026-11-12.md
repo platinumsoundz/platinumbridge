@@ -862,7 +862,7 @@ The inspected progression screens are snapshot-oriented. No unified per-player r
 ### Two additional player-facing correctness issues
 
 1. The Handbook text in PlatinumMenu says "Completed quests award vanilla XP", but QuestService commits quest rewards through ProfileRewardTransaction and ProgressionService and labels them "Platinum XP". This is a misleading currency label and should be corrected during the later UI/content implementation.
-2. The Profession menu has 11 display slots, but ProfessionProgressionService's default catalogue contains 12 professions. The menu sorts the catalogue and stops when its 11 slots are full, so the final sorted profession (Miner in the current default list) is not displayed. Separately, LeaderboardService's hard-coded profession totals omit Enchanting. Both should be generated from the active catalogue and paginated rather than maintained as separate fixed lists.
+2. The current Profession menu has 13 profession slots and the active default catalogue has 13 professions, so the earlier 11-slot finding is stale. The leaderboard's former hard-coded list did omit Woodcutter; this is now corrected by deriving totals from the active skill and profession catalogues. The live menu passes the registered catalogue sets to LeaderboardService, while the backwards-compatible default overload uses the canonical default catalogues.
 
 ### Player journey requirements
 
@@ -876,3 +876,20 @@ The complete player journey should show:
 - Readable explanations when a progression module is disabled, unavailable or its catalogue entry has been retired.
 
 **Phase 2 progress:** estimate moves from 36% to **37%**. This adds a focused player-facing screen and catalogue audit; broader design and acceptance work remains. Source inspection and documentation only.
+
+
+## 16. Source implementation continuation — canonical stat provider and live catalogues (2026-11-13)
+
+### Shared character-stat provider
+
+Added `CharacterStatProvider` as the canonical read-only projection over `CharacterBuildService.derivedAttributes`. It defines the six existing stats with explicit names and units (hearts, stamina points, multipliers and damage-reduction ratio), records each current value and its bonus over the base value, and exposes immutable snapshots. When Character Builds is unavailable, the provider exposes no active bonus values and callers can retain their native defaults.
+
+The provider deliberately does not change Bukkit attributes, current health, stamina pools, combat damage, movement, mining speed or drops. Those consumers require separate, narrowly scoped adapters and their own vanilla/protection/anti-farm rules. The Character Build menu now reads through the provider rather than calling the calculation directly. Focused source tests cover baseline/bonus values, units, disabled state, immutability and invalid values; tests were authored but not run.
+
+### Catalogue-driven leaderboards
+
+The default profession catalogue contains 13 entries, including Woodcutter. LeaderboardService previously maintained a separate 12-entry list and omitted Woodcutter. It now has an overload accepting the exact active skill/profession catalogues, and the live leaderboard menu supplies the current registered sets. The compatibility overload uses canonical defaults. The default skill catalogue is now exposed once by SkillProgressionService and reused by its module and leaderboard defaults.
+
+Focused tests cover all 13 default professions and a custom server catalogue. No test/build/runtime verification was run.
+
+**V2-08 source slices delivered:** shared read-only character-stat provider and catalogue-driven leaderboard totals. Classes/multiclass rules, configurable build trees, repeatable prestige, XP overflow and actual combat/survival/gathering stat effects remain separate design or implementation work; no balance policy has been silently invented.
