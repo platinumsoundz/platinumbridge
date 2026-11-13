@@ -981,7 +981,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(12,button(Material.WRITABLE_BOOK,legacy(NamedTextColor.GOLD, "")+"Quests & Achievements",
                 "Gather five logs, defeat three hostile monsters or catch two fish.",
                 "Accepted objectives progress from normal gameplay events.",
-                "Completed quests award vanilla XP."));
+                "Completed quests award Platinum XP."));
         inventory.setItem(14,button(Material.EXPERIENCE_BOTTLE,legacy(NamedTextColor.AQUA, "")+"Skills & Professions",
                 "Skills and professions progress through gameplay.",
                 "Open Skills to inspect your levels and profession progress."));
@@ -2742,7 +2742,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Each skill has its own level and XP track.",
                 "Jobs & Professions is a separate main-menu destination."));
         var service = plugin.getSkillProgressionModule().service();
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = 0;
         for (String skill : service.skills()) {
             if (index >= slots.length) break;
