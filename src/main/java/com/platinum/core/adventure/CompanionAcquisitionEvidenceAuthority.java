@@ -32,7 +32,7 @@ public final class CompanionAcquisitionEvidenceAuthority {
         if (evidence.source() != CompanionAcquisitionSource.RECRUITMENT
                 && evidence.source() != CompanionAcquisitionSource.RESCUE) return false;
         String key = key(evidence);
-        if (owner.longStatistic(key) == 1L) return false;
+        if (owner.longStatistic(key) == 1L) return true;
         owner.setLongStatistic(key, 1L);
         try {
             saver.save(owner);
