@@ -45,7 +45,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Shared source foundations added: faction relations, daily routines, durable patrol-group model and safe loaded-waypoint planner; actual movement/runtime controller remains open |
 | LP-04 | Combat, defeat and respawn | Not started |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
-| CP-01 | Companion ownership, recovery and respawning | Delayed defeat/recovery source added; equipment/inventory preservation and full recovery acceptance remain open |
+| CP-01 | Companion ownership, recovery and respawning | Source complete: stable owner-bound roster, delayed safe recovery, health/equipment/horse-inventory snapshots and duplicate-drop prevention; runtime proof deferred |
 | CP-02 | Acquisition catalogue, recruitment/rescue and menus | Not started |
 | CP-03 | Follow/stay/defend/attack/stable management | Partial legacy controls; reconcile and extend |
 | LP-06 | Safe NPC interactions and registered actions | Not started |
@@ -63,13 +63,17 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Extended `CompanionRoster` with a recoverable state, recovery timestamp and last-known home anchor while retaining the stable content-instance UUID and progression.
 - Companion defeat now records a configurable recovery deadline (default 60 seconds) and last-known world/block location. A bounded periodic task attempts recovery only for online owners, at an already-loaded and safe home area, with property protection checked and no chunk force-loading.
 - Recovery creates a replacement tameable entity, restores owner/name/roster markers, persists the new entity reference and rolls back the new entity and in-memory record if the profile save fails. Offline owners and unavailable/unsafe/unloaded home areas remain pending rather than spawning elsewhere.
-- CP-01 remains in progress: equipment/inventory snapshots, companion health restoration, and broader family-specific recovery details still need source work.
+- Added `CompanionRecoverySnapshot` using Paper's NBT item-stack codec with a strict 64 KiB serialized-size cap. It captures equipment, horse inventory and the last pre-lethal health fraction; restores those values to the replacement companion; and removes only matching captured quantities from death drops after the owner profile save succeeds. Unmatched drops remain untouched.
+- Added a lethal-damage listener to record the companion's health immediately before the final hit. Older roster records without snapshots recover with a conservative 50% health fallback.
+- `CompanionRoster.reattach` now clears recovery snapshot and home metadata only after the replacement entity has been restored. If profile saving fails, the old recoverable record is restored and the spawned replacement is removed.
+- CP-01 source scope is complete. This is source completion only: recovery, equipment fidelity and item de-duplication have not been runtime-tested.
 - Added `MannequinPopulationEntityAdapter` using the Paper API: spawns a damageable `Mannequin` living entity, applies a supplied player skin profile or Paper's default profile, shows a role-coloured nameplate/description, tags stable NPC identity/role/faction in PDC, and exposes safe identity lookup plus `Mob#setTarget` assignment.
 - The adapter is wired into the dormant `PopulationModule`. Because Mannequin is a `LivingEntity`, not a `Player`, it does not become a real online player or consume a player slot/tab-list entry. The adapter assigns vanilla mobs' targets through the public `Mob#setTarget(LivingEntity)` API. LP-01 source scope is complete; actual pathfinding/attack behaviour remains an explicitly deferred runtime proof. No NMS or third-party dependency was introduced.
 - Added `PopulationFactionRelations`: symmetric, explicit faction alliances/hostilities with neutral-by-default cross-faction behaviour. This is reusable by Living Population, guards, companions and future V2 faction/settlement systems.
 - Added `PopulationSchedule`: validated non-overlapping Minecraft-day routine windows for roam, patrol, guard, gather, trade, assist, rest and return-home actions. This can later drive service NPC schedules without tying those services to the population entity implementation.
 - Added `PopulationPatrolGroup`: stable leader/member/faction/route model with bounded group size and route length. It enforces the owner rule that a patrol group has multiple unique members and one leader.
 - Added `PopulationRoamingPlanner`: selects a safe waypoint only in an already-loaded chunk, inside the world border, on a solid floor with clear feet/head space, and accepted by an injected region/claim predicate. It never loads chunks and does not itself move entities.
+- Added source-only JUnit coverage for faction relation defaults/symmetry/conflicts, schedule windows/overlaps, patrol-group constraints and companion snapshot metadata lifecycle. None of these tests have been executed.
 - LP-03 is now partially implemented at source level. A real movement controller is still open: Paper Mannequin is a `LivingEntity`, not a `Mob`, so it has no public `Pathfinder` API. The planner deliberately does not pretend that a route target is proof of actual pathfinding. The dormant population module still spawns no NPCs.
 - No NPC spawn loop, entity movement adapter, combat policy, death/loot handler or chunk reconciliation is active yet; those belong to later batches.
 - Per the Owner's source-only instruction: do not run builds, compilation, tests, CI or server operations. Batch completion is judged by finished source implementation; verification remains a separate activity.
@@ -80,8 +84,8 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 ## Next work
 
 1. Finish LP-03 by designing a movement adapter appropriate for the Paper Mannequin representation (or a documented alternative) and connecting the route planner without unsafe teleporting or chunk loads.
-2. Continue CP-01 by preserving companion health and supported equipment/inventory through defeat and replacement; keep item ownership and drops duplication-safe.
-3. Complete LP-04/LP-05 source after the entity movement/targeting contracts are fixed; no arbitrary drops or kill-farm rewards.
+2. Continue LP-04/LP-05 source after the entity movement/targeting contracts are fixed; no arbitrary drops or kill-farm rewards.
+3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
 
 ## V2 features worth sharing with this V1 work
