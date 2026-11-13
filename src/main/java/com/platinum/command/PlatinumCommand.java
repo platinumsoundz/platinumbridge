@@ -2290,7 +2290,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 sendSetupWizardPreview(sender, session);
                 return;
             }
-        } catch (SecurityException | IllegalStateException failure) {
+        } catch (SecurityException | IllegalArgumentException | IllegalStateException failure) {
             setupWizardSessions.remove(ownerId);
             sender.sendMessage(LEGACY_RED + "Setup wizard stopped safely: " + failure.getMessage());
             return;
