@@ -21,8 +21,8 @@ public final class AbilityDefinition {
     public AbilityDefinition(String id, long cooldownMillis, String permission,
                              Predicate<Player> requirements, Consumer<Player> action) {
         this.id = normalizeId(id);
-        if (cooldownMillis < 0) {
-            throw new IllegalArgumentException("Cooldown cannot be negative.");
+        if (cooldownMillis < 0 || cooldownMillis > AbilityCooldownMath.MAX_COOLDOWN_MILLIS) {
+            throw new IllegalArgumentException("Cooldown is outside the supported monotonic-time range.");
         }
         this.cooldownMillis = cooldownMillis;
         this.permission = permission == null || permission.isBlank() ? null : permission.trim();
