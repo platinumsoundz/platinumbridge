@@ -489,7 +489,15 @@ public final class PlayerProfileStore {
             throw new IOException("Profile export file paths are unsafe.");
         }
         byte[] bytes = Files.readAllBytes(source);
-        if (bytes.length > MAX_FILE_BYTES) throw new IOException("Profile export exceeds the 16 MiB limit.");
+        if (!isValidProfileSnapshot(bytes, playerId)) {
+            throw new IOException("Profile export snapshot failed UUID/schema validation.");
+        }
+        if (Files.exists(destination, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            byte[] existingExport = Files.readAllBytes(destination);
+            if (!isValidProfileSnapshot(existingExport, playerId)) {
+                throw new IOException("Existing profile export is damaged; refusing to overwrite it.");
+            }
+        }
         if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             if (!isSafeRegularFile(temporary)) throw new IOException("Profile export temporary path is unsafe.");
             Files.delete(temporary);
@@ -519,18 +527,12 @@ public final class PlayerProfileStore {
         Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(exportFile, "exportFile");
         Path source = exportFile.toAbsolutePath().normalize();
-        if (!isSafeRegularFile(source) || Files.size(source) > MAX_FILE_BYTES
-                || !isValidProfileFile(source, playerId)) {
-            throw new IOException("Profile import is not a valid bounded export for the requested player UUID.");
+        if (!isSafeRegularFile(source) || Files.size(source) > MAX_FILE_BYTES) {
+            throw new IOException("Profile import is not a safe bounded file.");
         }
-        YamlConfiguration imported = new YamlConfiguration();
-        try {
-            imported.load(source.toFile());
-        } catch (IOException | InvalidConfigurationException invalid) {
-            throw new IOException("Profile import YAML could not be parsed.", invalid);
-        }
-        if (!playerId.toString().equalsIgnoreCase(imported.getString("player-uuid", ""))) {
-            throw new IOException("Profile import UUID must exactly match the target player.");
+        byte[] bytes = Files.readAllBytes(source);
+        if (!isValidProfileSnapshot(bytes, playerId)) {
+            throw new IOException("Profile import must contain valid YAML/schema and exactly match the target player UUID.");
         }
 
         if (!isSafeDirectoryPath(profileDirectory)) throw new IOException("Profile directory is unsafe.");
@@ -540,7 +542,8 @@ public final class PlayerProfileStore {
         Path target = profilePath(playerId);
         Path backup = profileDirectory.resolve(playerId + ".yml.bak");
         Path temporary = profileDirectory.resolve(playerId + ".yml.tmp");
-        if (source.equals(target) || source.equals(backup)
+        if (source.equals(target.toAbsolutePath().normalize())
+                || source.equals(backup.toAbsolutePath().normalize())
                 || !isSafePath(target) || !isSafePath(backup) || !isSafePath(temporary)) {
             throw new IOException("Profile import source or destination paths are unsafe.");
         }
@@ -562,7 +565,6 @@ public final class PlayerProfileStore {
             forceFile(backup);
         }
 
-        byte[] bytes = Files.readAllBytes(source);
         if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             if (!isSafeRegularFile(temporary)) throw new IOException("Profile import temporary path is unsafe.");
             Files.delete(temporary);
@@ -581,6 +583,21 @@ public final class PlayerProfileStore {
         if (!isValidProfileFile(target, playerId)) {
             throw new IOException("Imported profile failed post-write validation; preserve the backup for manual review.");
         }
+    }
+
+    private static boolean isValidProfileSnapshot(byte[] bytes, UUID expectedPlayerId) {
+        if (bytes == null || bytes.length == 0 || bytes.length > MAX_FILE_BYTES
+                || expectedPlayerId == null) return false;
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.loadFromString(new String(bytes, StandardCharsets.UTF_8));
+        } catch (InvalidConfigurationException | RuntimeException invalid) {
+            return false;
+        }
+        String storedId = yaml.getString("player-uuid");
+        int schema = yaml.getInt("schema-version", 0);
+        return expectedPlayerId.toString().equalsIgnoreCase(storedId)
+                && schema >= 0 && schema <= PlayerProfile.CURRENT_SCHEMA_VERSION;
     }
 
     private static void writeForced(Path target, byte[] bytes) throws IOException {
