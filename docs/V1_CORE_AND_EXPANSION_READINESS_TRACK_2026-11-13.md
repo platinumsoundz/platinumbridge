@@ -49,7 +49,7 @@ CMD-01's source scope is complete on the working branch:
 - `/grave` and `/tombstones` are declared command roots sharing one handler.
 - Tombstone commands support owner listing, paginated public listing after the ten-minute protection window, UUID retrieval and permission-gated read-only recovery review.
 
-The plugin descriptor is now `platinum-core`. CORE-01 preserves the old identity safely: startup moves `plugins/platinum-core-v1` only when the new folder is absent or empty, and fails closed without merging if both contain data. Persistent item, sleeve, NPC, menu and tombstone keys continue using the original `platinum-core-v1` namespace. The preferred short menu alias and the old namespaced alias are collision-checked. CORE-01 is source complete; next-enable migration and runtime command registration remain unverified.
+The plugin descriptor is now `platinum-core`. CORE-01 preserves the old identity safely: startup moves `plugins/platinum-core-v1` only when the new folder is absent or empty, and fails closed without merging if both contain data. All identified plugin-derived persistent-data keys now route through the stable `platinum-core-v1` namespace helper, including items, sleeves, companions, vehicles, spawners, equipment mastery, survival/event markers, mob profiles/behaviours, population NPCs, menus, encounter/dungeon state, trades, spawn-village tools, property furniture, forge/shop markers and tombstones. The preferred short menu alias and the old namespaced alias are collision-checked. CORE-01 is source complete; next-enable migration and runtime command registration remain unverified.
 ## 3B. CORE-03 module lifecycle source checkpoint
 
 Existing lifecycle foundations were reviewed and hardened on 2026-11-13:
