@@ -70,6 +70,14 @@ The existing feature registry already provides stable feature IDs, independent c
 
 **Status:** CORE-04 source foundation reviewed and present; additional feature declarations remain owned by their feature batches rather than being duplicated in this readiness track.
 
+## 3E. CORE-06 permission/capability source checkpoint
+
+- Added central capability IDs for tombstone recovery review and the seven Living Population permission nodes.
+- `/grave review` now checks the central `admin.tombstones.review` capability; `/population` spawn/debug entry points use the central population capability mappings.
+- Added source tests proving these capabilities map to their dedicated permission nodes and do not inherit moderator-report access.
+- The full permission matrix is still open: NPC action-specific permissions, all command roots, menu actions, module listeners and third-party protection adapters need one cross-reference pass.
+
+**Status:** CORE-06 partial source implementation; full matrix and runtime permission acceptance remain open.
 ## 3D. CORE-05 persistence and recovery hardening
 
 - Existing source contains bounded, backup-aware stores for profiles, community, properties, Atlas, shop ledgers, population identities/behaviour/inventories/life-state, economy journals, tombstones and server-setup transactions. Their recovery policies are store-specific; do not assume one store's backup rules apply to another.
