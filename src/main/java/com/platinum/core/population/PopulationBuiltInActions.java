@@ -135,7 +135,9 @@ public final class PopulationBuiltInActions {
     }
 
     private static String rescueEncounterId(UUID npcId, String family) {
-        return "npc-rescue:" + npcId + ":" + family;
+        UUID stable = UUID.nameUUIDFromBytes((npcId + ":" + family)
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return "r:" + stable;
     }
 
     private static boolean rescuePrerequisiteMet(Platinum plugin, Player player) {
