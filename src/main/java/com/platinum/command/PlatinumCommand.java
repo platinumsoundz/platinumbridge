@@ -8,6 +8,7 @@ import com.platinum.core.setup.ServerSetupPlan;
 import com.platinum.core.setup.ServerSetupOwnerIdentity;
 import com.platinum.core.setup.ServerSetupApprovalWorkflow;
 import com.platinum.core.setup.ServerSetupPlanBuilder;
+import com.platinum.core.setup.ServerSetupPlanReadiness;
 import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.core.setup.ServerSetupSnapshotReader;
 import com.platinum.core.setup.ServerSetupSpawnValidator;
@@ -1270,6 +1271,113 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      * Explicit mode arguments are previewed only; this command never saves config.
      */
     private void handleSetupCommand(CommandSender sender, String[] args) {
+        if (args.length == 2 && "approvals".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_RED + "Saved approvals can only be reviewed by the configured owner in-game.");
+                return;
+            }
+            String configuredOwnerId = plugin.getConfig().getString("core.setup.owner-uuid", "");
+            var owner = ServerSetupOwnerIdentity.fromPlayer(player, configuredOwnerId);
+            if (owner.isEmpty()) {
+                sender.sendMessage(LEGACY_RED + "Access refused: this account is not the configured setup owner.");
+                return;
+            }
+            try {
+                var approvals = new ServerSetupApprovalWorkflow(
+                        plugin.getDataFolder().toPath().resolve("setup-approvals.bin")).load().approvals();
+                long now = System.currentTimeMillis();
+                sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Saved Setup Approvals");
+                sender.sendMessage(LEGACY_GRAY + "Stored records: " + approvals.size()
+                        + " | Each approval is tied to one exact plan and configuration snapshot.");
+                if (approvals.isEmpty()) {
+                    sender.sendMessage(LEGACY_YELLOW + "No saved individual approvals were found.");
+                }
+                int shown = Math.min(approvals.size(), 20);
+                for (int index = 0; index < shown; index++) {
+                    var approval = approvals.get(index);
+                    long approvedAt = approval.approvedAtEpochMillis();
+                    String age;
+                    if (approvedAt > now) {
+                        age = LEGACY_RED + "FUTURE-DATED (invalid)";
+                    } else if (now - approvedAt > ServerSetupPlanReadiness.APPROVAL_VALIDITY_MILLIS) {
+                        age = LEGACY_YELLOW + "EXPIRED";
+                    } else {
+                        age = LEGACY_GREEN + "within 15-minute window";
+                    }
+                    sender.sendMessage(LEGACY_WHITE + approval.settingPath() + LEGACY_GRAY
+                            + " | " + age + LEGACY_DARK_GRAY + " | "
+                            + java.time.Instant.ofEpochMilli(approvedAt));
+                    sender.sendMessage(LEGACY_DARK_GRAY + "  Plan "
+                            + approval.planFingerprint().substring(0, 12)
+                            + "… | Snapshot " + approval.snapshotFingerprint().substring(0, 12) + "…");
+                }
+                if (approvals.size() > shown) {
+                    sender.sendMessage(LEGACY_GRAY + "Showing first " + shown + " of " + approvals.size()
+                            + " records. The store remains unchanged.");
+                }
+                sender.sendMessage(LEGACY_DARK_GRAY + "READ-ONLY — listing does not approve, renew, prune or apply anything.");
+            } catch (java.io.IOException | IllegalArgumentException failure) {
+                sender.sendMessage(LEGACY_RED + "Saved approvals could not be read safely. No records were changed.");
+                plugin.getLogger().warning("[Setup] Approval review failed: " + failure.getMessage());
+            }
+            return;
+        }
+
+        if ("review".equalsIgnoreCase(args.length > 1 ? args[1] : "") && args.length == 5) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_RED + "Setup readiness review must be performed by the configured owner in-game.");
+                return;
+            }
+            String configuredOwnerId = plugin.getConfig().getString("core.setup.owner-uuid", "");
+            var owner = ServerSetupOwnerIdentity.fromPlayer(player, configuredOwnerId);
+            if (owner.isEmpty()) {
+                sender.sendMessage(LEGACY_RED + "Access refused: this account is not the configured setup owner.");
+                return;
+            }
+            if (!ServerSetupProfile.isRecognizedInput(args[2])) {
+                sender.sendMessage(LEGACY_RED + "Unknown setup profile.");
+                return;
+            }
+            try {
+                ServerSetupSnapshot snapshot = ServerSetupSnapshotReader.capture(plugin.getConfig());
+                Map<String, ServerSetupPlanBuilder.Proposal> proposals = new java.util.LinkedHashMap<>();
+                proposals.put("core.spawn-village.mode",
+                        new ServerSetupPlanBuilder.Proposal(args[3], "Explicit owner-reviewed setup proposal."));
+                proposals.put("core.spawn-village.respawn-mode",
+                        new ServerSetupPlanBuilder.Proposal(args[4], "Explicit owner-reviewed setup proposal."));
+                ServerSetupPlan plan = ServerSetupPlanBuilder.build(
+                        ServerSetupProfile.fromInput(args[2]), snapshot, proposals);
+                var workflow = new ServerSetupApprovalWorkflow(
+                        plugin.getDataFolder().toPath().resolve("setup-approvals.bin"));
+                var approvals = workflow.load();
+                var readiness = ServerSetupPlanReadiness.check(
+                        plan, snapshot, approvals, owner.orElseThrow().ownerId());
+                long matching = approvals.matchingApprovalCount(
+                        plan, snapshot, owner.orElseThrow().ownerId());
+
+                sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Setup Readiness Review");
+                sender.sendMessage(LEGACY_GRAY + "Profile: " + plan.profile().displayName()
+                        + " | Effective changes: "
+                        + plan.changes().stream().filter(com.platinum.core.setup.ServerSetupChange::isEffectiveChange).count());
+                sender.sendMessage(LEGACY_GRAY + "Matching owner approvals: " + matching
+                        + " | Preview: " + plan.previewFingerprint().substring(0, 16) + "…");
+                if (readiness.isReady()) {
+                    sender.sendMessage(LEGACY_GREEN + "READINESS CHECK PASSED — the current preview satisfies the existing preflight rules.");
+                } else {
+                    sender.sendMessage(LEGACY_RED + "NOT READY — " + readiness.blockers().size() + " blocker(s):");
+                    readiness.blockers().forEach(blocker -> sender.sendMessage(LEGACY_YELLOW + " • " + blocker));
+                }
+                sender.sendMessage(LEGACY_DARK_GRAY
+                        + "READ-ONLY — this review does not apply, save, reload or modify configuration.");
+                sender.sendMessage(LEGACY_DARK_GRAY
+                        + "A passed review is not an apply command or a guarantee of safe live-world spawn placement.");
+            } catch (java.io.IOException | IllegalArgumentException | IllegalStateException failure) {
+                sender.sendMessage(LEGACY_RED + "Setup readiness review failed safely: " + failure.getMessage());
+                plugin.getLogger().warning("[Setup] Readiness review failed: " + failure.getMessage());
+            }
+            return;
+        }
+
         if (args.length == 2 && "owner".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(LEGACY_RED + "Owner identity checks must be performed by the owner in-game.");
@@ -1336,12 +1444,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW
-                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approve <profile> <spawn-mode> <respawn-mode> <setting-path>>");
+                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>>");
             sender.sendMessage(LEGACY_GRAY
                     + "Profiles: survival, rpg, town-community, mini-games, custom.");
             sender.sendMessage(LEGACY_GRAY
                     + "Optional modes: WORLD_SPAWN|CUSTOM|VILLAGE_HUB and WORLD_DEFAULT|SERVER_SPAWN.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup owner - check configured owner identity.");
+            sender.sendMessage(LEGACY_GRAY + "/platinum setup approvals - list saved owner approvals (read-only).");
+            sender.sendMessage(LEGACY_GRAY + "/platinum setup review <profile> <spawn-mode> <respawn-mode> - check current approval readiness (read-only).");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approve <profile> <spawn-mode> <respawn-mode> <setting-path> - approve one setting.");
             sender.sendMessage(LEGACY_DARK_GRAY
                     + "Preview only. No settings are changed; each effective change needs separate owner approval.");
