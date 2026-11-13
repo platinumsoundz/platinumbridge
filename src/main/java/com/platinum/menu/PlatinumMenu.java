@@ -170,7 +170,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     ItemStack dragged = event.getOldCursor();
                     if (dragged != null && !dragged.getType().isAir()) {
                         previewIntoSellArea(event.getView().getTopInventory(), player,
-                                dragged, dragged.getAmount());
+                                dragged, dragged.getAmount(), true);
                         restoreCursorToInventory(player, dragged);
                         event.getView().setCursor(null);
                     }
@@ -3743,7 +3743,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             event.setCancelled(true);
             ItemStack cursor = event.getCursor();
             if (cursor != null && !cursor.getType().isAir()) {
-                previewIntoSellArea(top, player, cursor, cursor.getAmount());
+                previewIntoSellArea(top, player, cursor, cursor.getAmount(), true);
                 restoreCursorToInventory(player, cursor);
                 event.getView().setCursor(null);
             } else {
@@ -3760,7 +3760,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 event.setCancelled(true);
                 ItemStack source = event.getCurrentItem();
                 if (source != null && !source.getType().isAir()) {
-                    previewIntoSellArea(top, player, source, source.getAmount());
+                    previewIntoSellArea(top, player, source, source.getAmount(), false);
                 }
                 scheduleSellRefresh(player, top);
                 return;
@@ -3778,14 +3778,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
      * inventory until confirmation, so closing or interrupting the screen
      * cannot destroy staged items.
      */
-    private void previewIntoSellArea(Inventory top, Player player, ItemStack source, int requested) {
+    private void previewIntoSellArea(Inventory top, Player player, ItemStack source, int requested, boolean sourceIsCursor) {
         if (source == null || source.getType().isAir() || requested < 1) return;
         int available = 0;
         for (ItemStack item : player.getInventory().getStorageContents()) {
             if (item != null && item.isSimilar(source)) available += item.getAmount();
         }
         ItemStack cursor = player.getItemOnCursor();
-        if (cursor != null && !cursor.getType().isAir() && cursor.isSimilar(source)) {
+        if (sourceIsCursor) {
+            available += source.getAmount();
+        } else if (cursor != null && !cursor.getType().isAir() && cursor.isSimilar(source)) {
             available += cursor.getAmount();
         }
         int staged = 0;
