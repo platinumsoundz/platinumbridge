@@ -133,6 +133,22 @@ public final class PopulationNpcLifeDirectory {
         return Map.copyOf(due);
     }
 
+    /** Returns a bounded page of uncertain spawn attempts for safe loaded-entity reconciliation. */
+    public synchronized Map<UUID, PopulationNpcLifeState> recoveryReviews(int maximumRecords) {
+        requireLoaded();
+        if (maximumRecords < 1 || maximumRecords > PopulationNpcRepository.MAX_NPCS) {
+            throw new IllegalArgumentException("Recovery-review page size is outside the supported bound.");
+        }
+        Map<UUID, PopulationNpcLifeState> result = new LinkedHashMap<>();
+        for (Map.Entry<UUID, PopulationNpcLifeState> entry : states.entrySet()) {
+            if (entry.getValue().status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW) {
+                result.put(entry.getKey(), entry.getValue());
+                if (result.size() >= maximumRecords) break;
+            }
+        }
+        return Map.copyOf(result);
+    }
+
     public synchronized Map<UUID, PopulationNpcLifeState> snapshot() {
         requireLoaded();
         return Map.copyOf(states);
