@@ -51,7 +51,7 @@ The 35 rows below were matched from `Platinum.java` registrations to the concret
 
 These are the highest-value places where the declared dependency graph and runtime service access need to be read together:
 
-1. **ProfessionModule → EconomyModule:** `awardMoney` calls `plugin.getEconomyModule().service().deposit(...)`, but `economy` is not declared as a module dependency. This appears intended to be optional money payout; when Economy is disabled, `EconomyModule.service()` throws and the existing catch logs a warning. It does not disable the whole Profession module, but it should gain a clean availability guard so disabled optional currency rewards are silently skipped rather than logged as payout failures.
+1. **ProfessionModule → EconomyModule:** `payProfessionReward` uses the optional economy service, but `economy` is not a hard module dependency because profession XP must continue when currency is unavailable. Added an explicit `ModuleState.ENABLED` guard before accessing `EconomyModule.service()`. Disabled/failed/blocked Economy now skips only the optional money payout; profession XP and linked skill XP remain available. Added `ProfessionModuleTest` source for enabled/disabled/failed/blocked/null state handling (not run).
 2. **HudModule → SurvivalModule:** Survival is not a declared dependency, but HUD treats it as optional and checks null/feature availability before showing thirst/stamina. This is a deliberate optional cross-module integration; preserve the guard.
 3. **AdventureModule → EconomyModule:** Companion marketplace checks for an economy module/service and returns unavailable/review states when missing. Economy is optional to the rest of Adventure; do not make it a hard dependency.
 4. **AdventureModule → SpawnVillageModule / PropertyModule:** These services protect companion attack/deployment. Calls are config-gated and fail closed when protection services are unavailable. They are safety integrations, not reasons to silently bypass protection.
@@ -68,8 +68,7 @@ These are the highest-value places where the declared dependency graph and runti
 
 ## Required follow-up / source-only correction
 
-- Add an explicit Economy availability guard to the Profession money-reward path, preserving profession XP and non-money rewards when Economy is disabled.
-- Add a focused pure test for the guard's enabled/disabled behaviour; author only, do not execute.
+- Keep the Profession → Economy optional-service guard and its source test in place; do not convert Economy into a hard Profession dependency.
 - Keep Adventure/Population/Vehicle protection lookups fail-closed.
 - Trace every module's transitive service calls and every helper-created task/listener to the actual owning context.
 - Reconcile the global bootstrap resources separately from module-owned resources.
@@ -77,3 +76,12 @@ These are the highest-value places where the declared dependency graph and runti
 ## Result
 
 **Static inventory complete for 35 registered module classes.** The direct dependency list and obvious optional cross-service calls are recorded. Resource ownership and transitive dependency proof remain open; no module is certified fully isolated by this scan.
+
+
+## Source correction completed — optional profession money payout
+
+Changed:
+- `src/main/java/com/platinum/core/profession/ProfessionModule.java` — skips only currency payout unless the Economy module is explicitly ENABLED.
+- `src/test/java/com/platinum/core/profession/ProfessionModuleTest.java` — authored state-gate test for ENABLED, DISABLED, FAILED, BLOCKED and null states.
+
+The test was not executed. No build or runtime operation was performed.
