@@ -151,7 +151,7 @@ public final class CombatRulesListener implements Listener {
     }
 
     private boolean isSafe(Location location) {
-        if (!plugin.getConfig().getBoolean("core.combat.safe-zones.enabled", true)
+        if (!featureEnabled("combat.safe-zones")
                 || location == null || location.getWorld() == null) return false;
         String world = location.getWorld().getName();
         return safeZones.stream().anyMatch(zone ->
@@ -191,4 +191,9 @@ public final class CombatRulesListener implements Listener {
         }
         return entity instanceof Player player ? player : null;
     }
+    private boolean featureEnabled(String featureId) {
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
