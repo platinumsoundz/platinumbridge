@@ -566,6 +566,9 @@ public final class PlayerProfileStore {
         } else if (primaryExists) {
             Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
             forceFile(backup);
+            if (!isValidProfileFile(backup, playerId)) {
+                throw new IOException("Current profile backup failed validation; import was not committed.");
+            }
         }
 
         if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
