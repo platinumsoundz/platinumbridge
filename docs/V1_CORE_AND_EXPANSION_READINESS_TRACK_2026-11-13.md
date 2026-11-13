@@ -87,7 +87,7 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-02 | Death-recovery source review and acceptance documentation | **Source/spec complete; runtime acceptance pending** | ER-01–ER-05; V2-03D |
 | CORE-03 | Module listener/task/service ownership, startup rollback and shutdown | **Complete (unverified)** | V2-02C3 |
 | CORE-04 | Stable feature IDs, independent gates, dependency/readiness reasons | **Foundation present and reviewed; no new batch required** | V2-02D |
-| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Audit storage hardened; full store matrix open; next core readiness slice** | V2-03D |
+| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Source matrix complete; targeted atomic-write hardening complete; recovery/fault-injection acceptance pending** | V2-03D |
 | CORE-06 | Command/menu/listener/service permission and capability matrix | **Partial; cross-reference pass open** | V2-04G |
 | CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Foundation present and reviewed** | V2-04E2 |
 | CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **Inventory safety foundation present; polish open** | V2-06C3, V2-06D2, V2-06E2 |
@@ -112,6 +112,14 @@ The existing registry provides atomic feature declaration registration, stable I
 - Audit record fields are bounded before queueing. The audit module fails closed if existing log segments cannot be safely recovered.
 - Audit writes are still batched on the server thread every 20 ticks. A sudden process/power loss can lose records accepted into memory but not yet flushed; `record()` means queued, not synchronously durable. This limitation is explicit.
 - Focused audit storage tests were authored but not run. Full store-by-store corruption/crash matrix remains open.
+
+### CORE-05 — cross-store persistence and recovery matrix
+
+The full store-by-store source matrix is recorded in [CORE-05 Persistence and Recovery Matrix](CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md). It covers profiles, native economy, marketplace, shop orders/sales, player trade, Guild Bank, Forge, community, properties, Living Population identity/inventory/life state, resource extraction, tombstones, protected setup and audit logging.
+
+Targeted hardening in this pass forces profile, property and Living Population identity snapshots before atomic replacement and removes non-atomic replacement fallbacks from profile, property, community, marketplace, shop and Living Population identity persistence. Existing extraction/setup journals already fail closed; NPC inventory/life-state and tombstone persistence already require atomic replacement. No data format, transaction ID or existing player data was changed.
+
+The matrix makes the important limitations explicit: cross-store exactly-once is not claimed; ambiguous item delivery remains manual-review; Guild Bank still needs durable request identity across reconnects; Forge compensation can fail independently; audit events are queued and flushed every 20 ticks, not synchronously durable. Source matrix complete; all fault-injection/restart/runtime acceptance remains pending. No tests/builds were run.
 
 ### CORE-06 — permissions and capabilities
 
