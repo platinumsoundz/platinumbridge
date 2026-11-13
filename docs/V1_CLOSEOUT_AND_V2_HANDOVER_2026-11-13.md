@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-13  
 **Repository:** `platinumsoundz/PlatinumBridge`  
-**Current working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Current working branch:** `master`  
 **Latest confirmed source checkpoint:** `4cd8cdde658d9d41387f0eccfba79786ae9e1603`  
 **Purpose:** define what V1 delivered, close its tracked source backlog, and establish an evidence-based starting point for V2.
 
@@ -128,7 +128,7 @@ These historical branch-chain merges do not merge the current work branch into `
 - PR **#9** (build validation): remains a draft and contains generated `.gradle/` and `build/` artifacts in its change set. Do not merge wholesale. The active branch already ignores/removes generated outputs; any genuinely useful documentation must be reconciled without importing generated files.
 - PRs **#1/#2** are older, divergent documentation-only ecosystem proposals. Their relevant decisions must be checked against the current decision register and V2 plan before closing or porting; do not merge the stale docs wholesale.
 
-The active work branch and `master` are divergent (the comparison reports 3,700 commits ahead and 27 behind, with the compare response capped at 300 changed files). A direct merge into `master` is therefore **not safe to perform as a blind closeout action**. A dedicated reconciliation/review is required before any default-branch merge. No release or deployment is included.
+The current source line was reconciled and promoted to the default `master` branch on 2026-11-13. The Owner requested one continuous development line and no per-batch branches. The useful content from the old master-only commits was checked and ported where missing; current source/test versions were retained where more advanced. Historical branch refs remain inactive; no open pull requests remain. No release or deployment is included.
 
 ## 8. Documentation authority and maintenance
 
@@ -142,6 +142,10 @@ For current status, use this order:
 
 Historical batch reports and earlier status snapshots are retained for traceability. Where an older snapshot conflicts with this closeout, this document and the current canonical status documents take precedence.
 
-## 9. Development-line policy\n\nThe Owner prefers one continuous development line rather than a branch per batch. After current consolidation, use the repository default/main branch for normal implementation and commit incremental work there. V1 and V2 are roadmap stages, not separate long-lived development branches. Release numbering is assigned independently when the Owner is ready to publish.\n\n## 10. Next action
+## 9. Development-line policy
+
+The repository default/main branch is `master`. Continue normal implementation directly on this branch with incremental commits; do not create a new branch for each batch or feature. V1 and V2 are roadmap stages, not separate long-lived development branches. Release numbering is assigned independently when the Owner is ready to publish.
+
+## 10. Next action
 
 Continue V2-01B — Feature-row and evidence reconciliation — on the single main development line. The first pass and confirmed fixes are recorded in [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md). Reconcile every feature row against source, registration, configuration, menus/commands, permissions, persistence, tests and Java/Bedrock evidence; fix any confirmed source defects found within the authorised V1/V2 foundation scope. Only after this audit is complete should V2-02C2 implement the server-profile preset model and read-only preview. Do not apply presets, change live configuration, run builds/tests/CI, merge into `master`, release or deploy until separately authorised.
