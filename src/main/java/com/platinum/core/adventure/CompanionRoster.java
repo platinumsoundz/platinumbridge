@@ -70,7 +70,7 @@ public final class CompanionRoster {
      * acquisition route. Marketplace purchases must use a future transactional
      * purchase coordinator and are intentionally rejected here.
      */
-    public static ContentInstance registerOwned(PlayerProfile profile,
+    static ContentInstance registerOwned(PlayerProfile profile,
                                                 CompanionCatalogueEntry entry,
                                                 CompanionAcquisitionSource source) {
         Objects.requireNonNull(profile, "profile");
