@@ -44,6 +44,8 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Connects validated survival events to Platinum's own progression.
@@ -81,6 +83,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
     private final java.util.LinkedHashSet<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
     private boolean rewardLedgerUnavailableLogged;
+    private final Set<String> unavailableSkillWarnings = new HashSet<>();
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -564,8 +567,17 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         }
         if (profile == null) return;
         try {
-            SkillProgressionService.SkillChange change = plugin.getSkillProgressionModule()
-                    .service().addExperience(profile, skillId, amount);
+            SkillProgressionModule skillModule = plugin.getSkillProgressionModule();
+            if (skillModule == null) return;
+            SkillProgressionService service = skillModule.service();
+            if (!service.contains(skillId)) {
+                if (unavailableSkillWarnings.add(skillId)) {
+                    plugin.getLogger().warning("[Skills] Disabled the " + skillId
+                            + " reward hook because that skill is not in the active catalogue.");
+                }
+                return;
+            }
+            SkillProgressionService.SkillChange change = service.addExperience(profile, skillId, amount);
             if (change.levelChanged()) {
                 player.sendMessage(Component.text(skillId.substring(0, 1).toUpperCase()
                         + skillId.substring(1) + " Level Up! ", NamedTextColor.GOLD)
@@ -574,8 +586,10 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         .append(Component.text(change.after().level(), NamedTextColor.GREEN)));
             }
         } catch (RuntimeException failure) {
-            plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP to "
-                    + player.getUniqueId() + ": " + failure.getMessage());
+            if (unavailableSkillWarnings.add("failure:" + skillId)) {
+                plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP; this reward hook "
+                        + "will remain fail-closed: " + failure.getMessage());
+            }
         }
     }
 
