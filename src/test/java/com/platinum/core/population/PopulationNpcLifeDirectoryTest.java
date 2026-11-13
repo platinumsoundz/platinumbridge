@@ -62,6 +62,27 @@ class PopulationNpcLifeDirectoryTest {
     }
 
     @Test
+    void uncertainSpawnAttemptsAreVisibleForLoadedEntityRecovery() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-life-review-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.HOSTILE,
+                "raiders", "Raider", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcLifeDirectory life = new PopulationNpcLifeDirectory(
+                new PopulationNpcLifeRepository(directory, Logger.getLogger("population-life-review-test")), npcs);
+        life.load();
+        long now = 1_800_000_000_000L;
+        life.markDefeated(npcId, now, 1_000L, "minecraft:overworld", 0, 64, 0, "Test");
+        life.requireReview(npcId, now + 1_000L);
+
+        assertEquals(PopulationNpcLifeState.Status.RECOVERY_REVIEW, life.status(npcId));
+        assertTrue(life.recoveryReviews(10).containsKey(npcId));
+        life.markActive(npcId, now + 2_000L);
+        assertTrue(life.recoveryReviews(10).isEmpty());
+    }
+
+    @Test
     void refusesLifeStateForUnknownNpc() throws Exception {
         PopulationNpcDirectory npcs = new PopulationNpcDirectory(
                 new PopulationNpcRepository(directory, Logger.getLogger("population-life-directory-test")));
