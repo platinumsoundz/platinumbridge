@@ -1,6 +1,7 @@
 package com.platinum.core.tombstone;
 
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
@@ -56,8 +57,14 @@ public final class TombstonePlacementPlanner {
         Block target = world.getBlockAt(x, y, z);
         Block support = world.getBlockAt(x, y - 1, z);
         Block above = world.getBlockAt(x, y + 1, z);
-        return target.getType().isAir()
-                && support.getType().isSolid()
-                && above.getType().isAir();
+        if (!target.getType().isAir() || !support.getType().isSolid() || !above.getType().isAir()) {
+            return false;
+        }
+        // Keep the new chest independent; double-chest holders complicate
+        // ownership and hopper protection boundaries.
+        return target.getRelative(1, 0, 0).getType() != Material.CHEST
+                && target.getRelative(-1, 0, 0).getType() != Material.CHEST
+                && target.getRelative(0, 0, 1).getType() != Material.CHEST
+                && target.getRelative(0, 0, -1).getType() != Material.CHEST;
     }
 }
