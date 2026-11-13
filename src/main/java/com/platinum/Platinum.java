@@ -37,6 +37,7 @@ import com.platinum.core.ability.MovementAbilityModule;
 import com.platinum.core.ability.AerialTraversalModule;
 import com.platinum.core.combat.CombatModule;
 import com.platinum.core.item.ItemModule;
+import com.platinum.core.item.EquipmentMasteryModule;
 import com.platinum.core.content.ContentModule;
 import com.platinum.core.platform.PlatformModule;
 import com.platinum.core.ui.UIModule;
@@ -106,6 +107,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private AerialTraversalModule aerialTraversalModule;
     private CombatModule combatModule;
     private ItemModule itemModule;
+    private EquipmentMasteryModule equipmentMasteryModule;
     private ContentModule contentModule;
     private PlatformModule platformModule;
     private UIModule uiModule;
@@ -246,6 +248,7 @@ public class Platinum extends JavaPlugin implements Listener {
             combatModule = moduleRegistry.registerSafely("combat", CombatModule::new);
             contentModule = moduleRegistry.registerSafely("content", ContentModule::new);
             itemModule = moduleRegistry.registerSafely("items", ItemModule::new);
+            equipmentMasteryModule = moduleRegistry.registerSafely("equipment-mastery", EquipmentMasteryModule::new);
             platformModule = moduleRegistry.registerSafely("platform", PlatformModule::new);
             uiModule = moduleRegistry.registerSafely("ui", UIModule::new);
             mobProfileModule = moduleRegistry.registerSafely("mob-profiles", MobProfileModule::new);
@@ -560,6 +563,11 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public ItemModule getItemModule() {
         return itemModule;
+    }
+
+    public EquipmentMasteryModule getEquipmentMasteryModule() {
+        if (equipmentMasteryModule == null) throw new IllegalStateException("Equipment mastery module is not initialized.");
+        return equipmentMasteryModule;
     }
 
     public ContentModule getContentModule() {
