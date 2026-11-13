@@ -102,6 +102,20 @@ public final class CompanionMarketplaceService {
         return grantAndCommit(owner, entry, purchaseId);
     }
 
+    /** Read-only, owner-scoped purchase history; newest transactions are returned first. */
+    public java.util.List<CompanionPurchaseRecord> history(UUID ownerId, int maximumRecords) {
+        Objects.requireNonNull(ownerId, "ownerId");
+        if (maximumRecords < 1 || maximumRecords > 21) {
+            throw new IllegalArgumentException("Purchase history page size must be 1..21.");
+        }
+        return journal.snapshot().stream()
+                .filter(record -> record.ownerId().equals(ownerId))
+                .sorted(java.util.Comparator.comparingLong(CompanionPurchaseRecord::updatedAtMillis).reversed()
+                        .thenComparing(record -> record.purchaseId().toString()))
+                .limit(maximumRecords)
+                .toList();
+    }
+
     /** Reconciles unresolved purchases for a profile after it has been loaded from durable storage. */
     public int reconcile(PlayerProfile owner, EconomyService economy) {
         Objects.requireNonNull(owner, "owner");
