@@ -28,8 +28,8 @@ public final class ItemIdentityService {
     }
 
     public ItemIdentityService(JavaPlugin plugin, LegacyContentIdentityRegistry legacyIdentities) {
-        this.identityKey = new NamespacedKey(plugin, "item_id");
-        this.contentIdentityKey = new NamespacedKey(plugin, "content_id");
+        this.identityKey = com.platinum.core.persistence.PersistentDataKeys.key("item_id");
+        this.contentIdentityKey = com.platinum.core.persistence.PersistentDataKeys.key("content_id");
         this.legacyIdentities = legacyIdentities;
     }
 
