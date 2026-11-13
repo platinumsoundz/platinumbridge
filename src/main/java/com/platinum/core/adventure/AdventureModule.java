@@ -973,6 +973,12 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petKey, PersistentDataType.BYTE, (byte) 1);
             data.set(petOwnerKey, PersistentDataType.STRING, ownerId.toString());
             data.set(petInstanceKey, PersistentDataType.STRING, record.instanceId().toString());
+            if (!data.has(petRecoveryHealthKey, PersistentDataType.DOUBLE)) {
+                double maximum = tameable.getMaxHealth();
+                double fraction = maximum > 0.0D ? tameable.getHealth() / maximum : 1.0D;
+                data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE,
+                        Math.max(0.05D, Math.min(1.0D, fraction)));
+            }
             applyCompanionName(tameable, record);
             return true;
         } catch (RuntimeException failure) {
@@ -992,6 +998,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         data.remove(petKey);
         data.remove(petOwnerKey);
         data.remove(petInstanceKey);
+        data.remove(petRecoveryHealthKey);
     }
 
     private boolean isRegisteredCompanion(Tameable tameable) {
