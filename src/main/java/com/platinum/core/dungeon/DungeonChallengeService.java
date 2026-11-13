@@ -78,7 +78,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             return false;
         }
         if (!featureEnabled("dungeons.core")
-                || (id.equals("arena") && !plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false))
+                || (id.equals("arena") && !featureEnabled("dungeons.arena"))
                 || !plugin.getConfig().getBoolean("core.quests.enabled", true) || !encounters.available()) {
             leader.sendMessage(LEGACY_RED + "This dungeon activity is disabled or its encounter service is unavailable.");
             return false;
