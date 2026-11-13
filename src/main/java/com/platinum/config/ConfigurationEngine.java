@@ -7,11 +7,14 @@ import com.platinum.core.setup.ServerSetupConfigCapture;
 import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.core.setup.ServerSetupSnapshotReader;
 import com.platinum.core.setup.ServerSetupYamlCodec;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -188,19 +191,18 @@ public final class ConfigurationEngine {
         }
 
         File file = new File(plugin.getDataFolder(), "config.yml");
-        final ServerSetupSnapshot persisted;
+        final ServerSetupConfigCapture.Capture<ServerSetupSnapshot> persistedCapture;
         try {
-            var capture = ServerSetupConfigCapture.capture(file.toPath(),
+            persistedCapture = ServerSetupConfigCapture.capture(file.toPath(),
                     ServerSetupYamlCodec::parseSnapshot,
                     ServerSetupSnapshot::snapshotFingerprint);
-            persisted = capture.snapshot();
         } catch (IOException | RuntimeException failure) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
                     "Protected setup reload refused because persisted YAML could not be parsed.", failure);
             return false;
         }
-        if (!persisted.snapshotFingerprint().equals(expectedRuntimeSnapshot.snapshotFingerprint())) {
+        if (!persistedCapture.snapshot().snapshotFingerprint().equals(expectedRuntimeSnapshot.snapshotFingerprint())) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
                     "Protected setup reload refused because persisted setup values do not match the transaction target.", null);
@@ -208,7 +210,7 @@ public final class ConfigurationEngine {
         }
 
         try {
-            plugin.reloadConfig();
+            loadExactConfigBytes(persistedCapture.sourceBytes());
             List<ConfigSchema.ValidationIssue> issues = validateCurrent();
             if (!issues.isEmpty()) return false;
             ServerSetupSnapshot active = ServerSetupSnapshotReader.capture(plugin.getConfig());
@@ -221,6 +223,18 @@ public final class ConfigurationEngine {
                     "[Configuration] Protected setup reload failed; transaction recovery is required.", failure);
             return false;
         }
+    }
+
+    /**
+     * Loads the exact byte sequence that was captured and verified above.
+     * Avoids reopening config.yml between verification and runtime activation.
+     */
+    private void loadExactConfigBytes(byte[] exactBytes) throws InvalidConfigurationException {
+        FileConfiguration active = plugin.getConfig();
+        for (String key : new ArrayList<>(active.getKeys(false))) {
+            active.set(key, null);
+        }
+        active.loadFromString(new String(exactBytes, StandardCharsets.UTF_8));
     }
 
     public void saveConfigurations() {
