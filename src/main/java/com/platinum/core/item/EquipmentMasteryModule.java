@@ -13,8 +13,12 @@ public final class EquipmentMasteryModule implements PlatinumModule {
 
     @Override
     public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
-        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
-                "equipment.mastery", "core.equipment.mastery.enabled", java.util.List.of(), true));
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "equipment.mastery", "core.equipment.mastery.enabled", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "equipment.armor-set-bonuses", "core.equipment.armor-set-bonuses.enabled",
+                        java.util.List.of(), false));
     }
 
     @Override
