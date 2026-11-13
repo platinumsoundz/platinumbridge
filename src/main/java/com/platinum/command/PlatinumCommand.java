@@ -5,6 +5,7 @@ import com.platinum.config.ConfigSchema;
 import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.setup.ServerSetupProfile;
 import com.platinum.core.setup.ServerSetupPlan;
+import com.platinum.core.setup.ServerSetupOwnerIdentity;
 import com.platinum.core.setup.ServerSetupPlanBuilder;
 import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.core.setup.ServerSetupSnapshotReader;
@@ -1269,13 +1270,35 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      */
     private void handleSetupCommand(CommandSender sender, String[] args) {
         if (!requireCapability(sender, "admin.config")) return;
+
+        if (args.length == 2 && "owner".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_RED + "Owner identity checks must be performed by the owner in-game.");
+                return;
+            }
+            String configuredOwnerId = plugin.getConfig().getString("core.setup.owner-uuid", "");
+            if (configuredOwnerId == null || configuredOwnerId.isBlank()) {
+                sender.sendMessage(LEGACY_YELLOW + "Setup owner is not configured.");
+                sender.sendMessage(LEGACY_GRAY + "Set core.setup.owner-uuid in config.yml to the owner's Minecraft UUID, then restart.");
+                return;
+            }
+            if (ServerSetupOwnerIdentity.fromPlayer(player, configuredOwnerId).isPresent()) {
+                sender.sendMessage(LEGACY_GREEN + "Setup owner identity verified for this account.");
+                sender.sendMessage(LEGACY_DARK_GRAY + "This verifies identity only; setup approvals and configuration changes remain unavailable.");
+            } else {
+                sender.sendMessage(LEGACY_RED + "This account is not the configured setup owner.");
+            }
+            return;
+        }
+
         if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW
-                    + "Usage: /platinum setup preview <profile> [spawn-mode] [respawn-mode]");
+                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]>");
             sender.sendMessage(LEGACY_GRAY
                     + "Profiles: survival, rpg, town-community, mini-games, custom.");
             sender.sendMessage(LEGACY_GRAY
                     + "Optional modes: WORLD_SPAWN|CUSTOM|VILLAGE_HUB and WORLD_DEFAULT|SERVER_SPAWN.");
+            sender.sendMessage(LEGACY_GRAY + "/platinum setup owner - check configured owner identity.");
             sender.sendMessage(LEGACY_DARK_GRAY
                     + "Preview only. No settings are changed; each effective change needs separate owner approval.");
             return;
