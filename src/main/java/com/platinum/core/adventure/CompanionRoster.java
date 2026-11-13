@@ -309,7 +309,7 @@ public final class CompanionRoster {
         return new CompanionRosterSummary(instance.instanceId(),
                 instance.metadata().getOrDefault(CATALOGUE_ID, "legacy"),
                 instance.metadata().getOrDefault(ENTITY_TYPE, "unknown"),
-                state, instance.level(), instance.experience(), instance.customName(),
+                state, stance(instance), instance.level(), instance.experience(), instance.customName(),
                 instance.metadata().getOrDefault(ACQUISITION_SOURCE, "legacy"));
     }
 
