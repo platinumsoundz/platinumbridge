@@ -20,7 +20,7 @@ public enum ServerSetupProfile {
     public static ServerSetupProfile fromInput(String raw) {
         if (!isRecognizedInput(raw)) return CUSTOM;
         return switch (normalize(raw)) {
-            case "SURVIVAL" -> SURVIVAL;
+            case "SURVIVAL", "SMP" -> SURVIVAL;
             case "RPG" -> RPG;
             case "TOWN", "COMMUNITY", "TOWN_COMMUNITY", "TOWN_AND_COMMUNITY" -> TOWN_COMMUNITY;
             case "MINIGAME", "MINIGAMES", "MINI_GAME", "MINI_GAMES" -> MINIGAMES;
@@ -37,7 +37,7 @@ public enum ServerSetupProfile {
     public static boolean isRecognizedInput(String raw) {
         if (raw == null || raw.isBlank()) return false;
         return switch (normalize(raw)) {
-            case "SURVIVAL", "RPG", "TOWN", "COMMUNITY", "TOWN_COMMUNITY",
+            case "SURVIVAL", "SMP", "RPG", "TOWN", "COMMUNITY", "TOWN_COMMUNITY",
                     "TOWN_AND_COMMUNITY", "MINIGAME", "MINIGAMES", "MINI_GAME",
                     "MINI_GAMES", "HARDCORE", "PRISON", "SKYBLOCK", "SKY_BLOCK",
                     "ONEBLOCK", "ONE_BLOCK", "SKYBLOCK_ONEBLOCK", "CREATIVE", "CUSTOM" -> true;
