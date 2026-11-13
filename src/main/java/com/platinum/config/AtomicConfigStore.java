@@ -45,7 +45,7 @@ public final class AtomicConfigStore {
                 Files.move(temporary, targetPath, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, targetPath, StandardCopyOption.REPLACE_EXISTING);
+                throw new IOException("Atomic config replacement is unavailable; refusing a non-atomic save.", unsupported);
             }
         } finally {
             Files.deleteIfExists(temporary);
