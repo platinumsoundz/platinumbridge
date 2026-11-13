@@ -491,6 +491,7 @@ public final class TombstoneService implements Listener {
             String actor = yaml.getString("pending-actor", "");
             if (!actor.isBlank()) r.pendingActor = UUID.fromString(actor);
             r.pendingItems.addAll(decodeItems(yaml.getList("pending-items")));
+            if (r.pendingItems.size() > MAX_ITEMS) return null;
             if (r.claimPending && r.pendingItems.isEmpty()) return null;
             return r;
         } catch (RuntimeException invalid) { return null; }
