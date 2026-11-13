@@ -422,7 +422,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     private void refreshViewerMobTrackers(Platinum platinum) {
         var hud = platinum.getHudModule();
         if (hud == null || !plugin.getConfig().getBoolean("core.hud.enabled", true)
-                || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) {
+                || !featureEnabled("mobs.core")) {
             if (hud != null) hud.removeOwnedBossBars("mob-tracker");
             return;
         }
