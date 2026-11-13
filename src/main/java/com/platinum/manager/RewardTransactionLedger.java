@@ -131,7 +131,7 @@ public final class RewardTransactionLedger {
     private void load() {
         Path backup = backupPath();
         try {
-            if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+            if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
                 throw new IOException("Reward ledger paths or parent directories are unsafe.");
             }
             boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
@@ -215,7 +215,7 @@ public final class RewardTransactionLedger {
         Path temporary = temporaryPath();
         Path backup = backupPath();
         try {
-            if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+            if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
                 throw new IOException("Reward ledger paths or parent directories are unsafe.");
             }
             Files.createDirectories(file.getParent());
@@ -275,6 +275,18 @@ public final class RewardTransactionLedger {
 
     private Path temporaryPath() {
         return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
     }
 
     private static boolean isSafePath(Path path) {
