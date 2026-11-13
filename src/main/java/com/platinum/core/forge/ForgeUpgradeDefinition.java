@@ -33,7 +33,7 @@ public record ForgeUpgradeDefinition(
     public ForgeUpgradeDefinition {
         id = normalizeId(id, "id");
         pathId = normalizeId(pathId, "pathId");
-        if (fromTier < 0 || toTier != fromTier + 1) {
+        if (fromTier < 0 || fromTier == Integer.MAX_VALUE || toTier != fromTier + 1) {
             throw new IllegalArgumentException("Forge upgrades must advance exactly one non-negative tier.");
         }
         displayName = requireText(displayName, "displayName");
