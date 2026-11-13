@@ -739,6 +739,10 @@ core:
       - agility
       - alchemy
       - enchanting
+    # Optional per-skill metadata and XP overrides. Omitted entries inherit the
+    # shared XP curve and the built-in metadata for that existing skill ID.
+    # Custom reward sources must be registered by a source handler before use.
+    definitions: {}
   forge:
     # The catalogue is loaded and validated now; player-facing forge actions stay
     # disabled until the transactional item mutation and menu flow are complete.
