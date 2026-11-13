@@ -8,6 +8,8 @@ class ServerSetupProfileTest {
     @Test
     void recognizesSupportedProfilesAndFriendlyAliases() {
         assertEquals(ServerSetupProfile.SURVIVAL, ServerSetupProfile.fromInput("survival"));
+        assertEquals(ServerSetupProfile.SURVIVAL, ServerSetupProfile.fromInput("SMP"));
+        assertTrue(ServerSetupProfile.isRecognizedInput("SMP"));
         assertEquals(ServerSetupProfile.RPG, ServerSetupProfile.fromInput("RPG"));
         assertEquals(ServerSetupProfile.TOWN_COMMUNITY, ServerSetupProfile.fromInput("town"));
         assertEquals(ServerSetupProfile.TOWN_COMMUNITY, ServerSetupProfile.fromInput("Town & Community"));
