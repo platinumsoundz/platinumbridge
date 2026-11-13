@@ -119,14 +119,14 @@ The repository currently has 13 named branches. The current work branch remains 
 - PR **#3** was merged into `docs/platinumbridge-blueprint-2026-11-08` during this closeout (merge commit `e3597985ff2f24365d8abe48bea11638da4f0b89`).
 - PR **#4** was merged into `docs/fresh-server-gradle-foundation` during this closeout (merge commit `abd95882eb58c0845e23354ecf1afc9372756904`).
 
-These historical branch-chain merges do not merge the current work branch into `master`.
+The consolidated source line was promoted to `master`, now the default branch. There are no open pull requests. Normal future work continues directly on `master`.
 
 ### Not merged — deliberately retained for reconciliation
 
-- PR **#7** (compile-fix branch): diverged and not mergeable as a whole. The active branch contains later versions of sampled files such as the shop ledger, marketplace, profession progression, profile store and capability service. The PR must be semantically reconciled, not blindly merged.
-- PR **#8** (dual-world/legacy ownership): diverged and not mergeable as a whole. Key world-profile/feature-ownership/legacy-registry files match the active branch; Explorer source has evolved. Retain its historical record and reconcile any remaining unique changes selectively.
-- PR **#9** (build validation): remains a draft and contains generated `.gradle/` and `build/` artifacts in its change set. Do not merge wholesale. The active branch already ignores/removes generated outputs; any genuinely useful documentation must be reconciled without importing generated files.
-- PRs **#1/#2** are older, divergent documentation-only ecosystem proposals. Their relevant decisions must be checked against the current decision register and V2 plan before closing or porting; do not merge the stale docs wholesale.
+- PR **#7** (compile-fix branch): closed after selective reconciliation. Community protected-target handling, profile backup safety and sale-ledger persistence already existed in newer source; this pass added the missing HUD dependency, duplicate-skill reward correction, reward-ledger fail-closed guard and related source fixes. Unsafe/unapproved VIP permission attachments and the unapproved woodcutter catalogue expansion were not imported.
+- PR **#8** (dual-world/legacy ownership): closed as superseded. The current source contains newer world-profile, feature-ownership, Atlas, Explorer, module-context and command implementations. No older snapshot was merged over newer source.
+- PR **#9** (build validation): closed after cleanup. Generated `.gradle/` and `build/` outputs are not tracked on `master`, ignore rules are present, and the unused Forge `mods.toml` template was removed. No generated artifacts were imported.
+- PR **#1** ecosystem boundaries were integrated into `docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md`; PR **#2** was closed as an obsolete proposal superseded by the current V2 plan.
 
 The current source line was reconciled and promoted to the default `master` branch on 2026-11-13. The Owner requested one continuous development line and no per-batch branches. The useful content from the old master-only commits was checked and ported where missing; current source/test versions were retained where more advanced. Historical branch refs remain inactive; no open pull requests remain. No release or deployment is included.
 
