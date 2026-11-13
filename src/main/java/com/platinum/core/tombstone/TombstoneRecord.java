@@ -4,6 +4,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -74,7 +75,7 @@ public final class TombstoneRecord {
         ItemStack[] decoded = ItemStack.deserializeItemsFromBytes(itemPayload.clone());
         List<ItemStack> result = new ArrayList<>(decoded.length);
         for (ItemStack item : decoded) result.add(item == null ? null : item.clone());
-        return List.copyOf(result);
+        return Collections.unmodifiableList(result);
     }
 
     public TombstoneRecord withRetrieved(boolean value) {
