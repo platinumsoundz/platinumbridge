@@ -7,11 +7,12 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Owns the durable Living Population identity directory.
+ * Owns durable Living Population identities and their opt-in runtime.
  *
- * <p>Runtime inhabitants remain opt-in. The module never spawns NPCs; when
- * roaming is explicitly enabled, it indexes only loaded entities and schedules
- * bounded movement under the shared world-safety and tick-budget policies.</p>
+ * <p>NPC creation is an explicit permission-gated action. Spawn, roaming,
+ * combat, gathering, interactions and respawning each remain behind their
+ * independent feature gates. Runtime work is restricted to loaded chunks,
+ * configured population caps and the shared tick budget.</p>
  */
 public final class PopulationModule implements PlatinumModule {
     public record SpawnResult(Status status, java.util.UUID npcId) {
