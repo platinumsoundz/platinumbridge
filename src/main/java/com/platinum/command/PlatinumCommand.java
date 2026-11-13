@@ -12,6 +12,7 @@ import com.platinum.core.setup.ServerSetupPlanReadiness;
 import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.core.setup.ServerSetupSnapshotReader;
 import com.platinum.core.setup.ServerSetupSpawnValidator;
+import com.platinum.core.setup.ServerSetupTransactionExecutor;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
@@ -1271,6 +1272,61 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      * Explicit mode arguments are previewed only; this command never saves config.
      */
     private void handleSetupCommand(CommandSender sender, String[] args) {
+        if ("apply".equalsIgnoreCase(args.length > 1 ? args[1] : "") && args.length == 5) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_RED + "Setup apply is available only to the configured owner in-game.");
+                return;
+            }
+            String configuredOwnerId = plugin.getConfig().getString("core.setup.owner-uuid", "");
+            if (ServerSetupOwnerIdentity.fromPlayer(player, configuredOwnerId).isEmpty()) {
+                sender.sendMessage(LEGACY_RED + "Access refused: this account is not the configured setup owner.");
+                return;
+            }
+            if (!ServerSetupProfile.isRecognizedInput(args[2])) {
+                sender.sendMessage(LEGACY_RED + "Unknown setup profile.");
+                return;
+            }
+            try {
+                ServerSetupSnapshot snapshot = ServerSetupSnapshotReader.capture(plugin.getConfig());
+                Map<String, ServerSetupPlanBuilder.Proposal> proposals = new java.util.LinkedHashMap<>();
+                proposals.put("core.spawn-village.mode",
+                        new ServerSetupPlanBuilder.Proposal(args[3], "Explicit owner-reviewed setup proposal."));
+                proposals.put("core.spawn-village.respawn-mode",
+                        new ServerSetupPlanBuilder.Proposal(args[4], "Explicit owner-reviewed setup proposal."));
+                ServerSetupPlan plan = ServerSetupPlanBuilder.build(
+                        ServerSetupProfile.fromInput(args[2]), snapshot, proposals);
+                ServerSetupTransactionExecutor.Result result =
+                        new ServerSetupTransactionExecutor(plugin).apply(player, plan);
+                sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Setup Transaction");
+                sender.sendMessage(LEGACY_GRAY + "Transaction: "
+                        + (result.transactionId() == null ? "not started" : result.transactionId()));
+                switch (result.status()) {
+                    case APPLIED -> sender.sendMessage(LEGACY_GREEN
+                            + "APPLIED — saved configuration and active runtime state were both verified.");
+                    case ROLLED_BACK -> sender.sendMessage(LEGACY_YELLOW
+                            + "ROLLED BACK — the original configuration and runtime state were restored and verified.");
+                    case FAILED_BEFORE_WRITE -> sender.sendMessage(LEGACY_RED
+                            + "NOT APPLIED — no successful transaction was confirmed. " + result.detail());
+                    case RECOVERY_FAILED -> sender.sendMessage(LEGACY_DARK_RED
+                            + "CRITICAL RECOVERY FAILURE — stop further setup changes and inspect the transaction backup/journal. "
+                            + result.detail());
+                    case APPLIED_AUDIT_PENDING, ROLLED_BACK_AUDIT_PENDING,
+                            FAILED_AUDIT_PENDING, RECOVERY_FAILED_AUDIT_PENDING ->
+                            sender.sendMessage(LEGACY_RED
+                                    + "AUDIT RECONCILIATION REQUIRED — transaction result is not fully closed. "
+                                    + result.detail());
+                }
+                if (result.manualRecoveryRequired() && !result.auditPending()) {
+                    sender.sendMessage(LEGACY_RED
+                            + "Manual recovery/review is required before another setup apply.");
+                }
+            } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
+                sender.sendMessage(LEGACY_RED + "Setup apply refused safely: " + failure.getMessage());
+                plugin.getLogger().warning("[Setup] Apply refused: " + failure.getMessage());
+            }
+            return;
+        }
+
         if (args.length == 2 && "approvals".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(LEGACY_RED + "Saved approvals can only be reviewed by the configured owner in-game.");
@@ -1444,7 +1500,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW
-                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>>");
+                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>|apply <profile> <spawn-mode> <respawn-mode>>");
             sender.sendMessage(LEGACY_GRAY
                     + "Profiles: survival, rpg, town-community, mini-games, custom.");
             sender.sendMessage(LEGACY_GRAY
@@ -1453,6 +1509,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approvals - list saved owner approvals (read-only).");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup review <profile> <spawn-mode> <respawn-mode> - check current approval readiness (read-only).");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approve <profile> <spawn-mode> <respawn-mode> <setting-path> - approve one setting.");
+            sender.sendMessage(LEGACY_GRAY + "/platinum setup apply <profile> <spawn-mode> <respawn-mode> - apply only after every individual owner approval is valid.");
             sender.sendMessage(LEGACY_DARK_GRAY
                     + "Preview only. No settings are changed; each effective change needs separate owner approval.");
             return;
