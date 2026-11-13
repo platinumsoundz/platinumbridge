@@ -30,7 +30,7 @@ Feature ID; module; feature; source status; source paths; registration path; ben
 
 | ID | Module / capability family | V2 catalogue coverage | Existing source baseline | V2 route | Priority | Detailed audit |
 |---|---|---|---|---|---|---|
-| CORE-00 | Core lifecycle, modules and profiles | Lifecycle, dependencies, readiness, presets, emergency disable | Module registry and dependency/readiness foundations exist; 33 registered modules have explicit defaults | Native | Foundation | V2-01 evidence consolidated; row-level reconciliation pending |
+| CORE-00 | Core lifecycle, modules and profiles | Lifecycle, dependencies, readiness, presets, emergency disable | Module registry and dependency/readiness foundations exist; 35 registered modules have explicit defaults | Native | Foundation | V2-01 evidence consolidated; row-level reconciliation pending |
 | CORE-01 | Player identity, profiles and persistence | Profiles, privacy, schemas, migration, backups, recovery, import/export | UUID profiles and multiple hardened stores exist; full migration/restart matrix remains unverified | Native | Foundation | Pending V2-01 |
 | CORE-02 | Permissions, capabilities and audit | Roles, fine-grained access, action audit and staff boundaries | Capability service, admin/moderation and audit foundations exist | Native + optional adapter | Foundation | Pending V2-01 |
 | CORE-03 | Shared services and developer API | Event bus, service registry, contracts, placeholders, APIs | Several shared services and internal placeholders exist; public versioned API is a future gap | Native | Foundation | Pending V2-01 |
@@ -96,7 +96,7 @@ All current records are edition-undecided. Lite/Pro is a future commercial discu
 Reviewed branch head: `fb02d43b740dc8f588bd5e37e89976b6fa990445`.
 
 - 729 tracked files; 248 main Java files; 120 JUnit test classes.
-- 33 modules are registered in `Platinum.onEnable()`; a registered module is not proof that all its features are complete.
+- 35 modules are registered in `Platinum.onEnable()`; a registered module is not proof that all its features are complete. The 35 registered IDs now have 35 explicit `core.modules.*.enabled` defaults; `population` is explicitly true while its separate `core.population.enabled` gameplay master remains false.
 - Three top-level commands are declared in `plugin.yml`: `platinum`, `menu`, `atlas`. The `/platinum` root has a broader subcommand tree that still needs a route/permission audit.
 - Module registry supports dependency ordering, cycle detection, blocked reasons, disabled-module skipping and tracked resource cleanup.
 - The bootstrap still starts legacy mechanics/rewards, global event registration, command/menu listeners and teleport countdown outside the registered module lifecycle. Feature isolation is therefore not yet complete.
@@ -116,7 +116,7 @@ Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module 
 - `PlatinumCommand` has no `onTabComplete` method; repository-wide completion provider check remains pending.
 - Named `CapabilityService` is fail-closed for unknown capabilities; full command/menu/service permission coverage remains pending.
 - The central `PlatinumMenu` is approximately 244 KB with a broad multi-page router. Action-by-action readiness and permission mapping remains pending.
-- The menu and command source still contain 5 Sleeves routes, despite the module being disabled and the feature being excluded from V2 scope. Hide/disable these player-facing routes in a later approved scope-cleanup batch; preserve prototype code safely.
+- The V2-01B source cleanup removed the 5 Sleeves player-menu, developer-menu and `/platinum sleeves` command routes. The disabled prototype module, IDs and stored profile fields remain preserved; no player data was migrated or deleted.
 - Evidence: [V2-01 Part 3](PLATINUMBRIDGE_V2_01_SOURCE_AUDIT_PART_3_COMMANDS_UI_PERMISSIONS_2026-11-12.md).
 
 
@@ -133,9 +133,9 @@ Detailed evidence and caveats: [V2-01 Source Audit Part 1 — repository/module 
 
 ## V2-01 Part 5 — module and configuration evidence
 
-- All 33 registered module classes were inspected for declared dependencies and feature/config gates.
+- The historical 2026-11-12 Part 5 snapshot inspected 33 registered module classes. The current 2026-11-13 active-branch bootstrap re-count is 35; the two additional registrations require the same full dependency-vs-service-call and resource-ownership review.
 - 21 modules declare dependencies; 12 currently declare none. Dependency declarations must be compared against real service calls before treating the graph as complete.
-- The current configuration enables 30 of 33 module switches; vehicles, trade and Sleeves are disabled.
+- The current configuration declares 35 module switches: 32 enabled and 3 disabled (vehicles, trade and Sleeves). Living Population's gameplay master switch remains separately disabled by default.
 - Loaded modules can have their gameplay disabled independently. Adventure and mob gameplay are examples; dungeons and flight are also separately gated.
 - World profile fallback is legacy; assignments and feature ownership are empty. The future setup wizard must guide explicit world ownership and show readiness separately from module state.
 - High-value dependency review items: quests' broad dependency chain, movement's dependency on UI, marketplace's dependency on community, Forge's dependency on skills, and Trade's currently empty dependency declaration.
