@@ -22,6 +22,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationNpcInventoryDirectory inventoryDirectory;
     private PopulationRuntimeLimits runtimeLimits;
     private PopulationTickBudget tickBudget;
+    private PopulationFeatureFlags featureFlags;
 
     @Override
     public String id() {
@@ -63,9 +64,10 @@ public final class PopulationModule implements PlatinumModule {
         movementAdapter = new PopulationMannequinMovementAdapter();
         var populationConfig = plugin.getConfig().getConfigurationSection("core.population");
         if (populationConfig == null) throw new IllegalStateException("core.population configuration is missing.");
+        featureFlags = PopulationFeatureFlags.from(populationConfig);
         runtimeLimits = PopulationRuntimeLimits.from(populationConfig);
         tickBudget = new PopulationTickBudget(runtimeLimits.maximumUpdatesPerTick());
-        if (plugin.getConfig().getBoolean("core.population.enabled", false)) {
+        if (featureFlags.isFeatureEnabled("combat")) {
             context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
         }
     }
@@ -80,6 +82,7 @@ public final class PopulationModule implements PlatinumModule {
         inventoryDirectory = null;
         runtimeLimits = null;
         tickBudget = null;
+        featureFlags = null;
     }
 
     public PopulationNpcDirectory directory() {
@@ -100,6 +103,12 @@ public final class PopulationModule implements PlatinumModule {
 
 
 
+
+
+    public PopulationFeatureFlags featureFlags() {
+        if (featureFlags == null) throw new IllegalStateException("Population feature flags are not initialized.");
+        return featureFlags;
+    }
 
     public PopulationRuntimeLimits runtimeLimits() {
         if (runtimeLimits == null) throw new IllegalStateException("Population runtime limits are not initialized.");
