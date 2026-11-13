@@ -59,8 +59,8 @@ public final class VehicleModule implements PlatinumModule, Listener {
     @Override
     public void enable(ModuleContext context) {
         plugin = (Platinum) context.plugin();
-        vehicleKey = new NamespacedKey(plugin, "owned_vehicle");
-        ownerKey = new NamespacedKey(plugin, "vehicle_owner");
+        vehicleKey = com.platinum.core.persistence.PersistentDataKeys.key("owned_vehicle");
+        ownerKey = com.platinum.core.persistence.PersistentDataKeys.key("vehicle_owner");
         context.registerListener(this);
     }
 
