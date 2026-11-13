@@ -111,7 +111,7 @@ The existing registry provides atomic feature declaration registration, stable I
 - Audit logging now uses bounded JSONL storage: 64 MiB per segment, up to 32 segments per UTC day, 64 KiB per record, path/symlink checks, forced append writes, rollback to the prior file length on caught write failure, startup repair of an incomplete final line, and the same tail repair before a later append retry.
 - Audit record fields are bounded before queueing. The audit module fails closed if existing log segments cannot be safely recovered.
 - Audit writes are still batched on the server thread every 20 ticks. A sudden process/power loss can lose records accepted into memory but not yet flushed; `record()` means queued, not synchronously durable. This limitation is explicit.
-- Focused audit storage tests were authored but not run. Full store-by-store corruption/crash matrix remains open.
+- Focused audit storage tests were authored but not run. The full store-by-store corruption/crash matrix is now complete in the following CORE-05 section; runtime/fault-injection acceptance remains pending.
 
 ### CORE-05 — cross-store persistence and recovery matrix
 
@@ -177,7 +177,7 @@ The evidence matrix is recorded in [CORE-12 Release Evidence and Compatibility M
 
 Java client acceptance remains unverified. Bedrock identity safely resolves to `UNKNOWN` without an optional provider; no built-in Geyser/Floodgate adapter or client/resource-pack acceptance is claimed. Folia and Spigot are not declared supported. Build, test, package, Paper boot, migration, persistence, permission, setup rollback, Java/Bedrock and performance gates remain open. Release status is NOT READY. No verification or server action was performed.
 
-### CORE-10–CORE-12
+### CORE-10–CORE-12 — closeout summary
 
 **Historical CORE-10–CORE-12 baseline — superseded by the detailed closeouts above.** CORE-10 now includes optional onboarding and same-UUID profile transfer; CORE-11 documents and hardens the API/content contract; CORE-12 records the Paper/Java target and unverified release/client gates. None of these source closeouts constitutes runtime or release verification.
 
