@@ -305,6 +305,9 @@ core:
       enabled: true
     explorer:
       enabled: true
+    population:
+      # The module is registered for diagnostics and stored identity access; gameplay stays opt-in via core.population.enabled and its child feature gates.
+      enabled: true
     vehicles:
       # Vehicle systems remain on hold until the later roadmap phase.
       enabled: false
