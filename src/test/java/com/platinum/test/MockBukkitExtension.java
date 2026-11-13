@@ -12,9 +12,7 @@ public final class MockBukkitExtension implements BeforeEachCallback {
 
     @Override
     public synchronized void beforeEach(ExtensionContext context) {
-        try {
-            MockBukkit.getMock();
-        } catch (IllegalStateException notStarted) {
+        if (MockBukkit.getMock() == null) {
             MockBukkit.mock();
         }
     }
