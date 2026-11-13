@@ -55,6 +55,20 @@ class DungeonRunCoordinatorTest {
         assertEquals(DungeonRunCoordinator.State.CANCELLED, service.snapshot(run.id()).state());
     }
 
+    @Test void lifecycleRejectsBackwardsTimestampsAndExpiresBeforeLateFailure() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        UUID member = UUID.randomUUID();
+        var run = service.create("monotonic-run", "crypt", leader, 2, 1_000L, 60_000L);
+        assertTrue(service.join(run.id(), member, 2_000L));
+        assertFalse(service.start(run.id(), leader, 1_500L));
+        assertFalse(service.leave(run.id(), member, 1_500L));
+        assertTrue(service.start(run.id(), leader, 2_000L));
+        assertFalse(service.fail(run.id(), 61_000L));
+        assertEquals(DungeonRunCoordinator.State.INTERRUPTED,
+                service.expire(61_000L).getFirst().state());
+    }
+
     @Test void invalidAndOversizedRunsAreRejected() {
         DungeonRunCoordinator service = new DungeonRunCoordinator();
         UUID leader = UUID.randomUUID();
