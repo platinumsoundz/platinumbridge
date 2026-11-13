@@ -117,11 +117,12 @@ public final class PopulationModule implements PlatinumModule {
             if (!extractionRecoveryQueue.isEmpty()) context.runTaskTimer(this::tickExtractionRecovery, 1L, 1L);
         }
         if (featureFlags.isFeatureEnabled("roaming") || featureFlags.isFeatureEnabled("gathering")
-                || featureFlags.isFeatureEnabled("combat")) {
+                || featureFlags.isFeatureEnabled("combat") || featureFlags.isFeatureEnabled("respawning")) {
             loadedEntityIndex = new PopulationLoadedEntityIndex(entityAdapter,
                     runtimeLimits.maximumNpcsPerWorld(), runtimeLimits.maximumNpcsPerChunk());
             loadedEntityIndex.queueAlreadyLoadedChunks(org.bukkit.Bukkit.getWorlds());
             context.registerListener(loadedEntityIndex);
+            if (respawnCoordinator != null) respawnCoordinator.setLoadedEntityIndex(loadedEntityIndex);
             context.runTaskTimer(this::tickRoaming, 1L, 5L);
         }
         if (featureFlags.isFeatureEnabled("combat")) {
@@ -296,7 +297,8 @@ public final class PopulationModule implements PlatinumModule {
         if (loadedEntityIndex == null || featureFlags == null
                 || (!featureFlags.isFeatureEnabled("roaming")
                 && !featureFlags.isFeatureEnabled("gathering")
-                && !featureFlags.isFeatureEnabled("combat"))) return;
+                && !featureFlags.isFeatureEnabled("combat")
+                && !featureFlags.isFeatureEnabled("respawning"))) return;
         loadedEntityIndex.indexQueuedChunks(4);
         java.util.List<org.bukkit.entity.Mannequin> loaded = loadedEntityIndex.snapshot();
         long tick = org.bukkit.Bukkit.getCurrentTick();
@@ -382,6 +384,12 @@ public final class PopulationModule implements PlatinumModule {
         if (respawnCoordinator == null || featureFlags == null
                 || !featureFlags.isFeatureEnabled("respawning")) {
             return new PopulationRespawnTickResult(0, 0, 0, 0, 0, false);
+        }
+        // Do not spawn until the incremental scan of chunks that were already
+        // loaded at startup has completed; otherwise the world/chunk caps would
+        // be calculated from an incomplete index.
+        if (loadedEntityIndex == null || loadedEntityIndex.queuedChunkCount() > 0) {
+            return new PopulationRespawnTickResult(0, 0, 0, 1, 0, false);
         }
         return respawnCoordinator.tick(nowEpochMillis, currentTick, regionAllows);
     }
