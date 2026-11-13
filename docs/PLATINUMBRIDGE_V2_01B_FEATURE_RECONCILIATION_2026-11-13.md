@@ -38,7 +38,7 @@ Statuses describe source evidence only. "Implemented-unverified" means a connect
 
 | ID | Initial source status | Main evidence | Main gap / next acceptance |
 |---|---|---|---|
-| CORE-00 | Implemented-unverified foundation | `core/module/ModuleRegistry.java`, `ModuleContext.java`, `Platinum.java`; 33 registrations | Audit every direct listener/task/service and prove shutdown/disable ownership |
+| CORE-00 | Implemented-unverified foundation | `core/module/ModuleRegistry.java`, `ModuleContext.java`, `Platinum.java`; 35 registrations | Audit every direct listener/task/service and prove shutdown/disable ownership |
 | CORE-01 | Partial | `core/profile/PlayerProfileStore.java`, profile module and UUID-backed profile services | Full schema migration, restart, corruption, privacy, import/export and backup matrix |
 | CORE-02 | Implemented-unverified foundation | `core/security/CapabilityService.java`, admin and audit modules | Every command/menu/NPC/service action needs a capability and failure-path mapping |
 | CORE-03 | Partial | Internal shared services, content and placeholder foundations | Stable versioned public API, extension lifecycle and compatibility contract |
@@ -151,9 +151,9 @@ The Owner's current instruction is to continue the V2 source batches on `feature
 V2-01B remains **IN PROGRESS** until the detailed catalogue and Minecraft-loop sub-features have source, registration, configuration, route/capability, persistence/recovery, test-source, limitation and acceptance evidence. The inventory correction above does not close that gate.
 
 
-## 10. V2-01B source correction — excluded Sleeve menu routes
+## 10. V2-01B source correction — excluded Sleeve menu and command routes
 
-The active menu source no longer exposes the held 5 Sleeves prototype through player-facing or developer-menu routes. The preserved prototype module and stored profile fields remain in source for historical continuity, but the universal menu no longer presents or grants those items. This aligns the code with the Owner-approved V2 scope boundary (5 Sleeves on hold and excluded). The focused menu-availability test source was updated accordingly and remains unrun.
+The active menu and root command source no longer expose the held 5 Sleeves prototype through player-facing, developer-menu or `/platinum sleeves` command routes. The preserved prototype module and stored profile fields remain in source for historical continuity, but the universal menu and command surface no longer present or grant those items. This aligns the code with the Owner-approved V2 scope boundary (5 Sleeves on hold and excluded). The focused menu-availability test source was updated accordingly and remains unrun.
 
 Changed source/test files:
 - `src/main/java/com/platinum/menu/PlatinumMenu.java`
