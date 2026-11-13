@@ -171,7 +171,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     if (dragged != null && !dragged.getType().isAir()) {
                         previewIntoSellArea(event.getView().getTopInventory(), player,
                                 dragged, dragged.getAmount());
-                        restoreCursorToInventory(player);
+                        restoreCursorToInventory(player, dragged);
                         event.getView().setCursor(null);
                     }
                     scheduleSellRefresh(player, event.getView().getTopInventory());
@@ -191,7 +191,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 || !(event.getInventory().getHolder() instanceof MenuHolder holder)
                 || holder.page != MenuPage.SELL_INVENTORY) return;
         clearSellPreview(event.getInventory());
-        restoreCursorToInventory(player);
+        restoreCursorToInventory(player, event.getView().getCursor());
     }
 
     @EventHandler
@@ -3742,7 +3742,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             ItemStack cursor = event.getCursor();
             if (cursor != null && !cursor.getType().isAir()) {
                 previewIntoSellArea(top, player, cursor, cursor.getAmount());
-                restoreCursorToInventory(player);
+                restoreCursorToInventory(player, cursor);
                 event.getView().setCursor(null);
             } else {
                 // Basket entries are previews; removing one never removes the
@@ -3827,7 +3827,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void restoreCursorToInventory(Player player) {
+        restoreCursorToInventory(player, null);
+    }
+
+    private void restoreCursorToInventory(Player player, ItemStack fallback) {
         ItemStack cursor = player.getItemOnCursor();
+        if (cursor == null || cursor.getType().isAir()) cursor = fallback;
         if (cursor == null || cursor.getType().isAir()) return;
         Map<Integer, ItemStack> leftovers = player.getInventory().addItem(cursor.clone());
         player.setItemOnCursor(null);
