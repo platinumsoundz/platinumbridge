@@ -7,6 +7,7 @@ public final class CompanionAcquisitionRules {
     public enum Decision {
         ALLOW,
         SOURCE_NOT_ALLOWED,
+        ALREADY_OWNED,
         ROSTER_FULL,
         MARKETPLACE_PRICE_UNSET,
         INSUFFICIENT_FUNDS,
@@ -19,12 +20,14 @@ public final class CompanionAcquisitionRules {
     public static Decision evaluate(CompanionCatalogueEntry entry,
                                     CompanionAcquisitionSource source,
                                     int ownedCount,
+                                    boolean alreadyOwned,
                                     int rosterLimit,
                                     long availableCurrency,
                                     boolean paymentCommitted) {
         Objects.requireNonNull(entry, "entry");
         Objects.requireNonNull(source, "source");
         if (!entry.acquisitionSources().contains(source)) return Decision.SOURCE_NOT_ALLOWED;
+        if (alreadyOwned) return Decision.ALREADY_OWNED;
         int safeLimit = CompanionRosterRules.clampLimit(rosterLimit);
         if (ownedCount < 0 || ownedCount >= safeLimit) return Decision.ROSTER_FULL;
         if (source != CompanionAcquisitionSource.MARKETPLACE) {
