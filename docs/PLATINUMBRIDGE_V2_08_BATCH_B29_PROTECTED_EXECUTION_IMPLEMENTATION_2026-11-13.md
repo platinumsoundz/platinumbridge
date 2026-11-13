@@ -54,6 +54,13 @@ This is a source-completion checkpoint, **not a release certification**. No Grad
 - It refuses no-op plans and never reports success on file-write alone.
 - A post-write ambiguity, recovery failure or audit/journal closure failure blocks subsequent setup apply attempts pending manual review.
 
+## Additional hardening
+
+- Candidate YAML parsing enables comment parsing so operator comments are retained when the isolated candidate is serialized.
+- The transaction state machine now has a distinct `WRITE_NOT_APPLIED` terminal phase for a save invocation that failed while the exact original bytes remain present. It is not conflated with a pre-write failure or a recovery failure.
+- Backup evidence is attached only at `BACKUP_VERIFIED` and retained by the coordinator for all subsequent states; journal records continue to bind the backup filename and digest.
+- If the journal update before rollback fails, the executor still performs exact-byte guarded recovery and records the verified terminal rollback directly if that final journal write succeeds.
+
 ## Tests authored (not run)
 - `ServerSetupYamlCodecTest`: exact-byte YAML snapshot parsing, strict UTF-8 rejection, malformed YAML and size bounds.
 - `ServerSetupTransactionJournalTest`: journal persistence, phase progression, startup classification, terminal audit reconciliation, backup requirements and malformed/truncated journal rejection.
