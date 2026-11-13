@@ -1,14 +1,15 @@
 # PlatinumMenu — page and action dispatch matrix
 
 **Source:** `src/main/java/com/platinum/menu/PlatinumMenu.java`  
-**Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Branch:** `master`  
 **Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
 
-The menu enum and central `onInventoryClick` switch currently contain **64 pages**. All 61 enum pages are covered by the dispatcher. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
+The menu enum and central `onInventoryClick` switch currently contain **64 pages**. All 64 enum pages are covered by the dispatcher. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
 
 | Page | Dispatch / action handler |
 |---|---|
 | MAIN | `handleMainClick` |
+| ATLAS | `handleAtlasClick` |
 | ADVENTURE | `handleAdventureClick` — Bestiary/Exploration status cards, Companion Roster, starter minecart claim/deploy, nearby minecart storage and back navigation |
 | COMPANIONS | `handleCompanionsClick` |
 | ADVENTURE_SETTINGS | `handleAdventureSettingsClick` |
@@ -43,6 +44,7 @@ The menu enum and central `onInventoryClick` switch currently contain **64 pages
 | TRADE_REQUEST_DECISION | `handleTradeRequestDecision` |
 | DIAGNOSTICS | `handleDiagnosticsClick` |
 | DIAGNOSTIC_DETAIL | `handleDiagnosticDetailClick` |
+| PROFILE_SETTINGS | `handleProfileSettingsClick` |
 | PROFILE | Opens Sleeves, Progress, Character Build, Skills or Leaderboards |
 | LEADERBOARDS | `handleLeaderboardsClick` |
 | PROGRESSION | Back navigation only |
@@ -50,6 +52,7 @@ The menu enum and central `onInventoryClick` switch currently contain **64 pages
 | SKILLS | `handleSkillsClick` |
 | PROFESSIONS | `handleProfessionsClick` |
 | PROFESSION_JOB_CONFIRM | `handleProfessionJobConfirmClick` |
+| EQUIPMENT_MASTERY | Back navigation to Skills |
 | SKILL_DETAIL | Back navigation only |
 | CHARACTER_BUILD | `handleCharacterBuildClick` |
 | CHARACTER_BUILD_RESPEC_CONFIRM | `handleCharacterBuildRespecClick` |
@@ -58,7 +61,9 @@ The menu enum and central `onInventoryClick` switch currently contain **64 pages
 | SLEEVES | `handleSleeveClick` |
 | MARKETPLACE | `handleMarketplaceClick` |
 | MARKETPLACE_CONFIRM | `handleMarketplaceConfirm` |
+| SELL_INVENTORY | Dedicated sell-preview click handling before normal menu dispatch |
 | SHOP | `handleShopCategoryClick` |
+| SHOP_SEARCH_RESULTS | `handleShopSearchClick` |
 | SHOP_CATEGORY | `handleShopProductClick` |
 
 ## Global click protections
