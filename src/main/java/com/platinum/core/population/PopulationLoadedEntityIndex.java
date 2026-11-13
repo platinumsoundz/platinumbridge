@@ -207,6 +207,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
         if (chunk == null || !chunk.isLoaded()) return;
         ChunkKey chunkKey = key(chunk.getWorld(), chunk.getX(), chunk.getZ());
         for (Entity entity : chunk.getEntities()) {
+            if (countsByWorld.getOrDefault(chunk.getWorld().getUID(), 0) >= maximumPerWorld) break;
             Set<UUID> indexed = byChunk.get(chunkKey);
             if (indexed != null && indexed.size() >= maximumPerChunk) break;
             if (entity instanceof Mannequin mannequin) add(mannequin);
