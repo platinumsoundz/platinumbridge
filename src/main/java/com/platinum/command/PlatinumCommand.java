@@ -619,10 +619,16 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             var profile = profiles.getOrLoad(player.getUniqueId());
             var onboarding = profileModule.onboarding();
 
-            if (args.length == 1 || "status".equalsIgnoreCase(args[1])) {
+            if (args.length == 2 && ("review".equalsIgnoreCase(args[1])
+                    || "resume".equalsIgnoreCase(args[1]))) {
+                if (onboarding.resume(profile)) profiles.save(player.getUniqueId());
+            }
+
+            if (args.length == 1 || "status".equalsIgnoreCase(args[1])
+                    || "review".equalsIgnoreCase(args[1]) || "resume".equalsIgnoreCase(args[1])) {
                 player.sendMessage(LEGACY_GOLD + "Platinum • Optional Quick Start");
                 if (onboarding.isSkipped(profile)) {
-                    player.sendMessage(LEGACY_GRAY + "You chose to skip the optional guide. Use /platinum onboarding to review it again later.");
+                    player.sendMessage(LEGACY_GRAY + "You chose to skip the optional guide. Use /platinum onboarding review to resume it.");
                     return;
                 }
                 for (var progress : onboarding.progress(profile)) {
@@ -644,7 +650,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 boolean changed = onboarding.skip(profile, System.currentTimeMillis());
                 profiles.save(player.getUniqueId());
                 player.sendMessage(changed
-                        ? LEGACY_GREEN + "Optional onboarding skipped. You can review it again by reopening the guide."
+                        ? LEGACY_GREEN + "Optional onboarding skipped. Use /platinum onboarding review if you want to resume it."
                         : LEGACY_GRAY + "You have already skipped the optional guide.");
                 return;
             }
@@ -664,7 +670,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
 
-            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum onboarding [status|complete <step-id>|skip]");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum onboarding [status|review|complete <step-id>|skip]");
         } catch (IOException | RuntimeException failure) {
             player.sendMessage(LEGACY_RED + "Your onboarding progress could not be saved safely. Please try again later.");
             plugin.getLogger().warning("[Onboarding] Could not update progress for "
