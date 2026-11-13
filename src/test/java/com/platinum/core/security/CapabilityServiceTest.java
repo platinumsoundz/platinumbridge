@@ -101,6 +101,17 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void vipAndAtlasCapabilitiesUseTheirDedicatedPermissionNodes() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.vip", service.find("vip.ender-chest").permission());
+        assertEquals("platinum.explorer.atlas", service.find("explorer.atlas").permission());
+        assertTrue(service.allows("vip.ender-chest", "platinum.vip"::equals));
+        assertTrue(service.allows("explorer.atlas", "platinum.explorer.atlas"::equals));
+        assertFalse(service.allows("admin.panel", "platinum.vip"::equals));
+        assertFalse(service.allows("developer.tools", "platinum.explorer.atlas"::equals));
+    }
+
+    @Test
     void duplicateCapabilitiesAreRejected() {
         CapabilityService service = new CapabilityService();
         service.register(new CapabilityService.Capability("test.read", "platinum.admin", "Read."));
