@@ -12,11 +12,11 @@ import java.util.Set;
 public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
     public ServerSetupApprovalSet {
         approvals = List.copyOf(Objects.requireNonNull(approvals, "approvals"));
-        Set<String> keys = new HashSet<>();
+        Set<ApprovalKey> keys = new HashSet<>();
         for (ServerSetupApproval approval : approvals) {
             Objects.requireNonNull(approval, "approvals must not contain null");
-            String key = approval.ownerId() + ":" + approval.planFingerprint() + ":"
-                    + approval.snapshotFingerprint() + ":" + approval.settingPath();
+            ApprovalKey key = new ApprovalKey(approval.ownerId(), approval.planFingerprint(),
+                    approval.snapshotFingerprint(), approval.settingPath());
             if (!keys.add(key)) {
                 throw new IllegalArgumentException(
                         "Duplicate approval for setting: " + approval.settingPath());
@@ -68,6 +68,10 @@ public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
                         && approval.planFingerprint().equals(planFingerprint)
                         && approval.snapshotFingerprint().equals(snapshotFingerprint))
                 .count();
+    }
+
+    private record ApprovalKey(
+            String ownerId, String planFingerprint, String snapshotFingerprint, String settingPath) {
     }
 
     private static String requireOwnerId(String ownerId) {
