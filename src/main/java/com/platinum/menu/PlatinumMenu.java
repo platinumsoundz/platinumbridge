@@ -263,7 +263,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case COMPANIONS -> handleCompanionsClick(player, holder.pageIndex, holder.payload, slot);
             case ADVENTURE_SETTINGS -> handleAdventureSettingsClick(player, slot);
             case HUD_SETTINGS -> handleHudSettingsClick(player, slot);
-            case MOVEMENT -> { if (slot == 26) openMain(player); }
+            case MOVEMENT -> { if (slot == 26) openWorldCategory(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
             case HANDBOOK -> { if(slot==26)openUtilitiesCategory(player); }
@@ -300,10 +300,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PROFILE_SETTINGS -> handleProfileSettingsClick(player, slot);
             case LEADERBOARDS -> handleLeaderboardsClick(player, holder.pageIndex, slot);
             case PROGRESSION -> {
-                if (slot == BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openMain(player); }
+                if (slot == BACK_SLOT) { if (holder.pageIndex == 1) openProfile(player); else openProgressionCategory(player); }
             }
             case SURVIVAL -> {
-                if (slot == BACK_SLOT) openMain(player);
+                if (slot == BACK_SLOT) openPlayerCategory(player);
             }
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
             case PROFESSIONS -> handleProfessionsClick(player, slot);
@@ -445,7 +445,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Diagnostic service is unavailable.");
             return;
         }
-        if (slot == 49) { openMain(player); return; }
+        if (slot == 49) { openDeveloperCategory(player); return; }
         int total = diagnostics.searchCount(query, null);
         int pages = Math.max(1, (total + 35) / 36);
         if (slot == 45 && page > 0) { openDiagnostics(player, page - 1, query); return; }
@@ -501,7 +501,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleSleeveClick(Player player, int slot) {
         if (slot == BACK_SLOT) {
-            openMain(player);
+            openPlayerCategory(player);
             return;
         }
         if (slot == UNEQUIP_SLOT) {
@@ -985,7 +985,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleAdventureClick(Player player, int slot) {
-        if (slot == 26) { openMain(player); return; }
+        if (slot == 26) { openWorldCategory(player); return; }
         if (slot == 10) {
             player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Bestiary is a read-only discovery summary here; detailed journal controls are a later UI slice.");
             return;
@@ -1143,7 +1143,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleQuestClick(Player player, int slot) {
-        if (slot == 49) { openMain(player); return; }
+        if (slot == 49) { openWorldCategory(player); return; }
         if (slot == 43) { openAchievements(player); return; }
         if (slot == 41 || slot == 42) {
             try {
@@ -1340,7 +1340,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
-        if(slot==26){openMain(player);return;}
+        if(slot==26){openCommunityCategory(player);return;}
         if(slot==8){if(service.guildInfo(player.getUniqueId())!=null)openGuildBank(player);return;}
         if(slot==9){openCommunityPlayers(player,"teleport");return;}
         if(slot==11||slot==13){
@@ -1567,7 +1567,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handlePropertyClick(Player player,int confirm,int slot){
         try{
             var service=plugin.getPropertyModule().service();
-            if(slot==26){openMain(player);return;}
+            if(slot==26){openWorldCategory(player);return;}
             if(slot==11){boolean ok=service.claim(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Chunk claimed.":legacy(NamedTextColor.RED, "")+"Cannot claim this chunk (already claimed or claim limit reached).");openProperty(player,0);return;}
             if(slot==13){boolean ok=service.setHome(player);player.sendMessage(ok?legacy(NamedTextColor.GREEN, "")+"Property home saved.":legacy(NamedTextColor.RED, "")+"Stand inside your property to set its home.");openProperty(player,0);return;}
             if(slot==15){player.sendMessage(service.teleportHome(player)?legacy(NamedTextColor.GREEN, "")+"Welcome home.":legacy(NamedTextColor.RED, "")+"No safe property home is available, or you are combat tagged.");return;}
@@ -1617,8 +1617,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
     private void handleDeveloperCentreClick(Player player,int slot){
         if(!plugin.getCapabilityService().allows(player,"developer.tools")
-                && !plugin.getCapabilityService().allows(player,"admin.panel")){openMain(player);return;}
-        if(slot==26){openMain(player);return;}
+                && !plugin.getCapabilityService().allows(player,"admin.panel")){openDeveloperCategory(player);return;}
+        if(slot==26){openDeveloperCategory(player);return;}
         if(slot==10&&moduleEnabled("spawn-village")){openSpawnVillage(player,0);return;}
         if(slot==12&&plugin.getCapabilityService().allows(player,"admin.panel")){openRpgSystems(player);return;}
         if(slot==14&&plugin.getCapabilityService().allows(player,"developer.diagnostics")){openDiagnostics(player,0,"");}
@@ -1798,7 +1798,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
     private void handleSpawnVillageClick(Player player,int confirm,int slot){
-        if(!moduleEnabled("spawn-village")||!plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){openMain(player);return;}
+        if(!moduleEnabled("spawn-village")||!plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){openDeveloperCentre(player);return;}
         if(!plugin.getCapabilityService().allows(player,"developer.spawn.edit")){openMain(player);return;}
         var service=plugin.getSpawnVillageModule().service();
         if(slot==26){openDeveloperCentre(player);return;}
@@ -1927,7 +1927,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleRpgSystemsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
-        if (slot == 26) { openMain(player); return; }
+        if (slot == 26) { openDeveloperCentre(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
         if (slot == 7) { openRpgCombatSettings(player); return; }
         if (slot == 9) { openRpgHudSettings(player); return; }
@@ -2167,7 +2167,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleRpgMobSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
-        if (slot == 26) { openMain(player); return; }
+        if (slot == 26) { openRpgSystems(player); return; }
         if (slot == 25) { openRpgAdvancedSettings(player); return; }
         for (int i = 0; i < RPG_MOB_SLOTS.length; i++) {
             if (RPG_MOB_SLOTS[i] != slot) continue;
@@ -2206,7 +2206,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleRpgAdvancedSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
-        if (slot == 26) { openMain(player); return; }
+        if (slot == 26) { openRpgSystems(player); return; }
         if (slot == 25) { openRpgMobSettings(player); return; }
         if (slot == 24) { openRpgWorldSettings(player); return; }
         for (int i = 0; i < RPG_ADVANCED_SLOTS.length; i++) {
@@ -2283,7 +2283,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleRpgWorldSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
-        if (slot == 26) { openMain(player); return; }
+        if (slot == 26) { openRpgSystems(player); return; }
         if (slot == 25) { openRpgAdvancedSettings(player); return; }
         if (slot == 22) { openAdventureSettings(player); return; }
         if (slot == 10) {
@@ -2354,7 +2354,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleAdventureSettingsClick(Player player, int slot) {
         if (!plugin.getCapabilityService().allows(player, "admin.panel")) { openMain(player); return; }
-        if (slot == 26) { openRpgWorldSettings(player); return; }
+        if (slot == 26) { openAdventure(player); return; }
         for (int i = 0; i < ADVENTURE_SETTING_SLOTS.length; i++) {
             if (ADVENTURE_SETTING_SLOTS[i] != slot) continue;
             String path = ADVENTURE_SETTING_PATHS[i];
@@ -2457,7 +2457,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleHudSettingsClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openMain(player); return; }
+        if (slot == BACK_SLOT) { openUtilitiesCategory(player); return; }
         if (slot == 11) {
             boolean state = plugin.getHudModule().toggleSidebar(player);
             player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Platinum sidebar " + (state ? "enabled." : "disabled."));
@@ -2520,7 +2520,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleLeaderboardsClick(Player player, int selectedMetric, int slot) {
-        if (slot == BACK_SLOT) { openProfile(player); return; }
+        if (slot == BACK_SLOT) { openProgressionCategory(player); return; }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null) { unavailable(player, "Your profile is unavailable."); return; }
         if (slot == 4) {
@@ -2690,7 +2690,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleCharacterBuildClick(Player player, int slot) {
-        if (slot == BACK_SLOT) { openProfile(player); return; }
+        if (slot == BACK_SLOT) { openPlayerCategory(player); return; }
         PlayerProfile profile = loadedProfile(player);
         if (profile == null || !moduleEnabled("character-build")) {
             unavailable(player, "Your character build service or profile is not ready; no change was made.");
@@ -2802,7 +2802,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
-        if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openMain(player); return; }
+        if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openProgressionCategory(player); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
@@ -2984,7 +2984,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleForgeClick(Player player, int slot) {
         if (slot == BACK_SLOT) {
-            openMain(player);
+            openEconomyCategory(player);
             return;
         }
         int[] slots = FORGE_UPGRADE_SLOTS;
@@ -3383,7 +3383,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleTradePlayerClick(Player viewer, int page, int slot) {
-        if (slot == 49) { openMain(viewer); return; }
+        if (slot == 49) { openCommunityCategory(viewer); return; }
         if (slot == 47) { openSentTradeRequests(viewer, 0); return; }
         if (slot == 45 && page > 0) { openTradePlayers(viewer, page - 1); return; }
         if (slot == 53) { openTradePlayers(viewer, page + 1); return; }
@@ -3433,7 +3433,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleTradeRequestClick(Player player, int page, int slot) {
-        if (slot == 49) { openMain(player); return; }
+        if (slot == 49) { openCommunityCategory(player); return; }
         if (slot == 45 && page > 0) { openTradeRequests(player, page - 1); return; }
         if (slot == 53) { openTradeRequests(player, page + 1); return; }
         if (slot < 0 || slot >= 36) return;
@@ -3573,7 +3573,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleMarketplaceClick(Player player, int page, int slot) {
-        if (slot == 49) { openMain(player); return; }
+        if (slot == 49) { openEconomyCategory(player); return; }
         if (slot == 45) { openMarketplace(player, Math.max(0, page - 1)); return; }
         if (slot == 53) { openMarketplace(player, page + 1); return; }
         for (int index = 0; index < MARKETPLACE_SLOTS.length; index++) {
@@ -3670,7 +3670,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleAtlasClick(Player player, int slot) {
-        if (slot == 49) openMain(player);
+        if (slot == 49) openWorldCategory(player);
     }
 
     private void openSellInventory(Player player) {
