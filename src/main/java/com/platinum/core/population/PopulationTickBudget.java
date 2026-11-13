@@ -31,8 +31,10 @@ public final class PopulationTickBudget {
     }
 
     public synchronized int remaining(long currentTick) {
-        beginTick(currentTick);
-        return remaining;
+        if (currentTick < 0L || (tick != Long.MIN_VALUE && currentTick < tick)) {
+            throw new IllegalArgumentException("Tick cannot move backwards.");
+        }
+        return currentTick == tick ? remaining : maximumOperations;
     }
 
     public int maximumOperations() { return maximumOperations; }
