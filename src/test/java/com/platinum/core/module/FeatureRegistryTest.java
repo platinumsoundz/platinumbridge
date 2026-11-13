@@ -203,6 +203,38 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("professions.core").state());
     }
 
+    @Test void movementFlightAndMobFeaturesResolveParentAndIndependentChildGates() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("movement-abilities", new com.platinum.core.ability.MovementAbilityModule().features());
+        registry.registerAll("aerial-traversal", new com.platinum.core.ability.AerialTraversalModule().features());
+        registry.registerAll("mob-profiles", new com.platinum.core.mob.MobProfileModule().features());
+        registry.registerAll("mob-behaviours", new com.platinum.core.mob.MobBehaviourModule().features());
+
+        var states = Map.of(
+                "movement-abilities", ModuleState.ENABLED,
+                "aerial-traversal", ModuleState.ENABLED,
+                "mob-profiles", ModuleState.ENABLED,
+                "mob-behaviours", ModuleState.ENABLED);
+        var snapshot = registry.resolve(states, Map.of(
+                "core.movement.enabled", true,
+                "core.movement.freerunning.enabled", true,
+                "core.movement.freerunning.double-jump", true,
+                "core.movement.freerunning.air-dash", false,
+                "core.flight.enabled", true,
+                "core.flight.elytra.enhanced-control", true,
+                "core.mobs.enabled", true,
+                "core.mobs.rank-scaling.enabled", false,
+                "core.mobs.movement.enabled", true,
+                "core.mobs.movement.ground-hunter", true));
+
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("movement.double-jump").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("movement.air-dash").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("flight.elytra-enhanced-control").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("mobs.rank-scaling").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("mobs.movement.ground-hunter").state());
+        assertEquals(FeatureRegistry.State.BLOCKED, snapshot.get("mobs.movement.aerial-hunter").state());
+    }
+
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
         FeatureRegistry registry = new FeatureRegistry();
         assertThrows(IllegalArgumentException.class, () -> registry.registerAll("hud", List.of(
