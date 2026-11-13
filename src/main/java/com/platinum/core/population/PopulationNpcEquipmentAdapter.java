@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /** Maps a Mannequin's visible equipment to fixed durable NPC inventory slots. */
 public final class PopulationNpcEquipmentAdapter {
@@ -19,9 +20,10 @@ public final class PopulationNpcEquipmentAdapter {
 
     private PopulationNpcEquipmentAdapter() { }
 
-    public static PopulationNpcInventoryRecord capture(Mannequin mannequin,
+    public static PopulationNpcInventoryRecord capture(UUID npcId, Mannequin mannequin,
                                                         List<ItemStack> carriedItems,
                                                         long nowEpochMillis) {
+        Objects.requireNonNull(npcId, "npcId");
         Objects.requireNonNull(mannequin, "mannequin");
         Objects.requireNonNull(carriedItems, "carriedItems");
         if (carriedItems.size() > CARRIED_SLOTS) {
@@ -43,26 +45,17 @@ public final class PopulationNpcEquipmentAdapter {
         ItemStack offHand = equipment.getItemInOffHand();
         slots.set(MAIN_HAND_SLOT, mainHand == null ? null : mainHand.clone());
         slots.set(OFF_HAND_SLOT, offHand == null ? null : offHand.clone());
-        return PopulationNpcInventoryRecord.fromItems(
-                mannequin.getPersistentDataContainer().getKeys().stream()
-                        .filter(key -> key.getKey().equals("population_npc_id"))
-                        .findFirst()
-                        .map(key -> {
-                            String raw = mannequin.getPersistentDataContainer().get(key,
-                                    org.bukkit.persistence.PersistentDataType.STRING);
-                            return raw == null ? null : java.util.UUID.fromString(raw);
-                        })
-                        .orElseThrow(() -> new IllegalArgumentException("Mannequin has no stable population NPC identity.")),
-                nowEpochMillis, slots);
+        return PopulationNpcInventoryRecord.fromItems(npcId, nowEpochMillis, slots);
     }
 
     /** Restores visible equipment and returns the separate 36-slot carried inventory. */
-    public static List<ItemStack> restore(Mannequin mannequin, PopulationNpcInventoryRecord record) {
+    public static List<ItemStack> restore(UUID npcId, Mannequin mannequin,
+                                          PopulationNpcInventoryRecord record) {
+        Objects.requireNonNull(npcId, "npcId");
         Objects.requireNonNull(mannequin, "mannequin");
         Objects.requireNonNull(record, "record");
-        if (!mannequin.getPersistentDataContainer().getKeys().stream()
-                .anyMatch(key -> key.getKey().equals("population_npc_id"))) {
-            throw new IllegalArgumentException("Mannequin has no stable population NPC identity.");
+        if (!npcId.equals(record.npcId())) {
+            throw new IllegalArgumentException("Inventory snapshot belongs to a different NPC identity.");
         }
         List<ItemStack> slots = record.items();
         if (slots.size() != TOTAL_SLOTS) {
