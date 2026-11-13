@@ -8,7 +8,7 @@
 
 - `ConfigSchema` defines typed values, numeric bounds, safe in-memory defaults and a reload policy. Validation reports issues without rewriting the user's file.
 - `FeatureTogglePolicy` enforces parent/child enablement so child gameplay cannot run when its required parent is disabled.
-- `AtomicConfigStore` validates existing YAML before rotating a backup, bounds files to 8 MiB, writes and forces a temporary snapshot, validates the candidate and atomically replaces the primary.
+- `AtomicConfigStore` validates existing YAML before rotating a backup, bounds files to 8 MiB, copies/forces/validates the previous backup, writes and forces a temporary snapshot, validates the candidate and atomically replaces the primary.
 - `ConfigSaveTransaction` applies an in-memory mutation, persists it, and restores the prior in-memory snapshot if either phase fails. It preserves both the original and rollback failures.
 - `ConfigurationEngine.previewReload` and `previewChangeImpact` are read-only. They parse and validate the candidate, list changed paths and identify restart-required paths.
 - General runtime reload refuses changed paths until the owning services have a safe prepare/apply/rollback lifecycle. This avoids partially refreshing Bukkit config while services keep stale constructor-time snapshots.
