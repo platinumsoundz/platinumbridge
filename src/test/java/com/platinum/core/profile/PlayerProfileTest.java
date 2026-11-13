@@ -22,6 +22,15 @@ class PlayerProfileTest {
     }
 
     @Test
+    void accessibilityProfileUsesReducedMotionWithoutChangingOtherProfiles() {
+        assertFalse(InterfaceProfile.CLASSIC.reducedMotionDefault());
+        assertFalse(InterfaceProfile.COMPACT.reducedMotionDefault());
+        assertFalse(InterfaceProfile.RPG.reducedMotionDefault());
+        assertFalse(InterfaceProfile.MINIMAL.reducedMotionDefault());
+        assertTrue(InterfaceProfile.ACCESSIBILITY.reducedMotionDefault());
+    }
+
+    @Test
     void clampsProgressionToSafeMinimums() {
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
         profile.setExperience(-10);

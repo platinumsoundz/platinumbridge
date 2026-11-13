@@ -230,10 +230,13 @@ public final class UIService implements AutoCloseable {
             player.sendActionBar(legacyComponent(selected.text()));
         } else if (channel == UIChannel.TITLE) {
             LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+            Title.Times times = reducedMotion(player)
+                    ? Title.Times.times(Duration.ZERO, Duration.ofMillis(1_500), Duration.ZERO)
+                    : Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(1_500), Duration.ofMillis(500));
             player.showTitle(Title.title(
                     legacy.deserialize(selected.text()),
                     legacy.deserialize(selected.subtitle()),
-                    Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(1_500), Duration.ofMillis(500))));
+                    times));
         }
     }
 
@@ -252,6 +255,19 @@ public final class UIService implements AutoCloseable {
             case BOSS_BAR -> plugin.getConfig().getBoolean("core.hud.boss-bars.enabled", true)
                     && featureEnabled("hud.boss-bars");
         };
+    }
+
+    private boolean reducedMotion(Player player) {
+        if (!(plugin instanceof com.platinum.Platinum platinum) || player == null) return false;
+        try {
+            var profiles = platinum.getPlayerProfileModule();
+            return profiles != null && profiles.profiles().get(player.getUniqueId())
+                    .map(com.platinum.core.profile.PlayerProfile::interfaceProfile)
+                    .map(com.platinum.core.profile.InterfaceProfile::reducedMotionDefault)
+                    .orElse(false);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private boolean featureEnabled(String featureId) {

@@ -2515,7 +2515,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Sets your default HUD layout and information density.",
                 "CLASSIC: familiar full HUD; COMPACT: fewer displays;",
                 "RPG: full progression HUD; MINIMAL: hide optional HUD;",
-                "ACCESSIBILITY: reduced visual clutter.",
+                "ACCESSIBILITY: reduced visual clutter and title fades.",
                 "Your individual HUD toggles always override these defaults."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Back", "Return to your Platinum profile."));

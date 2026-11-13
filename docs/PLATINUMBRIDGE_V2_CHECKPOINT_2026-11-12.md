@@ -521,3 +521,13 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 - Existing click, drag, hotbar-swap, offhand-inventory-click, drop, container-move, pickup and death-drop protections remain unchanged.
 - No build, tests, CI runner, Paper runtime or client test was run. Owner will perform verification after the source batches are complete.
 - No merge, release, deployment or MineKeep/live-server change.
+
+
+## V2-06D1 checkpoint — reduced-motion accessibility (2026-11-13)
+
+- Extended InterfaceProfile with a reduced-motion default. Only ACCESSIBILITY enables it; CLASSIC, COMPACT, RPG and MINIMAL preserve existing title timing.
+- UIService now checks the viewer's saved interface profile before rendering a title. ACCESSIBILITY uses zero fade-in and fade-out while retaining the 1.5-second title hold; other profiles retain the existing 250ms/1.5s/500ms timings.
+- Updated the profile menu explanation and added a pure regression test for all five profile defaults.
+- Fallback is conservative: if profile service is unavailable, existing title timing is retained.
+- This does not yet implement particle/sound reduction, localization, font scaling or Java/Bedrock-specific menu layout. Those remain open in V2-06D.
+- No build, tests, CI, Paper/client runtime, merge, release, deployment or MineKeep action was performed.
