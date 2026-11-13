@@ -146,7 +146,7 @@ public final class ModuleRegistry {
 
             entry.context = new ModuleContext(plugin, id, diagnostics);
             entry.state = ModuleState.ENABLING;
-            resolveFeatureStates();
+            resolveFeatureStates(false);
 
             try {
                 entry.module.enable(entry.context);
@@ -179,7 +179,7 @@ public final class ModuleRegistry {
                 rollback(entry);
             }
         }
-        resolveFeatureStates();
+        resolveFeatureStates(true);
     }
 
     public synchronized void disableAll() {
@@ -220,7 +220,7 @@ public final class ModuleRegistry {
             }
         }
         closed = true;
-        resolveFeatureStates();
+        resolveFeatureStates(true);
     }
 
     public synchronized ModuleState stateOf(String moduleId) {
@@ -277,16 +277,18 @@ public final class ModuleRegistry {
                 .toList();
     }
 
-    private void resolveFeatureStates() {
+    private void resolveFeatureStates(boolean reportBlockedFeatures) {
         Map<String, Boolean> configured = new LinkedHashMap<>();
         featureRegistry.definitions().values().forEach(definition -> configured.put(
                 definition.configPath(), plugin.getConfig().getBoolean(
                         definition.configPath(), definition.enabledByDefault())));
         featureSnapshots = featureRegistry.resolve(states(), configured);
-        featureSnapshots.values().stream()
-                .filter(snapshot -> snapshot.state() == FeatureRegistry.State.BLOCKED)
-                .forEach(snapshot -> diagnose(DiagnosticSeverity.WARNING, snapshot.id(),
-                        DiagnosticPhase.VALIDATION, snapshot.reason(), null));
+        if (reportBlockedFeatures) {
+            featureSnapshots.values().stream()
+                    .filter(snapshot -> snapshot.state() == FeatureRegistry.State.BLOCKED)
+                    .forEach(snapshot -> diagnose(DiagnosticSeverity.WARNING, snapshot.id(),
+                            DiagnosticPhase.VALIDATION, snapshot.reason(), null));
+        }
     }
 
     private Map<String, List<String>> dependencyGraph() {
