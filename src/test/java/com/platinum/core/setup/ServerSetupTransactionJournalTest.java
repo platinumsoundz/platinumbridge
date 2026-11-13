@@ -96,6 +96,21 @@ class ServerSetupTransactionJournalTest {
     }
 
     @Test
+    void journalCanReconcileRollbackWhenReloadPhaseWriteWasMissed() throws Exception {
+        var journal = new ServerSetupTransactionJournal(directory.resolve("rollback.journal"));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.CAPTURED));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED, 1_800_000_000_000L + 1));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.PREFLIGHTED, 1_800_000_000_000L + 2));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED, 1_800_000_000_000L + 3));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED, 1_800_000_000_000L + 4));
+        var rolledBack = record(ServerSetupTransactionCoordinator.Phase.ROLLED_BACK, 1_800_000_000_000L + 5);
+        journal.write(rolledBack);
+        assertEquals(rolledBack, journal.read());
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.TERMINAL,
+                ServerSetupTransactionJournal.assess(rolledBack, ORIGINAL));
+    }
+
+    @Test
     void malformedOrTruncatedJournalFailsClosed() throws Exception {
         Path file = directory.resolve("broken.journal");
         Files.write(file, new byte[] { 0x50, 0x42, 0x54 });
