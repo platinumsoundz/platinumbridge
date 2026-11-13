@@ -1,4 +1,4 @@
-> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The next batch is **V2-01B — feature-row and evidence reconciliation**. V2-02C2 — server-profile preset model and read-only preview — follows after the audit gate. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
+> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The active batch is **V2-01B — feature-row and evidence reconciliation**; it is IN PROGRESS on `feature/standalone-core`. The active-branch recheck corrected the registered-module count from 33 to 35 and the permission descriptor count to 47 nodes. See [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md). V2-02C2 — server-profile preset model and read-only preview — follows after the audit gate. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
 
 # PlatinumBridge V2 — Phases and Batches
 
@@ -53,7 +53,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Sub-batch V2-01B — Feature-row and evidence reconciliation
 
-**Status: NEXT — required before new V2 feature expansion.**
+**Status: IN PROGRESS — required before new V2 feature expansion.**
 
 - Reconcile every detailed feature-register row against concrete source paths, module/feature registration, configuration defaults, player/staff menu or command route, capability checks, persistence/recovery, authored tests, known limitations and Java/Bedrock status.
 - Classify each row as implemented-unverified, partial, planned, adapter/external infrastructure, deferred or unsupported.
@@ -62,7 +62,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Fix confirmed source defects within the authorised scope; add focused tests as source only and mark them unrun.
 - Update the feature register, source evidence map, release readiness and next-batch dependencies.
 
-**V2-01B exit:** every catalogue row has a defensible source status and evidence/limitation record; confirmed source defects are fixed or explicitly assigned; no feature is marked complete from a class/config/menu name alone.
+**V2-01B exit:** every catalogue row has a defensible source status and evidence/limitation record; confirmed source defects are fixed or explicitly assigned; no feature is marked complete from a class/config/menu name alone. The current pass has corrected the branch identity and inventory baseline (35 registered modules, 47 declared permission nodes), but the detailed sub-feature route/persistence/test map is still open.
 
 **Exit:** no feature is presented as complete without traceable source evidence; all unknowns are explicitly listed.
 
@@ -395,3 +395,8 @@ No dedicated class/subclass/multiclass service or content catalogue was found in
 The phase and batch definitions above remain the canonical roadmap. The Owner has adopted a consolidated workflow: progress through dependency-ready audit/planning batches without requiring a separate “continue” prompt after each small task; group documentation updates and checkpoint at meaningful gates. Detailed sub-batch sequencing, permission boundaries, current position and exact resume point are in [Autonomous Batch Workflow and Master Checkpoint](PLATINUMBRIDGE_AUTONOMOUS_BATCH_WORKFLOW_AND_CHECKPOINT_2026-11-12.md).
 
 Routine read-only inspection and documentation may proceed as a group. Source implementation, builds/tests, packaging, releases, merges, paid services, MineKeep/live-server/world/data changes remain separate explicit approval gates.
+
+
+## Current Owner execution boundary — 2026-11-13
+
+Continue the dependency-ordered V2 source programme from V2-01 through V2-27 on `feature/standalone-core`. The current approval is source and documentation work only. Tests may be added or updated but must not be run. Do not build, compile, run CI, package a JAR, start Paper, run Java/Bedrock clients, alter MineKeep/live server state, deploy, merge or release. Keep runtime-only acceptance gates visible and continue source work wherever possible. Stop only for a genuine Owner decision or an operation that necessarily requires user verification.
