@@ -415,7 +415,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if ("review".equals(action)) {
-            if (!player.hasPermission("platinum.tombstone.admin")) {
+            if (!plugin.getCapabilityService().allows(player, "admin.tombstones.review")) {
                 player.sendMessage(LEGACY_RED + "You do not have permission to review interrupted tombstone claims.");
                 return;
             }
@@ -487,8 +487,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     private void handlePopulation(CommandSender sender, String[] args) {
         boolean spawnAction = args.length > 1
                 && ("spawn".equalsIgnoreCase(args[1]) || "create".equalsIgnoreCase(args[1]));
-        String requiredPermission = spawnAction ? PopulationPermissions.SPAWN : PopulationPermissions.DEBUG;
-        if (!sender.hasPermission(requiredPermission)) {
+        String requiredCapability = spawnAction ? "population.spawn" : "population.debug";
+        if (!plugin.getCapabilityService().allows(sender, requiredCapability)) {
             sender.sendMessage(LEGACY_RED + (spawnAction
                     ? "You do not have permission to create or spawn Living Population NPCs."
                     : "You do not have permission to view Living Population diagnostics."));
