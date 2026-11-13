@@ -904,3 +904,7 @@ The skill ID list now loads through a validated `SkillDefinitionCatalog`. Each a
 Reward-source metadata is restricted to the known existing event-source identifiers. It is descriptive only and does not create new XP award handlers. Source tests cover defaults, per-skill overrides, curve calculation and invalid catalogue entries; not run.
 
 See [V2-08 P2-03 Configurable Skill Catalogue](PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md).
+
+## 18. Combat and ability engine safety continuation (2026-11-13)
+
+V2-09 source hardening added overflow-safe monotonic ability cooldown arithmetic, rejected unrepresentable cooldown durations, and changed the combat damage pipeline to cache its immutable priority-sorted modifier list between registration changes. Existing activation gates, cancellation events, post-success events and damage formulas are preserved. No combat balance or character-stat effects were invented. Cooldowns remain session-scoped; action rollback and durable cooldown persistence are not claimed. Focused cooldown tests were authored only. See [V2-09 P3-01](PLATINUMBRIDGE_V2_09_BATCH_P3_01_COMBAT_ABILITY_SAFETY_2026-11-13.md).
