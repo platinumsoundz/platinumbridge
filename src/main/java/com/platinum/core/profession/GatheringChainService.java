@@ -111,8 +111,8 @@ public final class GatheringChainService implements Listener {
         if (world == null) return;
         int minX = origin.getBlockX() - radius;
         int maxX = origin.getBlockX() + radius;
-        int minY = origin.getBlockY() - radius;
-        int maxY = origin.getBlockY() + radius;
+        int minY = Math.max(world.getMinHeight(), origin.getBlockY() - radius);
+        int maxY = Math.min(world.getMaxHeight() - 1, origin.getBlockY() + radius);
         int minZ = origin.getBlockZ() - radius;
         int maxZ = origin.getBlockZ() + radius;
 
@@ -120,8 +120,10 @@ public final class GatheringChainService implements Listener {
         // for every leaf block.
         java.util.List<org.bukkit.Location> remainingLogs = new java.util.ArrayList<>();
         int supportRadius = 6;
+        int supportMinY = Math.max(world.getMinHeight(), minY - supportRadius);
+        int supportMaxY = Math.min(world.getMaxHeight() - 1, maxY + supportRadius);
         for (int x = minX - supportRadius; x <= maxX + supportRadius; x++) {
-            for (int y = minY - supportRadius; y <= maxY + supportRadius; y++) {
+            for (int y = supportMinY; y <= supportMaxY; y++) {
                 for (int z = minZ - supportRadius; z <= maxZ + supportRadius; z++) {
                     if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                     if (isTreeMaterial(world.getBlockAt(x, y, z).getType())) {
