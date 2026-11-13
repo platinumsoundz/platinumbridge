@@ -148,6 +148,7 @@ public final class ServerSetupTransactionExecutor {
                         candidateSha, journalFailure);
             }
 
+            ServerSetupSnapshot originalSnapshot = original.snapshot();
             ServerSetupPostSaveVerifier.VerificationResult verification =
                     ServerSetupPostSaveVerifier.verify(save, ServerSetupYamlCodec::parseSnapshot,
                             () -> {
@@ -173,7 +174,7 @@ public final class ServerSetupTransactionExecutor {
                     ServerSetupRollbackRecovery.recover(save, backups, backupFile, backup.sha256(),
                             original.snapshot().snapshotFingerprint(), ServerSetupYamlCodec::parseSnapshot,
                             () -> {
-                                if (!plugin.getConfigEngine().reloadSetupSettings(original.snapshot())) {
+                                if (!plugin.getConfigEngine().reloadSetupSettings(originalSnapshot)) {
                                     throw new IllegalStateException("Original setup settings could not be safely reloaded");
                                 }
                             },
