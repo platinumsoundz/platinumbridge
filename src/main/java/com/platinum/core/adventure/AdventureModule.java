@@ -61,6 +61,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private long nextActivityAt;
     private CompanionCatalogueMenu companionCatalogueMenu;
     private CompanionAcquisitionService companionAcquisitionService;
+    private CompanionAcquisitionEvidenceAuthority companionEvidenceAuthority;
 
     @Override public String id() { return "adventure"; }
     @Override public String displayName() { return "Adventure, Bestiary and Companions"; }
@@ -75,8 +76,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
         petRecoveryHealthKey = new NamespacedKey(plugin, "platinum_companion_recovery_health");
         context.registerListener(this);
         companionCatalogueMenu = new CompanionCatalogueMenu(plugin);
+        companionEvidenceAuthority = new CompanionAcquisitionEvidenceAuthority(this::save);
         companionAcquisitionService = new CompanionAcquisitionService(
-                new ProfileCompanionAcquisitionVerifier((owner, entry, evidence) -> false), this::save);
+                new ProfileCompanionAcquisitionVerifier(companionEvidenceAuthority::verify), this::save);
         context.registerListener(companionCatalogueMenu);
         nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
         context.runTaskTimer(this::tickActivity, 1200L, 1200L);
@@ -90,6 +92,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         activeActivityEndsAt = 0L;
         companionCatalogueMenu = null;
         companionAcquisitionService = null;
+        companionEvidenceAuthority = null;
     }
 
     // Wild creature taming remains vanilla behaviour and does not automatically
@@ -98,6 +101,23 @@ public final class AdventureModule implements PlatinumModule, Listener {
     // routes represented by CompanionCatalogue and CompanionAcquisitionSource.
 
 
+
+
+    /**
+     * Records a trusted recruitment/rescue proof after a server-side handler has
+     * validated the event. Never call this directly from player-supplied input.
+     */
+    public boolean recordTrustedCompanionEvidence(
+            Player player, CompanionAcquisitionEvidence evidence) {
+        if (player == null || evidence == null || companionEvidenceAuthority == null
+                || !enabled("pets.enabled")) return false;
+        try {
+            return companionEvidenceAuthority.issue(profile(player), evidence);
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Could not record companion acquisition evidence: " + failure.getMessage());
+            return false;
+        }
+    }
 
     public CompanionAcquisitionService.Result acquireCompanion(
             Player player, String catalogueId, CompanionAcquisitionEvidence evidence) {
