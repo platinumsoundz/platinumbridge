@@ -146,3 +146,8 @@ Still required:
 8. Update the V2 Feature Register only when each individual route has source and test evidence.
 
 **Conclusion:** PlatinumBridge has a substantial player menu, command tree and a fail-closed named capability foundation. The biggest interface risk is the very large central menu router and global command/listener ownership. The clearest scope inconsistency is that 5 Sleeves is disabled but its player-facing routes remain in the menu and command source.
+
+
+## Active-branch correction — V2-01B, 2026-11-13
+
+This document's command list is a historical snapshot from 2026-11-12. The active `feature/standalone-core` source has since removed the `sleeves` first-argument route and `handleSleeveCommand` from `PlatinumCommand`, along with the Sleeve Collection/loadout and developer test-item routes from `PlatinumMenu`. The `sleeves` module/prototype source and stored profile fields remain preserved but disabled. The current root command list and menu dispatch are recorded in [Menu Action Matrix](MENU_ACTION_MATRIX.md) and [V2-01B Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). No player data was migrated or deleted.
