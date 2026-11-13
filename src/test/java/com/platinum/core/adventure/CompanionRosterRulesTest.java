@@ -10,8 +10,8 @@ class CompanionRosterRulesTest {
     @Test
     void clampsConfiguredRosterLimit() {
         assertEquals(1, CompanionRosterRules.clampLimit(-4));
-        assertEquals(3, CompanionRosterRules.clampLimit(3));
-        assertEquals(10, CompanionRosterRules.clampLimit(100));
+        assertEquals(1, CompanionRosterRules.clampLimit(3));
+        assertEquals(1, CompanionRosterRules.clampLimit(100));
     }
 
     @Test
@@ -26,18 +26,18 @@ class CompanionRosterRulesTest {
     void registrationRequiresCapacityAndValidIdentity() {
         UUID owner = UUID.randomUUID();
         UUID companion = UUID.randomUUID();
-        assertTrue(CompanionRosterRules.mayRegister(owner, companion, null, 2, 3));
-        assertFalse(CompanionRosterRules.mayRegister(owner, companion, null, 3, 3));
+        assertTrue(CompanionRosterRules.mayRegister(owner, companion, null, 0, 1));
+        assertFalse(CompanionRosterRules.mayRegister(owner, companion, null, 1, 1));
         assertFalse(CompanionRosterRules.mayRegister(owner, owner, null, 0, 3));
     }
 
     @Test
     void countChangesAreBounded() {
-        assertEquals(3, CompanionRosterRules.countAfterRegistration(2, 3));
+        assertEquals(1, CompanionRosterRules.countAfterRegistration(0, 1));
         assertEquals(0, CompanionRosterRules.countAfterRelease(0));
         assertEquals(1, CompanionRosterRules.countAfterRelease(2));
         assertThrows(IllegalStateException.class,
-                () -> CompanionRosterRules.countAfterRegistration(3, 3));
+                () -> CompanionRosterRules.countAfterRegistration(1, 1));
     }
 
     @Test
