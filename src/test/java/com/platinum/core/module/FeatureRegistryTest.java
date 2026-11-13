@@ -166,9 +166,8 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("community.reports").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("community.moderation").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("forge.upgrade.platinum-sword-temper").state());
-        assertEquals(FeatureRegistry.State.BLOCKED,
-                snapshot.get("forge.upgrade.leather-survival-treatment").state() == FeatureRegistry.State.DISABLED
-                        ? FeatureRegistry.State.BLOCKED : FeatureRegistry.State.ENABLED);
+        assertEquals(FeatureRegistry.State.DISABLED,
+                snapshot.get("forge.upgrade.leather-survival-treatment").state());
     }
 
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
