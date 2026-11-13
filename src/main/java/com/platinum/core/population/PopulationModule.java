@@ -9,9 +9,9 @@ import java.util.List;
 /**
  * Owns the durable Living Population identity directory.
  *
- * <p>This foundation module intentionally does not spawn entities or schedule
- * AI. Runtime inhabitants remain dormant until their entity adapter and
- * world-safety policies are implemented in later batches.</p>
+ * <p>Runtime inhabitants remain opt-in. The module never spawns NPCs; when
+ * roaming is explicitly enabled, it indexes only loaded entities and schedules
+ * bounded movement under the shared world-safety and tick-budget policies.</p>
  */
 public final class PopulationModule implements PlatinumModule {
     private PopulationNpcDirectory directory;
