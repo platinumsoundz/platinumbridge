@@ -27,6 +27,7 @@ This is a **first reconciliation pass, not V2-01B completion**. The 30 module-fa
 8. **Forge tier overflow corrected.** `ForgeUpgradeDefinition` now rejects `Integer.MAX_VALUE` as a source tier before the `+1` transition can overflow into a negative target tier. The missing boundary test from the default branch was restored and expanded to cover negative currency/XP and empty ingredients.
 9. **Player-facing XP currency clarified.** Vehicle race rewards now explicitly say "vanilla Minecraft XP" so they are not confused with Platinum XP or skill XP.
 10. **Paper packaging cleanup.** Removed the unused Forge `META-INF/mods.toml` template from the Paper plugin resources. The tracked generated `.gradle/` and `build/` outputs are not present on the current working line; `.gitignore` excludes them.
+11. **Excluded 5 Sleeves player routes removed from the central menu.** Removed the player-facing Sleeve Collection category, Sleeve loadout screen/actions, profile Sleeve counters, and developer-menu Sleeve prototype grant. Removed the corresponding category availability branch and updated its source test. The Sleeve module, prototype implementation, IDs and persisted profile fields remain preserved but are no longer exposed through the universal player menu. This is a UI-route cleanup only; no player data migration or deletion was made.
 
 All source changes above are committed to the existing working line. Authored tests remain unrun.
 
@@ -147,3 +148,15 @@ The count correction is a documentation reconciliation only. No source, test, co
 The Owner's current instruction is to continue the V2 source batches on `feature/standalone-core` through V2-27 without routine pauses. The current verification restriction remains in force: source and documentation edits only; tests may be authored but must not be executed; no build, compilation, CI, JAR packaging, Paper runtime, Java/Bedrock client run, MineKeep/live-server operation, deployment, merge or release. Stop only for a genuine Owner decision or a verification that cannot be replaced by source-level work.
 
 V2-01B remains **IN PROGRESS** until the detailed catalogue and Minecraft-loop sub-features have source, registration, configuration, route/capability, persistence/recovery, test-source, limitation and acceptance evidence. The inventory correction above does not close that gate.
+
+
+## 10. V2-01B source correction — excluded Sleeve menu routes
+
+The active menu source no longer exposes the held 5 Sleeves prototype through player-facing or developer-menu routes. The preserved prototype module and stored profile fields remain in source for historical continuity, but the universal menu no longer presents or grants those items. This aligns the code with the Owner-approved V2 scope boundary (5 Sleeves on hold and excluded). The focused menu-availability test source was updated accordingly and remains unrun.
+
+Changed source/test files:
+- `src/main/java/com/platinum/menu/PlatinumMenu.java`
+- `src/main/java/com/platinum/menu/CategoryMenuAvailability.java`
+- `src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java`
+
+No build, compilation, test execution, CI, server or data operation was performed. Static source inspection only.
