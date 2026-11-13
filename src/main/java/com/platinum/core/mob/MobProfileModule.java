@@ -165,15 +165,14 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     private String rollRank() {
         double roll = ThreadLocalRandom.current().nextDouble(100.0D);
-        double cursor = 0.0D;
+        java.util.Map<String, Double> chances = new java.util.LinkedHashMap<>();
         String[] ranks = {"boss", "champion", "elite", "veteran", "hardened"};
         for (String rank : ranks) {
             if (!plugin.getConfig().getBoolean("core.mobs.ranks." + rank, false)) continue;
-            cursor += Math.max(0.0D, plugin.getConfig().getDouble(
+            chances.put(rank, plugin.getConfig().getDouble(
                     "core.mobs.ranks.chances." + rank, 0.0D));
-            if (roll < cursor) return rank;
         }
-        return "common";
+        return MobRankChanceRules.choose(roll, chances);
     }
 
     private void applyRankScaling(Monster monster, String rank, int level) {
