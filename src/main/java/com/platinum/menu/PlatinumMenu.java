@@ -2599,8 +2599,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(15, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + metric.displayName(),
                 "Live shared standings from currently loaded players.",
                 "Offline player records are not scanned by this live board."));
+        var skillIds = moduleEnabled("skills")
+                ? plugin.getSkillProgressionModule().service().skills() : java.util.Set.<String>of();
+        var professionIds = moduleEnabled("professions") && plugin.getProfessionModule().enabled()
+                ? plugin.getProfessionModule().service().professions() : java.util.Set.<String>of();
         var entries = com.platinum.core.profile.LeaderboardService.top(
-                plugin.getPlayerProfileModule().profiles().loadedProfiles(), metric, 9);
+                plugin.getPlayerProfileModule().profiles().loadedProfiles(), metric, 9,
+                skillIds, professionIds);
         int[] resultSlots = {16, 17, 18, 19, 20, 21, 22, 23, 24};
         for (int i = 0; i < resultSlots.length; i++) {
             if (i >= entries.size()) break;
