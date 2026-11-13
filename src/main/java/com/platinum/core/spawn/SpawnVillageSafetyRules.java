@@ -19,6 +19,15 @@ public final class SpawnVillageSafetyRules {
         return feetY - 1 >= minWorldHeight && feetY + 1 < maxWorldHeight;
     }
 
+    /**
+     * A custom server spawn is configured by a world name and saved coordinates.
+     * It deliberately does not depend on the optional spawn-village edit region.
+     * The caller must still resolve the world and validate the actual block space.
+     */
+    public static boolean hasConfiguredSpawn(String worldName, boolean hasXCoordinate) {
+        return worldName != null && !worldName.isBlank() && hasXCoordinate;
+    }
+
     public static boolean isHazardous(Material material) {
         if (material == null) return true;
         return switch (material) {
