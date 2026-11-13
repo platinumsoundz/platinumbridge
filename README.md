@@ -17,7 +17,7 @@ PlatinumBridge is a **universal modular Minecraft Paper gameplay platform**. Its
 
 The intended delivery is **one plugin JAR with internally separated modules**. This is an active development project, not a published or production-ready release. The Owner-approved V2 product catalogue, phased roadmap and Minecraft loop register are the current future-scope source of truth: [V2 Universal Platform Plan](docs/PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md), [V2 Feature Register](docs/PLATINUMBRIDGE_V2_FEATURE_REGISTER.md), [V2 Phases and Batches](docs/PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md), [V2 Minecraft Loop Reuse Register](docs/PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md), and [V2 Checkpoint](docs/PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md).
 
-> **Current status (2026-11-12):** The Owner reopened Batch 14 and requested its supported companion/mount/vehicle source work plus all remaining Batch 18/19 source backlog before a fresh feature batch. Current work is on `work/batch-14-and-source-backlog-2026-11-12`, based on `feature/standalone-core` at `df4eee8`. Batch 14's supported source slice is complete: durable companion roster/stable/retrieve, owner mounting, rename, opt-in XP progression, claim-aware spawning and safe nearby starter-minecart storage. Advanced extensions are explicitly deferred. Batch 18 source review is complete for all 52 menu routes and permission/action boundaries. Batch 19 source review and selected recovery fixes are complete for community, treasury, trade and marketplace paths. Focused tests are source-only and unexecuted. **Batch 17 build/JAR/Paper verification remains on hold by Owner instruction.** Do not install on MineKeep. See [Active Work](docs/ACTIVE_WORK.md), [Batch 14 Progress](docs/BATCH_14_PROGRESS.md), [Batch 14 Completion](docs/BATCH_14_COMPLETION.md), [Batch 18 Audit](docs/BATCH_18_SOURCE_AUDIT.md), [Batch 19 Audit](docs/BATCH_19_SOURCE_AUDIT.md), and [Gameplay Feature Checklist Audit](docs/GAMEPLAY_FEATURE_CHECKLIST_AUDIT_2026-11-12.md).
+> **Current status (2026-11-13):** V1 tracked source batches B1–B41 are complete (41/41), and the V2-08 protected setup sequence B21–B41 is complete (21/21). This is source completion, not release certification: feature-row reconciliation, builds/tests, disposable Paper, Java and Bedrock acceptance remain open. Current working branch: `work/batch-14-and-source-backlog-2026-11-12`. The first V2 task is **V2-01B — feature-row and evidence reconciliation**; V2-02C2 preset preview follows after that audit. See [V1 Closeout and V2 Handover](docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [Active Work](docs/ACTIVE_WORK.md) and [Release Readiness](docs/RELEASE_READINESS.md).
 
 ---
 
@@ -57,6 +57,8 @@ The current source and roadmap cover these major areas:
 The roadmap is broader than the current implementation. A feature appearing in a document or menu is not proof that it is ready to use.
 
 ## Start here
+
+0. **[V1 Closeout and V2 Handover](docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md)** — V1 source closeout, branch reconciliation, current V2 implementation and the first V2 audit gate.
 
 Read these in order when joining the project or starting a new development task:
 
