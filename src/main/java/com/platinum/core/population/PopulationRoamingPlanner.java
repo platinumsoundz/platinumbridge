@@ -42,7 +42,7 @@ public final class PopulationRoamingPlanner {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (radius > 0 && Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                     Location candidate = new Location(world, baseX + dx + 0.5D, baseY, baseZ + dz + 0.5D);
-                    if (current.distanceSquared(candidate) < 2.25D) continue;
+                    // Return the target even when nearby; the movement adapter owns arrival detection.
                     if (isSafeLoadedLocation(candidate, regionAllows)) return Optional.of(candidate);
                 }
             }
