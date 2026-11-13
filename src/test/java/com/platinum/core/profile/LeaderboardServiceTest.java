@@ -22,6 +22,21 @@ class LeaderboardServiceTest {
     }
 
     @Test
+    void configuredCataloguesDriveSkillAndProfessionTotals() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("skills.custom_skill.level", 9L);
+        profile.setLongStatistic("professions.custom_job.level", 6L);
+
+        var skill = LeaderboardService.top(List.of(profile), LeaderboardService.Metric.SKILLS, 1,
+                List.of("custom_skill"), List.of());
+        var profession = LeaderboardService.top(List.of(profile), LeaderboardService.Metric.PROFESSIONS, 1,
+                List.of(), List.of("custom_job"));
+
+        assertEquals(9L, skill.getFirst().value());
+        assertEquals(6L, profession.getFirst().value());
+    }
+
+    @Test
     void hiddenProfilesAreExcludedAndLimitIsBounded() {
         PlayerProfile visible = new PlayerProfile(UUID.randomUUID());
         PlayerProfile hidden = new PlayerProfile(UUID.randomUUID());
@@ -45,9 +60,10 @@ class LeaderboardServiceTest {
         profile.setLongStatistic("professions.miner.level", 6L);
         profile.setLongStatistic("professions.fisher.level", 4L);
         profile.setLongStatistic("professions.enchanting.level", 7L);
+        profile.setLongStatistic("professions.woodcutter.level", 8L);
 
         assertEquals(33L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.SKILLS, 1).get(0).value());
-        // All 12 default professions are counted, including Enchanting.
-        assertEquals(26L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.PROFESSIONS, 1).get(0).value());
+        // All 13 default professions are counted, including Woodcutter and Enchanting.
+        assertEquals(34L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.PROFESSIONS, 1).get(0).value());
     }
 }
