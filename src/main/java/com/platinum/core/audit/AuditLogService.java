@@ -9,10 +9,7 @@ import com.platinum.core.diagnostics.DiagnosticSeverity;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.time.ZoneOffset;
+
 import java.util.ArrayDeque;
 import java.util.Objects;
 import java.util.Queue;
@@ -29,7 +26,7 @@ public final class AuditLogService implements AutoCloseable {
     private static final int MAX_QUEUE_SIZE = 10_000;
 
     private final JavaPlugin plugin;
-    private final Path directory;
+    private final AuditLogStorage storage;
     private final DiagnosticService diagnostics;
     private final Queue<AuditRecord> pending = new ArrayDeque<>();
     private final BukkitTask flushTask;
@@ -46,14 +43,21 @@ public final class AuditLogService implements AutoCloseable {
     public AuditLogService(JavaPlugin plugin, DiagnosticService diagnostics) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.diagnostics = diagnostics;
-        this.directory = plugin.getDataFolder().toPath().resolve("audit");
+        this.storage = new AuditLogStorage(plugin.getDataFolder().toPath().resolve("audit"));
+        try {
+            storage.recover();
+        } catch (IOException recoveryFailure) {
+            throw new IllegalStateException("Audit storage could not be safely recovered; audit module remains disabled.",
+                    recoveryFailure);
+        }
         this.flushTask = Bukkit.getScheduler().runTaskTimer(plugin, this::flushSafely, 20L, 20L);
     }
 
     public synchronized boolean record(AuditRecord record) {
         Objects.requireNonNull(record, "record");
-        if (closed || pending.size() >= MAX_QUEUE_SIZE) {
-            String message = "Audit queue unavailable/full; a privileged action record was rejected.";
+        if (closed || pending.size() >= MAX_QUEUE_SIZE
+                || toJson(record).getBytes(StandardCharsets.UTF_8).length > AuditLogStorage.MAX_RECORD_BYTES) {
+            String message = "Audit queue unavailable/full or record exceeds its safety limit; a privileged action record was rejected.";
             if (diagnostics != null) {
                 queueFailureDiagnosticId = diagnostics.record(DiagnosticSeverity.CRITICAL, "audit",
                         DiagnosticPhase.RUNTIME, message, null).id();
@@ -97,14 +101,10 @@ public final class AuditLogService implements AutoCloseable {
         if (pending.isEmpty()) {
             return;
         }
-        Files.createDirectories(directory);
-
         while (!pending.isEmpty()) {
             AuditRecord record = pending.peek();
-            Path file = directory.resolve("audit-" + record.timestamp()
-                    .atZone(ZoneOffset.UTC).toLocalDate() + ".jsonl");
-            Files.writeString(file, toJson(record) + System.lineSeparator(),
-                    StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            storage.append(record.timestamp(), toJson(record));
+            // Remove only after the complete line has been forced to durable storage.
             pending.remove();
         }
         markQueueRecoveredIfReady();
