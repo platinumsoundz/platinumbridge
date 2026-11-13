@@ -4,6 +4,17 @@ core:
     # Set this to the server owner's Minecraft UUID before enabling setup approvals.
     # Blank or invalid values deliberately disable owner identity verification.
     owner-uuid: ""
+  death-recovery:
+    # Keep disabled until the source-only implementation has passed a disposable-server acceptance pass.
+    enabled: false
+    emergency-respawn:
+      enabled: false
+    tombstones:
+      enabled: false
+      owner-protection-seconds: 600
+      # Tombstones have no automatic expiry. Unclaimed records remain until retrieved.
+      maximum-records: 2000
+      maximum-item-stacks: 45
   vip:
     ender-chest:
       enabled: true
