@@ -80,6 +80,7 @@ public final class TombstoneService implements Listener {
     private static final class Tombstone {
         private final UUID id;
         private final UUID owner;
+        private final String ownerName;
         private final long createdAt;
         private final String cause;
         private final UUID worldId;
@@ -90,10 +91,12 @@ public final class TombstoneService implements Listener {
         private UUID pendingActor;
         private final List<ItemStack> pendingItems = new ArrayList<>();
 
-        private Tombstone(UUID id, UUID owner, long createdAt, String cause,
+        private Tombstone(UUID id, UUID owner, String ownerName, long createdAt, String cause,
                           UUID worldId, String worldName, int x, int y, int z,
                           List<ItemStack> items) {
-            this.id = id; this.owner = owner; this.createdAt = createdAt;
+            this.id = id; this.owner = owner;
+            this.ownerName = ownerName == null || ownerName.isBlank() ? owner.toString().substring(0, 8) : ownerName;
+            this.createdAt = createdAt;
             this.cause = cause; this.worldId = worldId; this.worldName = worldName;
             this.x = x; this.y = y; this.z = z; this.items = new ArrayList<>(items);
         }
@@ -134,7 +137,7 @@ public final class TombstoneService implements Listener {
         Location death = player.getLocation().clone();
         UUID id = UUID.randomUUID();
         String cause = readableCause(player);
-        Tombstone record = new Tombstone(id, player.getUniqueId(), System.currentTimeMillis(),
+        Tombstone record = new Tombstone(id, player.getUniqueId(), player.getName(), System.currentTimeMillis(),
                 cause, death.getWorld().getUID(), death.getWorld().getName(),
                 death.getBlockX(), death.getBlockY(), death.getBlockZ(), drops);
         try {
@@ -396,10 +399,24 @@ public final class TombstoneService implements Listener {
                      y <= Math.min(world.getMaxHeight() - 2, death.getBlockY() + 2); y++) {
                     Block floor = world.getBlockAt(x, y - 1, z);
                     Block chest = world.getBlockAt(x, y, z);
-                    Block signBlock = world.getBlockAt(x, y + 1, z);
                     if (!floor.getType().isSolid() || !chest.getType().isAir()
-                            || !signBlock.getType().isAir() || !world.getWorldBorder().isInside(chest.getLocation())) continue;
-                    if (!outsideClaims(chest.getLocation())) continue;
+                            || !world.getWorldBorder().isInside(chest.getLocation())
+                            || !outsideClaims(chest.getLocation())) continue;
+                    Block signBlock = null;
+                    int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                    for (int[] side : sides) {
+                        int sx = x + side[0], sz = z + side[1];
+                        if (!world.isChunkLoaded(sx >> 4, sz >> 4)) continue;
+                        Block candidate = world.getBlockAt(sx, y, sz);
+                        Block support = world.getBlockAt(sx, y - 1, sz);
+                        if (candidate.getType().isAir() && support.getType().isSolid()
+                                && world.getWorldBorder().isInside(candidate.getLocation())
+                                && outsideClaims(candidate.getLocation())) {
+                            signBlock = candidate;
+                            break;
+                        }
+                    }
+                    if (signBlock == null) continue;
                     chest.setType(Material.CHEST, false);
                     if (chest.getState() instanceof TileState tile) {
                         tile.getPersistentDataContainer().set(markerKey, PersistentDataType.STRING, record.id.toString());
@@ -408,9 +425,11 @@ public final class TombstoneService implements Listener {
                     signBlock.setType(Material.OAK_SIGN, false);
                     if (signBlock.getState() instanceof Sign sign) {
                         sign.setLine(0, "Tombstone");
-                        sign.setLine(1, record.owner.toString().substring(0, 8));
+                        sign.setLine(1, record.ownerName.length() > 15 ? record.ownerName.substring(0, 15) : record.ownerName);
                         sign.setLine(2, record.cause.length() > 15 ? record.cause.substring(0, 15) : record.cause);
-                        sign.setLine(3, java.time.Instant.ofEpochMilli(record.createdAt).toString().substring(0, 16));
+                        sign.setLine(3, java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm")
+                                .withZone(java.time.ZoneId.systemDefault())
+                                .format(java.time.Instant.ofEpochMilli(record.createdAt)));
                         sign.getPersistentDataContainer().set(markerKey, PersistentDataType.STRING, record.id.toString());
                         sign.update(true, false);
                     }
@@ -547,7 +566,9 @@ public final class TombstoneService implements Listener {
             UUID worldId = UUID.fromString(yaml.getString("world-uuid", ""));
             List<ItemStack> items = decodeItems(yaml.getList("items"));
             if (items.size() > MAX_ITEMS) return null;
-            Tombstone r = new Tombstone(id, owner, yaml.getLong("created-at"), yaml.getString("cause", "Unknown"),
+            Tombstone r = new Tombstone(id, owner,
+                    yaml.getString("owner-name", owner.toString().substring(0, 8)),
+                    yaml.getLong("created-at"), yaml.getString("cause", "Unknown"),
                     worldId, yaml.getString("world-name", "Unknown"), yaml.getInt("x"),
                     yaml.getInt("y"), yaml.getInt("z"), items);
             r.claimPending = yaml.getBoolean("claim-pending", false);
@@ -582,7 +603,8 @@ public final class TombstoneService implements Listener {
             throw new IOException("Tombstone storage path is unsafe.");
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema-version", 1); yaml.set("id", r.id.toString());
-        yaml.set("owner", r.owner.toString()); yaml.set("created-at", r.createdAt);
+        yaml.set("owner", r.owner.toString()); yaml.set("owner-name", r.ownerName);
+        yaml.set("created-at", r.createdAt);
         yaml.set("cause", r.cause); yaml.set("world-uuid", r.worldId.toString());
         yaml.set("world-name", r.worldName); yaml.set("x", r.x); yaml.set("y", r.y); yaml.set("z", r.z);
         yaml.set("claim-pending", r.claimPending);
