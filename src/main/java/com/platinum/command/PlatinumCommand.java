@@ -394,18 +394,24 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if ("public".equals(action)) {
-            var publicGraves = plugin.getTombstoneService().publicList();
+            int page = parseGravePage(player, args.length > 1 ? args[1] : null);
+            if (page < 0) return;
+            var service = plugin.getTombstoneService();
+            int total = service.publicCount();
+            var publicGraves = service.publicList(page);
             if (publicGraves.isEmpty()) {
-                player.sendMessage(LEGACY_GRAY + "There are no publicly accessible tombstones yet.");
+                player.sendMessage(LEGACY_GRAY + "There are no public tombstones on that page.");
                 return;
             }
-            player.sendMessage(LEGACY_GOLD + "Public tombstones (owner protection has ended):");
+            player.sendMessage(LEGACY_GOLD + "Public tombstones • page " + (page + 1)
+                    + " of " + Math.max(1, (total + 19) / 20) + ":");
             for (var grave : publicGraves) {
                 player.sendMessage(LEGACY_YELLOW + grave.id() + LEGACY_GRAY + " • "
                         + grave.worldName() + " " + grave.x() + ", " + grave.y() + ", " + grave.z()
                         + " • " + grave.itemStacks() + " stacks • owner " + grave.owner());
             }
-            player.sendMessage(LEGACY_GRAY + "Use /grave open <tombstone-uuid> to retrieve items.");
+            player.sendMessage(LEGACY_GRAY + "Use /grave public " + (page + 2)
+                    + " for the next page, or /grave open <tombstone-uuid> to retrieve items.");
             return;
         }
         if ("review".equals(action)) {
@@ -441,24 +447,42 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (!"list".equals(action)) {
-            player.sendMessage(LEGACY_YELLOW + "Usage: /grave [list|public|open <tombstone-uuid>|review [tombstone-uuid]]");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /grave [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]]");
             return;
         }
-        var graves = plugin.getTombstoneService().list(player.getUniqueId(), false);
+        int page = parseGravePage(player, args.length > 1 ? args[1] : null);
+        if (page < 0) return;
+        var service = plugin.getTombstoneService();
+        int total = service.ownedCount(player.getUniqueId());
+        var graves = service.list(player.getUniqueId(), false, page);
         if (graves.isEmpty()) {
-            player.sendMessage(LEGACY_GRAY + "You have no recorded tombstones.");
+            player.sendMessage(LEGACY_GRAY + "You have no tombstones on that page.");
             return;
         }
-        player.sendMessage(LEGACY_GOLD + "Your permanent tombstones:");
+        player.sendMessage(LEGACY_GOLD + "Your permanent tombstones • page "
+                + (page + 1) + " of " + Math.max(1, (total + 19) / 20) + ":");
         for (var grave : graves) {
             player.sendMessage(LEGACY_YELLOW + grave.id() + LEGACY_GRAY + " • "
                     + grave.worldName() + " " + grave.x() + ", " + grave.y() + ", " + grave.z()
                     + " • " + grave.itemStacks() + " stacks"
                     + (grave.claimPending() ? " • MANUAL REVIEW REQUIRED" : ""));
         }
-        player.sendMessage(LEGACY_GRAY + "Use /grave public to see graves available to everyone, or /grave open <tombstone-uuid>.");
+        player.sendMessage(LEGACY_GRAY + "Use /grave list " + (page + 2)
+                + " for the next page, /grave public to see public graves, or /grave open <tombstone-uuid>.");
     }
 
+
+    private int parseGravePage(Player player, String rawPage) {
+        if (rawPage == null || rawPage.isBlank()) return 0;
+        try {
+            int requested = Integer.parseInt(rawPage);
+            if (requested < 1 || requested > 100_000) throw new NumberFormatException();
+            return requested - 1;
+        } catch (NumberFormatException invalid) {
+            player.sendMessage(LEGACY_YELLOW + "Page must be a whole number from 1 to 100000.");
+            return -1;
+        }
+    }
 
     private void handlePopulation(CommandSender sender, String[] args) {
         boolean spawnAction = args.length > 1
