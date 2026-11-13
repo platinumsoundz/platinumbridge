@@ -323,6 +323,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SURVIVAL -> {
                 if (slot == BACK_SLOT) openPlayerCategory(player);
             }
+            case EMERGENCY_RESPAWN_CONFIRM -> handleEmergencyRespawnConfirmClick(player, slot);
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
             case PROFESSIONS -> handleProfessionsClick(player, slot);
             case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, slot);
@@ -707,7 +708,48 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 new CategoryEntry(14, sleevesEnabled() ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
                         "Sleeve Collection", "Owned and equipped Sleeve prototypes."),
                 new CategoryEntry(16, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
-                        "Survival & Health", "Hydration, stamina, injuries and conditions."));
+                        "Survival & Health", "Hydration, stamina, injuries and conditions."),
+                new CategoryEntry(18, plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                        && plugin.getConfig().getBoolean("core.death-recovery.emergency-respawn.enabled", false)
+                        && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)
+                        ? Material.TOTEM_OF_UNDYING : Material.GRAY_STAINED_GLASS_PANE,
+                        "Emergency Respawn", "Confirm a real death and secure eligible carried items in a permanent tombstone."));
+    }
+
+    private void openEmergencyRespawnConfirm(Player player) {
+        boolean ready = plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                && plugin.getConfig().getBoolean("core.death-recovery.emergency-respawn.enabled", false)
+                && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false);
+        if (!ready || plugin.getTombstoneService() == null) {
+            unavailable(player, "Emergency Respawn is disabled until tombstone recovery is enabled.");
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.EMERGENCY_RESPAWN_CONFIRM,
+                legacy(NamedTextColor.DARK_RED, "") + "Emergency Respawn");
+        inventory.setItem(4, button(Material.TOTEM_OF_UNDYING,
+                legacy(NamedTextColor.GOLD, "") + "Emergency Respawn",
+                "This action causes a genuine player death.",
+                "Eligible carried items, armour and offhand drops will be secured in a tombstone.",
+                "Normal bed, anchor and server respawn rules remain in control.",
+                "Cancel to leave your inventory and health unchanged."));
+        inventory.setItem(20, button(Material.RED_CONCRETE,
+                legacy(NamedTextColor.RED, "") + "Confirm Emergency Respawn",
+                "This cannot be undone once confirmed."));
+        inventory.setItem(24, button(Material.BARRIER,
+                legacy(NamedTextColor.GREEN, "") + "Cancel",
+                "Return without dying or changing your inventory."));
+        inventory.setItem(26, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleEmergencyRespawnConfirmClick(Player player, int slot) {
+        if (slot == 20) {
+            player.closeInventory();
+            plugin.getTombstoneService().emergencyRespawn(player);
+        } else if (slot == 24 || slot == 26) {
+            openPlayerCategory(player);
+        }
     }
 
     private void openProgressionCategory(Player player) {
@@ -829,6 +871,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 else if (slot == 12) openCharacterBuild(player);
                 else if (slot == 14) openSleeves(player);
                 else if (slot == 16) openSurvival(player);
+                else if (slot == 18) openEmergencyRespawnConfirm(player);
             }
             case PROGRESSION_HUB -> {
                 if (slot == 10) openSkills(player);
@@ -4434,7 +4477,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
