@@ -3,12 +3,20 @@ package com.platinum.core.profession;
 import com.platinum.core.profile.PlayerProfile;
 
 import java.math.BigInteger;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 
 /** Deterministic, profile-backed progression for the native profession catalogue. */
 public final class ProfessionProgressionService {
+    private static final String LEGACY_ACTIVE_JOB_KEY = "professions.active-job";
+    private static final String STABLE_ACTIVE_JOB_KEY = "professions.active-job-id";
     public static final Set<String> DEFAULT_PROFESSIONS = Set.of(
             "blacksmith", "engineer", "chef", "alchemist", "hunter",
             "farmer", "miner", "fisher", "merchant", "explorer", "forager", "woodcutter", "enchanting");
@@ -17,6 +25,7 @@ public final class ProfessionProgressionService {
     private final long incrementXp;
     private final int maximumLevel;
     private final Set<String> professions;
+    private final Map<Long, String> professionsByStableCode;
 
     public ProfessionProgressionService(long baseXp, long incrementXp, int maximumLevel, Set<String> professions) {
         if (baseXp < 1 || incrementXp < 0 || maximumLevel < 1) {
@@ -26,8 +35,20 @@ public final class ProfessionProgressionService {
         this.incrementXp = incrementXp;
         this.maximumLevel = maximumLevel;
         this.professions = new LinkedHashSet<>();
-        for (String id : professions) this.professions.add(normalize(id));
+        for (String id : professions) {
+            String normalized = normalize(id);
+            if (!this.professions.add(normalized)) {
+                throw new IllegalArgumentException("Duplicate profession ID: " + normalized);
+            }
+        }
         if (this.professions.isEmpty()) throw new IllegalArgumentException("At least one profession is required.");
+        Map<Long, String> stableCodes = new LinkedHashMap<>();
+        for (String id : this.professions) {
+            long code = stableJobCode(id);
+            String previous = stableCodes.putIfAbsent(code, id);
+            if (previous != null) throw new IllegalArgumentException("Profession identity hash collision.");
+        }
+        this.professionsByStableCode = Map.copyOf(stableCodes);
     }
 
     public Set<String> professions() {
@@ -37,22 +58,32 @@ public final class ProfessionProgressionService {
     /** Selects one active job; the numeric code is stable because it is based on a sorted catalogue. */
     public boolean selectActiveJob(PlayerProfile profile, String professionId) {
         String id = require(professionId);
-        long selected = jobCode(id);
-        long current = profile.longStatistic("professions.active-job");
-        if (current != 0L && current != selected) return false;
-        profile.setLongStatistic("professions.active-job", selected);
+        String current = activeJob(profile);
+        if (!current.isEmpty() && !current.equals(id)) return false;
+        profile.setLongStatistic(STABLE_ACTIVE_JOB_KEY, stableJobCode(id));
+        profile.setLongStatistic(LEGACY_ACTIVE_JOB_KEY, 0L);
         return true;
     }
 
     public boolean clearActiveJob(PlayerProfile profile, boolean confirmed) {
         if (!confirmed) return false;
-        profile.setLongStatistic("professions.active-job", 0L);
+        profile.setLongStatistic(STABLE_ACTIVE_JOB_KEY, 0L);
+        profile.setLongStatistic(LEGACY_ACTIVE_JOB_KEY, 0L);
         return true;
     }
 
     public String activeJob(PlayerProfile profile) {
-        long selected = profile.longStatistic("professions.active-job");
-        return professions.stream().filter(id -> jobCode(id) == selected).findFirst().orElse("");
+        long stableCode = profile.longStatistic(STABLE_ACTIVE_JOB_KEY);
+        if (stableCode != 0L) return professionsByStableCode.getOrDefault(stableCode, "");
+
+        // One-time migration from the former sorted-list index. The stable
+        // content-derived code survives future catalogue additions/reordering.
+        long legacyCode = profile.longStatistic(LEGACY_ACTIVE_JOB_KEY);
+        if (legacyCode <= 0L || legacyCode > professions.size()) return "";
+        String migrated = professions.stream().sorted().toList().get((int) legacyCode - 1);
+        profile.setLongStatistic(STABLE_ACTIVE_JOB_KEY, stableJobCode(migrated));
+        profile.setLongStatistic(LEGACY_ACTIVE_JOB_KEY, 0L);
+        return migrated;
     }
 
     public Snapshot snapshot(PlayerProfile profile, String professionId) {
@@ -103,8 +134,15 @@ public final class ProfessionProgressionService {
         return base.add(growth).min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
     }
 
-    private long jobCode(String id) {
-        return professions.stream().sorted().toList().indexOf(id) + 1L;
+    private static long stableJobCode(String id) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(id.getBytes(StandardCharsets.UTF_8));
+            long code = ByteBuffer.wrap(digest).getLong() & Long.MAX_VALUE;
+            return code == 0L ? 1L : code;
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is unavailable", impossible);
+        }
     }
 
     private String require(String id) {
