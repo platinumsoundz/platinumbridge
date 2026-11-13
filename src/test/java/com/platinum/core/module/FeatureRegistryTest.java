@@ -137,6 +137,40 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.BLOCKED, snapshot.get("survival.event-director").state());
     }
 
+    @Test void combatCommunityAndForgeActionsExposeIndependentFeatureReadiness() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("combat", new com.platinum.core.combat.CombatModule().features());
+        registry.registerAll("community", new com.platinum.core.community.CommunityModule().features());
+        registry.registerAll("forge", new com.platinum.core.forge.ForgeModule().features());
+
+        var states = Map.of(
+                "combat", ModuleState.ENABLED,
+                "community", ModuleState.ENABLED,
+                "forge", ModuleState.ENABLED);
+        var snapshot = registry.resolve(states, Map.of(
+                "core.combat.safe-zones.enabled", false,
+                "core.combat.boss-phases.enabled", true,
+                "core.combat.elemental-affinities.enabled", false,
+                "core.community.enabled", true,
+                "core.community.reports.enabled", false,
+                "core.community.moderation.enabled", true,
+                "core.community.teleport-requests.enabled", true,
+                "core.forge.enabled", true,
+                "core.forge.upgrades.platinum_sword_temper.enabled", true,
+                "core.forge.upgrades.leather_survival_treatment.enabled", false,
+                "core.forge.upgrades.wooden_pickaxe_reinforcement.enabled", true));
+
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("combat.safe-zones").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("combat.boss-phases").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("combat.elemental-affinities").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("community.reports").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("community.moderation").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("forge.upgrade.platinum-sword-temper").state());
+        assertEquals(FeatureRegistry.State.BLOCKED,
+                snapshot.get("forge.upgrade.leather-survival-treatment").state() == FeatureRegistry.State.DISABLED
+                        ? FeatureRegistry.State.BLOCKED : FeatureRegistry.State.ENABLED);
+    }
+
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
         FeatureRegistry registry = new FeatureRegistry();
         assertThrows(IllegalArgumentException.class, () -> registry.registerAll("hud", List.of(
