@@ -1,0 +1,123 @@
+package com.platinum.core.population;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Persist-before-publish lifecycle state for NPC defeat and safe respawn. */
+public final class PopulationNpcLifeDirectory {
+    private static final long MAX_RESPAWN_DELAY_MILLIS = 7L * 24L * 60L * 60L * 1000L;
+
+    private final PopulationNpcLifeRepository repository;
+    private final PopulationNpcDirectory npcs;
+    private final Map<UUID, PopulationNpcLifeState> states = new LinkedHashMap<>();
+    private boolean loaded;
+
+    public PopulationNpcLifeDirectory(PopulationNpcLifeRepository repository,
+                                     PopulationNpcDirectory npcs) {
+        this.repository = Objects.requireNonNull(repository, "repository");
+        this.npcs = Objects.requireNonNull(npcs, "npcs");
+    }
+
+    public synchronized void load() throws IOException {
+        if (!npcs.isLoaded()) throw new IllegalStateException("NPC identities must load before life states.");
+        Map<UUID, PopulationNpcLifeState> restored = repository.loadAll();
+        for (UUID npcId : restored.keySet()) {
+            if (npcs.find(npcId).isEmpty()) {
+                throw new IOException("NPC life-state references an unknown identity: " + npcId);
+            }
+        }
+        states.clear();
+        states.putAll(restored);
+        loaded = true;
+    }
+
+    public synchronized boolean isLoaded() { return loaded; }
+
+    public synchronized Optional<PopulationNpcLifeState> find(UUID npcId) {
+        requireLoaded();
+        return Optional.ofNullable(states.get(Objects.requireNonNull(npcId, "npcId")));
+    }
+
+    public synchronized PopulationNpcLifeState.Status status(UUID npcId) {
+        requireLoaded();
+        if (npcs.find(Objects.requireNonNull(npcId, "npcId")).isEmpty()) {
+            throw new IllegalArgumentException("Unknown NPC identity.");
+        }
+        PopulationNpcLifeState state = states.get(npcId);
+        return state == null ? PopulationNpcLifeState.Status.ACTIVE : state.status();
+    }
+
+    public synchronized PopulationNpcLifeState markDefeated(UUID npcId, long nowEpochMillis,
+                                                              long respawnDelayMillis,
+                                                              String deathWorldKey, int x, int y, int z,
+                                                              String deathCause) throws IOException {
+        requireLoaded();
+        if (npcs.find(Objects.requireNonNull(npcId, "npcId")).isEmpty()) {
+            throw new IllegalArgumentException("Cannot defeat an unknown NPC identity.");
+        }
+        if (respawnDelayMillis < 0L || respawnDelayMillis > MAX_RESPAWN_DELAY_MILLIS) {
+            throw new IllegalArgumentException("NPC respawn delay must be between zero and seven days.");
+        }
+        PopulationNpcLifeState current = states.get(npcId);
+        if (current != null && current.status() != PopulationNpcLifeState.Status.ACTIVE) {
+            throw new IllegalStateException("NPC already has an unresolved defeat/respawn state.");
+        }
+        PopulationNpcLifeState nextState = PopulationNpcLifeState.defeated(npcId, nowEpochMillis,
+                respawnDelayMillis, deathWorldKey, x, y, z, deathCause);
+        Map<UUID, PopulationNpcLifeState> next = new LinkedHashMap<>(states);
+        next.put(npcId, nextState);
+        persist(next);
+        return nextState;
+    }
+
+    public synchronized PopulationNpcLifeState requireReview(UUID npcId, long nowEpochMillis) throws IOException {
+        requireLoaded();
+        PopulationNpcLifeState current = states.get(Objects.requireNonNull(npcId, "npcId"));
+        if (current == null) throw new IllegalArgumentException("NPC has no saved defeat state.");
+        PopulationNpcLifeState updated = current.requireReview(nowEpochMillis);
+        Map<UUID, PopulationNpcLifeState> next = new LinkedHashMap<>(states);
+        next.put(npcId, updated);
+        persist(next);
+        return updated;
+    }
+
+    public synchronized PopulationNpcLifeState markActive(UUID npcId, long nowEpochMillis) throws IOException {
+        requireLoaded();
+        PopulationNpcLifeState current = states.get(Objects.requireNonNull(npcId, "npcId"));
+        if (current == null) throw new IllegalArgumentException("NPC has no saved defeat state.");
+        PopulationNpcLifeState updated = current.markActive(nowEpochMillis);
+        Map<UUID, PopulationNpcLifeState> next = new LinkedHashMap<>(states);
+        next.put(npcId, updated);
+        persist(next);
+        return updated;
+    }
+
+    public synchronized Map<UUID, PopulationNpcLifeState> dueRespawns(long nowEpochMillis) {
+        requireLoaded();
+        Map<UUID, PopulationNpcLifeState> due = new LinkedHashMap<>();
+        states.forEach((id, state) -> {
+            if (state.respawnDue(nowEpochMillis)) due.put(id, state);
+        });
+        return Map.copyOf(due);
+    }
+
+    public synchronized Map<UUID, PopulationNpcLifeState> snapshot() {
+        requireLoaded();
+        return Map.copyOf(states);
+    }
+
+    private void persist(Map<UUID, PopulationNpcLifeState> next) throws IOException {
+        repository.saveAll(new ArrayList<>(next.values()));
+        states.clear();
+        states.putAll(next);
+    }
+
+    private void requireLoaded() {
+        if (!loaded) throw new IllegalStateException("NPC life-state directory must load before use.");
+    }
+}
