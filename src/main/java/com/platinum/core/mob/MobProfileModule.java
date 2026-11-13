@@ -299,7 +299,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void sharePackTarget(EntityTargetLivingEntityEvent event) {
-        if (!plugin.getConfig().getBoolean("core.mobs.packs.enabled", false)
+        if (!featureEnabled("mobs.packs")
                 || !(event.getEntity() instanceof Monster leader)
                 || !(event.getTarget() instanceof Player target)) return;
         String pack = leader.getPersistentDataContainer().get(packKey, PersistentDataType.STRING);
@@ -345,7 +345,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void telegraphEliteAbility(EntityTargetLivingEntityEvent event) {
-        if (!plugin.getConfig().getBoolean("core.mobs.elite-templates.enabled", false)
+        if (!featureEnabled("mobs.elite-templates")
                 || !(event.getEntity() instanceof Monster mob)
                 || !(event.getTarget() instanceof Player target)) return;
         String template = mob.getPersistentDataContainer().get(templateKey, PersistentDataType.STRING);
@@ -362,7 +362,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     public void refreshLoadedEntities() {
         if (plugin == null || levelKey == null || rankKey == null || nameplateKey == null) return;
-        boolean profilesEnabled = plugin.getConfig().getBoolean("core.mobs.enabled", false);
+        boolean profilesEnabled = featureEnabled("mobs.core");
         boolean visible = plugin.getConfig().getBoolean("core.hud.enabled", true)
                 && plugin.getConfig().getBoolean("core.hud.nameplates.mobs", true);
         for (var world : plugin.getServer().getWorlds()) {
