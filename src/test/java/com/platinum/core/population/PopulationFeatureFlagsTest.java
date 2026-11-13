@@ -13,7 +13,6 @@ class PopulationFeatureFlagsTest {
         yaml.set("features.spawning", true);
         yaml.set("features.combat", true);
         yaml.set("features.respawning", true);
-        yaml.set("features.respawning", true);
 
         PopulationFeatureFlags flags = PopulationFeatureFlags.from(yaml);
 
@@ -31,6 +30,7 @@ class PopulationFeatureFlagsTest {
         yaml.set("features.spawning", true);
         yaml.set("features.roaming", false);
         yaml.set("features.combat", true);
+        yaml.set("features.respawning", true);
 
         PopulationFeatureFlags flags = PopulationFeatureFlags.from(yaml);
 
