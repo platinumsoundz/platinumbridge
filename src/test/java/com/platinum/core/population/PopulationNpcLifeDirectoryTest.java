@@ -83,6 +83,27 @@ class PopulationNpcLifeDirectoryTest {
     }
 
     @Test
+    void initialSpawnIntentIsPersistedBeforeEntityCreation() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-life-spawn-intent-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.FRIENDLY,
+                "town", "Guide", new PopulationNpcIdentity.Home("minecraft:overworld", 4, 64, 4)));
+        PopulationNpcLifeDirectory life = new PopulationNpcLifeDirectory(
+                new PopulationNpcLifeRepository(directory, Logger.getLogger("population-life-spawn-intent-test")), npcs);
+        life.load();
+
+        var intent = life.beginSpawnAttempt(npcId, 1_800_000_000_000L,
+                "minecraft:overworld", 4, 64, 4);
+
+        assertEquals(PopulationNpcLifeState.Status.RECOVERY_REVIEW, intent.status());
+        assertEquals(PopulationNpcLifeState.Status.RECOVERY_REVIEW, life.status(npcId));
+        assertThrows(IllegalStateException.class, () -> life.beginSpawnAttempt(npcId,
+                1_800_000_000_001L, "minecraft:overworld", 4, 64, 4));
+    }
+
+    @Test
     void refusesLifeStateForUnknownNpc() throws Exception {
         PopulationNpcDirectory npcs = new PopulationNpcDirectory(
                 new PopulationNpcRepository(directory, Logger.getLogger("population-life-directory-test")));
