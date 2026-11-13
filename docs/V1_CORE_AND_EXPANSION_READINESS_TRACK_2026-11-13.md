@@ -67,10 +67,12 @@ Existing lifecycle foundations were reviewed and hardened on 2026-11-13:
 
 ### CMD-01 — command naming and routing
 
+<badge label="Source complete · unverified" color="success" />
+
 - Direct `/population` root routed through the existing population handler.
 - Preferred `/platinum:menu` namespaced alias, with collision protection.
 - `/grave` and `/tombstones` roots share one tombstone handler.
-- The plugin descriptor rename from `platinum-core-v1` to `platinum-core` remains a compatibility subtask until every plugin-derived persistent-data namespace and the old data-folder migration are audited. Do not rename blindly.
+- The plugin descriptor is now `platinum-core`. The previous `plugins/platinum-core-v1` data folder is moved intact only when the new folder is absent or empty. If both contain data, startup stops safely and preserves both; no automatic merge or overwrite is attempted. Persistent item/NPC/menu/tombstone keys continue using the original `platinum-core-v1` PDC namespace.
 
 ### ER-01 to ER-05 — Emergency Respawn and Permanent Tombstones
 
