@@ -104,6 +104,20 @@ The existing feature registry already provides stable feature IDs, independent c
 - Added source tests for incomplete-tail recovery, append after recovery and oversized-line rejection. They have not been run.
 
 **Status:** Audit storage source hardening implemented; full store-by-store corruption/crash matrix and runtime acceptance remain open.
+## 3H. CORE-09 server-profile preview foundation
+
+- Existing `ServerSetupProfile` defines Survival, RPG, Town & Community, Minigames and Custom as descriptive profiles; selection is preview-only.
+- `ServerSetupPlanBuilder` accepts only explicit proposals against a captured snapshot and rejects unsupported or missing setting paths. It does not infer defaults or apply changes.
+- Plans are immutable, fingerprinted and require owner confirmation for effective changes. Individual approvals are bound to the exact plan/snapshot and expire after 15 minutes; readiness rechecks current values and spawn constraints.
+- The protected setup executor remains a separate approval-gated path; this profile preview does not execute setup.
+
+**Status:** CORE-09 preview/approval foundations present; user-facing preset comparison and onboarding polish remain open.
+
+## 3I. CORE-10–CORE-12 remaining readiness work
+
+- **CORE-10:** onboarding, optional profile import/export and reversible first-run recovery remain future source work. No automatic player-profile migration is authorised by this track.
+- **CORE-11:** versioned read-only Platinum API v1 and content-definition foundations already exist. Extension compatibility inventory, schema/version guarantees and example-plugin acceptance remain open.
+- **CORE-12:** release evidence, supported Paper/Java matrix, Java/Bedrock interaction capability table and a release-readiness review remain open. No builds, tests, CI or runtime acceptance will be performed under the current source-only instruction.
 ## 4. Current approved source work
 
 ### CMD-01 — command naming and routing
