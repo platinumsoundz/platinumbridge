@@ -14,6 +14,7 @@ import com.platinum.core.setup.ServerSetupSnapshotReader;
 import com.platinum.core.setup.ServerSetupSpawnValidator;
 import com.platinum.core.setup.ServerSetupTransactionExecutor;
 import com.platinum.core.setup.ServerSetupTransactionJournal;
+import com.platinum.core.setup.ServerSetupTransactionReconciler;
 import com.platinum.core.setup.ServerSetupConfigCapture;
 import com.platinum.core.setup.ServerSetupYamlCodec;
 import com.platinum.core.profile.PlayerProfile;
@@ -1332,6 +1333,47 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
 
+        if (args.length == 2 && "reconcile".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_RED + "Audit reconciliation is available only to the configured owner in-game.");
+                return;
+            }
+            var owner = ServerSetupOwnerIdentity.fromPlayer(player,
+                    plugin.getConfig().getString("core.setup.owner-uuid", ""));
+            if (owner.isEmpty()) {
+                sender.sendMessage(LEGACY_RED + "Only the configured setup owner can reconcile the transaction audit.");
+                return;
+            }
+            try {
+                var backupDirectory = plugin.getDataFolder().toPath().resolve("setup-backups");
+                var result = ServerSetupTransactionReconciler.reconcile(
+                        new ServerSetupTransactionJournal(
+                                plugin.getDataFolder().toPath().resolve("setup-transaction.journal")),
+                        new com.platinum.core.setup.ServerSetupAuditStore(
+                                plugin.getDataFolder().toPath().resolve("setup-audit.bin")),
+                        new com.platinum.core.setup.ServerSetupConfigBackupStore(backupDirectory),
+                        backupDirectory, "config.yml", owner.orElseThrow().ownerId(),
+                        System.currentTimeMillis());
+                switch (result.status()) {
+                    case RECONCILED -> sender.sendMessage(LEGACY_GREEN
+                            + "AUDIT RECONCILED — " + result.detail());
+                    case ALREADY_RECONCILED -> sender.sendMessage(LEGACY_GREEN
+                            + "AUDIT ALREADY RECONCILED — " + result.detail());
+                    case REFUSED -> sender.sendMessage(LEGACY_YELLOW
+                            + "AUDIT RECONCILIATION REFUSED — " + result.detail());
+                    case FAILED -> sender.sendMessage(LEGACY_RED
+                            + "AUDIT RECONCILIATION FAILED — " + result.detail());
+                }
+                if (result.manualRecoveryRequired()) {
+                    sender.sendMessage(LEGACY_RED
+                            + "The transaction may still require manual recovery review; audit reconciliation does not restore configuration.");
+                }
+            } catch (RuntimeException failure) {
+                sender.sendMessage(LEGACY_RED + "Audit reconciliation stopped safely: " + failure.getMessage());
+            }
+            return;
+        }
+
         if (args.length == 2 && "journal".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)
                     || ServerSetupOwnerIdentity.fromPlayer(player,
@@ -1568,7 +1610,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW
-                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|journal|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>|apply <profile> <spawn-mode> <respawn-mode>>");
+                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|journal|reconcile|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>|apply <profile> <spawn-mode> <respawn-mode>>");
             sender.sendMessage(LEGACY_GRAY
                     + "Profiles: survival, rpg, town-community, mini-games, custom.");
             sender.sendMessage(LEGACY_GRAY
@@ -1576,6 +1618,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_GRAY + "/platinum setup owner - check configured owner identity.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approvals - list saved owner approvals (read-only).");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup journal - inspect the durable transaction journal (read-only).");
+            sender.sendMessage(LEGACY_GRAY + "/platinum setup reconcile - reconcile a terminal audit record; does not restore or change config.yml.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup review <profile> <spawn-mode> <respawn-mode> - check current approval readiness (read-only).");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approve <profile> <spawn-mode> <respawn-mode> <setting-path> - approve one setting.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup apply <profile> <spawn-mode> <respawn-mode> - apply only after every individual owner approval is valid.");
