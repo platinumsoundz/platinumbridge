@@ -717,7 +717,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             try {
                 plugin.getPlayerProfileModule().profiles().importProfile(targetId, export);
                 sender.sendMessage(LEGACY_GREEN + "Profile export imported for " + targetId
-                        + ". The target profile must be unloaded before import.");
+                        + ". The next normal profile load will use this snapshot.");
             } catch (IOException | RuntimeException failure) {
                 sender.sendMessage(LEGACY_RED + "Profile import refused or failed safely: " + failure.getMessage());
                 plugin.getLogger().warning("[Profiles] Import failed for " + targetId
