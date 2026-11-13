@@ -15,6 +15,7 @@ public final class PopulationNpcLifeDirectory {
     private final PopulationNpcLifeRepository repository;
     private final PopulationNpcDirectory npcs;
     private final Map<UUID, PopulationNpcLifeState> states = new LinkedHashMap<>();
+    private UUID dueRespawnCursor;
     private boolean loaded;
 
     public PopulationNpcLifeDirectory(PopulationNpcLifeRepository repository,
@@ -33,6 +34,7 @@ public final class PopulationNpcLifeDirectory {
         }
         states.clear();
         states.putAll(restored);
+        dueRespawnCursor = null;
         loaded = true;
     }
 
@@ -109,12 +111,25 @@ public final class PopulationNpcLifeDirectory {
             throw new IllegalArgumentException("Due-respawn page size is outside the supported bound.");
         }
         Map<UUID, PopulationNpcLifeState> due = new LinkedHashMap<>();
-        for (Map.Entry<UUID, PopulationNpcLifeState> entry : states.entrySet()) {
-            if (entry.getValue().respawnDue(nowEpochMillis)) {
-                due.put(entry.getKey(), entry.getValue());
-                if (due.size() >= maximumRecords) break;
+        if (states.isEmpty()) return Map.of();
+        java.util.List<Map.Entry<UUID, PopulationNpcLifeState>> entries =
+                new java.util.ArrayList<>(states.entrySet());
+        int start = 0;
+        if (dueRespawnCursor != null) {
+            for (int index = 0; index < entries.size(); index++) {
+                if (entries.get(index).getKey().equals(dueRespawnCursor)) {
+                    start = (index + 1) % entries.size();
+                    break;
+                }
             }
         }
+        UUID lastVisited = dueRespawnCursor;
+        for (int offset = 0; offset < entries.size() && due.size() < maximumRecords; offset++) {
+            Map.Entry<UUID, PopulationNpcLifeState> entry = entries.get((start + offset) % entries.size());
+            lastVisited = entry.getKey();
+            if (entry.getValue().respawnDue(nowEpochMillis)) due.put(entry.getKey(), entry.getValue());
+        }
+        dueRespawnCursor = lastVisited;
         return Map.copyOf(due);
     }
 
