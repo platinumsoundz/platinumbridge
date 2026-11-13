@@ -11,7 +11,7 @@ class CategoryMenuAvailabilityTest {
             "character-build", "sleeves", "survival", "skills", "profiles",
             "adventure", "quests", "explorer", "properties", "spawn-village",
             "movement-abilities", "community", "trade", "shop", "economy",
-            "marketplace", "forge", "hud");
+            "marketplace", "forge", "hud", "professions");
 
     private static CategoryMenuAvailability.State state(Set<String> enabledModules,
                                                           boolean spawnEnabled,
@@ -38,6 +38,7 @@ class CategoryMenuAvailabilityTest {
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 12, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 14, state)),
+                () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 16, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 12, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.WORLD, 14, state)),
@@ -71,6 +72,8 @@ class CategoryMenuAvailabilityTest {
                 CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 10, state));
         assertEquals("Player progression data is currently unavailable.",
                 CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 12, state));
+        assertEquals("Jobs & Professions are currently unavailable.",
+                CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 16, state));
     }
 
     @Test
