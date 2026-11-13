@@ -118,13 +118,23 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     @EventHandler
     public void onRightClick(PlayerInteractEvent event) {
-        if ((event.getAction() != Action.RIGHT_CLICK_AIR
-                && event.getAction() != Action.RIGHT_CLICK_BLOCK)
-                || !isMenuItem(event.getItem())) {
-            return;
-        }
+        if (event.getAction() != Action.RIGHT_CLICK_AIR
+                && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+
+        Player player = event.getPlayer();
+        ItemStack held = event.getHand() == EquipmentSlot.OFF_HAND
+                ? player.getInventory().getItemInOffHand()
+                : player.getInventory().getItemInMainHand();
+        if (!isMenuItem(held) && isMenuItem(event.getItem())) held = event.getItem();
+        if (!isMenuItem(held)) return;
+
+        // PlayerInteractEvent may fire once for each hand. Prefer the main-hand
+        // copy when both hands contain a menu key to avoid opening twice.
+        if (event.getHand() == EquipmentSlot.OFF_HAND
+                && isMenuItem(player.getInventory().getItemInMainHand())) return;
+
         event.setCancelled(true);
-        openPlayerMenu(event.getPlayer());
+        openPlayerMenu(player);
     }
 
     @EventHandler
