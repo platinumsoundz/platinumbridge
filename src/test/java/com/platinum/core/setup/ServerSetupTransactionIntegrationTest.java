@@ -145,7 +145,7 @@ class ServerSetupTransactionIntegrationTest {
                 ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED, 1_005L,
                 "Verification failed; rollback safety check started", "", "");
         var recovery = ServerSetupRollbackRecovery.recover(f.save(), f.backups(), f.backup(),
-                f.capture().sourceSha256(), f.capture().snapshotFingerprint(),
+                f.capture().sourceSha256(), f.capture().snapshotSha256(),
                 this::parse, () -> { }, () -> parse(f.original()));
 
         assertTrue(recovery.recoveryFailed());
