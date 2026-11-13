@@ -17,8 +17,8 @@ public final class PopulationModule implements PlatinumModule {
     public record SpawnResult(Status status, java.util.UUID npcId) {
         public enum Status {
             SPAWNED, REGISTERED_NOT_SPAWNED, FEATURE_DISABLED, INDEX_NOT_READY,
-            UNKNOWN_IDENTITY, ALREADY_PRESENT, UNSAFE_LOCATION, CAPACITY_REACHED,
-            STORAGE_ERROR, SPAWN_FAILED
+            UNKNOWN_IDENTITY, ALREADY_PRESENT, RESPAWN_PENDING, MANUAL_REVIEW_REQUIRED,
+            UNSAFE_LOCATION, CAPACITY_REACHED, STORAGE_ERROR, SPAWN_FAILED
         }
         public boolean successful() { return status == Status.SPAWNED; }
     }
@@ -342,6 +342,17 @@ public final class PopulationModule implements PlatinumModule {
         PopulationNpcIdentity identity = directory == null || npcId == null
                 ? null : directory.find(npcId).orElse(null);
         if (identity == null) return new SpawnResult(SpawnResult.Status.UNKNOWN_IDENTITY, npcId);
+        PopulationNpcLifeState savedLife = lifeDirectory.find(npcId).orElse(null);
+        if (savedLife != null) {
+            return switch (savedLife.status()) {
+                case ACTIVE -> new SpawnResult(SpawnResult.Status.ALREADY_PRESENT, npcId);
+                case RESPAWN_PENDING -> new SpawnResult(SpawnResult.Status.RESPAWN_PENDING, npcId);
+                case RECOVERY_REVIEW -> new SpawnResult(SpawnResult.Status.MANUAL_REVIEW_REQUIRED, npcId);
+            };
+        }
+        if (loadedEntityIndex.containsIdentity(npcId)) {
+            return new SpawnResult(SpawnResult.Status.ALREADY_PRESENT, npcId);
+        }
         org.bukkit.World world = org.bukkit.Bukkit.getWorlds().stream()
                 .filter(candidate -> candidate.getKey().toString().equals(identity.home().worldKey()))
                 .findFirst().orElse(null);
@@ -363,14 +374,19 @@ public final class PopulationModule implements PlatinumModule {
         if (!loadedEntityIndex.hasCapacity(destination)) {
             return new SpawnResult(SpawnResult.Status.CAPACITY_REACHED, npcId);
         }
+        long now = System.currentTimeMillis();
         try {
+            lifeDirectory.beginSpawnAttempt(npcId, now, identity.home().worldKey(),
+                    identity.home().x(), identity.home().y(), identity.home().z());
             org.bukkit.entity.Mannequin mannequin = entityAdapter.spawn(identity, destination, null);
             loadedEntityIndex.registerSpawned(mannequin);
+            lifeDirectory.markActive(npcId, now);
             return new SpawnResult(SpawnResult.Status.SPAWNED, npcId);
-        } catch (RuntimeException failure) {
+        } catch (IOException | RuntimeException failure) {
             if (pluginHost != null) pluginHost.getLogger().warning(
-                    "Population NPC spawn deferred for " + npcId + ": " + failure.getMessage());
-            return new SpawnResult(SpawnResult.Status.SPAWN_FAILED, npcId);
+                    "Population NPC spawn deferred for " + npcId
+                            + "; the durable spawn intent remains for recovery review: " + failure.getMessage());
+            return new SpawnResult(SpawnResult.Status.MANUAL_REVIEW_REQUIRED, npcId);
         }
     }
 
