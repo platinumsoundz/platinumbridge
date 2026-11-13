@@ -22,9 +22,7 @@ class ServerSetupConfigCaptureTest {
 
     @Test
     void derivesSnapshotFromTheExactCapturedBytes() throws Exception {
-        byte[] original = "spawn:
-  mode: WORLD_SPAWN
-".getBytes(StandardCharsets.UTF_8);
+        byte[] original = "spawn:\n  mode: WORLD_SPAWN\n".getBytes(StandardCharsets.UTF_8);
         Path config = temporaryDirectory.resolve("config.yml");
         Files.write(config, original);
         AtomicReference<byte[]> parserInput = new AtomicReference<>();
@@ -47,8 +45,7 @@ class ServerSetupConfigCaptureTest {
 
     @Test
     void capturedBytesAreDefensivelyCopied() throws Exception {
-        byte[] original = "settings: true
-".getBytes(StandardCharsets.UTF_8);
+        byte[] original = "settings: true\n".getBytes(StandardCharsets.UTF_8);
         Path config = temporaryDirectory.resolve("config.yml");
         Files.write(config, original);
 
@@ -76,17 +73,15 @@ class ServerSetupConfigCaptureTest {
     @Test
     void rejectsInvalidSnapshotFingerprint() throws Exception {
         Path config = temporaryDirectory.resolve("config.yml");
-        Files.writeString(config, "settings: true
-");
-        assertThrows(Exception.class, () -> ServerSetupConfigCapture.capture(
+        Files.writeString(config, "settings: true\n");
+        assertThrows(java.io.IOException.class, () -> ServerSetupConfigCapture.capture(
                 config, bytes -> bytes.length, ignored -> "not-a-digest"));
     }
 
     @Test
     void parserFailureRejectsTheEntireCapture() throws Exception {
         Path config = temporaryDirectory.resolve("config.yml");
-        Files.writeString(config, "settings: true
-");
+        Files.writeString(config, "settings: true\n");
         assertThrows(java.io.IOException.class, () -> ServerSetupConfigCapture.capture(
                 config, bytes -> { throw new IllegalArgumentException("invalid yaml"); },
                 ignored -> "d".repeat(64)));
@@ -96,8 +91,7 @@ class ServerSetupConfigCaptureTest {
     void rejectsSymbolicLinkSourceWhenSupported() throws Exception {
         Path target = temporaryDirectory.resolve("real-config.yml");
         Path link = temporaryDirectory.resolve("linked-config.yml");
-        Files.writeString(target, "settings: true
-");
+        Files.writeString(target, "settings: true\n");
         try {
             Files.createSymbolicLink(link, target.getFileName());
         } catch (UnsupportedOperationException | java.io.IOException | SecurityException unavailable) {
