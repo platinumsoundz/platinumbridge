@@ -84,6 +84,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handlePopulation(sender, populationArgs);
             return true;
         }
+        if (args.length > 0 && "onboarding".equalsIgnoreCase(args[0])) {
+            handleOnboarding(sender, args);
+            return true;
+        }
         if (args.length > 0 && "companions".equalsIgnoreCase(args[0])) {
             handleCompanions(sender, args);
             return true;
@@ -600,6 +604,74 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     }
 
     /** Console-first, read-only diagnostics. Player use requires developer diagnostics access. */
+    private void handleOnboarding(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(LEGACY_YELLOW + "Player onboarding is available in-game.");
+            return;
+        }
+        try {
+            var profileModule = plugin.getPlayerProfileModule();
+            if (profileModule == null) {
+                player.sendMessage(LEGACY_RED + "Player profiles are currently unavailable.");
+                return;
+            }
+            var profiles = profileModule.profiles();
+            var profile = profiles.getOrLoad(player.getUniqueId());
+            var onboarding = profileModule.onboarding();
+
+            if (args.length == 1 || "status".equalsIgnoreCase(args[1])) {
+                player.sendMessage(LEGACY_GOLD + "Platinum • Optional Quick Start");
+                if (onboarding.isSkipped(profile)) {
+                    player.sendMessage(LEGACY_GRAY + "You chose to skip the optional guide. Use /platinum onboarding to review it again later.");
+                    return;
+                }
+                for (var progress : onboarding.progress(profile)) {
+                    String title = plugin.getUiModule().messages().text(player, progress.step().titleKey());
+                    String description = plugin.getUiModule().messages().text(player, progress.step().descriptionKey());
+                    player.sendMessage((progress.complete() ? LEGACY_GREEN + "✓ " : LEGACY_YELLOW + "○ ")
+                            + title + LEGACY_GRAY + " — " + description);
+                }
+                if (onboarding.isComplete(profile)) {
+                    player.sendMessage(LEGACY_GREEN + "Quick start complete.");
+                } else {
+                    player.sendMessage(LEGACY_GRAY + "Complete a step with /platinum onboarding complete <step-id>.");
+                    player.sendMessage(LEGACY_GRAY + "You can skip the guide at any time with /platinum onboarding skip.");
+                }
+                return;
+            }
+
+            if ("skip".equalsIgnoreCase(args[1]) && args.length == 2) {
+                boolean changed = onboarding.skip(profile, System.currentTimeMillis());
+                profiles.save(player.getUniqueId());
+                player.sendMessage(changed
+                        ? LEGACY_GREEN + "Optional onboarding skipped. You can review it again by reopening the guide."
+                        : LEGACY_GRAY + "You have already skipped the optional guide.");
+                return;
+            }
+
+            if ("complete".equalsIgnoreCase(args[1]) && args.length == 3) {
+                var step = onboarding.findStep(args[2]).orElse(null);
+                if (step == null) {
+                    player.sendMessage(LEGACY_RED + "Unknown onboarding step. Use /platinum onboarding to see the step IDs.");
+                    return;
+                }
+                boolean changed = onboarding.complete(profile, step.id(), System.currentTimeMillis());
+                profiles.save(player.getUniqueId());
+                player.sendMessage(changed
+                        ? LEGACY_GREEN + "Completed: "
+                                + plugin.getUiModule().messages().text(player, step.titleKey())
+                        : LEGACY_GRAY + "That onboarding step is already complete.");
+                return;
+            }
+
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum onboarding [status|complete <step-id>|skip]");
+        } catch (IOException | RuntimeException failure) {
+            player.sendMessage(LEGACY_RED + "Your onboarding progress could not be saved safely. Please try again later.");
+            plugin.getLogger().warning("[Onboarding] Could not update progress for "
+                    + player.getUniqueId() + ": " + failure.getMessage());
+        }
+    }
+
     private void handleDebug(CommandSender sender, String[] args) {
         if (sender instanceof Player && !requireCapability(sender, "developer.diagnostics")) return;
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
