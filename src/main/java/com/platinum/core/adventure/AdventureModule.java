@@ -26,6 +26,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -52,6 +53,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private NamespacedKey petKey;
     private NamespacedKey petOwnerKey;
     private NamespacedKey petInstanceKey;
+    private NamespacedKey petRecoveryHealthKey;
     private String activeActivityTarget;
     private long activeActivityToken;
     private long activeActivityEndsAt;
@@ -67,6 +69,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         petKey = new NamespacedKey(plugin, "platinum_companion");
         petOwnerKey = new NamespacedKey(plugin, "platinum_companion_owner");
         petInstanceKey = new NamespacedKey(plugin, "platinum_companion_instance");
+        petRecoveryHealthKey = new NamespacedKey(plugin, "platinum_companion_recovery_health");
         context.registerListener(this);
         nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
         context.runTaskTimer(this::tickActivity, 1200L, 1200L);
@@ -109,6 +112,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petKey, PersistentDataType.BYTE, (byte) 1);
             data.set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
             data.set(petInstanceKey, PersistentDataType.STRING, instanceId.toString());
+            data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE, 1.0D);
             owner.sendMessage(Component.text("Companion registered in your saved roster. Sneak-interact with shears to release it.", NamedTextColor.GREEN));
         } catch (RuntimeException failure) {
             if (profile != null) {
@@ -162,6 +166,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
             currentData.remove(petKey);
             currentData.remove(petOwnerKey);
             currentData.remove(petInstanceKey);
+            currentData.remove(petRecoveryHealthKey);
         });
     }
 
@@ -211,6 +216,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         PlayerProfile profile = null;
         com.platinum.core.content.ContentInstance previousRecord = null;
         long previousActive = 0L;
+        CompanionRecoverySnapshot recoverySnapshot = null;
         try {
             UUID ownerId = UUID.fromString(owner);
             profile = profile(ownerId);
@@ -228,15 +234,20 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     if (lastHome.getWorld() == null) {
                         throw new IllegalStateException("Companion death location has no loaded world.");
                     }
+                    double savedHealth = data.getOrDefault(petRecoveryHealthKey,
+                            PersistentDataType.DOUBLE, 0.5D);
+                    recoverySnapshot = CompanionRecoverySnapshot.capture(tameable, savedHealth);
                     CompanionRoster.markRecoverable(profile, instanceId, recoveryAt,
                             lastHome.getWorld().getKey().toString(),
-                            lastHome.getBlockX(), lastHome.getBlockY(), lastHome.getBlockZ());
+                            lastHome.getBlockX(), lastHome.getBlockY(), lastHome.getBlockZ(),
+                            recoverySnapshot);
                 } else {
                     plugin.getLogger().warning("Companion death had no matching durable roster record for " + tameable.getUniqueId());
                 }
             }
             profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
             save(profile);
+            if (recoverySnapshot != null) recoverySnapshot.removeCapturedItemsFromDrops(event.getDrops());
             Player onlineOwner = plugin.getServer().getPlayer(ownerId);
             if (onlineOwner != null) onlineOwner.sendMessage(Component.text(
                     "Your companion has been defeated. Its saved record will recover after the configured delay when its home area is safely loaded.",
@@ -249,6 +260,24 @@ public final class AdventureModule implements PlatinumModule, Listener {
             plugin.getLogger().warning("Companion death could not update its owner profile; the active roster record was restored in memory: " + failure.getMessage());
         }
     }
+
+    /**
+     * Records the companion's health immediately before a lethal hit. The
+     * death handler then stores this value with the equipment snapshot.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCompanionDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Tameable tameable)
+                || !(event.getEntity() instanceof org.bukkit.entity.LivingEntity living)) return;
+        var data = tameable.getPersistentDataContainer();
+        if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1
+                || event.getFinalDamage() < living.getHealth()) return;
+        double maximum = living.getMaxHealth();
+        if (!Double.isFinite(maximum) || maximum <= 0.0D) return;
+        double fraction = Math.max(0.05D, Math.min(1.0D, living.getHealth() / maximum));
+        data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE, fraction);
+    }
+
 
     /**
      * Recovers defeated companions only for online owners and only at their
@@ -311,6 +340,11 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petKey, PersistentDataType.BYTE, (byte) 1);
             data.set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
             data.set(petInstanceKey, PersistentDataType.STRING, original.instanceId().toString());
+            CompanionRecoverySnapshot recoverySnapshot =
+                    CompanionRecoverySnapshot.fromMetadata(original.metadata());
+            recoverySnapshot.restore(tameable);
+            data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE,
+                    recoverySnapshot.healthFraction());
             applyCompanionName(tameable, original);
 
             CompanionRoster.reattach(profile, original.instanceId(), tameable.getUniqueId());
@@ -409,6 +443,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 data.remove(petKey);
                 data.remove(petOwnerKey);
                 data.remove(petInstanceKey);
+                data.remove(petRecoveryHealthKey);
                 player.sendMessage(Component.text("Companion released from your Platinum roster. Vanilla ownership remains unchanged.", NamedTextColor.YELLOW));
             } catch (RuntimeException failure) {
                 player.sendMessage(Component.text("The companion could not be released because your profile could not be saved.", NamedTextColor.RED));
