@@ -15,5 +15,6 @@ class ShopCatalogueDefaultsTest {
         assertEquals("weapons", ShopCatalogueDefaults.category(Material.BOW));
         assertEquals("armor", ShopCatalogueDefaults.category(Material.DIAMOND_CHESTPLATE));
         assertEquals("armor", ShopCatalogueDefaults.category(Material.IRON_BOOTS));
+        assertEquals("armor", ShopCatalogueDefaults.category(Material.ELYTRA));
     }
 }
