@@ -300,6 +300,17 @@ public final class TombstoneService implements Listener {
                         r.x, r.y, r.z, r.pendingItems.size(), true, r.pendingActor)).toList();
     }
 
+    /** Lists only graves whose ten-minute owner-only window has elapsed. */
+    public List<Summary> publicList() {
+        long now = System.currentTimeMillis();
+        return records.values().stream()
+                .filter(r -> !r.claimPending
+                        && !TombstoneAccessRules.ownerProtectionActive(r.createdAt, now))
+                .sorted(Comparator.comparingLong((Tombstone r) -> r.createdAt).reversed())
+                .map(r -> new Summary(r.id, r.owner, r.createdAt, r.cause, r.worldName,
+                        r.x, r.y, r.z, r.items.size(), false, null)).toList();
+    }
+
     public List<String> recoveryDetails(UUID id) {
         Tombstone record = records.get(id);
         if (record == null || !record.claimPending) return List.of();
