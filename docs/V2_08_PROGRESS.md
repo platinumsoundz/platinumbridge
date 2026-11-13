@@ -12,7 +12,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B22 | Exact configuration byte capture bound to fresh snapshot | Source, tests and backup binding committed; verification deferred |
 | B23 | Protected allowlisted configuration writer | Source and tests committed; verification deferred |
 | B24 | Final execution gate and concurrent-change recheck | Source, tests and documentation committed; verification deferred |
-| B25 | Safe durable configuration save | Not started |
+| B25 | Safe durable configuration save | Source, tests and documentation committed; verification deferred |
 | B26 | Reload and persisted/runtime verification | Not started |
 | B27 | Exact-byte rollback and critical recovery failure | Not started |
 | B28 | Audit integration for every transaction outcome | Not started |
@@ -84,3 +84,23 @@ B22 must capture exact configuration bytes and parse the snapshot from those sam
 - Documentation commit: `4587e9b01259ec498852fb209b0ed9afb923868a`
 
 The caller must freshly capture the live file immediately before a future write and parse only the supplied bytes. Filesystem identity/metadata checks detect common races but are not a universal lock. The future durable writer must revalidate the source immediately before replacement and fail closed when atomic replacement is unavailable.
+
+
+## B25 checkpoint — safe durable configuration save
+
+- Added `ServerSetupDurableConfigWriter` for a bounded, same-directory temporary write followed by mandatory atomic replacement.
+- Before replacement, it checks final-gate evidence against the exact capture/prepared write, independently re-verifies the backup's source filename/digest/bytes, checks the prepared-write expiry, and parses the candidate bytes to require the exact expected allowlisted result snapshot.
+- Uses a persistent sibling OS lock to coordinate cooperating writers; writes and forces a temporary file; verifies its exact bytes and parsed snapshot; then freshly captures and compares the live original file while holding the lock.
+- Atomic replacement unsupported => fail closed; no non-atomic fallback.
+- Extended `PreparedWrite` with immutable `expectedResultSnapshot()` so extra/unapproved serialized changes are rejected.
+- Added tests for successful save, concurrent/external source change refusal, and altered candidate refusal. Tests authored, not run.
+- Batch notes: [B25 safe durable save](PLATINUMBRIDGE_V2_08_BATCH_B25_SAFE_DURABLE_SAVE_2026-11-13.md)
+- Prepared expected-result snapshot commit: `68da94cdb0d0d37ff0e19ff8d394198c050da114`
+- Durable writer commit: `bfc1e70fd308c2bdcd85275273221a089349b667`
+- Initial safety tests: `1bcc241c1eb0b07388b43ac2c46b5da2eb7ade35`
+- YAML fixture correction: `c315d4e6cce62ca57c73539324a7ed90a38907b8`
+- Independent backup re-verification: `6afc0e7bde04eb1880f974a51941bf25c3bbd353`
+- Backup-bound test updates: `e7da2ce13d4abf92151dce5067bcfe8a290c0c9f`
+- Documentation commit: `4421869b202a9c4abd7782fabed931cc60d4f228`
+
+This is a file-write primitive only; it is not wired to commands or the live plugin lifecycle. It does not reload Bukkit, verify runtime state, rollback or audit. The lock coordinates only cooperating writers, not arbitrary external processes. B26 must verify the persisted file and reloaded runtime; B27 must provide exact-byte rollback for any post-write failure.
