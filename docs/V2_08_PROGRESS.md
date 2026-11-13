@@ -10,7 +10,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 |---|---|---|
 | B21 | Protected transaction state-machine contract | Source and test files committed; verification deferred |
 | B22 | Exact configuration byte capture bound to fresh snapshot | Source, tests and backup binding committed; verification deferred |
-| B23 | Protected allowlisted configuration writer | Not started |
+| B23 | Protected allowlisted configuration writer | Source and tests committed; verification deferred |
 | B24 | Final execution gate and concurrent-change recheck | Not started |
 | B25 | Safe durable configuration save | Not started |
 | B26 | Reload and persisted/runtime verification | Not started |
@@ -33,6 +33,23 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 - Documentation commit: `ae4ccee2c5b93bd79b3268d6fcfe42412bf54aaf`
 
 The capture reads a bounded source byte sequence, checks file identity/metadata before and after, hashes those exact bytes, and requires the supplied snapshot parser to parse that byte array. The backup overload consumes the capture payload and refuses if the live path identity/metadata changed before backup creation. The parser callback is a production wiring contract: it must parse only the provided bytes, never reopen the live file.
+
+## B23 checkpoint
+
+- Restored the missing immutable `ServerSetupSnapshot` prerequisite model and added its regression tests.
+- Writer: `src/main/java/com/platinum/core/setup/ServerSetupConfigurationWriter.java`
+- Snapshot tests: `src/test/java/com/platinum/core/setup/ServerSetupSnapshotTest.java`
+- Writer tests: `src/test/java/com/platinum/core/setup/ServerSetupConfigurationWriterTest.java`
+- Batch notes: [B23 protected configuration writer](PLATINUMBRIDGE_V2_08_BATCH_B23_PROTECTED_CONFIG_WRITER_2026-11-13.md)
+- Snapshot model commit: `cbdfb4331c76cd49007622347b7f921c0974b3bc`
+- Snapshot tests commit: `68cd1f2aeabeed621a1bd582689a92b8557bf9a9`
+- Writer commit: `c5c18778080ebd6ff1de174e1c743f0b4c8d0e12`
+- Prepared-write expiry hardening: `6eebe7541c5682eef8220feb595bf661321e9f49`
+- Writer tests commit: `11321579e1393b370977d494f6e21d343242abed`
+- Mode normalization/validation: `32008e1ea1bf7a4e703c56ca288bcb2108c568e9`
+- Documentation commit: `e7c9f00881e4236071976b9a4d6633c573de34e6`
+
+The writer validates recent individual approvals and mutates only an isolated in-memory candidate whose complete allowlisted snapshot still matches. It never saves or reloads the live file. Owner authentication remains the responsibility of the caller; B24 must recheck it and all approval/source evidence immediately before a durable write.
 
 ## B21 checkpoint
 
