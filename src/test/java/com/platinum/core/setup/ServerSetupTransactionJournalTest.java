@@ -30,7 +30,8 @@ class ServerSetupTransactionJournalTest {
                 hasBackup ? ORIGINAL : "",
                 (phase == ServerSetupTransactionCoordinator.Phase.VERIFIED
                         || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
-                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED)
+                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED
+                        || phase == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED)
                         ? "AUDIT_RECORDED: journal test" : "journal test");
     }
 
