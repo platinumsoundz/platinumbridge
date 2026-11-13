@@ -18,6 +18,7 @@ import com.platinum.core.setup.ServerSetupTransactionReconciler;
 import com.platinum.core.setup.ServerSetupConfigCapture;
 import com.platinum.core.setup.ServerSetupYamlCodec;
 import com.platinum.core.profile.PlayerProfile;
+import com.platinum.core.adventure.CompanionStance;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
 import com.platinum.menu.PlatinumMenu;
