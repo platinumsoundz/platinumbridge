@@ -1,0 +1,488 @@
+package com.platinum.core.death;
+
+import com.platinum.Platinum;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.Sign;
+import org.bukkit.block.TileState;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Durable, non-expiring death recovery. The YAML record is authoritative;
+ * the physical chest/sign are protected markers, not a second item store.
+ * Ambiguous interrupted claims are held for manual review and never replayed.
+ */
+public final class TombstoneService implements Listener {
+    private static final long MAX_FILE_BYTES = 2L * 1024L * 1024L;
+    private static final int MAX_RECORDS = 2_000;
+    private static final int MAX_ITEMS = 45;
+    private final Platinum plugin;
+    private final Path directory;
+    private final NamespacedKey markerKey;
+    private final Map<UUID, Tombstone> records = new HashMap<>();
+
+    public TombstoneService(Platinum plugin) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.directory = plugin.getDataFolder().toPath().resolve("tombstones");
+        // Keep the existing persistent-data namespace stable across the planned
+        // plugin.yml display/name correction.
+        this.markerKey = new NamespacedKey("platinum-core-v1", "tombstone_id");
+        loadAll();
+    }
+
+    public record Summary(UUID id, UUID owner, long createdAt, String cause,
+                          String worldName, int x, int y, int z, int itemStacks,
+                          boolean claimPending) { }
+
+    private static final class Tombstone {
+        private final UUID id;
+        private final UUID owner;
+        private final long createdAt;
+        private final String cause;
+        private final UUID worldId;
+        private final String worldName;
+        private final int x, y, z;
+        private final List<ItemStack> items;
+        private boolean claimPending;
+        private UUID pendingActor;
+        private final List<ItemStack> pendingItems = new ArrayList<>();
+
+        private Tombstone(UUID id, UUID owner, long createdAt, String cause,
+                          UUID worldId, String worldName, int x, int y, int z,
+                          List<ItemStack> items) {
+            this.id = id; this.owner = owner; this.createdAt = createdAt;
+            this.cause = cause; this.worldId = worldId; this.worldName = worldName;
+            this.x = x; this.y = y; this.z = z; this.items = new ArrayList<>(items);
+        }
+    }
+
+    private record GraveHolder(UUID tombstoneId) implements InventoryHolder {
+        @Override public Inventory getInventory() { return null; }
+    }
+
+    public void emergencyRespawn(Player player) {
+        if (player == null || !player.isOnline() || !plugin.getConfig()
+                .getBoolean("core.death-recovery.emergency-respawn.enabled", false)) return;
+        player.setHealth(0.0);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerDeath(PlayerDeathEvent event) {
+        if (!plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) return;
+        List<ItemStack> drops = event.getDrops().stream()
+                .filter(Objects::nonNull).filter(item -> !item.getType().isAir())
+                .map(ItemStack::clone).toList();
+        if (drops.isEmpty() || drops.size() > MAX_ITEMS) return;
+        Player player = event.getEntity();
+        Location death = player.getLocation().clone();
+        UUID id = UUID.randomUUID();
+        String cause = readableCause(player);
+        Tombstone record = new Tombstone(id, player.getUniqueId(), System.currentTimeMillis(),
+                cause, death.getWorld().getUID(), death.getWorld().getName(),
+                death.getBlockX(), death.getBlockY(), death.getBlockZ(), drops);
+        try {
+            save(record);
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("[Tombstones] Could not durably secure death drops for "
+                    + player.getUniqueId() + "; vanilla drops were left untouched: " + failure.getMessage());
+            return;
+        }
+        records.put(id, record);
+        // Clear only after the durable copy is committed. If persistence fails,
+        // vanilla drops remain the only recoverable copy.
+        event.getDrops().clear();
+        placeMarker(record, death);
+        player.sendMessage("Your items have been secured in tombstone " + id
+                + ". Only you can access it for 10 minutes; it remains until claimed.");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMarkerInteract(PlayerInteractEvent event) {
+        if (event.getClickedBlock() == null || !isMarker(event.getClickedBlock())) return;
+        event.setCancelled(true);
+        UUID id = markerId(event.getClickedBlock());
+        if (id == null) return;
+        open(event.getPlayer(), id);
+    }
+
+    public boolean open(Player actor, UUID id) {
+        Tombstone record = records.get(id);
+        if (record == null) {
+            actor.sendMessage("That tombstone could not be found.");
+            return false;
+        }
+        if (record.claimPending) {
+            actor.sendMessage("This tombstone has an interrupted claim and is locked for manual recovery review.");
+            return false;
+        }
+        if (!TombstoneAccessRules.mayAccess(record.owner, actor.getUniqueId(),
+                record.createdAt, System.currentTimeMillis())) {
+            long remaining = TombstoneAccessRules.remainingOwnerProtectionMillis(
+                    record.createdAt, System.currentTimeMillis());
+            actor.sendMessage("This tombstone is owner-protected for another "
+                    + Math.max(1L, (remaining + 999L) / 1000L) + " seconds.");
+            return false;
+        }
+        Inventory inventory = Bukkit.createInventory(new GraveHolder(id), 54,
+                "Tombstone • " + record.owner.toString().substring(0, 8));
+        for (int i = 0; i < Math.min(45, record.items.size()); i++) {
+            inventory.setItem(i, record.items.get(i).clone());
+        }
+        inventory.setItem(49, named(Material.HOPPER, "Claim all items"));
+        inventory.setItem(53, named(Material.BARRIER, "Close"));
+        actor.openInventory(inventory);
+        return true;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTombstoneInventoryClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof GraveHolder holder)) return;
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player)
+                || event.getClickedInventory() != event.getView().getTopInventory()) return;
+        Tombstone record = records.get(holder.tombstoneId());
+        if (record == null || record.claimPending) {
+            player.closeInventory();
+            player.sendMessage("This tombstone is unavailable or requires recovery review.");
+            return;
+        }
+        if (event.getRawSlot() == 53) {
+            player.closeInventory();
+            return;
+        }
+        if (event.getRawSlot() == 49) {
+            claim(player, record, new ArrayList<>(record.items));
+            return;
+        }
+        int slot = event.getRawSlot();
+        if (slot < 0 || slot >= Math.min(45, record.items.size())) return;
+        claim(player, record, List.of(record.items.get(slot)));
+    }
+
+    private void claim(Player actor, Tombstone record, List<ItemStack> selected) {
+        if (!TombstoneAccessRules.mayAccess(record.owner, actor.getUniqueId(),
+                record.createdAt, System.currentTimeMillis())) {
+            actor.sendMessage("The owner-only protection window is still active.");
+            return;
+        }
+        if (selected.isEmpty() || !canFit(actor, selected)) {
+            actor.sendMessage("Make enough room in your inventory before claiming these items.");
+            return;
+        }
+        List<Integer> indexes = new ArrayList<>();
+        if (selected.size() == record.items.size()) {
+            for (int i = 0; i < record.items.size(); i++) indexes.add(i);
+        } else {
+            ItemStack wanted = selected.get(0);
+            for (int i = 0; i < record.items.size(); i++) {
+                if (record.items.get(i).equals(wanted)) { indexes.add(i); break; }
+            }
+        }
+        if (indexes.isEmpty()) return;
+        List<ItemStack> transfer = indexes.stream().map(i -> record.items.get(i).clone()).toList();
+        record.claimPending = true;
+        record.pendingActor = actor.getUniqueId();
+        record.pendingItems.clear();
+        transfer.forEach(item -> record.pendingItems.add(item.clone()));
+        try {
+            save(record); // durable claim intent before removing the source items
+            indexes.sort(Comparator.reverseOrder());
+            for (int index : indexes) record.items.remove(index);
+            save(record); // source record now excludes the in-flight delivery
+        } catch (IOException | RuntimeException failure) {
+            record.claimPending = true;
+            actor.sendMessage("The claim could not be safely prepared. No items were transferred.");
+            plugin.getLogger().severe("[Tombstones] Claim preparation failed for " + record.id + ": " + failure.getMessage());
+            return;
+        }
+        Map<Integer, ItemStack> leftovers = actor.getInventory().addItem(
+                transfer.stream().map(ItemStack::clone).toArray(ItemStack[]::new));
+        if (!leftovers.isEmpty()) {
+            // Capacity was checked before the durable intent. Never replay an
+            // uncertain transfer; preserve the journal payload for staff review.
+            actor.sendMessage("The transfer became incomplete. This tombstone is locked for manual recovery review.");
+            return;
+        }
+        record.claimPending = false;
+        record.pendingActor = null;
+        record.pendingItems.clear();
+        try {
+            save(record);
+            if (record.items.isEmpty()) removeMarker(record);
+            actor.sendMessage("Tombstone items claimed. The tombstone record is retained permanently.");
+            actor.closeInventory();
+        } catch (IOException | RuntimeException failure) {
+            // The durable pending payload remains in the last saved record.
+            // It is deliberately not replayed after restart.
+            record.claimPending = true;
+            actor.sendMessage("Items were transferred, but the final receipt could not be saved. Keep your inventory unchanged and contact an administrator for reconciliation.");
+            plugin.getLogger().severe("[Tombstones] Final claim receipt failed for " + record.id + ": " + failure.getMessage());
+        }
+    }
+
+    public List<Summary> list(UUID owner, boolean includePublic) {
+        return records.values().stream()
+                .filter(r -> includePublic || r.owner.equals(owner))
+                .sorted(Comparator.comparingLong((Tombstone r) -> r.createdAt).reversed())
+                .map(r -> new Summary(r.id, r.owner, r.createdAt, r.cause, r.worldName,
+                        r.x, r.y, r.z, r.items.size(), r.claimPending)).toList();
+    }
+
+    public List<Summary> recoveryQueue() {
+        return records.values().stream().filter(r -> r.claimPending)
+                .map(r -> new Summary(r.id, r.owner, r.createdAt, r.cause, r.worldName,
+                        r.x, r.y, r.z, r.items.size(), true)).toList();
+    }
+
+    private boolean canFit(Player player, List<ItemStack> additions) {
+        ItemStack[] simulated = player.getInventory().getStorageContents();
+        for (ItemStack incoming : additions) {
+            int remaining = incoming.getAmount();
+            for (ItemStack existing : simulated) {
+                if (existing == null || existing.getType().isAir() || !existing.isSimilar(incoming)) continue;
+                int capacity = existing.getMaxStackSize() - existing.getAmount();
+                int moved = Math.min(capacity, remaining);
+                existing.setAmount(existing.getAmount() + moved);
+                remaining -= moved;
+                if (remaining == 0) break;
+            }
+            while (remaining > 0) {
+                int empty = -1;
+                for (int i = 0; i < simulated.length; i++) {
+                    if (simulated[i] == null || simulated[i].getType().isAir()) { empty = i; break; }
+                }
+                if (empty < 0) return false;
+                ItemStack placed = incoming.clone();
+                int moved = Math.min(placed.getMaxStackSize(), remaining);
+                placed.setAmount(moved);
+                simulated[empty] = placed;
+                remaining -= moved;
+            }
+        }
+        return true;
+    }
+
+    private void placeMarker(Tombstone record, Location death) {
+        World world = death.getWorld();
+        for (int radius = 0; radius <= 4; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                int x = death.getBlockX() + dx, z = death.getBlockZ() + dz;
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                for (int y = Math.max(world.getMinHeight() + 1, death.getBlockY() - 2);
+                     y <= Math.min(world.getMaxHeight() - 2, death.getBlockY() + 2); y++) {
+                    Block floor = world.getBlockAt(x, y - 1, z);
+                    Block chest = world.getBlockAt(x, y, z);
+                    Block signBlock = world.getBlockAt(x, y + 1, z);
+                    if (!floor.getType().isSolid() || !chest.getType().isAir()
+                            || !signBlock.getType().isAir() || !world.getWorldBorder().isInside(chest.getLocation())) continue;
+                    if (!outsideClaims(chest.getLocation())) continue;
+                    chest.setType(Material.CHEST, false);
+                    if (chest.getState() instanceof TileState tile) {
+                        tile.getPersistentDataContainer().set(markerKey, PersistentDataType.STRING, record.id.toString());
+                        tile.update(true, false);
+                    }
+                    signBlock.setType(Material.OAK_SIGN, false);
+                    if (signBlock.getState() instanceof Sign sign) {
+                        sign.setLine(0, "Tombstone");
+                        sign.setLine(1, record.owner.toString().substring(0, 8));
+                        sign.setLine(2, record.cause.length() > 15 ? record.cause.substring(0, 15) : record.cause);
+                        sign.setLine(3, java.time.Instant.ofEpochMilli(record.createdAt).toString().substring(0, 16));
+                        sign.getPersistentDataContainer().set(markerKey, PersistentDataType.STRING, record.id.toString());
+                        sign.update(true, false);
+                    }
+                    return;
+                }
+            }
+        }
+        plugin.getLogger().warning("[Tombstones] No safe physical marker location for " + record.id
+                + "; items remain available through /grave.");
+    }
+
+    private boolean outsideClaims(Location location) {
+        try {
+            if (plugin.getConfig().getBoolean("core.modules.properties.enabled", true)
+                    && plugin.getConfig().getBoolean("core.properties.enabled", true)
+                    && plugin.getPropertyModule().service().claimAt(location) != null) return false;
+            return true;
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    private boolean isMarker(Block block) { return markerId(block) != null; }
+    private UUID markerId(Block block) {
+        if (!(block.getState() instanceof TileState tile)) return null;
+        String raw = tile.getPersistentDataContainer().get(markerKey, PersistentDataType.STRING);
+        if (raw == null) return null;
+        try { return UUID.fromString(raw); } catch (IllegalArgumentException ignored) { return null; }
+    }
+
+    private void removeMarker(Tombstone record) {
+        World world = Bukkit.getWorld(record.worldId);
+        if (world == null || !world.isChunkLoaded(record.x >> 4, record.z >> 4)) return;
+        for (int y = record.y - 1; y <= record.y + 2; y++) {
+            Block block = world.getBlockAt(record.x, y, record.z);
+            if (record.id.equals(markerId(block))) block.setType(Material.AIR, false);
+        }
+    }
+
+    private void protect(BlockBreakEvent event) { if (isMarker(event.getBlock())) event.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onBreak(BlockBreakEvent e) { protect(e); }
+    @EventHandler(ignoreCancelled = true) public void onBurn(BlockBurnEvent e) { if (isMarker(e.getBlock())) e.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onBlockExplosion(BlockExplodeEvent e) { e.blockList().removeIf(this::isMarker); }
+    @EventHandler(ignoreCancelled = true) public void onEntityExplosion(EntityExplodeEvent e) { e.blockList().removeIf(this::isMarker); }
+    @EventHandler(ignoreCancelled = true) public void onPistonExtend(BlockPistonExtendEvent e) {
+        if (e.getBlocks().stream().anyMatch(this::isMarker)) e.setCancelled(true);
+    }
+    @EventHandler(ignoreCancelled = true) public void onPistonRetract(BlockPistonRetractEvent e) {
+        if (e.getBlocks().stream().anyMatch(this::isMarker)) e.setCancelled(true);
+    }
+    @EventHandler(ignoreCancelled = true) public void onInventoryMove(InventoryMoveItemEvent e) {
+        if (isMarkerInventory(e.getSource()) || isMarkerInventory(e.getDestination())) e.setCancelled(true);
+    }
+    @EventHandler(ignoreCancelled = true) public void onInventoryPickup(InventoryPickupItemEvent e) {
+        if (isMarkerInventory(e.getInventory())) e.setCancelled(true);
+    }
+
+    private boolean isMarkerInventory(Inventory inventory) {
+        return inventory != null && inventory.getHolder() instanceof org.bukkit.block.BlockState state
+                && isMarker(state.getBlock());
+    }
+
+    private void loadAll() {
+        try {
+            Files.createDirectories(directory);
+            if (Files.isSymbolicLink(directory)) throw new IOException("Tombstone directory is a symbolic link.");
+            try (var files = Files.list(directory)) {
+                List<Path> paths = files.filter(p -> p.getFileName().toString().endsWith(".yml"))
+                        .limit(MAX_RECORDS + 1L).toList();
+                if (paths.size() > MAX_RECORDS) throw new IOException("Tombstone record count exceeds safety limit.");
+                for (Path path : paths) {
+                    if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)
+                            || Files.size(path) > MAX_FILE_BYTES) continue;
+                    YamlConfiguration yaml = new YamlConfiguration();
+                    try { yaml.load(path.toFile()); }
+                    catch (IOException | InvalidConfigurationException invalid) {
+                        plugin.getLogger().severe("[Tombstones] Preserved unreadable record for manual inspection: " + path.getFileName());
+                        continue;
+                    }
+                    Tombstone record = decode(yaml);
+                    if (record != null) records.put(record.id, record);
+                }
+            }
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("[Tombstones] Storage unavailable; death capture will fail closed: " + failure.getMessage());
+        }
+    }
+
+    private Tombstone decode(YamlConfiguration yaml) {
+        try {
+            UUID id = UUID.fromString(yaml.getString("id", ""));
+            UUID owner = UUID.fromString(yaml.getString("owner", ""));
+            UUID worldId = UUID.fromString(yaml.getString("world-uuid", ""));
+            List<ItemStack> items = decodeItems(yaml.getList("items"));
+            if (items.size() > MAX_ITEMS) return null;
+            Tombstone r = new Tombstone(id, owner, yaml.getLong("created-at"), yaml.getString("cause", "Unknown"),
+                    worldId, yaml.getString("world-name", "Unknown"), yaml.getInt("x"),
+                    yaml.getInt("y"), yaml.getInt("z"), items);
+            r.claimPending = yaml.getBoolean("claim-pending", false);
+            String actor = yaml.getString("pending-actor", "");
+            if (!actor.isBlank()) r.pendingActor = UUID.fromString(actor);
+            r.pendingItems.addAll(decodeItems(yaml.getList("pending-items")));
+            if (r.claimPending && r.pendingItems.isEmpty()) return null;
+            return r;
+        } catch (RuntimeException invalid) { return null; }
+    }
+
+    private List<ItemStack> decodeItems(List<?> rows) {
+        List<ItemStack> items = new ArrayList<>();
+        if (rows == null) return items;
+        for (Object row : rows) {
+            if (!(row instanceof Map<?, ?> map)) continue;
+            @SuppressWarnings("unchecked") Map<String, Object> serialized = (Map<String, Object>) map;
+            ItemStack item = ItemStack.deserialize(serialized);
+            if (item != null && !item.getType().isAir()) items.add(item);
+        }
+        return items;
+    }
+
+    private void save(Tombstone r) throws IOException {
+        Files.createDirectories(directory);
+        if (Files.isSymbolicLink(directory)) throw new IOException("Tombstone directory is a symbolic link.");
+        Path target = directory.resolve(r.id + ".yml");
+        Path temp = directory.resolve(r.id + ".yml.tmp");
+        Path backup = directory.resolve(r.id + ".yml.bak");
+        if (Files.isSymbolicLink(target) || Files.isSymbolicLink(temp) || Files.isSymbolicLink(backup))
+            throw new IOException("Tombstone storage path is unsafe.");
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema-version", 1); yaml.set("id", r.id.toString());
+        yaml.set("owner", r.owner.toString()); yaml.set("created-at", r.createdAt);
+        yaml.set("cause", r.cause); yaml.set("world-uuid", r.worldId.toString());
+        yaml.set("world-name", r.worldName); yaml.set("x", r.x); yaml.set("y", r.y); yaml.set("z", r.z);
+        yaml.set("claim-pending", r.claimPending);
+        yaml.set("pending-actor", r.pendingActor == null ? "" : r.pendingActor.toString());
+        yaml.set("items", r.items.stream().map(ItemStack::serialize).toList());
+        yaml.set("pending-items", r.pendingItems.stream().map(ItemStack::serialize).toList());
+        yaml.save(temp.toFile());
+        if (Files.size(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
+        try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) { channel.force(true); }
+        if (Files.exists(target)) Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+        try { Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
+        catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private static ItemStack named(Material material, String name) {
+        ItemStack item = new ItemStack(material);
+        var meta = item.getItemMeta(); meta.setDisplayName(name); item.setItemMeta(meta);
+        return item;
+    }
+
+    private static String readableCause(Player player) {
+        var last = player.getLastDamageCause();
+        if (last == null) return "Unknown cause";
+        String raw = last.getCause().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
+        return raw.isBlank() ? "Unknown cause" : Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
+    }
+}
