@@ -124,7 +124,7 @@ public final class GatheringChainService implements Listener {
             int broken = 0;
             List<FallingLog> fallingLogs = new ArrayList<>();
             if (type == GatheringType.TREE && origin.getWorld() != null) {
-                fallingLogs.add(new FallingLog(origin.clone(), origin.getWorld().createBlockData(originMaterial)));
+                fallingLogs.add(new FallingLog(origin.clone(), org.bukkit.Bukkit.createBlockData(originMaterial)));
             }
             for (Block block : candidates) {
                 if (!player.isOnline() || broken >= maximumBlocks) break;
