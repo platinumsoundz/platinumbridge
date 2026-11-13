@@ -18,6 +18,13 @@ public record SkillDefinition(
 
     public enum Category { COMBAT, GATHERING, CRAFTING, MOVEMENT, GENERAL }
 
+    private static final Set<String> SUPPORTED_ATTRIBUTES = Set.of(
+            "health", "stamina", "mining_speed", "gathering_yield", "damage", "defence");
+    private static final Set<String> SUPPORTED_REWARD_SOURCES = Set.of(
+            "projectile.hit", "mob-kill.hostile", "damage.defended", "block-break.farming",
+            "block-break.foraging", "block-break.mining", "fishing.catch",
+            "block-break.excavation", "movement.milestone", "potion.brew", "item.enchant");
+
     public SkillDefinition {
         id = normalizeId(id);
         displayName = requireText(displayName, "displayName");
@@ -28,6 +35,12 @@ public record SkillDefinition(
         }
         linkedAttributes = immutableIds(linkedAttributes, "linkedAttributes");
         rewardSourceIds = immutableIds(rewardSourceIds, "rewardSourceIds");
+        if (!SUPPORTED_ATTRIBUTES.containsAll(linkedAttributes)) {
+            throw new IllegalArgumentException("Skill links to an unknown character attribute: " + linkedAttributes);
+        }
+        if (!SUPPORTED_REWARD_SOURCES.containsAll(rewardSourceIds)) {
+            throw new IllegalArgumentException("Skill declares an unsupported reward source: " + rewardSourceIds);
+        }
     }
 
     public static SkillDefinition defaults(String rawId, long baseXp, long increment, int maximumLevel) {
