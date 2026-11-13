@@ -12,9 +12,15 @@ public final class EquipmentMasteryModule implements PlatinumModule {
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "items"); }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
+                "equipment.mastery", "core.equipment.mastery.enabled", java.util.List.of(), true));
+    }
+
+    @Override
     public void enable(ModuleContext context) {
         service = new EquipmentMasteryService(context.plugin());
-        context.registerListener(service);
+        if (context.isFeatureEnabled("equipment.mastery")) context.registerListener(service);
     }
 
     public EquipmentMasteryService service() {
