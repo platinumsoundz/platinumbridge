@@ -135,7 +135,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Next work
 
-1. Finish LP-03 by connecting the conservative Mannequin steering adapter to a bounded route coordinator, adding safe obstacle detours/route cursor handling and enforcing population tick budgets. Paper Mannequin still has no public pathfinder; the new adapter is local physics steering, not full navigation, so the module remains dormant until the route loop is complete.
+1. Finish LP-03 by adding friendly/neutral solo roaming, an efficient loaded-entity index and a safely gated scheduler. Paper Mannequin still has no public pathfinder; the adapter is local physics steering, not full navigation. Add obstacle detours only if they can remain within the same loaded-chunk and protection constraints.
 2. Finish LP-04 with a transactional respawn/spawn-reconciliation coordinator that detects an existing stable NPC entity before spawning and safely handles interrupted persistence.
 3. Continue LP-05 with a journalled resource extraction/loot transfer that cannot duplicate or lose blocks/items across crashes. Do not enable direct block breaking or death drops before that transaction is complete.
 4. Finish CP-02 by wiring trusted recruitment/rescue handlers to the evidence authority and implementing an EconomyService-backed marketplace purchase/refund journal with restart reconciliation. Marketplace stays disabled until that transaction path is complete.
