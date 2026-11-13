@@ -1,9 +1,9 @@
 # V1 Command Register and Interaction Standard
 
 **Date:** 2026-11-13  
-**Status:** CMD-01 approved command-root source scope complete (unverified); wider command catalogue remains separate; plugin descriptor/data identity migration is tracked as CORE-01  
+**Status:** CMD-01 source implementation complete (unverified); wider command catalogue remains separate  
 **Repository:** `platinumsoundz/PlatinumBridge`  
-**Branch:** `master`
+**Branch:** `feature/standalone-core`
 
 ## CMD-01 source checkpoint — 2026-11-13
 
@@ -11,7 +11,7 @@
 - `/menu` remains the ordinary menu command. `/platinum:menu` is registered as the preferred short namespaced alias, with collision detection rather than overwriting another plugin's command.
 - `/grave` and `/tombstones` are declared roots and share the same tombstone command handler, including owner list, public list after ten minutes, UUID retrieval and permission-gated recovery review.
 - Command handlers remain shared; aliases do not duplicate gameplay logic.
-- The plugin descriptor still says `platinum-core-v1`. Renaming it to `platinum-core` is not yet safe to claim complete: plugin-derived persistent-data namespaces and the existing plugin data-folder migration must be audited and preserved first. This is a compatibility task, not a reason to change existing player/world data blindly.
+- The plugin descriptor now uses `name: platinum-core`. Startup migrates the old `plugins/platinum-core-v1` data directory only when the new directory is absent or empty. If both contain data, startup fails closed and preserves both for manual comparison rather than merging or overwriting. Persistent item/NPC/menu/tombstone keys deliberately retain the `platinum-core-v1` namespace so existing world and item identities remain readable.
 - Other short roots in the larger register remain planned until each has a real handler, permission mapping, tab completion and source acceptance.
 - NPC action binding remains a separate later feature; this batch does not execute arbitrary commands from NPC clicks.
 - No build, tests, CI, server or deployment action was performed.
@@ -34,7 +34,7 @@ The current `plugin.yml` registers only:
 | `/menu` | Player menu |
 | `/atlas` | World Atlas and personal waypoints |
 
-The Java bootstrap binds `platinum` to `PlatinumCommand`, `atlas` to `AtlasCommand`, and `menu` to `PlatinumMenu`.
+The Java bootstrap binds `platinum`, `population`, `grave` and `tombstones` to the shared `PlatinumCommand`, `atlas` to `AtlasCommand`, and `menu` to `PlatinumMenu`. The plugin descriptor name is `platinum-core`.
 
 Important: many subcommands already route through `PlatinumCommand`, but they are **not yet independently registered root commands**. This distinction must be preserved in help and progress reports.
 
