@@ -44,7 +44,7 @@ public final class ShopModule implements PlatinumModule {
             long intervalTicks = intervalSeconds * 20L;
             context.runTaskTimer(autoSellChests::tick, intervalTicks, intervalTicks);
             context.track(() -> org.bukkit.Bukkit.removeRecipe(
-                    new org.bukkit.NamespacedKey(plugin, "auto_sell_chest")));
+                    com.platinum.core.persistence.PersistentDataKeys.key("auto_sell_chest")));
         }
     }
 
