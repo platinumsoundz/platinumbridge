@@ -23,12 +23,16 @@ public final class BuiltInContentCatalog {
             LegacyContentIdentityRegistry legacyIdentities
     ) {
         content.register(new ContentDefinition(
-                PLATINUM_SWORD, ContentKind.ITEM, 1, Map.of()
+                PLATINUM_SWORD, ContentKind.ITEM, ContentDefinition.CURRENT_SCHEMA_VERSION,
+                Map.of(), "Platinum Sword", java.util.Set.of("item", "weapon", "melee", "sword"),
+                Map.of(), Map.of()
         ));
         legacyIdentities.register(PLATINUM_SWORD, "weapon.platinum_sword");
 
         content.register(new ContentDefinition(
-                GRAPPLING_HOOK, ContentKind.ITEM, 1, Map.of()
+                GRAPPLING_HOOK, ContentKind.ITEM, ContentDefinition.CURRENT_SCHEMA_VERSION,
+                Map.of(), "Grappling Hook", java.util.Set.of("item", "utility", "movement", "grappling_hook"),
+                Map.of(), Map.of()
         ));
         legacyIdentities.register(GRAPPLING_HOOK, "utility.grappling_hook");
 
