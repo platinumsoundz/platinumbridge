@@ -378,11 +378,28 @@ public final class PopulationModule implements PlatinumModule {
         try {
             lifeDirectory.beginSpawnAttempt(npcId, now, identity.home().worldKey(),
                     identity.home().x(), identity.home().y(), identity.home().z());
-            org.bukkit.entity.Mannequin mannequin = entityAdapter.spawn(identity, destination, null);
-            loadedEntityIndex.registerSpawned(mannequin);
+        } catch (IOException | RuntimeException failure) {
+            if (pluginHost != null) pluginHost.getLogger().warning(
+                    "Population NPC spawn intent could not be saved for " + npcId + ": " + failure.getMessage());
+            return new SpawnResult(SpawnResult.Status.STORAGE_ERROR, npcId);
+        }
+        org.bukkit.entity.Mannequin created = null;
+        try {
+            created = entityAdapter.spawn(identity, destination, null);
+            loadedEntityIndex.registerSpawned(created);
             lifeDirectory.markActive(npcId, now);
             return new SpawnResult(SpawnResult.Status.SPAWNED, npcId);
         } catch (IOException | RuntimeException failure) {
+            if (created != null && created.isValid()) {
+                try {
+                    created.remove();
+                    loadedEntityIndex.remove(created.getUniqueId());
+                } catch (RuntimeException cleanupFailure) {
+                    if (pluginHost != null) pluginHost.getLogger().severe(
+                            "Could not remove uncertain initial NPC spawn " + created.getUniqueId()
+                                    + "; durable recovery review must reconcile it.");
+                }
+            }
             if (pluginHost != null) pluginHost.getLogger().warning(
                     "Population NPC spawn deferred for " + npcId
                             + "; the durable spawn intent remains for recovery review: " + failure.getMessage());
