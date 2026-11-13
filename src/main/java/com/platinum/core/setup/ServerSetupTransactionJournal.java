@@ -202,7 +202,11 @@ public final class ServerSetupTransactionJournal {
                     || next == ServerSetupTransactionCoordinator.Phase.FAILED
                     || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
             case RELOAD_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.VERIFIED
-                    || next == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED;
+                    || next == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
+                    // A journal write may itself fail after a guarded rollback was performed.
+                    // The terminal record must still be recoverable if the final write succeeds.
+                    || next == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                    || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
             case ROLLBACK_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
                     || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
             case VERIFIED, ROLLED_BACK, FAILED, RECOVERY_FAILED -> false;
