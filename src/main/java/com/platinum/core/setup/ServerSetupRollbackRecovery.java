@@ -147,6 +147,7 @@ public final class ServerSetupRollbackRecovery {
 
         Path lockPath = parent.resolve(target.getFileName() + ".platinumbridge-setup.lock");
         Path temporary = null;
+        boolean liveSaveMatched = false;
         boolean restoreAttempted = false;
         boolean fileRestored = false;
         boolean restoredFileVerified = false;
@@ -180,6 +181,7 @@ public final class ServerSetupRollbackRecovery {
                         throw new IOException("Live configuration no longer matches the failed save; refusing to overwrite external changes");
                     }
 
+                    liveSaveMatched = true;
                     temporary = Files.createTempFile(parent, ".platinumbridge-rollback-", ".tmp");
                     try (FileChannel output = FileChannel.open(temporary,
                             StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING,
@@ -243,8 +245,13 @@ public final class ServerSetupRollbackRecovery {
             }
             reloadSucceeded = true;
 
-            ServerSetupSnapshot runtime = Objects.requireNonNull(
-                    runtimeReader.read(), "runtime snapshot");
+            ServerSetupSnapshot runtime;
+            try {
+                runtime = Objects.requireNonNull(runtimeReader.read(), "runtime snapshot");
+            } catch (Exception runtimeFailure) {
+                throw new IOException("Restored configuration was reloaded, but runtime state could not be read: "
+                        + safeMessage(runtimeFailure), runtimeFailure);
+            }
             runtimeFingerprint = runtime.snapshotFingerprint();
             if (!runtimeFingerprint.equals(expectedOriginalSnapshotFingerprint)) {
                 throw new IOException("Reload completed, but runtime snapshot does not match the original configuration");
@@ -265,7 +272,6 @@ public final class ServerSetupRollbackRecovery {
         boolean recoveryFailed = !(backupVerifiedAndMatched(originalBytes, failedSave, expectedBackupSha256)
                 && restoredFileVerified && reloadSucceeded && runtimeVerified);
         // liveSaveMatched is true only after the guarded current-file check passed.
-        boolean liveSaveMatched = restoreAttempted || fileRestored || restoredFileVerified;
         return new RecoveryResult(true, liveSaveMatched, restoreAttempted, fileRestored,
                 restoredFileVerified, reloadAttempted, reloadSucceeded, runtimeVerified,
                 recoveryFailed, restoredDigest, runtimeFingerprint, blockers);
