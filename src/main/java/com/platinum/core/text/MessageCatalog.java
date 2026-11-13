@@ -45,7 +45,19 @@ public final class MessageCatalog {
             Map.entry("menu.category.current", "Current category"),
             Map.entry("menu.category.switch_to", "Switch to {category}"),
             Map.entry("menu.close.title", "Close Menu"),
-            Map.entry("menu.close.description", "Close the Platinum menu.")
+            Map.entry("menu.close.description", "Close the Platinum menu."),
+            Map.entry("onboarding.profile.title", "Review your profile"),
+            Map.entry("onboarding.profile.description", "Check your profile and privacy preferences."),
+            Map.entry("onboarding.controls.title", "Explore your controls"),
+            Map.entry("onboarding.controls.description", "Learn the menu and available player controls."),
+            Map.entry("onboarding.world.title", "Explore the world"),
+            Map.entry("onboarding.world.description", "Find the atlas, spawn hub and safe places."),
+            Map.entry("onboarding.community.title", "Meet the community"),
+            Map.entry("onboarding.community.description", "Review friends, parties, guilds and player safety."),
+            Map.entry("onboarding.progression.title", "Understand progression"),
+            Map.entry("onboarding.progression.description", "Review skills, professions and progression."),
+            Map.entry("onboarding.safety.title", "Review safety and recovery"),
+            Map.entry("onboarding.safety.description", "Learn about claims, reports and permanent tombstones.")
     );
 
     private final Path directory;
