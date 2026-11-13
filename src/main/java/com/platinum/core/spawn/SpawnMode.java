@@ -28,8 +28,4 @@ public enum SpawnMode {
     public boolean shouldRouteFirstJoin(boolean hasPlayedBefore) {
         return !hasPlayedBefore && usesConfiguredLocation();
     }
-
-    public boolean shouldOverrideRespawn() {
-        return usesConfiguredLocation();
-    }
 }
