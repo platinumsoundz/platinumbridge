@@ -37,6 +37,8 @@ public final class ModuleContext implements AutoCloseable {
     private final String moduleId;
     private final DiagnosticService diagnostics;
     private final Deque<AutoCloseable> resources = new ArrayDeque<>();
+    private final java.util.concurrent.atomic.AtomicBoolean acceptingTasks =
+            new java.util.concurrent.atomic.AtomicBoolean(true);
     private boolean closed;
     private String blockedReason;
 
@@ -119,8 +121,10 @@ public final class ModuleContext implements AutoCloseable {
             collector = new DiagnosticService(plugin.getLogger(), plugin.getDataFolder().toPath());
         }
         PluginManager manager = Bukkit.getPluginManager();
-        GuardedEventRegistrar.register(manager, listener, plugin, collector, moduleId + ".events");
+        // Register cleanup before touching Bukkit so even a partial registration
+        // failure is rolled back with the rest of this module's resources.
         track(() -> org.bukkit.event.HandlerList.unregisterAll(listener));
+        GuardedEventRegistrar.register(manager, listener, plugin, collector, moduleId + ".events");
         return listener;
     }
 
@@ -133,7 +137,7 @@ public final class ModuleContext implements AutoCloseable {
         AtomicReference<BukkitTask> scheduledReference = new AtomicReference<>();
         TaskFailureGate failureGate = new TaskFailureGate();
         Runnable guardedTask = () -> {
-            if (!failureGate.mayRun()) return;
+            if (!acceptingTasks.get() || !failureGate.mayRun()) return;
             try {
                 task.run();
             } catch (Exception | LinkageError failure) {
@@ -162,6 +166,7 @@ public final class ModuleContext implements AutoCloseable {
         }
         Objects.requireNonNull(task, "task");
         Runnable guardedTask = () -> {
+            if (!acceptingTasks.get()) return;
             try {
                 task.run();
             } catch (Exception | LinkageError failure) {
@@ -223,6 +228,7 @@ public final class ModuleContext implements AutoCloseable {
             return;
         }
         closed = true;
+        acceptingTasks.set(false);
         ResourceCleanup.closeAll(resources, this::recordCleanupFailure);
     }
 
