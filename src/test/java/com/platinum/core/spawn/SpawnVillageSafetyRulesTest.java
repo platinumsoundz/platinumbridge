@@ -29,6 +29,15 @@ class SpawnVillageSafetyRulesTest {
     }
 
     @Test
+    void customServerSpawnDoesNotRequireVillageBuilderRegion() {
+        assertTrue(SpawnVillageSafetyRules.hasConfiguredSpawn("world", true));
+        assertFalse(SpawnVillageSafetyRules.hasConfiguredSpawn("", true));
+        assertFalse(SpawnVillageSafetyRules.hasConfiguredSpawn("   ", true));
+        assertFalse(SpawnVillageSafetyRules.hasConfiguredSpawn(null, true));
+        assertFalse(SpawnVillageSafetyRules.hasConfiguredSpawn("world", false));
+    }
+
+    @Test
     void allowsOrdinaryArrivalMaterials() {
         for (Material material : new Material[]{
                 Material.AIR, Material.STONE, Material.GRASS_BLOCK, Material.OAK_PLANKS,
