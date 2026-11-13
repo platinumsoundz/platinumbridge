@@ -395,6 +395,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 player.sendMessage(LEGACY_RED + "You do not have permission to review interrupted tombstone claims.");
                 return;
             }
+            if (args.length > 1) {
+                try {
+                    java.util.UUID id = java.util.UUID.fromString(args[1]);
+                    var details = plugin.getTombstoneService().recoveryDetails(id);
+                    if (details.isEmpty()) {
+                        player.sendMessage(LEGACY_GRAY + "No pending recovery payload exists for that tombstone.");
+                    } else {
+                        player.sendMessage(LEGACY_GOLD + "Pending tombstone payload " + id + ":");
+                        details.forEach(line -> player.sendMessage(LEGACY_YELLOW + " • " + line));
+                        player.sendMessage(LEGACY_GRAY + "Read-only review only. Never replay this payload without checking the actor's inventory and the durable record.");
+                    }
+                } catch (IllegalArgumentException invalid) {
+                    player.sendMessage(LEGACY_RED + "That tombstone ID is invalid.");
+                }
+                return;
+            }
             var pending = plugin.getTombstoneService().recoveryQueue();
             player.sendMessage(LEGACY_GOLD + "Tombstone recovery review queue: " + pending.size());
             for (var entry : pending) {
@@ -403,6 +419,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         + " pending stacks • actor " + (entry.pendingActor() == null
                                 ? "unknown" : entry.pendingActor()) + " • manual reconciliation only");
             }
+            player.sendMessage(LEGACY_GRAY + "Use /grave review <tombstone-uuid> for the pending item summary.");
             return;
         }
         if (!"list".equals(action)) {
