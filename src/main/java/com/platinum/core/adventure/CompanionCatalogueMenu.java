@@ -54,6 +54,7 @@ public final class CompanionCatalogueMenu implements Listener {
         ItemMeta meta = clicked.getItemMeta();
         String action = meta.getPersistentDataContainer().get(actionKey, PersistentDataType.STRING);
         String rawInstance = meta.getPersistentDataContainer().get(instanceKey, PersistentDataType.STRING);
+        String rawCatalogue = meta.getPersistentDataContainer().get(catalogueKey, PersistentDataType.STRING);
 
         if (action != null) {
             switch (action) {
@@ -95,6 +96,29 @@ public final class CompanionCatalogueMenu implements Listener {
                     openRoster(player, holder.page);
                 }
                 case "cancel-release" -> openOwnedDetails(player, parseUuid(rawInstance));
+                case "purchase" -> openPurchaseConfirmation(player, rawCatalogue);
+                case "confirm-purchase" -> {
+                    if (rawCatalogue != null) {
+                        CompanionMarketplaceService.Result result = plugin.getAdventureModule()
+                                .purchaseCompanion(player, rawCatalogue);
+                        switch (result) {
+                            case PURCHASED -> player.sendMessage(Component.text(
+                                    "Purchase complete. Your companion is waiting in your stable.", NamedTextColor.GREEN));
+                            case INSUFFICIENT_FUNDS -> player.sendMessage(Component.text(
+                                    "You do not have enough in-game currency for this companion.", NamedTextColor.RED));
+                            case ALREADY_OWNED -> player.sendMessage(Component.text(
+                                    "You already own this companion family.", NamedTextColor.YELLOW));
+                            case OWNERSHIP_LIMIT -> player.sendMessage(Component.text(
+                                    "Your companion roster is full.", NamedTextColor.YELLOW));
+                            case REVIEW_REQUIRED -> player.sendMessage(Component.text(
+                                    "The purchase is being held for safe reconciliation. Do not retry it yet.", NamedTextColor.YELLOW));
+                            default -> player.sendMessage(Component.text(
+                                    "This companion is not currently available to purchase.", NamedTextColor.YELLOW));
+                        }
+                        openCatalogueDetails(player, rawCatalogue);
+                    }
+                }
+                case "cancel-purchase" -> openCatalogueDetails(player, rawCatalogue);
                 default -> { }
             }
             return;
@@ -129,7 +153,7 @@ public final class CompanionCatalogueMenu implements Listener {
     }
 
     private void openCatalogueDetails(Player player, String catalogueId) {
-        CompanionCatalogueEntry entry = CompanionCatalogue.find(catalogueId).orElse(null);
+        CompanionCatalogueEntry entry = plugin.getAdventureModule().marketplaceEntry(catalogueId);
         if (entry == null) {
             player.sendMessage(Component.text("That companion catalogue entry is unavailable.", NamedTextColor.RED));
             return;
@@ -148,12 +172,16 @@ public final class CompanionCatalogueMenu implements Listener {
                 .forEach(source -> lore.add(Component.text("• "
                         + source.name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY)));
         lore.add(Component.text(entry.marketplaceEnabled()
-                ? "Marketplace price: " + entry.marketplacePrice() + " in-game currency"
-                : "Marketplace: not available yet (no price configured)", NamedTextColor.YELLOW));
+                ? "Marketplace price: " + entry.marketplacePrice() + " Platinum currency"
+                : "Marketplace: not available yet (disabled or no price configured)", NamedTextColor.YELLOW));
         lore.add(Component.text("Wild creature taming does not register a Platinum companion.", NamedTextColor.DARK_GRAY));
         profileMeta.lore(lore);
         profile.setItemMeta(profileMeta);
         inventory.setItem(13, profile);
+        if (entry.marketplaceEnabled()) {
+            inventory.setItem(15, catalogueActionItem(Material.EMERALD, "Purchase for "
+                    + entry.marketplacePrice() + " Platinum", "purchase", catalogueId));
+        }
         inventory.setItem(22, actionItem(Material.ARROW, "Back to Companions", "back-catalogue", null));
         player.openInventory(inventory);
     }
@@ -238,6 +266,43 @@ public final class CompanionCatalogueMenu implements Listener {
         inventory.setItem(11, actionItem(Material.LIME_DYE, "Confirm Release", "confirm-release", instanceId));
         inventory.setItem(15, actionItem(Material.RED_DYE, "Cancel", "cancel-release", instanceId));
         player.openInventory(inventory);
+    }
+
+
+    private void openPurchaseConfirmation(Player player, String catalogueId) {
+        if (catalogueId == null) return;
+        CompanionCatalogueEntry entry = plugin.getAdventureModule().marketplaceEntry(catalogueId);
+        if (entry == null || !entry.marketplaceEnabled()) {
+            player.sendMessage(Component.text("This companion is not currently available to purchase.", NamedTextColor.YELLOW));
+            openCatalogueDetails(player, catalogueId);
+            return;
+        }
+        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), 0);
+        Inventory inventory = Bukkit.createInventory(holder, 27, Component.text("Confirm Companion Purchase"));
+        holder.inventory = inventory;
+        ItemStack summary = new ItemStack(iconFor(entry.family()));
+        ItemMeta meta = summary.getItemMeta();
+        meta.displayName(Component.text(entry.displayName(), NamedTextColor.GOLD));
+        meta.lore(List.of(
+                Component.text("Cost: " + entry.marketplacePrice() + " Platinum currency", NamedTextColor.YELLOW),
+                Component.text("The companion will be placed in your stable.", NamedTextColor.GRAY),
+                Component.text("No real-money payment is involved.", NamedTextColor.GRAY)));
+        summary.setItemMeta(meta);
+        inventory.setItem(13, summary);
+        inventory.setItem(11, catalogueActionItem(Material.LIME_DYE, "Confirm Purchase", "confirm-purchase", catalogueId));
+        inventory.setItem(15, catalogueActionItem(Material.RED_DYE, "Cancel", "cancel-purchase", catalogueId));
+        player.openInventory(inventory);
+    }
+
+    private ItemStack catalogueActionItem(Material material, String name, String action, String catalogueId) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text(name, NamedTextColor.YELLOW));
+        meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, action);
+        if (catalogueId != null) meta.getPersistentDataContainer().set(
+                catalogueKey, PersistentDataType.STRING, catalogueId);
+        item.setItemMeta(meta);
+        return item;
     }
 
     private ItemStack actionItem(Material material, String name, String action, UUID instanceId) {
