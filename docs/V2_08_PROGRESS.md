@@ -16,7 +16,8 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B26 | Reload and persisted/runtime verification | Source, tests and documentation committed; verification deferred |
 | B27 | Exact-byte rollback and critical recovery failure | Source, tests and documentation committed; verification deferred |
 | B28 | Audit integration for every transaction outcome | Source, tests and documentation committed; verification deferred |
-| B29 | Owner execution command integration review | Blocked — safe runtime reload and full transaction orchestrator are not yet available |
+| B29 | Owner execution command integration review | Blocked — safe runtime reload, durable journal and full transaction orchestrator are not yet available |
+| B30 | End-to-end transaction safety review | Review and acceptance criteria documented; execution remains disabled |
 
 ## B22 checkpoint
 
@@ -170,3 +171,18 @@ B28 supplies a terminal-state audit adapter but does not wire it into a live com
 ## Next
 
 B30 — transaction safety review of B21–B29 as one workflow, including failure windows and crash/restart behavior. Keep execution disabled until the reload and orchestration gaps are closed.
+
+
+## B30 checkpoint — end-to-end transaction safety review (2026-11-13)
+
+- Reviewed B21–B29 as one workflow, including exact-byte capture, approvals, backup, final gate, atomic write, post-save verification, rollback, terminal audit, command and lifecycle boundaries.
+- Identified restart ambiguity because coordinator state is in-memory and no durable transaction journal exists. Defined write-ahead journal and startup reconciliation requirements.
+- Documented module-safe reload requirements, audit-store limits (bounded local history, no integrity chain or cross-process lock, transaction ID embedded in detail), retention/archive requirements, audit-pending reconciliation and filesystem-lock boundaries.
+- Added failure-window matrix and B29 unblock acceptance criteria, plus B31/B32 integration and recovery test scenarios. No tests were run.
+- B29 remains blocked. No apply command or source execution wiring was added.
+- Batch notes: [B30 transaction safety review](PLATINUMBRIDGE_V2_08_BATCH_B30_TRANSACTION_SAFETY_REVIEW_2026-11-13.md)
+- No build, test, CI, Paper runtime, Java/Bedrock client test, merge, release, deployment or live-server action was performed.
+
+## Next
+
+B31 — author end-to-end integration test coverage against the protected transaction contract using isolated temporary files and fake module callbacks. Tests remain unrun; keep setup execution disabled.
