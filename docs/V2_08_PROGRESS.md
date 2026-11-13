@@ -11,7 +11,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B21 | Protected transaction state-machine contract | Source and test files committed; verification deferred |
 | B22 | Exact configuration byte capture bound to fresh snapshot | Source, tests and backup binding committed; verification deferred |
 | B23 | Protected allowlisted configuration writer | Source and tests committed; verification deferred |
-| B24 | Final execution gate and concurrent-change recheck | Not started |
+| B24 | Final execution gate and concurrent-change recheck | Source, tests and documentation committed; verification deferred |
 | B25 | Safe durable configuration save | Not started |
 | B26 | Reload and persisted/runtime verification | Not started |
 | B27 | Exact-byte rollback and critical recovery failure | Not started |
@@ -69,3 +69,18 @@ Tests are authored but have not been run. No Gradle build, CI, Paper runtime, Ja
 ## Next
 
 B22 must capture exact configuration bytes and parse the snapshot from those same bytes, with bounded reads and file-identity/change checks. The backup store must subsequently consume that captured payload rather than independently rereading the live file.
+
+
+## B24 checkpoint — final read-only execution gate
+
+- Added `ServerSetupFinalExecutionGate` to bind authenticated owner identity, the approved plan, recent per-setting approvals, original exact capture, a fresh exact-byte capture and the verified backup.
+- Fresh capture comparison covers source path, filesystem identity, size, modification time, exact source digest, parsed snapshot digest/fingerprint and byte-for-byte content.
+- Backup verification requires the expected source filename and exact original captured bytes/digest.
+- Returns immutable blockers and evidence. It does not issue a write token or mutate/save/reload/restore configuration.
+- Added `ServerSetupFinalExecutionGateTest` for immutable result and readiness consistency.
+- Batch notes: [B24 final execution gate](PLATINUMBRIDGE_V2_08_BATCH_B24_FINAL_EXECUTION_GATE_2026-11-13.md)
+- Source commit: `fc15f050d3c1ab2950d975fa2f2324a77d65c45d`
+- Test commit: `9b6533412fd881c13372ab4d8122e6d164ac772d`
+- Documentation commit: `4587e9b01259ec498852fb209b0ed9afb923868a`
+
+The caller must freshly capture the live file immediately before a future write and parse only the supplied bytes. Filesystem identity/metadata checks detect common races but are not a universal lock. The future durable writer must revalidate the source immediately before replacement and fail closed when atomic replacement is unavailable.
