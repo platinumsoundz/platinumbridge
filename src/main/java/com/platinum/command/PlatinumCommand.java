@@ -6,6 +6,7 @@ import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.setup.ServerSetupProfile;
 import com.platinum.core.setup.ServerSetupPlan;
 import com.platinum.core.setup.ServerSetupOwnerIdentity;
+import com.platinum.core.setup.ServerSetupApprovalWorkflow;
 import com.platinum.core.setup.ServerSetupPlanBuilder;
 import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.core.setup.ServerSetupSnapshotReader;
@@ -1291,14 +1292,56 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
 
+        if ("approve".equalsIgnoreCase(args.length > 1 ? args[1] : "")
+                && args.length == 6) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_RED + "Only the configured in-game owner can approve a setup setting.");
+                return;
+            }
+            String configuredOwnerId = plugin.getConfig().getString("core.setup.owner-uuid", "");
+            var owner = ServerSetupOwnerIdentity.fromPlayer(player, configuredOwnerId);
+            if (owner.isEmpty()) {
+                sender.sendMessage(LEGACY_RED + "Approval refused: this account is not the configured setup owner.");
+                return;
+            }
+            if (!ServerSetupProfile.isRecognizedInput(args[2])) {
+                sender.sendMessage(LEGACY_RED + "Unknown setup profile.");
+                return;
+            }
+            try {
+                ServerSetupSnapshot snapshot = ServerSetupSnapshotReader.capture(plugin.getConfig());
+                Map<String, ServerSetupPlanBuilder.Proposal> proposals = new java.util.LinkedHashMap<>();
+                proposals.put("core.spawn-village.mode",
+                        new ServerSetupPlanBuilder.Proposal(args[3], "Explicit owner-reviewed setup proposal."));
+                proposals.put("core.spawn-village.respawn-mode",
+                        new ServerSetupPlanBuilder.Proposal(args[4], "Explicit owner-reviewed setup proposal."));
+                ServerSetupPlan plan = ServerSetupPlanBuilder.build(
+                        ServerSetupProfile.fromInput(args[2]), snapshot, proposals);
+                ServerSetupApprovalWorkflow workflow = new ServerSetupApprovalWorkflow(
+                        plugin.getDataFolder().toPath().resolve("setup-approvals.bin"));
+                var approval = workflow.approveOne(owner.orElseThrow(), plan, snapshot,
+                        args[5], System.currentTimeMillis());
+                sender.sendMessage(LEGACY_GREEN + "Saved one individual approval for " + approval.settingPath() + ".");
+                sender.sendMessage(LEGACY_GRAY + "Approval is bound to this exact preview and configuration snapshot, and expires after 15 minutes.");
+                sender.sendMessage(LEGACY_DARK_GRAY + "No configuration was changed. Repeat separately for each effective setting.");
+            } catch (IllegalArgumentException | IllegalStateException failure) {
+                sender.sendMessage(LEGACY_RED + "Setup approval refused: " + failure.getMessage());
+            } catch (java.io.IOException failure) {
+                sender.sendMessage(LEGACY_RED + "Setup approval could not be saved safely. No approval was confirmed.");
+                plugin.getLogger().warning("[Setup] Approval persistence failed: " + failure.getMessage());
+            }
+            return;
+        }
+
         if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW
-                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]>");
+                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approve <profile> <spawn-mode> <respawn-mode> <setting-path>>");
             sender.sendMessage(LEGACY_GRAY
                     + "Profiles: survival, rpg, town-community, mini-games, custom.");
             sender.sendMessage(LEGACY_GRAY
                     + "Optional modes: WORLD_SPAWN|CUSTOM|VILLAGE_HUB and WORLD_DEFAULT|SERVER_SPAWN.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup owner - check configured owner identity.");
+            sender.sendMessage(LEGACY_GRAY + "/platinum setup approve <profile> <spawn-mode> <respawn-mode> <setting-path> - approve one setting.");
             sender.sendMessage(LEGACY_DARK_GRAY
                     + "Preview only. No settings are changed; each effective change needs separate owner approval.");
             return;
@@ -1360,7 +1403,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 validation.errors().forEach(error -> sender.sendMessage(LEGACY_RED + "  • " + error));
             }
             sender.sendMessage(LEGACY_DARK_GRAY
-                    + "READ-ONLY PREVIEW — nothing was saved or applied. This command cannot approve changes.");
+                    + "READ-ONLY PREVIEW — nothing was saved or applied. Use the separate owner approval command for one setting at a time.");
         } catch (IllegalArgumentException | IllegalStateException failure) {
             sender.sendMessage(LEGACY_RED + "Setup preview could not be created: " + failure.getMessage());
         }
