@@ -65,7 +65,7 @@ public final class ServerPresetPreviewBuilder {
         List<ServerPresetPreview.FeatureStatus> featureStates = featureSnapshots.values().stream()
                 .sorted(Comparator.comparing(FeatureRegistry.Snapshot::id))
                 .map(feature -> new ServerPresetPreview.FeatureStatus(
-                        feature.id(), feature.ownerModuleId(), feature.state(), feature.reason()))
+                        feature.id(), feature.ownerModuleId(), feature.state(), feature.reason(), feature.dependencies()))
                 .toList();
 
         String fallback = currentWorldFallback == null || currentWorldFallback.isBlank()
