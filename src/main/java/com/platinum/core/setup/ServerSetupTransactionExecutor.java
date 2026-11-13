@@ -127,9 +127,6 @@ public final class ServerSetupTransactionExecutor {
                             plan.previewFingerprint(), original.sourceSha256(), candidateSha,
                             prepared.expectedResultSnapshot().snapshotFingerprint(), candidateBytes.length);
                 } else {
-                    state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED,
-                            "Save outcome is ambiguous and live bytes diverged; automatic overwrite is unsafe.",
-                            backupFile, backup);
                     state = advance(state, ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED,
                             "RECOVERY_FAILED: live configuration matches neither approved original nor candidate. "
                                     + safeMessage(writeFailure), backupFile, backup);
