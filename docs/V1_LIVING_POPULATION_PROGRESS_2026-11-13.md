@@ -42,7 +42,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 |---|---|---|
 | LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | Source complete: native Paper Mannequin adapter and public-API target assignment; runtime proof deferred |
 | LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
-| LP-03 | Friendly/neutral solo roaming and hostile group patrols | Partial: faction relations, daily routines, stable patrol-group model, safe loaded-waypoint planner, bounded routine/patrol persistence and validated behaviour directory; actual collision-aware movement adapter and live AI loop remain open |
+| LP-03 | Friendly/neutral solo roaming and hostile group patrols | Partial: faction relations, daily routines, stable patrol-group model, safe loaded-waypoint planner, bounded routine/patrol persistence, validated behaviour directory and conservative physics-based Mannequin steering; route scheduling, obstacle detours and live AI loop remain open |
 | LP-04 | Combat, defeat and respawn | Not started |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
 | CP-01 | Companion ownership, recovery and respawning | Source complete: stable owner-bound roster, delayed safe recovery, health/equipment/horse-inventory snapshots and duplicate-drop prevention; runtime proof deferred |
@@ -77,6 +77,8 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added `PopulationBehaviourDirectory`: loads only after NPC identities, validates schedule actions against NPC roles and patrol membership against the identity directory, and persists schedule/patrol mutations before publishing them in memory. Supports read-only snapshots and per-NPC patrol lookup.
 - Wired the behaviour repository/directory into the dormant `PopulationModule`; schedule and patrol data now load at module startup, but no NPCs are spawned and no AI is scheduled.
 - Added `PopulationRoamingPlanner`: selects a safe waypoint only in an already-loaded chunk, inside the world border, on a solid floor with clear feet/head space, and accepted by an injected region/claim predicate. It never loads chunks and does not itself move entities.
+- Added `PopulationMannequinMovementAdapter`: applies short-range physics steering to Paper Mannequins without teleporting. It checks the destination, next movement step, loaded chunk, world border, region predicate, floor support and feet/head clearance; it can attempt a small grounded step-up, and stops at unsafe gaps or blocked/two-block obstacles. It deliberately does not claim full pathfinding or obstacle detours.
+- Exposed the movement adapter from the dormant `PopulationModule`. No repeating task or entity movement is enabled until a bounded runtime coordinator can own schedules, patrol route cursors, region checks and per-tick budgets.
 - Added source-only JUnit coverage for faction relation defaults/symmetry/conflicts, role/routine/safe-zone policy, schedule windows/overlaps, patrol-group constraints, behaviour repository round-trip, role-checked behaviour directory persistence and companion snapshot metadata lifecycle. None of these tests have been executed.
 - LP-03 is now partially implemented at source level. A real movement controller is still open: Paper Mannequin is a `LivingEntity`, not a `Mob`, so it has no public `Pathfinder` API. The planner deliberately does not pretend that a route target is proof of actual pathfinding. The dormant population module still spawns no NPCs.
 - No NPC spawn loop, entity movement adapter, combat policy, death/loot handler or chunk reconciliation is active yet; those belong to later batches.
@@ -87,7 +89,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Next work
 
-1. Finish LP-03 by implementing a collision-aware movement adapter appropriate for the Paper Mannequin representation (or choosing a documented alternative) and connecting the route planner without unsafe teleporting or chunk loads. Paper Mannequin still has no public pathfinder, so the module remains dormant until this is solved.
+1. Finish LP-03 by connecting the conservative Mannequin steering adapter to a bounded route coordinator, adding safe obstacle detours/route cursor handling and enforcing population tick budgets. Paper Mannequin still has no public pathfinder; the new adapter is local physics steering, not full navigation, so the module remains dormant until the route loop is complete.
 2. Continue LP-04/LP-05 source after the entity movement/targeting contracts are fixed; no arbitrary drops or kill-farm rewards.
 3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
