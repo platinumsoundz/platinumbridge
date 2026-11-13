@@ -120,6 +120,12 @@ public final class ShopService implements Listener {
                     }
                 }
                 String category = item.getString("category", "misc").trim().toLowerCase(Locale.ROOT);
+                if (category.isEmpty()) category = "misc";
+                if (category.equals("misc")
+                        && plugin.getConfig().getBoolean("core.shop.catalogue.auto-categorize-misc", true)) {
+                    String inferredCategory = ShopCatalogueDefaults.category(material);
+                    if (!inferredCategory.equals("misc")) category = inferredCategory;
+                }
                 if (!category.matches("[a-z0-9_-]{1,24}")) {
                     throw new IllegalArgumentException("Invalid marketplace category.");
                 }
