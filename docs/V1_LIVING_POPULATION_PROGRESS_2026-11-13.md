@@ -49,7 +49,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | CP-02 | Acquisition catalogue, recruitment/rescue and menus | Partial: four-family catalogue, owner roster/menu, idempotent evidence-gated grants for completed quests/achievements/exploration/events, and trusted recruitment/rescue proof ledger; marketplace purchase/refund coordinator and concrete rescue/recruitment handlers remain open |
 | CP-03 | Follow/stay/defend/attack/stable management | Partial: owner-scoped roster/menu controls, persistent FOLLOW/STAY/DEFEND stances and hostile-mob owner-defence response; explicit attack-target commands and full acceptance wiring remain open |
 | LP-06 | Safe NPC interactions and registered actions | Partial: bounded frozen action registry with registered-identity validation and four read-only friendly guide services; quest/recruitment/banking handlers and interaction UI wiring remain open |
-| LP-07 | Configuration, permissions, performance and acceptance | Partial: independent master/child feature gates, bounded runtime limits, shared per-tick operation budget and stable permission IDs; full admin controls, metrics and acceptance wiring remain open |
+| LP-07 | Configuration, permissions, performance and acceptance | Partial: independent master/child gates including respawning, bounded runtime limits, shared tick budget, declared permission nodes and a read-only `/platinum population status` report; metrics and final acceptance remain open |
 
 ## Verification and safety
 
@@ -96,6 +96,9 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added `PopulationRuntimeLimits` for world/chunk population caps, per-tick work, spawn radius, respawn delay, gathering cooldown and movement speed; all values are bounded and invalid values fall back to safe defaults when read from config.
 - Added `PopulationTickBudget` to share a fixed per-server-tick operation allowance across future spawn, movement, combat and gathering loops. Repeated requests in the same tick cannot refill the budget.
 - Added stable `PopulationPermissions` IDs for view, interact, manage, spawn, remove, debug and admin operations.
+- Declared the population permission nodes in `plugin.yml`, including default-allowed read-only guide actions and operator-only management/diagnostics permissions.
+- Added `/platinum population status`, gated by `platinum.population.debug`, to report stored identity/schedule/patrol/inventory counts, pending/review respawns, remaining tick allowance and each feature gate. The output explicitly distinguishes stored identity counts from live loaded-entity counts and makes no changes.
+- Updated `PopulationModule` diagnostics to read one immutable life-state snapshot for the report.
 - Added `PopulationFeatureFlags` with independent spawning, roaming, combat, gathering, interaction and companion switches. The master population switch overrides all child switches; every child defaults off.
 - Wired runtime limits, feature flags and the tick budget into `PopulationModule`; the defeat listener registers only when both the master gate and combat child gate are enabled.
 - Added source tests for combat decisions, life-state transitions, persistence, inventory record/deposit behaviour, catalogue/acquisition rules, stabled roster acquisition, action-registry safety, feature gates, runtime limits and tick budgets. They have not been executed.
@@ -145,7 +148,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 4. Finish CP-02 by wiring trusted recruitment/rescue handlers to the evidence authority and implementing an EconomyService-backed marketplace purchase/refund journal with restart reconciliation. Marketplace stays disabled until that transaction path is complete.
 5. Finish CP-03 with explicit owner-selected attack-target controls, safe-zone/region policy checks, and final acceptance contracts, preserving the one-active rule.
 5. Continue LP-06 by adding safe dialogue/menu invocation and then transactional services (banker, quest giver, recruiter) through the same action registry.
-6. Finish LP-07 with admin population diagnostics, configuration validation/permissions, metrics and final acceptance contracts.
+6. Finish LP-07 with structured configuration validation warnings, live loaded-entity/performance metrics and final acceptance contracts.
 3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
 
