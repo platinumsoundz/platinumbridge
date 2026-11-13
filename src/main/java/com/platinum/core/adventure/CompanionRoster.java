@@ -25,6 +25,9 @@ public final class CompanionRoster {
     public static final String HOME_X = "home-x";
     public static final String HOME_Y = "home-y";
     public static final String HOME_Z = "home-z";
+    public static final String RECOVERY_EQUIPMENT = CompanionRecoverySnapshot.EQUIPMENT_KEY;
+    public static final String RECOVERY_INVENTORY = CompanionRecoverySnapshot.INVENTORY_KEY;
+    public static final String RECOVERY_HEALTH = CompanionRecoverySnapshot.HEALTH_KEY;
 
     public enum State { ACTIVE, STABLED, RECOVERING, DECEASED }
 
@@ -135,6 +138,13 @@ public final class CompanionRoster {
     public static ContentInstance markRecoverable(PlayerProfile profile, UUID instanceId,
                                                    long recoveryAtMillis, String worldKey,
                                                    int x, int y, int z) {
+        return markRecoverable(profile, instanceId, recoveryAtMillis, worldKey, x, y, z, null);
+    }
+
+    public static ContentInstance markRecoverable(PlayerProfile profile, UUID instanceId,
+                                                   long recoveryAtMillis, String worldKey,
+                                                   int x, int y, int z,
+                                                   CompanionRecoverySnapshot snapshot) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(instanceId, "instanceId");
         if (recoveryAtMillis < 1L) throw new IllegalArgumentException("Recovery timestamp must be positive.");
@@ -151,6 +161,7 @@ public final class CompanionRoster {
         metadata.put(HOME_X, Integer.toString(x));
         metadata.put(HOME_Y, Integer.toString(y));
         metadata.put(HOME_Z, Integer.toString(z));
+        if (snapshot != null) metadata.putAll(snapshot.toMetadata());
         ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
                 existing.level(), existing.experience(), existing.customName(),
                 existing.attributes(), metadata);
@@ -177,6 +188,13 @@ public final class CompanionRoster {
         metadata.put(ENTITY_UUID, newEntityId.toString());
         metadata.put(STATE, State.ACTIVE.name().toLowerCase(java.util.Locale.ROOT));
         metadata.remove(RECOVERY_AT);
+        metadata.remove(RECOVERY_EQUIPMENT);
+        metadata.remove(RECOVERY_INVENTORY);
+        metadata.remove(RECOVERY_HEALTH);
+        metadata.remove(HOME_WORLD);
+        metadata.remove(HOME_X);
+        metadata.remove(HOME_Y);
+        metadata.remove(HOME_Z);
         ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
                 existing.level(), existing.experience(), existing.customName(),
                 existing.attributes(), metadata);
