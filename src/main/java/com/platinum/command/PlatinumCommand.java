@@ -4,6 +4,8 @@ import com.platinum.Platinum;
 import com.platinum.config.ConfigSchema;
 import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.setup.ServerSetupProfile;
+import com.platinum.core.setup.ServerPresetPreview;
+import com.platinum.core.setup.ServerPresetPreviewBuilder;
 import com.platinum.core.setup.ServerSetupPlan;
 import com.platinum.core.setup.ServerSetupOwnerIdentity;
 import com.platinum.core.setup.ServerSetupApprovalWorkflow;
@@ -2180,11 +2182,88 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         + validation.errors().size() + " validation issue(s):");
                 validation.errors().forEach(error -> sender.sendMessage(LEGACY_RED + "  • " + error));
             }
+            sendServerPresetPreview(sender, profile);
             sender.sendMessage(LEGACY_DARK_GRAY
                     + "READ-ONLY PREVIEW — nothing was saved or applied. Use the separate owner approval command for one setting at a time.");
         } catch (IllegalArgumentException | IllegalStateException failure) {
             sender.sendMessage(LEGACY_RED + "Setup preview could not be created: " + failure.getMessage());
         }
+    }
+
+    /** Adds the read-only archetype recommendation view; it is not part of the apply allowlist. */
+    private void sendServerPresetPreview(CommandSender sender, ServerSetupProfile profile) {
+        var registry = plugin.getModuleRegistry();
+        if (registry == null) {
+            sender.sendMessage(LEGACY_RED + "Preset preview unavailable: module registry is not initialised.");
+            return;
+        }
+
+        Map<String, com.platinum.core.module.ModuleState> states = registry.states();
+        Map<String, Boolean> configuredModules = new java.util.LinkedHashMap<>();
+        Map<String, java.util.List<String>> dependencies = new java.util.LinkedHashMap<>();
+        for (String moduleId : states.keySet()) {
+            configuredModules.put(moduleId,
+                    plugin.getConfig().getBoolean("core.modules." + moduleId + ".enabled", true));
+            dependencies.put(moduleId, registry.dependenciesOf(moduleId));
+        }
+
+        var worldAssignments = plugin.getConfig().getConfigurationSection("core.world-profiles.assignments");
+        int assignmentCount = worldAssignments == null ? 0 : worldAssignments.getKeys(false).size();
+        ServerPresetPreview preview = ServerPresetPreviewBuilder.build(
+                profile, configuredModules, states, dependencies, registry.featureSnapshots(),
+                plugin.getConfig().getString("core.world-profiles.fallback", "legacy"), assignmentCount);
+
+        sender.sendMessage(LEGACY_GOLD + "Preset Recommendations • " + profile.displayName());
+        sender.sendMessage(LEGACY_GRAY + preview.summary());
+        String recommended = preview.moduleRecommendations().stream()
+                .map(ServerPresetPreview.ModuleRecommendation::moduleId)
+                .collect(java.util.stream.Collectors.joining(", "));
+        sender.sendMessage(LEGACY_WHITE + "Recommended modules: "
+                + (recommended.isBlank() ? "none (Custom keeps current settings)" : recommended));
+
+        if (preview.proposedModuleChanges().isEmpty()) {
+            sender.sendMessage(LEGACY_GREEN + "Proposed module changes: none; current configuration already matches these recommendations.");
+        } else {
+            sender.sendMessage(LEGACY_YELLOW + "Proposed module changes (preview only):");
+            for (ServerPresetPreview.ModuleChange change : preview.proposedModuleChanges()) {
+                sender.sendMessage(LEGACY_WHITE + "  " + change.moduleId() + ": "
+                        + change.currentEnabled() + " -> " + change.proposedEnabled());
+            }
+        }
+
+        sender.sendMessage(LEGACY_GRAY + "Dependency impact:");
+        for (ServerPresetPreview.ModuleRecommendation module : preview.moduleRecommendations()) {
+            if (module.requiredModules().isEmpty()) continue;
+            String detail = module.moduleId() + " requires " + String.join(", ", module.requiredModules());
+            if (!module.unavailableDependencies().isEmpty()) {
+                detail += " [not ready: " + String.join(", ", module.unavailableDependencies()) + "]";
+            }
+            sender.sendMessage(LEGACY_DARK_GRAY + "  " + detail);
+        }
+
+        sender.sendMessage(LEGACY_GRAY + "Feature switches: no profile-specific feature changes are proposed.");
+        for (ServerPresetPreview.FeatureStatus feature : preview.currentFeatureStates()) {
+            sender.sendMessage(LEGACY_DARK_GRAY + "  " + feature.featureId() + ": " + feature.state()
+                    + (feature.reason().isBlank() ? "" : " — " + feature.reason()));
+        }
+
+        sender.sendMessage(LEGACY_GRAY + "World ownership: fallback=" + preview.currentWorldFallback()
+                + ", explicit assignments=" + preview.currentWorldAssignmentCount() + "; no reassignment proposed.");
+        preview.worldOwnershipAssumptions().forEach(note ->
+                sender.sendMessage(LEGACY_DARK_GRAY + "  " + note));
+
+        sender.sendMessage(LEGACY_GRAY + "Expected menu effects:");
+        preview.menuEffects().forEach(note -> sender.sendMessage(LEGACY_DARK_GRAY + "  " + note));
+
+        sender.sendMessage(LEGACY_YELLOW + "Unsupported / not included:");
+        preview.unsupportedCapabilities().forEach(note ->
+                sender.sendMessage(LEGACY_DARK_GRAY + "  " + note));
+
+        sender.sendMessage(LEGACY_GRAY + "Safe defaults:");
+        preview.safeDefaults().forEach(note -> sender.sendMessage(LEGACY_DARK_GRAY + "  " + note));
+        sender.sendMessage(LEGACY_DARK_GRAY + "Preset preview fingerprint: " + preview.previewFingerprint());
+        sender.sendMessage(LEGACY_RED
+                + "READ-ONLY PRESET — recommendations are not included in setup apply or owner approvals. Nothing was changed.");
     }
 
     private void handleConfigCommand(CommandSender sender, String[] args) {
