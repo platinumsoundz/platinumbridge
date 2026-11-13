@@ -395,7 +395,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             String faction = args[3].toLowerCase(java.util.Locale.ROOT);
             String displayName = String.join(" ", java.util.Arrays.copyOfRange(args, 4, args.length));
-            var result = module.createAndSpawnNpc(player.getLocation(), role, faction, displayName);
+            var result = module.createAndSpawnNpc(player.getLocation(), player.getUniqueId(), role, faction, displayName);
             switch (result.status()) {
                 case SPAWNED -> sender.sendMessage(LEGACY_GREEN + "NPC created and spawned. ID: " + result.npcId());
                 case REGISTERED_NOT_SPAWNED -> sender.sendMessage(LEGACY_YELLOW
