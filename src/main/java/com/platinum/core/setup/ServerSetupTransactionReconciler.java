@@ -107,9 +107,16 @@ public final class ServerSetupTransactionReconciler {
                 && actual.planFingerprint().equals(expected.planFingerprint())
                 && actual.snapshotFingerprint().equals(expected.snapshotFingerprint())
                 && actual.backupFileName().equals(expected.backupFileName())
-                && actual.detail().contains(expected.detail().substring(0,
-                        expected.detail().indexOf("; ") < 0 ? expected.detail().length()
-                                : expected.detail().indexOf("; ")));
+                && actual.detail().startsWith(stableEvidencePrefix(expected.detail()));
+    }
+
+    private static String stableEvidencePrefix(String detail) {
+        int first = detail.indexOf("; ");
+        if (first < 0) return detail;
+        int second = detail.indexOf("; ", first + 2);
+        if (second < 0) return detail;
+        int third = detail.indexOf("; ", second + 2);
+        return third < 0 ? detail : detail.substring(0, third);
     }
 
     private static boolean isTerminal(ServerSetupTransactionCoordinator.Phase phase) {
