@@ -108,8 +108,12 @@ public final class PopulationBuiltInActions {
             return PopulationActionResult.denied("Complete the Village Protector quest before starting a companion rescue.");
         }
         var adventure = plugin.getAdventureModule();
+        if (adventure == null || adventure.companionRoster(player).stream()
+                .anyMatch(companion -> companion.catalogueId().equals(family))) {
+            return PopulationActionResult.denied("You already own this companion family.");
+        }
         String encounterId = rescueEncounterId(context.npc().npcId(), family);
-        if (adventure == null || adventure.beginTrustedCompanionRescue(player, encounterId, family).isEmpty()) {
+        if (adventure.beginTrustedCompanionRescue(player, encounterId, family).isEmpty()) {
             return PopulationActionResult.denied("A rescue is already active, unavailable, or your stable already contains this companion.");
         }
         return new PopulationActionResult(PopulationActionResult.Status.SUCCESS,
