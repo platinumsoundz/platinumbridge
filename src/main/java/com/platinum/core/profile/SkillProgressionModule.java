@@ -20,14 +20,11 @@ public final class SkillProgressionModule implements PlatinumModule {
 
     @Override
     public void enable(ModuleContext context) {
-        Set<String> configured = new LinkedHashSet<>(plugin.getConfig().getStringList("core.skills.catalogue"));
-        if (configured.isEmpty()) {
-            configured.addAll(SkillProgressionService.DEFAULT_SKILLS);
-        }
-        service = new SkillProgressionService(
-                Math.max(1L, plugin.getConfig().getLong("core.skills.base-xp-per-level", 50L)),
-                Math.max(0L, plugin.getConfig().getLong("core.skills.increment-per-level", 25L)),
-                Math.max(1, plugin.getConfig().getInt("core.skills.maximum-level", 10000)), configured);
+        long baseXp = Math.max(1L, plugin.getConfig().getLong("core.skills.base-xp-per-level", 50L));
+        long incrementXp = Math.max(0L, plugin.getConfig().getLong("core.skills.increment-per-level", 25L));
+        int maximumLevel = Math.max(1, plugin.getConfig().getInt("core.skills.maximum-level", 10000));
+        SkillDefinitionCatalog catalogue = SkillDefinitionCatalog.fromConfig(plugin.getConfig());
+        service = new SkillProgressionService(catalogue.ordered(), baseXp, incrementXp, maximumLevel);
     }
 
     public SkillProgressionService service() {
