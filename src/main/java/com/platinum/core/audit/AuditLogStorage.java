@@ -75,6 +75,9 @@ final class AuditLogStorage {
         } else {
             target = segments.get(segments.size() - 1);
             requireSafeRegularFile(target);
+            // A previous failed append may have left a partial tail if rollback
+            // itself could not complete. Repair only that final incomplete line.
+            repairIncompleteTail(target);
             if (Files.size(target) > MAX_FILE_BYTES - payload.length) {
                 int next = segmentNumber(segments.get(segments.size() - 1)) + 1;
                 if (next >= MAX_DAILY_SEGMENTS) {
