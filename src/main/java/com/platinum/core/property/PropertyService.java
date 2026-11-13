@@ -126,7 +126,7 @@ public final class PropertyService implements Listener {
         catch(RuntimeException unavailable){return true;}
     }
     public synchronized boolean claim(Player actor){
-        if(!plugin.getConfig().getBoolean("core.properties.enabled",true))return false;
+        if(!featureEnabled("properties.core"))return false;
         if(current(actor)!=null)return false;
         World world=actor.getWorld();int cx=actor.getLocation().getBlockX()>>4,cz=actor.getLocation().getBlockZ()>>4;
         if(plugin.getConfig().getBoolean("core.modules.spawn-village.enabled",true)&&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){
@@ -588,4 +588,9 @@ public final class PropertyService implements Listener {
             return true;
         }catch(IOException failure){plugin.getLogger().severe("Property save failed: "+failure.getMessage());return false;}
     }
+    private boolean featureEnabled(String featureId) {
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
