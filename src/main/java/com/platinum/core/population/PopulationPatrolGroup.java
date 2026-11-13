@@ -43,6 +43,26 @@ public record PopulationPatrolGroup(
         }
     }
 
+    /**
+     * Confirms that every referenced inhabitant exists, belongs to this
+     * faction, is hostile, and shares the patrol route's world.
+     */
+    public void validateMembers(PopulationNpcDirectory directory) {
+        Objects.requireNonNull(directory, "directory");
+        String routeWorld = route.getFirst().worldKey();
+        for (UUID memberId : memberNpcIds) {
+            PopulationNpcIdentity identity = directory.find(memberId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Patrol group references an unknown NPC: " + memberId));
+            if (identity.role() != PopulationNpcIdentity.Role.HOSTILE
+                    || !factionId.equals(identity.factionId())
+                    || !routeWorld.equals(identity.home().worldKey())) {
+                throw new IllegalArgumentException(
+                        "Every patrol member must be a hostile NPC of the same faction and route world.");
+            }
+        }
+    }
+
     public record Waypoint(String worldKey, int x, int y, int z) {
         public Waypoint {
             if (worldKey == null || !worldKey.matches("[a-z0-9._-]+:[a-z0-9/._-]+")) {
