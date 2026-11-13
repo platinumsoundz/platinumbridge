@@ -319,3 +319,19 @@ Add focused tests for category availability decisions where the existing test ar
 ## Next
 
 B40 — harden the production setup transaction wiring and durable journal/backup progression. Owner-run verification remains deferred.
+
+
+## B40 checkpoint — protected setup transaction executor (2026-11-13)
+
+- Connected the strict exact-byte YAML parser/serializer, narrow allowlist-only Paper-thread reload lifecycle, owner-gated transaction executor, durable journal, backup verification, post-save runtime verification, guarded rollback and terminal audit reconciliation.
+- Added `/platinum setup apply <profile> <spawn-mode> <respawn-mode>` as a configured-owner-only command, plus read-only startup journal classification and `/platinum setup journal`.
+- Added durable `WRITE_NOT_APPLIED` classification for a save invocation that leaves the exact original bytes unchanged. Its terminal audit outcome is FAILED and the journal must carry the audit-reconciled marker before another apply is allowed.
+- Hardened journal phase progression and immutable transaction/backup evidence. Corrected the executor's backup evidence handoff and rollback journal reconciliation.
+- Added/updated source regression tests for journal immutability, rollback reconciliation, no-write terminal handling and audit mapping. Tests are authored only and remain **unrun**.
+- No Gradle/build/CI/Paper runtime/client checks; no live command/config/permission/player-data/server actions; no merge/release/deployment.
+- Remaining constraints: local audit history is bounded and has no tamper-evident chain or cross-process append lock; backup retention is bounded and not transaction-pinned. Startup deliberately does not auto-restore interrupted transactions.
+- Batch notes: [B40 protected setup transaction executor](PLATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md)
+
+## Next
+
+B41 — final V2-08 source/readiness audit and roadmap reconciliation. The owner-run build, tests, Paper runtime and Java/Bedrock compatibility gate remains mandatory and has not been performed.
