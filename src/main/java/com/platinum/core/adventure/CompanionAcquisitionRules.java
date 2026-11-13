@@ -21,14 +21,14 @@ public final class CompanionAcquisitionRules {
                                     CompanionAcquisitionSource source,
                                     int ownedCount,
                                     boolean alreadyOwned,
-                                    int rosterLimit,
+                                    int maximumOwned,
                                     long availableCurrency,
                                     boolean paymentCommitted) {
         Objects.requireNonNull(entry, "entry");
         Objects.requireNonNull(source, "source");
         if (!entry.acquisitionSources().contains(source)) return Decision.SOURCE_NOT_ALLOWED;
         if (alreadyOwned) return Decision.ALREADY_OWNED;
-        int safeLimit = CompanionRosterRules.clampLimit(rosterLimit);
+        int safeLimit = Math.max(1, Math.min(CompanionRosterRules.MAX_OWNED, maximumOwned));
         if (ownedCount < 0 || ownedCount >= safeLimit) return Decision.ROSTER_FULL;
         if (source != CompanionAcquisitionSource.MARKETPLACE) {
             return paymentCommitted ? Decision.INVALID_PAYMENT_STATE : Decision.ALLOW;
