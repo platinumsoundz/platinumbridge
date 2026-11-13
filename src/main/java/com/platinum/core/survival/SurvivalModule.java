@@ -241,11 +241,11 @@ public final class SurvivalModule implements PlatinumModule {
         this.moduleContext = context;
         this.identities = itemModule.identities();
         this.eventDirectorStore = new EventDirectorStore(context.plugin().getDataFolder().toPath());
-        this.eventMobKey = new NamespacedKey(context.plugin(), "event-mob-id");
-        this.eventDropKey = new NamespacedKey(context.plugin(), "event-drop-id");
-        this.eventDropExpiryKey = new NamespacedKey(context.plugin(), "event-drop-expiry");
-        this.contaminatedWaterKey = new NamespacedKey(context.plugin(), "contaminated-water");
-        this.medicalStationOwnerKey = new NamespacedKey(context.plugin(), "medical-station-owner");
+        this.eventMobKey = com.platinum.core.persistence.PersistentDataKeys.key("event-mob-id");
+        this.eventDropKey = com.platinum.core.persistence.PersistentDataKeys.key("event-drop-id");
+        this.eventDropExpiryKey = com.platinum.core.persistence.PersistentDataKeys.key("event-drop-expiry");
+        this.contaminatedWaterKey = com.platinum.core.persistence.PersistentDataKeys.key("contaminated-water");
+        this.medicalStationOwnerKey = com.platinum.core.persistence.PersistentDataKeys.key("medical-station-owner");
         for (EventDirectorService.Snapshot snapshot : eventDirector.snapshots()) {
             if (snapshot.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP
                     && snapshot.status() != EventDirectorService.Status.WARNING
@@ -319,7 +319,7 @@ public final class SurvivalModule implements PlatinumModule {
 
     private void registerMedicalRecipe(org.bukkit.plugin.java.JavaPlugin plugin, String keyName, String itemId,
                                        String[] shape, Map<Character, Material> ingredients) {
-        NamespacedKey key = new NamespacedKey(plugin, "medical_" + keyName);
+        NamespacedKey key = com.platinum.core.persistence.PersistentDataKeys.key("medical_" + keyName);
         Bukkit.removeRecipe(key);
         ShapedRecipe recipe = new ShapedRecipe(key, medicalItems.create(itemId));
         recipe.shape(shape);
