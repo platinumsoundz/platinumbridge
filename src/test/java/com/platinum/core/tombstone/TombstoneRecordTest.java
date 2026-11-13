@@ -22,6 +22,20 @@ class TombstoneRecordTest {
         assertFalse(record.withRetrieved(true).mayAccess(owner, created));
     }
 
+
+    @Test
+    void accessWindowDoesNotOverflowNearMaximumTimestamp() {
+        UUID owner = UUID.randomUUID();
+        UUID stranger = UUID.randomUUID();
+        long created = Long.MAX_VALUE - 100L;
+        TombstoneRecord record = new TombstoneRecord(UUID.randomUUID(), owner, "Owner",
+                UUID.randomUUID(), "minecraft:overworld", 0, 64, 0,
+                created, "Unknown", new byte[]{1}, false);
+
+        assertFalse(record.mayAccess(stranger, Long.MAX_VALUE));
+        assertTrue(record.mayAccess(owner, Long.MAX_VALUE));
+    }
+
     @Test
     void itemPayloadIsDefensivelyCopied() {
         byte[] payload = new byte[]{4, 5, 6};
