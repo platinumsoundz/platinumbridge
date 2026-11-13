@@ -1,0 +1,384 @@
+package com.platinum.core.setup;
+
+import com.platinum.Platinum;
+import org.bukkit.entity.Player;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Production owner-only setup transaction orchestrator.
+ *
+ * This is deliberately synchronous and intended to be invoked by a command on
+ * the Paper primary thread. Every irreversible boundary is journaled first.
+ * Any uncertain post-write outcome enters exact-byte rollback or a critical
+ * manual-recovery result; no branch reports success on file-write alone.
+ */
+public final class ServerSetupTransactionExecutor {
+    private final Platinum plugin;
+    private final Path configFile;
+    private final ServerSetupApprovalWorkflow approvals;
+    private final ServerSetupConfigBackupStore backups;
+    private final ServerSetupAuditStore audit;
+    private final ServerSetupTransactionJournal journal;
+
+    public ServerSetupTransactionExecutor(Platinum plugin) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.configFile = plugin.getDataFolder().toPath().resolve("config.yml");
+        this.approvals = new ServerSetupApprovalWorkflow(
+                plugin.getDataFolder().toPath().resolve("setup-approvals.bin"));
+        this.backups = new ServerSetupConfigBackupStore(
+                plugin.getDataFolder().toPath().resolve("setup-backups"));
+        this.audit = new ServerSetupAuditStore(
+                plugin.getDataFolder().toPath().resolve("setup-audit.bin"));
+        this.journal = new ServerSetupTransactionJournal(
+                plugin.getDataFolder().toPath().resolve("setup-transaction.journal"));
+    }
+
+    public Result apply(Player player, ServerSetupPlan plan) {
+        Objects.requireNonNull(player, "player");
+        Objects.requireNonNull(plan, "plan");
+        if (!plugin.getServer().isPrimaryThread()) {
+            return Result.failed("Setup apply must run on the Paper primary thread.", null, true);
+        }
+
+        var ownerOptional = ServerSetupOwnerIdentity.fromPlayer(
+                player, plugin.getConfig().getString("core.setup.owner-uuid", ""));
+        if (ownerOptional.isEmpty()) {
+            return Result.failed("Only the configured setup owner can apply this plan.", null, false);
+        }
+        ServerSetupOwnerIdentity owner = ownerOptional.orElseThrow();
+
+        ServerSetupTransactionCoordinator.State state = null;
+        ServerSetupConfigCapture.Capture<ServerSetupSnapshot> original = null;
+        Path backupFile = null;
+        ServerSetupConfigBackupStore.Backup backup = null;
+        byte[] candidateBytes = null;
+        String candidateSha = "";
+        ServerSetupDurableConfigWriter.SaveResult save = null;
+        long now = System.currentTimeMillis();
+
+        try {
+            refuseUnreconciledJournal();
+
+            original = capture(configFile);
+            ServerSetupApprovalSet approvalSet = approvals.load();
+            ServerSetupConfigurationWriter.PreparationResult preparation =
+                    ServerSetupConfigurationWriter.prepare(plan, original.snapshot(),
+                            approvalSet, owner.ownerId(), now);
+            if (!preparation.ready()) {
+                return Result.failed("Setup preparation refused: "
+                        + String.join("; ", preparation.blockers()), null, false);
+            }
+            ServerSetupConfigurationWriter.PreparedWrite prepared = preparation.preparedWrite();
+            candidateBytes = ServerSetupYamlCodec.serializePreparedCandidate(
+                    original.sourceBytes(), prepared, now);
+            candidateSha = sha256(candidateBytes);
+
+            state = ServerSetupTransactionCoordinator.begin(owner.ownerId(),
+                    plan.previewFingerprint(), original.snapshot().snapshotFingerprint(),
+                    original.sourceSha256(), now);
+            writeJournal(state, candidateSha, "", "");
+
+            backupFile = backups.createBackup(original);
+            backup = backups.readVerified(backupFile);
+            if (!backup.sha256().equals(original.sourceSha256())
+                    || !MessageDigest.isEqual(backup.content(), original.sourceBytes())) {
+                throw new IOException("New setup backup does not match the exact captured original bytes");
+            }
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED,
+                    "Exact original backup independently verified.", backupFile, backup);
+            writeJournal(state, candidateSha, backupFile, backup);
+
+            var fresh = capture(configFile);
+            var gate = ServerSetupFinalExecutionGate.check(owner, plan, approvalSet,
+                    original, fresh, backups, backupFile, System.currentTimeMillis());
+            if (!gate.ready()) {
+                return finishPreWriteFailure(state, candidateSha, backupFile, backup,
+                        "Final execution gate refused: " + String.join("; ", gate.blockers()));
+            }
+
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.PREFLIGHTED,
+                    "Owner, approvals, exact source capture and backup passed final preflight.",
+                    backupFile, backup);
+            writeJournal(state, candidateSha, backupFile, backup);
+
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED,
+                    "Durable atomic replacement is about to be attempted.", backupFile, backup);
+            writeJournal(state, candidateSha, backupFile, backup);
+
+            try {
+                save = ServerSetupDurableConfigWriter.save(original, gate, prepared,
+                        backups, backupFile, candidateBytes, ServerSetupYamlCodec::parseSnapshot,
+                        System.currentTimeMillis());
+            } catch (IOException | RuntimeException writeFailure) {
+                var live = capture(configFile);
+                if (live.sourceSha256().equals(original.sourceSha256())) {
+                    return finishPreWriteFailure(state, candidateSha, backupFile, backup,
+                            "Atomic save did not replace the original file: " + safeMessage(writeFailure));
+                }
+                if (live.sourceSha256().equals(candidateSha)) {
+                    save = new ServerSetupDurableConfigWriter.SaveResult(configFile, owner.ownerId(),
+                            plan.previewFingerprint(), original.sourceSha256(), candidateSha,
+                            prepared.expectedResultSnapshot().snapshotFingerprint(), candidateBytes.length);
+                } else {
+                    state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED,
+                            "Save outcome is ambiguous and live bytes diverged; automatic overwrite is unsafe.",
+                            backupFile, backup);
+                    state = advance(state, ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED,
+                            "RECOVERY_FAILED: live configuration matches neither approved original nor candidate. "
+                                    + safeMessage(writeFailure), backupFile, backup);
+                    return finishTerminal(state, candidateSha, backupFile, backup,
+                            Status.RECOVERY_FAILED, true);
+                }
+            }
+
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED,
+                    "Durable save returned; persisted bytes and runtime reload are being verified.",
+                    backupFile, backup);
+            try {
+                writeJournal(state, candidateSha, backupFile, backup);
+            } catch (IOException journalFailure) {
+                return rollbackAfterJournalFailure(state, save, original, backupFile, backup,
+                        candidateSha, journalFailure);
+            }
+
+            ServerSetupPostSaveVerifier.VerificationResult verification =
+                    ServerSetupPostSaveVerifier.verify(save, ServerSetupYamlCodec::parseSnapshot,
+                            () -> {
+                                if (!plugin.getConfigEngine().reloadSetupSettings(
+                                        prepared.expectedResultSnapshot())) {
+                                    throw new IllegalStateException("Settings-safe setup reload or runtime snapshot verification failed");
+                                }
+                            },
+                            () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+
+            if (verification.fullyVerified()) {
+                state = advance(state, ServerSetupTransactionCoordinator.Phase.VERIFIED,
+                        "Persisted bytes and active runtime snapshot match the approved result.",
+                        backupFile, backup);
+                return finishTerminal(state, candidateSha, backupFile, backup, Status.APPLIED, false);
+            }
+
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED,
+                    "Post-save verification failed; exact-byte rollback is being attempted: "
+                            + String.join("; ", verification.blockers()), backupFile, backup);
+            writeJournal(state, candidateSha, backupFile, backup);
+            ServerSetupRollbackRecovery.RecoveryResult recovery =
+                    ServerSetupRollbackRecovery.recover(save, backups, backupFile, backup.sha256(),
+                            original.snapshot().snapshotFingerprint(), ServerSetupYamlCodec::parseSnapshot,
+                            () -> {
+                                if (!plugin.getConfigEngine().reloadSetupSettings(original.snapshot())) {
+                                    throw new IllegalStateException("Original setup settings could not be safely reloaded");
+                                }
+                            },
+                            () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+
+            if (recovery.recovered()) {
+                state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
+                        "Original exact bytes and original runtime snapshot were restored and verified.",
+                        backupFile, backup);
+                return finishTerminal(state, candidateSha, backupFile, backup, Status.ROLLED_BACK, false);
+            }
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED,
+                    "RECOVERY_FAILED: " + String.join("; ", recovery.blockers()), backupFile, backup);
+            return finishTerminal(state, candidateSha, backupFile, backup, Status.RECOVERY_FAILED, true);
+
+        } catch (IOException | RuntimeException | LinkageError failure) {
+            if (state != null && state.phase() != ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
+                    && state.phase() != ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED
+                    && state.phase() != ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
+                    && state.phase() != ServerSetupTransactionCoordinator.Phase.VERIFIED
+                    && state.phase() != ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                    && state.phase() != ServerSetupTransactionCoordinator.Phase.FAILED
+                    && state.phase() != ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED) {
+                try {
+                    state = advance(state, ServerSetupTransactionCoordinator.Phase.FAILED,
+                            "Pre-write failure: " + safeMessage(failure), backupFile, backup);
+                    writeJournal(state, candidateSha, backupFile, backup);
+                    return finishTerminal(state, candidateSha, backupFile, backup,
+                            Status.FAILED_BEFORE_WRITE, false);
+                } catch (IOException | RuntimeException journalFailure) {
+                    return Result.failed("Setup stopped before a confirmed write, but its journal/audit could not be reconciled: "
+                            + safeMessage(journalFailure), state.transactionId(), true);
+                }
+            }
+            return Result.failed("Setup transaction stopped: " + safeMessage(failure),
+                    state == null ? null : state.transactionId(), true);
+        }
+    }
+
+    private void refuseUnreconciledJournal() throws IOException {
+        ServerSetupTransactionJournal.Record prior = journal.read();
+        if (prior == null) return;
+        if (prior.phase() == ServerSetupTransactionCoordinator.Phase.VERIFIED
+                || prior.phase() == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                || prior.phase() == ServerSetupTransactionCoordinator.Phase.FAILED) {
+            if (prior.detail().startsWith("AUDIT_RECORDED:")) return;
+        }
+        throw new IOException("A previous setup transaction needs manual recovery/audit review before another apply ("
+                + prior.transactionId() + ", " + prior.phase() + ").");
+    }
+
+    private ServerSetupConfigCapture.Capture<ServerSetupSnapshot> capture(Path path) throws IOException {
+        return ServerSetupConfigCapture.capture(path, ServerSetupYamlCodec::parseSnapshot,
+                ServerSetupSnapshot::snapshotFingerprint);
+    }
+
+    private ServerSetupTransactionCoordinator.State advance(
+            ServerSetupTransactionCoordinator.State current,
+            ServerSetupTransactionCoordinator.Phase next,
+            String detail, Path backupFile,
+            ServerSetupConfigBackupStore.Backup backup) {
+        String name = backupFile == null ? "" : backupFile.getFileName().toString();
+        String digest = backup == null ? "" : backup.sha256();
+        long timestamp = Math.max(System.currentTimeMillis(), current.updatedAtEpochMillis() + 1);
+        return ServerSetupTransactionCoordinator.advance(current, next, timestamp,
+                compact(detail), name, digest);
+    }
+
+    private void writeJournal(ServerSetupTransactionCoordinator.State state, String candidateSha,
+                              Path backupFile, ServerSetupConfigBackupStore.Backup backup) throws IOException {
+        String name = backupFile == null ? "" : backupFile.getFileName().toString();
+        String digest = backup == null ? "" : backup.sha256();
+        journal.write(new ServerSetupTransactionJournal.Record(state.updatedAtEpochMillis(),
+                state.transactionId(), state.phase(), state.ownerId(), state.planFingerprint(),
+                state.snapshotFingerprint(), state.originalConfigSha256(), candidateSha,
+                name, digest, state.detail()));
+    }
+
+    private Result finishPreWriteFailure(ServerSetupTransactionCoordinator.State state, String candidateSha,
+                                         Path backupFile, ServerSetupConfigBackupStore.Backup backup,
+                                         String reason) {
+        try {
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.FAILED,
+                    reason, backupFile, backup);
+            return finishTerminal(state, candidateSha, backupFile, backup, Status.FAILED_BEFORE_WRITE, false);
+        } catch (IOException | RuntimeException failure) {
+            return Result.failed(reason + " Journal/audit reconciliation failed: " + safeMessage(failure),
+                    state.transactionId(), true);
+        }
+    }
+
+    private Result finishTerminal(ServerSetupTransactionCoordinator.State state, String candidateSha,
+                                  Path backupFile, ServerSetupConfigBackupStore.Backup backup,
+                                  Status status, boolean manualRecovery) throws IOException {
+        writeJournal(state, candidateSha, backupFile, backup);
+        try {
+            ServerSetupTransactionAuditor.appendTerminal(audit, state, System.currentTimeMillis());
+        } catch (IOException | RuntimeException auditFailure) {
+            writeJournalRecord(state, candidateSha, backupFile, backup,
+                    "AUDIT_PENDING: " + safeMessage(auditFailure));
+            return Result.auditPending(status, state.transactionId(),
+                    "Transaction outcome: " + status + ". Audit persistence failed; manual reconciliation is required.");
+        }
+        try {
+            writeJournalRecord(state, candidateSha, backupFile, backup,
+                    "AUDIT_RECORDED: terminal audit record persisted.");
+        } catch (IOException journalFailure) {
+            return Result.auditPending(status, state.transactionId(),
+                    "Transaction outcome: " + status + ". Audit was written, but the journal could not record reconciliation.");
+        }
+        return new Result(status, state.transactionId(),
+                state.detail(), manualRecovery, false);
+    }
+
+    private void writeJournalRecord(ServerSetupTransactionCoordinator.State state, String candidateSha,
+                                    Path backupFile, ServerSetupConfigBackupStore.Backup backup,
+                                    String detail) throws IOException {
+        String name = backupFile == null ? "" : backupFile.getFileName().toString();
+        String digest = backup == null ? "" : backup.sha256();
+        journal.write(new ServerSetupTransactionJournal.Record(System.currentTimeMillis(),
+                state.transactionId(), state.phase(), state.ownerId(), state.planFingerprint(),
+                state.snapshotFingerprint(), state.originalConfigSha256(), candidateSha,
+                name, digest, compact(detail)));
+    }
+
+    private Result rollbackAfterJournalFailure(ServerSetupTransactionCoordinator.State state,
+            ServerSetupDurableConfigWriter.SaveResult save,
+            ServerSetupConfigCapture.Capture<ServerSetupSnapshot> original,
+            Path backupFile, ServerSetupConfigBackupStore.Backup backup,
+            String candidateSha, IOException journalFailure) {
+        try {
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED,
+                    "Journal update failed after durable save; attempting exact-byte rollback.",
+                    backupFile, backup);
+            ServerSetupRollbackRecovery.RecoveryResult recovery =
+                    ServerSetupRollbackRecovery.recover(save, backups, backupFile, backup.sha256(),
+                            original.snapshot().snapshotFingerprint(), ServerSetupYamlCodec::parseSnapshot,
+                            () -> {
+                                if (!plugin.getConfigEngine().reloadSetupSettings(original.snapshot())) {
+                                    throw new IllegalStateException("Original setup settings could not be safely reloaded");
+                                }
+                            },
+                            () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+            if (recovery.recovered()) {
+                state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
+                        "Rolled back after journal update failure: " + safeMessage(journalFailure),
+                        backupFile, backup);
+                return finishTerminal(state, candidateSha, backupFile, backup, Status.ROLLED_BACK, false);
+            }
+            state = advance(state, ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED,
+                    "RECOVERY_FAILED after journal update failure: "
+                            + String.join("; ", recovery.blockers()), backupFile, backup);
+            return finishTerminal(state, candidateSha, backupFile, backup, Status.RECOVERY_FAILED, true);
+        } catch (IOException | RuntimeException failure) {
+            return Result.failed("CRITICAL: journal update failed after the file save and rollback could not be confirmed: "
+                    + safeMessage(failure), state.transactionId(), true);
+        }
+    }
+
+    private static String sha256(byte[] bytes) throws IOException {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IOException("SHA-256 is unavailable", impossible);
+        }
+    }
+
+    private static String compact(String value) {
+        String flattened = Objects.requireNonNull(value, "value").replace('\n', ' ').replace('\r', ' ');
+        return flattened.length() <= 512 ? flattened : flattened.substring(0, 512);
+    }
+
+    private static String safeMessage(Throwable failure) {
+        String message = failure.getMessage();
+        if (message == null || message.isBlank()) return failure.getClass().getSimpleName();
+        return compact(message);
+    }
+
+    public enum Status {
+        APPLIED, ROLLED_BACK, FAILED_BEFORE_WRITE, RECOVERY_FAILED,
+        APPLIED_AUDIT_PENDING, ROLLED_BACK_AUDIT_PENDING,
+        FAILED_AUDIT_PENDING, RECOVERY_FAILED_AUDIT_PENDING
+    }
+
+    public record Result(Status status, java.util.UUID transactionId, String detail,
+                         boolean manualRecoveryRequired, boolean auditPending) {
+        public Result {
+            status = Objects.requireNonNull(status, "status");
+            detail = Objects.requireNonNull(detail, "detail");
+        }
+
+        static Result failed(String detail, java.util.UUID id, boolean manual) {
+            return new Result(Status.FAILED_BEFORE_WRITE, id, detail, manual, false);
+        }
+
+        static Result auditPending(Status status, java.util.UUID id, String detail) {
+            Status pending = switch (status) {
+                case APPLIED -> Status.APPLIED_AUDIT_PENDING;
+                case ROLLED_BACK -> Status.ROLLED_BACK_AUDIT_PENDING;
+                case RECOVERY_FAILED -> Status.RECOVERY_FAILED_AUDIT_PENDING;
+                default -> Status.FAILED_AUDIT_PENDING;
+            };
+            return new Result(pending, id, detail, true, true);
+        }
+
+        public boolean successful() { return status == Status.APPLIED && !auditPending; }
+    }
+}
