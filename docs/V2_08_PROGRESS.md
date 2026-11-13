@@ -222,6 +222,14 @@ B32 — recovery-focused tests for restart/journal classification once the durab
 - Advises preserving configuration/backup/temp/audit evidence and stopping for manual review rather than overwriting external changes or retrying blindly.
 - No production source or live configuration changed. No tests/build/Gradle/CI/runtime/client tests/merge/release/deployment/live-server action.
 
+## B34 checkpoint — owner onboarding (2026-11-13)
+
+- Added [B34 owner onboarding](PLATINUMBRIDGE_V2_08_BATCH_B34_OWNER_ONBOARDING_2026-11-13.md) explaining configured owner UUID checks, preview interpretation, individual approvals and read-only readiness review.
+- Explains the 15-minute approval lifetime and exact plan/snapshot binding; stale plans or changed configuration require fresh review and approval.
+- Explicitly states that approval does not save/apply settings and that `/platinum setup apply` remains unavailable.
+- Includes an owner checklist and safe responses to identity mismatch, unexpected proposals, backup failures, external edits, reload/runtime failures, audit errors and restart ambiguity.
+- Documentation only. No production source, permissions, configuration or live server changed. No tests/build/Gradle/CI/runtime/client tests/merge/release/deployment/live-server action.
+
 ## Next
 
-B34 — owner onboarding: explain setup preview, individual approval evidence, safety boundaries and the unavailable apply step in owner-facing onboarding material. Keep the workflow read-only.
+B35 — player onboarding: explain the player-facing arrival/spawn experience and what players should expect, without exposing owner-only setup or approval controls.
