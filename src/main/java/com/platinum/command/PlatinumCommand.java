@@ -1359,6 +1359,25 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     sender.sendMessage(LEGACY_RED + "Live configuration could not be classified safely.");
                 }
                 var assessment = ServerSetupTransactionJournal.assess(record, liveDigest);
+                if (ServerSetupTransactionJournal.backupRequired(record.phase())
+                        || !record.backupFileName().isBlank()) {
+                    try {
+                        if (record.backupFileName().isBlank() || record.backupSha256().isBlank()) {
+                            throw new IOException("Journal is missing required backup evidence");
+                        }
+                        var backupStore = new com.platinum.core.setup.ServerSetupConfigBackupStore(
+                                plugin.getDataFolder().toPath().resolve("setup-backups"));
+                        var backup = backupStore.readVerified(
+                                plugin.getDataFolder().toPath().resolve("setup-backups").resolve(record.backupFileName()));
+                        if (!backup.sourceFileName().equals("config.yml")
+                                || !backup.sha256().equals(record.backupSha256())
+                                || !backup.sha256().equals(record.originalSha256())) {
+                            throw new IOException("Journal backup evidence does not match the original config");
+                        }
+                    } catch (IOException | RuntimeException backupFailure) {
+                        assessment = ServerSetupTransactionJournal.RecoveryAssessment.MANUAL_REVIEW;
+                    }
+                }
                 sender.sendMessage(LEGACY_GRAY + "Transaction: " + record.transactionId());
                 sender.sendMessage(LEGACY_GRAY + "Phase: " + record.phase()
                         + " | Assessment: " + assessment);
