@@ -895,3 +895,13 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 - Latest CI run `43319877404` failed almost immediately. GitHub reports a completed failed job with no step list; the workflow never produced a Gradle log or artifacts. The preceding runs show the same pre-runner failure pattern. This is still an infrastructure/runner blocker, not a source compile/test result.
 - V2-06C2 remains **source implemented, verification pending**. No successful Java 25 Gradle run, Paper runtime, Java/Bedrock client acceptance, merge, release or MineKeep change.
 - **Exact resume:** run `./gradlew --no-daemon clean test build` in an available Java 25 environment; resolve any actual compile/test failures; then verify the Paper runtime before accepting V2-06C2.
+
+
+## V2-07B18 — read-only approval review (2026-11-13)
+
+- Added configured-owner-only `/platinum setup approvals` to list stored individual approval records, their timestamps, 15-minute validity state and abbreviated plan/snapshot fingerprints. The output is capped at 20 records per view.
+- Added configured-owner-only `/platinum setup review <profile> <spawn-mode> <respawn-mode>` to reconstruct the explicit proposal and run the existing read-only readiness gate against a fresh configuration snapshot and the saved approval store.
+- Both commands fail closed on owner mismatch or approval-store read/validation failure. Neither command changes, renews, prunes or applies configuration or approvals.
+- Corrected proposal reason consistency across preview, approve and review. Since proposal reason text participates in the plan fingerprint, this alignment is required for approvals to match the same displayed preview.
+- No tests/builds/CI were run. No apply, reload, restore, rollback, merge, release or live-server action was performed.
+- **Next:** review and design the complete backup-protected apply/rollback/audit transaction before enabling any configuration writes.
