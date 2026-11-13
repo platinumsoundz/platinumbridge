@@ -14,6 +14,15 @@ import java.util.List;
  * bounded movement under the shared world-safety and tick-budget policies.</p>
  */
 public final class PopulationModule implements PlatinumModule {
+    public record SpawnResult(Status status, java.util.UUID npcId) {
+        public enum Status {
+            SPAWNED, REGISTERED_NOT_SPAWNED, FEATURE_DISABLED, INDEX_NOT_READY,
+            UNKNOWN_IDENTITY, ALREADY_PRESENT, UNSAFE_LOCATION, CAPACITY_REACHED,
+            STORAGE_ERROR, SPAWN_FAILED
+        }
+        public boolean successful() { return status == Status.SPAWNED; }
+    }
+
     private PopulationNpcDirectory directory;
     private MannequinPopulationEntityAdapter entityAdapter;
     private PopulationBehaviourDirectory behaviourDirectory;
@@ -117,7 +126,8 @@ public final class PopulationModule implements PlatinumModule {
             if (!extractionRecoveryQueue.isEmpty()) context.runTaskTimer(this::tickExtractionRecovery, 1L, 1L);
         }
         if (featureFlags.isFeatureEnabled("roaming") || featureFlags.isFeatureEnabled("gathering")
-                || featureFlags.isFeatureEnabled("combat") || featureFlags.isFeatureEnabled("respawning")) {
+                || featureFlags.isFeatureEnabled("combat") || featureFlags.isFeatureEnabled("respawning")
+                || featureFlags.isFeatureEnabled("spawning")) {
             loadedEntityIndex = new PopulationLoadedEntityIndex(entityAdapter,
                     runtimeLimits.maximumNpcsPerWorld(), runtimeLimits.maximumNpcsPerChunk());
             loadedEntityIndex.queueAlreadyLoadedChunks(org.bukkit.Bukkit.getWorlds());
@@ -284,6 +294,86 @@ public final class PopulationModule implements PlatinumModule {
         }
     }
 
+    /** Creates a durable identity at a player-selected safe home and spawns its Paper Mannequin. */
+    public SpawnResult createAndSpawnNpc(org.bukkit.Location anchor,
+                                         PopulationNpcIdentity.Role role,
+                                         String factionId, String displayName) {
+        if (featureFlags == null || !featureFlags.isFeatureEnabled("spawning")) {
+            return new SpawnResult(SpawnResult.Status.FEATURE_DISABLED, null);
+        }
+        if (loadedEntityIndex == null || loadedEntityIndex.queuedChunkCount() > 0) {
+            return new SpawnResult(SpawnResult.Status.INDEX_NOT_READY, null);
+        }
+        if (anchor == null || anchor.getWorld() == null || role == null) {
+            return new SpawnResult(SpawnResult.Status.UNSAFE_LOCATION, null);
+        }
+        org.bukkit.World world = anchor.getWorld();
+        PopulationNpcIdentity.Home home = new PopulationNpcIdentity.Home(
+                world.getKey().toString(), anchor.getBlockX(), anchor.getBlockY(), anchor.getBlockZ());
+        org.bukkit.Location destination = PopulationRespawnPlanner.findHomeSpawn(
+                world, home, runtimeLimits.spawnSearchRadius(), this::mayRoamTo).orElse(null);
+        if (destination == null) return new SpawnResult(SpawnResult.Status.UNSAFE_LOCATION, null);
+        if (!loadedEntityIndex.hasCapacity(destination)) {
+            return new SpawnResult(SpawnResult.Status.CAPACITY_REACHED, null);
+        }
+        PopulationNpcIdentity identity;
+        try {
+            identity = new PopulationNpcIdentity(java.util.UUID.randomUUID(), role,
+                    factionId, displayName, home);
+            directory.register(identity);
+        } catch (IOException | RuntimeException failure) {
+            if (pluginHost != null) pluginHost.getLogger().warning(
+                    "Population NPC identity could not be registered: " + failure.getMessage());
+            return new SpawnResult(SpawnResult.Status.STORAGE_ERROR, null);
+        }
+        SpawnResult spawned = spawnRegisteredNpc(identity.npcId());
+        return spawned.successful() ? spawned
+                : new SpawnResult(SpawnResult.Status.REGISTERED_NOT_SPAWNED, identity.npcId());
+    }
+
+    /** Spawns one existing identity only in a safe, already-loaded location below configured caps. */
+    public SpawnResult spawnRegisteredNpc(java.util.UUID npcId) {
+        if (featureFlags == null || !featureFlags.isFeatureEnabled("spawning")) {
+            return new SpawnResult(SpawnResult.Status.FEATURE_DISABLED, npcId);
+        }
+        if (loadedEntityIndex == null || loadedEntityIndex.queuedChunkCount() > 0) {
+            return new SpawnResult(SpawnResult.Status.INDEX_NOT_READY, npcId);
+        }
+        PopulationNpcIdentity identity = directory == null || npcId == null
+                ? null : directory.find(npcId).orElse(null);
+        if (identity == null) return new SpawnResult(SpawnResult.Status.UNKNOWN_IDENTITY, npcId);
+        org.bukkit.World world = org.bukkit.Bukkit.getWorlds().stream()
+                .filter(candidate -> candidate.getKey().toString().equals(identity.home().worldKey()))
+                .findFirst().orElse(null);
+        if (world == null) return new SpawnResult(SpawnResult.Status.UNSAFE_LOCATION, npcId);
+        org.bukkit.Location home = new org.bukkit.Location(world, identity.home().x() + 0.5D,
+                identity.home().y(), identity.home().z() + 0.5D);
+        if (!PopulationRespawnPlanner.isSearchAreaLoaded(
+                world, home, runtimeLimits.spawnSearchRadius() + 1)) {
+            return new SpawnResult(SpawnResult.Status.INDEX_NOT_READY, npcId);
+        }
+        java.util.List<org.bukkit.entity.Entity> existing = world.getNearbyEntities(home,
+                runtimeLimits.spawnSearchRadius() + 1.0D, 16.0D,
+                runtimeLimits.spawnSearchRadius() + 1.0D,
+                entity -> entityAdapter.identityId(entity).filter(npcId::equals).isPresent());
+        if (!existing.isEmpty()) return new SpawnResult(SpawnResult.Status.ALREADY_PRESENT, npcId);
+        org.bukkit.Location destination = PopulationRespawnPlanner.findHomeSpawn(
+                world, identity.home(), runtimeLimits.spawnSearchRadius(), this::mayRoamTo).orElse(null);
+        if (destination == null) return new SpawnResult(SpawnResult.Status.UNSAFE_LOCATION, npcId);
+        if (!loadedEntityIndex.hasCapacity(destination)) {
+            return new SpawnResult(SpawnResult.Status.CAPACITY_REACHED, npcId);
+        }
+        try {
+            org.bukkit.entity.Mannequin mannequin = entityAdapter.spawn(identity, destination, null);
+            loadedEntityIndex.registerSpawned(mannequin);
+            return new SpawnResult(SpawnResult.Status.SPAWNED, npcId);
+        } catch (RuntimeException failure) {
+            if (pluginHost != null) pluginHost.getLogger().warning(
+                    "Population NPC spawn deferred for " + npcId + ": " + failure.getMessage());
+            return new SpawnResult(SpawnResult.Status.SPAWN_FAILED, npcId);
+        }
+    }
+
     /** Registers a newly spawned tagged NPC without scanning its world or loading its chunk. */
     public void registerSpawnedNpc(org.bukkit.entity.Mannequin mannequin) {
         if (loadedEntityIndex != null) loadedEntityIndex.registerSpawned(mannequin);
@@ -298,7 +388,8 @@ public final class PopulationModule implements PlatinumModule {
                 || (!featureFlags.isFeatureEnabled("roaming")
                 && !featureFlags.isFeatureEnabled("gathering")
                 && !featureFlags.isFeatureEnabled("combat")
-                && !featureFlags.isFeatureEnabled("respawning"))) return;
+                && !featureFlags.isFeatureEnabled("respawning")
+                && !featureFlags.isFeatureEnabled("spawning"))) return;
         loadedEntityIndex.indexQueuedChunks(4);
         java.util.List<org.bukkit.entity.Mannequin> loaded = loadedEntityIndex.snapshot();
         long tick = org.bukkit.Bukkit.getCurrentTick();
