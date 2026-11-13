@@ -39,6 +39,13 @@ public record PopulationNpcLifeState(
         }
     }
 
+    /** Durable intent marker written before an initial NPC entity is created. */
+    public static PopulationNpcLifeState spawnReview(UUID npcId, long nowEpochMillis,
+                                                      String homeWorldKey, int x, int y, int z) {
+        return new PopulationNpcLifeState(npcId, Status.RECOVERY_REVIEW, nowEpochMillis,
+                nowEpochMillis, homeWorldKey, x, y, z, "Initial spawn attempt");
+    }
+
     public static PopulationNpcLifeState defeated(UUID npcId, long nowEpochMillis,
                                                    long delayMillis, String worldKey,
                                                    int x, int y, int z, String cause) {
