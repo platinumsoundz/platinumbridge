@@ -98,11 +98,23 @@ public final class PopulationNpcLifeDirectory {
     }
 
     public synchronized Map<UUID, PopulationNpcLifeState> dueRespawns(long nowEpochMillis) {
+        return dueRespawns(nowEpochMillis, PopulationNpcRepository.MAX_NPCS);
+    }
+
+    /** Returns at most the requested number of due records without copying the full directory. */
+    public synchronized Map<UUID, PopulationNpcLifeState> dueRespawns(
+            long nowEpochMillis, int maximumRecords) {
         requireLoaded();
+        if (maximumRecords < 1 || maximumRecords > PopulationNpcRepository.MAX_NPCS) {
+            throw new IllegalArgumentException("Due-respawn page size is outside the supported bound.");
+        }
         Map<UUID, PopulationNpcLifeState> due = new LinkedHashMap<>();
-        states.forEach((id, state) -> {
-            if (state.respawnDue(nowEpochMillis)) due.put(id, state);
-        });
+        for (Map.Entry<UUID, PopulationNpcLifeState> entry : states.entrySet()) {
+            if (entry.getValue().respawnDue(nowEpochMillis)) {
+                due.put(entry.getKey(), entry.getValue());
+                if (due.size() >= maximumRecords) break;
+            }
+        }
         return Map.copyOf(due);
     }
 
