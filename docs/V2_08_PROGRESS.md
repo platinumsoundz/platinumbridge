@@ -20,6 +20,10 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B30 | End-to-end transaction safety review | Review and acceptance criteria documented; execution remains disabled |
 | B31 | Transaction integration test coverage | Test source authored; verification deferred |
 | B32 | Recovery-focused tests | Primitive failure tests authored; restart/journal coverage blocked until journal implementation |
+| B33 | Operator guide | Documentation complete; verification deferred |
+| B34 | Owner onboarding | Documentation complete; verification deferred |
+| B35 | Player onboarding | Documentation complete; verification deferred |
+| B36 | Permissions and player-experience access review | Source review and documentation complete; disabled-entry routing polish remains a follow-up |
 
 ## B22 checkpoint
 
@@ -240,4 +244,15 @@ B32 — recovery-focused tests for restart/journal classification once the durab
 
 ## Next
 
-B36 — permissions and player-experience polish: review player-facing feature access and unavailable/disabled feedback without weakening permission boundaries.
+## B36 checkpoint — permissions and player-experience access review (2026-11-13)
+
+- Added [B36 permissions and player access review](PLATINUMBRIDGE_V2_08_BATCH_B36_PERMISSIONS_PLAYER_ACCESS_REVIEW_2026-11-13.md).
+- Confirmed the central capability allowlist fails closed for unknown IDs and reviewed the public player menu separately from admin, developer, moderator, Atlas and VIP permission boundaries.
+- Confirmed click-time availability checks for trading, economy destinations, spawn return and VIP access.
+- Identified an inconsistent disabled-state route: several grey category entries still route to destination methods without repeating the category's module-state check. This is recorded as a defensive-routing/player-feedback gap, not a proven permission bypass.
+- Recommended explicit enabled state, click-time recheck, clearer disabled/unavailable/permission messaging and focused tests.
+- Review/documentation only. No source, permission defaults/nodes, plugin descriptor, configuration, player data or live server changed. No tests/build/Gradle/CI/runtime/client tests/merge/release/deployment/live-server action.
+
+## Next
+
+B37 — final release-readiness review: consolidate remaining source, documentation and verification blockers; keep setup execution disabled until the B29 transaction executor requirements are met.
