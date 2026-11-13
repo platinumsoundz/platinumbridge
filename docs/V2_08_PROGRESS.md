@@ -14,7 +14,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B24 | Final execution gate and concurrent-change recheck | Source, tests and documentation committed; verification deferred |
 | B25 | Safe durable configuration save | Source, tests and documentation committed; verification deferred |
 | B26 | Reload and persisted/runtime verification | Source, tests and documentation committed; verification deferred |
-| B27 | Exact-byte rollback and critical recovery failure | Not started |
+| B27 | Exact-byte rollback and critical recovery failure | Source, tests and documentation committed; verification deferred |
 | B28 | Audit integration for every transaction outcome | Not started |
 | B29 | Explicit owner execution command | Not started |
 
@@ -121,3 +121,23 @@ This is a file-write primitive only; it is not wired to commands or the live plu
 - Source commit: `1c8caf7db9bf13085e5b208b8854ed33ed4a202f`
 - Test commit: `40edec0c00918c8ebace32ffa1f5b36dc11a3378`
 - Documentation commit: `e86de231422ebc63745c12ccc4265d588ced9d25`
+
+
+## B27 checkpoint — exact-byte rollback and recovery
+
+- Added `ServerSetupRollbackRecovery` as an explicit post-save recovery primitive.
+- Independently verifies the backup file, source filename, expected backup digest and B25 pre-save digest.
+- Requires the backup's parsed allowlisted snapshot fingerprint to match the original snapshot fingerprint supplied from transaction evidence.
+- Uses the same persistent sibling lock as the durable writer and re-captures the live file before restoring.
+- Refuses to overwrite the live file unless its exact digest and byte count still match B25's saved result; external edits are preserved.
+- Stages and forces the exact backup bytes, verifies staged bytes and parsed snapshot, and uses mandatory atomic replacement with no fallback.
+- Re-captures and verifies restored bytes/digest/snapshot, then delegates reload and runtime verification to safe caller-supplied actions.
+- Reports each recovery stage separately. Any incomplete recovery is a critical `recoveryFailed` outcome.
+- Added five source tests for full recovery, external-edit refusal, wrong backup digest, reload failure and runtime mismatch. Tests authored, not run.
+- Batch notes: [B27 exact-byte rollback and recovery](PLATINUMBRIDGE_V2_08_BATCH_B27_EXACT_BYTE_ROLLBACK_2026-11-13.md)
+- Source commit: `84278786689404c869489693615182493a36cd1d`
+- Guarded source-match correction: `597662c4c23096c8328b3a70827ce3c3a676e0d9`
+- Test commit: `f6394934ed1af10bcaacec6d4514c411ecca9268`
+- Documentation commit: `7a842dad9dfea39c075a8ab463a4a668303f068e`
+
+No automatic B26-to-B27 orchestration, command or plugin lifecycle wiring is enabled. The caller must supply original transaction snapshot evidence and safe Paper-thread reload/runtime callbacks. The file lock coordinates cooperating writers only; arbitrary external processes are not universally locked out.
