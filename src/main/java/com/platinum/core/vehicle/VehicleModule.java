@@ -46,6 +46,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
     private final Map<UUID, RaceState> races = new HashMap<>();
     private final Map<UUID, String> lastMarkers = new HashMap<>();
     private Platinum plugin;
+    private ModuleContext moduleContext;
     private NamespacedKey vehicleKey;
     private NamespacedKey ownerKey;
 
@@ -57,17 +58,33 @@ public final class VehicleModule implements PlatinumModule, Listener {
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles"); }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "vehicles.core", "core.vehicles.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "vehicles.garage", "core.vehicles.garage.enabled", java.util.List.of("vehicles.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "vehicles.racing", "core.vehicles.racing.enabled", java.util.List.of("vehicles.core"), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         plugin = (Platinum) context.plugin();
         vehicleKey = com.platinum.core.persistence.PersistentDataKeys.key("owned_vehicle");
         ownerKey = com.platinum.core.persistence.PersistentDataKeys.key("vehicle_owner");
-        context.registerListener(this);
+        if (context.isFeatureEnabled("vehicles.garage") || context.isFeatureEnabled("vehicles.racing")) {
+            context.registerListener(this);
+        }
     }
 
     @Override
     public void disable() {
         races.clear();
         lastMarkers.clear();
+        moduleContext = null;
     }
 
     public boolean claimStarterVehicle(Player player) {
@@ -509,8 +526,12 @@ public final class VehicleModule implements PlatinumModule, Listener {
     }
 
     private boolean enabled(String feature) {
-        return plugin.getConfig().getBoolean("core.vehicles.enabled", false)
-                && plugin.getConfig().getBoolean("core.vehicles." + feature, false);
+        if (moduleContext == null) return false;
+        return switch (feature) {
+            case "garage.enabled" -> moduleContext.isFeatureEnabled("vehicles.garage");
+            case "racing.enabled" -> moduleContext.isFeatureEnabled("vehicles.racing");
+            default -> false;
+        };
     }
 
     private PlayerProfile profile(Player player) { return profile(player.getUniqueId()); }
