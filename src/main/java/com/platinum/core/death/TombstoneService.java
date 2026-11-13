@@ -139,7 +139,11 @@ public final class TombstoneService implements Listener {
         // Clear only after the durable copy is committed. If persistence fails,
         // vanilla drops remain the only recoverable copy.
         event.getDrops().clear();
-        placeMarker(record, death);
+        try { placeMarker(record, death); }
+        catch (RuntimeException markerFailure) {
+            plugin.getLogger().warning("[Tombstones] Durable tombstone " + id
+                    + " has no physical marker; use /grave open " + id + ": " + markerFailure.getMessage());
+        }
         player.sendMessage("Your items have been secured in tombstone " + id
                 + ". Only you can access it for 10 minutes; it remains until claimed.");
     }
@@ -201,35 +205,30 @@ public final class TombstoneService implements Listener {
             return;
         }
         if (event.getRawSlot() == 49) {
-            claim(player, record, new ArrayList<>(record.items));
+            List<Integer> allSlots = new ArrayList<>();
+            for (int i = 0; i < record.items.size(); i++) allSlots.add(i);
+            claim(player, record, allSlots);
             return;
         }
         int slot = event.getRawSlot();
         if (slot < 0 || slot >= Math.min(45, record.items.size())) return;
-        claim(player, record, List.of(record.items.get(slot)));
+        claim(player, record, List.of(slot));
     }
 
-    private void claim(Player actor, Tombstone record, List<ItemStack> selected) {
+    private void claim(Player actor, Tombstone record, List<Integer> requestedIndexes) {
         if (!TombstoneAccessRules.mayAccess(record.owner, actor.getUniqueId(),
                 record.createdAt, System.currentTimeMillis())) {
             actor.sendMessage("The owner-only protection window is still active.");
             return;
         }
-        if (selected.isEmpty() || !canFit(actor, selected)) {
+        List<Integer> indexes = requestedIndexes.stream().distinct()
+                .filter(i -> i >= 0 && i < record.items.size()).sorted().toList();
+        if (indexes.isEmpty()) return;
+        List<ItemStack> transfer = indexes.stream().map(i -> record.items.get(i).clone()).toList();
+        if (!canFit(actor, transfer)) {
             actor.sendMessage("Make enough room in your inventory before claiming these items.");
             return;
         }
-        List<Integer> indexes = new ArrayList<>();
-        if (selected.size() == record.items.size()) {
-            for (int i = 0; i < record.items.size(); i++) indexes.add(i);
-        } else {
-            ItemStack wanted = selected.get(0);
-            for (int i = 0; i < record.items.size(); i++) {
-                if (record.items.get(i).equals(wanted)) { indexes.add(i); break; }
-            }
-        }
-        if (indexes.isEmpty()) return;
-        List<ItemStack> transfer = indexes.stream().map(i -> record.items.get(i).clone()).toList();
         record.claimPending = true;
         record.pendingActor = actor.getUniqueId();
         record.pendingItems.clear();
