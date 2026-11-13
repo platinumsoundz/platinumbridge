@@ -1,3 +1,5 @@
+> **Current disposition correction — 2026-11-13:** The branch policy below is a historical archive-review recommendation and is superseded by the Owner's current instruction. Continue all development on the existing `feature/standalone-core` branch only. Do not create additional branches, merge into `master`, or delete historical refs. `master` is retained as a legacy/reference line; its unique tombstone foundation was selectively reviewed against the integrated active service, with only confirmed hardening changes ported. The original archive remains historical evidence and its feature candidates must be reconciled against active source and the full feature register, not treated as abandoned.
+
 # Archive Review and V2 Disposition — 2026-11-13
 
 **Repository:** `platinumsoundz/PlatinumBridge`  
