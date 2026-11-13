@@ -31,7 +31,9 @@ public final class ShopCatalogueDefaults {
     public static String category(Material material) {
         String name = material.name();
         if (material.isEdible()) return "food";
-        if (isEquipment(name)) return "weapons";
+        if (isArmor(name)) return "armor";
+        if (isWeapon(name)) return "weapons";
+        if (isTool(name)) return "tools";
         if (isRedstone(name)) return "redstone";
         if (isOreOrResource(name)) return "ores";
         if (name.contains("NETHER") || name.startsWith("END_")
@@ -41,6 +43,27 @@ public final class ShopCatalogueDefaults {
                 || name.contains("SOUL_")) return "nether";
         if (material.isBlock()) return "blocks";
         return "misc";
+    }
+
+    private static boolean isArmor(String name) {
+        return name.contains("HELMET") || name.contains("CHESTPLATE")
+                || name.contains("LEGGINGS") || name.contains("BOOTS")
+                || name.contains("HORSE_ARMOR") || name.contains("WOLF_ARMOR");
+    }
+
+    private static boolean isWeapon(String name) {
+        return name.endsWith("_SWORD") || name.equals("BOW") || name.endsWith("_BOW")
+                || name.contains("CROSSBOW") || name.contains("TRIDENT")
+                || name.contains("MACE") || name.contains("SHIELD")
+                || name.equals("ARROW") || name.equals("SPECTRAL_ARROW")
+                || name.equals("TIPPED_ARROW");
+    }
+
+    private static boolean isTool(String name) {
+        return name.endsWith("_PICKAXE") || name.endsWith("_AXE")
+                || name.contains("SHOVEL") || name.contains("HOE")
+                || name.equals("FISHING_ROD") || name.equals("SHEARS")
+                || name.equals("FLINT_AND_STEEL") || name.equals("BRUSH");
     }
 
     public static BigDecimal buyPrice(Material material) {
