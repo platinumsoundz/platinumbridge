@@ -1,4 +1,4 @@
-name: platinum-core-v1
+name: platinum-core
 version: "0.1.0-test"
 main: com.platinum.Platinum
 api-version: "26.1"
