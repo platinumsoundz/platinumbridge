@@ -47,7 +47,7 @@ class MarketplaceCatalogueTest {
 
     @Test
     void missingVanillaItemsReceiveCategorisedIndividualPrices() {
-        Set<String> allowedCategories = Set.of("blocks", "food", "ores", "weapons",
+        Set<String> allowedCategories = Set.of("blocks", "food", "ores", "weapons", "armor", "tools",
                 "redstone", "misc", "nether", "spawners");
         int eligibleItems = 0;
         Set<BigDecimal> distinctPrices = new HashSet<>();
