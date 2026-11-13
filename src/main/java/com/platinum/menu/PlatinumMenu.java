@@ -89,8 +89,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     public PlatinumMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        this.menuItemKey = new NamespacedKey(plugin, "menu_item");
-        this.menuItemValue = new NamespacedKey(plugin, "menu_item_type");
+        this.menuItemKey = com.platinum.core.persistence.PersistentDataKeys.key("menu_item");
+        this.menuItemValue = com.platinum.core.persistence.PersistentDataKeys.key("menu_item_type");
     }
 
     @Override
