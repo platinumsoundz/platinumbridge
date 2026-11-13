@@ -1,4 +1,4 @@
-# V1 Living Population and Companions — Initial Progress
+# V1 Living Population and Companions — Progress
 
 **Date:** 2026-11-13  
 **Branch:** `master`  
@@ -6,31 +6,54 @@
 
 ## Work started
 
-- Recorded the owner-approved Living Population and Companion scope.
-- Defined hostile group roaming, neutral/friendly solo roaming, world-only nametags, mob targeting, resource gathering, loot, respawn and persistence requirements.
-- Defined companion acquisition, initial creature families, ownership, menu actions, stable/recovery and safety requirements.
-- Split delivery into small implementation batches, beginning with LP-01 entity feasibility.
+- Owner-approved feature scope and acceptance requirements recorded.
+- Ten delivery batches defined: LP-01–LP-07 and CP-01–CP-03.
+- Existing companion source audited before changing behaviour.
 
 ## Existing source findings
 
-- `AdventureModule` already provides a partial tameable-companion foundation: ownership markers, roster registration, name tags, sit/follow toggling, stable/retrieve methods and companion progression hooks.
-- Existing `core.adventure.pets` config is disabled by default and currently has `maximum-per-player: 3`; stable and progression are separately disabled.
-- The existing companion death handler marks a companion `DECEASED` and retains a roster-history record. It does **not** implement the newly approved recoverable respawn cycle.
-- Existing `MobProfileModule` handles vanilla monster profiles/nameplates and pack identity, but that is not the requested hostile/friendly/neutral NPC population system.
-- No dedicated Living Population entity/AI/gathering/faction framework was found in the inspected source files.
+- `AdventureModule` already provides partial tameable-companion support: ownership markers, saved roster registration, name tags, sit/follow toggle, stable/retrieve methods and progression hooks.
+- `core.adventure.pets` is disabled by default; `maximum-per-player` currently defaults to 3. Stable and progression are independently disabled.
+- Companion death currently marks the roster record `DECEASED`; no recoverable automatic respawn cycle has been implemented.
+- `MobProfileModule` has vanilla monster profiles/nameplates and pack identity, but it is not the requested faction-based Living Population system.
+- No dedicated NPC identity, faction, gathering, persistent inventory or Living Population framework was found in the inspected source.
 
-## Current status
+## LP-01 technical feasibility findings
 
-- Specification: committed.
-- Existing companion implementation: partial foundation, not yet aligned with the new respawn/acquisition/menu requirements.
-- Living Population implementation: not started.
-- LP-01 feasibility spike: next coding batch.
-- No builds, tests, CI, Paper runtime, MineKeep or live-server changes were performed.
-- No configuration defaults or live settings were changed.
+Reviewed the configured Paper API generation (`26.1.2.build.74-stable`) and its public API documentation.
 
-## Immediate next steps
+- Paper exposes `LivingEntity`/NPC-related interfaces and normal entity spawning, but the public API does not expose a general-purpose factory for creating a true server-side `Player` NPC with player skin and full player rendering.
+- Paper's `Mob#setTarget(LivingEntity)` can direct a mob at a living entity, and `EntityTargetEvent#setTarget` can replace its target. This provides a possible route for mobs to attack a server-side NPC entity, but natural target selection and combat behaviour still require a runtime prototype.
+- A packet-only player illusion would not be a sufficient server-side combat entity.
+- Therefore LP-01 must compare: (a) native living entity plus controlled player-like presentation, and (b) an optional, explicitly versioned disguise/NPC adapter. No NMS or third-party dependency has been selected.
+- Exact player-skin rendering, vanilla mob targeting, tab-list exclusion, damage attribution, drops and persistence must be proven together before selecting the production representation.
 
-1. Prototype a supported Paper server-side NPC representation that can be attacked by ordinary mobs, has a visible player-like nametag/appearance, and does not enter the player list or consume a player slot.
-2. Test mob target acquisition, damage/death, entity persistence and chunk unload/reload in isolated tests/staging.
-3. Select the implementation only after evidence; avoid unverified NMS/packet-only fake-player shortcuts.
-4. In parallel, map existing AdventureModule companion paths against the new owner-approved respawn and acquisition requirements before changing them.
+## Delivery plan (10 batches)
+
+| Batch | Scope | Status |
+|---|---|---|
+| LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | API review started; runtime proof open |
+| LP-02 | Stable NPC identities, roles, factions and persistence | Not started |
+| LP-03 | Friendly/neutral solo roaming and hostile group patrols | Not started |
+| LP-04 | Combat, defeat and respawn | Not started |
+| LP-05 | Resource gathering, inventories and hostile loot | Not started |
+| CP-01 | Companion ownership, recovery and respawning | Existing foundation audited; implementation open |
+| CP-02 | Acquisition catalogue, recruitment/rescue and menus | Not started |
+| CP-03 | Follow/stay/defend/attack/stable management | Partial legacy controls; reconcile and extend |
+| LP-06 | Safe NPC interactions and registered actions | Not started |
+| LP-07 | Configuration, permissions, performance and acceptance | Not started |
+
+## Verification and safety
+
+- No source gameplay code has been changed for this phase yet.
+- No build, unit test, CI run or Paper runtime test has been performed for this phase.
+- No MineKeep configuration, live server, deployment, paid dependency or external plugin has been changed or installed.
+- Existing companion defaults remain unchanged.
+- No fake-player implementation is being claimed as complete.
+
+## Next work
+
+1. Build an isolated LP-01 prototype using only the supported Paper API first; verify target assignment and damage against a server-side living entity.
+2. Determine whether a player-like visual can be delivered without a version-pinned NMS dependency; if not, document an optional adapter choice for owner approval.
+3. Start CP-01 only after reviewing profile persistence and current stable/retrieve transaction paths; make death recoverable without duplicating the companion or its inventory.
+4. Keep each implementation batch independently testable and record exact build/test evidence.
