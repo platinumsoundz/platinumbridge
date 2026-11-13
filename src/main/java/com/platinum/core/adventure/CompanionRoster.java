@@ -255,6 +255,36 @@ public final class CompanionRoster {
         return profile.removeContentInstance(instanceId);
     }
 
+
+    public static java.util.List<CompanionRosterSummary> list(PlayerProfile profile) {
+        Objects.requireNonNull(profile, "profile");
+        return profile.contentInstances().values().stream()
+                .filter(CompanionRoster::isCompanion)
+                .map(CompanionRoster::toSummary)
+                .sorted(java.util.Comparator.comparing(CompanionRosterSummary::catalogueId)
+                        .thenComparing(summary -> summary.instanceId().toString()))
+                .toList();
+    }
+
+    public static Optional<CompanionRosterSummary> summary(PlayerProfile profile, UUID instanceId) {
+        return findByInstanceId(profile, instanceId).map(CompanionRoster::toSummary);
+    }
+
+    private static CompanionRosterSummary toSummary(ContentInstance instance) {
+        String rawState = instance.metadata().getOrDefault(STATE, State.ACTIVE.name());
+        State state;
+        try {
+            state = State.valueOf(rawState.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException invalid) {
+            state = State.DECEASED; // Unknown persisted states are never presented as active.
+        }
+        return new CompanionRosterSummary(instance.instanceId(),
+                instance.metadata().getOrDefault(CATALOGUE_ID, "legacy"),
+                instance.metadata().getOrDefault(ENTITY_TYPE, "unknown"),
+                state, instance.level(), instance.experience(), instance.customName(),
+                instance.metadata().getOrDefault(ACQUISITION_SOURCE, "legacy"));
+    }
+
     public static int activeCount(PlayerProfile profile) {
         Objects.requireNonNull(profile, "profile");
         return (int) profile.contentInstances().values().stream()
