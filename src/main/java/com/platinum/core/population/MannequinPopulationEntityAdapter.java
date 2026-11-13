@@ -33,9 +33,9 @@ public final class MannequinPopulationEntityAdapter {
 
     public MannequinPopulationEntityAdapter(JavaPlugin plugin) {
         Objects.requireNonNull(plugin, "plugin");
-        npcIdKey = new NamespacedKey(plugin, "population_npc_id");
-        roleKey = new NamespacedKey(plugin, "population_npc_role");
-        factionKey = new NamespacedKey(plugin, "population_npc_faction");
+        npcIdKey = com.platinum.core.persistence.PersistentDataKeys.key("population_npc_id");
+        roleKey = com.platinum.core.persistence.PersistentDataKeys.key("population_npc_role");
+        factionKey = com.platinum.core.persistence.PersistentDataKeys.key("population_npc_faction");
     }
 
     /**
