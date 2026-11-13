@@ -32,6 +32,7 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -149,6 +150,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     @EventHandler(ignoreCancelled = true)
     public void onInventoryPickup(InventoryPickupItemEvent event) {
         if (isMenuItem(event.getItem().getItemStack())) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onSwapHands(PlayerSwapHandItemsEvent event) {
+        if (!MenuItemSafetyRules.blocksHandSwap(
+                isMenuItem(event.getMainHandItem()), isMenuItem(event.getOffHandItem()))) {
+            return;
+        }
+        event.setCancelled(true);
+        event.getPlayer().sendMessage(legacy(NamedTextColor.GRAY, "")
+                + "Your Platinum Menu key stays in your inventory and cannot be moved between hands.");
     }
 
     @EventHandler

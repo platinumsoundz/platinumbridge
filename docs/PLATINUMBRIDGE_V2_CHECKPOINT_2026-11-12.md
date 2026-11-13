@@ -511,3 +511,13 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 - Tests were added for default/cycle, persistence round-trip and invalid-value fallback. Per Owner instruction, no tests, build or CI were run; Paper/client acceptance is also pending.
 - This is a first profile/default slice, not completion of localization, accessibility effects, Java/Bedrock-specific fallbacks or all V2-06 work.
 - Next source batch: continue the UI/navigation and accessibility backlog without waiting for automated runners.
+
+
+## V2-06E1 checkpoint — menu access-item hand-swap protection (2026-11-13)
+
+- Added PlayerSwapHandItemsEvent protection: if either hand contains the tagged Platinum Menu key, the F-key swap is cancelled and the player receives a short explanation.
+- Extracted the hand-swap decision into MenuItemSafetyRules for focused deterministic testing.
+- Added four test cases: neither hand contains the key; key in main hand; key in offhand; both hands contain a key.
+- Existing click, drag, hotbar-swap, offhand-inventory-click, drop, container-move, pickup and death-drop protections remain unchanged.
+- No build, tests, CI runner, Paper runtime or client test was run. Owner will perform verification after the source batches are complete.
+- No merge, release, deployment or MineKeep/live-server change.

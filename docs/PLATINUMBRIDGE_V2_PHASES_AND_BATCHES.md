@@ -109,7 +109,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-06 — Unified UI, HUD and accessibility
 
-**Sub-batches:** **V2-06A menu route and UI ownership audit (documented; source-only)**; **V2-06B1 persistent interface profiles and HUD defaults (source implemented; verification pending)**; V2-06C unified display-channel ownership and priority; V2-06D accessibility, localization and Java/Bedrock fallbacks; V2-06E inventory/menu safety and acceptance.
+**Sub-batches:** **V2-06A menu route and UI ownership audit (documented; source-only)**; **V2-06B1 persistent interface profiles and HUD defaults (source implemented; verification pending)**; V2-06C unified display-channel ownership and priority; V2-06D accessibility, localization and Java/Bedrock fallbacks; **V2-06E1 menu access-item hand-swap protection (source implemented; verification pending)**; remaining V2-06E inventory/menu safety and acceptance.
 - Finish menu route/action audit and standard navigation.
 - Add shared UI ownership/priority across sidebar, action bar, boss bar, title, tab and nameplate.
 - Add configurable interface profiles: Compact, Classic, RPG, Minimal and Accessibility.
