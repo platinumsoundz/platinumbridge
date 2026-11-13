@@ -1,11 +1,11 @@
-> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The active batch is **V2-01B — feature-row and evidence reconciliation**; it is IN PROGRESS on `feature/standalone-core`. The active-branch recheck corrected the registered-module count from 33 to 35 and the permission descriptor count to 47 nodes. See [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md), [Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). V2-02C2 — server-profile preset model and read-only preview — follows after the audit gate. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
+> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The V2-01B source-row gate is complete on `feature/standalone-core`; the current source batch is **V2-02D — feature-level adoption**. The active-branch recheck corrected the registered-module count from 33 to 35 and the permission descriptor count to 47 nodes. See [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md), [Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). V2-02C2 — server-profile preset model and read-only preview — and V2-02C3 — module resource ownership — are now source-complete; V2-02D follows. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
 
 # PlatinumBridge V2 — Phases and Batches
 
 **Version:** V2  
 **Approved direction:** 2026-11-12  
 **Main development branch:** master (default branch; one continuous line)  
-**Planning status:** Original Server Setup/source-only backlog B1–B39 is complete in source; V2-08 closeout B40 (protected transaction executor) and B41 (final source/readiness audit) are also complete. V2-08 source sequence B21–B41 is 21/21 complete (2026-11-13). V2-00 documentation baseline completed. V2-01 static source audit Parts 1–9 consolidated; row-level feature reconciliation and runtime acceptance remain open. V2-02A/B/C1 are implemented; V2-03 source contracts are complete; V2-04 remains partial; V2-05A–F is source complete; V2-06/07 are partially implemented. Verification remains separate.
+**Planning status:** Original Server Setup/source-only backlog B1–B39 is complete in source; V2-08 closeout B40 (protected transaction executor) and B41 (final source/readiness audit) are also complete. V2-08 source sequence B21–B41 is 21/21 complete (2026-11-13). V2-00 documentation baseline completed. V2-01 static source audit Parts 1–9 consolidated; row-level feature reconciliation and runtime acceptance remain open. V2-02A/B/C1/C2/C3 are source-complete and V2-02D feature-level adoption is next; V2-03 source contracts are complete with V2-03D acceptance design next; V2-04 remains partial; V2-05A–F is source complete; V2-06/07 are partially implemented. Verification remains separate.
 
 ## How to use this plan
 
@@ -15,9 +15,9 @@ A batch may be split when it becomes too large to review or test safely. A batch
 
 ## Post-setup checkpoint — 2026-11-13
 
-The original Server Setup/source-hardening sequence (B1–B39) reached 39/39 source batches. V2-08 then added B40 (protected transaction executor) and B41 (final source/readiness audit), bringing the current V2-08 source sequence to B21–B41, 21/21 complete. These are separate historical workstreams and do not complete the universal gameplay platform. The next feature-upgrade work follows the already Owner-approved V2 roadmap, not a duplicate replacement plan. The consolidated source line is now on the default `master` branch; ordinary work continues there without per-batch branches.
+The original Server Setup/source-hardening sequence (B1–B39) reached 39/39 source batches. V2-08 then added B40 (protected transaction executor) and B41 (final source/readiness audit), bringing the current V2-08 source sequence to B21–B41, 21/21 complete. These are separate historical workstreams and do not complete the universal gameplay platform. The next feature-upgrade work follows the already Owner-approved V2 roadmap, not a duplicate replacement plan. The active development line remains `feature/standalone-core`; `master` is retained as the legacy/reference branch.
 
-See [Post-setup V2 upgrade roadmap and batch rebaseline](PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md) for the refreshed phase status, next sub-batches and preserved constraints. The immediate next V2 source batch is **V2-01B — Feature-row and evidence reconciliation**. V2-02C2 — Server-profile preset model and read-only preset preview — follows only after that audit gate.
+See [Post-setup V2 upgrade roadmap and batch rebaseline](PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md) for the refreshed phase status, next sub-batches and preserved constraints. The immediate next V2 source batch is **V2-01B — Feature-row and evidence reconciliation**. V2-02C2 — Server-profile preset model and read-only preset preview — and V2-02C3 — module resource ownership — are complete on the active source line; V2-02D feature-level adoption is next.
 
 No build, Gradle task, JUnit test, CI job, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep/live-server action was performed as part of this checkpoint.
 
@@ -72,12 +72,12 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 
 ### Batch V2-02 — Module and feature architecture
 
-**Status: SOURCE IMPLEMENTATION COMPLETE — V2-02A, V2-02B and V2-02C1 are committed; full CI verification pending.** See [V2-02A Feature Registry Foundation](PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md), [V2-02B HUD/Atlas Feature Migration](PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md), and [V2-02C1 Module Readiness/Dependency Impact](PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md).
+**Status: SOURCE IMPLEMENTATION COMPLETE — V2-02A, V2-02B, V2-02C1, V2-02C2 and V2-02C3 are source-complete; V2-02D remains. Tests/build/runtime verification pending.** See [V2-02A Feature Registry Foundation](PLATINUMBRIDGE_V2_02_BATCH_01_FEATURE_REGISTRY_2026-11-12.md), [V2-02B HUD/Atlas Feature Migration](PLATINUMBRIDGE_V2_02_BATCH_02_HUD_ATLAS_FEATURE_MIGRATION_2026-11-12.md), [V2-02C1 Module Readiness/Dependency Impact](PLATINUMBRIDGE_V2_02_BATCH_03_MODULE_READINESS_DIAGNOSTICS_2026-11-12.md), [V2-02C2 Server Profile Presets](PLATINUMBRIDGE_V2_02_BATCH_C2_SERVER_PROFILE_PRESETS_2026-11-13.md) and [V2-02C3 Module Resource Ownership](PLATINUMBRIDGE_V2_02_BATCH_C3_MODULE_RESOURCE_OWNERSHIP_2026-11-13.md).
 
 - **V2-02A (implemented-unverified):** shared feature definitions, owner-module binding, config defaults, feature dependency resolution, cycle/missing dependency handling, immutable status snapshots and ModuleContext registration gates.
 - **V2-02B (implemented-unverified):** migrated seven HUD feature gates plus Atlas landmark discovery and Explorer Scope; preserved existing config paths/defaults and used feature-gated listener registration. Full CI and disposable Paper checks remain pending.
 - **V2-02C1 (implemented-unverified):** read-only module/feature readiness report and per-module dependency impact view.
-- Server-mode presets and first-run setup are moved to **V2-07A**, where they belong with the complete server setup wizard and spawn-mode choices. V2-02 remains focused on module/feature architecture and diagnostics.
+- Server-profile preset definitions and read-only recommendation previews are implemented in **V2-02C2**. The interactive first-run wizard, world ownership selection and confirmed setup apply remain in **V2-07B**; spawn-mode primitives remain in V2-07A.
 - Define module lifecycle, feature-level registration, dependency graph and capability contracts.
 - Ensure disabled modules/features register no unnecessary listeners, tasks, menus, storage or commands.
 - Add readiness reasons and dependency impact preview before disable.
@@ -348,7 +348,7 @@ Every batch must document:
 
 1. Preserve B1–B39 as complete source history; keep their build/test/runtime verification separate.
 2. Reconcile the V2 Feature Register against the consolidated V2-01 Parts 1–9 evidence without promoting source-only work to verified.
-3. Continue Phase 1 with V2-02C2 (server-profile preset model and read-only preview), V2-02C3 (module resource ownership), and V2-02D (feature-level adoption).
+3. V2-02C2 (server-profile preset preview) and V2-02C3 (module resource ownership) are source-complete. Continue Phase 1 with V2-02D (feature-level adoption).
 4. Complete V2-03D persistence/recovery acceptance design and V2-04E2 configuration lifecycle plus V2-04G action authorization coverage.
 5. Close the remaining V2-05/06/07 player journey, UI/accessibility and setup-wizard slices.
 6. Only then expand the gameplay verticals in V2-08 through V2-27 in dependency order.
