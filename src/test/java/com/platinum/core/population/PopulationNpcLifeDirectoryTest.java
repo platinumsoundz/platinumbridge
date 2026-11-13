@@ -53,6 +53,9 @@ class PopulationNpcLifeDirectoryTest {
 
         var firstPage = life.dueRespawns(now + 1_000L, 1);
         assertEquals(1, firstPage.size());
+        var secondPage = life.dueRespawns(now + 1_000L, 1);
+        assertEquals(1, secondPage.size());
+        assertNotEquals(firstPage.keySet().iterator().next(), secondPage.keySet().iterator().next());
         var remaining = life.dueRespawns(now + 1_000L, 10);
         assertEquals(2, remaining.size());
         assertThrows(IllegalArgumentException.class, () -> life.dueRespawns(now, 0));
