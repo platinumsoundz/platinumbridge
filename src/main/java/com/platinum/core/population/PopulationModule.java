@@ -29,6 +29,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationLoadedEntityIndex loadedEntityIndex;
     private com.platinum.Platinum pluginHost;
     private boolean soloFirstPass;
+    private PopulationInteractionMenu interactionMenu;
     private PopulationNpcRespawnCoordinator respawnCoordinator;
 
     @Override
@@ -78,6 +79,10 @@ public final class PopulationModule implements PlatinumModule {
         actionRegistry = new PopulationActionRegistry();
         PopulationBuiltInActions.registerGuideActions(actionRegistry);
         actionRegistry.freeze();
+        if (featureFlags.isFeatureEnabled("interactions")) {
+            interactionMenu = new PopulationInteractionMenu(plugin, this, directory, entityAdapter, actionRegistry);
+            context.registerListener(interactionMenu);
+        }
         patrolMovementCoordinator = new PopulationPatrolMovementCoordinator(directory, behaviourDirectory,
                 entityAdapter, movementAdapter, tickBudget, runtimeLimits);
         soloRoamCoordinator = new PopulationSoloRoamCoordinator(directory, behaviourDirectory,
@@ -116,6 +121,7 @@ public final class PopulationModule implements PlatinumModule {
         loadedEntityIndex = null;
         pluginHost = null;
         soloFirstPass = false;
+        interactionMenu = null;
     }
 
 
