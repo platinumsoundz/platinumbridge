@@ -7,11 +7,13 @@
 
 ## 1. What has just finished
 
-The original Server Setup/source-hardening sequence is complete in source: **B1–B39, 39/39 batches (100%)**. This is a separate historical workstream; it does not complete the wider PlatinumBridge gameplay platform.
+The original Server Setup/source-hardening sequence B1–B39 is complete in source (39/39). Two additional V2-08 closeout batches were then tracked: **B40 — protected transaction executor** and **B41 — final source/readiness audit**. The current V2-08 source sequence is **B21–B41, 21/21 complete**. These are separate historical workstreams; none completes the wider PlatinumBridge gameplay platform.
 
-- B29 protected owner execution is now wired in source.
+- B29's original blocker was resolved by B40's production source integration.
 - B38 defensive category-menu routing is implemented.
 - B39 focused category-routing tests are authored.
+- B40 connects the owner apply workflow, journal and recovery.
+- B41 audits the result and moves remaining operational hardening into V2-25/V2-27.
 - Codec, journal and coordinator tests are also authored.
 - No builds, Gradle tasks, tests, CI, Paper runtime, Java/Bedrock client checks, merge, release or deployment were run.
 - The owner will perform the consolidated verification pass separately.
