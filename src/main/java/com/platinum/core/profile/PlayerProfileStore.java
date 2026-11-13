@@ -422,7 +422,7 @@ public final class PlayerProfileStore {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException ignored) {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+                throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", ignored);
             }
         } catch (IOException failure) {
             Files.deleteIfExists(temporary);
