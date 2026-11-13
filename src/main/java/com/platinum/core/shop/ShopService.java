@@ -197,7 +197,55 @@ public final class ShopService implements Listener {
         return products.values().stream().filter(product -> product.category().equals(normalized)).toList();
     }
 
+    /**
+     * Finds the configured sale product matching an item stack. Product
+     * permissions and sell switches are applied before an item is quoted.
+     */
+    public ShopProduct saleProduct(Player player, ItemStack stack) {
+        requirePrimaryThread();
+        if (player == null || stack == null || stack.getType().isAir()) return null;
+        for (ShopProduct product : products.values()) {
+            if (product.sellEnabled() && product.sellPrice().signum() > 0
+                    && hasProductPermission(player, product)
+                    && stack.isSimilar(product.createItem())) {
+                return product;
+            }
+        }
+        return null;
+    }
+
+    /** Returns the exact displayed value for this stack using the configured bundle price. */
+    public BigDecimal saleValue(Player player, ItemStack stack) {
+        ShopProduct product = saleProduct(player, stack);
+        return product == null ? BigDecimal.ZERO : saleValue(product, stack.getAmount());
+    }
+
+    /** Calculates a sale value for any positive quantity of a configured product. */
+    public BigDecimal saleValue(ShopProduct product, int quantity) {
+        if (product == null || quantity < 1 || !product.sellEnabled()
+                || product.sellPrice().signum() <= 0) return BigDecimal.ZERO;
+        return product.sellPrice().multiply(BigDecimal.valueOf(quantity))
+                .divide(BigDecimal.valueOf(product.amount()), 2, RoundingMode.HALF_UP);
+    }
+
+    /** Preserves the original shop behaviour: sell one configured product bundle. */
     public SaleResult sell(Player player, String productId) {
+        requirePrimaryThread();
+        ShopProduct product;
+        try {
+            product = products.get(normalizeId(productId));
+        } catch (RuntimeException invalidId) {
+            return new SaleResult(false, null, 0, "That product is unavailable.");
+        }
+        if (product == null) return new SaleResult(false, null, 0, "That product is unavailable.");
+        return sell(player, productId, product.amount());
+    }
+
+    /**
+     * Sells an exact quantity of a configured item. This is used by the
+     * inventory sell screen, where players may sell partial bundles.
+     */
+    public SaleResult sell(Player player, String productId, int quantity) {
         requirePrimaryThread();
         Objects.requireNonNull(player, "player");
         if (!player.isOnline()) return new SaleResult(false, null, 0, "You must be online to sell items.");
@@ -214,10 +262,17 @@ public final class ShopService implements Listener {
         if (!hasProductPermission(player, product)) {
             return new SaleResult(false, product, 0, "You do not have permission to sell this item.");
         }
+        if (quantity < 1 || quantity > 2304) {
+            return new SaleResult(false, product, 0, "That sale quantity is invalid.");
+        }
+        BigDecimal saleAmount = saleValue(product, quantity);
+        if (saleAmount.signum() <= 0) {
+            return new SaleResult(false, product, 0, "This item has no configured sale value.");
+        }
 
         Inventory inventory = player.getInventory();
         List<ShopSaleLedger.Line> lines = new ArrayList<>();
-        int remaining = product.amount();
+        int remaining = quantity;
         for (int slot = 0; slot < inventory.getStorageContents().length && remaining > 0; slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack == null || stack.getType() != product.material()
@@ -228,13 +283,13 @@ public final class ShopService implements Listener {
         }
         if (remaining > 0) {
             return new SaleResult(false, product, 0,
-                    "You need the full bundle of " + product.amount() + " plain " + product.name() + ".");
+                    "You no longer have the full quantity of " + product.name() + " available.");
         }
 
         String saleId = UUID.randomUUID().toString();
         String transactionId = "market:sell:" + saleId;
         try {
-            sales.create(saleId, player.getUniqueId(), transactionId, product.sellPrice(), lines);
+            sales.create(saleId, player.getUniqueId(), transactionId, saleAmount, lines);
         } catch (IOException failure) {
             plugin.getLogger().severe("[Shop] Could not persist sale intent: " + failure.getMessage());
             return new SaleResult(false, product, 0, "The sale could not be safely started. Please try again.");
@@ -253,8 +308,8 @@ public final class ShopService implements Listener {
 
         EconomyResult credit;
         try {
-            credit = plugin.getEconomyModule().service().deposit(player.getUniqueId(), product.sellPrice(),
-                    transactionId, "Marketplace sale: " + product.id() + " x" + product.amount());
+            credit = plugin.getEconomyModule().service().deposit(player.getUniqueId(), saleAmount,
+                    transactionId, "Marketplace sale: " + product.id() + " x" + quantity);
         } catch (RuntimeException failure) {
             clearSaleMarkers(player, saleId);
             setSaleState(saleId, ShopSaleLedger.State.CANCELLED);
@@ -271,14 +326,14 @@ public final class ShopService implements Listener {
             if (setSaleState(saleId, ShopSaleLedger.State.COMPLETE)) clearSaleMarkers(player, saleId);
             recordMerchantProgress(player);
             plugin.getLogger().info("[Shop] " + player.getUniqueId() + " sold " + product.id()
-                    + " x" + product.amount() + " for " + product.sellPrice() + " (sale " + saleId + ").");
-            return new SaleResult(true, product, product.amount(),
-                    "Sold " + product.amount() + " for " + product.sellPrice() + ".");
+                    + " x" + quantity + " for " + saleAmount + " (sale " + saleId + ").");
+            return new SaleResult(true, product, quantity,
+                    "Sold " + quantity + " " + product.name() + " for " + saleAmount + ".");
         }
 
         plugin.getLogger().severe("[Shop] Paid sale " + saleId
                 + " requires inventory reconciliation; its receipt markers were retained.");
-        return new SaleResult(true, product, product.amount(),
+        return new SaleResult(true, product, quantity,
                 "Sale paid. Your inventory is being reconciled; contact staff if the items remain.");
     }
 
