@@ -2779,12 +2779,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(21, button(Material.ANVIL, legacy(NamedTextColor.GOLD, "") + "Artisan",
                 "Gathering yield +0.05", "Mining speed +0.03",
                 service.specialisation(profile).equals("artisan") ? "Currently selected" : "Click to select"));
-        var attributes = service.derivedAttributes(profile);
+        var attributes = plugin.getCharacterBuildModule().statProvider().snapshot(profile, moduleEnabled("character-build"));
         inventory.setItem(23, button(Material.COMPARATOR, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Derived Attributes",
-                "Health: " + attributes.value("health"), "Stamina: " + attributes.value("stamina"),
-                "Mining speed: " + attributes.value("mining_speed"),
-                "Gathering yield: " + attributes.value("gathering_yield"),
-                "Damage: " + attributes.value("damage"), "Defence: " + attributes.value("defence")));
+                "Health: " + attributes.valueOrBase("health"), "Stamina: " + attributes.valueOrBase("stamina"),
+                "Mining speed: " + attributes.valueOrBase("mining_speed"),
+                "Gathering yield: " + attributes.valueOrBase("gathering_yield"),
+                "Damage: " + attributes.valueOrBase("damage"), "Defence: " + attributes.valueOrBase("defence"),
+                attributes.enabled() ? "Character build bonuses active" : "Character build bonuses disabled"));
         inventory.setItem(25, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Respec Build",
                 "Reset build nodes and specialisation only.", "Your XP and inventory are preserved.",
                 "Requires a separate confirmation."));
