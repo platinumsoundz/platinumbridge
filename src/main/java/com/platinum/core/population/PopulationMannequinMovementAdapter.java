@@ -64,7 +64,13 @@ public final class PopulationMannequinMovementAdapter {
         }
 
         Location next = new Location(world, nextX, blockY, nextZ);
-        if (!world.getWorldBorder().isInside(next) || !regionAllows.test(next.clone())) {
+        boolean regionAllowed;
+        try {
+            regionAllowed = regionAllows.test(next.clone());
+        } catch (RuntimeException unavailable) {
+            regionAllowed = false;
+        }
+        if (!world.getWorldBorder().isInside(next) || !regionAllowed) {
             preserveVerticalVelocity(entity, 0.0D);
             return Result.UNSAFE;
         }
