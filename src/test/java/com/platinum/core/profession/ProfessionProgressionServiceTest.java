@@ -67,6 +67,32 @@ class ProfessionProgressionServiceTest {
     }
 
     @Test
+    void stableActiveJobIdentitySurvivesCatalogueReorderingAndAdditions() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ProfessionProgressionService original = new ProfessionProgressionService(
+                100L, 50L, 100, Set.of("miner", "farmer"));
+        assertTrue(original.selectActiveJob(profile, "miner"));
+        long stableId = profile.longStatistic("professions.active-job-id");
+
+        ProfessionProgressionService expanded = new ProfessionProgressionService(
+                100L, 50L, 100, Set.of("woodcutter", "farmer", "miner"));
+        assertEquals("miner", expanded.activeJob(profile));
+        assertEquals(stableId, profile.longStatistic("professions.active-job-id"));
+    }
+
+    @Test
+    void migratesLegacySortedIndexUsingTheOriginalDefaultCatalogueOrder() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("professions.active-job", 12L); // legacy sorted slot for Miner
+        ProfessionProgressionService service = new ProfessionProgressionService(
+                100L, 50L, 100, ProfessionProgressionService.DEFAULT_PROFESSIONS);
+
+        assertEquals("miner", service.activeJob(profile));
+        assertEquals(0L, profile.longStatistic("professions.active-job"));
+        assertTrue(profile.longStatistic("professions.active-job-id") > 0L);
+    }
+
+    @Test
     void activeJobSelectionRejectsUnknownJobsAndCanBeClearedWithConfirmation() {
         ProfessionProgressionService service = new ProfessionProgressionService(
                 100L, 50L, 100, Set.of("miner"));
