@@ -20,6 +20,9 @@ public record PopulationActionDefinition(
         if (permission == null || !permission.matches("platinum\\.population\\.action\\.[a-z0-9][a-z0-9._/-]{0,63}")) {
             throw new IllegalArgumentException("Invalid population action permission.");
         }
+        if (!("platinum.population.action." + actionId).equals(permission)) {
+            throw new IllegalArgumentException("Population action permission must match its stable action ID.");
+        }
         allowedRoles = Set.copyOf(Objects.requireNonNull(allowedRoles, "allowedRoles"));
         if (allowedRoles.isEmpty()) throw new IllegalArgumentException("At least one NPC role must be allowed.");
         Objects.requireNonNull(handler, "handler");
