@@ -98,8 +98,10 @@ public final class PlayerProfileService {
      */
     public void importProfile(UUID playerId, Path exportFile) throws IOException {
         requirePrimaryThread();
-        if (loaded.containsKey(playerId)) {
-            throw new IllegalStateException("Unload the target player profile before importing an export.");
+        if (loaded.containsKey(playerId)
+                || (org.bukkit.Bukkit.getPlayer(playerId) != null
+                && org.bukkit.Bukkit.getPlayer(playerId).isOnline())) {
+            throw new IllegalStateException("The target player must be offline and their profile unloaded before importing an export.");
         }
         try {
             store.importProfile(playerId, exportFile);
