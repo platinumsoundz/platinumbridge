@@ -49,6 +49,20 @@ CMD-01's source scope is complete on the working branch:
 - Tombstone commands support owner listing, paginated public listing after the ten-minute protection window, UUID retrieval and permission-gated read-only recovery review.
 
 The plugin descriptor is intentionally still `platinum-core-v1`. The requested descriptor rename is not silently folded into CMD-01: it is now explicitly CORE-01 because the active source contains many plugin-derived persistent-data keys and uses the plugin data-folder path for durable state. Changing the descriptor without preserving those keys and migrating the old folder would risk existing item/entity/chunk metadata and player/server records.
+## 3B. CORE-03 module lifecycle source checkpoint
+
+Existing lifecycle foundations were reviewed and hardened on 2026-11-13:
+
+- Modules are registered before startup, validate stable IDs and dependencies, and start in dependency-resolved order.
+- Failed or intentionally blocked startup rolls back module-owned resources; shutdown follows reverse startup order.
+- ModuleContext tracks listener registrations and scheduled tasks for cleanup.
+- Listener cleanup is now registered before Bukkit handler registration, so partial registration failures are also covered by rollback.
+- Repeating and one-shot scheduled tasks now check a context-wide active gate before invoking module code. Closing the context disables that gate before cancelling tracked tasks, preventing a late task from running after shutdown.
+- Resource cleanup continues after individual close failures and records diagnostics.
+- Module state lookup now safely handles null/blank IDs.
+- Existing source tests cover dependency ordering/cycles, cleanup continuation, task failure gates and event compatibility. They have not been run.
+
+**Status:** CORE-03 source implemented/reviewed; build and runtime verification deferred.
 ## 4. Current approved source work
 
 ### CMD-01 — command naming and routing
