@@ -188,6 +188,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     data.remove(petKey);
                     data.remove(petOwnerKey);
                     data.remove(petInstanceKey);
+                    data.remove(petRecoveryHealthKey);
                     continue;
                 }
                 String state = record.metadata().getOrDefault(CompanionRoster.STATE, "active");
