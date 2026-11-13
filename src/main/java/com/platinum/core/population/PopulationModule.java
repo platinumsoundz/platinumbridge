@@ -332,7 +332,7 @@ public final class PopulationModule implements PlatinumModule {
                     "Population NPC identity could not be registered: " + failure.getMessage());
             return new SpawnResult(SpawnResult.Status.STORAGE_ERROR, null);
         }
-        SpawnResult spawned = spawnRegisteredNpc(identity.npcId());
+        SpawnResult spawned = spawnRegisteredNpc(identity.npcId(), actorId);
         if (spawned.successful() || spawned.status() == SpawnResult.Status.MANUAL_REVIEW_REQUIRED) {
             return spawned;
         }
@@ -341,6 +341,10 @@ public final class PopulationModule implements PlatinumModule {
 
     /** Spawns one existing identity only in a safe, already-loaded location below configured caps. */
     public SpawnResult spawnRegisteredNpc(java.util.UUID npcId) {
+        return spawnRegisteredNpc(npcId, null);
+    }
+
+    private SpawnResult spawnRegisteredNpc(java.util.UUID npcId, java.util.UUID ignoredPlayerId) {
         if (featureFlags == null || !featureFlags.isFeatureEnabled("spawning")) {
             return new SpawnResult(SpawnResult.Status.FEATURE_DISABLED, npcId);
         }
@@ -377,7 +381,8 @@ public final class PopulationModule implements PlatinumModule {
                 entity -> entityAdapter.identityId(entity).filter(npcId::equals).isPresent());
         if (!existing.isEmpty()) return new SpawnResult(SpawnResult.Status.ALREADY_PRESENT, npcId);
         org.bukkit.Location destination = PopulationRespawnPlanner.findHomeSpawn(
-                world, identity.home(), runtimeLimits.spawnSearchRadius(), this::mayRoamTo).orElse(null);
+                world, identity.home(), runtimeLimits.spawnSearchRadius(), this::mayRoamTo,
+                ignoredPlayerId).orElse(null);
         if (destination == null) return new SpawnResult(SpawnResult.Status.UNSAFE_LOCATION, npcId);
         if (!loadedEntityIndex.hasCapacity(destination)) {
             return new SpawnResult(SpawnResult.Status.CAPACITY_REACHED, npcId);
