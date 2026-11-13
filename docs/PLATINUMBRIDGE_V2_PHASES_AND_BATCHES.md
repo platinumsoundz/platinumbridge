@@ -1,4 +1,6 @@
-> **V1 source closeout / V2 starting point — 2026-11-13:** B1–B41 tracked source batches are complete, but release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The next batch remains **V2-02C2 — server-profile preset model and read-only preview**. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).\n\n# PlatinumBridge V2 — Phases and Batches
+> **V1 source closeout / V2 starting point — 2026-11-13:** B1–B41 tracked source batches are complete, but release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The next batch is **V2-01B — feature-row and evidence reconciliation**. V2-02C2 — server-profile preset model and read-only preview — follows after the audit gate. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
+
+# PlatinumBridge V2 — Phases and Batches
 
 **Version:** V2  
 **Approved direction:** 2026-11-12  
@@ -48,6 +50,19 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Identify dead menu routes, config-only features, unregistered classes, duplicate services and incomplete player journeys.
 - Compare capability coverage against the historical plugin parity audit and specialist plugin benchmarks.
 - Add evidence links to source paths and test classes; do not mark a feature implemented from a name alone.
+
+### Sub-batch V2-01B — Feature-row and evidence reconciliation
+
+**Status: NEXT — required before new V2 feature expansion.**
+
+- Reconcile every detailed feature-register row against concrete source paths, module/feature registration, configuration defaults, player/staff menu or command route, capability checks, persistence/recovery, authored tests, known limitations and Java/Bedrock status.
+- Classify each row as implemented-unverified, partial, planned, adapter/external infrastructure, deferred or unsupported.
+- Distinguish a reusable foundation from a complete player-facing feature journey.
+- Identify missing wiring, duplicate authorities, dead routes, config-only features and unowned resources.
+- Fix confirmed source defects within the authorised scope; add focused tests as source only and mark them unrun.
+- Update the feature register, source evidence map, release readiness and next-batch dependencies.
+
+**Exit:** every catalogue row has a defensible source status and evidence/limitation record; confirmed source defects are fixed or explicitly assigned; no feature is marked complete from a class/config/menu name alone.
 
 **Exit:** no feature is presented as complete without traceable source evidence; all unknowns are explicitly listed.
 
