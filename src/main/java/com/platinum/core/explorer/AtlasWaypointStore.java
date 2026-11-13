@@ -33,24 +33,29 @@ public final class AtlasWaypointStore {
         YamlConfiguration yaml = persistence.load();
         ConfigurationSection section = yaml.getConfigurationSection("waypoints");
         if (section == null) {
-            if (yaml.getKeys(false).isEmpty()) return;
-            throw new IOException("Waypoint storage has an unexpected structure; original file was preserved.");
+            if (!yaml.getKeys(false).isEmpty()) {
+                throw new IOException("Waypoint storage has an unexpected structure; original file was preserved.");
+            }
+            waypoints.clear();
+            return;
         }
+
+        Map<String, AtlasWaypoint> loaded = new LinkedHashMap<>();
         for (String id : section.getKeys(false)) {
-            if (waypoints.size() >= MAXIMUM_TOTAL) {
+            if (loaded.size() >= MAXIMUM_TOTAL) {
                 logger.warning("[Atlas] Waypoint file reached its record limit; remaining entries were ignored.");
                 break;
             }
             ConfigurationSection entry = section.getConfigurationSection(id);
-            if (entry == null) continue;
+            if (entry == null) throw new IOException("Atlas waypoint record '" + id + "' is not a section.");
             try {
                 AtlasWaypoint waypoint = new AtlasWaypoint(entry.getString("world"),
                         entry.getString("profile"), UUID.fromString(entry.getString("player", "")),
-                        entry.getString("name"), entry.getDouble("x"), entry.getDouble("y"),
-                        entry.getDouble("z"), (float) entry.getDouble("yaw"),
-                        (float) entry.getDouble("pitch"),
+                        entry.getString("name"), requiredNumber(entry, "x"), requiredNumber(entry, "y"),
+                        requiredNumber(entry, "z"), (float) requiredNumber(entry, "yaw"),
+                        (float) requiredNumber(entry, "pitch"),
                         Instant.parse(entry.getString("created-at", "")));
-                if (waypoints.putIfAbsent(waypoint.key(), waypoint) != null) {
+                if (loaded.putIfAbsent(waypoint.key(), waypoint) != null) {
                     throw new IllegalArgumentException("duplicate waypoint key");
                 }
             } catch (RuntimeException invalid) {
@@ -58,6 +63,18 @@ public final class AtlasWaypointStore {
                         + "'; original file was preserved.", invalid);
             }
         }
+        waypoints.clear();
+        waypoints.putAll(loaded);
+    }
+
+    private static double requiredNumber(ConfigurationSection entry, String key) {
+        Object value = entry.get(key);
+        if (!(value instanceof Number number)) {
+            throw new IllegalArgumentException("Missing or non-numeric waypoint field: " + key);
+        }
+        double parsed = number.doubleValue();
+        if (!Double.isFinite(parsed)) throw new IllegalArgumentException("Non-finite waypoint field: " + key);
+        return parsed;
     }
 
     public synchronized boolean add(AtlasWaypoint waypoint) throws IOException {
