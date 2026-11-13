@@ -306,3 +306,16 @@ V2-08 review checkpoint documented. Remaining work: implement the B29 transactio
 ## Next
 
 Add focused tests for category availability decisions where the existing test architecture permits. B29 transaction lifecycle remains the critical setup-apply blocker. Keep builds/tests for the owner's consolidated verification window.
+
+
+## B39 checkpoint — category-menu routing tests (2026-11-13)
+
+- Recorded the B38 pure category availability helper and focused `CategoryMenuAvailabilityTest` suite.
+- Coverage includes available-state routing for every guarded slot, disabled modules, both spawn gates, trading blocker propagation, economy dependencies, VIP and developer capability gates, unrelated slots and invalid inputs.
+- Tests are authored only and remain **unrun**. No build/Gradle/CI/Paper runtime/Java or Bedrock client checks were performed.
+- No permission/config/player-data/live-server changes; no merge/release/deployment.
+- Batch notes: [B39 category-routing tests](PLATINUMBRIDGE_V2_08_BATCH_B39_CATEGORY_ROUTING_TESTS_2026-11-13.md)
+
+## Next
+
+B40 — harden the production setup transaction wiring and durable journal/backup progression. Owner-run verification remains deferred.
