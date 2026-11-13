@@ -73,10 +73,10 @@ public final class AdventureModule implements PlatinumModule, Listener {
     @Override
     public void enable(ModuleContext context) {
         plugin = (Platinum) context.plugin();
-        petKey = new NamespacedKey(plugin, "platinum_companion");
-        petOwnerKey = new NamespacedKey(plugin, "platinum_companion_owner");
-        petInstanceKey = new NamespacedKey(plugin, "platinum_companion_instance");
-        petRecoveryHealthKey = new NamespacedKey(plugin, "platinum_companion_recovery_health");
+        petKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion");
+        petOwnerKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion_owner");
+        petInstanceKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion_instance");
+        petRecoveryHealthKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion_recovery_health");
         context.registerListener(this);
         companionCatalogueMenu = new CompanionCatalogueMenu(plugin);
         companionEvidenceAuthority = new CompanionAcquisitionEvidenceAuthority(this::save);
