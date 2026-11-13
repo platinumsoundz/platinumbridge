@@ -237,7 +237,8 @@ public final class PopulationModule implements PlatinumModule {
                 || !featureFlags.isFeatureEnabled("interactions")) {
             return PopulationActionResult.denied("NPC interactions are currently disabled.");
         }
-        if (context == null || !directory.find(context.npc().npcId())
+        if (context == null || actionId == null || actionId.isBlank() || hasPermission == null
+                || !directory.find(context.npc().npcId())
                 .filter(context.npc()::equals).isPresent()) {
             return PopulationActionResult.denied("That NPC identity is not registered.");
         }
@@ -248,7 +249,10 @@ public final class PopulationModule implements PlatinumModule {
         if (context.runtimeEntityId() != null) {
             org.bukkit.entity.Entity live = pluginHost == null ? null
                     : pluginHost.getServer().getEntity(context.runtimeEntityId());
+            org.bukkit.entity.Player actor = org.bukkit.Bukkit.getPlayer(context.actorId());
             if (!(live instanceof org.bukkit.entity.Mannequin mannequin)
+                    || actor == null || !actor.getWorld().equals(mannequin.getWorld())
+                    || actor.getLocation().distanceSquared(mannequin.getLocation()) > 64.0D
                     || entityAdapter == null || !entityAdapter.isPopulationNpc(mannequin)
                     || entityAdapter.identityId(mannequin).filter(context.npc().npcId()::equals).isEmpty()
                     || entityAdapter.role(mannequin).filter(context.npc().role()::equals).isEmpty()
