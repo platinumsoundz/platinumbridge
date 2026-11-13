@@ -59,7 +59,9 @@ public final class PopulationNpcRespawnCoordinator {
                 review++;
                 continue;
             }
-            World world = Bukkit.getWorld(identity.home().worldKey());
+            World world = Bukkit.getWorlds().stream()
+                    .filter(candidate -> candidate.getKey().toString().equals(identity.home().worldKey()))
+                    .findFirst().orElse(null);
             if (world == null) {
                 deferred++;
                 continue;
