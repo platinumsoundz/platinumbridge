@@ -543,3 +543,17 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 - Added source-level tests for valid and invalid configured-spawn metadata.
 - No build, tests, CI, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep action was performed.
 - V2-07 remains in progress: first-run setup wizard, spawn-mode selection, first-join/respawn flow, tutorial route, starter kits, information points, portals/server selector and reviewable NPC hub templates remain open.
+
+
+## V2-07A2 checkpoint — explicit spawn modes (2026-11-13)
+
+- Added `core.spawn-village.mode` with `WORLD_SPAWN`, `CUSTOM` and `VILLAGE_HUB`.
+- `WORLD_SPAWN` is the config default and uses the player's current world's vanilla spawn, preserving natural survival starts.
+- `CUSTOM` uses the separately saved custom server arrival point.
+- `VILLAGE_HUB` uses the same saved arrival point with hub-specific arrival feedback.
+- Missing or invalid values fall back to `WORLD_SPAWN`.
+- Configured-location modes retain all existing safe-destination checks and teleport countdown/revalidation.
+- Added source tests for defaults, invalid values, parsing and mode routing rules.
+- This is not an interactive setup wizard and does not yet hook first join or respawn events.
+- No build, tests, CI, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep action was performed.
+- V2-07 remaining: first-run setup, first-join/respawn routing, tutorial route, starter kits, information points, optional portals/server selector and reversible NPC hub templates.
