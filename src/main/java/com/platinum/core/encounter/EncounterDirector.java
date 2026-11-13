@@ -43,8 +43,8 @@ public final class EncounterDirector implements AutoCloseable {
     public EncounterDirector(JavaPlugin plugin) {
         this.logger = plugin.getLogger();
         this.file = plugin.getDataFolder().toPath().resolve("encounters").resolve("ledger.yml");
-        this.encounterKey = new NamespacedKey(plugin, "encounter_id");
-        this.telegraphKey = new NamespacedKey(plugin, "encounter_telegraph_at");
+        this.encounterKey = com.platinum.core.persistence.PersistentDataKeys.key("encounter_id");
+        this.telegraphKey = com.platinum.core.persistence.PersistentDataKeys.key("encounter_telegraph_at");
         load();
     }
 
