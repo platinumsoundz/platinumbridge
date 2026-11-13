@@ -111,6 +111,44 @@ class PlayerProfileStoreTest {
     }
 
     @Test
+    void profileExportCanBeImportedForTheSameUuidAndPreservesCurrentPrimaryAsBackup() throws IOException {
+        UUID playerId = UUID.randomUUID();
+        PlayerProfile original = new PlayerProfile(playerId);
+        original.setExperience(100L);
+        store().save(original);
+
+        Path export = store().exportProfile(playerId);
+        assertTrue(Files.isRegularFile(export));
+        assertTrue(PlayerProfileStore.isValidProfileFile(export, playerId));
+
+        PlayerProfile newer = new PlayerProfile(playerId);
+        newer.setExperience(250L);
+        store().save(newer);
+
+        store().importProfile(playerId, export);
+
+        assertEquals(100L, store().load(playerId).experience());
+        Path backup = temporaryDirectory.resolve("profiles").resolve(playerId + ".yml.bak");
+        assertTrue(PlayerProfileStore.isValidProfileFile(backup, playerId));
+        YamlConfiguration preserved = new YamlConfiguration();
+        preserved.load(backup.toFile());
+        assertEquals(250L, preserved.getLong("progression.experience"));
+    }
+
+    @Test
+    void profileImportRejectsAnExportForAnotherUuid() throws IOException {
+        UUID ownerId = UUID.randomUUID();
+        UUID otherId = UUID.randomUUID();
+        PlayerProfile other = new PlayerProfile(otherId);
+        other.setExperience(900L);
+        store().save(other);
+        Path export = store().exportProfile(otherId);
+
+        assertThrows(IOException.class, () -> store().importProfile(ownerId, export));
+        assertFalse(store().exists(ownerId));
+    }
+
+    @Test
     void lifecycleTimestampsRoundTripAndLegacyProfilesReceiveZeroDefaults() throws IOException {
         UUID playerId = UUID.randomUUID();
         PlayerProfile profile = new PlayerProfile(playerId);
