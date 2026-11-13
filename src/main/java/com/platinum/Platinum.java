@@ -202,6 +202,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        if (!preparePluginDataDirectory()) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         instance = this;
         diagnosticService = new DiagnosticService(getLogger(), getDataFolder().toPath());
         capabilityService = CapabilityService.standard();
@@ -324,10 +328,8 @@ public class Platinum extends JavaPlugin implements Listener {
                         org.bukkit.command.PluginCommand menuCommand = getCommand("menu");
                         if (menuCommand != null) {
                             org.bukkit.command.CommandMap commandMap = getServer().getCommandMap();
-                            commandMap.register("platinum", "menu", menuCommand);
-                            if (commandMap.getCommand("platinum:menu") != menuCommand) {
-                                getLogger().warning("The short /platinum:menu alias is already owned by another command.");
-                            }
+                            registerMenuNamespaceAlias(commandMap, "platinum", menuCommand);
+                            registerMenuNamespaceAlias(commandMap, "platinum-core-v1", menuCommand);
                         }
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
                                 this, diagnosticService, "commands");
@@ -356,6 +358,66 @@ public class Platinum extends JavaPlugin implements Listener {
                         + failure.getClass().getSimpleName());
             }
             getServer().getPluginManager().disablePlugin(this);
+        }
+    }
+
+    private boolean preparePluginDataDirectory() {
+        java.nio.file.Path current = getDataFolder().toPath().toAbsolutePath().normalize();
+        java.nio.file.Path parent = current.getParent();
+        if (parent == null) {
+            getLogger().severe("Cannot resolve the plugin data directory parent; startup was stopped safely.");
+            return false;
+        }
+        java.nio.file.Path legacy = parent.resolve("platinum-core-v1").normalize();
+        if (legacy.equals(current)
+                || !java.nio.file.Files.exists(legacy, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            return true;
+        }
+        try {
+            if (java.nio.file.Files.isSymbolicLink(legacy)
+                    || !java.nio.file.Files.isDirectory(legacy, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                getLogger().severe("Legacy plugin data path is not a normal directory; no files were changed: " + legacy);
+                return false;
+            }
+            if (java.nio.file.Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (java.nio.file.Files.isSymbolicLink(current)
+                        || !java.nio.file.Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    getLogger().severe("New plugin data path is not a normal directory; legacy data was preserved: " + legacy);
+                    return false;
+                }
+                try (java.util.stream.Stream<java.nio.file.Path> children = java.nio.file.Files.list(current)) {
+                    if (children.findAny().isPresent()) {
+                        getLogger().severe("Both platinum-core and platinum-core-v1 data directories contain data. "
+                                + "Automatic merge is disabled to prevent overwriting either copy. "
+                                + "Move/compare the folders manually, then restart.");
+                        return false;
+                    }
+                }
+                java.nio.file.Files.delete(current);
+            }
+            java.nio.file.Files.move(legacy, current);
+            getLogger().info("Migrated the existing platinum-core-v1 data directory to platinum-core without changing its contents.");
+            return true;
+        } catch (IOException | SecurityException failure) {
+            getLogger().log(java.util.logging.Level.SEVERE,
+                    "Could not safely migrate the legacy plugin data directory. Both locations were preserved where possible; startup was stopped.",
+                    failure);
+            return false;
+        }
+    }
+
+    private void registerMenuNamespaceAlias(org.bukkit.command.CommandMap commandMap,
+                                            String namespace,
+                                            org.bukkit.command.PluginCommand menuCommand) {
+        String qualified = namespace + ":menu";
+        if (commandMap.getCommand(qualified) == menuCommand) return;
+        if (commandMap.getCommand(qualified) != null) {
+            getLogger().warning("The /" + qualified + " alias is already owned by another command; it was not replaced.");
+            return;
+        }
+        commandMap.register(namespace, "menu", menuCommand);
+        if (commandMap.getCommand(qualified) != menuCommand) {
+            getLogger().warning("Could not register the /" + qualified + " compatibility alias.");
         }
     }
 
