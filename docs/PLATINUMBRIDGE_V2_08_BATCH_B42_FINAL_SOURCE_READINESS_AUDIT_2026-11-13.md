@@ -5,7 +5,7 @@
 
 ## Final batch status
 
-<badge label="Source batches complete" color="success" /> <badge label="Release verification pending" color="warning" />
+**Source batches complete. Release verification pending.**
 
 The V2-08 source/documentation work is complete through B41. B42 closes the planned source backlog and reconciles the earlier readiness notes. This is not a release certification.
 
@@ -35,7 +35,7 @@ Startup classifies interrupted transactions and reports manual-review states. It
 
 ## Verification status
 
-<badge label="Not release-certified" color="warning" />
+**Not release-certified.**
 
 - Source/test files and documentation were fetched again after the final writes.
 - Tests are authored but **have not been run**.
