@@ -10,9 +10,13 @@ public final class PropertyModule implements PlatinumModule {
     @Override public String id(){return "properties";}
     @Override public String displayName(){return "Player Properties";}
     @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles","audit","community");}
+    @Override public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features(){
+        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
+                "properties.core", "core.properties.enabled", java.util.List.of(), true));
+    }
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();service=new PropertyService(plugin);
-        if(plugin.getConfig().getBoolean("core.properties.enabled",true))context.registerListener(service);
+        if(context.isFeatureEnabled("properties.core"))context.registerListener(service);
     }
     public PropertyService service(){if(service==null)throw new IllegalStateException("Property module unavailable.");return service;}
 }
