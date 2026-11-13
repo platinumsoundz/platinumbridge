@@ -17,6 +17,7 @@ import java.io.IOException;
 public final class PlayerProfileModule implements PlatinumModule {
 
     private PlayerProfileService profiles;
+    private PlayerOnboardingService onboarding;
     private JavaPlugin plugin;
 
     @Override
@@ -33,6 +34,7 @@ public final class PlayerProfileModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         plugin = context.plugin();
         profiles = new PlayerProfileService(plugin);
+        onboarding = new PlayerOnboardingService();
         context.registerListener(new SessionListener());
         context.plugin().getServer().getOnlinePlayers().forEach(this::loadSession);
         // Bound the interval so hostile or accidental config values cannot
@@ -56,6 +58,13 @@ public final class PlayerProfileModule implements PlatinumModule {
             throw new IllegalStateException("Player profile module is not enabled.");
         }
         return profiles;
+    }
+
+    public PlayerOnboardingService onboarding() {
+        if (onboarding == null) {
+            throw new IllegalStateException("Player onboarding service is not enabled.");
+        }
+        return onboarding;
     }
 
     private void loadSession(Player player) {
