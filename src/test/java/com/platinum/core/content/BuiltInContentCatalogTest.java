@@ -17,6 +17,12 @@ class BuiltInContentCatalogTest {
                 .orElseThrow().kind());
         assertEquals(ContentKind.ITEM, content.find(BuiltInContentCatalog.GRAPPLING_HOOK)
                 .orElseThrow().kind());
+        var sword = content.find(BuiltInContentCatalog.PLATINUM_SWORD).orElseThrow();
+        var hook = content.find(BuiltInContentCatalog.GRAPPLING_HOOK).orElseThrow();
+        assertEquals("Platinum Sword", sword.displayName());
+        assertTrue(sword.tags().contains("weapon"));
+        assertEquals("Grappling Hook", hook.displayName());
+        assertTrue(hook.tags().contains("utility"));
         assertEquals(BuiltInContentCatalog.PLATINUM_SWORD,
                 legacy.resolve("weapon.platinum_sword").orElseThrow());
         assertEquals(BuiltInContentCatalog.GRAPPLING_HOOK,
