@@ -3,6 +3,9 @@ package com.platinum.config;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
+import com.platinum.core.setup.ServerSetupSnapshot;
+import com.platinum.core.setup.ServerSetupSnapshotReader;
+import com.platinum.core.setup.ServerSetupYamlCodec;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -152,6 +155,67 @@ public final class ConfigurationEngine {
                     "Configuration reload failed after candidate parsing.", failure);
             else plugin.getLogger().log(java.util.logging.Level.SEVERE,
                     "Configuration reload failed after candidate parsing.", failure);
+            return false;
+        }
+    }
+
+    /**
+     * Narrow reload lifecycle for the exact setup allowlist. These settings are
+     * consumed dynamically by SpawnVillageService through plugin.getConfig();
+     * they are not copied into constructor-time service snapshots. Every other
+     * changed config path is refused. The caller must run this on the Paper
+     * primary thread and must verify/rollback the transaction if false is returned.
+     */
+    public boolean reloadSetupSettings(ServerSetupSnapshot expectedRuntimeSnapshot) {
+        Objects.requireNonNull(expectedRuntimeSnapshot, "expectedRuntimeSnapshot");
+        if (!plugin.getServer().isPrimaryThread()) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Protected setup reload refused outside the Paper primary thread.", null);
+            return false;
+        }
+
+        ChangeImpact impact = previewChangeImpact();
+        if (!impact.parseable()) return false;
+        for (String changedPath : impact.changedPaths()) {
+            if (!ServerSetupSnapshot.supportedPaths().contains(changedPath)) {
+                if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
+                        DiagnosticPhase.VALIDATION,
+                        "Protected setup reload refused an out-of-scope changed path: " + changedPath, null);
+                return false;
+            }
+        }
+
+        File file = new File(plugin.getDataFolder(), "config.yml");
+        final ServerSetupSnapshot persisted;
+        try {
+            byte[] exactBytes = java.nio.file.Files.readAllBytes(file.toPath());
+            persisted = ServerSetupYamlCodec.parseSnapshot(exactBytes);
+        } catch (IOException | RuntimeException failure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Protected setup reload refused because persisted YAML could not be parsed.", failure);
+            return false;
+        }
+        if (!persisted.snapshotFingerprint().equals(expectedRuntimeSnapshot.snapshotFingerprint())) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Protected setup reload refused because persisted setup values do not match the transaction target.", null);
+            return false;
+        }
+
+        try {
+            plugin.reloadConfig();
+            List<ConfigSchema.ValidationIssue> issues = validateCurrent();
+            if (!issues.isEmpty()) return false;
+            ServerSetupSnapshot active = ServerSetupSnapshotReader.capture(plugin.getConfig());
+            return active.snapshotFingerprint().equals(expectedRuntimeSnapshot.snapshotFingerprint());
+        } catch (RuntimeException | LinkageError failure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Protected setup reload failed; transaction recovery is required.", failure);
+            else plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "[Configuration] Protected setup reload failed; transaction recovery is required.", failure);
             return false;
         }
     }
