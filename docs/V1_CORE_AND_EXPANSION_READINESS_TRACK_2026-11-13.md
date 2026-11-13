@@ -107,7 +107,7 @@ The existing registry provides atomic feature declaration registration, stable I
 ### CORE-05 — persistence and audit
 
 - Existing bounded/backup-aware stores include profiles, community, properties, Atlas, shop ledgers, population identity/behaviour/inventory/life-state, economy journals, tombstones and setup transactions. Their recovery rules differ; do not assume one store's policy applies to another.
-- Audit logging now uses bounded JSONL storage: 64 MiB per segment, up to 32 segments per UTC day, 64 KiB per record, path/symlink checks, forced append writes, rollback to the prior file length on caught write failure, and startup repair of an incomplete final line.
+- Audit logging now uses bounded JSONL storage: 64 MiB per segment, up to 32 segments per UTC day, 64 KiB per record, path/symlink checks, forced append writes, rollback to the prior file length on caught write failure, startup repair of an incomplete final line, and the same tail repair before a later append retry.
 - Audit record fields are bounded before queueing. The audit module fails closed if existing log segments cannot be safely recovered.
 - Audit writes are still batched on the server thread every 20 ticks. A sudden process/power loss can lose records accepted into memory but not yet flushed; `record()` means queued, not synchronously durable. This limitation is explicit.
 - Focused audit storage tests were authored but not run. Full store-by-store corruption/crash matrix remains open.
