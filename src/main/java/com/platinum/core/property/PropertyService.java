@@ -61,7 +61,7 @@ public final class PropertyService implements Listener {
     public PropertyService(Platinum plugin){this.plugin=plugin;
         this.dataStore=new PropertyDataStore(plugin.getDataFolder().toPath().resolve("properties").resolve("properties.yml"),
                 plugin.getLogger());
-        this.furnitureKey=new NamespacedKey(plugin,"property_furniture");this.furnitureOwnerKey=new NamespacedKey(plugin,"property_furniture_owner");}
+        this.furnitureKey=com.platinum.core.persistence.PersistentDataKeys.key("property_furniture");this.furnitureOwnerKey=com.platinum.core.persistence.PersistentDataKeys.key("property_furniture_owner");}
     private String key(World world,int x,int z){return world.getUID()+"_"+x+"_"+z;}
     private synchronized YamlConfiguration load(){return dataStore.load();}
     private synchronized YamlConfiguration copy(){YamlConfiguration result=new YamlConfiguration();try{result.loadFromString(load().saveToString());}catch(org.bukkit.configuration.InvalidConfigurationException impossible){throw new IllegalStateException("Cached property data became invalid.",impossible);}return result;}
