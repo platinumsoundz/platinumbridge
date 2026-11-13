@@ -175,11 +175,16 @@ public final class PopulationLoadedEntityIndex implements Listener {
     public int queuedChunkCount() { return initialChunks.size(); }
 
     public boolean containsIdentity(UUID npcId) {
-        if (npcId == null) return false;
+        return !entitiesForIdentity(npcId).isEmpty();
+    }
+
+    public List<Mannequin> entitiesForIdentity(UUID npcId) {
+        if (npcId == null) return List.of();
+        List<Mannequin> matches = new ArrayList<>();
         for (Mannequin mannequin : entities.values()) {
-            if (adapter.identityId(mannequin).filter(npcId::equals).isPresent()) return true;
+            if (adapter.identityId(mannequin).filter(npcId::equals).isPresent()) matches.add(mannequin);
         }
-        return false;
+        return List.copyOf(matches);
     }
 
     /** True only when both the world and destination chunk remain below their configured caps. */
