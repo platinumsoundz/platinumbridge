@@ -22,11 +22,16 @@ class ServerSetupTransactionJournalTest {
     }
 
     private ServerSetupTransactionJournal.Record record(ServerSetupTransactionCoordinator.Phase phase, long timestamp) {
+        boolean hasBackup = phase != ServerSetupTransactionCoordinator.Phase.CAPTURED;
         return new ServerSetupTransactionJournal.Record(
                 timestamp, UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
                 phase, "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
-                "setup-config-1.backup", ORIGINAL,\n                (phase == ServerSetupTransactionCoordinator.Phase.VERIFIED\n                        || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK\n                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED
-                        || phase == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED)\n                        ? "AUDIT_RECORDED: journal test" : "journal test");
+                hasBackup ? "setup-config-1.backup" : "",
+                hasBackup ? ORIGINAL : "",
+                (phase == ServerSetupTransactionCoordinator.Phase.VERIFIED
+                        || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED)
+                        ? "AUDIT_RECORDED: journal test" : "journal test");
     }
 
     @Test
