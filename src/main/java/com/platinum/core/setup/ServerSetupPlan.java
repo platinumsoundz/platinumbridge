@@ -1,6 +1,12 @@
 package com.platinum.core.setup;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -40,5 +46,35 @@ public record ServerSetupPlan(ServerSetupProfile profile, List<ServerSetupChange
 
     public long effectiveChangeCount() {
         return changes.stream().filter(ServerSetupChange::isEffectiveChange).count();
+    }
+
+    /**
+     * Stable SHA-256 identity for this exact preview. Change ordering does not
+     * affect the result; any profile, path, value or reason change does.
+     */
+    public String previewFingerprint() {
+        StringBuilder canonical = new StringBuilder();
+        appendField(canonical, profile.name());
+
+        List<ServerSetupChange> ordered = new ArrayList<>(changes);
+        ordered.sort(Comparator.comparing(ServerSetupChange::settingPath));
+        for (ServerSetupChange change : ordered) {
+            appendField(canonical, change.settingPath());
+            appendField(canonical, change.currentValue());
+            appendField(canonical, change.proposedValue());
+            appendField(canonical, change.reason());
+        }
+
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(canonical.toString().getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is unavailable", impossible);
+        }
+    }
+
+    private static void appendField(StringBuilder target, String value) {
+        target.append(value.length()).append(':').append(value);
     }
 }
