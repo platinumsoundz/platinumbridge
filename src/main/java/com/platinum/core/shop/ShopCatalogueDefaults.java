@@ -31,9 +31,9 @@ public final class ShopCatalogueDefaults {
     public static String category(Material material) {
         String name = material.name();
         if (material.isEdible()) return "food";
-        if (isArmor(name)) return "armor";
+        if (isArmor(name)) return "weapons";
         if (isWeapon(name)) return "weapons";
-        if (isTool(name)) return "tools";
+        if (isTool(name)) return "weapons";
         if (isRedstone(name)) return "redstone";
         if (isOreOrResource(name)) return "ores";
         if (name.contains("NETHER") || name.startsWith("END_")
