@@ -165,10 +165,10 @@ commands:
     usage: /population [status|create|spawn]
   grave:
     description: View and recover permanent death tombstones.
-    usage: /grave [list|open <tombstone-uuid>|review]
+    usage: /grave [list|open <tombstone-uuid>|review [tombstone-uuid]]
   tombstones:
     description: View and recover permanent death tombstones.
-    usage: /tombstones [list|open <tombstone-uuid>|review]
+    usage: /tombstones [list|open <tombstone-uuid>|review [tombstone-uuid]]
   atlas:
     description: Opens your World Atlas and manages personal waypoints.
     usage: /atlas [list|waypoint]
