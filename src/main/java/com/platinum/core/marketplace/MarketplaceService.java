@@ -445,7 +445,8 @@ public final class MarketplaceService implements Listener {
     }
 
     private boolean enabled() {
-        return plugin.getConfig().getBoolean("core.marketplace.enabled", true);
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled("marketplace.core");
     }
 
     private boolean available(MarketplaceLedger.Listing listing, Player buyer) {
