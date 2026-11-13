@@ -44,7 +44,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Partial: faction relations, daily routines, stable patrol-group model, safe loaded-waypoint planner, bounded routine/patrol persistence, validated behaviour directory and conservative physics-based Mannequin steering; route scheduling, obstacle detours and live AI loop remain open |
 | LP-04 | Combat, defeat and respawn | Partial: durable life-state model/storage, role/faction/safe-zone combat policy, opt-in defeat capture with kill-reward suppression, and safe loaded-home respawn planner; active combat targeting and transactional respawn coordinator remain open |
-| LP-05 | Resource gathering, inventories and hostile loot | Not started |
+| LP-05 | Resource gathering, inventories and hostile loot | Partial: durable bounded NPC inventory snapshots, equipment-slot mapping, persist-before-publish resource deposits and conservative natural-resource gathering policy; block extraction transactions and hostile loot transfer remain open |
 | CP-01 | Companion ownership, recovery and respawning | Source complete: stable owner-bound roster, delayed safe recovery, health/equipment/horse-inventory snapshots and duplicate-drop prevention; runtime proof deferred |
 | CP-02 | Acquisition catalogue, recruitment/rescue and menus | Not started |
 | CP-03 | Follow/stay/defend/attack/stable management | Partial legacy controls; reconcile and extend |
@@ -87,6 +87,12 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added opt-in `core.population.enabled: false` and `core.population.respawn-delay-seconds: 60` defaults. The listener is not registered while the feature remains disabled.
 - Added `PopulationRespawnPlanner`: selects a safe home-area spawn only in already-loaded chunks, inside the world border and caller-approved region, with solid support, clear space, no nearby players and no nearby living-entity crowding. Proximity checks refuse to inspect a radius if any intersecting chunk is unloaded.
 - Added source tests for combat decisions, life-state transitions, persistence and directory validation. They have not been executed.
+- Started LP-05 with `PopulationNpcInventoryRecord`, a defensive serialized item snapshot bounded to 64 slots and 64 KiB.
+- Added `PopulationNpcInventoryRepository` with a 32 MiB file bound, 5,000-inventory cap, schema/count checks, malformed-item rejection, backup recovery, forced temporary writes and mandatory atomic replacement.
+- Added `PopulationNpcInventoryDirectory`, which validates stable NPC identity references and persists replacements/deposits before publishing them. Resource deposits merge compatible stacks into the 36 carried slots, preserve six equipment slots, return leftovers, and do not report accepted quantities until persistence succeeds.
+- Added `PopulationNpcEquipmentAdapter` with a fixed 42-slot layout: 36 carried slots, four armour slots, main hand and offhand. It binds snapshots to the supplied stable NPC UUID.
+- Added `PopulationGatheringRules`: only scheduled GATHER actions may gather allowlisted natural resources; protected regions, safe zones, tile entities, full inventories and cooldowns block the action. Gathering never grants nearby players XP/quest/currency rewards.
+- Wired the inventory directory into the dormant `PopulationModule`. No block is mined, no inventory is automatically mutated from the world, and no hostile loot is dropped yet; those require a crash-safe extraction/loot transaction.
 - No respawn entity is spawned yet: a transactional spawn/reconciliation coordinator is still required to prevent duplicate NPCs across crash windows.
 - Exposed the movement adapter from the dormant `PopulationModule`. No repeating task or entity movement is enabled until a bounded runtime coordinator can own schedules, patrol route cursors, region checks and per-tick budgets.
 - Added source-only JUnit coverage for faction relation defaults/symmetry/conflicts, role/routine/safe-zone policy, schedule windows/overlaps, patrol-group constraints, behaviour repository round-trip, role-checked behaviour directory persistence, NPC life-state transitions/deadlines, life-state repository round-trip, life-state directory due-state handling and companion snapshot metadata lifecycle. None of these tests have been executed.
@@ -100,7 +106,8 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 ## Next work
 
 1. Finish LP-03 by connecting the conservative Mannequin steering adapter to a bounded route coordinator, adding safe obstacle detours/route cursor handling and enforcing population tick budgets. Paper Mannequin still has no public pathfinder; the new adapter is local physics steering, not full navigation, so the module remains dormant until the route loop is complete.
-2. Finish LP-04 by building a transactional respawn/spawn-reconciliation coordinator that detects an existing stable NPC entity before spawning and safely handles interrupted persistence. Death/reward handling must not create XP, quest or currency kill-farming.
+2. Finish LP-04 with a transactional respawn/spawn-reconciliation coordinator that detects an existing stable NPC entity before spawning and safely handles interrupted persistence.
+3. Continue LP-05 with a journalled resource extraction/loot transfer that cannot duplicate or lose blocks/items across crashes. Do not enable direct block breaking or death drops before that transaction is complete.
 3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
 
