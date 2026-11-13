@@ -98,4 +98,25 @@ class PopulationNpcInventoryDirectoryTest {
         assertEquals(3, result.leftovers().get(0).getAmount());
     }
 
+
+    @Test
+    void refusesToDeleteNonEmptyInventory() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-inventory-directory-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.NEUTRAL,
+                "town", "Resident", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(
+                new PopulationNpcInventoryRepository(directory, Logger.getLogger("population-inventory-directory-test")), npcs);
+        inventory.load();
+        java.util.List<ItemStack> slots = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        slots.set(0, new ItemStack(Material.EMERALD, 1));
+        inventory.replace(npcId, slots, 1_800_000_000_000L);
+
+        assertThrows(IllegalStateException.class, () -> inventory.remove(npcId));
+        assertTrue(inventory.find(npcId).isPresent());
+    }
+
 }
