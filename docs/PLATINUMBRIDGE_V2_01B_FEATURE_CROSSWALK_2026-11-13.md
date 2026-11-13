@@ -52,6 +52,42 @@ This is the feature-family level crosswalk for the 30 IDs in the V2 register. It
 | MODE-01 | Shared module/world ownership and setup; `core/module`, `core/world`, `core/setup` | `core.modules.*`; `core.world-profiles`; read-only setup profile inputs | `/platinum setup`; setup preview/approval route | Setup profile/snapshot/approval stores and world ownership; `ServerSetupProfileTest`, `WorldProfileConfigurationTest` | Planned/partial foundations. Full Survival/RPG/Town/Hardcore/Prison/Skyblock/Creative/Minigame/Custom preset matrix remains |
 | INTEGRATION-01 | `platform`, `integration`, `pack`; `core/integration`, `core/platform`, `core/pack` | `core.modules.platform.enabled`; optional adapter and pack settings | Staff plugin inventory/platform diagnostics; no required player route | Adapter registry, platform identity and pack metadata; `LegacyIntegrationRegistryTest`, `PluginInventoryEntryTest`, pack tests | Adapter candidates. ViaVersion observation exists; no blanket Geyser/Floodgate, permissions, protection or proxy compatibility claim |
 
+## Capability boundary cross-reference
+
+The standard catalogue contains 67 named capability IDs mapped to 47 Bukkit permission nodes. This table names the relevant capability boundary for each family; it is not a replacement for action-by-action call-site review. Where no dedicated capability exists, player actions must remain protected by UUID ownership, claim/build rights, transaction participant identity or feature/readiness checks rather than inventing a new broad permission.
+
+| Feature ID | Relevant named capability IDs / authorization rule |
+|---|---|
+| CORE-00 | `admin.health`, `admin.modules`, `admin.platform`, `developer.diagnostics`; module status is read-only for players unless an admin action is explicitly routed |
+| CORE-01 | Player's own UUID profile is self-scoped; administrative progression inspection/management uses `admin.progression.inspect` / `admin.progression.manage` where applicable; no separate `profile.*` node exists |
+| CORE-02 | `admin.panel`, `admin.health`, `admin.modules`, `admin.platform`, `admin.config`, `admin.tombstones.review`, `developer.tools`, `developer.settings`, `developer.diagnostics`, `developer.spawn.edit`, and `moderator.*` action capabilities |
+| CORE-03 | Public Bukkit service/API boundary; extension registration is not a player command. Content/admin tooling uses the developer/admin capability boundary rather than an API-wide player permission |
+| CORE-04 | `admin.config` for configuration administration; `developer.settings` for registered developer settings; setup approvals remain owner-scoped |
+| PLAYER-01 | `admin.progression.inspect`, `admin.progression.manage`, `admin.skills.manage`; ordinary progression changes are profile-owner and reward-transaction scoped |
+| COMBAT-01 | `admin.abilities.inspect`, `admin.abilities.manage`; player combat/ability execution uses target, region, cooldown and feature checks rather than a staff permission |
+| ITEM-01 | Player ownership/item-instance checks and transaction safety; developer test item grants require `developer.tools`; no generic item-admin capability is implied |
+| PROF-01 | Player profile/profession ownership and feature gates; staff progression controls use `admin.skills.manage` where exposed |
+| SURV-01 | `admin.survival.manage` for staff survival controls; player needs/treatment actions are state- and ownership-scoped |
+| MOB-01 | No dedicated mob-role capability in the standard catalogue; staff-only tuning must use the relevant admin/developer boundary, while runtime spawn/damage uses world/region/encounter rules |
+| QUEST-01 | Player quest state is owner-scoped; NPC quest acceptance actions use the exact `population.action.quest.*` capabilities; staff progression control uses `admin.progression.manage` |
+| NPC-01 | `population.view`, `population.interact`, `population.manage`, `population.spawn`, `population.remove`, `population.debug`, `population.admin`, plus action-specific `population.action.*` capabilities |
+| WORLD-01 | `explorer.atlas` for Atlas access; waypoint mutation remains player-owned and destination access is revalidated |
+| DUNGEON-01 | No general dungeon role capability is declared; NPC dungeon-quest acceptance uses `population.action.quest.accept.complete_dungeon`; encounter participation is validated by run/party state |
+| ECON-01 | `admin.economy.inspect`, `admin.economy.manage`, `admin.economy.reconcile`, `admin.marketplace.manage`, `admin.shop.manage`; NPC banker balance uses `population.action.banker.balance`; trade participants are checked by identity/escrow state |
+| SOCIAL-01 | `moderator.reports.review`, `moderator.players.warn`, `moderator.players.mute`, `moderator.players.kick`, `moderator.players.tempban`; admin-only community management uses `admin.panel` where routed |
+| LAND-01 | Claim owner/trust/build checks and protected-region rules; no dedicated `property.*` permission node exists in the standard catalogue |
+| SPAWN-01 | `developer.spawn.edit` for spawn blueprint editing; protected setup/config changes use `admin.config` and the owner approval boundary |
+| EVENT-01 | `admin.events.manage` for event control; participant rewards and contribution are validated by event/run identity |
+| UI-01 | `explorer.atlas`, `vip.ender-chest`, `developer.tools`, `developer.diagnostics`; menu visibility is not authorization and destination handlers recheck |
+| ADMIN-01 | Admin family: `admin.*`; developer family: `developer.*`; moderator family: `moderator.*`; tombstone review: `admin.tombstones.review` |
+| DEV-01 | `developer.tools`, `developer.diagnostics`, `admin.plugins.inspect`, `admin.platform`; public API calls remain service-contract scoped |
+| PROPERTY-01 | Claim owner/trust/build checks; population interactions use `population.interact` and the exact registered `population.action.*` capability |
+| WORLD-02 | `admin.platform` for platform/world administration and `developer.spawn.edit` for spawn editing; world ownership/feature rules are checked separately |
+| NETWORK-01 | `admin.platform`, `admin.plugins.inspect`; no user-facing cross-server transfer permission exists because the complete network-transfer layer is not implemented |
+| RETAIN-01 | `admin.progression.inspect`, `admin.progression.manage`; personal achievements/challenges remain player-profile scoped |
+| MODE-01 | `admin.modules`, `admin.config`, `developer.settings`; applying setup changes remains protected by the owner approval transaction |
+| INTEGRATION-01 | `admin.platform`, `admin.plugins.inspect`; optional provider presence never grants a provider authority over Platinum permissions |
+
 ## Cross-cutting acceptance that remains open
 
 1. **Exact nested config trace:** each relevant key's declaration, default, validator, code reader, owning module, player-visible effect and failure feedback.
