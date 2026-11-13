@@ -127,7 +127,10 @@ public final class CompanionPurchaseJournal {
             throw new IOException("Unsupported companion purchase journal schema.");
         }
         var section = yaml.getConfigurationSection("purchases");
-        if (section == null) return;
+        if (section == null) {
+            if (yaml.contains("purchases")) throw new IOException("Companion purchase journal records are malformed.");
+            return;
+        }
         if (section.getKeys(false).size() > MAX_RECORDS) throw new IOException("Too many companion purchase records.");
         for (String key : section.getKeys(false)) {
             try {
