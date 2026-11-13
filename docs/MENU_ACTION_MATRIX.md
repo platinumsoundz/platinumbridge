@@ -4,7 +4,7 @@
 **Branch:** `work/batch-14-and-source-backlog-2026-11-12`  
 **Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
 
-The menu enum and central `onInventoryClick` switch currently contain **61 pages**. All 61 enum pages are covered by the dispatcher. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
+The menu enum and central `onInventoryClick` switch currently contain **64 pages**. All 61 enum pages are covered by the dispatcher. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
 
 | Page | Dispatch / action handler |
 |---|---|
@@ -120,7 +120,7 @@ This is source-level integration only. Teleports owned by third-party plugins ar
 
 ## V2-06A route-count reconciliation — 2026-11-12
 
-The current enum contains 61 pages. The seven category pages are grouped into one switch branch, so a simple count of distinct `case PAGE` labels will appear six short; this is intentional and not a missing-route defect. The category branch is:
+The enum contained 61 pages at the 2026-11-12 snapshot; the current 2026-11-13 source contains 64 pages after subsequent additions. The seven category pages are grouped into one switch branch, so a simple count of distinct `case PAGE` labels will appear six short; this is intentional and not a missing-route defect. The category branch is:
 
 ```java
 case PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB,
