@@ -25,7 +25,8 @@ class ServerSetupTransactionJournalTest {
         return new ServerSetupTransactionJournal.Record(
                 timestamp, UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
                 phase, "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
-                "setup-config-1.backup", ORIGINAL,\n                (phase == ServerSetupTransactionCoordinator.Phase.VERIFIED\n                        || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK\n                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED)\n                        ? "AUDIT_RECORDED: journal test" : "journal test");
+                "setup-config-1.backup", ORIGINAL,\n                (phase == ServerSetupTransactionCoordinator.Phase.VERIFIED\n                        || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK\n                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED
+                        || phase == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED)\n                        ? "AUDIT_RECORDED: journal test" : "journal test");
     }
 
     @Test
@@ -89,6 +90,8 @@ class ServerSetupTransactionJournalTest {
                 ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED));
         assertTrue(ServerSetupTransactionJournal.backupRequired(
                 ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED));
+        assertTrue(ServerSetupTransactionJournal.backupRequired(
+                ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED));
         assertTrue(ServerSetupTransactionJournal.backupRequired(
                 ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED));
         assertFalse(ServerSetupTransactionJournal.backupRequired(
