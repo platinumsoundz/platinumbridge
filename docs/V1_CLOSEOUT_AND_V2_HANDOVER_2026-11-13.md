@@ -8,7 +8,7 @@
 
 ## 1. Executive result
 
-- The tracked source sequence B1–B41 is complete: **41/41 source batches**.
+- The active tracked source sequence B1–B41 is complete: **41/41 source batches**. The historical original sequence B1–B39 is complete (39/39); B40–B41 extend the closeout. V2-08 specifically tracks B21–B41 (21/21), so those numbered batches must not be relabelled as V1-only work.
 - The V2-08 protected setup sequence B21–B41 is complete: **21/21 source batches**.
 - The protected setup executor, exact-byte configuration codec, durable journal, owner-only apply route, read-only journal inspection, rollback gates and final source audit are present in source.
 - The repository has meaningful V2 foundations already implemented. V2 is not starting from an empty plugin.
@@ -36,7 +36,7 @@ V1 is not the entire universal Minecraft platform described by V2. It is the fou
 | Community and content | Party/guild/community and quest/event/content foundations | Full social, NPC, quest and endgame journeys remain V2 work |
 | Protected setup | Read-only preview/approval foundations plus protected owner apply transaction and journal source | Do not use live apply until the owner-run verification gate succeeds |
 
-V1 source closure means the agreed tracked batches have been implemented and reconciled. It does **not** mean every possible Minecraft feature is complete or that the plugin is ready to install.
+V1 is a product-generation label in this handover, not a label for the entire B1–B41 batch range. The V1 product boundary is the initial Platinum Survival standalone platform described above; B21–B41 are explicitly recorded as V2-08 protected-setup work. The tracked source sequence is complete, but this does **not** mean every possible Minecraft feature is complete or that the plugin is ready to install.
 
 ## 3. What V2 is going to be
 
