@@ -115,34 +115,38 @@ public final class GatheringChainService implements Listener {
         int maxY = origin.getBlockY() + radius;
         int minZ = origin.getBlockZ() - radius;
         int maxZ = origin.getBlockZ() + radius;
+
+        // Gather remaining nearby logs once instead of rescanning a large cube
+        // for every leaf block.
+        java.util.List<org.bukkit.Location> remainingLogs = new java.util.ArrayList<>();
+        int supportRadius = 6;
+        for (int x = minX - supportRadius; x <= maxX + supportRadius; x++) {
+            for (int y = minY - supportRadius; y <= maxY + supportRadius; y++) {
+                for (int z = minZ - supportRadius; z <= maxZ + supportRadius; z++) {
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                    if (isTreeMaterial(world.getBlockAt(x, y, z).getType())) {
+                        remainingLogs.add(new org.bukkit.Location(world, x, y, z));
+                    }
+                }
+            }
+        }
+
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                     Block block = world.getBlockAt(x, y, z);
                     if (!(block.getBlockData() instanceof Leaves leaves) || leaves.isPersistent()) continue;
-                    if (hasNearbyTreeLog(block, 6)) continue;
+                    boolean supported = remainingLogs.stream().anyMatch(log ->
+                            Math.abs(log.getBlockX() - x) <= supportRadius
+                                    && Math.abs(log.getBlockY() - y) <= supportRadius
+                                    && Math.abs(log.getBlockZ() - z) <= supportRadius);
+                    if (supported) continue;
                     leaves.setDistance(7);
                     block.setBlockData(leaves, true);
                 }
             }
         }
-    }
-
-    private boolean hasNearbyTreeLog(Block centre, int radius) {
-        var world = centre.getWorld();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    int x = centre.getX() + dx;
-                    int y = centre.getY() + dy;
-                    int z = centre.getZ() + dz;
-                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
-                    if (isTreeMaterial(world.getBlockAt(x, y, z).getType())) return true;
-                }
-            }
-        }
-        return false;
     }
 
     private static boolean isTreeMaterial(Material material) {
