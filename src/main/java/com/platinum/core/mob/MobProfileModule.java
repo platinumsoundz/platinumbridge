@@ -57,7 +57,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     @Override public String id() { return "mob-profiles"; }
     @Override public String displayName() { return "Mob Profiles and Rank Foundation"; }
-    @Override public java.util.List<String> dependencies() { return java.util.List.of("ui"); }
+    @Override public java.util.List<String> dependencies() { return java.util.List.of("ui", "hud"); }
 
     @Override
     public void enable(ModuleContext context) {
