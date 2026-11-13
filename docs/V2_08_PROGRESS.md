@@ -1,3 +1,22 @@
+## B40 checkpoint — protected transaction executor (2026-11-13)
+
+- Connected the exact-byte YAML codec, allowlist-only Paper-thread reload lifecycle, configured-owner transaction executor, backup/final-gate/durable-save/post-save verification/guarded rollback/journal/audit flow, `/platinum setup apply`, and read-only startup plus `/platinum setup journal` classification.
+- Added the distinct `WRITE_NOT_APPLIED` terminal outcome and hardened journal identity/backup evidence.
+- Added safe configured-spawn validation against the live world without loading chunks.
+- Tests authored but not run; no builds/CI/runtime/client checks or live changes.
+- Audit history remains bounded without a tamper-evident chain or cross-process append lock; backup retention remains bounded and not transaction-pinned.
+- Batch notes: [B40 protected transaction executor](PLATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md)
+
+## B41 checkpoint — final source/readiness audit (2026-11-13)
+
+- Audited B21–B40 against the B29 unblock criteria and reconciled source implementation, remaining operational hardening and owner-run verification.
+- Confirmed B29/B40 source implementation is connected; this is not a release-readiness certification.
+- Moved unresolved audit integrity/cross-process locking, parent-directory durability, backup-retention pinning, stale-temp handling and manual recovery workflow into V2-25/V2-27 follow-up work.
+- No builds, tests, CI, Paper runtime, Java/Bedrock client checks, merge, release or live-server changes.
+- Batch notes: [B41 final source/readiness audit](PLATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md)
+
+**V2-08 source batch status: B21–B41, 21/21 complete.** Owner-run verification and release acceptance remain open. Next V2 development batch: V2-02C2 (server-profile preset model and read-only preview).
+
 ## B29 implementation checkpoint — source complete (2026-11-13)
 
 The previously blocked owner execution path is now wired. Added strict exact-byte YAML parsing and isolated candidate serialization; a durable versioned transaction journal with monotonic phase transitions and startup classification; independent backup verification; a Paper-primary-thread, setup-allowlist-scoped reload lifecycle; live safe-spawn validation; one transaction executor for approval, backup, final gate, atomic save, persisted/runtime verification, exact-byte rollback and terminal audit; configured-owner-only `/platinum setup apply`; and read-only `/platinum setup journal`.
@@ -51,6 +70,8 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B37 | Final release-readiness review | Review complete; operational verification remains deferred |
 | B38 | Defensive category-menu routing | Source implemented; verification deferred |
 | B39 | Focused category-routing tests | Test source authored; not run |
+| B40 | Protected setup transaction executor | Source implementation complete; tests not run |
+| B41 | Final source/readiness audit and roadmap reconciliation | Documentation audit complete; verification remains deferred |
 
 ## B22 checkpoint
 
