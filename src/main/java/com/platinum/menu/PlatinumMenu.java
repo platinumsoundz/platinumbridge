@@ -25,6 +25,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
@@ -46,6 +47,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -70,6 +72,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SLEEVE_TEST_SLOT = 8;
     private static final int BACK_SLOT = 22;
     private static final int CATEGORY_BACK_SLOT = 49;
+    private static final int SELL_FIRST_SLOT = 9;
+    private static final int SELL_LAST_SLOT = 44;
+    private static final int SELL_BACK_SLOT = 45;
+    private static final int SELL_CONFIRM_SLOT = 49;
+    private static final int SELL_CANCEL_SLOT = 53;
     private static final int UNEQUIP_SLOT = 16;
     private static final int[] SLEEVE_SLOTS = {10, 11, 12, 13, 14};
 
@@ -126,12 +133,29 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             event.setCancelled(true);
             return;
         }
-        if (event.getView().getTopInventory().getHolder() instanceof MenuHolder) {
+        if (event.getView().getTopInventory().getHolder() instanceof MenuHolder holder) {
+            if (holder.page == MenuPage.SELL_INVENTORY) {
+                boolean onlySellSlots = event.getRawSlots().stream()
+                        .allMatch(slot -> slot >= SELL_FIRST_SLOT && slot <= SELL_LAST_SLOT);
+                if (!onlySellSlots) event.setCancelled(true);
+                else if (event.getWhoClicked() instanceof Player player) {
+                    scheduleSellRefresh(player, event.getView().getTopInventory());
+                }
+                return;
+            }
             int topSize = event.getView().getTopInventory().getSize();
             if (event.getRawSlots().stream().anyMatch(slot -> slot < topSize)) {
                 event.setCancelled(true);
             }
         }
+    }
+
+    @EventHandler
+    public void onMenuClose(InventoryCloseEvent event) {
+        if (!(event.getPlayer() instanceof Player player)
+                || !(event.getInventory().getHolder() instanceof MenuHolder holder)
+                || holder.page != MenuPage.SELL_INVENTORY) return;
+        returnSellItems(player, event.getInventory());
     }
 
     @EventHandler
@@ -188,6 +212,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         if (event.getClickedInventory() == null) {
+            return;
+        }
+        if (event.getWhoClicked() instanceof Player player
+                && holder.page == MenuPage.SELL_INVENTORY) {
+            handleSellInventoryClick(event, player);
             return;
         }
         event.setCancelled(true);
@@ -268,6 +297,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MARKETPLACE_CONFIRM -> handleMarketplaceConfirm(player, holder.payload, slot);
             case SHOP -> handleShopCategoryClick(player, slot);
             case SHOP_CATEGORY -> handleShopProductClick(player, holder.pageIndex, slot, event.getClick().isRightClick());
+            case SELL_INVENTORY -> { /* handled before the normal menu click lock */ }
         }
     }
 
@@ -280,7 +310,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case 28 -> openCommunityCategory(player);
             case 30 -> openEconomyCategory(player);
             case 32 -> openUtilitiesCategory(player);
-            case 34 -> openHandbook(player);
             case 40 -> {
                 if (plugin.getCapabilityService().allows(player, "developer.tools")
                         || plugin.getCapabilityService().allows(player, "admin.panel")) openDeveloperCategory(player);
@@ -591,9 +620,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(32, button(Material.COMPARATOR,
                 legacy(NamedTextColor.LIGHT_PURPLE, "") + "Settings & Help",
                 "HUD, movement settings, VIP convenience and the handbook."));
-        inventory.setItem(34, button(Material.BOOK,
-                legacy(NamedTextColor.YELLOW, "") + "Player Handbook",
-                "Getting started and explanations of PlatinumBridge systems."));
         if (plugin.getCapabilityService().allows(player, "developer.tools")
                 || plugin.getCapabilityService().allows(player, "admin.panel")) {
             inventory.setItem(40, button(Material.REPEATER,
@@ -673,7 +699,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 new CategoryEntry(12, moduleEnabled("marketplace") ? Material.CHEST : Material.GRAY_STAINED_GLASS_PANE,
                         "Player Marketplace", "Browse player listings and buy through escrow."),
                 new CategoryEntry(14, moduleEnabled("forge") ? Material.SMITHING_TABLE : Material.GRAY_STAINED_GLASS_PANE,
-                        "Platinum Forge", "Equipment upgrade paths and requirements."));
+                        "Platinum Forge", "Equipment upgrade paths and requirements."),
+                new CategoryEntry(16, moduleEnabled("shop") && moduleEnabled("economy") ? Material.GOLD_INGOT : Material.GRAY_STAINED_GLASS_PANE,
+                        "Sell Items", "Place items in the sell inventory, review the value and confirm."));
     }
 
     private void openUtilitiesCategory(Player player) {
@@ -772,6 +800,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == 10) { if (moduleEnabled("shop") && moduleEnabled("economy")) openShop(player); else unavailable(player, "The shop is not ready yet."); }
                 else if (slot == 12) { if (moduleEnabled("marketplace") && moduleEnabled("economy")) openMarketplace(player, 0); else unavailable(player, "The marketplace is unavailable."); }
                 else if (slot == 14) { if (moduleEnabled("forge")) openForge(player); else unavailable(player, "The Forge module is unavailable."); }
+                else if (slot == 16) { if (moduleEnabled("shop") && moduleEnabled("economy")) openSellInventory(player); else unavailable(player, "The sell service is unavailable."); }
             }
             case UTILITIES_HUB -> {
                 if (slot == 10) { if (moduleEnabled("hud")) openHudSettings(player); else unavailable(player, "HUD settings are unavailable."); }
@@ -3627,18 +3656,249 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (slot == 49) openMain(player);
     }
 
+    private void openSellInventory(Player player) {
+        var shop = plugin.getShopModule().service();
+        shop.recoverPending(player);
+        Inventory inventory = createInventory(MenuPage.SELL_INVENTORY, 0,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Sell Items • Review & Confirm", 54);
+        inventory.setItem(0, button(Material.CHEST, legacy(NamedTextColor.AQUA, "") + "Your Sell Basket",
+                "Place items in the marked slots below.",
+                "Drag and drop, or shift-click from your inventory.",
+                "Items are not sold until you confirm."));
+        inventory.setItem(2, button(Material.PAPER, legacy(NamedTextColor.YELLOW, "") + "How selling works",
+                "Only items with a configured sell price are included.",
+                "The total updates as you add or remove items.",
+                "Unsellable items are returned safely."));
+        inventory.setItem(4, button(Material.EMERALD, legacy(NamedTextColor.GREEN, "") + "Estimated total: $0.00",
+                "Eligible items: 0", "Unsellable items: 0"));
+        inventory.setItem(6, button(Material.BARREL, legacy(NamedTextColor.GRAY, "") + "Sell area",
+                "Use slots 9–44 for items you want to sell."));
+        inventory.setItem(8, button(Material.BOOK, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sale protection",
+                "Your items stay yours until confirmation.",
+                "Cancelling returns everything."));
+        inventory.setItem(SELL_BACK_SLOT, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back to Economy"));
+        inventory.setItem(SELL_CONFIRM_SLOT, button(Material.LIME_DYE,
+                legacy(NamedTextColor.GREEN, "") + "Confirm Sale",
+                "Sell eligible items at the displayed total."));
+        inventory.setItem(SELL_CANCEL_SLOT, button(Material.BARRIER,
+                legacy(NamedTextColor.RED, "") + "Cancel",
+                "Close the page and return all items."));
+        player.openInventory(inventory);
+    }
+
+    private void handleSellInventoryClick(InventoryClickEvent event, Player player) {
+        Inventory top = event.getView().getTopInventory();
+        if (event.getClickedInventory() == top) {
+            int slot = event.getRawSlot();
+            if (slot == SELL_BACK_SLOT) {
+                event.setCancelled(true);
+                player.closeInventory();
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline()) openEconomyCategory(player);
+                });
+                return;
+            }
+            if (slot == SELL_CONFIRM_SLOT) {
+                event.setCancelled(true);
+                confirmSell(player, top);
+                return;
+            }
+            if (slot == SELL_CANCEL_SLOT) {
+                event.setCancelled(true);
+                player.closeInventory();
+                return;
+            }
+            if (slot < SELL_FIRST_SLOT || slot > SELL_LAST_SLOT
+                    || (!event.getClick().isLeftClick() && !event.getClick().isRightClick())) {
+                event.setCancelled(true);
+                return;
+            }
+            scheduleSellRefresh(player, top);
+            return;
+        }
+
+        if (event.getClickedInventory() == player.getInventory()) {
+            if (event.isShiftClick()) {
+                event.setCancelled(true);
+                moveIntoSellArea(event, top, player);
+                scheduleSellRefresh(player, top);
+                return;
+            }
+            if (!event.getClick().isLeftClick() && !event.getClick().isRightClick()) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+        event.setCancelled(true);
+    }
+
+    private void moveIntoSellArea(InventoryClickEvent event, Inventory top, Player player) {
+        ItemStack source = event.getCurrentItem();
+        if (source == null || source.getType().isAir()) return;
+        ItemStack moving = source.clone();
+        int originalAmount = moving.getAmount();
+        int remaining = originalAmount;
+
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT && remaining > 0; slot++) {
+            ItemStack existing = top.getItem(slot);
+            if (existing == null || existing.getType().isAir() || !existing.isSimilar(moving)) continue;
+            int room = Math.max(0, existing.getMaxStackSize() - existing.getAmount());
+            int transfer = Math.min(room, remaining);
+            if (transfer > 0) {
+                existing.setAmount(existing.getAmount() + transfer);
+                top.setItem(slot, existing);
+                remaining -= transfer;
+            }
+        }
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT && remaining > 0; slot++) {
+            ItemStack existing = top.getItem(slot);
+            if (existing != null && !existing.getType().isAir()) continue;
+            int transfer = Math.min(moving.getMaxStackSize(), remaining);
+            ItemStack placed = moving.clone();
+            placed.setAmount(transfer);
+            top.setItem(slot, placed);
+            remaining -= transfer;
+        }
+
+        int moved = originalAmount - remaining;
+        if (moved > 0) {
+            if (remaining == 0) event.getClickedInventory().setItem(event.getSlot(), null);
+            else {
+                source.setAmount(remaining);
+                event.getClickedInventory().setItem(event.getSlot(), source);
+            }
+        } else {
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "There is no room left in the sell area.");
+        }
+    }
+
+    private void scheduleSellRefresh(Player player, Inventory inventory) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && player.getOpenInventory().getTopInventory() == inventory) {
+                refreshSellInventory(player, inventory);
+            }
+        });
+    }
+
+    private void refreshSellInventory(Player player, Inventory inventory) {
+        var shop = plugin.getShopModule().service();
+        java.math.BigDecimal total = java.math.BigDecimal.ZERO;
+        int eligible = 0;
+        int unsellable = 0;
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack == null || stack.getType().isAir()) continue;
+            if (shop.saleProduct(player, stack) == null) unsellable += stack.getAmount();
+            else {
+                eligible += stack.getAmount();
+                total = total.add(shop.saleValue(player, stack));
+            }
+        }
+        inventory.setItem(4, button(Material.EMERALD,
+                legacy(NamedTextColor.GREEN, "") + "Estimated total: $" + total.toPlainString(),
+                "Eligible items: " + eligible,
+                "Unsellable items: " + unsellable,
+                "Confirm only when the total looks right."));
+        inventory.setItem(SELL_CONFIRM_SLOT, button(eligible > 0 ? Material.LIME_DYE : Material.GRAY_DYE,
+                legacy(eligible > 0 ? NamedTextColor.GREEN : NamedTextColor.GRAY, "") + "Confirm Sale",
+                "Eligible items: " + eligible,
+                "Estimated payout: $" + total.toPlainString()));
+    }
+
+    private void confirmSell(Player player, Inventory inventory) {
+        var shop = plugin.getShopModule().service();
+        Map<String, Integer> quantities = new java.util.LinkedHashMap<>();
+        Map<String, com.platinum.core.shop.ShopService.ShopProduct> products = new java.util.LinkedHashMap<>();
+        List<ItemStack> staged = new ArrayList<>();
+
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack == null || stack.getType().isAir()) continue;
+            staged.add(stack.clone());
+            var product = shop.saleProduct(player, stack);
+            if (product != null) {
+                quantities.merge(product.id(), stack.getAmount(), Integer::sum);
+                products.putIfAbsent(product.id(), product);
+            }
+            inventory.setItem(slot, null);
+        }
+        if (quantities.isEmpty()) {
+            for (ItemStack stack : staged) {
+                Map<Integer, ItemStack> leftovers = inventory.addItem(stack);
+                for (ItemStack leftover : leftovers.values()) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+                }
+            }
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "There are no eligible items to sell.");
+            refreshSellInventory(player, inventory);
+            return;
+        }
+
+        // Restore the staged contents first. ShopService then performs its
+        // durable, idempotent sale transaction against the player's inventory.
+        returnSellItems(player, staged);
+        player.closeInventory();
+
+        int sold = 0;
+        java.math.BigDecimal earned = java.math.BigDecimal.ZERO;
+        List<String> failures = new ArrayList<>();
+        for (var entry : quantities.entrySet()) {
+            var product = products.get(entry.getKey());
+            var result = shop.sell(player, entry.getKey(), entry.getValue());
+            if (result.successful()) {
+                sold += result.amount();
+                earned = earned.add(shop.saleValue(product, result.amount()));
+            } else {
+                failures.add(product.name() + ": " + result.message());
+            }
+        }
+
+        if (sold > 0) {
+            player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Sale complete: " + sold
+                    + " item(s) sold for $" + earned.toPlainString() + ".");
+        } else {
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "No items were sold. Your items have been returned.");
+        }
+        for (String failure : failures) {
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + failure);
+        }
+    }
+
+    private void returnSellItems(Player player, Inventory inventory) {
+        List<ItemStack> staged = new ArrayList<>();
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item == null || item.getType().isAir()) continue;
+            staged.add(item.clone());
+            inventory.setItem(slot, null);
+        }
+        returnSellItems(player, staged);
+    }
+
+    private void returnSellItems(Player player, List<ItemStack> staged) {
+        for (ItemStack item : staged) {
+            if (item == null || item.getType().isAir()) continue;
+            Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item.clone());
+            for (ItemStack leftover : leftovers.values()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+                if (player.isOnline()) {
+                    player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                            + "Some returned items were dropped nearby because your inventory is full.");
+                }
+            }
+        }
+    }
+
     private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
         List<String> categories = shop.categories();
         Inventory inventory = createInventory(MenuPage.SHOP, 0, legacy(NamedTextColor.DARK_GREEN, "") + "Platinum Marketplace", 54);
-        Material[] icons = {Material.GRASS_BLOCK, Material.COOKED_BEEF, Material.DIAMOND,
-                Material.IRON_SWORD, Material.REDSTONE, Material.ENDER_PEARL, Material.NETHERRACK,
-                Material.SPAWNER};
         for (int index = 0; index < categories.size() && index < MARKET_CATEGORY_SLOTS.length; index++) {
             String category = categories.get(index);
             inventory.setItem(MARKET_CATEGORY_SLOTS[index], button(
-                    index < icons.length ? icons[index] : Material.CHEST,
+                    marketCategoryIcon(category),
                     legacy(NamedTextColor.GREEN, "") + marketCategoryName(category),
                     legacy(NamedTextColor.GRAY, "").toString() + shop.products(category).size() + " products",
                     legacy(NamedTextColor.YELLOW, "") + "Click to browse"));
@@ -3650,6 +3910,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to PlatinumBridge."));
         player.openInventory(inventory);
+    }
+
+    private Material marketCategoryIcon(String category) {
+        return switch (category.toLowerCase(java.util.Locale.ROOT)) {
+            case "blocks" -> Material.GRASS_BLOCK;
+            case "food" -> Material.COOKED_BEEF;
+            case "ores" -> Material.DIAMOND;
+            case "weapons" -> Material.IRON_SWORD;
+            case "redstone" -> Material.REDSTONE;
+            case "misc" -> Material.CHEST;
+            case "nether" -> Material.NETHERRACK;
+            case "spawners" -> Material.SPAWNER;
+            default -> Material.BARREL;
+        };
     }
 
     private String marketCategoryName(String category) {
@@ -3690,7 +3964,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         String category = categories.get(categoryIndex);
-        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(category);
+        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(category).stream()
+                .sorted(java.util.Comparator.comparing(
+                        com.platinum.core.shop.ShopService.ShopProduct::name,
+                        String.CASE_INSENSITIVE_ORDER))
+                .toList();
         int pageCount = Math.max(1, (products.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
         int safePage = Math.max(0, Math.min(page, pageCount - 1));
         Inventory inventory = createInventory(MenuPage.SHOP_CATEGORY, categoryIndex * 1000 + safePage,
@@ -3821,7 +4099,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
