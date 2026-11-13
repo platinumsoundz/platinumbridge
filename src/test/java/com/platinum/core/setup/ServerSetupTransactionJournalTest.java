@@ -111,6 +111,38 @@ class ServerSetupTransactionJournalTest {
     }
 
     @Test
+    void journalRejectsPostCapturePhasesWithoutBackupEvidence() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ServerSetupTransactionJournal.Record(
+                        1_800_000_000_000L,
+                        UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+                        ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED,
+                        "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
+                        "", "", "write attempted without backup"));
+    }
+
+    @Test
+    void journalRejectsChangesToTransactionIdentityOrVerifiedBackup() throws Exception {
+        var journal = new ServerSetupTransactionJournal(directory.resolve("immutable.journal"));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.CAPTURED));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED, 1_800_000_000_000L + 1));
+        var changedPlan = new ServerSetupTransactionJournal.Record(
+                1_800_000_000_000L + 2,
+                UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+                ServerSetupTransactionCoordinator.Phase.PREFLIGHTED,
+                "owner-uuid", "e".repeat(64), SNAPSHOT, ORIGINAL, CANDIDATE,
+                "setup-config-1.backup", ORIGINAL, "changed plan");
+        assertThrows(java.io.IOException.class, () -> journal.write(changedPlan));
+        var changedBackup = new ServerSetupTransactionJournal.Record(
+                1_800_000_000_000L + 2,
+                UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+                ServerSetupTransactionCoordinator.Phase.PREFLIGHTED,
+                "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
+                "setup-config-2.backup", "f".repeat(64), "changed backup");
+        assertThrows(java.io.IOException.class, () -> journal.write(changedBackup));
+    }
+
+    @Test
     void malformedOrTruncatedJournalFailsClosed() throws Exception {
         Path file = directory.resolve("broken.journal");
         Files.write(file, new byte[] { 0x50, 0x42, 0x54 });
