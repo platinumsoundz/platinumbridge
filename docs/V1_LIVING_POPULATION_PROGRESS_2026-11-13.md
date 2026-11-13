@@ -149,7 +149,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Next work
 
-1. Finish LP-03 by adding an efficient loaded-entity index and a safely gated scheduler for both movement coordinators. Paper Mannequin still has no public pathfinder; the adapter is local physics steering, not full navigation. Add obstacle detours only if they can remain within the same loaded-chunk and protection constraints.
+1. Finish LP-03 by addressing the remaining Paper Mannequin navigation limitation and final acceptance. The current movement adapter is conservative local physics steering, not full pathfinding; add obstacle detours only if they remain within loaded-chunk and protection constraints.
 2. Finish LP-04 by closing the remaining world-chunk/life-state commit window with an explicit durable spawn receipt or manual-review protocol, then add startup/chunk-load reconciliation and a safely gated runtime task.
 3. Continue LP-05 with a journalled resource extraction/loot transfer that cannot duplicate or lose blocks/items across crashes. Do not enable direct block breaking or death drops before that transaction is complete.
 4. Finish CP-02 by wiring actual rescue/recruitment gameplay events to the trusted evidence authority, then add a read-only purchase receipt/history view. Marketplace remains disabled until an owner explicitly enables it and configures prices.
