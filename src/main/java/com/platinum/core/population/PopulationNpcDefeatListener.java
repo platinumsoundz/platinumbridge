@@ -30,7 +30,7 @@ public final class PopulationNpcDefeatListener implements Listener {
         this.lifeStates = Objects.requireNonNull(lifeStates, "lifeStates");
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPopulationNpcDeath(EntityDeathEvent event) {
         Entity entity = event.getEntity();
         if (!(entity instanceof Mannequin) || !entities.isPopulationNpc(entity)) return;
