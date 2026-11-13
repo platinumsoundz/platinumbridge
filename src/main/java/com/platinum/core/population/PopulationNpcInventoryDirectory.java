@@ -54,6 +54,9 @@ public final class PopulationNpcInventoryDirectory {
         requireLoaded();
         Objects.requireNonNull(npcId, "npcId");
         if (npcs.find(npcId).isEmpty()) throw new IllegalArgumentException("Cannot store inventory for an unknown NPC.");
+        if (items.size() != PopulationNpcEquipmentAdapter.TOTAL_SLOTS) {
+            throw new IllegalArgumentException("NPC inventory snapshots must contain exactly 42 carried/equipment slots.");
+        }
         PopulationNpcInventoryRecord record = PopulationNpcInventoryRecord.fromItems(
                 npcId, nowEpochMillis, Objects.requireNonNull(items, "items"));
         Map<UUID, PopulationNpcInventoryRecord> next = new LinkedHashMap<>(inventories);
