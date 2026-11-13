@@ -41,6 +41,8 @@ import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -237,28 +239,59 @@ public final class SpawnVillageService implements Listener {
         audit(actor,"spawn_village.spawn.set","spawn","SUCCESS",l.toString());
         return new Result(true,"Server spawn saved at your current location.",0);
     }
+    private SpawnMode configuredSpawnMode(){
+        return SpawnMode.fromConfig(plugin.getConfig().getString("core.spawn-village.mode","WORLD_SPAWN"));
+    }
+
+    private Location configuredArrival(Player player){
+        if(player==null)return null;
+        SpawnMode mode=configuredSpawnMode();
+        if(!mode.usesConfiguredLocation())return null;
+        String path="core.spawn-village.spawn-location.";
+        String worldName=plugin.getConfig().getString(path+"world","");
+        if(!SpawnVillageSafetyRules.hasConfiguredSpawn(worldName,plugin.getConfig().contains(path+"x")))return null;
+        World world=Bukkit.getWorld(worldName);
+        if(world==null)return null;
+        Location target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
+                plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
+                (float)plugin.getConfig().getDouble(path+"pitch"));
+        return safeSpawnLocation(target)?target:null;
+    }
+
     public boolean teleportToSpawn(Player player){
         if(player==null||!enabled())return false;
-        SpawnMode mode=SpawnMode.fromConfig(plugin.getConfig().getString("core.spawn-village.mode","WORLD_SPAWN"));
-        Location target;
-        if(mode.usesConfiguredLocation()){
-            String path="core.spawn-village.spawn-location.";
-            String worldName=plugin.getConfig().getString(path+"world","");
-            if(!SpawnVillageSafetyRules.hasConfiguredSpawn(worldName,plugin.getConfig().contains(path+"x")))return false;
-            World world=Bukkit.getWorld(worldName);
-            if(world==null)return false;
-            target=new Location(world,plugin.getConfig().getDouble(path+"x"),plugin.getConfig().getDouble(path+"y"),
-                    plugin.getConfig().getDouble(path+"z"),(float)plugin.getConfig().getDouble(path+"yaw"),
-                    (float)plugin.getConfig().getDouble(path+"pitch"));
-        }else{
-            target=player.getWorld().getSpawnLocation();
-        }
+        SpawnMode mode=configuredSpawnMode();
+        Location target=mode.usesConfiguredLocation()?configuredArrival(player):player.getWorld().getSpawnLocation();
         if(!safeSpawnLocation(target))return false;
         String message=mode==SpawnMode.VILLAGE_HUB
                 ?"§aYou arrived at the Platinum Survival hub."
                 :"§aYou arrived at the server spawn.";
         return plugin.getTeleportCountdownService().begin(player, target,
                 message, () -> safeSpawnLocation(target), null);
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR)
+    public void onFirstJoin(PlayerJoinEvent event){
+        Player player=event.getPlayer();
+        if(player.hasPlayedBefore()||!configuredSpawnMode().usesConfiguredLocation())return;
+        Bukkit.getScheduler().runTask(plugin,()->{
+            if(!player.isOnline())return;
+            Location target=configuredArrival(player);
+            if(target==null)return; // Keep the vanilla first-join location if the custom point is unavailable.
+            if(player.teleport(target)){
+                player.sendMessage(configuredSpawnMode()==SpawnMode.VILLAGE_HUB
+                        ?"§aWelcome! You have arrived at the Platinum Survival hub."
+                        :"§aWelcome! You have arrived at the server spawn.");
+            }
+        });
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void onRespawn(PlayerRespawnEvent event){
+        if(!configuredSpawnMode().usesConfiguredLocation())return;
+        Location target=configuredArrival(event.getPlayer());
+        if(target!=null)event.setRespawnLocation(target);
+        // An unavailable custom destination leaves Bukkit's original respawn point untouched.
     }
 
     private boolean safeSpawnLocation(Location location){
