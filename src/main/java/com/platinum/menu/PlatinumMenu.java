@@ -3824,14 +3824,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(slot, null);
         }
         if (quantities.isEmpty()) {
-            for (ItemStack stack : staged) {
-                Map<Integer, ItemStack> leftovers = inventory.addItem(stack);
-                for (ItemStack leftover : leftovers.values()) {
-                    player.getWorld().dropItemNaturally(player.getLocation(), leftover);
-                }
-            }
-            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "There are no eligible items to sell.");
-            refreshSellInventory(player, inventory);
+            returnSellItems(player, staged);
+            player.closeInventory();
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                    + "There are no eligible items to sell. Your items have been returned.");
             return;
         }
 
