@@ -61,7 +61,12 @@ public final class TombstonePlacementPlanner {
             return false;
         }
         // Keep the new chest independent; double-chest holders complicate
-        // ownership and hopper protection boundaries.
+        // ownership and hopper protection boundaries. Do not inspect an
+        // adjacent block unless its chunk is already loaded.
+        if (!world.isChunkLoaded((x + 1) >> 4, z >> 4)
+                || !world.isChunkLoaded((x - 1) >> 4, z >> 4)
+                || !world.isChunkLoaded(x >> 4, (z + 1) >> 4)
+                || !world.isChunkLoaded(x >> 4, (z - 1) >> 4)) return false;
         return target.getRelative(1, 0, 0).getType() != Material.CHEST
                 && target.getRelative(-1, 0, 0).getType() != Material.CHEST
                 && target.getRelative(0, 0, 1).getType() != Material.CHEST
