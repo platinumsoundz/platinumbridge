@@ -316,8 +316,10 @@ public final class ServerSetupTransactionExecutor {
             ServerSetupTransactionCoordinator.Phase next,
             String detail, Path backupFile,
             ServerSetupConfigBackupStore.Backup backup) {
-        String name = backupFile == null ? "" : backupFile.getFileName().toString();
-        String digest = backup == null ? "" : backup.sha256();
+        String name = next == ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED && backupFile != null
+                ? backupFile.getFileName().toString() : "";
+        String digest = next == ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED && backup != null
+                ? backup.sha256() : "";
         long timestamp = Math.max(System.currentTimeMillis(), current.updatedAtEpochMillis() + 1);
         return ServerSetupTransactionCoordinator.advance(current, next, timestamp,
                 compact(detail), name, digest);
@@ -408,6 +410,9 @@ public final class ServerSetupTransactionExecutor {
                             },
                             () -> readRuntimeSnapshot(original.snapshot()));
             if (recovery.fullyRecovered()) {
+                // The earlier RELOAD_ATTEMPTED journal write failed. Persist the
+                // rollback phase now before recording the verified terminal result.
+                writeJournal(state, candidateSha, backupFile, backup);
                 state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
                         "Rolled back after journal update failure: " + safeMessage(journalFailure),
                         backupFile, backup);
