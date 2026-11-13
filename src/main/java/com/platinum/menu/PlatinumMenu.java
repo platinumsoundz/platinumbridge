@@ -29,6 +29,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -83,6 +84,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private final Platinum plugin;
     private final NamespacedKey menuItemKey;
     private final NamespacedKey menuItemValue;
+    private final java.util.Set<UUID> pendingShopSearch = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public PlatinumMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -98,6 +100,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         openPlayerMenu(player);
         return true;
+    }
+
+    @EventHandler
+    public void onShopSearchChat(AsyncPlayerChatEvent event) {
+        Player player = event.getPlayer();
+        if (!pendingShopSearch.remove(player.getUniqueId())) return;
+        event.setCancelled(true);
+        String query = event.getMessage() == null ? "" : event.getMessage().trim();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            if (query.isBlank() || query.equalsIgnoreCase("cancel")) {
+                openShop(player);
+            } else {
+                openShopSearchResults(player, query, 0);
+            }
+        });
     }
 
     @EventHandler
@@ -302,6 +320,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MARKETPLACE_CONFIRM -> handleMarketplaceConfirm(player, holder.payload, slot);
             case SHOP -> handleShopCategoryClick(player, slot);
             case SHOP_CATEGORY -> handleShopProductClick(player, holder.pageIndex, slot, event.getClick().isRightClick());
+            case SHOP_SEARCH_RESULTS -> handleShopSearchClick(player, holder.pageIndex, holder.payload, slot, event.getClick().isRightClick());
             case SELL_INVENTORY -> { /* handled before the normal menu click lock */ }
         }
     }
@@ -3901,6 +3920,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(13, button(Material.BARREL, legacy(NamedTextColor.GREEN, "") + "Marketplace Catalogue",
                     "No products are configured yet."));
         }
+        inventory.setItem(4, button(Material.COMPASS, legacy(NamedTextColor.AQUA, "") + "Search the Shop",
+                "Find an item by name, material or category.",
+                "Click and type your search in chat."));
         inventory.setItem(MARKET_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
                 "Return to Economy & Trading."));
         player.openInventory(inventory);
@@ -3939,6 +3961,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openEconomyCategory(player);
             return;
         }
+        if (slot == 4) {
+            pendingShopSearch.add(player.getUniqueId());
+            player.closeInventory();
+            player.sendMessage(legacy(NamedTextColor.AQUA, "")
+                    + "Type an item name, material or category to search the shop. Type 'cancel' to return.");
+            return;
+        }
         var shop = plugin.getShopModule().service();
         List<String> categories = shop.categories();
         for (int index = 0; index < MARKET_CATEGORY_SLOTS.length && index < categories.size(); index++) {
@@ -3946,6 +3975,103 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 openShopCategory(player, index, 0);
                 return;
             }
+        }
+    }
+
+    private void openShopSearchResults(Player player, String rawQuery, int page) {
+        String query = rawQuery == null ? "" : rawQuery.trim();
+        if (query.length() > 64) query = query.substring(0, 64);
+        String normalized = query.toLowerCase(java.util.Locale.ROOT);
+        var shop = plugin.getShopModule().service();
+        List<com.platinum.core.shop.ShopService.ShopProduct> matches = shop.products().stream()
+                .filter(product -> product.name().toLowerCase(java.util.Locale.ROOT).contains(normalized)
+                        || product.material().name().toLowerCase(java.util.Locale.ROOT).contains(normalized)
+                        || product.id().toLowerCase(java.util.Locale.ROOT).contains(normalized)
+                        || product.category().toLowerCase(java.util.Locale.ROOT).contains(normalized))
+                .sorted(java.util.Comparator.comparing(
+                        com.platinum.core.shop.ShopService.ShopProduct::name,
+                        String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        int pageCount = Math.max(1, (matches.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
+        int safePage = Math.max(0, Math.min(page, pageCount - 1));
+        Inventory inventory = createInventory(MenuPage.SHOP_SEARCH_RESULTS, safePage,
+                legacy(NamedTextColor.DARK_GREEN, "") + "Shop Search • " + query
+                        + " • " + (safePage + 1) + "/" + pageCount, 54, query);
+        inventory.setItem(4, button(Material.COMPASS,
+                legacy(NamedTextColor.AQUA, "") + "Search: " + query,
+                matches.size() + " matching product(s).",
+                "Search includes item names, materials and categories."));
+        int start = safePage * MARKET_PRODUCT_SLOTS.length;
+        for (int index = 0; index < MARKET_PRODUCT_SLOTS.length && start + index < matches.size(); index++) {
+            var product = matches.get(start + index);
+            inventory.setItem(MARKET_PRODUCT_SLOTS[index], button(product.material(),
+                    legacy(NamedTextColor.GREEN, "") + product.name(),
+                    legacy(NamedTextColor.GRAY, "") + "Category: " + marketCategoryName(product.category()),
+                    legacy(NamedTextColor.GRAY, "") + "Buy: " + product.price().toPlainString(),
+                    product.sellPrice().signum() > 0
+                            ? legacy(NamedTextColor.GRAY, "") + "Sell bundle: " + product.sellPrice().toPlainString()
+                            : legacy(NamedTextColor.DARK_GRAY, "") + "Selling disabled",
+                    legacy(NamedTextColor.YELLOW, "") + "Left-click: buy",
+                    legacy(NamedTextColor.YELLOW, "") + "Right-click: sell one bundle"));
+        }
+        if (matches.isEmpty()) {
+            inventory.setItem(22, button(Material.BARRIER,
+                    legacy(NamedTextColor.YELLOW, "") + "No matching items",
+                    "Try a shorter name or a material name."));
+        }
+        if (safePage > 0) inventory.setItem(MARKET_PREVIOUS_SLOT,
+                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
+        if (safePage + 1 < pageCount) inventory.setItem(MARKET_NEXT_SLOT,
+                button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next Page"));
+        inventory.setItem(MARKET_BACK_SLOT, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back to Shop Categories"));
+        player.openInventory(inventory);
+    }
+
+    private void handleShopSearchClick(Player player, int page, String query, int slot, boolean sell) {
+        if (slot == MARKET_BACK_SLOT) {
+            openShop(player);
+            return;
+        }
+        var shop = plugin.getShopModule().service();
+        String normalized = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+        List<com.platinum.core.shop.ShopService.ShopProduct> matches = shop.products().stream()
+                .filter(product -> product.name().toLowerCase(java.util.Locale.ROOT).contains(normalized)
+                        || product.material().name().toLowerCase(java.util.Locale.ROOT).contains(normalized)
+                        || product.id().toLowerCase(java.util.Locale.ROOT).contains(normalized)
+                        || product.category().toLowerCase(java.util.Locale.ROOT).contains(normalized))
+                .sorted(java.util.Comparator.comparing(
+                        com.platinum.core.shop.ShopService.ShopProduct::name,
+                        String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        int pageCount = Math.max(1, (matches.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
+        if (slot == MARKET_PREVIOUS_SLOT) {
+            openShopSearchResults(player, query, Math.max(0, page - 1));
+            return;
+        }
+        if (slot == MARKET_NEXT_SLOT) {
+            openShopSearchResults(player, query, Math.min(pageCount - 1, page + 1));
+            return;
+        }
+        int start = page * MARKET_PRODUCT_SLOTS.length;
+        for (int index = 0; index < MARKET_PRODUCT_SLOTS.length; index++) {
+            int productIndex = start + index;
+            if (MARKET_PRODUCT_SLOTS[index] != slot || productIndex >= matches.size()) continue;
+            var product = matches.get(productIndex);
+            if (sell) {
+                var result = shop.sell(player, product.id());
+                player.sendMessage(result.successful()
+                        ? legacy(NamedTextColor.GREEN, "") + result.message()
+                        : legacy(NamedTextColor.RED, "") + result.message());
+            } else {
+                var result = shop.purchase(player, product.id());
+                player.sendMessage(result.status() == com.platinum.core.shop.ShopService.Status.PENDING_DELIVERY
+                        ? legacy(NamedTextColor.YELLOW, "") + result.message()
+                        : result.successful() ? legacy(NamedTextColor.GREEN, "") + result.message()
+                        : legacy(NamedTextColor.RED, "") + result.message());
+            }
+            openShopSearchResults(player, query, page);
+            return;
         }
     }
 
@@ -4093,7 +4219,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
