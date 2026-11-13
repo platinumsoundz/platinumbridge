@@ -105,6 +105,22 @@ public final class PopulationModule implements PlatinumModule {
 
 
 
+
+    public PopulationDiagnosticsSnapshot diagnosticsSnapshot(long currentTick) {
+        if (directory == null || behaviourDirectory == null || lifeDirectory == null
+                || inventoryDirectory == null || tickBudget == null || featureFlags == null) {
+            throw new IllegalStateException("Population diagnostics are not initialized.");
+        }
+        long pending = lifeDirectory.snapshot().values().stream()
+                .filter(state -> state.status() == PopulationNpcLifeState.Status.RESPAWN_PENDING).count();
+        long review = lifeDirectory.snapshot().values().stream()
+                .filter(state -> state.status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW).count();
+        return new PopulationDiagnosticsSnapshot(directory.size(),
+                behaviourDirectory.schedules().size(), behaviourDirectory.patrolGroups().size(),
+                inventoryDirectory.snapshot().size(), Math.toIntExact(pending), Math.toIntExact(review),
+                tickBudget.remaining(currentTick), featureFlags);
+    }
+
     public PopulationFeatureFlags featureFlags() {
         if (featureFlags == null) throw new IllegalStateException("Population feature flags are not initialized.");
         return featureFlags;
