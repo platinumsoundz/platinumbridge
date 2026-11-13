@@ -52,6 +52,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class AdventureModule implements PlatinumModule, Listener {
     private static final Set<String> ACTIVITY_TARGETS = Set.of("ZOMBIE", "SKELETON", "SPIDER", "CREEPER", "DROWNED");
     private Platinum plugin;
+    private ModuleContext moduleContext;
     private NamespacedKey petKey;
     private NamespacedKey petOwnerKey;
     private NamespacedKey petInstanceKey;
@@ -71,30 +72,72 @@ public final class AdventureModule implements PlatinumModule, Listener {
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles"); }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.core", "core.adventure.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.bestiary", "core.adventure.bestiary.enabled", java.util.List.of("adventure.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.pets", "core.adventure.pets.enabled", java.util.List.of("adventure.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.pets.marketplace", "core.adventure.pets.marketplace.enabled",
+                        java.util.List.of("adventure.pets"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.pets.progression", "core.adventure.pets.progression.enabled",
+                        java.util.List.of("adventure.pets"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.pets.stable", "core.adventure.pets.stable.enabled",
+                        java.util.List.of("adventure.pets"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.exploration", "core.adventure.exploration.enabled",
+                        java.util.List.of("adventure.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "adventure.activities", "core.adventure.activities.enabled",
+                        java.util.List.of("adventure.core"), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         plugin = (Platinum) context.plugin();
         petKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion");
         petOwnerKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion_owner");
         petInstanceKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion_instance");
         petRecoveryHealthKey = com.platinum.core.persistence.PersistentDataKeys.key("platinum_companion_recovery_health");
+
+        boolean petsEnabled = context.isFeatureEnabled("adventure.pets");
+        boolean marketplaceEnabled = context.isFeatureEnabled("adventure.pets.marketplace");
+        boolean activitiesEnabled = context.isFeatureEnabled("adventure.activities");
+        boolean anyGameplayEnabled = context.isFeatureEnabled("adventure.bestiary")
+                || petsEnabled || context.isFeatureEnabled("adventure.exploration") || activitiesEnabled;
+        if (!anyGameplayEnabled) return;
+
         context.registerListener(this);
-        companionCatalogueMenu = new CompanionCatalogueMenu(plugin);
-        companionEvidenceAuthority = new CompanionAcquisitionEvidenceAuthority(this::save);
-        companionRescueEncounters = new CompanionRescueEncounterService();
-        companionAcquisitionService = new CompanionAcquisitionService(
-                new ProfileCompanionAcquisitionVerifier(companionEvidenceAuthority::verify), this::save);
-        try {
-            companionMarketplaceService = new CompanionMarketplaceService(
-                    new CompanionPurchaseJournal(plugin), this::save);
-        } catch (IOException failure) {
-            companionMarketplaceService = null;
-            plugin.getLogger().severe("Companion marketplace disabled: purchase journal could not be opened safely: "
-                    + failure.getMessage());
+        if (petsEnabled) {
+            companionCatalogueMenu = new CompanionCatalogueMenu(plugin);
+            companionEvidenceAuthority = new CompanionAcquisitionEvidenceAuthority(this::save);
+            companionRescueEncounters = new CompanionRescueEncounterService();
+            companionAcquisitionService = new CompanionAcquisitionService(
+                    new ProfileCompanionAcquisitionVerifier(companionEvidenceAuthority::verify), this::save);
+            context.registerListener(companionCatalogueMenu);
         }
-        context.registerListener(companionCatalogueMenu);
-        nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
-        context.runTaskTimer(this::tickActivity, 1200L, 1200L);
-        context.runTaskTimer(this::recoverDueCompanions, 100L, 100L);
+        if (marketplaceEnabled) {
+            try {
+                companionMarketplaceService = new CompanionMarketplaceService(
+                        new CompanionPurchaseJournal(plugin), this::save);
+            } catch (IOException failure) {
+                companionMarketplaceService = null;
+                plugin.getLogger().severe("Companion marketplace disabled: purchase journal could not be opened safely: "
+                        + failure.getMessage());
+            }
+        }
+        if (activitiesEnabled) {
+            nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
+            context.runTaskTimer(this::tickActivity, 1200L, 1200L);
+        }
+        if (petsEnabled) context.runTaskTimer(this::recoverDueCompanions, 100L, 100L);
     }
 
     @Override
@@ -103,6 +146,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         activeActivityToken = 0L;
         activeActivityEndsAt = 0L;
         companionCatalogueMenu = null;
+        moduleContext = null;
         companionAcquisitionService = null;
         companionEvidenceAuthority = null;
         companionMarketplaceService = null;
@@ -124,7 +168,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         CompanionCatalogueEntry base = CompanionCatalogue.find(catalogueId).orElse(null);
         if (base == null) return null;
         if (companionMarketplaceService == null || plugin.getEconomyModule() == null
-                || !plugin.getConfig().getBoolean("core.adventure.pets.marketplace.enabled", false)) {
+                || !enabled("pets.marketplace.enabled")) {
             return base.withMarketplacePrice(-1L);
         }
         long price = plugin.getConfig().getLong(
@@ -1496,8 +1540,17 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
     private boolean enabled(String feature) {
-        return plugin.getConfig().getBoolean("core.adventure.enabled", false)
-                && plugin.getConfig().getBoolean("core.adventure." + feature, false);
+        if (moduleContext == null) return false;
+        return switch (feature) {
+            case "bestiary.enabled" -> moduleContext.isFeatureEnabled("adventure.bestiary");
+            case "pets.enabled" -> moduleContext.isFeatureEnabled("adventure.pets");
+            case "pets.marketplace.enabled" -> moduleContext.isFeatureEnabled("adventure.pets.marketplace");
+            case "pets.progression.enabled" -> moduleContext.isFeatureEnabled("adventure.pets.progression");
+            case "pets.stable.enabled" -> moduleContext.isFeatureEnabled("adventure.pets.stable");
+            case "exploration.enabled" -> moduleContext.isFeatureEnabled("adventure.exploration");
+            case "activities.enabled" -> moduleContext.isFeatureEnabled("adventure.activities");
+            default -> false;
+        };
     }
 
     private PlayerProfile profile(Player player) { return profile(player.getUniqueId()); }
