@@ -163,6 +163,10 @@ core:
       enabled: false
     tree-felling:
       enabled: false
+  shop:
+    catalogue:
+      # Products left in the generic "misc" category are sorted by material type.
+      auto-categorize-misc: true
   equipment:
     armor-set-bonuses:
       # Vanilla armour already has mitigation; additional set bonuses are deliberately off until balanced.
