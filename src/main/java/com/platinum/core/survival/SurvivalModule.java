@@ -318,7 +318,7 @@ public final class SurvivalModule implements PlatinumModule {
         for (NamespacedKey key : registeredRecipes) Bukkit.removeRecipe(key);
         registeredRecipes.clear();
         if (isFeatureEnabled("injuries")
-                && moduleContext.plugin().getConfig().getBoolean("core.survival.medical-recipes.enabled", true)) {
+                && moduleContext.isFeatureEnabled("survival.medical-recipes")) {
             registerMedicalRecipes(moduleContext);
         }
     }
@@ -1239,8 +1239,7 @@ public final class SurvivalModule implements PlatinumModule {
                 }
             }
         }
-        if (context.plugin().getConfig().getBoolean(
-                "core.survival.event-director.enabled", false)) {
+        if (eventDirectorEnabled()) {
             processEventDirector(context, now);
         } else {
             cleanupAllEventMobs();
@@ -2118,7 +2117,7 @@ public final class SurvivalModule implements PlatinumModule {
                         EventDirectorService.Snapshot owner = eventDirector.get(UUID.fromString(ownerText));
                         keep = owner.status() == EventDirectorService.Status.ACTIVE
                                 && owner.plan().kind() == EventDirectorService.Kind.SUPPLY_DROP
-                                && moduleContext.plugin().getConfig().getBoolean("core.survival.event-director.enabled", false)
+                                && eventDirectorEnabled()
                                 && isFeatureEnabled("world-events")
                                 && moduleContext.plugin().getConfig().getBoolean("core.survival.event-types.supply-drop", false);
                     } catch (IllegalArgumentException ignored) { }
