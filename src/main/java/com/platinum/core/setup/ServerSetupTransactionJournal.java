@@ -63,7 +63,8 @@ public final class ServerSetupTransactionJournal {
                     if (!sameTransaction) {
                         boolean previousClosed = (previous.phase() == ServerSetupTransactionCoordinator.Phase.VERIFIED
                                 || previous.phase() == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
-                                || previous.phase() == ServerSetupTransactionCoordinator.Phase.FAILED)
+                                || previous.phase() == ServerSetupTransactionCoordinator.Phase.FAILED
+                                || previous.phase() == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED)
                                 && previous.detail().startsWith("AUDIT_RECORDED:");
                         if (!previousClosed || record.phase() != ServerSetupTransactionCoordinator.Phase.CAPTURED) {
                             throw new IOException("A prior setup transaction is not safely closed; journal replacement refused");
@@ -164,7 +165,7 @@ public final class ServerSetupTransactionJournal {
             return RecoveryAssessment.MANUAL_REVIEW;
         }
         return switch (record.phase()) {
-            case VERIFIED, ROLLED_BACK, FAILED -> record.detail().startsWith("AUDIT_RECORDED:")
+            case WRITE_NOT_APPLIED, VERIFIED, ROLLED_BACK, FAILED -> record.detail().startsWith("AUDIT_RECORDED:")
                     ? RecoveryAssessment.TERMINAL : RecoveryAssessment.MANUAL_REVIEW;
             case RECOVERY_FAILED -> RecoveryAssessment.MANUAL_REVIEW;
             case CAPTURED, BACKUP_VERIFIED, PREFLIGHTED -> liveSha256.equals(record.originalSha256())
@@ -183,7 +184,7 @@ public final class ServerSetupTransactionJournal {
 
     public static boolean backupRequired(ServerSetupTransactionCoordinator.Phase phase) {
         return switch (Objects.requireNonNull(phase, "phase")) {
-            case BACKUP_VERIFIED, PREFLIGHTED, WRITE_ATTEMPTED, RELOAD_ATTEMPTED,
+            case BACKUP_VERIFIED, PREFLIGHTED, WRITE_ATTEMPTED, WRITE_NOT_APPLIED, RELOAD_ATTEMPTED,
                     VERIFIED, ROLLBACK_ATTEMPTED, ROLLED_BACK, RECOVERY_FAILED -> true;
             case CAPTURED, FAILED -> false;
         };
@@ -193,6 +194,7 @@ public final class ServerSetupTransactionJournal {
         return phase == ServerSetupTransactionCoordinator.Phase.VERIFIED
                 || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
                 || phase == ServerSetupTransactionCoordinator.Phase.FAILED
+                || phase == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED
                 || phase == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
     }
 
@@ -207,7 +209,7 @@ public final class ServerSetupTransactionJournal {
                     || next == ServerSetupTransactionCoordinator.Phase.FAILED;
             case WRITE_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED
                     || next == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
-                    || next == ServerSetupTransactionCoordinator.Phase.FAILED
+                    || next == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED
                     || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
             case RELOAD_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.VERIFIED
                     || next == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
