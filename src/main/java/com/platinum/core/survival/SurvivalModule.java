@@ -1618,7 +1618,7 @@ public final class SurvivalModule implements PlatinumModule {
         String owner = playerId.toString();
         long[] elapsed = {0L};
         BukkitTask[] taskRef = new BukkitTask[1];
-        taskRef[0] = Bukkit.getScheduler().runTaskTimer(moduleContext.plugin(), () -> {
+        taskRef[0] = moduleContext.runTaskTimer(() -> {
             if (!player.isOnline() || !player.getWorld().getUID().equals(stationWorld)
                     || player.getLocation().distanceSquared(station.getLocation().add(0.5, 0.5, 0.5)) > 4.0D) {
                 cancelMedicalStationTreatment(playerId, "Treatment cancelled because you moved away.");
