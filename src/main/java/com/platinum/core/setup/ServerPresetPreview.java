@@ -79,7 +79,7 @@ public record ServerPresetPreview(
     }
 
     public record FeatureStatus(String featureId, String ownerModuleId,
-                                FeatureRegistry.State state, String reason) {
+                                FeatureRegistry.State state, String reason, List<String> dependencies) {
         public FeatureStatus {
             featureId = requireText(featureId, "featureId");
             ownerModuleId = requireText(ownerModuleId, "ownerModuleId");
