@@ -84,7 +84,7 @@ public final class PlayerProfileModule implements PlatinumModule {
         String notice = null;
         if (result.newlyCreated() && !profile.isOnboardingStepComplete("welcome.message-shown")) {
             profile.completeOnboardingStep("welcome.message-shown", now);
-            notice = "§bWelcome to Platinum! §fYour profile is ready. Open §e/platinum§f for the menu or §e/platinum onboarding§f for the optional quick start." ;
+            notice = "§bWelcome to Platinum! §fYour profile is ready. Open §e/platinum§f for the menu or §e/platinum onboarding§f for the optional quick start.";
         } else if (result.recoveredFromBackup()
                 && !profile.isOnboardingStepComplete("recovery.backup-notice-shown")) {
             profile.completeOnboardingStep("recovery.backup-notice-shown", now);
