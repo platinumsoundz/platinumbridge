@@ -21,8 +21,10 @@ class MessageCatalogTest {
     void interpolatesOnlyNamedPlaceholdersAndBoundsReplacementValues() {
         assertEquals("Switch to World", MessageCatalog.interpolate(
                 "Switch to {category}", Map.of("category", "World")));
-        assertEquals("Hello ", MessageCatalog.interpolate(
-                "Hello {player}", Map.of("player", "A".repeat(300))).substring(0, 6));
+        String rendered = MessageCatalog.interpolate(
+                "Hello {player}", Map.of("player", "A".repeat(300)));
+        assertEquals(262, rendered.length());
+        assertTrue(rendered.startsWith("Hello "));
         assertEquals("Keep {bad-key}", MessageCatalog.interpolate(
                 "Keep {bad-key}", Map.of("bad-key", "changed")));
     }
