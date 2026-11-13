@@ -36,10 +36,27 @@ public final class ForgeModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "forge.core", "core.forge.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "forge.upgrade.platinum-sword-temper",
+                        "core.forge.upgrades.platinum_sword_temper.enabled", java.util.List.of("forge.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "forge.upgrade.leather-survival-treatment",
+                        "core.forge.upgrades.leather_survival_treatment.enabled", java.util.List.of("forge.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "forge.upgrade.wooden-pickaxe-reinforcement",
+                        "core.forge.upgrades.wooden_pickaxe_reinforcement.enabled", java.util.List.of("forge.core"), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
         registry = new ForgeUpgradeRegistry();
         transactions = new ForgeTransactionService((com.platinum.Platinum) context.plugin());
-        enabled = context.plugin().getConfig().getBoolean("core.forge.enabled", false);
+        enabled = context.isFeatureEnabled("forge.core");
         ConfigurationSection upgrades = context.plugin().getConfig()
                 .getConfigurationSection("core.forge.upgrades");
         if (upgrades == null) {
@@ -78,7 +95,7 @@ public final class ForgeModule implements PlatinumModule {
                     new BigDecimal(section.getString("currency-cost", "0.00")),
                     section.getLong("experience-cost", 0L),
                     ingredients,
-                    section.getBoolean("enabled", false)
+                    context.isFeatureEnabled("forge.upgrade." + id.replace('_', '-'))
             );
             registry.register(definition);
         }
