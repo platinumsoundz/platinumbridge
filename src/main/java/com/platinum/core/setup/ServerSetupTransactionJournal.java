@@ -136,7 +136,8 @@ public final class ServerSetupTransactionJournal {
             case VERIFIED, ROLLED_BACK, FAILED -> record.detail().startsWith("AUDIT_RECORDED:")
                     ? RecoveryAssessment.TERMINAL : RecoveryAssessment.MANUAL_REVIEW;
             case RECOVERY_FAILED -> RecoveryAssessment.MANUAL_REVIEW;
-            case CAPTURED, BACKUP_VERIFIED, PREFLIGHTED -> RecoveryAssessment.INTERRUPTED_BEFORE_WRITE;
+            case CAPTURED, BACKUP_VERIFIED, PREFLIGHTED -> liveSha256.equals(record.originalSha256())
+                    ? RecoveryAssessment.INTERRUPTED_BEFORE_WRITE : RecoveryAssessment.MANUAL_REVIEW;
             case WRITE_ATTEMPTED, RELOAD_ATTEMPTED, ROLLBACK_ATTEMPTED -> {
                 if (liveSha256.equals(record.originalSha256())) {
                     yield RecoveryAssessment.ORIGINAL_BYTES_PRESENT;
