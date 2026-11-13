@@ -8,6 +8,7 @@ import com.platinum.core.module.PlatinumModule;
 public final class CharacterBuildModule implements PlatinumModule {
     private final Platinum plugin;
     private CharacterBuildService service;
+    private CharacterStatProvider statProvider;
 
     public CharacterBuildModule(Platinum plugin) { this.plugin = plugin; }
 
@@ -22,6 +23,12 @@ public final class CharacterBuildModule implements PlatinumModule {
         int levelsPerPoint = Math.max(1, Math.min(25,
                 plugin.getConfig().getInt("core.progression.build.levels-per-point", 5)));
         service = new CharacterBuildService(maximumLevel, levelsPerPoint);
+        statProvider = new CharacterStatProvider(service);
+    }
+
+    public CharacterStatProvider statProvider() {
+        if (statProvider == null) throw new IllegalStateException("Character stat provider is not enabled.");
+        return statProvider;
     }
 
     public CharacterBuildService service() {
