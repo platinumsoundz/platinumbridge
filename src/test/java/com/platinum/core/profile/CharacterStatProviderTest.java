@@ -1,0 +1,57 @@
+package com.platinum.core.profile;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CharacterStatProviderTest {
+    @Test
+    void enabledSnapshotUsesOneCanonicalBuildCalculationAndNamedUnits() {
+        var builds = new CharacterBuildService(100, 5);
+        var provider = new CharacterStatProvider(builds);
+        var profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("skills.defense.level", 11L);
+        profile.setLongStatistic("skills.agility.level", 5L);
+        assertTrue(builds.unlock(profile, "endurance") == CharacterBuildService.PurchaseResult.UNLOCKED);
+
+        var snapshot = provider.snapshot(profile, true);
+        assertTrue(snapshot.enabled());
+        assertEquals(6, snapshot.values().size());
+        assertEquals(22.0D, snapshot.valueOrBase("health"));
+        assertEquals(107.0D, snapshot.valueOrBase("stamina"));
+        assertEquals(CharacterStatProvider.Unit.HEARTS,
+                snapshot.find("health").orElseThrow().definition().unit());
+        assertEquals(CharacterStatProvider.Unit.MULTIPLIER,
+                snapshot.find("damage").orElseThrow().definition().unit());
+        assertEquals(2.0D, snapshot.find("health").orElseThrow().bonus());
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.values().clear());
+    }
+
+    @Test
+    void disabledBuildFeatureExposesNoActiveBonusesOrPrestige() {
+        var provider = new CharacterStatProvider(new CharacterBuildService(100, 5));
+        var profile = new PlayerProfile(UUID.randomUUID());
+        profile.setLongStatistic("build.prestige", 9L);
+        profile.setLongStatistic("build.tree.endurance", 1L);
+
+        var snapshot = provider.snapshot(profile, false);
+        assertFalse(snapshot.enabled());
+        assertTrue(snapshot.values().isEmpty());
+        assertEquals(20.0D, snapshot.valueOrBase("health"));
+        assertEquals(1.0D, snapshot.valueOrBase("damage"));
+        assertEquals(0, snapshot.prestige());
+    }
+
+    @Test
+    void providerRejectsUnknownStatIdsAndNonFiniteValues() {
+        var provider = new CharacterStatProvider(new CharacterBuildService(100, 5));
+        assertThrows(IllegalArgumentException.class,
+                () -> provider.snapshot(new PlayerProfile(UUID.randomUUID()), true).valueOrBase("unknown"));
+        assertThrows(IllegalArgumentException.class, () -> new CharacterStatProvider.Value(
+                new CharacterStatProvider.Definition("health", "Health",
+                        CharacterStatProvider.Unit.HEARTS, 20.0D, "base"),
+                Double.NaN, 0.0D));
+    }
+}
