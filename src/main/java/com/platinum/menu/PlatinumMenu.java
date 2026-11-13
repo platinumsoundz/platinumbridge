@@ -3852,17 +3852,26 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void refreshSellInventory(Player player, Inventory inventory) {
         var shop = plugin.getShopModule().service();
-        java.math.BigDecimal total = java.math.BigDecimal.ZERO;
+        Map<String, Integer> quantities = new java.util.LinkedHashMap<>();
+        Map<String, com.platinum.core.shop.ShopService.ShopProduct> products = new java.util.LinkedHashMap<>();
         int eligible = 0;
         int unsellable = 0;
         for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack == null || stack.getType().isAir()) continue;
-            if (shop.saleProduct(player, stack) == null) unsellable += stack.getAmount();
+            var product = shop.saleProduct(player, stack);
+            if (product == null) unsellable += stack.getAmount();
             else {
                 eligible += stack.getAmount();
-                total = total.add(shop.saleValue(player, stack));
+                quantities.merge(product.id(), stack.getAmount(), Integer::sum);
+                products.putIfAbsent(product.id(), product);
             }
+        }
+        // Quote each product after grouping all staged stacks. This ensures
+        // rounding is identical to the single grouped transaction on confirm.
+        java.math.BigDecimal total = java.math.BigDecimal.ZERO;
+        for (var entry : quantities.entrySet()) {
+            total = total.add(shop.saleValue(products.get(entry.getKey()), entry.getValue()));
         }
         inventory.setItem(4, button(Material.EMERALD,
                 legacy(NamedTextColor.GREEN, "") + "Estimated total: $" + total.toPlainString(),
