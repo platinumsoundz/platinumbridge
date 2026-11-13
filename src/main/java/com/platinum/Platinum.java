@@ -318,6 +318,8 @@ public class Platinum extends JavaPlugin implements Listener {
                         PlatinumCommand platinumCommand = new PlatinumCommand(this);
                         bindCommand("platinum", platinumCommand);
                         bindCommand("population", platinumCommand);
+                        bindCommand("grave", platinumCommand);
+                        bindCommand("tombstones", platinumCommand);
                         bindCommand("atlas", new AtlasCommand(this));
                         org.bukkit.command.PluginCommand menuCommand = getCommand("menu");
                         if (menuCommand != null) {
