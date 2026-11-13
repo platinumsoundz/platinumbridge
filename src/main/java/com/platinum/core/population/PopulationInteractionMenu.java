@@ -43,7 +43,7 @@ public final class PopulationInteractionMenu implements Listener {
         this.npcs = Objects.requireNonNull(npcs, "npcs");
         this.entities = Objects.requireNonNull(entities, "entities");
         this.actions = Objects.requireNonNull(actions, "actions");
-        actionKey = new NamespacedKey(plugin, "population_action_id");
+        actionKey = com.platinum.core.persistence.PersistentDataKeys.key("population_action_id");
     }
 
     @EventHandler(ignoreCancelled = true)
