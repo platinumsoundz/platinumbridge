@@ -28,7 +28,7 @@ public final class SleeveItemFactory {
 
     public SleeveItemFactory(JavaPlugin plugin) {
         Objects.requireNonNull(plugin, "plugin");
-        this.contentIdKey = new NamespacedKey(plugin, "sleeve_content_id");
+        this.contentIdKey = com.platinum.core.persistence.PersistentDataKeys.key("sleeve_content_id");
     }
 
     private static Component legacyComponent(String text) {
