@@ -114,7 +114,7 @@ The existing registry provides atomic feature declaration registration, stable I
 
 ### CORE-06 — permissions and capabilities
 
-Central capability IDs now cover tombstone recovery review, VIP Ender Chest, World Atlas and the seven Living Population permission nodes. Relevant grave/population command gates and VIP/Atlas menu gates use the capability service. Tests for dedicated permission mapping and isolation were authored but not run. NPC action-specific permissions, all commands, menus, listeners and third-party protection adapters still need a full cross-reference.
+Central capability IDs now cover tombstone recovery review, VIP Ender Chest, World Atlas, the seven Living Population base permission nodes and all 29 built-in friendly-NPC action permissions. Grave/population command gates, VIP/Atlas menu gates and the NPC interaction menu use the capability service; unknown action permissions fail closed. Tests for dedicated permission mapping and isolation were authored but not run. Remaining work is a cross-reference of other command roots, menus, module listeners and third-party protection adapters.
 
 ### CORE-07 — configuration
 
