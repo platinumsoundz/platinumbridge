@@ -53,6 +53,9 @@ public final class ServerSetupTransactionExecutor {
             return Result.failed("Only the configured setup owner can apply this plan.", null, false);
         }
         ServerSetupOwnerIdentity owner = ownerOptional.orElseThrow();
+        if (plan.changes().stream().noneMatch(ServerSetupChange::isEffectiveChange)) {
+            return Result.failed("The current preview contains no effective setting changes; nothing was written.", null, false);
+        }
 
         ServerSetupTransactionCoordinator.State state = null;
         ServerSetupConfigCapture.Capture<ServerSetupSnapshot> original = null;
