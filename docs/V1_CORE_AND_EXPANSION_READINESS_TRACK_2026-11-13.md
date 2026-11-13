@@ -72,9 +72,9 @@ The existing feature registry already provides stable feature IDs, independent c
 
 ## 3E. CORE-06 permission/capability source checkpoint
 
-- Added central capability IDs for tombstone recovery review and the seven Living Population permission nodes.
-- `/grave review` now checks the central `admin.tombstones.review` capability; `/population` spawn/debug entry points use the central population capability mappings.
-- Added source tests proving these capabilities map to their dedicated permission nodes and do not inherit moderator-report access.
+- Added central capability IDs for tombstone recovery review, VIP Ender Chest, World Atlas and the seven Living Population permission nodes.
+- `/grave review` now checks the central `admin.tombstones.review` capability; `/population` spawn/debug entry points use the central population capability mappings; player-menu VIP and Atlas gates use `vip.ender-chest` and `explorer.atlas`; the admin menu's developer indicator uses `developer.tools`.
+- Added source tests proving these capabilities map to their dedicated permission nodes and do not inherit moderator-report or unrelated staff access.
 - The full permission matrix is still open: NPC action-specific permissions, all command roots, menu actions, module listeners and third-party protection adapters need one cross-reference pass.
 
 **Status:** CORE-06 partial source implementation; full matrix and runtime permission acceptance remain open.
