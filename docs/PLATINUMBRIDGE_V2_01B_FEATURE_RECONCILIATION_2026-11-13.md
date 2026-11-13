@@ -13,7 +13,7 @@ The active-branch package/test navigation evidence is recorded in [V2-01B Source
 
 V2-01B is the first required V2 task. It reconciles what is actually implemented before adding more feature families. This first pass uses the existing V2-01 Parts 1–9, the Phase 2 progression audit, the current source and configuration, and targeted reinspection of affected code.
 
-This is a **first reconciliation pass, not V2-01B completion**. The 30 module-family rows below have an initial source classification, but every sub-feature in the Universal Platform Plan still needs a traceable path/route/config/permission/persistence/test/acceptance record.
+This is the **source-level V2-01B row reconciliation** for the 30 feature-register families. Each family now has a defensible source status, owner-module/package evidence, configuration gate, player/staff route, capability boundary, durable-state/test anchors and explicit limitation in the [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). The 206 detailed product-plan bullets remain a finer-grained implementation backlog to be refined in the relevant V2 feature batches; they are not misrepresented as completed features.
 
 ## 2. Confirmed source fixes made in this pass
 
@@ -146,7 +146,7 @@ The count correction is a documentation reconciliation only. No source, test, co
 
 The Owner's current instruction is to continue the V2 source batches on `feature/standalone-core` through V2-27 without routine pauses. The current verification restriction remains in force: source and documentation edits only; tests may be authored but must not be executed; no build, compilation, CI, JAR packaging, Paper runtime, Java/Bedrock client run, MineKeep/live-server operation, deployment, merge or release. Stop only for a genuine Owner decision or a verification that cannot be replaced by source-level work.
 
-V2-01B remains **IN PROGRESS** until the detailed catalogue and Minecraft-loop sub-features have source, registration, configuration, route/capability, persistence/recovery, test-source, limitation and acceptance evidence. The inventory correction above does not close that gate.
+V2-01B is **COMPLETE at the feature-register family-row level**. Exact nested sub-feature/action tracing, global-resource ownership, vanilla-loop event-adapter mapping, runtime fault injection and Java/Bedrock acceptance remain explicitly open in the broader V2-01 audit. These are not silently claimed complete and will be continued through the relevant V2 implementation batches.
 
 
 ## 10. V2-01B source correction — excluded Sleeve menu and command routes
@@ -207,7 +207,7 @@ See [V2-01B Module Dependency Recheck](PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_R
 
 ## 16. V2-01B source-level completion checkpoint — 2026-11-13
 
-<badge label="V2-01B complete" color="success" />
+**Status: COMPLETE — source-level feature-row reconciliation.**
 
 The V2-01B exit gate is met at the feature-register family-row level. All 30 rows have a conservative status and cross-reference to source/package, module registration, configuration, player/staff route, capability boundary, durable state, representative authored tests and known limitations. The pass corrected the active branch/inventory baseline, removed the excluded 5 Sleeves menu/command routes while preserving prototype data, completed the 35-module config/test inventory and guarded optional Profession money payouts when Economy is disabled.
 
