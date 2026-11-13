@@ -32,7 +32,7 @@
 
 - Added `MessageCatalog` with client-locale resolution, English fallback, safe placeholder interpolation and local YAML translation files.
 - Bundled default catalogue: `messages/en_us.yml`.
-- Additional locale files may be placed under `plugins/platinum-core/messages/` using a safe locale filename such as `fr_fr.yml`.
+- Additional locale files may be placed under `plugins/platinum-core/messages/` using a safe locale filename such as `fr_fr.yml`. The loader considers at most 32 YAML locale files per startup; invalid individual files are skipped without disabling other locales or the built-in English fallback.
 - Catalogue files are limited to 1 MiB and 1,024 messages; individual message values are capped at 512 characters. Symlinked, invalid or oversized files are ignored and the built-in English fallback remains available.
 - UI module exposes the catalogue; the category tabs and close-menu action now use localized keys.
 - Text is rendered as plain Adventure components, so translation values and placeholders are not interpreted as formatting markup.
