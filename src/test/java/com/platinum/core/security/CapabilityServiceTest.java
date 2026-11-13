@@ -80,6 +80,27 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void populationCapabilitiesUseTheirDedicatedPermissionNodes() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.population.spawn", service.find("population.spawn").permission());
+        assertEquals("platinum.population.debug", service.find("population.debug").permission());
+        assertTrue(service.allows("population.spawn", "platinum.population.spawn"::equals));
+        assertFalse(service.allows("population.spawn", "platinum.admin"::equals));
+        assertFalse(service.allows("population.spawn", "platinum.moderator.reports"::equals));
+    }
+
+    @Test
+    void tombstoneRecoveryReviewUsesItsDedicatedPermission() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.tombstone.admin",
+                service.find("admin.tombstones.review").permission());
+        assertTrue(service.allows("admin.tombstones.review",
+                "platinum.tombstone.admin"::equals));
+        assertFalse(service.allows("admin.tombstones.review",
+                "platinum.moderator.reports"::equals));
+    }
+
+    @Test
     void duplicateCapabilitiesAreRejected() {
         CapabilityService service = new CapabilityService();
         service.register(new CapabilityService.Capability("test.read", "platinum.admin", "Read."));
