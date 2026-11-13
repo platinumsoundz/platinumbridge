@@ -9,7 +9,7 @@
 
 - `/population` is a declared root command routed to the existing population handler; the `/platinum population` path remains available.
 - `/menu` remains the ordinary menu command. `/platinum:menu` is registered as the preferred short namespaced alias, with collision detection rather than overwriting another plugin's command.
-- `/grave` and `/tombstones` are declared roots and share the same tombstone command handler.
+- `/grave` and `/tombstones` are declared roots and share the same tombstone command handler, including owner list, public list after ten minutes, UUID retrieval and permission-gated recovery review.
 - Command handlers remain shared; aliases do not duplicate gameplay logic.
 - The plugin descriptor still says `platinum-core-v1`. Renaming it to `platinum-core` is not yet safe to claim complete: plugin-derived persistent-data namespaces and the existing plugin data-folder migration must be audited and preserved first. This is a compatibility task, not a reason to change existing player/world data blindly.
 - Other short roots in the larger register remain planned until each has a real handler, permission mapping, tab completion and source acceptance.
