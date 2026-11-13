@@ -101,6 +101,7 @@ The caller must freshly capture the live file immediately before a future write 
 - YAML fixture correction: `c315d4e6cce62ca57c73539324a7ed90a38907b8`
 - Independent backup re-verification: `6afc0e7bde04eb1880f974a51941bf25c3bbd353`
 - Backup-bound test updates: `e7da2ce13d4abf92151dce5067bcfe8a290c0c9f`
+- External-change test fixture correction: `868b9811232adb00802bb5fc0e93bb5d3e5a25f6`
 - Documentation commit: `4421869b202a9c4abd7782fabed931cc60d4f228`
 
 This is a file-write primitive only; it is not wired to commands or the live plugin lifecycle. It does not reload Bukkit, verify runtime state, rollback or audit. The lock coordinates only cooperating writers, not arbitrary external processes. B26 must verify the persisted file and reloaded runtime; B27 must provide exact-byte rollback for any post-write failure.
