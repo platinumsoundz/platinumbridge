@@ -44,6 +44,7 @@ public final class MobBehaviourModule implements PlatinumModule {
     );
 
     private JavaPlugin plugin;
+    private ModuleContext moduleContext;
     private NamespacedKey groundCooldownKey;
     private NamespacedKey skirmisherCooldownKey;
     private NamespacedKey climbingCooldownKey;
@@ -56,7 +57,21 @@ public final class MobBehaviourModule implements PlatinumModule {
     @Override public java.util.List<String> dependencies() { return java.util.List.of("ui"); }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.movement", "core.mobs.movement.enabled", java.util.List.of("mobs.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.movement.aerial-hunter", "core.mobs.movement.aerial-hunter", java.util.List.of("mobs.movement"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.movement.aquatic-hunter", "core.mobs.movement.aquatic-hunter", java.util.List.of("mobs.movement"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.movement.crawler", "core.mobs.movement.crawler", java.util.List.of("mobs.movement"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.movement.ground-hunter", "core.mobs.movement.ground-hunter", java.util.List.of("mobs.movement"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.movement.agile-skirmisher", "core.mobs.movement.agile-skirmisher", java.util.List.of("mobs.movement"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.movement.climbing", "core.mobs.movement.climbing", java.util.List.of("mobs.movement"), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         plugin = context.plugin();
         groundCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("ground_hunter_next_burst");
         skirmisherCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("agile_skirmisher_next_dodge");
@@ -64,13 +79,18 @@ public final class MobBehaviourModule implements PlatinumModule {
         aerialCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("aerial_hunter_next_dive");
         aquaticCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("aquatic_hunter_next_burst");
         crawlerCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("crawler_next_scamper");
-        context.runTaskTimer(this::tickBehaviours, 10L, 10L);
+        if (java.util.List.of("mobs.movement.aerial-hunter", "mobs.movement.aquatic-hunter",
+                "mobs.movement.crawler", "mobs.movement.ground-hunter",
+                "mobs.movement.agile-skirmisher", "mobs.movement.climbing")
+                .stream().anyMatch(context::isFeatureEnabled)) {
+            context.runTaskTimer(this::tickBehaviours, 10L, 10L);
+        }
     }
 
     private void tickBehaviours() {
         var config = plugin.getConfig();
-        if (!config.getBoolean("core.mobs.enabled", false)
-                || !config.getBoolean("core.mobs.movement.enabled", false)) return;
+        if (!featureEnabled("mobs.core")
+                || !featureEnabled("mobs.movement")) return;
 
         int perPlayerCap = clamp(config.getInt(
                 "core.mobs.limits.max-special-mobs-near-player", 4), 1, 12);
@@ -96,27 +116,27 @@ public final class MobBehaviourModule implements PlatinumModule {
                         || mob.getTarget() != player || !mob.hasLineOfSight(player)) continue;
                 if (++handledNearPlayer > perPlayerCap || updates >= globalBudget) break;
 
-                if (config.getBoolean("core.mobs.movement.aerial-hunter", false)
+                if (featureEnabled("mobs.movement.aerial-hunter")
                         && AERIAL_HUNTERS.contains(mob.getType())
                         && applyAerialHunter(mob, player, now, config)) {
                     updates++;
-                } else if (config.getBoolean("core.mobs.movement.aquatic-hunter", false)
+                } else if (featureEnabled("mobs.movement.aquatic-hunter")
                         && AQUATIC_HUNTERS.contains(mob.getType())
                         && applyAquaticHunter(mob, player, now, config)) {
                     updates++;
-                } else if (config.getBoolean("core.mobs.movement.crawler", false)
+                } else if (featureEnabled("mobs.movement.crawler")
                         && CRAWLERS.contains(mob.getType())
                         && applyCrawler(mob, player, now, config)) {
                     updates++;
-                } else if (config.getBoolean("core.mobs.movement.ground-hunter", false)
+                } else if (featureEnabled("mobs.movement.ground-hunter")
                         && GROUND_HUNTERS.contains(mob.getType())
                         && applyGroundHunter(mob, player, now, config)) {
                     updates++;
-                } else if (config.getBoolean("core.mobs.movement.agile-skirmisher", false)
+                } else if (featureEnabled("mobs.movement.agile-skirmisher")
                         && SKIRMISHERS.contains(mob.getType())
                         && applySkirmisher(mob, player, now, config)) {
                     updates++;
-                } else if (config.getBoolean("core.mobs.movement.climbing", false)
+                } else if (featureEnabled("mobs.movement.climbing")
                         && CLIMBERS.contains(mob.getType())
                         && applyClimber(mob, player, now, config)) {
                     updates++;
@@ -334,6 +354,10 @@ public final class MobBehaviourModule implements PlatinumModule {
         String text = value.isEmpty() ? " " : value;
         String serialized = LegacyComponentSerializer.legacySection().serialize(Component.text(text, color));
         return value.isEmpty() ? serialized.substring(0, serialized.length() - 1) : serialized;
+    }
+
+    private boolean featureEnabled(String featureId) {
+        return moduleContext != null && moduleContext.isFeatureEnabled(featureId);
     }
 
 }
