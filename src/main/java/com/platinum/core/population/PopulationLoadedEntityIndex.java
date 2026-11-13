@@ -29,6 +29,7 @@ import java.util.UUID;
 public final class PopulationLoadedEntityIndex implements Listener {
     private final MannequinPopulationEntityAdapter adapter;
     private final int maximumPerWorld;
+    private final int maximumPerChunk;
     private final Map<UUID, Mannequin> entities = new HashMap<>();
     private final Map<ChunkKey, Set<UUID>> byChunk = new HashMap<>();
     private final Map<UUID, ChunkKey> entityChunks = new HashMap<>();
@@ -37,11 +38,18 @@ public final class PopulationLoadedEntityIndex implements Listener {
     private final ArrayDeque<Chunk> initialChunks = new ArrayDeque<>();
 
     public PopulationLoadedEntityIndex(MannequinPopulationEntityAdapter adapter, int maximumPerWorld) {
+        this(adapter, maximumPerWorld, 16);
+    }
+
+    public PopulationLoadedEntityIndex(MannequinPopulationEntityAdapter adapter,
+                                       int maximumPerWorld, int maximumPerChunk) {
         this.adapter = Objects.requireNonNull(adapter, "adapter");
-        if (maximumPerWorld < 1 || maximumPerWorld > PopulationNpcRepository.MAX_NPCS) {
+        if (maximumPerWorld < 1 || maximumPerWorld > PopulationNpcRepository.MAX_NPCS
+                || maximumPerChunk < 1 || maximumPerChunk > 16) {
             throw new IllegalArgumentException("Loaded population index cap is invalid.");
         }
         this.maximumPerWorld = maximumPerWorld;
+        this.maximumPerChunk = maximumPerChunk;
     }
 
     /** Queues only chunks which are already loaded; indexing itself is tick-bounded. */
@@ -177,11 +185,13 @@ public final class PopulationLoadedEntityIndex implements Listener {
         UUID worldId = mannequin.getWorld().getUID();
         int count = countsByWorld.getOrDefault(worldId, 0);
         if (count >= maximumPerWorld) return;
+        ChunkKey key = key(mannequin.getWorld(), mannequin.getLocation().getBlockX() >> 4,
+                mannequin.getLocation().getBlockZ() >> 4);
+        Set<UUID> chunkMembers = byChunk.get(key);
+        if (chunkMembers != null && chunkMembers.size() >= maximumPerChunk) return;
         entities.put(id, mannequin);
         entityWorlds.put(id, worldId);
         countsByWorld.put(worldId, count + 1);
-        ChunkKey key = key(mannequin.getWorld(), mannequin.getLocation().getBlockX() >> 4,
-                mannequin.getLocation().getBlockZ() >> 4);
         entityChunks.put(id, key);
         byChunk.computeIfAbsent(key, ignored -> new HashSet<>()).add(id);
     }
