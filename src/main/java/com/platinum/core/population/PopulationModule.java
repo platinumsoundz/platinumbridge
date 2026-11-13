@@ -79,14 +79,14 @@ public final class PopulationModule implements PlatinumModule {
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
         extractionService = new PopulationResourceExtractionService(loadedDirectory, loadedBehaviourDirectory,
                 loadedInventoryDirectory, extractionJournal, entityAdapter);
-        gatheringCoordinator = new PopulationGatheringCoordinator(loadedDirectory, loadedBehaviourDirectory,
-                entityAdapter, tickBudget, PopulationGatheringCoordinator.MAX_CANDIDATES_PER_NPC);
         movementAdapter = new PopulationMannequinMovementAdapter();
         var populationConfig = plugin.getConfig().getConfigurationSection("core.population");
         if (populationConfig == null) throw new IllegalStateException("core.population configuration is missing.");
         featureFlags = PopulationFeatureFlags.from(populationConfig);
         runtimeLimits = PopulationRuntimeLimits.from(populationConfig, plugin.getLogger()::warning);
         tickBudget = new PopulationTickBudget(runtimeLimits.maximumUpdatesPerTick());
+        gatheringCoordinator = new PopulationGatheringCoordinator(loadedDirectory, loadedBehaviourDirectory,
+                entityAdapter, tickBudget, PopulationGatheringCoordinator.MAX_CANDIDATES_PER_NPC);
         actionRegistry = new PopulationActionRegistry();
         PopulationBuiltInActions.registerGuideActions(actionRegistry);
         PopulationBuiltInActions.registerRecruitmentActions(actionRegistry, plugin);
