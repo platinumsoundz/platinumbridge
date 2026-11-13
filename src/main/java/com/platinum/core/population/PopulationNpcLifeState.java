@@ -24,8 +24,11 @@ public record PopulationNpcLifeState(
         if (status == Status.ACTIVE && respawnAtEpochMillis != 0L) {
             throw new IllegalArgumentException("Active NPCs cannot have a pending respawn time.");
         }
-        if (status != Status.ACTIVE && respawnAtEpochMillis < changedAtEpochMillis) {
+        if (status == Status.RESPAWN_PENDING && respawnAtEpochMillis < changedAtEpochMillis) {
             throw new IllegalArgumentException("Pending NPC respawn time cannot precede its defeat time.");
+        }
+        if (status == Status.RECOVERY_REVIEW && respawnAtEpochMillis <= 0L) {
+            throw new IllegalArgumentException("Recovery review must retain the original respawn deadline.");
         }
         if (deathWorldKey == null || !deathWorldKey.matches("[a-z0-9._-]+:[a-z0-9/._-]+")) {
             throw new IllegalArgumentException("Invalid death world key.");
