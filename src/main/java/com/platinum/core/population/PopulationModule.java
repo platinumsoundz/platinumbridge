@@ -26,6 +26,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationActionRegistry actionRegistry;
     private PopulationPatrolMovementCoordinator patrolMovementCoordinator;
     private PopulationSoloRoamCoordinator soloRoamCoordinator;
+    private PopulationNpcCombatCoordinator combatCoordinator;
     private PopulationLoadedEntityIndex loadedEntityIndex;
     private com.platinum.Platinum pluginHost;
     private boolean soloFirstPass;
@@ -105,6 +106,8 @@ public final class PopulationModule implements PlatinumModule {
                 entityAdapter, movementAdapter, tickBudget, runtimeLimits);
         soloRoamCoordinator = new PopulationSoloRoamCoordinator(directory, behaviourDirectory,
                 entityAdapter, movementAdapter, tickBudget, runtimeLimits);
+        combatCoordinator = new PopulationNpcCombatCoordinator(directory, entityAdapter,
+                movementAdapter, tickBudget, runtimeLimits);
         respawnCoordinator = new PopulationNpcRespawnCoordinator(plugin, directory, lifeDirectory,
                 entityAdapter, tickBudget, runtimeLimits);
         if (featureFlags.isFeatureEnabled("gathering") || !extractionJournal.unresolved().isEmpty()) {
@@ -113,7 +116,8 @@ public final class PopulationModule implements PlatinumModule {
             queuePendingExtractionChunks(plugin);
             if (!extractionRecoveryQueue.isEmpty()) context.runTaskTimer(this::tickExtractionRecovery, 1L, 1L);
         }
-        if (featureFlags.isFeatureEnabled("roaming") || featureFlags.isFeatureEnabled("gathering")) {
+        if (featureFlags.isFeatureEnabled("roaming") || featureFlags.isFeatureEnabled("gathering")
+                || featureFlags.isFeatureEnabled("combat")) {
             loadedEntityIndex = new PopulationLoadedEntityIndex(entityAdapter,
                     runtimeLimits.maximumNpcsPerWorld(), runtimeLimits.maximumNpcsPerChunk());
             loadedEntityIndex.queueAlreadyLoadedChunks(org.bukkit.Bukkit.getWorlds());
@@ -121,6 +125,7 @@ public final class PopulationModule implements PlatinumModule {
             context.runTaskTimer(this::tickRoaming, 1L, 5L);
         }
         if (featureFlags.isFeatureEnabled("combat")) {
+            context.registerListener(new PopulationNpcCombatListener(entityAdapter, directory, this::mayRoamTo));
             context.registerListener(new PopulationNpcDefeatListener(
                     plugin, entityAdapter, lifeDirectory, inventoryDirectory));
         }
@@ -148,6 +153,8 @@ public final class PopulationModule implements PlatinumModule {
         patrolMovementCoordinator = null;
         if (soloRoamCoordinator != null) soloRoamCoordinator.clear();
         soloRoamCoordinator = null;
+        if (combatCoordinator != null) combatCoordinator.clear();
+        combatCoordinator = null;
         respawnCoordinator = null;
         if (loadedEntityIndex != null) loadedEntityIndex.clear();
         loadedEntityIndex = null;
@@ -288,7 +295,8 @@ public final class PopulationModule implements PlatinumModule {
     private void tickRoaming() {
         if (loadedEntityIndex == null || featureFlags == null
                 || (!featureFlags.isFeatureEnabled("roaming")
-                && !featureFlags.isFeatureEnabled("gathering"))) return;
+                && !featureFlags.isFeatureEnabled("gathering")
+                && !featureFlags.isFeatureEnabled("combat"))) return;
         loadedEntityIndex.indexQueuedChunks(4);
         java.util.List<org.bukkit.entity.Mannequin> loaded = loadedEntityIndex.snapshot();
         long tick = org.bukkit.Bukkit.getCurrentTick();
@@ -305,6 +313,9 @@ public final class PopulationModule implements PlatinumModule {
         if (featureFlags.isFeatureEnabled("gathering") && naturalResourceClassifier != null) {
             tickGathering(loaded, tick, System.currentTimeMillis(),
                     this::nearbyGatherCandidates, naturalResourceClassifier);
+        }
+        if (featureFlags.isFeatureEnabled("combat") && combatCoordinator != null) {
+            combatCoordinator.tick(loaded, tick, this::mayRoamTo);
         }
     }
 
