@@ -21,7 +21,7 @@ public record PopulationRuntimeLimits(
         if (maximumNpcsPerWorld < 1 || maximumNpcsPerWorld > 5_000
                 || maximumNpcsPerChunk < 1 || maximumNpcsPerChunk > 16
                 || maximumUpdatesPerTick < 1 || maximumUpdatesPerTick > 1_000
-                || spawnSearchRadius < 0 || spawnSearchRadius > 16
+                || spawnSearchRadius < 0 || spawnSearchRadius > 8
                 || respawnDelaySeconds < 0L || respawnDelaySeconds > 604_800L
                 || gatheringCooldownTicks < 1 || gatheringCooldownTicks > 12_000
                 || !Double.isFinite(movementSpeed) || movementSpeed < 0.01D || movementSpeed > 0.35D) {
