@@ -56,8 +56,8 @@ public final class PopulationPatrolMovementCoordinator {
                 continue;
             }
             if (!budget.tryAcquire(currentTick)) {
-                skipped++;
-                continue;
+                skipped = 1; // Signals that the shared budget stopped this pass; later entries are not scanned.
+                break;
             }
             inspected++;
             PopulationNpcIdentity identity = npcs.find(npcId).orElse(null);
