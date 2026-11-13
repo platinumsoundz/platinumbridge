@@ -290,13 +290,14 @@ public final class TombstoneService implements Listener {
                 .filter(r -> includePublic || r.owner.equals(owner))
                 .sorted(Comparator.comparingLong((Tombstone r) -> r.createdAt).reversed())
                 .map(r -> new Summary(r.id, r.owner, r.createdAt, r.cause, r.worldName,
-                        r.x, r.y, r.z, r.items.size(), r.claimPending)).toList();
+                        r.x, r.y, r.z, r.claimPending ? r.pendingItems.size() : r.items.size(),
+                        r.claimPending, r.pendingActor)).toList();
     }
 
     public List<Summary> recoveryQueue() {
         return records.values().stream().filter(r -> r.claimPending)
                 .map(r -> new Summary(r.id, r.owner, r.createdAt, r.cause, r.worldName,
-                        r.x, r.y, r.z, r.items.size(), true)).toList();
+                        r.x, r.y, r.z, r.pendingItems.size(), true, r.pendingActor)).toList();
     }
 
     private boolean canFit(Player player, List<ItemStack> additions) {
