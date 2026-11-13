@@ -60,14 +60,14 @@
 - Added a protected chest/sign marker when a safe, loaded, unclaimed location is available. The record remains accessible through /grave if a marker cannot be placed. The chest is a visual marker; the YAML record is the sole item authority.
 - Added owner access, public access at exactly ten minutes, a read-only tombstone view, per-stack and claim-all retrieval, and a durable pending-claim receipt. An interrupted claim is locked for manual review and is never automatically replayed.
 - Added /grave and /tombstones list/open/review commands. Review is permission-gated and does not grant a staff bypass to the owner-protection window.
-- Added protection against ordinary block breaking, fire, explosions, piston movement and hopper inventory transfer.
+- Added protection against ordinary block breaking, fire, explosions, piston movement, fluid flow, hopper inventory transfer and item insertion into the virtual recovery view.
 - Added opt-in configuration gates. Emergency Respawn and tombstone capture default off until a disposable-server acceptance pass.
 - Existing pure access-rule tests cover the ten-minute boundary, invalid identity/clock rollback and no-expiry policy. They have not been run.
 
 ### Known limitations / acceptance still required
 
 - A tombstone marker is placed only when a safe location in an already-loaded chunk is found; otherwise the durable record remains virtual and must be opened by UUID.
-- A claim that is interrupted after its durable intent is written is intentionally locked. The review queue exposes it, but an administrator must reconcile the recorded pending payload manually; no automatic replay or automatic refund/delivery is attempted.
+- A claim that is interrupted after its durable intent is written is intentionally locked. The review queue exposes the actor and pending item summary, but an administrator must reconcile the recorded pending payload manually; no automatic replay or automatic refund/delivery is attempted.
 - Source review cannot prove Bukkit world/chest persistence and YAML persistence are atomic. They are not treated as one transaction.
 - Physical marker placement, all protection edge cases, partial/full inventory delivery, crash/restart recovery, lava/water/void deaths, protected-region integration, bed/anchor behaviour and player acceptance remain unverified.
 - No build, test, CI, server, MineKeep or deployment action was performed.
