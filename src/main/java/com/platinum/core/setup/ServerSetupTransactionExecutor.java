@@ -64,6 +64,7 @@ public final class ServerSetupTransactionExecutor {
         byte[] candidateBytes = null;
         String candidateSha = "";
         ServerSetupDurableConfigWriter.SaveResult save = null;
+        boolean writeInvocationStarted = false;
         long now = System.currentTimeMillis();
 
         try {
@@ -125,6 +126,7 @@ public final class ServerSetupTransactionExecutor {
                     "Durable atomic replacement is about to be attempted.", backupFile, backup);
             writeJournal(state, candidateSha, backupFile, backup);
 
+            writeInvocationStarted = true;
             try {
                 save = ServerSetupDurableConfigWriter.save(original, gate, prepared,
                         backups, backupFile, candidateBytes, ServerSetupYamlCodec::parseSnapshot,
@@ -212,6 +214,19 @@ public final class ServerSetupTransactionExecutor {
             return finishTerminal(state, candidateSha, backupFile, backup, Status.RECOVERY_FAILED, true);
 
         } catch (IOException | RuntimeException | LinkageError failure) {
+            if (state != null && state.phase() == ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
+                    && !writeInvocationStarted) {
+                try {
+                    state = advance(state, ServerSetupTransactionCoordinator.Phase.FAILED,
+                            "Write boundary was journaled in memory but durable journal persistence failed before save invocation: "
+                                    + safeMessage(failure), backupFile, backup);
+                    return finishTerminal(state, candidateSha, backupFile, backup,
+                            Status.FAILED_BEFORE_WRITE, false);
+                } catch (IOException | RuntimeException closureFailure) {
+                    return Result.failed("Setup was not written, but pre-write journal closure failed: "
+                            + safeMessage(closureFailure), state.transactionId(), true);
+                }
+            }
             if (state != null && state.phase() != ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
                     && state.phase() != ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED
                     && state.phase() != ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
