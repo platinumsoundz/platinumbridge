@@ -31,6 +31,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
     private final int maximumPerWorld;
     private final Map<UUID, Mannequin> entities = new HashMap<>();
     private final Map<ChunkKey, Set<UUID>> byChunk = new HashMap<>();
+    private final Map<UUID, ChunkKey> entityChunks = new HashMap<>();
     private final Map<UUID, Integer> countsByWorld = new HashMap<>();
     private final ArrayDeque<Chunk> initialChunks = new ArrayDeque<>();
 
@@ -90,8 +91,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
         if (removed == null) return;
         UUID worldId = removed.getWorld().getUID();
         countsByWorld.computeIfPresent(worldId, (ignored, count) -> count <= 1 ? null : count - 1);
-        ChunkKey key = key(removed.getWorld(), removed.getLocation().getChunk().getX(),
-                removed.getLocation().getChunk().getZ());
+        ChunkKey key = entityChunks.remove(entityId);
         Set<UUID> members = byChunk.get(key);
         if (members != null) {
             members.remove(entityId);
@@ -110,8 +110,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
                 UUID worldId = mannequin == null ? null : mannequin.getWorld().getUID();
                 if (worldId != null) {
                     countsByWorld.computeIfPresent(worldId, (ignored, count) -> count <= 1 ? null : count - 1);
-                    ChunkKey chunk = key(mannequin.getWorld(), mannequin.getLocation().getChunk().getX(),
-                            mannequin.getLocation().getChunk().getZ());
+                    ChunkKey chunk = entityChunks.remove(entry.getKey());
                     Set<UUID> members = byChunk.get(chunk);
                     if (members != null) {
                         members.remove(entry.getKey());
@@ -120,6 +119,19 @@ public final class PopulationLoadedEntityIndex implements Listener {
                 }
                 iterator.remove();
                 continue;
+            }
+            ChunkKey currentChunk = key(mannequin.getWorld(), mannequin.getLocation().getBlockX() >> 4,
+                    mannequin.getLocation().getBlockZ() >> 4);
+            ChunkKey previousChunk = entityChunks.put(entry.getKey(), currentChunk);
+            if (!currentChunk.equals(previousChunk)) {
+                if (previousChunk != null) {
+                    Set<UUID> previousMembers = byChunk.get(previousChunk);
+                    if (previousMembers != null) {
+                        previousMembers.remove(entry.getKey());
+                        if (previousMembers.isEmpty()) byChunk.remove(previousChunk);
+                    }
+                }
+                byChunk.computeIfAbsent(currentChunk, ignored -> new HashSet<>()).add(entry.getKey());
             }
             result.add(mannequin);
         }
@@ -132,6 +144,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
     public void clear() {
         entities.clear();
         byChunk.clear();
+        entityChunks.clear();
         countsByWorld.clear();
         initialChunks.clear();
     }
@@ -156,8 +169,9 @@ public final class PopulationLoadedEntityIndex implements Listener {
         if (count >= maximumPerWorld) return;
         entities.put(id, mannequin);
         countsByWorld.put(worldId, count + 1);
-        ChunkKey key = key(mannequin.getWorld(), mannequin.getLocation().getChunk().getX(),
-                mannequin.getLocation().getChunk().getZ());
+        ChunkKey key = key(mannequin.getWorld(), mannequin.getLocation().getBlockX() >> 4,
+                mannequin.getLocation().getBlockZ() >> 4);
+        entityChunks.put(id, key);
         byChunk.computeIfAbsent(key, ignored -> new HashSet<>()).add(id);
     }
 
@@ -168,6 +182,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
         if (ids == null) return;
         for (UUID id : ids) {
             Mannequin removed = entities.remove(id);
+            entityChunks.remove(id);
             if (removed != null) {
                 countsByWorld.computeIfPresent(removed.getWorld().getUID(),
                         (ignored, count) -> count <= 1 ? null : count - 1);
