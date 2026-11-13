@@ -32,6 +32,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationInteractionMenu interactionMenu;
     private PopulationExtractionJournal extractionJournal;
     private PopulationResourceExtractionService extractionService;
+    private PopulationGatheringCoordinator gatheringCoordinator;
     private PopulationExtractionRecoveryListener extractionRecoveryListener;
     private final java.util.ArrayDeque<org.bukkit.Chunk> extractionRecoveryQueue = new java.util.ArrayDeque<>();
     private final java.util.Map<java.util.UUID, Long> lastGatherTick = new java.util.HashMap<>();
@@ -78,6 +79,8 @@ public final class PopulationModule implements PlatinumModule {
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
         extractionService = new PopulationResourceExtractionService(loadedDirectory, loadedBehaviourDirectory,
                 loadedInventoryDirectory, extractionJournal, entityAdapter);
+        gatheringCoordinator = new PopulationGatheringCoordinator(loadedDirectory, loadedBehaviourDirectory,
+                entityAdapter, tickBudget, PopulationGatheringCoordinator.MAX_CANDIDATES_PER_NPC);
         movementAdapter = new PopulationMannequinMovementAdapter();
         var populationConfig = plugin.getConfig().getConfigurationSection("core.population");
         if (populationConfig == null) throw new IllegalStateException("core.population configuration is missing.");
@@ -147,6 +150,8 @@ public final class PopulationModule implements PlatinumModule {
         lastGatherTick.clear();
         extractionRecoveryListener = null;
         extractionService = null;
+        if (gatheringCoordinator != null) gatheringCoordinator.reset();
+        gatheringCoordinator = null;
         extractionJournal = null;
     }
 
@@ -187,6 +192,25 @@ public final class PopulationModule implements PlatinumModule {
             lastGatherTick.put(npcId, currentTick);
         }
         return result;
+    }
+
+    /**
+     * Runs one bounded gathering slice. Candidate discovery and the natural-resource
+     * classifier must be supplied by trusted server code; no chunks are scanned or loaded.
+     * Gathering remains dormant until a caller provides those two authoritative inputs.
+     */
+    public PopulationGatheringCoordinator.TickResult tickGathering(
+            java.util.Collection<org.bukkit.entity.Mannequin> alreadyLoadedNpcs,
+            long currentTick, long nowEpochMillis,
+            PopulationGatheringCoordinator.CandidateProvider candidates,
+            java.util.function.Predicate<org.bukkit.block.Block> naturalResourceClassifier) {
+        if (gatheringCoordinator == null || featureFlags == null
+                || !featureFlags.isFeatureEnabled("gathering")
+                || candidates == null || naturalResourceClassifier == null) {
+            return new PopulationGatheringCoordinator.TickResult(0, 0, 0, 0, false);
+        }
+        return gatheringCoordinator.tick(alreadyLoadedNpcs, currentTick, nowEpochMillis,
+                candidates, naturalResourceClassifier, this::extractResource);
     }
 
     public PopulationExtractionJournal extractionJournal() {
