@@ -55,6 +55,16 @@ class ServerSetupTransactionJournalTest {
     }
 
     @Test
+    void preWriteInterruptionIsOnlySafeWhenOriginalBytesAreStillPresent() {
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.INTERRUPTED_BEFORE_WRITE,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.PREFLIGHTED), ORIGINAL));
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.MANUAL_REVIEW,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.PREFLIGHTED), CANDIDATE));
+    }
+
+    @Test
     void terminalAndRecoveryFailedPhasesAreNotTreatedAsPendingSuccess() {
         assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.TERMINAL,
                 ServerSetupTransactionJournal.assess(
