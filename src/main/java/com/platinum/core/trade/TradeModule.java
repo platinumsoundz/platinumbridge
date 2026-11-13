@@ -17,10 +17,16 @@ public final class TradeModule implements PlatinumModule {
     public String displayName() {
         return "Player Trading";
     }
+    @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
+                "trade.escrow", "core.trade.escrow-verified", java.util.List.of(), false));
+    }
+
 
     @Override
     public void enable(ModuleContext context) {
-        if (!context.plugin().getConfig().getBoolean("core.trade.escrow-verified", false)) {
+        if (!context.isFeatureEnabled("trade.escrow")) {
             context.markBlocked(
                     "Persistent escrow has not yet passed staging restart and duplication acceptance.");
             return;
