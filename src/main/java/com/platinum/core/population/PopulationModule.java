@@ -25,6 +25,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationFeatureFlags featureFlags;
     private PopulationActionRegistry actionRegistry;
     private PopulationPatrolMovementCoordinator patrolMovementCoordinator;
+    private PopulationNpcRespawnCoordinator respawnCoordinator;
 
     @Override
     public String id() {
@@ -74,6 +75,8 @@ public final class PopulationModule implements PlatinumModule {
         actionRegistry.freeze();
         patrolMovementCoordinator = new PopulationPatrolMovementCoordinator(directory, behaviourDirectory,
                 entityAdapter, movementAdapter, tickBudget, runtimeLimits);
+        respawnCoordinator = new PopulationNpcRespawnCoordinator(plugin, directory, lifeDirectory,
+                entityAdapter, tickBudget, runtimeLimits);
         if (featureFlags.isFeatureEnabled("combat")) {
             context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
         }
@@ -93,9 +96,28 @@ public final class PopulationModule implements PlatinumModule {
         actionRegistry = null;
         if (patrolMovementCoordinator != null) patrolMovementCoordinator.clear();
         patrolMovementCoordinator = null;
+        respawnCoordinator = null;
     }
 
 
+
+
+    public PopulationRespawnTickResult tickRespawns(
+            long nowEpochMillis, long currentTick,
+            java.util.function.Predicate<org.bukkit.Location> regionAllows) {
+        if (respawnCoordinator == null || featureFlags == null
+                || !featureFlags.isFeatureEnabled("respawning")) {
+            return new PopulationRespawnTickResult(0, 0, 0, 0, 0, false);
+        }
+        return respawnCoordinator.tick(nowEpochMillis, currentTick, regionAllows);
+    }
+
+    public PopulationNpcRespawnCoordinator respawnCoordinator() {
+        if (respawnCoordinator == null) {
+            throw new IllegalStateException("Population respawn coordinator is not initialized.");
+        }
+        return respawnCoordinator;
+    }
 
     public PopulationMovementTickResult tickPatrolMovement(
             java.util.Collection<org.bukkit.entity.Mannequin> alreadyLoadedNpcs,
