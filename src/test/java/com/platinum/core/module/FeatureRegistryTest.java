@@ -236,7 +236,7 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("flight.elytra-enhanced-control").state());
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("mobs.rank-scaling").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("mobs.movement.ground-hunter").state());
-        assertEquals(FeatureRegistry.State.BLOCKED, snapshot.get("mobs.movement.aerial-hunter").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("mobs.movement.aerial-hunter").state());
     }
 
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
