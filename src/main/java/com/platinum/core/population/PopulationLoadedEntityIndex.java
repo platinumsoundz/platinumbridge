@@ -36,6 +36,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
     private final Map<UUID, UUID> entityWorlds = new HashMap<>();
     private final Map<UUID, Integer> countsByWorld = new HashMap<>();
     private final ArrayDeque<Chunk> initialChunks = new ArrayDeque<>();
+    private final Set<ChunkKey> queuedChunkKeys = new HashSet<>();
 
     public PopulationLoadedEntityIndex(MannequinPopulationEntityAdapter adapter, int maximumPerWorld) {
         this(adapter, maximumPerWorld, 16);
@@ -56,9 +57,10 @@ public final class PopulationLoadedEntityIndex implements Listener {
     public void queueAlreadyLoadedChunks(Collection<World> worlds) {
         Objects.requireNonNull(worlds, "worlds");
         initialChunks.clear();
+        queuedChunkKeys.clear();
         for (World world : worlds) {
             if (world == null) continue;
-            for (Chunk chunk : world.getLoadedChunks()) initialChunks.addLast(chunk);
+            for (Chunk chunk : world.getLoadedChunks()) queueChunk(chunk);
         }
     }
 
@@ -69,6 +71,7 @@ public final class PopulationLoadedEntityIndex implements Listener {
         int inspected = 0;
         while (inspected < maximumChunks && !initialChunks.isEmpty()) {
             Chunk chunk = initialChunks.removeFirst();
+            queuedChunkKeys.remove(key(chunk.getWorld(), chunk.getX(), chunk.getZ()));
             inspected++;
             if (chunk.isLoaded()) indexChunk(chunk);
         }
@@ -77,12 +80,18 @@ public final class PopulationLoadedEntityIndex implements Listener {
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        indexChunk(event.getChunk());
+        queueChunk(event.getChunk());
     }
 
     @EventHandler
     public void onChunkUnload(ChunkUnloadEvent event) {
-        removeChunk(event.getChunk());
+        Chunk chunk = event.getChunk();
+        if (chunk != null) {
+            ChunkKey key = key(chunk.getWorld(), chunk.getX(), chunk.getZ());
+            queuedChunkKeys.remove(key);
+            initialChunks.removeIf(queued -> key(queued.getWorld(), queued.getX(), queued.getZ()).equals(key));
+        }
+        removeChunk(chunk);
     }
 
     @EventHandler
@@ -185,6 +194,13 @@ public final class PopulationLoadedEntityIndex implements Listener {
         entityWorlds.clear();
         countsByWorld.clear();
         initialChunks.clear();
+        queuedChunkKeys.clear();
+    }
+
+    private void queueChunk(Chunk chunk) {
+        if (chunk == null || !chunk.isLoaded()) return;
+        ChunkKey key = key(chunk.getWorld(), chunk.getX(), chunk.getZ());
+        if (queuedChunkKeys.add(key)) initialChunks.addLast(chunk);
     }
 
     private void indexChunk(Chunk chunk) {
