@@ -8,7 +8,7 @@
 
 All named Platinum capabilities are resolved through `CapabilityService`. Unknown or malformed capability IDs deny access. Duplicate capability registration is rejected. The service maps a stable capability ID to one Bukkit permission node; command and menu code does not invent a second role hierarchy.
 
-The current standard catalogue contains 67 capability IDs. The plugin descriptor declares 46 permission nodes. All individual declared permission nodes are represented in the capability catalogue; `platinum.moderator` is the deliberate composite role whose five children each have their own capability.
+The current standard catalogue contains 67 capability IDs. The plugin descriptor declares 47 permission nodes. All individual declared permission nodes are represented in the capability catalogue; `platinum.moderator` is the deliberate composite role whose five children each have their own capability.
 
 ## Player and staff command roots
 
