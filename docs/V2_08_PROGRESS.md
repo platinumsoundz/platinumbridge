@@ -15,7 +15,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B25 | Safe durable configuration save | Source, tests and documentation committed; verification deferred |
 | B26 | Reload and persisted/runtime verification | Source, tests and documentation committed; verification deferred |
 | B27 | Exact-byte rollback and critical recovery failure | Source, tests and documentation committed; verification deferred |
-| B28 | Audit integration for every transaction outcome | Not started |
+| B28 | Audit integration for every transaction outcome | Source, tests and documentation committed; verification deferred |
 | B29 | Explicit owner execution command | Not started |
 
 ## B22 checkpoint
@@ -141,3 +141,19 @@ This is a file-write primitive only; it is not wired to commands or the live plu
 - Documentation commit: `7a842dad9dfea39c075a8ab463a4a668303f068e`
 
 No automatic B26-to-B27 orchestration, command or plugin lifecycle wiring is enabled. The caller must supply original transaction snapshot evidence and safe Paper-thread reload/runtime callbacks. The file lock coordinates cooperating writers only; arbitrary external processes are not universally locked out.
+
+
+## B28 checkpoint — terminal transaction audit integration
+
+- Extended `ServerSetupAuditStore.Outcome` with `RECOVERY_FAILED`; existing version-1 binary record structure remains unchanged.
+- Added `ServerSetupTransactionAuditor` to map terminal coordinator phases to distinct durable audit outcomes: VERIFIED/APPLIED, ROLLED_BACK/ROLLED_BACK, FAILED/FAILED and RECOVERY_FAILED/RECOVERY_FAILED.
+- Audit records retain owner, plan and snapshot fingerprints, backup filename/digest, transaction UUID, terminal phase and detail.
+- Non-terminal states are rejected. Audit append errors propagate and must remain visible; they cannot be treated as transaction success.
+- Added four tests for outcome mapping, non-terminal rejection, evidence retention and append/read-back. Tests authored, not run.
+- Batch notes: [B28 terminal audit integration](PLATINUMBRIDGE_V2_08_BATCH_B28_AUDIT_INTEGRATION_2026-11-13.md)
+- Audit outcome commit: `0d7ec3f7bd48f8f3a1af416aff48fbaee1d22846`
+- Auditor adapter commit: `7235e453f0783a59383e032406666c7fcfcaf155`
+- Tests commit: `bcf84651076fd309226ab7d158a78ad7ca2f7a10`
+- Documentation commit: `30bc5c9bb1ac593ae056911660de6fb9be9eb4a2`
+
+B28 supplies a terminal-state audit adapter but does not wire it into a live command/lifecycle. The future execution workflow must append every terminal outcome and surface audit persistence failures. The store remains local bounded history, not a cryptographically tamper-proof ledger.
