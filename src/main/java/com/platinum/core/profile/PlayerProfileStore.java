@@ -593,6 +593,10 @@ public final class PlayerProfileStore {
         if (!isValidProfileFile(target, playerId)) {
             throw new IOException("Imported profile failed post-write validation; preserve the backup for manual review.");
         }
+        ProfileLoadResult verified = loadWithStatus(playerId);
+        if (verified.origin() != ProfileLoadResult.Origin.PRIMARY) {
+            throw new IOException("Imported profile did not pass the normal primary-load path; preserve the backup for manual review.");
+        }
     }
 
     private static boolean isValidProfileSnapshot(byte[] bytes, UUID expectedPlayerId) {
