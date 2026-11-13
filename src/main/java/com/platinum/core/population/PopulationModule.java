@@ -30,6 +30,11 @@ public final class PopulationModule implements PlatinumModule {
     private com.platinum.Platinum pluginHost;
     private boolean soloFirstPass;
     private PopulationInteractionMenu interactionMenu;
+    private PopulationExtractionJournal extractionJournal;
+    private PopulationResourceExtractionService extractionService;
+    private PopulationExtractionRecoveryListener extractionRecoveryListener;
+    private final java.util.ArrayDeque<org.bukkit.Chunk> extractionRecoveryQueue = new java.util.ArrayDeque<>();
+    private final java.util.Map<java.util.UUID, Long> lastGatherTick = new java.util.HashMap<>();
     private PopulationNpcRespawnCoordinator respawnCoordinator;
 
     @Override
@@ -69,7 +74,10 @@ public final class PopulationModule implements PlatinumModule {
         behaviourDirectory = loadedBehaviourDirectory;
         lifeDirectory = loadedLifeDirectory;
         inventoryDirectory = loadedInventoryDirectory;
+        extractionJournal = new PopulationExtractionJournal(plugin);
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
+        extractionService = new PopulationResourceExtractionService(loadedDirectory, loadedBehaviourDirectory,
+                loadedInventoryDirectory, extractionJournal, entityAdapter);
         movementAdapter = new PopulationMannequinMovementAdapter();
         var populationConfig = plugin.getConfig().getConfigurationSection("core.population");
         if (populationConfig == null) throw new IllegalStateException("core.population configuration is missing.");
@@ -90,6 +98,12 @@ public final class PopulationModule implements PlatinumModule {
                 entityAdapter, movementAdapter, tickBudget, runtimeLimits);
         respawnCoordinator = new PopulationNpcRespawnCoordinator(plugin, directory, lifeDirectory,
                 entityAdapter, tickBudget, runtimeLimits);
+        if (featureFlags.isFeatureEnabled("gathering") || !extractionJournal.unresolved().isEmpty()) {
+            extractionRecoveryListener = new PopulationExtractionRecoveryListener(plugin, extractionService);
+            context.registerListener(extractionRecoveryListener);
+            queuePendingExtractionChunks(plugin);
+            if (!extractionRecoveryQueue.isEmpty()) context.runTaskTimer(this::tickExtractionRecovery, 1L, 1L);
+        }
         if (featureFlags.isFeatureEnabled("roaming")) {
             loadedEntityIndex = new PopulationLoadedEntityIndex(entityAdapter, runtimeLimits.maximumNpcsPerWorld());
             loadedEntityIndex.queueAlreadyLoadedChunks(org.bukkit.Bukkit.getWorlds());
@@ -123,11 +137,104 @@ public final class PopulationModule implements PlatinumModule {
         pluginHost = null;
         soloFirstPass = false;
         interactionMenu = null;
+        extractionRecoveryQueue.clear();
+        lastGatherTick.clear();
+        extractionRecoveryListener = null;
+        extractionService = null;
+        extractionJournal = null;
     }
 
 
 
 
+
+
+    /** Invokes one scheduled gather action through the durable extraction journal. */
+    public PopulationResourceExtractionService.Result extractResource(
+            java.util.UUID npcId, org.bukkit.entity.Mannequin mannequin, org.bukkit.block.Block block,
+            java.util.function.Predicate<org.bukkit.block.Block> naturalResourceClassifier,
+            long currentTick, long nowEpochMillis) {
+        if (extractionService == null || featureFlags == null
+                || !featureFlags.isFeatureEnabled("gathering") || runtimeLimits == null
+                || naturalResourceClassifier == null || currentTick < 0L) {
+            return PopulationResourceExtractionService.Result.NOT_ALLOWED;
+        }
+        Long previous = lastGatherTick.get(npcId);
+        if (previous != null && currentTick >= previous
+                && currentTick - previous < runtimeLimits.gatheringCooldownTicks()) {
+            return PopulationResourceExtractionService.Result.NOT_ALLOWED;
+        }
+        boolean natural;
+        try {
+            natural = naturalResourceClassifier.test(block);
+        } catch (RuntimeException unavailable) {
+            natural = false;
+        }
+        if (!natural || block == null) return PopulationResourceExtractionService.Result.NOT_ALLOWED;
+        boolean safeZone = isInSpawnVillage(block.getLocation());
+        boolean protectedRegion = isInProtectedClaim(block.getLocation());
+        PopulationResourceExtractionService.Result result = extractionService.extract(
+                npcId, mannequin, block, true, safeZone, protectedRegion, true,
+                nowEpochMillis, this::mayRoamTo);
+        if (result == PopulationResourceExtractionService.Result.EXTRACTED) {
+            lastGatherTick.put(npcId, currentTick);
+        }
+        return result;
+    }
+
+    public PopulationExtractionJournal extractionJournal() {
+        if (extractionJournal == null) throw new IllegalStateException("Population extraction journal is unavailable.");
+        return extractionJournal;
+    }
+
+    private void queuePendingExtractionChunks(com.platinum.Platinum plugin) {
+        java.util.Set<String> queued = new java.util.HashSet<>();
+        for (PopulationExtractionRecord record : extractionJournal.unresolved()) {
+            org.bukkit.World world = org.bukkit.Bukkit.getWorlds().stream()
+                    .filter(candidate -> candidate.getKey().toString().equals(record.worldKey()))
+                    .findFirst().orElse(null);
+            if (world == null) continue;
+            int chunkX = record.x() >> 4, chunkZ = record.z() >> 4;
+            if (!world.isChunkLoaded(chunkX, chunkZ)) continue;
+            String key = record.worldKey() + ":" + chunkX + ":" + chunkZ;
+            if (queued.add(key)) extractionRecoveryQueue.addLast(world.getChunkAt(chunkX, chunkZ));
+        }
+    }
+
+    private void tickExtractionRecovery() {
+        if (extractionService == null) {
+            extractionRecoveryQueue.clear();
+            return;
+        }
+        for (int i = 0; i < 4 && !extractionRecoveryQueue.isEmpty(); i++) {
+            org.bukkit.Chunk chunk = extractionRecoveryQueue.removeFirst();
+            if (chunk.isLoaded()) extractionService.reconcileChunk(chunk, System.currentTimeMillis());
+        }
+    }
+
+    private boolean isInSpawnVillage(org.bukkit.Location location) {
+        if (pluginHost == null || location == null
+                || !pluginHost.getConfig().getBoolean("core.modules.spawn-village.enabled", true)
+                || !pluginHost.getConfig().getBoolean("core.spawn-village.enabled", true)) return false;
+        try {
+            if (pluginHost.getSpawnVillageModule() == null) return true;
+            var bounds = pluginHost.getSpawnVillageModule().service().bounds();
+            return bounds != null && bounds.contains(location);
+        } catch (RuntimeException unavailable) {
+            return true;
+        }
+    }
+
+    private boolean isInProtectedClaim(org.bukkit.Location location) {
+        if (pluginHost == null || location == null
+                || !pluginHost.getConfig().getBoolean("core.properties.enabled", true)) return false;
+        try {
+            return pluginHost.getPropertyModule() == null
+                    || pluginHost.getPropertyModule().service().claimAt(location) != null;
+        } catch (RuntimeException unavailable) {
+            return true;
+        }
+    }
 
     /** Registers a newly spawned tagged NPC without scanning its world or loading its chunk. */
     public void registerSpawnedNpc(org.bukkit.entity.Mannequin mannequin) {
