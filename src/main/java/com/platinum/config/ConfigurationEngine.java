@@ -3,6 +3,7 @@ package com.platinum.config;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
+import com.platinum.core.setup.ServerSetupConfigCapture;
 import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.core.setup.ServerSetupSnapshotReader;
 import com.platinum.core.setup.ServerSetupYamlCodec;
@@ -189,8 +190,10 @@ public final class ConfigurationEngine {
         File file = new File(plugin.getDataFolder(), "config.yml");
         final ServerSetupSnapshot persisted;
         try {
-            byte[] exactBytes = java.nio.file.Files.readAllBytes(file.toPath());
-            persisted = ServerSetupYamlCodec.parseSnapshot(exactBytes);
+            var capture = ServerSetupConfigCapture.capture(file.toPath(),
+                    ServerSetupYamlCodec::parseSnapshot,
+                    ServerSetupSnapshot::snapshotFingerprint);
+            persisted = capture.snapshot();
         } catch (IOException | RuntimeException failure) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
