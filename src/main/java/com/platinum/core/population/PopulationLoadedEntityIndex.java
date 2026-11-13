@@ -174,6 +174,14 @@ public final class PopulationLoadedEntityIndex implements Listener {
     public int size() { return entities.size(); }
     public int queuedChunkCount() { return initialChunks.size(); }
 
+    public boolean containsIdentity(UUID npcId) {
+        if (npcId == null) return false;
+        for (Mannequin mannequin : entities.values()) {
+            if (adapter.identityId(mannequin).filter(npcId::equals).isPresent()) return true;
+        }
+        return false;
+    }
+
     /** True only when both the world and destination chunk remain below their configured caps. */
     public boolean hasCapacity(org.bukkit.Location location) {
         if (location == null || location.getWorld() == null
