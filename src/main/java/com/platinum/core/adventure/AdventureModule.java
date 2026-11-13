@@ -807,7 +807,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
                     || tameable.getOwner() == null
                     || !player.getUniqueId().equals(tameable.getOwner().getUniqueId())) return false;
             stableCompanion(player, tameable);
-            return true;
+            return CompanionRoster.summary(profile(player), instanceId)
+                    .map(summary -> summary.state() == CompanionRoster.State.STABLED)
+                    .orElse(false);
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Companion stable request failed safely: " + failure.getMessage());
             return false;
