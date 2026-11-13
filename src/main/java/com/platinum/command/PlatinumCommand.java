@@ -607,7 +607,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
     }
 
-    /** Console-first, read-only diagnostics. Player use requires developer diagnostics access. */
+    /** Player-led optional onboarding; no staff permission or forced screen is required. */
     private void handleOnboarding(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
             sender.sendMessage(LEGACY_YELLOW + "Player onboarding is available in-game.");
@@ -739,6 +739,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         sender.sendMessage(LEGACY_GRAY + "Export is self-service. Import is staff-only, same-UUID and requires the target profile to be unloaded.");
     }
 
+    /** Console-first, read-only diagnostics. Player use requires developer diagnostics access. */
     private void handleDebug(CommandSender sender, String[] args) {
         if (sender instanceof Player && !requireCapability(sender, "developer.diagnostics")) return;
         if (args.length == 1 || "help".equalsIgnoreCase(args[1])) {
