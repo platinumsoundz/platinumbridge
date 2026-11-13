@@ -72,7 +72,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if ("grave".equalsIgnoreCase(command.getName())
                 || "tombstones".equalsIgnoreCase(command.getName())) {
-            handleGrave(sender, args);
+            try { handleGrave(sender, args); }
+            catch (IllegalStateException unavailable) {
+                sender.sendMessage(LEGACY_RED + "Tombstone recovery is unavailable because its service did not initialise.");
+            }
             return true;
         }
         if ("population".equalsIgnoreCase(command.getName())) {
