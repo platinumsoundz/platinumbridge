@@ -18,6 +18,7 @@ public final class PopulationModule implements PlatinumModule {
     private MannequinPopulationEntityAdapter entityAdapter;
     private PopulationBehaviourDirectory behaviourDirectory;
     private PopulationMannequinMovementAdapter movementAdapter;
+    private PopulationNpcLifeDirectory lifeDirectory;
 
     @Override
     public String id() {
@@ -45,8 +46,12 @@ public final class PopulationModule implements PlatinumModule {
         PopulationBehaviourDirectory loadedBehaviourDirectory = new PopulationBehaviourDirectory(
                 new PopulationBehaviourRepository(plugin), loadedDirectory);
         loadedBehaviourDirectory.load();
+        PopulationNpcLifeDirectory loadedLifeDirectory = new PopulationNpcLifeDirectory(
+                new PopulationNpcLifeRepository(plugin), loadedDirectory);
+        loadedLifeDirectory.load();
         directory = loadedDirectory;
         behaviourDirectory = loadedBehaviourDirectory;
+        lifeDirectory = loadedLifeDirectory;
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
         movementAdapter = new PopulationMannequinMovementAdapter();
     }
@@ -57,6 +62,7 @@ public final class PopulationModule implements PlatinumModule {
         behaviourDirectory = null;
         entityAdapter = null;
         movementAdapter = null;
+        lifeDirectory = null;
     }
 
     public PopulationNpcDirectory directory() {
@@ -74,6 +80,14 @@ public final class PopulationModule implements PlatinumModule {
         return behaviourDirectory;
     }
 
+
+
+    public PopulationNpcLifeDirectory lifeDirectory() {
+        if (lifeDirectory == null) {
+            throw new IllegalStateException("Living Population life-state directory is not initialized.");
+        }
+        return lifeDirectory;
+    }
 
     public PopulationMannequinMovementAdapter movementAdapter() {
         if (movementAdapter == null) {
