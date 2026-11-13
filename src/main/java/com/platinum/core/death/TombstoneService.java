@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockBurnEvent;
@@ -66,8 +67,8 @@ public final class TombstoneService implements Listener {
     public TombstoneService(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.directory = plugin.getDataFolder().toPath().resolve("tombstones");
-        // Keep the existing persistent-data namespace stable across the planned
-        // plugin.yml display/name correction.
+        // Keep the existing persistent-data namespace stable across the
+        // plugin descriptor rename; old world markers must remain readable.
         this.markerKey = com.platinum.core.persistence.PersistentDataKeys.key("tombstone_id");
         loadAll();
     }
@@ -158,7 +159,8 @@ public final class TombstoneService implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onMarkerInteract(PlayerInteractEvent event) {
-        if (event.getClickedBlock() == null || !isMarker(event.getClickedBlock())) return;
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK
+                || event.getClickedBlock() == null || !isMarker(event.getClickedBlock())) return;
         event.setCancelled(true);
         UUID id = markerId(event.getClickedBlock());
         if (id == null) return;
