@@ -179,17 +179,6 @@ public final class ConfigurationEngine {
             return false;
         }
 
-        ChangeImpact impact = previewChangeImpact();
-        if (!impact.parseable()) return false;
-        for (String changedPath : impact.changedPaths()) {
-            if (!ServerSetupSnapshot.supportedPaths().contains(changedPath)) {
-                if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
-                        DiagnosticPhase.VALIDATION,
-                        "Protected setup reload refused an out-of-scope changed path: " + changedPath, null);
-                return false;
-            }
-        }
-
         File file = new File(plugin.getDataFolder(), "config.yml");
         final ServerSetupConfigCapture.Capture<ServerSetupSnapshot> persistedCapture;
         try {
@@ -202,6 +191,24 @@ public final class ConfigurationEngine {
                     "Protected setup reload refused because persisted YAML could not be parsed.", failure);
             return false;
         }
+        final YamlConfiguration exactCandidate;
+        try {
+            exactCandidate = ServerSetupYamlCodec.parseConfiguration(persistedCapture.sourceBytes());
+        } catch (IOException | RuntimeException failure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Protected setup reload refused because the captured YAML candidate could not be parsed.", failure);
+            return false;
+        }
+        for (String changedPath : changedPaths(plugin.getConfig(), exactCandidate)) {
+            if (!ServerSetupSnapshot.supportedPaths().contains(changedPath)) {
+                if (diagnostics != null) diagnostics.record(DiagnosticSeverity.WARNING, "configuration",
+                        DiagnosticPhase.VALIDATION,
+                        "Protected setup reload refused an out-of-scope changed path: " + changedPath, null);
+                return false;
+            }
+        }
+
         if (!persistedCapture.snapshot().snapshotFingerprint().equals(expectedRuntimeSnapshot.snapshotFingerprint())) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
@@ -223,6 +230,19 @@ public final class ConfigurationEngine {
                     "[Configuration] Protected setup reload failed; transaction recovery is required.", failure);
             return false;
         }
+    }
+
+    private List<String> changedPaths(org.bukkit.configuration.ConfigurationSection active,
+                                      org.bukkit.configuration.ConfigurationSection candidate) {
+        Set<String> paths = new LinkedHashSet<>(active.getKeys(true));
+        paths.addAll(candidate.getKeys(true));
+        List<String> changed = new ArrayList<>();
+        for (String path : paths) {
+            if (active.isConfigurationSection(path) || candidate.isConfigurationSection(path)) continue;
+            if (!Objects.deepEquals(active.get(path), candidate.get(path))) changed.add(path);
+        }
+        Collections.sort(changed);
+        return changed;
     }
 
     /**
