@@ -459,12 +459,19 @@ public final class TombstoneService implements Listener {
             Files.createDirectories(directory);
             if (Files.isSymbolicLink(directory)) throw new IOException("Tombstone directory is a symbolic link.");
             try (var files = Files.list(directory)) {
-                List<Path> paths = files.filter(p -> p.getFileName().toString().endsWith(".yml"))
-                        .limit(MAX_RECORDS + 1L).toList();
+                List<Path> storageFiles = files.filter(path -> {
+                    String name = path.getFileName().toString();
+                    return name.endsWith(".yml") || name.endsWith(".yml.bak") || name.endsWith(".yml.tmp");
+                }).toList();
+                List<Path> paths = storageFiles.stream()
+                        .filter(path -> path.getFileName().toString().endsWith(".yml")).toList();
                 if (paths.size() > MAX_RECORDS) throw new IOException("Tombstone record count exceeds safety limit.");
                 long totalBytes = 0L;
-                for (Path path : paths) {
-                    if (!Files.isSymbolicLink(path) && Files.isRegularFile(path)) totalBytes += Files.size(path);
+                for (Path path : storageFiles) {
+                    if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
+                        throw new IOException("Tombstone storage contains an unsafe record or backup path.");
+                    }
+                    totalBytes += Files.size(path);
                     if (totalBytes > MAX_TOTAL_STORAGE_BYTES) throw new IOException("Tombstone storage exceeds aggregate size limit.");
                 }
                 for (Path path : paths) {
@@ -559,21 +566,26 @@ public final class TombstoneService implements Listener {
         yaml.save(temp.toFile());
         if (Files.size(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
         try (var files = Files.list(directory)) {
-            List<Path> existing = files.filter(path -> path.getFileName().toString().endsWith(".yml")).toList();
+            List<Path> existing = files.filter(path -> {
+                String name = path.getFileName().toString();
+                return name.endsWith(".yml") || name.endsWith(".yml.bak")
+                        || (name.endsWith(".yml.tmp") && !path.equals(temp));
+            }).toList();
+            long recordCount = existing.stream()
+                    .filter(path -> path.getFileName().toString().endsWith(".yml")).count();
             boolean creating = !Files.exists(target);
-            if (creating && existing.size() >= MAX_RECORDS) {
+            if (creating && recordCount >= MAX_RECORDS) {
                 Files.deleteIfExists(temp);
                 throw new IOException("Tombstone record count exceeds safety limit.");
             }
-            long total = 0L;
+            long total = Files.size(temp);
             for (Path path : existing) {
                 if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
                     Files.deleteIfExists(temp);
-                    throw new IOException("Tombstone storage contains an unsafe record path.");
+                    throw new IOException("Tombstone storage contains an unsafe record or backup path.");
                 }
-                if (!path.equals(target)) total += Files.size(path);
+                total += Files.size(path);
             }
-            total += Files.size(temp);
             if (total > MAX_TOTAL_STORAGE_BYTES) {
                 Files.deleteIfExists(temp);
                 throw new IOException("Tombstone storage would exceed aggregate size limit.");
