@@ -4,7 +4,7 @@
 
 **Version:** V2  
 **Approved direction:** 2026-11-12  
-**Active branch:** work/batch-14-and-source-backlog-2026-11-12  
+**Main development branch:** master (default branch; one continuous line)  
 **Planning status:** Original Server Setup/source-only backlog B1–B39 is complete in source; V2-08 closeout B40 (protected transaction executor) and B41 (final source/readiness audit) are also complete. V2-08 source sequence B21–B41 is 21/21 complete (2026-11-13). V2-00 documentation baseline completed. V2-01 static source audit Parts 1–9 consolidated; row-level feature reconciliation and runtime acceptance remain open. V2-02A/B/C1 are implemented; V2-03 source contracts are complete; V2-04 remains partial; V2-05A–F is source complete; V2-06/07 are partially implemented. Verification remains separate.
 
 ## How to use this plan
