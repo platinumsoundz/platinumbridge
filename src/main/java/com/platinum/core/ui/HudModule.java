@@ -42,6 +42,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     private final Map<UUID, Scoreboard> ownedBoards = new HashMap<>();
     private final Map<UUID, String> lastFrames = new HashMap<>();
     private Platinum plugin;
+    private com.platinum.core.module.ModuleContext moduleContext;
     private BukkitTask refreshTask;
     private boolean enabled;
     private NamespacedKey sidebarPreferenceKey;
@@ -81,6 +82,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
 
     @Override
     public void enable(com.platinum.core.module.ModuleContext context) {
+        moduleContext = context;
         plugin = (Platinum) context.plugin();
         enabled = context.isFeatureEnabled("hud.core");
         sidebarPreferenceKey = new NamespacedKey(plugin, "hud_sidebar_enabled");
@@ -95,7 +97,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
     }
 
     @EventHandler public void onJoin(PlayerJoinEvent event) {
-        if (enabled) Bukkit.getScheduler().runTask(plugin, () -> attach(event.getPlayer()));
+        if (enabled && moduleContext != null) moduleContext.runTaskLater(() -> attach(event.getPlayer()), 0L);
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
