@@ -1,4 +1,4 @@
-> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The V2-01B source-row gate is complete on `feature/standalone-core`; the current source sequence has reached **V2-12 P4-02 — stable profession identity migration**; V2-07B21, V2-08 P2-02/P2-03, V2-09 P3-01, V2-10 P3-02 and V2-11 P4-01 source slices are recorded. The active-branch recheck corrected the registered-module count from 33 to 35 and the permission descriptor count to 47 nodes. See [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md), [Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). V2-02C2 — server-profile preset model and read-only preview — and V2-02C3 — module resource ownership — are now source-complete; V2-02D follows. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
+> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The V2-01B source-row gate is complete on `feature/standalone-core`; the current source sequence has reached **V2-16 P5-01 — dungeon run lifecycle timestamp safety**; V2-14 P5-01 dialogue expiry, V2-15 P5-01 travel/Atlas safety and V2-16 P5-01 dungeon lifecycle safety slices are recorded. The active-branch recheck corrected the registered-module count from 33 to 35 and the permission descriptor count to 47 nodes. See [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md), [Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). V2-02C2 — server-profile preset model and read-only preview — and V2-02C3 — module resource ownership — are now source-complete; V2-02D follows. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
 
 # PlatinumBridge V2 — Phases and Batches
 
@@ -223,12 +223,16 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Goal:** turn Minecraft's existing world into a progression network.
 
 ### Batch V2-14 — Quest, dialogue and NPC framework
+
+**Source continuation:** V2-14 P5-01 now lets normal chat pass through when a guide dialogue session has expired. See [V2-14 P5-01](PLATINUMBRIDGE_V2_14_BATCH_P5_01_DIALOGUE_EXPIRY_SAFETY_2026-11-13.md).
 - Complete objective types, quest chains, prerequisites, branching dialogue, journals and history.
 - Add NPC services, routines, schedules, patrols, factions, shops and configurable menu links.
 - Add reusable content templates and developer-authored definitions.
 - Support quest sharing and party objectives with safe reward claims.
 
 ### Batch V2-15 — Exploration, discovery and Platinum Wayfinder
+
+**Source continuation:** V2-15 P5-01 fails closed on destination-guard errors, isolates transfer callbacks and stages/validates waypoint loads before replacing live state. See [V2-15 P5-01](PLATINUMBRIDGE_V2_15_BATCH_P5_01_TRAVEL_AND_ATLAS_SAFETY_2026-11-13.md).
 - Complete homes, warps, TPA, /back, random teleport, requests and safe-landing rules.
 - Add biome/region discovery, landmarks, maps, waypoints and exploration journal.
 - Implement visit → record discovery → unlock destination → pay earned currency to return.
@@ -237,6 +241,8 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Route every teleport through one shared cancellation/refund/audit pipeline.
 
 ### Batch V2-16 — Dungeons, instances and challenge activities
+
+**Source continuation:** V2-16 P5-01 enforces monotonic lobby/party/start/fail/expiry timestamps and prevents an expired run from becoming a rewardable failure. See [V2-16 P5-01](PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md).
 - Add public/private instances, party matchmaking, rooms, objectives, bosses and checkpoints.
 - Add failure/revival/restart/disconnect recovery.
 - Add wave arenas, tournaments, parkour, races, archery, fishing, treasure, puzzles and survival challenges.
