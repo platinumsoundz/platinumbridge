@@ -1,28 +1,22 @@
 package com.platinum.api.event;
 
 import org.mockbukkit.mockbukkit.MockBukkit;
-import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import com.platinum.test.MockBukkitExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(MockBukkitExtension.class)
 class PlatinumDomainEventTest {
 
-    private ServerMock server;
     private PlayerMock player;
 
     @BeforeEach
     void setUp() {
-        server = MockBukkit.mock();
-        player = server.addPlayer();
-    }
-
-    @AfterEach
-    void tearDown() {
-        MockBukkit.unmock();
+        player = MockBukkit.getMock().addPlayer();
     }
 
     @Test
