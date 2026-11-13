@@ -16,6 +16,7 @@ public record SkillDefinition(
         Set<String> linkedAttributes,
         Set<String> rewardSourceIds) {
 
+    /** Attribute links are metadata only; consumers must be explicitly integrated before effects apply. */
     public enum Category { COMBAT, GATHERING, CRAFTING, MOVEMENT, GENERAL }
 
     private static final Set<String> SUPPORTED_ATTRIBUTES = Set.of(
@@ -53,10 +54,9 @@ public record SkillDefinition(
             default -> Category.GENERAL;
         };
         Set<String> attributes = switch (id) {
-            case "archery", "fighting" -> Set.of("damage");
             case "defense" -> Set.of("defence");
-            case "farming", "foraging", "fishing" -> Set.of("gathering_yield");
-            case "mining", "excavation" -> Set.of("mining_speed");
+            case "farming", "foraging" -> Set.of("gathering_yield");
+            case "mining" -> Set.of("mining_speed");
             case "agility" -> Set.of("stamina");
             default -> Set.of();
         };
