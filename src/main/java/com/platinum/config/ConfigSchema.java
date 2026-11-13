@@ -333,7 +333,16 @@ public final class ConfigSchema {
         List<ValidationIssue> issues = new ArrayList<>();
         for (Rule rule : RULES) {
             Object value = configuration.get(rule.path());
-            if (value == null) continue;
+            if (value == null) {
+                // Existing installations do not automatically merge newly added
+                // config.yml keys, so apply the new profession economy defaults
+                // in memory without requiring administrators to edit their files.
+                if (rule.path().equals("core.professions.require-active-job")
+                        || rule.path().startsWith("core.professions.money-")) {
+                    configuration.set(rule.path(), rule.fallback());
+                }
+                continue;
+            }
             if (valid(rule, value)) {
                 // Older hand-edited YAML files sometimes quote numeric values.
                 // Normalise those values in memory so Bukkit's typed getters read them.
