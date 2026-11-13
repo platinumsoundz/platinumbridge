@@ -222,7 +222,6 @@ public final class ServerSetupTransactionExecutor {
                 try {
                     state = advance(state, ServerSetupTransactionCoordinator.Phase.FAILED,
                             "Pre-write failure: " + safeMessage(failure), backupFile, backup);
-                    writeJournal(state, candidateSha, backupFile, backup);
                     return finishTerminal(state, candidateSha, backupFile, backup,
                             Status.FAILED_BEFORE_WRITE, false);
                 } catch (IOException | RuntimeException journalFailure) {
