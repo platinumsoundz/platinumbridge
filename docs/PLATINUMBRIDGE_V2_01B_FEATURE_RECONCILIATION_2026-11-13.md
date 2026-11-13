@@ -191,3 +191,8 @@ V2-01B remains **IN PROGRESS** until every detailed V2 catalogue and Minecraft-l
 ## 13. Feature crosswalk added
 
 The 30-family crosswalk is now recorded in [V2-01B Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). It maps owning modules, main configuration gates, player/staff entry routes, primary durable state and representative authored tests, with a conservative source status and explicit remaining boundary for every family. It is a family-level map; exact nested feature/action tracing and test assertion review remain open.
+
+
+## 14. V2-01B source correction — full module-default test coverage
+
+A static set comparison between the 35 bootstrap registration IDs, 35 explicit `core.modules.*.enabled` keys and `ModuleConfigurationTest.EXPECTED_MODULES` found one remaining mismatch: `equipment-mastery` was registered and configured but absent from the test's expected-default map. Added `Map.entry("equipment-mastery", true)`. The authored configuration-default test now has an expected row for every registered module. This is static source reconciliation only; the test was not run.
