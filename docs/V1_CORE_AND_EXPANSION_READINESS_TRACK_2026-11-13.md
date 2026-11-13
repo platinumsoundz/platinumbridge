@@ -94,7 +94,7 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-09 | Read-only server-profile preview and first-run setup design | **Preview, per-setting approval, transaction journal and recovery foundation source-complete; wizard/profile scope and runtime acceptance pending** | V2-02C2, V2-07B1 |
 | CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | **Optional onboarding and same-UUID profile transfer source-complete; setup recovery integrated with CORE-09; runtime acceptance pending** | V2-07B2, V2-07B3 |
 | CORE-11 | Public API/content extension contract and compatibility inventory | **API v1/events/content contract source-reviewed and hardened; third-party compatibility acceptance pending** | V2-04F, V2-26 |
-| CORE-12 | Release evidence, Paper compatibility and Java/Bedrock capability matrix | **Open** | V2-27 |
+| CORE-12 | Release evidence, Paper compatibility and Java/Bedrock capability matrix | **Target/evidence matrix complete; all build, runtime, Java/Bedrock and release gates unverified** | V2-27 |
 
 ### CORE-03 — module lifecycle
 
@@ -170,6 +170,12 @@ The implementation is recorded in [CORE-10 Onboarding, Profile Transfer and Reco
 The source contract is documented in [CORE-11 Public API and Content Extension Contract](CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md). Reviewed API v1.0 service registration/unregistration, immutable module/feature/progression snapshots, self/admin progression privacy, synchronous ability/quest/challenge events, and the legacy RewardProvider boundary.
 
 Canonical content now has an explicit supported schema ceiling (1–2), safe bounded YAML loading (1 MiB per file, 5,000 files, symlink/path rejection), duplicate rejection, stable sorted snapshots and a registry frozen after startup loading. Existing content identity mappings remain unchanged. Tests were authored but not run. A separate published API-only artifact and real third-party/Java/Bedrock compatibility acceptance remain open.
+
+### CORE-12 — release evidence and compatibility
+
+The evidence matrix is recorded in [CORE-12 Release Evidence and Compatibility Matrix](CORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md). Declared target is Paper API 26.1.2 / Java 25, with plugin API floor 26.1 and MockBukkit v26.1.2 for test source. The plugin identity is `platinum-core`, development version remains `0.1.0-test`, and no JAR was produced.
+
+Java client acceptance remains unverified. Bedrock identity safely resolves to `UNKNOWN` without an optional provider; no built-in Geyser/Floodgate adapter or client/resource-pack acceptance is claimed. Folia and Spigot are not declared supported. Build, test, package, Paper boot, migration, persistence, permission, setup rollback, Java/Bedrock and performance gates remain open. Release status is NOT READY. No verification or server action was performed.
 
 ### CORE-10–CORE-12
 
