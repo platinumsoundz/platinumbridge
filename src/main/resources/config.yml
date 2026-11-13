@@ -10,11 +10,9 @@ core:
     emergency-respawn:
       enabled: false
     tombstones:
+      # Tombstones have a fixed 10-minute owner-only window and no automatic expiry.
+      # Storage bounds are enforced in source and cannot be raised by server config.
       enabled: false
-      owner-protection-seconds: 600
-      # Tombstones have no automatic expiry. Unclaimed records remain until retrieved.
-      maximum-records: 2000
-      maximum-item-stacks: 45
   vip:
     ender-chest:
       enabled: true
