@@ -70,6 +70,18 @@ public final class CompanionCatalogueMenu implements Listener {
                     }
                     openRoster(player, holder.page);
                 }
+                case "attack-target" -> {
+                    if (rawInstance != null && plugin.getAdventureModule()
+                            .commandCompanionAttack(player, parseUuid(rawInstance))) {
+                        player.sendMessage(Component.text("Your companion is attacking the hostile mob you targeted.",
+                                NamedTextColor.GREEN));
+                    } else {
+                        player.sendMessage(Component.text(
+                                "No safe hostile target was found in your line of sight, or your companion is unavailable.",
+                                NamedTextColor.YELLOW));
+                    }
+                    openOwnedDetails(player, parseUuid(rawInstance));
+                }
                 case "defend" -> {
                     if (rawInstance != null && plugin.getAdventureModule().setCompanionStance(player, parseUuid(rawInstance), CompanionStance.DEFEND)) {
                         player.sendMessage(Component.text("Your companion will defend you when a hostile mob attacks.", NamedTextColor.GREEN));
@@ -248,6 +260,7 @@ public final class CompanionCatalogueMenu implements Listener {
             inventory.setItem(10, actionItem(Material.CHEST, "Stable", "stable", instanceId));
             inventory.setItem(11, actionItem(Material.SHIELD, "Defend Me", "defend", instanceId));
             inventory.setItem(12, actionItem(Material.LEATHER_BOOTS, "Follow", "follow", instanceId));
+            inventory.setItem(14, actionItem(Material.IRON_SWORD, "Attack Target", "attack-target", instanceId));
         }
         if (CompanionManagementRules.mayRelease(summary.state())) {
             inventory.setItem(15, actionItem(Material.SHEARS, "Release", "release", instanceId));
