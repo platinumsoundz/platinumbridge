@@ -224,7 +224,8 @@ public final class ModuleRegistry {
     }
 
     public synchronized ModuleState stateOf(String moduleId) {
-        Entry entry = entries.get(moduleId.toLowerCase(Locale.ROOT));
+        if (moduleId == null || moduleId.isBlank()) return null;
+        Entry entry = entries.get(moduleId.trim().toLowerCase(Locale.ROOT));
         return entry == null ? null : entry.state;
     }
 
