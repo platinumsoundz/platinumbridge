@@ -89,7 +89,7 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-04 | Stable feature IDs, independent gates, dependency/readiness reasons | **Foundation present and reviewed; no new batch required** | V2-02D |
 | CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Source matrix complete; targeted atomic-write hardening complete; recovery/fault-injection acceptance pending** | V2-03D |
 | CORE-06 | Command/menu/listener/service permission and capability matrix | **Source cross-reference and permission catalogue coverage complete; runtime acceptance pending** | V2-04G |
-| CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Foundation present and reviewed** | V2-04E2 |
+| CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Source contract reviewed and hardened; runtime acceptance pending** | V2-04E2 |
 | CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **Inventory safety foundation present; polish open** | V2-06C3, V2-06D2, V2-06E2 |
 | CORE-09 | Read-only server-profile preview and first-run setup design | **Preview/approval foundation present; UX polish open** | V2-02C2, V2-07B1 |
 | CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | **Open** | V2-07B2, V2-07B3 |
@@ -134,6 +134,12 @@ Reviewed routes include `/platinum` staff subcommands, `/menu`, `/population`, `
 ### CORE-07 — configuration
 
 Existing `AtomicConfigStore` validates YAML, preserves the previous valid file, bounds size, forces the temporary file and uses atomic replacement where supported. `ConfigSaveTransaction` supports apply/persist/rollback and preserves both original and rollback failures. `ConfigurationEngine` offers read-only previews, refuses general changed-path reloads and limits protected setup reloads to an exact allowlist plus expected snapshot fingerprint. Existing tests have not been run.
+
+### CORE-07 — configuration transaction policy
+
+The source contract is recorded in [CORE-07 Configuration Transaction Policy](CORE_07_CONFIGURATION_TRANSACTION_POLICY_2026-11-13.md). Typed schema validation and safe defaults, parent/child feature gates, read-only previews, changed-path impact, restart-required refusal, setup-only allowlisted reload, transaction fingerprints and in-memory rollback were reviewed.
+
+This pass removed the non-atomic fallback from `AtomicConfigStore` and routed `ConfigurationEngine.saveConfigurations()` through validated atomic storage. No defaults, feature gates or live settings were changed. Existing tests were not run; filesystem/process-crash and disposable-server acceptance remain pending.
 
 ### CORE-08 — menu/inventory safety
 
