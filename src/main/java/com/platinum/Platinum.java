@@ -369,11 +369,15 @@ public class Platinum extends JavaPlugin implements Listener {
             return false;
         }
         java.nio.file.Path legacy = parent.resolve("platinum-core-v1").normalize();
-        if (legacy.equals(current)
-                || !java.nio.file.Files.exists(legacy, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            return true;
-        }
+        if (legacy.equals(current)) return true;
         try {
+            if (java.nio.file.Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && (java.nio.file.Files.isSymbolicLink(current)
+                    || !java.nio.file.Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS))) {
+                getLogger().severe("New plugin data path is not a normal directory; startup was stopped safely: " + current);
+                return false;
+            }
+            if (!java.nio.file.Files.exists(legacy, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return true;
             if (java.nio.file.Files.isSymbolicLink(legacy)
                     || !java.nio.file.Files.isDirectory(legacy, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 getLogger().severe("Legacy plugin data path is not a normal directory; no files were changed: " + legacy);
