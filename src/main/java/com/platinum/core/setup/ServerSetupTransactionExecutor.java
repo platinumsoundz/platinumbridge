@@ -402,9 +402,9 @@ public final class ServerSetupTransactionExecutor {
                             },
                             () -> readRuntimeSnapshot(original.snapshot()));
             if (recovery.fullyRecovered()) {
-                // The earlier RELOAD_ATTEMPTED journal write failed. Persist the
-                // rollback phase now before recording the verified terminal result.
-                writeJournal(state, candidateSha, backupFile, backup);
+                // The earlier RELOAD_ATTEMPTED journal write failed. Record the
+                // verified terminal rollback directly; the journal permits this
+                // explicit recovery outcome without pretending the attempt phase persisted.
                 state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
                         "Rolled back after journal update failure: " + safeMessage(journalFailure),
                         backupFile, backup);
