@@ -59,6 +59,23 @@ class ServerSetupTransactionCoordinatorTest {
     }
 
     @Test
+    void confirmedUnchangedWriteHasItsOwnTerminalPhaseAndRetainsBackupEvidence() {
+        var state = ServerSetupTransactionCoordinator.advance(preflighted(),
+                ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED,
+                1_003L, "Write invocation started", "", "");
+        var unchanged = ServerSetupTransactionCoordinator.advance(state,
+                ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED,
+                1_004L, "Exact original bytes remain present", "", "");
+        assertEquals(ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED, unchanged.phase());
+        assertEquals("setup-config.backup", unchanged.backupFileName());
+        assertEquals(BACKUP, unchanged.backupSha256());
+        assertThrows(IllegalStateException.class, () ->
+                ServerSetupTransactionCoordinator.advance(unchanged,
+                        ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED,
+                        1_005L, "Cannot resume terminal transaction", "", ""));
+    }
+
+    @Test
     void cannotWriteBeforeBackupAndPreflight() {
         assertThrows(IllegalStateException.class, () ->
                 ServerSetupTransactionCoordinator.advance(
