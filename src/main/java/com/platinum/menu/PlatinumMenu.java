@@ -3726,6 +3726,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             if (slot == SELL_CONFIRM_SLOT) {
                 event.setCancelled(true);
+                restoreCursorToInventory(player, event.getCursor());
+                event.getView().setCursor(null);
                 confirmSell(player, top);
                 return;
             }
