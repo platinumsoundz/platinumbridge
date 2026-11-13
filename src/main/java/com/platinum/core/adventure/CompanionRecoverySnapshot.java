@@ -42,14 +42,16 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
         Objects.requireNonNull(companion, "companion");
         EntityEquipment equipment = companion.getEquipment();
         if (equipment == null) throw new IllegalStateException("Companion equipment is unavailable for recovery.");
-        ItemStack[] equipmentItems = new ItemStack[] {
-                equipment.getItemInMainHand(),
-                equipment.getItemInOffHand(),
-                equipment.getHelmet(),
-                equipment.getChestplate(),
-                equipment.getLeggings(),
-                equipment.getBoots()
-        };
+        ItemStack[] equipmentItems = companion instanceof AbstractHorse
+                ? new ItemStack[EQUIPMENT_SLOTS]
+                : new ItemStack[] {
+                    equipment.getItemInMainHand(),
+                    equipment.getItemInOffHand(),
+                    equipment.getHelmet(),
+                    equipment.getChestplate(),
+                    equipment.getLeggings(),
+                    equipment.getBoots()
+                };
         String encodedEquipment = encode(equipmentItems);
 
         String encodedInventory = companion instanceof AbstractHorse horse
