@@ -990,10 +990,11 @@ public final class AdventureModule implements PlatinumModule, Listener {
             var hit = owner.getWorld().rayTraceEntities(eye, eye.getDirection(), 16.0D, 0.35D,
                     candidate -> candidate instanceof Monster monster && monster.isValid()
                             && !monster.isDead() && candidate.getWorld().equals(owner.getWorld()));
-            if (hit == null || !(hit.getHitEntity() instanceof Monster target)
-                    || !owner.hasLineOfSight(target) || !mayCompanionAttackTarget(owner, target)) {
-                return false;
-            }
+            if (hit == null || !(hit.getHitEntity() instanceof Monster target)) return false;
+            boolean protectedArea = !mayCompanionAttackTarget(owner, target);
+            if (!CompanionAttackRules.mayCommandTarget(true, target.isValid() && !target.isDead(),
+                    owner.hasLineOfSight(target), protectedArea,
+                    owner.getLocation().distance(target.getLocation()))) return false;
             companionMob.setTarget(target);
             return true;
         } catch (RuntimeException failure) {
