@@ -27,9 +27,12 @@ public final class PopulationNpcInventoryDirectory {
     public synchronized void load() throws IOException {
         if (!npcs.isLoaded()) throw new IllegalStateException("NPC identities must load before inventories.");
         Map<UUID, PopulationNpcInventoryRecord> restored = repository.loadAll();
-        for (UUID npcId : restored.keySet()) {
-            if (npcs.find(npcId).isEmpty()) {
-                throw new IOException("NPC inventory references an unknown identity: " + npcId);
+        for (Map.Entry<UUID, PopulationNpcInventoryRecord> entry : restored.entrySet()) {
+            if (npcs.find(entry.getKey()).isEmpty()) {
+                throw new IOException("NPC inventory references an unknown identity: " + entry.getKey());
+            }
+            if (entry.getValue().items().size() != PopulationNpcEquipmentAdapter.TOTAL_SLOTS) {
+                throw new IOException("NPC inventory does not use the canonical 42-slot layout: " + entry.getKey());
             }
         }
         inventories.clear();
@@ -141,7 +144,14 @@ public final class PopulationNpcInventoryDirectory {
 
     public synchronized boolean remove(UUID npcId) throws IOException {
         requireLoaded();
-        if (!inventories.containsKey(Objects.requireNonNull(npcId, "npcId"))) return false;
+        Objects.requireNonNull(npcId, "npcId");
+        PopulationNpcInventoryRecord existing = inventories.get(npcId);
+        if (existing == null) return false;
+        boolean containsItems = existing.items().stream()
+                .anyMatch(item -> item != null && !item.getType().isAir() && item.getAmount() > 0);
+        if (containsItems) {
+            throw new IllegalStateException("Cannot remove a non-empty NPC inventory; transfer or archive its items first.");
+        }
         Map<UUID, PopulationNpcInventoryRecord> next = new LinkedHashMap<>(inventories);
         next.remove(npcId);
         persist(next);
