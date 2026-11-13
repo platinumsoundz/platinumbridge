@@ -85,6 +85,7 @@ public record ServerPresetPreview(
             ownerModuleId = requireText(ownerModuleId, "ownerModuleId");
             state = Objects.requireNonNull(state, "state");
             reason = reason == null ? "" : reason;
+            dependencies = copyText(dependencies, "feature dependencies");
         }
     }
 
@@ -104,12 +105,14 @@ public record ServerPresetPreview(
             append(canonical, module.runtimeState().name());
             module.requiredModules().stream().sorted().forEach(value -> append(canonical, value));
             module.unavailableDependencies().stream().sorted().forEach(value -> append(canonical, value));
+            module.dependentModules().stream().sorted().forEach(value -> append(canonical, value));
         });
         features.stream().sorted(java.util.Comparator.comparing(FeatureStatus::featureId)).forEach(feature -> {
             append(canonical, feature.featureId());
             append(canonical, feature.ownerModuleId());
             append(canonical, feature.state().name());
             append(canonical, feature.reason());
+            feature.dependencies().stream().sorted().forEach(value -> append(canonical, value));
         });
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
