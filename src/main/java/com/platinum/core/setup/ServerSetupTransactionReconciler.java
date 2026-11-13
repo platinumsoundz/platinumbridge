@@ -77,9 +77,11 @@ public final class ServerSetupTransactionReconciler {
             }
 
             if (record.detail().startsWith("AUDIT_RECORDED:")) {
-                return new Result(Status.ALREADY_RECONCILED,
+                return new Result(matching == null ? Status.RECONCILED : Status.ALREADY_RECONCILED,
                         record.phase() == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED,
-                        "The matching terminal audit record already exists and the journal is reconciled.");
+                        matching == null
+                                ? "The audit record was restored to match the existing journal reconciliation marker."
+                                : "The matching terminal audit record already exists and the journal is reconciled.");
             }
 
             long timestamp = Math.max(nowEpochMillis, record.updatedAtEpochMillis() + 1L);
