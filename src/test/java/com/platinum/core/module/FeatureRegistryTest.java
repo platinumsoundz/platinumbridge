@@ -79,6 +79,33 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.BLOCKED, result.get("profiles.session").state());
     }
 
+    @Test void gameplayModulesDeclareStableFeatureIdsWithParentDependencyGates() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("population", new com.platinum.core.population.PopulationModule().features());
+        registry.registerAll("adventure", new com.platinum.core.adventure.AdventureModule().features());
+        registry.registerAll("vehicles", new com.platinum.core.vehicle.VehicleModule().features());
+
+        var states = Map.of(
+                "population", ModuleState.ENABLED,
+                "adventure", ModuleState.ENABLED,
+                "vehicles", ModuleState.ENABLED);
+        var snapshot = registry.resolve(states, Map.of(
+                "core.population.enabled", false,
+                "core.population.features.spawning", true,
+                "core.adventure.enabled", true,
+                "core.adventure.pets.enabled", true,
+                "core.adventure.pets.marketplace.enabled", false,
+                "core.vehicles.enabled", true,
+                "core.vehicles.garage.enabled", true,
+                "core.vehicles.racing.enabled", false));
+
+        assertEquals(FeatureRegistry.State.BLOCKED, snapshot.get("population.spawning").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("adventure.pets").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("adventure.pets.marketplace").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("vehicles.garage").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("vehicles.racing").state());
+    }
+
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
         FeatureRegistry registry = new FeatureRegistry();
         assertThrows(IllegalArgumentException.class, () -> registry.registerAll("hud", List.of(
