@@ -1326,7 +1326,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     sender.sendMessage(LEGACY_RED
                             + "Manual recovery/review is required before another setup apply.");
                 }
-            } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
+            } catch (IllegalArgumentException | IllegalStateException failure) {
                 sender.sendMessage(LEGACY_RED + "Setup apply refused safely: " + failure.getMessage());
                 plugin.getLogger().warning("[Setup] Apply refused: " + failure.getMessage());
             }
