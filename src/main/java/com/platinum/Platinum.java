@@ -324,7 +324,7 @@ public class Platinum extends JavaPlugin implements Listener {
                         org.bukkit.command.PluginCommand menuCommand = getCommand("menu");
                         if (menuCommand != null) {
                             org.bukkit.command.CommandMap commandMap = getServer().getCommandMap();
-                            commandMap.register("menu", "platinum", menuCommand);
+                            commandMap.register("platinum", "menu", menuCommand);
                             if (commandMap.getCommand("platinum:menu") != menuCommand) {
                                 getLogger().warning("The short /platinum:menu alias is already owned by another command.");
                             }
