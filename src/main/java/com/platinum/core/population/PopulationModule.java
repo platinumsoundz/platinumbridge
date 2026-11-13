@@ -328,8 +328,10 @@ public final class PopulationModule implements PlatinumModule {
             return new SpawnResult(SpawnResult.Status.STORAGE_ERROR, null);
         }
         SpawnResult spawned = spawnRegisteredNpc(identity.npcId());
-        return spawned.successful() ? spawned
-                : new SpawnResult(SpawnResult.Status.REGISTERED_NOT_SPAWNED, identity.npcId());
+        if (spawned.successful() || spawned.status() == SpawnResult.Status.MANUAL_REVIEW_REQUIRED) {
+            return spawned;
+        }
+        return new SpawnResult(SpawnResult.Status.REGISTERED_NOT_SPAWNED, identity.npcId());
     }
 
     /** Spawns one existing identity only in a safe, already-loaded location below configured caps. */
