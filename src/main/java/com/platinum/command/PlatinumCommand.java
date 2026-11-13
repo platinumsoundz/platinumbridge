@@ -393,6 +393,21 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             return;
         }
+        if ("public".equals(action)) {
+            var publicGraves = plugin.getTombstoneService().publicList();
+            if (publicGraves.isEmpty()) {
+                player.sendMessage(LEGACY_GRAY + "There are no publicly accessible tombstones yet.");
+                return;
+            }
+            player.sendMessage(LEGACY_GOLD + "Public tombstones (owner protection has ended):");
+            for (var grave : publicGraves) {
+                player.sendMessage(LEGACY_YELLOW + grave.id() + LEGACY_GRAY + " • "
+                        + grave.worldName() + " " + grave.x() + ", " + grave.y() + ", " + grave.z()
+                        + " • " + grave.itemStacks() + " stacks • owner " + grave.owner());
+            }
+            player.sendMessage(LEGACY_GRAY + "Use /grave open <tombstone-uuid> to retrieve items.");
+            return;
+        }
         if ("review".equals(action)) {
             if (!player.hasPermission("platinum.tombstone.admin")) {
                 player.sendMessage(LEGACY_RED + "You do not have permission to review interrupted tombstone claims.");
@@ -426,7 +441,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (!"list".equals(action)) {
-            player.sendMessage(LEGACY_YELLOW + "Usage: /grave [list|open <tombstone-uuid>|review]");
+            player.sendMessage(LEGACY_YELLOW + "Usage: /grave [list|public|open <tombstone-uuid>|review [tombstone-uuid]]");
             return;
         }
         var graves = plugin.getTombstoneService().list(player.getUniqueId(), false);
@@ -441,7 +456,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     + " • " + grave.itemStacks() + " stacks"
                     + (grave.claimPending() ? " • MANUAL REVIEW REQUIRED" : ""));
         }
-        player.sendMessage(LEGACY_GRAY + "Use /grave open <tombstone-uuid> to access one.");
+        player.sendMessage(LEGACY_GRAY + "Use /grave public to see graves available to everyone, or /grave open <tombstone-uuid>.");
     }
 
 
