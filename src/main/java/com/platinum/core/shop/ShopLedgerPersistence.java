@@ -29,7 +29,7 @@ final class ShopLedgerPersistence {
 
     synchronized YamlConfiguration load() throws IOException {
         Path backup = backupPath();
-        if (!isSafePath(file) || !isSafePath(backup)
+        if (!isSafeParentPath(file) || !isSafePath(backup)
                 || !isSafePath(temporaryPath()) || !isSafePath(backupTemporaryPath())
                 || !isSafePath(restoreTemporaryPath())) {
             throw new IOException(label + " storage paths are unsafe.");
@@ -72,12 +72,12 @@ final class ShopLedgerPersistence {
         Path temporary = temporaryPath();
         Path backupTemporary = backupTemporaryPath();
         Path backup = backupPath();
-        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)
                 || !isSafePath(backupTemporary) || !isSafePath(restoreTemporaryPath())) {
             throw new IOException(label + " storage paths are unsafe.");
         }
         Files.createDirectories(file.getParent());
-        assertSafeWritePath(file);
+        assertSafeReplacePath(file, backup);
         assertSafeWritePath(backup);
         assertSafeWritePath(temporary);
         assertSafeWritePath(backupTemporary);
@@ -126,6 +126,28 @@ final class ShopLedgerPersistence {
         }
     }
 
+
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private void assertSafeReplacePath(Path path, Path backup) throws IOException {
+        if (!isSafeParentPath(path)) {
+            throw new IOException("Refusing to replace through an unsafe " + label + " parent path: " + path.getFileName());
+        }
+        if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(path) && !isSafeRegularFile(backup)) {
+            throw new IOException("Refusing to replace an unsafe " + label + " path without a safe backup: " + path.getFileName());
+        }
+    }
 
     private static boolean isSafePath(Path path) {
         if (path == null) return false;
