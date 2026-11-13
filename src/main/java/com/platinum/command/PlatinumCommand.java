@@ -3061,7 +3061,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 "Server overview and administration tools."));
         inventory.setItem(15, item(Material.REDSTONE, LEGACY_LIGHT_PURPLE + "Developer Mode",
                 "Validated technical settings and diagnostics.",
-                player.hasPermission("platinum.developer") ? "Access available" : "Requires platinum.developer"));
+                plugin.getCapabilityService().allows(player, "developer.tools") ? "Access available" : "Requires platinum.developer"));
         inventory.setItem(22, item(Material.BARRIER, LEGACY_GRAY + "Close", "Close this panel."));
         player.openInventory(inventory);
     }
