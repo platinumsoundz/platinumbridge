@@ -25,10 +25,13 @@ public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
     }
 
     /**
-     * Returns true only when every effective change has its own matching
-     * approval from the expected owner for this exact plan and snapshot.
-     * No-op changes need no approval.
+     * Identity-only matching helper retained for preview diagnostics and
+     * compatibility. It does not check approval age and MUST NOT authorize
+     * an apply operation. Apply readiness must use fullyApprovesWithin.
+     *
+     * @deprecated use fullyApprovesWithin when checking apply readiness
      */
+    @Deprecated
     public boolean fullyApproves(
             ServerSetupPlan plan, ServerSetupSnapshot snapshot, String expectedOwnerId) {
         Objects.requireNonNull(plan, "plan");
