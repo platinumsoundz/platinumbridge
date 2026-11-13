@@ -83,7 +83,7 @@ A registered module, source class, configuration key or menu entry is not proof 
 
 ## 5. What V2 is adding next
 
-The first V2 task is a reconciliation gate, not feature expansion. **V2-01B — Feature-row and evidence reconciliation** must be completed before V2-02C2. It will map every catalogue row to concrete source paths, module registration, configuration, player/staff route, permission/capability, persistence/recovery, test source, known limitation and Java/Bedrock status. It will classify each row as implemented-unverified, partial, planned, adapter/external, deferred or unsupported, and record defects that need source fixes.
+The following V2-01B requirement describes the earlier reconciliation gate and remains historical context; it is not the current next action. The current next action is CORE-05 cross-store persistence/recovery reconciliation on `feature/standalone-core`. **V2-01B — Feature-row and evidence reconciliation** must be completed before V2-02C2. It will map every catalogue row to concrete source paths, module registration, configuration, player/staff route, permission/capability, persistence/recovery, test source, known limitation and Java/Bedrock status. It will classify each row as implemented-unverified, partial, planned, adapter/external, deferred or unsupported, and record defects that need source fixes.
 
 After that gate, the dependency-ordered feature work is:
 
@@ -127,7 +127,7 @@ The repository currently has 13 named branches. The current work branch remains 
 - PR **#3** was merged into `docs/platinumbridge-blueprint-2026-11-08` during this closeout (merge commit `e3597985ff2f24365d8abe48bea11638da4f0b89`).
 - PR **#4** was merged into `docs/fresh-server-gradle-foundation` during this closeout (merge commit `abd95882eb58c0845e23354ecf1afc9372756904`).
 
-The consolidated source line was promoted to `master`, now the default branch. There are no open pull requests. Normal future work continues directly on `master`.
+**Historical snapshot statement — superseded 2026-11-13:** At the time of the earlier closeout, the consolidated source line was described as promoted to `master`. The Owner has since designated `feature/standalone-core` as the sole active development line; `master` is retained as a legacy/reference branch. See the current branch policy and audit closeout below.
 
 ### Not merged — deliberately retained for reconciliation
 
