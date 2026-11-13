@@ -77,7 +77,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             leader.sendMessage(LEGACY_RED + "That activity is not available.");
             return false;
         }
-        if (!plugin.getConfig().getBoolean("core.dungeons.enabled", false)
+        if (!featureEnabled("dungeons.core")
                 || (id.equals("arena") && !plugin.getConfig().getBoolean("core.dungeons.arena.enabled", false))
                 || !plugin.getConfig().getBoolean("core.quests.enabled", true) || !encounters.available()) {
             leader.sendMessage(LEGACY_RED + "This dungeon activity is disabled or its encounter service is unavailable.");
@@ -504,4 +504,9 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         active.forEach(this::cleanupRun);
         cleanupOrphanedLoadedEntities();
     }
+    private boolean featureEnabled(String featureId) {
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
