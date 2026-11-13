@@ -112,6 +112,23 @@ class CapabilityServiceTest {
     }
 
     @Test
+    void builtInNpcActionsUseTheirDedicatedPermissionNodes() {
+        CapabilityService service = CapabilityService.standard();
+        assertEquals("platinum.population.action.companion.recruit.wolf",
+                service.find("population.action.companion.recruit.wolf").permission());
+        assertEquals("platinum.population.action.quest.accept.monster_hunter",
+                service.find("population.action.quest.accept.monster_hunter").permission());
+        assertEquals("platinum.population.action.companion.rescue.claim.parrot",
+                service.find("population.action.companion.rescue.claim.parrot").permission());
+        assertTrue(service.allows("population.action.quest.board",
+                "platinum.population.action.quest.board"::equals));
+        assertFalse(service.allows("population.action.quest.board",
+                "platinum.population.action.companion.recruit.wolf"::equals));
+        assertFalse(service.allows("population.action.unregistered",
+                permission -> true));
+    }
+
+    @Test
     void duplicateCapabilitiesAreRejected() {
         CapabilityService service = new CapabilityService();
         service.register(new CapabilityService.Capability("test.read", "platinum.admin", "Read."));
