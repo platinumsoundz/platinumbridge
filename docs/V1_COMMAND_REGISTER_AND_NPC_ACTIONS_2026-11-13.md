@@ -5,13 +5,14 @@
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Branch:** `feature/standalone-core`
 
-## CMD-01 source checkpoint — 2026-11-13
+## CMD-01 source checkpoint — 2026-11-13 (updated after CORE-10)
 
 - `/population` is a declared root command routed to the existing population handler; the `/platinum population` path remains available.
 - `/menu` remains the ordinary menu command. `/platinum:menu` is registered as the preferred short namespaced alias, with collision detection rather than overwriting another plugin's command.
 - `/grave` and `/tombstones` are declared roots and share the same tombstone command handler, including owner list, public list after ten minutes, UUID retrieval and permission-gated recovery review.
 - Command handlers remain shared; aliases do not duplicate gameplay logic.
 - The plugin descriptor now uses `name: platinum-core`. Startup migrates the old `plugins/platinum-core-v1` data directory only when the new directory is absent or empty. If both contain data, startup fails closed and preserves both for manual comparison rather than merging or overwriting. All identified plugin-derived persistent-data keys now use the stable `platinum-core-v1` namespace helper, preserving existing item, sleeve, companion, vehicle, spawner, equipment-mastery, survival, mob, NPC, menu, encounter, dungeon, trade, spawn-village, property, forge, shop and tombstone identities.
+- Added `/platinum onboarding` for optional player-led quick start (status, complete, skip and review/resume) and `/platinum profile export|import` for bounded same-UUID profile transfer. Export is player-self and server-side; import is staff-only, requires the target offline/unloaded and uses the fixed UUID export path.
 - Other short roots in the larger register remain planned until each has a real handler, permission mapping, tab completion and source acceptance.
 - NPC action binding remains a separate later feature; this batch does not execute arbitrary commands from NPC clicks.
 - No build, tests, CI, server or deployment action was performed.
@@ -26,12 +27,15 @@ The user also wants eligible commands to be assignable to NPC interactions in a 
 
 ## Current registered root commands — source inspection
 
-The current `plugin.yml` registers only:
+The current `plugin.yml` registers these six roots:
 
 | Root command | Current purpose |
 |---|---|
-| `/platinum` | Existing command root and menu/admin entry point |
+| `/platinum` | Existing command root, menu/admin, onboarding and profile transfer entry point |
 | `/menu` | Player menu |
+| `/population` | Living Population status/create/spawn route |
+| `/grave` | Permanent tombstone view/recovery |
+| `/tombstones` | Alias for the permanent tombstone view/recovery handler |
 | `/atlas` | World Atlas and personal waypoints |
 
 The Java bootstrap binds `platinum`, `population`, `grave` and `tombstones` to the shared `PlatinumCommand`, `atlas` to `AtlasCommand`, and `menu` to `PlatinumMenu`. The plugin descriptor name is `platinum-core`.
@@ -48,8 +52,11 @@ The current dispatcher includes these routes (the exact argument syntax and perm
 - `config`, `setup`, `health`, `platform`, `modules`, `diagnostics`, `rewards`
 - `progress`, `xp`, `level`, `skills`, `abilities`, `ability`, `sleeves`
 - `setting`, `confirm`, `cancel`, `menu`, `admin`
+- `onboarding` — optional player-led quick start with status, step completion, skip and resume
+- `profile export` — player exports their own same-UUID profile to the server-side export folder
+- `profile import <player-uuid>` — staff-only import from the fixed same-UUID export file; target must be offline and unloaded
 
-The command root's current usage string is incomplete compared with the dispatcher and must be brought into sync as part of the command-system work.
+The `plugin.yml` usage string now includes the CORE-10 `onboarding` and `profile` routes; further command-root expansion remains a separate task.
 
 ## Planned short root-command families
 
