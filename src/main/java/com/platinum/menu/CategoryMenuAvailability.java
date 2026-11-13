@@ -54,6 +54,8 @@ public final class CategoryMenuAvailability {
                     yield "Skills are currently unavailable.";
                 if ((slot == 12 || slot == 14) && !state.moduleEnabled().test("profiles"))
                     yield "Player progression data is currently unavailable.";
+                if (slot == 16 && !state.moduleEnabled().test("professions"))
+                    yield "Jobs & Professions are currently unavailable.";
                 yield null;
             }
             case WORLD -> {
