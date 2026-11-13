@@ -4,6 +4,7 @@ import com.platinum.Platinum;
 import com.platinum.config.ConfigSchema;
 import com.platinum.core.admin.DeveloperSettingsService;
 import com.platinum.core.setup.ServerSetupProfile;
+import com.platinum.core.setup.ServerSetupWizardSession;
 import com.platinum.core.setup.ServerPresetPreview;
 import com.platinum.core.setup.ServerPresetPreviewBuilder;
 import com.platinum.core.setup.ServerSetupPlan;
@@ -19,6 +20,8 @@ import com.platinum.core.setup.ServerSetupTransactionJournal;
 import com.platinum.core.setup.ServerSetupTransactionReconciler;
 import com.platinum.core.setup.ServerSetupConfigCapture;
 import com.platinum.core.setup.ServerSetupYamlCodec;
+import com.platinum.core.spawn.SpawnMode;
+import com.platinum.core.spawn.SpawnRespawnMode;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.adventure.CompanionStance;
 import com.platinum.core.profile.ProgressionService;
@@ -43,6 +46,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.UUID;
 import java.util.List;
 import java.util.Map;
 
@@ -64,6 +69,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     private static final String LEGACY_DARK_RED = "§4";
 
     private final Platinum plugin;
+    private final Map<UUID, ServerSetupWizardSession> setupWizardSessions = new HashMap<>();
 
     public PlatinumCommand(Platinum plugin) {
         this.plugin = plugin;
@@ -1778,6 +1784,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      * read-only review and the protected transaction executor.
      */
     private void handleSetupCommand(CommandSender sender, String[] args) {
+        if (args.length >= 2 && "wizard".equalsIgnoreCase(args[1])) {
+            handleSetupWizard(sender, args);
+            return;
+        }
         if ("apply".equalsIgnoreCase(args.length > 1 ? args[1] : "") && args.length == 5) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(LEGACY_RED + "Setup apply is available only to the configured owner in-game.");
@@ -2188,6 +2198,149 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         } catch (IllegalArgumentException | IllegalStateException failure) {
             sender.sendMessage(LEGACY_RED + "Setup preview could not be created: " + failure.getMessage());
         }
+    }
+
+    /**
+     * Guided, owner-only setup draft. It is deliberately memory-only and
+     * read-only until the owner separately uses the existing approval/apply flow.
+     */
+    private void handleSetupWizard(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(LEGACY_RED + "The setup wizard is available only to the configured owner in-game.");
+            return;
+        }
+        var owner = ServerSetupOwnerIdentity.fromPlayer(player,
+                plugin.getConfig().getString("core.setup.owner-uuid", ""));
+        if (owner.isEmpty()) {
+            sender.sendMessage(LEGACY_RED + "Access refused: this account is not the configured setup owner.");
+            return;
+        }
+
+        long now = System.currentTimeMillis();
+        setupWizardSessions.entrySet().removeIf(entry -> entry.getValue().isExpired(now));
+        String action = args.length > 2 ? args[2].toLowerCase(java.util.Locale.ROOT) : "help";
+        UUID ownerId = owner.orElseThrow().ownerId();
+
+        if ("start".equals(action)) {
+            setupWizardSessions.put(ownerId, ServerSetupWizardSession.start(ownerId, now));
+            sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Server Setup Wizard");
+            sender.sendMessage(LEGACY_WHITE + "Step 1/3 — choose a server profile:");
+            sender.sendMessage(LEGACY_GRAY + "survival, rpg, town-community, mini-games, hardcore, prison, skyblock/oneblock, creative, custom");
+            sender.sendMessage(LEGACY_DARK_GRAY + "This wizard only prepares a draft. It does not change modules, worlds, player data or config.yml.");
+            return;
+        }
+        if ("cancel".equals(action)) {
+            setupWizardSessions.remove(ownerId);
+            sender.sendMessage(LEGACY_GREEN + "Setup wizard draft cancelled. No settings were changed.");
+            return;
+        }
+
+        ServerSetupWizardSession session = setupWizardSessions.get(ownerId);
+        if (session == null) {
+            sender.sendMessage(LEGACY_YELLOW + "No active setup wizard draft. Use /platinum setup wizard start.");
+            return;
+        }
+        try {
+            session.requireOwner(ownerId);
+            session.requireActive(now);
+            if ("profile".equals(action) && args.length == 4) {
+                if (!ServerSetupProfile.isRecognizedInput(args[3])) {
+                    sender.sendMessage(LEGACY_RED + "Unknown profile. Choose one of the profiles shown by wizard start.");
+                    return;
+                }
+                session = session.chooseProfile(ServerSetupProfile.fromInput(args[3]), now);
+                setupWizardSessions.put(ownerId, session);
+                sender.sendMessage(LEGACY_GREEN + "Profile selected: " + session.profile().displayName());
+                sender.sendMessage(LEGACY_WHITE + "Step 2/3 — choose spawn mode: WORLD_SPAWN, CUSTOM or VILLAGE_HUB.");
+                return;
+            }
+            if ("spawn".equals(action) && args.length == 4) {
+                SpawnMode mode;
+                try {
+                    mode = SpawnMode.valueOf(args[3].trim().toUpperCase(java.util.Locale.ROOT));
+                } catch (IllegalArgumentException invalid) {
+                    sender.sendMessage(LEGACY_RED + "Unknown spawn mode. Choose WORLD_SPAWN, CUSTOM or VILLAGE_HUB.");
+                    return;
+                }
+                session = session.chooseSpawnMode(mode, now);
+                setupWizardSessions.put(ownerId, session);
+                sender.sendMessage(LEGACY_GREEN + "Spawn mode selected: " + mode.name());
+                sender.sendMessage(LEGACY_WHITE + "Step 3/3 — choose respawn mode: WORLD_DEFAULT or SERVER_SPAWN.");
+                return;
+            }
+            if ("respawn".equals(action) && args.length == 4) {
+                SpawnRespawnMode mode;
+                try {
+                    mode = SpawnRespawnMode.valueOf(args[3].trim().toUpperCase(java.util.Locale.ROOT));
+                } catch (IllegalArgumentException invalid) {
+                    sender.sendMessage(LEGACY_RED + "Unknown respawn mode. Choose WORLD_DEFAULT or SERVER_SPAWN.");
+                    return;
+                }
+                session = session.chooseRespawnMode(mode, now);
+                setupWizardSessions.put(ownerId, session);
+                sender.sendMessage(LEGACY_GREEN + "Respawn mode selected: " + mode.name());
+                sender.sendMessage(LEGACY_WHITE + "Draft complete. Use /platinum setup wizard preview to inspect it.");
+                return;
+            }
+            if ("preview".equals(action) && args.length == 3) {
+                if (!session.isReadyForPreview()) {
+                    sender.sendMessage(LEGACY_YELLOW + "Wizard is not complete. Current step: " + session.step());
+                    return;
+                }
+                sendSetupWizardPreview(sender, session);
+                return;
+            }
+        } catch (SecurityException | IllegalStateException failure) {
+            setupWizardSessions.remove(ownerId);
+            sender.sendMessage(LEGACY_RED + "Setup wizard stopped safely: " + failure.getMessage());
+            return;
+        }
+
+        sender.sendMessage(LEGACY_YELLOW + "Wizard usage:");
+        sender.sendMessage(LEGACY_GRAY + "/platinum setup wizard start");
+        sender.sendMessage(LEGACY_GRAY + "/platinum setup wizard profile <profile>");
+        sender.sendMessage(LEGACY_GRAY + "/platinum setup wizard spawn <WORLD_SPAWN|CUSTOM|VILLAGE_HUB>");
+        sender.sendMessage(LEGACY_GRAY + "/platinum setup wizard respawn <WORLD_DEFAULT|SERVER_SPAWN>");
+        sender.sendMessage(LEGACY_GRAY + "/platinum setup wizard preview");
+        sender.sendMessage(LEGACY_GRAY + "/platinum setup wizard cancel");
+    }
+
+    private void sendSetupWizardPreview(CommandSender sender, ServerSetupWizardSession session) {
+        ServerSetupSnapshot snapshot = ServerSetupSnapshotReader.capture(plugin.getConfig());
+        Map<String, ServerSetupPlanBuilder.Proposal> proposals = new java.util.LinkedHashMap<>();
+        proposals.put("core.spawn-village.mode",
+                new ServerSetupPlanBuilder.Proposal(session.spawnMode().name(), "Selected in the owner setup wizard."));
+        proposals.put("core.spawn-village.respawn-mode",
+                new ServerSetupPlanBuilder.Proposal(session.respawnMode().name(), "Selected in the owner setup wizard."));
+        ServerSetupPlan plan = ServerSetupPlanBuilder.build(session.profile(), snapshot, proposals);
+        ServerSetupSpawnValidator.ValidationResult validation =
+                ServerSetupSpawnValidator.validate(plan, snapshot);
+
+        sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Guided Setup Preview");
+        sender.sendMessage(LEGACY_WHITE + "Profile: " + session.profile().displayName());
+        sender.sendMessage(LEGACY_WHITE + "Spawn: " + session.spawnMode().name()
+                + " | Respawn: " + session.respawnMode().name());
+        sender.sendMessage(LEGACY_GRAY + "Snapshot: " + snapshot.snapshotFingerprint());
+        sender.sendMessage(LEGACY_GRAY + "Plan: " + plan.previewFingerprint());
+        for (var change : plan.changes()) {
+            sender.sendMessage(LEGACY_WHITE + change.settingPath() + ": "
+                    + change.currentValue() + " -> " + change.proposedValue());
+            sender.sendMessage(change.isEffectiveChange()
+                    ? LEGACY_YELLOW + "  Separate owner approval required."
+                    : LEGACY_GREEN + "  Unchanged; no approval required.");
+        }
+        if (validation.isValid()) {
+            sender.sendMessage(LEGACY_GREEN + "Spawn proposal validation passed.");
+        } else {
+            sender.sendMessage(LEGACY_RED + "Spawn proposal has " + validation.errors().size() + " blocker(s):");
+            validation.errors().forEach(error -> sender.sendMessage(LEGACY_RED + "  • " + error));
+        }
+        sendServerPresetPreview(sender, session.profile());
+        sender.sendMessage(LEGACY_YELLOW + "No settings were changed. The wizard draft is not an approval.");
+        sender.sendMessage(LEGACY_GRAY + "For each effective setting, use /platinum setup approve "
+                + session.profile().name().toLowerCase(java.util.Locale.ROOT) + " "
+                + session.spawnMode().name() + " " + session.respawnMode().name() + " <setting-path>.");
+        sender.sendMessage(LEGACY_GRAY + "Then use /platinum setup review and, only when ready, /platinum setup apply.");
     }
 
     /** Adds the read-only archetype recommendation view; it is not part of the apply allowlist. */
