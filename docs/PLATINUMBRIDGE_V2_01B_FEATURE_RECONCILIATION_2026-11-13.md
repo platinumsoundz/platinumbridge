@@ -173,3 +173,16 @@ Changed files:
 - `src/test/java/com/platinum/config/ModuleConfigurationTest.java`
 
 This is a configuration clarity/test-coverage correction; no module enablement behaviour was intentionally changed.
+
+
+## 12. Existing cross-cutting evidence incorporated into V2-01B
+
+The following active-branch documents are now treated as supporting evidence for the corresponding V2-01B dimensions. They provide cross-cutting matrices; they do not automatically complete every feature-family row.
+
+- **Commands, menu actions and capabilities:** [CORE-06 Permission and Capability Matrix](CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md) and [Menu Action Matrix](MENU_ACTION_MATRIX.md). CORE-06 records 67 named capabilities mapped across 47 descriptor nodes, with action-boundary checks and population NPC action authorization. The menu matrix has been refreshed against the active source and now records 64 current pages with the excluded Sleeve route removed. Remaining per-feature route-to-service/readiness trace is open.
+- **Persistence and recovery:** [CORE-05 Cross-Store Persistence and Recovery Matrix](CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md). This records store ownership, bounds, atomic/backup/journal strategies and unresolved crash/concurrency limitations. Exact row-to-store mapping and runtime fault injection remain open.
+- **UI/accessibility/localization:** [CORE-08 UI Ownership, Inventory Safety, Accessibility and Localization](CORE_08_UI_ACCESSIBILITY_LOCALIZATION_2026-11-13.md). This records shared channel ownership and the current inventory/accessibility foundation; full translation and client acceptance remain open.
+- **Configuration transaction safety:** [CORE-07 Configuration Transaction Policy](CORE_07_CONFIGURATION_TRANSACTION_POLICY_2026-11-13.md). The source index separately records current module switches and notes that each nested gameplay key still needs its reader/route mapping.
+- **API/content and compatibility:** [CORE-11 Public API and Content Extension Contract](CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md) and [CORE-12 Release Evidence and Compatibility Matrix](CORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md). These are contract/release evidence, not proof of third-party or Java/Bedrock runtime acceptance.
+
+V2-01B remains **IN PROGRESS** until every detailed V2 catalogue and Minecraft-loop sub-feature is individually reconciled to its implementation, owner module, exact config gate, player/staff route, capability, persistence/recovery path, authored test and known limitation. Existing cross-cutting documents reduce duplication but do not waive that requirement.
