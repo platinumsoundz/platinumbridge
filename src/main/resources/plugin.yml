@@ -20,6 +20,9 @@ permissions:
   platinum.population.view:
     description: View registered Living Population NPC information.
     default: op
+  platinum.tombstone.admin:
+    description: Review interrupted permanent tombstone claims without replaying them.
+    default: op
   platinum.population.interact:
     description: Interact with enabled Living Population services.
     default: true
@@ -160,6 +163,12 @@ commands:
   population:
     description: Manages Living Population NPCs and read-only diagnostics.
     usage: /population [status|create|spawn]
+  grave:
+    description: View and recover permanent death tombstones.
+    usage: /grave [list|open <tombstone-uuid>|review]
+  tombstones:
+    description: View and recover permanent death tombstones.
+    usage: /tombstones [list|open <tombstone-uuid>|review]
   atlas:
     description: Opens your World Atlas and manages personal waypoints.
     usage: /atlas [list|waypoint]
