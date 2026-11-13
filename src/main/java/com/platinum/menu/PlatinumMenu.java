@@ -2986,7 +2986,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     "Forge blueprints will appear here."));
         }
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to PlatinumBridge."));
+                "Return to Economy & Trading."));
         player.openInventory(inventory);
     }
 
