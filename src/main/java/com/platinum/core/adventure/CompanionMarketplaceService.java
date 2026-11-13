@@ -7,6 +7,8 @@ import com.platinum.core.profile.PlayerProfile;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 
 /**
@@ -25,6 +27,7 @@ public final class CompanionMarketplaceService {
 
     private final CompanionPurchaseJournal journal;
     private final ProfileSaver saver;
+    private final Set<UUID> purchasesThisRuntime = new HashSet<>();
 
     public CompanionMarketplaceService(CompanionPurchaseJournal journal, ProfileSaver saver) {
         this.journal = Objects.requireNonNull(journal, "journal");
@@ -53,6 +56,7 @@ public final class CompanionMarketplaceService {
                 CompanionPurchaseRecord.Status.PREPARED, now);
         try {
             journal.create(record);
+            purchasesThisRuntime.add(purchaseId);
         } catch (Exception failure) {
             return Result.STORAGE_ERROR;
         }
@@ -101,7 +105,7 @@ public final class CompanionMarketplaceService {
         Objects.requireNonNull(economy, "economy");
         int reconciled = 0;
         for (CompanionPurchaseRecord record : journal.unresolved()) {
-            if (!record.ownerId().equals(owner.playerId())) continue;
+            if (!record.ownerId().equals(owner.playerId()) || purchasesThisRuntime.contains(record.purchaseId())) continue;
             if (reconcileOne(owner, economy, record.purchaseId()) == Result.PURCHASED) reconciled++;
         }
         return reconciled;
@@ -109,9 +113,8 @@ public final class CompanionMarketplaceService {
 
     private Result grantAndCommit(PlayerProfile owner, CompanionCatalogueEntry entry,
                                   EconomyService economy, UUID purchaseId) {
-        ContentInstance instance;
         try {
-            instance = CompanionRoster.registerMarketplaceOwned(owner, entry, purchaseId);
+            CompanionRoster.registerMarketplaceOwned(owner, entry, purchaseId);
             saver.save(owner);
         } catch (RuntimeException saveOrGrantFailure) {
             // Do not refund here: the profile store may have committed before surfacing
