@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 /** Finds a safe, unoccupied, already-loaded respawn point around an NPC's home. */
