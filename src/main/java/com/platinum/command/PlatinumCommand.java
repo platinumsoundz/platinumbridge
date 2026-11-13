@@ -70,8 +70,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length > 0 && "population".equalsIgnoreCase(args[0])) {
-            handlePopulation(sender, args);
+        if ("population".equalsIgnoreCase(command.getName())) {
+            String[] populationArgs = new String[args.length + 1];
+            populationArgs[0] = "population";
+            System.arraycopy(args, 0, populationArgs, 1, args.length);
+            handlePopulation(sender, populationArgs);
             return true;
         }
         if (args.length > 0 && "companions".equalsIgnoreCase(args[0])) {
@@ -382,7 +385,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             if (args.length < 5) {
                 sender.sendMessage(LEGACY_YELLOW
-                        + "Usage: /platinum population create <friendly|neutral|hostile> <faction-id> <display name>");
+                        + "Usage: /population create <friendly|neutral|hostile> <faction-id> <display name>");
                 return;
             }
             com.platinum.core.population.PopulationNpcIdentity.Role role;
@@ -399,7 +402,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             switch (result.status()) {
                 case SPAWNED -> sender.sendMessage(LEGACY_GREEN + "NPC created and spawned. ID: " + result.npcId());
                 case REGISTERED_NOT_SPAWNED -> sender.sendMessage(LEGACY_YELLOW
-                        + "NPC identity was saved, but it could not spawn yet. Use /platinum population spawn "
+                        + "NPC identity was saved, but it could not spawn yet. Use /population spawn "
                         + result.npcId() + " when its home area is loaded and safe.");
                 case MANUAL_REVIEW_REQUIRED -> sender.sendMessage(LEGACY_YELLOW
                         + "The identity and spawn intent were saved, but the entity result is uncertain. Do not retry spawning; recovery review must reconcile it. ID: "
@@ -416,7 +419,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         if (args.length > 1 && "spawn".equalsIgnoreCase(args[1])) {
             if (args.length != 3) {
-                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum population spawn <npc-uuid>");
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /population spawn <npc-uuid>");
                 return;
             }
             java.util.UUID npcId;
@@ -444,10 +447,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
 
         if (args.length != 2 || !"status".equalsIgnoreCase(args[1])) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum population status");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /population status");
             sender.sendMessage(LEGACY_YELLOW
-                    + "/platinum population create <friendly|neutral|hostile> <faction-id> <display name>");
-            sender.sendMessage(LEGACY_YELLOW + "/platinum population spawn <npc-uuid>");
+                    + "/population create <friendly|neutral|hostile> <faction-id> <display name>");
+            sender.sendMessage(LEGACY_YELLOW + "/population spawn <npc-uuid>");
             return;
         }
         try {
