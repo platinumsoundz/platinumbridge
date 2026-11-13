@@ -15,6 +15,7 @@ import java.util.List;
  */
 public final class PopulationModule implements PlatinumModule {
     private PopulationNpcDirectory directory;
+    private MannequinPopulationEntityAdapter entityAdapter;
 
     @Override
     public String id() {
@@ -40,11 +41,13 @@ public final class PopulationModule implements PlatinumModule {
         PopulationNpcDirectory loadedDirectory = new PopulationNpcDirectory(repository);
         loadedDirectory.load();
         directory = loadedDirectory;
+        entityAdapter = new MannequinPopulationEntityAdapter(plugin);
     }
 
     @Override
     public void disable() {
         directory = null;
+        entityAdapter = null;
     }
 
     public PopulationNpcDirectory directory() {
@@ -52,5 +55,12 @@ public final class PopulationModule implements PlatinumModule {
             throw new IllegalStateException("Living Population directory is not initialized.");
         }
         return directory;
+    }
+
+    public MannequinPopulationEntityAdapter entityAdapter() {
+        if (entityAdapter == null) {
+            throw new IllegalStateException("Living Population entity adapter is not initialized.");
+        }
+        return entityAdapter;
     }
 }
