@@ -23,6 +23,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationRuntimeLimits runtimeLimits;
     private PopulationTickBudget tickBudget;
     private PopulationFeatureFlags featureFlags;
+    private PopulationActionRegistry actionRegistry;
 
     @Override
     public String id() {
@@ -67,6 +68,9 @@ public final class PopulationModule implements PlatinumModule {
         featureFlags = PopulationFeatureFlags.from(populationConfig);
         runtimeLimits = PopulationRuntimeLimits.from(populationConfig);
         tickBudget = new PopulationTickBudget(runtimeLimits.maximumUpdatesPerTick());
+        actionRegistry = new PopulationActionRegistry();
+        PopulationBuiltInActions.registerGuideActions(actionRegistry);
+        actionRegistry.freeze();
         if (featureFlags.isFeatureEnabled("combat")) {
             context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
         }
@@ -83,6 +87,26 @@ public final class PopulationModule implements PlatinumModule {
         runtimeLimits = null;
         tickBudget = null;
         featureFlags = null;
+        actionRegistry = null;
+    }
+
+
+    public PopulationActionResult executeAction(String actionId, PopulationActionContext context,
+                                                java.util.function.BiPredicate<java.util.UUID, String> hasPermission) {
+        if (actionRegistry == null || directory == null || featureFlags == null
+                || !featureFlags.isFeatureEnabled("interactions")) {
+            return PopulationActionResult.denied("NPC interactions are currently disabled.");
+        }
+        if (context == null || !directory.find(context.npc().npcId())
+                .filter(context.npc()::equals).isPresent()) {
+            return PopulationActionResult.denied("That NPC identity is not registered.");
+        }
+        return actionRegistry.execute(actionId, context, hasPermission);
+    }
+
+    public PopulationActionRegistry actionRegistry() {
+        if (actionRegistry == null) throw new IllegalStateException("Population action registry is not initialized.");
+        return actionRegistry;
     }
 
     public PopulationNpcDirectory directory() {
