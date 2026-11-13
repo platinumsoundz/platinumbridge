@@ -3879,12 +3879,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var shop = plugin.getShopModule().service();
         Map<String, Integer> quantities = new java.util.LinkedHashMap<>();
         Map<String, com.platinum.core.shop.ShopService.ShopProduct> products = new java.util.LinkedHashMap<>();
-        List<ItemStack> staged = new ArrayList<>();
-
         for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack == null || stack.getType().isAir()) continue;
-            staged.add(stack.clone());
             var product = shop.saleProduct(player, stack);
             if (product != null) {
                 quantities.merge(product.id(), stack.getAmount(), Integer::sum);
@@ -3929,7 +3926,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if (receiptItems.length() > 180) receiptItems = receiptItems.substring(0, 177) + "...";
             player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Items: " + receiptItems);
         } else {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "No items were sold. Your items have been returned.");
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "No items were sold. Your inventory was not changed.");
         }
         for (String failure : failures) {
             player.sendMessage(legacy(NamedTextColor.YELLOW, "") + failure);
