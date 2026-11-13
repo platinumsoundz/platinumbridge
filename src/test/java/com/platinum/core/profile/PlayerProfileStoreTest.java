@@ -130,8 +130,7 @@ class PlayerProfileStoreTest {
         assertEquals(100L, store().load(playerId).experience());
         Path backup = temporaryDirectory.resolve("profiles").resolve(playerId + ".yml.bak");
         assertTrue(PlayerProfileStore.isValidProfileFile(backup, playerId));
-        YamlConfiguration preserved = new YamlConfiguration();
-        preserved.load(backup.toFile());
+        YamlConfiguration preserved = YamlConfiguration.loadConfiguration(backup.toFile());
         assertEquals(250L, preserved.getLong("progression.experience"));
     }
 
