@@ -840,7 +840,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         openCategoryMenu(player, MenuPage.DEVELOPER_HUB, "Developer & Admin",
                 new CategoryEntry(10, Material.COMPARATOR, "Developer Centre", "Spawn Village editor and administration tools."),
                 new CategoryEntry(12, Material.REPEATER, "System Diagnostics", "Collected errors, warnings and recovery status."),
-                new CategoryEntry(14, Material.DIAMOND_SWORD, "Platinum Sword Test", "Developer-only test item."),
                 new CategoryEntry(14, Material.DIAMOND_SWORD, "Platinum Sword Test", "Developer-only test item."));
     }
 
@@ -2651,7 +2650,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Platinum Level: " + profile.level(),
                 "Total Platinum XP: " + profile.experience(),
                 "Owned content definitions: " + profile.ownedContent().size(),
-                "Unique owned content instances: " + profile.contentInstances().size(),
                 "Unique owned content instances: " + profile.contentInstances().size()));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         inventory.setItem(26, button(Material.COMPARATOR,
