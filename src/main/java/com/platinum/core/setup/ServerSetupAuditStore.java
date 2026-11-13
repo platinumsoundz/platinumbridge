@@ -12,6 +12,10 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.nio.channels.OverlappingFileLockException;
+import java.nio.channels.FileLock;
+import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -39,7 +43,7 @@ public final class ServerSetupAuditStore {
     }
 
     public synchronized List<AuditRecord> load() throws IOException {
-        rejectUnsafePath();
+        rejectUnsafePath(file);
         if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) return List.of();
         if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Audit store must be a regular file");
@@ -79,53 +83,70 @@ public final class ServerSetupAuditStore {
     /** Adds one immutable audit event using atomic replacement. */
     public synchronized void append(AuditRecord record) throws IOException {
         Objects.requireNonNull(record, "record");
-        List<AuditRecord> records = new ArrayList<>(load());
-        records.add(record);
-        if (records.size() > MAX_RECORDS) {
-            records = new ArrayList<>(records.subList(records.size() - MAX_RECORDS, records.size()));
-        }
-
         Path parent = file.getParent();
+        rejectUnsafePath(file);
         Files.createDirectories(parent);
-        rejectUnsafePath();
-        Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
-        boolean moved = false;
-        try {
-            try (FileOutputStream stream = new FileOutputStream(temporary.toFile());
-                 DataOutputStream output = new DataOutputStream(new BufferedOutputStream(stream))) {
-                output.writeInt(MAGIC);
-                output.writeInt(VERSION);
-                output.writeInt(records.size());
-                for (AuditRecord item : records) {
-                    output.writeLong(item.timestampEpochMillis());
-                    output.writeUTF(item.outcome().name());
-                    output.writeUTF(item.ownerId());
-                    output.writeUTF(item.planFingerprint());
-                    output.writeUTF(item.snapshotFingerprint());
-                    output.writeUTF(item.backupFileName());
-                    output.writeUTF(item.detail());
-                }
-                output.flush();
-                stream.getFD().sync();
-            }
-            if (Files.size(temporary) > MAX_FILE_BYTES) {
-                throw new IOException("Audit store size limit exceeded");
-            }
+        rejectUnsafePath(file);
+        Path lockPath = parent.resolve(file.getFileName() + ".lock");
+        rejectUnsafePath(lockPath);
+        try (FileChannel lockChannel = FileChannel.open(lockPath,
+                StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            FileLock lock;
             try {
-                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                throw new IOException("Atomic audit-store replacement is not supported", unsupported);
+                lock = lockChannel.tryLock();
+            } catch (OverlappingFileLockException busy) {
+                throw new IOException("Another setup audit writer is active", busy);
             }
-            moved = true;
-        } finally {
-            if (!moved) Files.deleteIfExists(temporary);
+            if (lock == null) throw new IOException("Another setup audit writer is active");
+            try (lock) {
+                List<AuditRecord> records = new ArrayList<>(load());
+                records.add(record);
+                if (records.size() > MAX_RECORDS) {
+                    records = new ArrayList<>(records.subList(records.size() - MAX_RECORDS, records.size()));
+                }
+
+                Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
+                boolean moved = false;
+                try {
+                    try (FileOutputStream stream = new FileOutputStream(temporary.toFile());
+                         DataOutputStream output = new DataOutputStream(new BufferedOutputStream(stream))) {
+                        output.writeInt(MAGIC);
+                        output.writeInt(VERSION);
+                        output.writeInt(records.size());
+                        for (AuditRecord item : records) {
+                            output.writeLong(item.timestampEpochMillis());
+                            output.writeUTF(item.outcome().name());
+                            output.writeUTF(item.ownerId());
+                            output.writeUTF(item.planFingerprint());
+                            output.writeUTF(item.snapshotFingerprint());
+                            output.writeUTF(item.backupFileName());
+                            output.writeUTF(item.detail());
+                        }
+                        output.flush();
+                        stream.getFD().sync();
+                    }
+                    if (Files.size(temporary) > MAX_FILE_BYTES) {
+                        throw new IOException("Audit store size limit exceeded");
+                    }
+                    try {
+                        Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
+                                StandardCopyOption.REPLACE_EXISTING);
+                    } catch (AtomicMoveNotSupportedException unsupported) {
+                        throw new IOException("Atomic audit-store replacement is not supported", unsupported);
+                    }
+                    moved = true;
+                } finally {
+                    if (!moved) Files.deleteIfExists(temporary);
+                }
+            }
+        } catch (UnsupportedOperationException unsupported) {
+            throw new IOException("Filesystem does not support safe audit-store operations", unsupported);
         }
     }
 
-    private void rejectUnsafePath() throws IOException {
-        Path current = file.getRoot();
-        for (Path part : file) {
+    private void rejectUnsafePath(Path candidate) throws IOException {
+        Path current = candidate.getRoot();
+        for (Path part : candidate.toAbsolutePath().normalize()) {
             current = current.resolve(part);
             if (Files.exists(current, LinkOption.NOFOLLOW_LINKS) && Files.isSymbolicLink(current)) {
                 throw new IOException("Symbolic links are not allowed in audit-store paths");
