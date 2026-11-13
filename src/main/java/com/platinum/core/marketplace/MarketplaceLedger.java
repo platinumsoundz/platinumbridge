@@ -57,7 +57,7 @@ final class MarketplaceLedger {
     MarketplaceLedger(Path file) throws IOException {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         Path backup = backupPath();
-        if (!isSafePath(this.file) || !isSafePath(backup)
+        if (!isSafeParentPath(this.file) || !isSafePath(backup)
                 || !isSafePath(temporaryPath()) || !isSafePath(backupTemporaryPath())
                 || !isSafePath(restoreTemporaryPath())) {
             throw new IOException("Marketplace storage paths are unsafe.");
@@ -73,7 +73,11 @@ final class MarketplaceLedger {
             if (!isValidLedgerFile(backup)) {
                 throw new IOException("Marketplace primary path is unsafe and no validated backup is available.");
             }
-            loadAndValidate(backup);
+            try {
+                loadAndValidate(backup);
+            } catch (InvalidConfigurationException invalidBackup) {
+                throw new IOException("Marketplace backup ledger contains invalid YAML.", invalidBackup);
+            }
             restoreBackup(backup);
             return;
         }
@@ -150,6 +154,18 @@ final class MarketplaceLedger {
         return true;
     }
 
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
     private static boolean isSafeRegularFile(Path path) {
         return isSafePath(path) && Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
@@ -162,7 +178,7 @@ final class MarketplaceLedger {
             Files.copy(file, archive);
         }
         Path temporary = restoreTemporaryPath();
-        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
             throw new IOException("Marketplace restore paths are unsafe.");
         }
         Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
