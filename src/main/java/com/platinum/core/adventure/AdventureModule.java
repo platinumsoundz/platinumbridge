@@ -148,6 +148,19 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
     }
 
+    /** Returns only the requesting player's bounded purchase history. */
+    public java.util.List<CompanionPurchaseRecord> companionPurchaseHistory(Player player) {
+        if (player == null || companionMarketplaceService == null || !enabled("pets.enabled")) {
+            return java.util.List.of();
+        }
+        try {
+            return companionMarketplaceService.history(player.getUniqueId(), 21);
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("Companion purchase history is unavailable: " + unavailable.getMessage());
+            return java.util.List.of();
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCompanionPurchaseRecovery(PlayerJoinEvent event) {
         if (companionMarketplaceService == null || !enabled("pets.enabled")) return;
