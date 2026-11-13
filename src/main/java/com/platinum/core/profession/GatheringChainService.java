@@ -4,6 +4,7 @@ import com.platinum.core.module.ModuleContext;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Leaves;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -74,6 +75,7 @@ public final class GatheringChainService implements Listener {
                     enqueueNeighbours(queue, visited, block.getLocation());
                 }
             }
+            if (isTreeMaterial(material)) decayUnsupportedLeaves(origin, Math.min(6, radius + 2));
         } finally {
             processing.remove(playerId);
         }
@@ -97,6 +99,56 @@ public final class GatheringChainService implements Listener {
                 }
             }
         }
+    }
+
+    /**
+     * Encourage natural leaf decay after a tree has been felled. Player-placed
+     * persistent leaves are preserved, and foliage still supported by nearby
+     * logs is left alone (including when a chain limit stops part-way through).
+     */
+    private void decayUnsupportedLeaves(org.bukkit.Location origin, int radius) {
+        var world = origin.getWorld();
+        if (world == null) return;
+        int minX = origin.getBlockX() - radius;
+        int maxX = origin.getBlockX() + radius;
+        int minY = origin.getBlockY() - radius;
+        int maxY = origin.getBlockY() + radius;
+        int minZ = origin.getBlockZ() - radius;
+        int maxZ = origin.getBlockZ() + radius;
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                    Block block = world.getBlockAt(x, y, z);
+                    if (!(block.getBlockData() instanceof Leaves leaves) || leaves.isPersistent()) continue;
+                    if (hasNearbyTreeLog(block, 6)) continue;
+                    leaves.setDistance(7);
+                    block.setBlockData(leaves, true);
+                }
+            }
+        }
+    }
+
+    private boolean hasNearbyTreeLog(Block centre, int radius) {
+        var world = centre.getWorld();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    int x = centre.getX() + dx;
+                    int y = centre.getY() + dy;
+                    int z = centre.getZ() + dz;
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                    if (isTreeMaterial(world.getBlockAt(x, y, z).getType())) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isTreeMaterial(Material material) {
+        String name = material.name();
+        return name.endsWith("_LOG") || name.endsWith("_WOOD")
+                || name.endsWith("_STEM") || name.endsWith("_HYPHAE");
     }
 
     private boolean withinRadius(Block block, org.bukkit.Location origin, int radius) {
