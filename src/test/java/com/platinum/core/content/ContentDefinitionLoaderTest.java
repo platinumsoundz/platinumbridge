@@ -45,6 +45,33 @@ class ContentDefinitionLoaderTest {
     }
 
     @Test
+    void rejectsSymbolicLinkDefinitionFilesWhenSupported() throws IOException {
+        Path target = temporaryDirectory.resolve("target.yml");
+        Files.writeString(target, """
+                schema-version: 1
+                id: platinum:linked_definition
+                kind: ITEM
+                display-name: Linked
+                """);
+        Path link = temporaryDirectory.resolve("linked.yml");
+        try {
+            Files.createSymbolicLink(link, target.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unavailable) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false,
+                    "Symbolic links are not supported in this test environment.");
+            return;
+        }
+
+        ContentRegistry registry = new ContentRegistry();
+        var summary = ContentDefinitionLoader.loadDirectory(
+                temporaryDirectory, registry, Logger.getLogger("content-test"));
+
+        assertEquals(1, summary.loaded());
+        assertEquals(1, summary.rejected());
+        assertTrue(registry.find(ContentId.parse("platinum:linked_definition")).isPresent());
+    }
+
+    @Test
     void rejectsOneBadFileAndContinuesLoadingIndependentDefinitions() throws IOException {
         Path valid = temporaryDirectory.resolve("storm-wolf.yml");
         Files.writeString(valid, """
