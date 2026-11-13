@@ -93,4 +93,38 @@ class ServerSetupConfigBackupStoreTest {
 
         assertThrows(IOException.class, () -> store.createBackup(config));
     }
+
+    @Test
+    void createsBackupFromTheExactCapturedBytesWithoutRereading() throws IOException {
+        Path config = temporaryDirectory.resolve("config.yml");
+        byte[] original = "spawn:\n  mode: WORLD_SPAWN\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(config, original);
+        var capture = ServerSetupConfigCapture.capture(
+                config,
+                bytes -> new String(bytes, java.nio.charset.StandardCharsets.UTF_8),
+                ignored -> "f".repeat(64));
+        ServerSetupConfigBackupStore store =
+                new ServerSetupConfigBackupStore(temporaryDirectory.resolve("backups"));
+
+        Path backupPath = store.createBackup(capture);
+        var backup = store.readVerified(backupPath);
+
+        assertArrayEquals(capture.sourceBytes(), backup.content());
+        assertEquals(capture.sourceSha256(), backup.sha256());
+        assertEquals(config.getFileName().toString(), backup.sourceFileName());
+    }
+
+    @Test
+    void capturedBackupRejectsLiveFileChangedAfterCapture() throws IOException {
+        Path config = temporaryDirectory.resolve("config.yml");
+        Files.writeString(config, "safe: true\n");
+        var capture = ServerSetupConfigCapture.capture(
+                config, bytes -> bytes.length, ignored -> "a".repeat(64));
+        Files.writeString(config, "safe: false\n");
+        ServerSetupConfigBackupStore store =
+                new ServerSetupConfigBackupStore(temporaryDirectory.resolve("backups"));
+
+        assertThrows(IOException.class, () -> store.createBackup(capture));
+        assertTrue(store.listBackups().isEmpty());
+    }
 }
