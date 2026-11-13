@@ -1,0 +1,199 @@
+package com.platinum.core.adventure;
+
+import com.platinum.core.content.ContentInstance;
+import com.platinum.core.economy.EconomyResult;
+import com.platinum.core.economy.EconomyService;
+import com.platinum.core.profile.PlayerProfile;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * In-game currency marketplace with a durable purchase journal. Profile and
+ * economy persistence are separate stores, so uncertain outcomes are retained
+ * for reconciliation rather than blindly refunded or charged again.
+ */
+public final class CompanionMarketplaceService {
+    @FunctionalInterface
+    public interface ProfileSaver { void save(PlayerProfile profile); }
+
+    public enum Result {
+        PURCHASED, MARKETPLACE_DISABLED, ALREADY_OWNED, OWNERSHIP_LIMIT,
+        INSUFFICIENT_FUNDS, ECONOMY_UNAVAILABLE, REVIEW_REQUIRED, STORAGE_ERROR
+    }
+
+    private final CompanionPurchaseJournal journal;
+    private final ProfileSaver saver;
+
+    public CompanionMarketplaceService(CompanionPurchaseJournal journal, ProfileSaver saver) {
+        this.journal = Objects.requireNonNull(journal, "journal");
+        this.saver = Objects.requireNonNull(saver, "saver");
+    }
+
+    public Result purchase(PlayerProfile owner, CompanionCatalogueEntry entry, EconomyService economy) {
+        Objects.requireNonNull(owner, "owner");
+        Objects.requireNonNull(entry, "entry");
+        Objects.requireNonNull(economy, "economy");
+        if (!entry.marketplaceEnabled() || !entry.acquisitionSources().contains(CompanionAcquisitionSource.MARKETPLACE)) {
+            return Result.MARKETPLACE_DISABLED;
+        }
+        if (CompanionRoster.findByCatalogueId(owner, entry.catalogueId()).isPresent()) return Result.ALREADY_OWNED;
+        long owned = owner.contentInstances().values().stream().filter(CompanionRoster::isCompanion).count();
+        if (owned >= CompanionRosterRules.MAX_OWNED) return Result.OWNERSHIP_LIMIT;
+        String provider = economy.activeProviderId();
+        if (provider == null) return Result.ECONOMY_UNAVAILABLE;
+
+        UUID purchaseId = UUID.randomUUID();
+        String debitId = "companionbuy:" + purchaseId;
+        String refundId = "companionrefund:" + purchaseId;
+        long now = System.currentTimeMillis();
+        CompanionPurchaseRecord record = new CompanionPurchaseRecord(purchaseId, owner.playerId(),
+                entry.catalogueId(), entry.marketplacePrice(), provider, debitId, refundId,
+                CompanionPurchaseRecord.Status.PREPARED, now);
+        try {
+            journal.create(record);
+        } catch (Exception failure) {
+            return Result.STORAGE_ERROR;
+        }
+
+        EconomyResult debit = economy.withdraw(owner.playerId(), BigDecimal.valueOf(entry.marketplacePrice()),
+                debitId, "Companion marketplace purchase: " + entry.catalogueId());
+        if (!debit.successful()) {
+            if (!provider.equals(economy.activeProviderId())) {
+                markReview(record);
+                return Result.REVIEW_REQUIRED;
+            }
+            if (economy.hasProcessedTransaction(debitId)) {
+                try {
+                    journal.transition(purchaseId, CompanionPurchaseRecord.Status.DEBITED, System.currentTimeMillis());
+                } catch (Exception failure) {
+                    return Result.REVIEW_REQUIRED;
+                }
+                return reconcileOne(owner, economy, purchaseId);
+            }
+            if (debit.status() == EconomyResult.Status.INSUFFICIENT_FUNDS
+                    || debit.status() == EconomyResult.Status.INVALID_AMOUNT
+                    || debit.status() == EconomyResult.Status.INVALID_ACCOUNT) {
+                try {
+                    journal.transition(purchaseId, CompanionPurchaseRecord.Status.ABORTED, System.currentTimeMillis());
+                } catch (Exception failure) {
+                    return Result.REVIEW_REQUIRED;
+                }
+                return debit.status() == EconomyResult.Status.INSUFFICIENT_FUNDS
+                        ? Result.INSUFFICIENT_FUNDS : Result.ECONOMY_UNAVAILABLE;
+            }
+            markReview(record);
+            return Result.REVIEW_REQUIRED;
+        }
+
+        try {
+            journal.transition(purchaseId, CompanionPurchaseRecord.Status.DEBITED, System.currentTimeMillis());
+        } catch (Exception failure) {
+            return Result.REVIEW_REQUIRED;
+        }
+        return grantAndCommit(owner, entry, economy, purchaseId);
+    }
+
+    /** Reconciles unresolved purchases for a profile after it has been loaded from durable storage. */
+    public int reconcile(PlayerProfile owner, EconomyService economy) {
+        Objects.requireNonNull(owner, "owner");
+        Objects.requireNonNull(economy, "economy");
+        int reconciled = 0;
+        for (CompanionPurchaseRecord record : journal.unresolved()) {
+            if (!record.ownerId().equals(owner.playerId())) continue;
+            if (reconcileOne(owner, economy, record.purchaseId()) == Result.PURCHASED) reconciled++;
+        }
+        return reconciled;
+    }
+
+    private Result grantAndCommit(PlayerProfile owner, CompanionCatalogueEntry entry,
+                                  EconomyService economy, UUID purchaseId) {
+        ContentInstance instance;
+        try {
+            instance = CompanionRoster.registerMarketplaceOwned(owner, entry, purchaseId);
+            saver.save(owner);
+        } catch (RuntimeException saveOrGrantFailure) {
+            // Do not refund here: the profile store may have committed before surfacing
+            // an error. Restart reconciliation checks the persisted purchase marker.
+            markReview(journal.find(purchaseId).orElse(null));
+            return Result.REVIEW_REQUIRED;
+        }
+        try {
+            journal.transition(purchaseId, CompanionPurchaseRecord.Status.GRANTED, System.currentTimeMillis());
+            return Result.PURCHASED;
+        } catch (Exception failure) {
+            // Profile ownership is durable. The DEBITED journal state lets restart
+            // reconciliation detect the purchase marker and finish this transition.
+            return Result.REVIEW_REQUIRED;
+        }
+    }
+
+    private Result reconcileOne(PlayerProfile owner, EconomyService economy, UUID purchaseId) {
+        CompanionPurchaseRecord record = journal.find(purchaseId).orElse(null);
+        if (record == null || !record.ownerId().equals(owner.playerId())) return Result.REVIEW_REQUIRED;
+        if (record.status() == CompanionPurchaseRecord.Status.GRANTED) return Result.PURCHASED;
+        if (record.status() == CompanionPurchaseRecord.Status.REFUNDED
+                || record.status() == CompanionPurchaseRecord.Status.ABORTED) return Result.STORAGE_ERROR;
+        if (!record.providerId().equals(economy.activeProviderId())) {
+            markReview(record);
+            return Result.REVIEW_REQUIRED;
+        }
+
+        boolean debited = economy.hasProcessedTransaction(record.debitTransactionId());
+        if (!debited) {
+            if (record.status() == CompanionPurchaseRecord.Status.PREPARED) {
+                try {
+                    journal.transition(purchaseId, CompanionPurchaseRecord.Status.ABORTED, System.currentTimeMillis());
+                    return Result.STORAGE_ERROR;
+                } catch (Exception failure) {
+                    return Result.REVIEW_REQUIRED;
+                }
+            }
+            markReview(record);
+            return Result.REVIEW_REQUIRED;
+        }
+
+        ContentInstance owned = CompanionRoster.findByCatalogueId(owner, record.catalogueId()).orElse(null);
+        if (owned != null) {
+            if (record.purchaseId().toString().equals(owned.metadata().get("purchase-id"))
+                    && "marketplace".equalsIgnoreCase(owned.metadata().get(CompanionRoster.ACQUISITION_SOURCE))) {
+                try {
+                    journal.transition(purchaseId, CompanionPurchaseRecord.Status.GRANTED, System.currentTimeMillis());
+                    return Result.PURCHASED;
+                } catch (Exception failure) {
+                    return Result.REVIEW_REQUIRED;
+                }
+            }
+            markReview(record);
+            return Result.REVIEW_REQUIRED;
+        }
+
+        EconomyResult refund = economy.deposit(owner.playerId(), BigDecimal.valueOf(record.price()),
+                record.refundTransactionId(), "Refund unresolved companion marketplace purchase " + purchaseId);
+        if (!refund.successful() && !economy.hasProcessedTransaction(record.refundTransactionId())) {
+            markReview(record);
+            return Result.REVIEW_REQUIRED;
+        }
+        try {
+            journal.transition(purchaseId, CompanionPurchaseRecord.Status.REFUNDED, System.currentTimeMillis());
+            return Result.STORAGE_ERROR;
+        } catch (Exception failure) {
+            return Result.REVIEW_REQUIRED;
+        }
+    }
+
+    private void markReview(CompanionPurchaseRecord record) {
+        if (record == null) return;
+        try {
+            if (record.status() != CompanionPurchaseRecord.Status.REVIEW_REQUIRED) {
+                journal.transition(record.purchaseId(), CompanionPurchaseRecord.Status.REVIEW_REQUIRED,
+                        Math.max(System.currentTimeMillis(), record.updatedAtMillis()));
+            }
+        } catch (Exception ignored) {
+            // The previous durable state remains recoverable on the next restart.
+        }
+    }
+
+    public CompanionPurchaseJournal journal() { return journal; }
+}
