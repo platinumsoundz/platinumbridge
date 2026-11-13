@@ -1,7 +1,8 @@
 # PlatinumMenu — page and action dispatch matrix
 
 **Source:** `src/main/java/com/platinum/menu/PlatinumMenu.java`  
-**Branch:** `master`  
+**Branch:** `feature/standalone-core`  
+**Source snapshot:** `130d49a25175bc7eb36b8acff98ed7e48f179a24`  
 **Scope:** Static source inventory of all custom menu pages. This is not GUI/runtime acceptance.
 
 The menu enum and central `onInventoryClick` switch currently contain **64 pages**. All 64 enum pages are covered by the dispatcher. The seven category pages (`PLAYER_HUB`, `PROGRESSION_HUB`, `WORLD_HUB`, `COMMUNITY_HUB`, `ECONOMY_HUB`, `UTILITIES_HUB`, `DEVELOPER_HUB`) share one explicit `handleCategoryClick` branch; the remaining pages have their own dispatch branches.
@@ -45,7 +46,7 @@ The menu enum and central `onInventoryClick` switch currently contain **64 pages
 | DIAGNOSTICS | `handleDiagnosticsClick` |
 | DIAGNOSTIC_DETAIL | `handleDiagnosticDetailClick` |
 | PROFILE_SETTINGS | `handleProfileSettingsClick` |
-| PROFILE | Opens Sleeves, Progress, Character Build, Skills or Leaderboards |
+| PROFILE | Opens Progress, Character Build, Skills or Leaderboards |
 | LEADERBOARDS | `handleLeaderboardsClick` |
 | PROGRESSION | Back navigation only |
 | SURVIVAL | Back navigation only |
@@ -58,7 +59,6 @@ The menu enum and central `onInventoryClick` switch currently contain **64 pages
 | CHARACTER_BUILD_RESPEC_CONFIRM | `handleCharacterBuildRespecClick` |
 | FORGE | `handleForgeClick` |
 | FORGE_CONFIRM | `handleForgeConfirmationClick` |
-| SLEEVES | `handleSleeveClick` |
 | MARKETPLACE | `handleMarketplaceClick` |
 | MARKETPLACE_CONFIRM | `handleMarketplaceConfirm` |
 | SELL_INVENTORY | Dedicated sell-preview click handling before normal menu dispatch |
@@ -149,3 +149,11 @@ The player-facing menu now opens directly on the Player category and uses a cons
 - Existing feature pages, shop/sell flows, confirmations, and their service-level permission checks are retained. The sell inventory interaction path is unchanged.
 
 This is a source-level menu reorganisation. It still requires a clean Termux test/build and in-game Paper/client acceptance before it should be treated as verified.
+
+
+## V2-01B scope cleanup — 2026-11-13
+
+- The active source still has 64 menu pages; the held Sleeve page was removed and subsequent Adventure/Companion pages remain in the current enum.
+- The player-facing Sleeve Collection category, Sleeve loadout page/actions, profile Sleeve counters, developer-menu prototype grant and `/platinum sleeves` developer command were removed from the active menu/command surface.
+- The `sleeves` module, prototype implementation, stable IDs and persisted profile fields remain preserved but disabled; no player data was migrated or deleted.
+- The current menu source snapshot is `130d49a25175bc7eb36b8acff98ed7e48f179a24`. This matrix remains static source evidence, not runtime GUI acceptance.
