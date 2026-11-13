@@ -10,8 +10,9 @@ import java.util.UUID;
 public final class CompanionRosterRules {
     private CompanionRosterRules() { }
 
-    public static final int DEFAULT_LIMIT = 3;
-    public static final int MAX_LIMIT = 10;
+    public static final int DEFAULT_LIMIT = 1;
+    public static final int MAX_LIMIT = 1;
+    public static final int MAX_OWNED = 100;
 
     public static int clampLimit(int configuredLimit) {
         return Math.max(1, Math.min(MAX_LIMIT, configuredLimit));
