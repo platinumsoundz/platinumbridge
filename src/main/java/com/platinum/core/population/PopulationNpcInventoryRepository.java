@@ -19,11 +19,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.logging.Logger;
 
 /** Bounded, backup-protected storage for NPC carried inventory snapshots. */
 public final class PopulationNpcInventoryRepository {
-    private static final int SCHEMA_VERSION = 1;
+    private static final int SCHEMA_VERSION = 2;
     private static final long MAX_FILE_BYTES = 32L * 1024L * 1024L;
     static final int MAX_INVENTORIES = 5_000;
 
@@ -86,6 +88,8 @@ public final class PopulationNpcInventoryRepository {
             String base = "inventories." + inventory.npcId();
             yaml.set(base + ".updated-at", inventory.updatedAtEpochMillis());
             yaml.set(base + ".items", Base64.getEncoder().encodeToString(inventory.payload()));
+            yaml.set(base + ".receipts", inventory.depositReceipts().stream()
+                    .map(UUID::toString).sorted().toList());
         }
         byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_FILE_BYTES) throw new IOException("NPC inventory file exceeds 32 MiB.");
@@ -125,7 +129,8 @@ public final class PopulationNpcInventoryRepository {
         catch (IOException | InvalidConfigurationException failure) {
             throw new IOException("Could not parse NPC inventory data.", failure);
         }
-        if (yaml.getInt("schema-version", -1) != SCHEMA_VERSION) {
+        int schema = yaml.getInt("schema-version", -1);
+        if (schema != 1 && schema != SCHEMA_VERSION) {
             throw new IOException("Unsupported NPC inventory schema.");
         }
         ConfigurationSection section = yaml.getConfigurationSection("inventories");
@@ -140,8 +145,17 @@ public final class PopulationNpcInventoryRepository {
                         throw new IllegalArgumentException("Inventory entry is incomplete.");
                     }
                     byte[] payload = Base64.getDecoder().decode(required(entry.getString("items"), "items"));
+                    Set<UUID> receipts = new LinkedHashSet<>();
+                    if (schema >= 2) {
+                        if (!entry.isList("receipts")) throw new IllegalArgumentException("Inventory receipts are missing.");
+                        for (String rawReceipt : entry.getStringList("receipts")) {
+                            UUID receipt = UUID.fromString(rawReceipt);
+                            if (!receipts.add(receipt)) throw new IllegalArgumentException("Duplicate inventory receipt.");
+                            if (receipts.size() > 128) throw new IllegalArgumentException("Too many inventory receipts.");
+                        }
+                    }
                     PopulationNpcInventoryRecord record = new PopulationNpcInventoryRecord(
-                            npcId, entry.getLong("updated-at"), payload);
+                            npcId, entry.getLong("updated-at"), payload, receipts);
                     if (result.putIfAbsent(npcId, record) != null) throw new IllegalArgumentException("Duplicate NPC inventory.");
                 } catch (RuntimeException invalid) {
                     throw new IOException("Invalid NPC inventory entry '" + rawId + "'; refusing partial load.", invalid);
