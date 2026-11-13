@@ -1,0 +1,123 @@
+# V2-01B — Feature-row reconciliation and source fixes
+
+**Date:** 2026-11-13  
+**Repository:** `platinumsoundz/PlatinumBridge`  
+**Working line:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Audit type:** static source, configuration, documentation and test-source review  
+**Verification boundary:** no Gradle build, test execution, CI, Paper runtime, Java/Bedrock client, live server or deployment was run.
+
+## 1. Purpose and current result
+
+V2-01B is the first required V2 task. It reconciles what is actually implemented before adding more feature families. This first pass uses the existing V2-01 Parts 1–9, the Phase 2 progression audit, the current source and configuration, and targeted reinspection of affected code.
+
+This is a **first reconciliation pass, not V2-01B completion**. The 30 module-family rows below have an initial source classification, but every sub-feature in the Universal Platform Plan still needs a traceable path/route/config/permission/persistence/test/acceptance record.
+
+## 2. Confirmed source fixes made in this pass
+
+1. **Duplicate skill XP from overlapping profession hooks removed.** Mining, farming, foraging, fishing, hunter kills and enchanting now award their profession XP without awarding the same skill XP a second time. The native progression event path remains the authoritative skill award path. Alchemist potion actions retain their linked Alchemy skill reward because that is a separate action from brewing-stand Alchemy XP.
+2. **Optional reward-ledger startup failure now fails closed.** Progression gameplay no longer dereferences a null RewardsManager if its optional bootstrap ledger failed to initialise. Movement and hostile-mob Platinum XP rewards are skipped safely, with one clear diagnostic rather than an event-handler exception or repeated log spam.
+3. **Mob profile dependency graph corrected.** MobProfileModule now declares both UI and HUD dependencies because its tracker update path calls the HUD module. HUD does not depend on mob profiles, so this does not create a dependency cycle.
+4. **Profession leaderboard reconciled.** Enchanting is now included in the profession total. A focused source test covers all 12 default professions.
+5. **Profession menu reconciled.** The current 12-profession catalogue now has 12 display slots, so the final sorted profession is no longer silently hidden.
+6. **Player-facing XP wording corrected.** The Handbook now says completed quests award Platinum XP, matching the actual reward transaction path rather than calling it vanilla Minecraft XP.
+7. **Paper packaging cleanup.** Removed the unused Forge `META-INF/mods.toml` template from the Paper plugin resources. The tracked generated `.gradle/` and `build/` outputs are not present on the current working line; `.gitignore` excludes them.
+
+All source changes above are committed to the existing working line. Authored tests remain unrun.
+
+## 3. Initial 30-family source classification
+
+Statuses describe source evidence only. "Implemented-unverified" means a connected source path exists, not that the whole advertised V2 journey is complete.
+
+| ID | Initial source status | Main evidence | Main gap / next acceptance |
+|---|---|---|---|
+| CORE-00 | Implemented-unverified foundation | `core/module/ModuleRegistry.java`, `ModuleContext.java`, `Platinum.java`; 33 registrations | Audit every direct listener/task/service and prove shutdown/disable ownership |
+| CORE-01 | Partial | `core/profile/PlayerProfileStore.java`, profile module and UUID-backed profile services | Full schema migration, restart, corruption, privacy, import/export and backup matrix |
+| CORE-02 | Implemented-unverified foundation | `core/security/CapabilityService.java`, admin and audit modules | Every command/menu/NPC/service action needs a capability and failure-path mapping |
+| CORE-03 | Partial | Internal shared services, content and placeholder foundations | Stable versioned public API, extension lifecycle and compatibility contract |
+| CORE-04 | Partial | `config/ConfigurationEngine.java`, diagnostics, setup transaction services | Service-owned reload/rollback contracts, complete health/dependency explanation |
+| PLAYER-01 | Partial | Progression, skills, character build, professions, leaderboard and reward paths | Reward-source ownership, full player journey, catalogue parity, caps, stat consumers and persistence |
+| COMBAT-01 | Partial | Combat module/service/rules, abilities, movement and boss-phase source | Full ability/defence/magic/PvP catalogue, balance, configuration and combat acceptance |
+| ITEM-01 | Partial | Item identity, item/content registries and Forge transactions | Canonical identity through crafting, affixes, repair, trade, mail, shop, collections and Bedrock |
+| PROF-01 | Partial | Profession progression, ProfessionModule and gathering chain | Complete job loops, resource regeneration, contracts/orders, anti-farm and every award source |
+| SURV-01 | Partial | SurvivalModule, ShelterQuality, SurvivalStatistics and environmental events | Full condition lifecycle, world/region gates, death/recovery, food/water/sleep and performance |
+| MOB-01 | Partial | MobProfileModule, MobBehaviourModule, encounter and boss services | Complete archetypes, ecology, loot, faction, bestiary, population and cleanup acceptance |
+| QUEST-01 | Partial | QuestModule, QuestService, DialogueGraph, achievement/challenge paths | Authored campaigns, reset rules, sharing/offline progress and reward recovery |
+| NPC-01 | Partial | SpawnVillageService service residents and QuestService dialogue graph | Reusable NPC registry, schedules, authoring, persistent choices and interaction-route arbitration |
+| WORLD-01 | Partial | Explorer/Atlas, waypoints, discovery and teleport countdown | Complete Wayfinder unlock/return journey, dimension policy and safe travel coverage |
+| DUNGEON-01 | Partial | DungeonRunCoordinator and DungeonChallengeService | Dedicated lifecycle, instances/rooms, queue, checkpoints and restart/offline participant recovery |
+| ECON-01 | Implemented-unverified foundation | Economy journal, shop, marketplace, mailbox, guild bank and trade source | End-to-end crash/concurrency/dupe tests; trade remains gated until escrow acceptance |
+| SOCIAL-01 | Partial | CommunityService friends, parties, guilds, mail, reports and moderation | Blocking/privacy, messaging, party UX, full guild/faction/town journeys and recovery |
+| LAND-01 | Partial | Property module, claim/protection and property store | Trust/flags, rollback, staff inspection and optional protection adapter acceptance |
+| SPAWN-01 | Partial | SpawnVillageModule/service and protected setup transaction | First-run wizard, all spawn/respawn modes, preview/import/export and rollback journey |
+| EVENT-01 | Implemented-unverified foundation | Event Director, Encounter Director, event store and reward hooks | Full reversible world-state policy, reward recovery, content breadth and restart acceptance |
+| UI-01 | Partial | Nether Star menu, UIModule, HUD coordinator and NPC routes | Route parity, accessibility/localization, channel ownership, inventory safety and Bedrock UX |
+| ADMIN-01 | Partial | Capability, audit, diagnostics, moderation and protected setup | Complete per-action permission matrix, operational recovery and anti-exploit coverage |
+| DEV-01 | Partial | Content definitions, feature registry and internal API foundations | Stable public API, extension contracts, content-pack validation and distribution |
+| PROPERTY-01 | Partial | Property/furniture/settlement foundations | Full settlement simulation, residents, projects and lifecycle |
+| WORLD-02 | Partial | World profile/feature ownership and selected spawn/world APIs | World generation, reset, import/export, resource-world lifecycle and rollback |
+| NETWORK-01 | Deferred / adapter architecture | Platform identity and integration abstractions | No complete proxy/multi-server identity, economy, party or transfer layer confirmed |
+| RETAIN-01 | Partial | Achievements, rewards, collections and rotating challenges | Full streaks, login rewards, milestones, collection journeys and time/reset policy |
+| MODE-01 | Planned / partial foundations | Shared modules and world ownership foundations | Actual server-mode preset matrices and mode-specific player journeys are not yet implemented |
+| INTEGRATION-01 | Adapter candidates | LegacyIntegrationRegistry, PlatformModule and ViaVersion adapter | Each provider needs independent optionality, version checks, failure isolation and tests |
+
+## 4. Cross-cutting findings still open
+
+### 4.1 Module ownership and dependencies
+
+- 33 modules are registered. The module registry orders declared dependencies, detects cycles, blocks unavailable dependencies and cleans resources registered through ModuleContext.
+- The lifecycle contract does not automatically own resources created outside ModuleContext. Every module still needs a resource inventory.
+- Several services and root command/menu listeners are created outside module ownership and need explicit global lifecycle treatment.
+- A declared module dependency must match actual service calls. The mob-to-HUD dependency was one confirmed mismatch and has now been corrected.
+- Trade remains blocked pending escrow acceptance. Module enabled state must never be presented as playable readiness.
+
+### 4.2 Reward and progression ownership
+
+- Native skill awards and profession XP are distinct currencies. The duplicate skill routes listed in Phase 2 have now been corrected in the profession event hooks.
+- Reward ledger availability is an optional bootstrap service, not a registered module. Progression event handlers now fail closed if it is absent, but a future shared service/readiness contract is still needed.
+- Dungeon completion still needs an explicit policy for offline participants and partial success between the direct Platinum XP reward and quest progress.
+- Reward history, pending reward inbox, source attribution and cross-store transaction reconciliation remain future work.
+- Platinum XP, skill XP, profession XP, guild XP, achievement points, vanilla Minecraft XP and spendable currency must remain visibly distinct.
+
+### 4.3 Player access and permission
+
+- Normal player feature access should be Nether Star-first; commands are optional shortcuts.
+- Staff/owner actions remain capability-gated.
+- The full command/menu/NPC/sign/action matrix is not complete.
+- 5 Sleeves-specific UI residue remains a cleanup task; do not extend the prototype or include it in universal V2 scope.
+
+### 4.4 Persistence and runtime safety
+
+- Profiles, economy, marketplace and setup have stronger source-level durability than several smaller discovery/reward/property stores.
+- Every store needs schema, bounded size, corruption, backup, migration, restart, concurrency and recovery evidence.
+- Main-thread file I/O and serialization budgets remain to be traced.
+- Java/Bedrock support must be declared per feature; the platform abstraction is not a blanket compatibility claim.
+
+## 5. Branch consolidation findings
+
+- PR #3 and #4 are already merged into their historical parent branches; PR #10 was already merged into `feature/standalone-core`.
+- PR #1's short ecosystem boundary note has been integrated into `docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md`.
+- The current source already contains more developed versions of the key PR #7 fixes (community protected-target handling, profile backup safety and sale-ledger persistence). This pass additionally fixed the duplicate skill path and HUD dependency. PR #7's unapproved VIP permission attachment and extra woodcutter catalogue expansion were not imported.
+- PR #8's world-profile, feature-ownership, Atlas and Explorer foundations are already present in newer form on the current working line; the old branch's bootstrap, command and ModuleContext versions are older and were not imported wholesale.
+- PR #9's generated `.gradle/` and `build/` artifacts are not present on the current working line; the unused Forge `mods.toml` template has been removed. Its older README/workflow snapshot was not imported.
+- PR #2 is an older ecosystem delivery proposal superseded by the current V2 Universal Platform Plan and current owner operating rules.
+- These old PRs are being reconciled into the one current development line; their historical branches are not a reason to create new development branches.
+
+## 6. Exact next implementation sequence
+
+1. Finish V2-01B by reconciling every sub-feature in the V2 Universal Platform Plan and Minecraft loop catalogue against exact source paths, feature registry entries, config keys, UI/command routes, capabilities, persistence, tests and acceptance criteria.
+2. Complete the remaining resource ownership audit across all 33 registered modules and all globally owned listeners/tasks/services.
+3. Complete the action permission/readiness matrix and correct every missing/dead/unsafe route found.
+4. Complete the persistence/recovery matrix for profiles, economy, shop, marketplace, trade, guild bank, Forge, property, mail, rewards, Atlas and events.
+5. Only after V2-01B exits, start **V2-02C2 — Server-profile preset model and read-only preview**.
+
+### V2-02C2 preview acceptance
+
+The initial preset catalogue will cover Survival/SMP, RPG, Town, Hardcore, Prison, Skyblock/OneBlock, Creative, Minigame and Custom. The preview must show all proposed module/feature changes, dependencies, world ownership assumptions, player-menu effects, unsupported capabilities and safe defaults. It is read-only; applying a preset is a separate later, explicitly approved setup operation.
+
+## 7. Verification and approval boundary
+
+- Source fixes and documentation updates are committed to the current working line.
+- Tests have been authored/updated but **not run**.
+- No Gradle build, CI, Paper server, Java client, Bedrock client or live MineKeep operation was run.
+- No live configuration, world, player data, permission, release or deployment was changed.
+- No paid service, licence, Lite/Pro split or payment feature is authorised.
