@@ -13,6 +13,9 @@ import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.core.setup.ServerSetupSnapshotReader;
 import com.platinum.core.setup.ServerSetupSpawnValidator;
 import com.platinum.core.setup.ServerSetupTransactionExecutor;
+import com.platinum.core.setup.ServerSetupTransactionJournal;
+import com.platinum.core.setup.ServerSetupConfigCapture;
+import com.platinum.core.setup.ServerSetupYamlCodec;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
@@ -1329,6 +1332,50 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
 
+        if (args.length == 2 && "journal".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)
+                    || ServerSetupOwnerIdentity.fromPlayer(player,
+                    plugin.getConfig().getString("core.setup.owner-uuid", "")).isEmpty()) {
+                sender.sendMessage(LEGACY_RED + "Only the configured setup owner can inspect the transaction journal.");
+                return;
+            }
+            try {
+                var journal = new ServerSetupTransactionJournal(
+                        plugin.getDataFolder().toPath().resolve("setup-transaction.journal"));
+                var record = journal.read();
+                sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Setup Transaction Journal");
+                if (record == null) {
+                    sender.sendMessage(LEGACY_GREEN + "No previous setup transaction is recorded.");
+                    return;
+                }
+                String liveDigest = null;
+                try {
+                    var capture = ServerSetupConfigCapture.capture(
+                            plugin.getDataFolder().toPath().resolve("config.yml"),
+                            ServerSetupYamlCodec::parseSnapshot,
+                            ServerSetupSnapshot::snapshotFingerprint);
+                    liveDigest = capture.sourceSha256();
+                } catch (IOException | RuntimeException unavailable) {
+                    sender.sendMessage(LEGACY_RED + "Live configuration could not be classified safely.");
+                }
+                var assessment = ServerSetupTransactionJournal.assess(record, liveDigest);
+                sender.sendMessage(LEGACY_GRAY + "Transaction: " + record.transactionId());
+                sender.sendMessage(LEGACY_GRAY + "Phase: " + record.phase()
+                        + " | Assessment: " + assessment);
+                sender.sendMessage(LEGACY_GRAY + "Backup: "
+                        + (record.backupFileName().isBlank() ? "not created" : record.backupFileName()));
+                sender.sendMessage(LEGACY_GRAY + "Detail: " + record.detail());
+                if (assessment != ServerSetupTransactionJournal.RecoveryAssessment.TERMINAL) {
+                    sender.sendMessage(LEGACY_RED + "MANUAL REVIEW REQUIRED — no automatic restore or journal deletion was attempted.");
+                } else {
+                    sender.sendMessage(LEGACY_GREEN + "Terminal state and audit reconciliation marker are present.");
+                }
+            } catch (IOException | IllegalArgumentException failure) {
+                sender.sendMessage(LEGACY_RED + "Transaction journal could not be read safely: " + failure.getMessage());
+            }
+            return;
+        }
+
         if (args.length == 2 && "approvals".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(LEGACY_RED + "Saved approvals can only be reviewed by the configured owner in-game.");
@@ -1502,13 +1549,14 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
         if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW
-                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>|apply <profile> <spawn-mode> <respawn-mode>>");
+                    + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|journal|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>|apply <profile> <spawn-mode> <respawn-mode>>");
             sender.sendMessage(LEGACY_GRAY
                     + "Profiles: survival, rpg, town-community, mini-games, custom.");
             sender.sendMessage(LEGACY_GRAY
                     + "Optional modes: WORLD_SPAWN|CUSTOM|VILLAGE_HUB and WORLD_DEFAULT|SERVER_SPAWN.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup owner - check configured owner identity.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approvals - list saved owner approvals (read-only).");
+            sender.sendMessage(LEGACY_GRAY + "/platinum setup journal - inspect the durable transaction journal (read-only).");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup review <profile> <spawn-mode> <respawn-mode> - check current approval readiness (read-only).");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup approve <profile> <spawn-mode> <respawn-mode> <setting-path> - approve one setting.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup apply <profile> <spawn-mode> <respawn-mode> - apply only after every individual owner approval is valid.");
