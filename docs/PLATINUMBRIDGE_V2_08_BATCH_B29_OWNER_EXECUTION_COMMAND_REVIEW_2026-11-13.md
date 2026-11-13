@@ -1,3 +1,5 @@
+> **Historical decision — superseded by B40/B41 (2026-11-13):** This review correctly withheld the apply command at the time it was written. B40 subsequently implemented the production codec, scoped reload, transaction executor, journal, startup classification and owner command; B41 audited the resulting workflow. Use the B40 and B41 records for current status. The operational verification gate remains open.
+
 # PlatinumBridge V2-08 B29 — owner execution command integration review (2026-11-13)
 
 Working branch: `work/batch-14-and-source-backlog-2026-11-12`
