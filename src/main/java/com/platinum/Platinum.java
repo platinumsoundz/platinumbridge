@@ -312,7 +312,16 @@ public class Platinum extends JavaPlugin implements Listener {
                     new BootstrapStageRunner.Stage("commands", () -> {
                         PlatinumCommand platinumCommand = new PlatinumCommand(this);
                         bindCommand("platinum", platinumCommand);
+                        bindCommand("population", platinumCommand);
                         bindCommand("atlas", new AtlasCommand(this));
+                        org.bukkit.command.PluginCommand menuCommand = getCommand("menu");
+                        if (menuCommand != null) {
+                            org.bukkit.command.CommandMap commandMap = getServer().getCommandMap();
+                            commandMap.register("menu", "platinum", menuCommand);
+                            if (commandMap.getCommand("platinum:menu") != menuCommand) {
+                                getLogger().warning("The short /platinum:menu alias is already owned by another command.");
+                            }
+                        }
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumCommand,
                                 this, diagnosticService, "commands");
                     }),
