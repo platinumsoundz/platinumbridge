@@ -26,6 +26,36 @@ class ConfigSchemaTest {
 
 
     @Test
+    void normalizesQuotedNumericGatheringAndProfessionSettings() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.gathering.maximum-chain-blocks", "8");
+        config.set("core.gathering.maximum-radius", "4");
+        config.set("core.professions.money-payouts.miner", "1.25");
+        config.set("core.professions.money-cooldowns-ms.miner", "2000");
+        config.set("core.professions.money-daily-caps.miner", "150.00");
+
+        assertTrue(ConfigSchema.validate(config).isEmpty());
+        assertEquals(8, config.getInt("core.gathering.maximum-chain-blocks"));
+        assertEquals(4, config.getInt("core.gathering.maximum-radius"));
+        assertEquals(1.25D, config.getDouble("core.professions.money-payouts.miner"), 0.000001D);
+        assertEquals(2000L, config.getLong("core.professions.money-cooldowns-ms.miner"));
+        assertEquals(150.00D, config.getDouble("core.professions.money-daily-caps.miner"), 0.000001D);
+    }
+
+    @Test
+    void quotedNumericGatheringValuesStillRespectSafeBounds() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.gathering.maximum-chain-blocks", "17");
+        config.set("core.gathering.maximum-radius", "0");
+
+        List<ConfigSchema.ValidationIssue> issues = ConfigSchema.validate(config);
+
+        assertEquals(2, issues.size());
+        assertEquals(8, config.getInt("core.gathering.maximum-chain-blocks"));
+        assertEquals(4, config.getInt("core.gathering.maximum-radius"));
+    }
+
+    @Test
     void replacesInvalidTypedValuesWithSafeInMemoryDefaults() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.progression.maximum-level", "one million");
