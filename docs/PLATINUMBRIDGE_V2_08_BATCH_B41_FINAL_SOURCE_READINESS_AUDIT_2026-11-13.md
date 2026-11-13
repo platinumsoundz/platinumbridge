@@ -6,7 +6,7 @@
 
 ## 1. Outcome
 
-<badge>Source audit complete</badge>
+**Status: Source audit complete**
 
 **B41 is complete as a documentation and readiness-audit batch.** The V2-08 protected setup source sequence B21–B40 is now connected and documented; B41 closes the audit/reconciliation work. The current V2-08 source batch series is **B21–B41, 21/21 batches complete**.
 
