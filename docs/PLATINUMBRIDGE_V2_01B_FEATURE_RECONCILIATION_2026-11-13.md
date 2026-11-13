@@ -20,7 +20,8 @@ This is a **first reconciliation pass, not V2-01B completion**. The 30 module-fa
 4. **Profession leaderboard reconciled.** Enchanting is now included in the profession total. A focused source test covers all 12 default professions.
 5. **Profession menu reconciled.** The current 12-profession catalogue now has 12 display slots, so the final sorted profession is no longer silently hidden.
 6. **Player-facing XP wording corrected.** The Handbook now says completed quests award Platinum XP, matching the actual reward transaction path rather than calling it vanilla Minecraft XP.
-7. **Paper packaging cleanup.** Removed the unused Forge `META-INF/mods.toml` template from the Paper plugin resources. The tracked generated `.gradle/` and `build/` outputs are not present on the current working line; `.gitignore` excludes them.
+7. **Forge tier overflow corrected.** `ForgeUpgradeDefinition` now rejects `Integer.MAX_VALUE` as a source tier before the `+1` transition can overflow into a negative target tier. The missing boundary test from the default branch was restored and expanded to cover negative currency/XP and empty ingredients.
+8. **Paper packaging cleanup.** Removed the unused Forge `META-INF/mods.toml` template from the Paper plugin resources. The tracked generated `.gradle/` and `build/` outputs are not present on the current working line; `.gitignore` excludes them.
 
 All source changes above are committed to the existing working line. Authored tests remain unrun.
 
