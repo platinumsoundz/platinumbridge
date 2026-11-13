@@ -1,4 +1,4 @@
-> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The V2-01B source-row gate is complete on `feature/standalone-core`; the current source sequence has reached **V2-09 P3-01 — combat and ability safety hardening**; V2-07B21 guided setup wizard and V2-08 P2-02/P2-03 progression slices are source-complete. The active-branch recheck corrected the registered-module count from 33 to 35 and the permission descriptor count to 47 nodes. See [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md), [Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). V2-02C2 — server-profile preset model and read-only preview — and V2-02C3 — module resource ownership — are now source-complete; V2-02D follows. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
+> **V1 source closeout / V2 starting point — 2026-11-13:** The active B1–B41 tracked source sequence is complete; this includes V2-08 B21–B41, which is V2 work, not V1-only work. Release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The V2-01B source-row gate is complete on `feature/standalone-core`; the current source sequence has reached **V2-12 P4-02 — stable profession identity migration**; V2-07B21, V2-08 P2-02/P2-03, V2-09 P3-01, V2-10 P3-02 and V2-11 P4-01 source slices are recorded. The active-branch recheck corrected the registered-module count from 33 to 35 and the permission descriptor count to 47 nodes. See [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md), [Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). V2-02C2 — server-profile preset model and read-only preview — and V2-02C3 — module resource ownership — are now source-complete; V2-02D follows. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).
 
 # PlatinumBridge V2 — Phases and Batches
 
@@ -178,6 +178,8 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Ensure region, permission and protection checks are part of every ability.
 
 ### Batch V2-10 — Equipment, item identity and crafting
+
+**Source continuation:** V2-10 P3-02 adds canonical metadata/tags to the built-in Platinum Sword and Grappling Hook while preserving legacy IDs; item balance and wider crafting systems remain open. See [V2-10 P3-02](PLATINUMBRIDGE_V2_10_BATCH_P3_02_CANONICAL_ITEM_DEFINITIONS_2026-11-13.md).
 - Complete canonical item identity and metadata validation.
 - Add rarity/affixes, item levels, enchantments, sockets/gems, reforging and evolution as independently configurable systems.
 - Add repair, durability, salvage, binding, set bonuses, transmog and loadouts.
@@ -191,12 +193,16 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Goal:** make the world a repeatable source of meaningful activity.
 
 ### Batch V2-11 — Survival and environment expansion
+
+**Source continuation:** V2-11 P4-01 clamps stored stamina before eligibility checks and fails closed on invalid values. See [V2-11 P4-01](PLATINUMBRIDGE_V2_11_BATCH_P4_01_STAMINA_SAFETY_2026-11-13.md).
 - Complete configurable thirst/stamina/temperature/injuries/illness/contamination/fatigue.
 - Add shelter, weather exposure, food freshness, water purification and treatment stations.
 - Add seasonal effects and environmental events.
 - Keep every survival mechanic independently switchable and balanced for server profiles.
 
 ### Batch V2-12 — Professions and living resources
+
+**Source continuation:** V2-12 P4-02 replaces sorted-list active-job indices with stable identity codes and adds one-time migration from the historical 13-profession order. See [V2-12 P4-02](PLATINUMBRIDGE_V2_12_BATCH_P4_02_STABLE_PROFESSION_IDENTITY_2026-11-13.md).
 - Complete gathering and crafting professions.
 - Add custom nodes, resource regeneration and living resource regions.
 - Add crop quality, seasons, livestock, fishing species, bait, treasure and tournaments.
