@@ -83,7 +83,8 @@ class ServerSetupPlanReadinessTest {
         ServerSetupApprovalSet approvals = approvalFor(plan, snapshot);
 
         ServerSetupPlanReadiness.ReadinessResult result =
-                ServerSetupPlanReadiness.check(plan, snapshot, approvals, "owner-uuid");
+                ServerSetupPlanReadiness.check(plan, snapshot, approvals, "owner-uuid", NOW,
+                        ServerSetupPlanReadiness.APPROVAL_VALIDITY_MILLIS);
 
         assertFalse(result.isReady());
         assertTrue(result.blockers().stream().anyMatch(message -> message.contains("Unsupported spawn mode")));
