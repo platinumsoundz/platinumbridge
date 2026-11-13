@@ -173,7 +173,7 @@ public final class ServerSetupConfigCapture {
 
         private static String requireDigest(String value, String name) {
             Objects.requireNonNull(value, name);
-            if (!value.matches("[a-f0-9]{64]")) {
+            if (!value.matches("[a-f0-9]{64}")) {
                 throw new IllegalArgumentException(name + " must be a lowercase SHA-256 digest");
             }
             return value;
