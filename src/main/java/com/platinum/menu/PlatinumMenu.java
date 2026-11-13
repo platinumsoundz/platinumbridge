@@ -817,7 +817,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 new CategoryEntry(10, moduleEnabled("hud") ? Material.COMPARATOR : Material.GRAY_STAINED_GLASS_PANE,
                         "HUD & Display", "Personal sidebar and player nameplate settings."),
                 new CategoryEntry(12, Material.BOOK, "Player Handbook", "Getting started and system explanations."),
-                new CategoryEntry(14, player.hasPermission("platinum.vip")
+                new CategoryEntry(14, plugin.getCapabilityService().allows(player, "vip.ender-chest")
                         && plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true)
                         ? Material.ENDER_CHEST : Material.GRAY_STAINED_GLASS_PANE,
                         "VIP Ender Chest", "Personal Ender Chest convenience feature; requires platinum.vip."));
@@ -855,7 +855,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 this::moduleEnabled,
                 plugin.getConfig().getBoolean("core.spawn-village.enabled", true),
                 tradingUnavailableReason(),
-                player.hasPermission("platinum.vip"),
+                plugin.getCapabilityService().allows(player, "vip.ender-chest"),
                 plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true),
                 capabilities.allows(player, "developer.tools")
                         || capabilities.allows(player, "admin.panel"),
@@ -3807,7 +3807,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             unavailable(player, "The VIP Ender Chest feature is disabled.");
             return;
         }
-        if (!player.hasPermission("platinum.vip")) {
+        if (!plugin.getCapabilityService().allows(player, "vip.ender-chest")) {
             player.sendMessage(legacy(NamedTextColor.GOLD, "") + "VIP perk: the remote Ender Chest requires platinum.vip.");
             return;
         }
@@ -3815,7 +3815,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void openAtlasJournal(Player player) {
-        if (!player.hasPermission("platinum.explorer.atlas") || !moduleEnabled("explorer")) {
+        if (!plugin.getCapabilityService().allows(player, "explorer.atlas") || !moduleEnabled("explorer")) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "The World Atlas is unavailable to you.");
             return;
         }
