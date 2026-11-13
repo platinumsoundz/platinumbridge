@@ -60,6 +60,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private long activeActivityEndsAt;
     private long nextActivityAt;
     private CompanionCatalogueMenu companionCatalogueMenu;
+    private CompanionAcquisitionService companionAcquisitionService;
 
     @Override public String id() { return "adventure"; }
     @Override public String displayName() { return "Adventure, Bestiary and Companions"; }
@@ -74,6 +75,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
         petRecoveryHealthKey = new NamespacedKey(plugin, "platinum_companion_recovery_health");
         context.registerListener(this);
         companionCatalogueMenu = new CompanionCatalogueMenu(plugin);
+        companionAcquisitionService = new CompanionAcquisitionService(
+                new ProfileCompanionAcquisitionVerifier((owner, entry, evidence) -> false), this::save);
         context.registerListener(companionCatalogueMenu);
         nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
         context.runTaskTimer(this::tickActivity, 1200L, 1200L);
@@ -86,6 +89,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         activeActivityToken = 0L;
         activeActivityEndsAt = 0L;
         companionCatalogueMenu = null;
+        companionAcquisitionService = null;
     }
 
     // Wild creature taming remains vanilla behaviour and does not automatically
@@ -93,6 +97,23 @@ public final class AdventureModule implements PlatinumModule, Listener {
     // recruitment, rescue, achievement, quest, exploration, event or marketplace
     // routes represented by CompanionCatalogue and CompanionAcquisitionSource.
 
+
+
+    public CompanionAcquisitionService.Result acquireCompanion(
+            Player player, String catalogueId, CompanionAcquisitionEvidence evidence) {
+        if (player == null || catalogueId == null || evidence == null
+                || !enabled("pets.enabled") || companionAcquisitionService == null) {
+            return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+        }
+        CompanionCatalogueEntry entry = CompanionCatalogue.find(catalogueId).orElse(null);
+        if (entry == null) return CompanionAcquisitionService.Result.UNSUPPORTED_SOURCE;
+        try {
+            return companionAcquisitionService.grant(profile(player), entry, evidence);
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion acquisition failed safely: " + failure.getMessage());
+            return CompanionAcquisitionService.Result.SAVE_FAILED;
+        }
+    }
 
     public void openCompanionCatalogue(Player player) {
         if (player == null) return;
