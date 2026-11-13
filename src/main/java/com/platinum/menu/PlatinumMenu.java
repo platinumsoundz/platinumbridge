@@ -2969,12 +2969,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var service = plugin.getSkillProgressionModule().service();
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = 0;
-        for (String skill : service.skills()) {
+        for (String skill : service.skills().stream().sorted().toList()) {
             if (index >= slots.length) break;
+            var definition = service.definition(skill);
             var snapshot = service.snapshot(profile, skill);
             String progress = progressBar(snapshot.percentComplete());
             inventory.setItem(slots[index++], button(skillIcon(skill),
-                    legacy(NamedTextColor.GOLD, "") + skill.substring(0, 1).toUpperCase() + skill.substring(1),
+                    legacy(NamedTextColor.GOLD, "") + definition.displayName(),
+                    legacy(NamedTextColor.GRAY, "") + definition.category().name(),
                     legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
                     legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
                     progress,
@@ -2989,7 +2991,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
         if (slot == 25) { openEquipmentMastery(player, returnToProfile); return; }
         if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openProgressionCategory(player); return; }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("skills") || !moduleEnabled("profiles")) return;
@@ -3010,10 +3012,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         var snapshot = service.snapshot(profile, skillId);
+        var definition = service.definition(skillId);
         Inventory inventory = createInventory(MenuPage.SKILL_DETAIL, returnToProfile ? 1 : 0,
-                legacy(NamedTextColor.DARK_PURPLE, "") + skillId.substring(0, 1).toUpperCase() + skillId.substring(1),
+                legacy(NamedTextColor.DARK_PURPLE, "") + definition.displayName(),
                 MENU_SIZE, skillId);
         List<String> details = new ArrayList<>();
+        details.add(legacy(NamedTextColor.GRAY, "") + "Category: " + definition.category().name());
+        details.add(legacy(NamedTextColor.GRAY, "") + "XP curve: " + definition.baseXpPerLevel()
+                + " base + " + definition.incrementPerLevel() + " per level");
+        details.add(legacy(NamedTextColor.GRAY, "") + "Maximum level: " + definition.maximumLevel());
+        if (!definition.linkedAttributes().isEmpty()) {
+            details.add(legacy(NamedTextColor.AQUA, "") + "Linked attributes: "
+                    + String.join(", ", definition.linkedAttributes()));
+        }
         details.add(legacy(NamedTextColor.GRAY, "") + "Current level: " + snapshot.level());
         details.add(legacy(NamedTextColor.GRAY, "") + "Total skill XP: " + snapshot.totalExperience());
         details.add(legacy(NamedTextColor.GRAY, "") + progressBar(snapshot.percentComplete()));
