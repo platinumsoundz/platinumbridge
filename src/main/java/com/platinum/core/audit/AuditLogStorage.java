@@ -43,6 +43,7 @@ final class AuditLogStorage {
     }
 
     synchronized void recover() throws IOException {
+        requireSafeDirectory();
         Files.createDirectories(directory);
         requireSafeDirectory();
         try (var files = Files.list(directory)) {
@@ -94,7 +95,8 @@ final class AuditLogStorage {
             }
         }
         segments.sort(Comparator.comparingInt(this::segmentNumber));
-        if (segments.size() > MAX_DAILY_SEGMENTS) {
+        if (segments.size() > MAX_DAILY_SEGMENTS
+                || segments.stream().anyMatch(path -> segmentNumber(path) >= MAX_DAILY_SEGMENTS)) {
             throw new IOException("Daily audit segment count exceeds the safety limit for " + date + ".");
         }
         return segments;
@@ -122,7 +124,9 @@ final class AuditLogStorage {
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE,
                 StandardOpenOption.WRITE, StandardOpenOption.APPEND)) {
             ByteBuffer buffer = ByteBuffer.wrap(payload);
-            while (buffer.hasRemaining()) channel.write(buffer);
+            while (buffer.hasRemaining()) {
+                if (channel.write(buffer) <= 0) throw new IOException("Audit append made no forward progress.");
+            }
             channel.force(true);
         } catch (IOException failure) {
             try (FileChannel rollback = FileChannel.open(file, StandardOpenOption.WRITE)) {
