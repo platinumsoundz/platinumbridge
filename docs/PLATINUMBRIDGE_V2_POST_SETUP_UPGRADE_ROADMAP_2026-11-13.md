@@ -7,7 +7,7 @@
 
 ## 1. What has just finished
 
-The original Server Setup/source-hardening sequence B1–B39 is complete in source (39/39). Two additional V2-08 closeout batches were then tracked: **B40 — protected transaction executor** and **B41 — final source/readiness audit**. The current V2-08 source sequence is **B21–B41, 21/21 complete**. These are separate historical workstreams; none completes the wider PlatinumBridge gameplay platform.
+The original Server Setup/source-hardening sequence B1–B39 is complete in source (39/39). Two additional V2-08 closeout batches were then tracked: **B40 — protected transaction executor** and **B41 — final source/readiness audit**. The current V2-08 source sequence is **B21–B41, 21/21 complete**. Across the active tracked source sequence, **B1–B41, 41/41 batches are complete**. These are separate historical workstreams; none completes the wider PlatinumBridge gameplay platform.
 
 - B29's original blocker was resolved by B40's production source integration.
 - B38 defensive category-menu routing is implemented.
