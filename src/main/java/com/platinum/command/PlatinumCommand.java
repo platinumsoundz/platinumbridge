@@ -2219,7 +2219,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         long now = System.currentTimeMillis();
         setupWizardSessions.entrySet().removeIf(entry -> entry.getValue().isExpired(now));
         String action = args.length > 2 ? args[2].toLowerCase(java.util.Locale.ROOT) : "help";
-        UUID ownerId = owner.orElseThrow().ownerId();
+        UUID ownerId = player.getUniqueId();
 
         if ("start".equals(action)) {
             setupWizardSessions.put(ownerId, ServerSetupWizardSession.start(ownerId, now));
