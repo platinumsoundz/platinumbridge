@@ -73,7 +73,9 @@ A registered module, source class, configuration key or menu entry is not proof 
 
 ## 5. What V2 is adding next
 
-The current dependency-ordered next work is:
+The first V2 task is a reconciliation gate, not feature expansion. **V2-01B — Feature-row and evidence reconciliation** must be completed before V2-02C2. It will map every catalogue row to concrete source paths, module registration, configuration, player/staff route, permission/capability, persistence/recovery, test source, known limitation and Java/Bedrock status. It will classify each row as implemented-unverified, partial, planned, adapter/external, deferred or unsupported, and record defects that need source fixes.
+
+After that gate, the dependency-ordered feature work is:
 
 1. **V2-02C2 — Server-profile preset model and read-only preview.** Define Survival/SMP/RPG/Town/Hardcore/Prison/Skyblock/Creative/Minigame/custom presets as data. Preview every proposed module/feature change, dependency impact, world ownership assumption, player menu effect and unsupported capability. Do not apply anything.
 2. **V2-02C3 — Module resource ownership audit.** Audit listener/task/service/resource lifecycle across all 33 registered modules.
@@ -140,4 +142,4 @@ Historical batch reports and earlier status snapshots are retained for traceabil
 
 ## 9. Next action
 
-Begin V2 with **V2-02C2** on the current working branch. First inspect the existing module/feature registry, current config defaults and world-profile/ownership model. Implement only the profile data model and read-only preview. Do not apply presets, change live configuration, run builds/tests/CI, merge into `master`, release or deploy until separately authorised.
+Begin V2 with **V2-01B — Feature-row and evidence reconciliation** on the current working branch. Reconcile every feature row against source, registration, configuration, menus/commands, permissions, persistence, tests and Java/Bedrock evidence; fix any confirmed source defects found within the authorised V1/V2 foundation scope. Only after this audit is complete should V2-02C2 implement the server-profile preset model and read-only preview. Do not apply presets, change live configuration, run builds/tests/CI, merge into `master`, release or deploy until separately authorised.
