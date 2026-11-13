@@ -53,6 +53,40 @@ public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
         return true;
     }
 
+    /**
+     * Time-bounded variant used by the final readiness gate. Future-dated
+     * approvals are rejected so a clock mismatch cannot make them valid early.
+     */
+    public boolean fullyApprovesWithin(
+            ServerSetupPlan plan,
+            ServerSetupSnapshot snapshot,
+            String expectedOwnerId,
+            long nowEpochMillis,
+            long maximumAgeMillis) {
+        Objects.requireNonNull(plan, "plan");
+        Objects.requireNonNull(snapshot, "snapshot");
+        String ownerId = requireOwnerId(expectedOwnerId);
+        if (nowEpochMillis <= 0 || maximumAgeMillis <= 0) {
+            throw new IllegalArgumentException("Approval time and maximum age must be positive");
+        }
+        String planFingerprint = plan.previewFingerprint();
+        String snapshotFingerprint = snapshot.snapshotFingerprint();
+
+        for (ServerSetupChange change : plan.changes()) {
+            if (!change.isEffectiveChange()) continue;
+            boolean approved = approvals.stream().anyMatch(approval -> {
+                long approvedAt = approval.approvedAtEpochMillis();
+                return approval.ownerId().equals(ownerId)
+                        && approval.settingPath().equals(change.settingPath())
+                        && approval.planFingerprint().equals(planFingerprint)
+                        && approval.snapshotFingerprint().equals(snapshotFingerprint)
+                        && approvedAt <= nowEpochMillis
+                        && nowEpochMillis - approvedAt <= maximumAgeMillis;
+            });
+            if (!approved) return false;
+        }
+        return true;
+    }
     public long matchingApprovalCount(
             ServerSetupPlan plan, ServerSetupSnapshot snapshot, String expectedOwnerId) {
         Objects.requireNonNull(plan, "plan");
