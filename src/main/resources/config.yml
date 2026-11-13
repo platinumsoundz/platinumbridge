@@ -26,7 +26,7 @@ core:
       enabled: false
     pets:
       enabled: false
-      maximum-per-player: 3
+      maximum-per-player: 1
       # Defeated registered companions recover after this delay at their last safe home anchor.
       # Recovery waits for the owner and an already-loaded, safe home area; it never force-loads chunks.
       recovery-delay-seconds: 60
