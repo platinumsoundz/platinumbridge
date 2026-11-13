@@ -17,6 +17,9 @@ import java.util.Set;
 public final class ProfessionProgressionService {
     private static final String LEGACY_ACTIVE_JOB_KEY = "professions.active-job";
     private static final String STABLE_ACTIVE_JOB_KEY = "professions.active-job-id";
+    private static final java.util.List<String> LEGACY_DEFAULT_ORDER = java.util.List.of(
+            "alchemist", "blacksmith", "chef", "enchanting", "engineer", "explorer",
+            "farmer", "fisher", "forager", "hunter", "merchant", "miner", "woodcutter");
     public static final Set<String> DEFAULT_PROFESSIONS = Set.of(
             "blacksmith", "engineer", "chef", "alchemist", "hunter",
             "farmer", "miner", "fisher", "merchant", "explorer", "forager", "woodcutter", "enchanting");
@@ -79,8 +82,9 @@ public final class ProfessionProgressionService {
         // One-time migration from the former sorted-list index. The stable
         // content-derived code survives future catalogue additions/reordering.
         long legacyCode = profile.longStatistic(LEGACY_ACTIVE_JOB_KEY);
-        if (legacyCode <= 0L || legacyCode > professions.size()) return "";
-        String migrated = professions.stream().sorted().toList().get((int) legacyCode - 1);
+        if (legacyCode <= 0L || legacyCode > LEGACY_DEFAULT_ORDER.size()) return "";
+        String migrated = LEGACY_DEFAULT_ORDER.get((int) legacyCode - 1);
+        if (!professions.contains(migrated)) return "";
         profile.setLongStatistic(STABLE_ACTIVE_JOB_KEY, stableJobCode(migrated));
         profile.setLongStatistic(LEGACY_ACTIVE_JOB_KEY, 0L);
         return migrated;
