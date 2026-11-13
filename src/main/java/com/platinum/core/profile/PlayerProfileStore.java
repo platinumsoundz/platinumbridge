@@ -463,6 +463,141 @@ public final class PlayerProfileStore {
         return isSafeRegularFile(primary) || isSafeRegularFile(backup);
     }
 
+    /**
+     * Exports the exact current profile snapshot to a separate local export
+     * directory. Export files are bounded, forced and atomically replaced.
+     */
+    public Path exportProfile(UUID playerId) throws IOException {
+        Objects.requireNonNull(playerId, "playerId");
+        if (!isSafeDirectoryPath(profileDirectory)) {
+            throw new IOException("Profile directory or one of its parents is unsafe.");
+        }
+        Path primary = profilePath(playerId);
+        Path backup = profileDirectory.resolve(playerId + ".yml.bak");
+        Path source = isValidProfileFile(primary, playerId) ? primary
+                : isValidProfileFile(backup, playerId) ? backup : null;
+        if (source == null) throw new IOException("No validated profile snapshot is available to export.");
+
+        Path exportDirectory = profileDirectory.getParent().resolve("profile-exports");
+        if (!isSafeDirectoryPath(exportDirectory)) throw new IOException("Profile export directory is unsafe.");
+        Files.createDirectories(exportDirectory);
+        if (!isSafeDirectoryPath(exportDirectory)) throw new IOException("Profile export directory became unsafe.");
+
+        Path destination = exportDirectory.resolve(playerId + ".profile.yml");
+        Path temporary = exportDirectory.resolve(playerId + ".profile.yml.tmp");
+        if (!isSafePath(destination) || !isSafePath(temporary)) {
+            throw new IOException("Profile export file paths are unsafe.");
+        }
+        byte[] bytes = Files.readAllBytes(source);
+        if (bytes.length > MAX_FILE_BYTES) throw new IOException("Profile export exceeds the 16 MiB limit.");
+        if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            if (!isSafeRegularFile(temporary)) throw new IOException("Profile export temporary path is unsafe.");
+            Files.delete(temporary);
+        }
+        try {
+            writeForced(temporary, bytes);
+            try {
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic profile export replacement is unavailable.", unsupported);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+        if (!isValidProfileFile(destination, playerId)) {
+            throw new IOException("Exported profile failed post-write validation.");
+        }
+        return destination;
+    }
+
+    /**
+     * Imports a complete profile export for the same UUID only. The existing
+     * primary is preserved as the recovery backup before the import is committed.
+     */
+    public void importProfile(UUID playerId, Path exportFile) throws IOException {
+        Objects.requireNonNull(playerId, "playerId");
+        Objects.requireNonNull(exportFile, "exportFile");
+        Path source = exportFile.toAbsolutePath().normalize();
+        if (!isSafeRegularFile(source) || Files.size(source) > MAX_FILE_BYTES
+                || !isValidProfileFile(source, playerId)) {
+            throw new IOException("Profile import is not a valid bounded export for the requested player UUID.");
+        }
+        YamlConfiguration imported = new YamlConfiguration();
+        try {
+            imported.load(source.toFile());
+        } catch (IOException | InvalidConfigurationException invalid) {
+            throw new IOException("Profile import YAML could not be parsed.", invalid);
+        }
+        if (!playerId.toString().equalsIgnoreCase(imported.getString("player-uuid", ""))) {
+            throw new IOException("Profile import UUID must exactly match the target player.");
+        }
+
+        if (!isSafeDirectoryPath(profileDirectory)) throw new IOException("Profile directory is unsafe.");
+        Files.createDirectories(profileDirectory);
+        if (!isSafeDirectoryPath(profileDirectory)) throw new IOException("Profile directory became unsafe.");
+
+        Path target = profilePath(playerId);
+        Path backup = profileDirectory.resolve(playerId + ".yml.bak");
+        Path temporary = profileDirectory.resolve(playerId + ".yml.tmp");
+        if (source.equals(target) || source.equals(backup)
+                || !isSafePath(target) || !isSafePath(backup) || !isSafePath(temporary)) {
+            throw new IOException("Profile import source or destination paths are unsafe.");
+        }
+        if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                && !isSafeRegularFile(backup)) {
+            throw new IOException("Existing profile backup is not a safe regular file.");
+        }
+        boolean primaryExists = Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        if (primaryExists && !isValidProfileFile(target, playerId)) {
+            if (!isValidProfileFile(backup, playerId)) {
+                throw new IOException("Existing profile is damaged and no validated backup exists; import refused.");
+            }
+            Path preserved = target.resolveSibling(target.getFileName()
+                    + ".corrupt-" + System.currentTimeMillis());
+            if (!isSafePath(preserved)) throw new IOException("Damaged profile preservation path is unsafe.");
+            Files.move(target, preserved, StandardCopyOption.ATOMIC_MOVE);
+        } else if (primaryExists) {
+            Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+            forceFile(backup);
+        }
+
+        byte[] bytes = Files.readAllBytes(source);
+        if (Files.exists(temporary, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            if (!isSafeRegularFile(temporary)) throw new IOException("Profile import temporary path is unsafe.");
+            Files.delete(temporary);
+        }
+        try {
+            writeForced(temporary, bytes);
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                throw new IOException("Atomic profile import replacement is unavailable.", unsupported);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+        if (!isValidProfileFile(target, playerId)) {
+            throw new IOException("Imported profile failed post-write validation; preserve the backup for manual review.");
+        }
+    }
+
+    private static void writeForced(Path target, byte[] bytes) throws IOException {
+        try (FileChannel channel = FileChannel.open(target, StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            while (buffer.hasRemaining()) channel.write(buffer);
+            channel.force(true);
+        }
+    }
+
+    private static void forceFile(Path path) throws IOException {
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+    }
+
     private static boolean isSafeDirectoryPath(Path path) {
         if (path == null) return false;
         Path current = path.toAbsolutePath().normalize();
