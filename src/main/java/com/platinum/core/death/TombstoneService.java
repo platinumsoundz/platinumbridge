@@ -16,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
@@ -23,6 +24,7 @@ import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -191,6 +193,13 @@ public final class TombstoneService implements Listener {
         inventory.setItem(53, named(Material.BARRIER, "Close"));
         actor.openInventory(inventory);
         return true;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTombstoneInventoryDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof GraveHolder) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -422,6 +431,9 @@ public final class TombstoneService implements Listener {
     private void protect(BlockBreakEvent event) { if (isMarker(event.getBlock())) event.setCancelled(true); }
     @EventHandler(ignoreCancelled = true) public void onBreak(BlockBreakEvent e) { protect(e); }
     @EventHandler(ignoreCancelled = true) public void onBurn(BlockBurnEvent e) { if (isMarker(e.getBlock())) e.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true) public void onFluidFlow(BlockFromToEvent e) {
+        if (isMarker(e.getToBlock())) e.setCancelled(true);
+    }
     @EventHandler(ignoreCancelled = true) public void onBlockExplosion(BlockExplodeEvent e) { e.blockList().removeIf(this::isMarker); }
     @EventHandler(ignoreCancelled = true) public void onEntityExplosion(EntityExplodeEvent e) { e.blockList().removeIf(this::isMarker); }
     @EventHandler(ignoreCancelled = true) public void onPistonExtend(BlockPistonExtendEvent e) {
