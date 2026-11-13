@@ -1,0 +1,122 @@
+# V1 Command Register and Interaction Standard
+
+**Date:** 2026-11-13  
+**Status:** Owner-approved direction; inventory baseline recorded, standalone aliases and NPC bindings not yet implemented  
+**Repository:** `platinumsoundz/PlatinumBridge`  
+**Branch:** `master`
+
+## Owner-approved command direction
+
+The user wants feature commands available as short, direct root commands. Players and staff should not have to type `/platinum` before every action. Examples include `/admin`, `/moderate`, `/balance`, `/shop`, `/skills`, `/grave` and `/debug`.
+
+The existing `/platinum <subcommand>` routes should remain as compatibility/administrative entry points where practical. The short commands should route into the same underlying handlers and services; do not duplicate business logic.
+
+The user also wants eligible commands to be assignable to NPC interactions in a future configuration system. An NPC click should invoke a registered Platinum action as the clicking player, not run an unrestricted console command.
+
+## Current registered root commands — source inspection
+
+The current `plugin.yml` registers only:
+
+| Root command | Current purpose |
+|---|---|
+| `/platinum` | Existing command root and menu/admin entry point |
+| `/menu` | Player menu |
+| `/atlas` | World Atlas and personal waypoints |
+
+The Java bootstrap binds `platinum` to `PlatinumCommand`, `atlas` to `AtlasCommand`, and `menu` to `PlatinumMenu`.
+
+Important: many subcommands already route through `PlatinumCommand`, but they are **not yet independently registered root commands**. This distinction must be preserved in help and progress reports.
+
+## Existing `/platinum` subcommand routes
+
+The current dispatcher includes these routes (the exact argument syntax and permissions remain defined by their handlers):
+
+- `debug`, `plugins`
+- `balance`, `pay`, `money`, `economy`, `market`, `guildbank`, `shop`, `trade`
+- `moderate`, `survival`, `event`
+- `config`, `setup`, `health`, `platform`, `modules`, `diagnostics`, `rewards`
+- `progress`, `xp`, `level`, `skills`, `abilities`, `ability`, `sleeves`
+- `setting`, `confirm`, `cancel`, `menu`, `admin`
+
+The command root's current usage string is incomplete compared with the dispatcher and must be brought into sync as part of the command-system work.
+
+## Planned short root-command families
+
+These are approved targets for the command expansion, not claims that the commands already exist.
+
+| Family | Planned short commands | Access intent |
+|---|---|---|
+| Player entry | `/menu`, `/profile`, `/stats`, `/spawn`, `/home`, `/sethome`, `/back` | Player; each feature only when implemented |
+| Death/tombstones | `/respawn`, `/grave`, `/tombstones` | Player; information view is read-only, retrieval follows world-container rules |
+| Progression | `/progress`, `/xp`, `/level`, `/skills`, `/abilities`, `/ability`, `/jobs`, `/quests`, `/missions`, `/equipment` | Player actions public where appropriate; grants/administration permission-gated |
+| Economy/trading | `/balance`, `/pay`, `/shop`, `/sell`, `/market`, `/trade`, `/auction`, `/guildbank` | Player economy permissions and transaction validation |
+| Survival/world | `/survival`, `/event`, `/atlas` | Player-safe actions; event control restricted to authorized staff |
+| Community | `/friends`, `/party`, `/guild`, `/mail`, `/ignore`, `/report` | Player actions; moderation/review functions separately permission-gated |
+| Staff | `/admin`, `/moderate`, `/reports` | Admin panel and granular moderator capabilities |
+| Operations | `/diagnostics`, `/health`, `/modules`, `/config`, `/setup` | Admin/developer capability checks; read-only versus write actions clearly separated |
+| Developer | `/debug`, `/plugins`, `/rewards`, `/setting`, `/confirm`, `/cancel` | Developer-only or specific capability checks |
+
+Do not register a command that has no implemented feature behind it. Planned names must remain marked planned until the handler, permission checks, tab completion and tests exist.
+
+## Command-system requirements
+
+1. Register standalone root labels in `plugin.yml`; do not merely print them in help.
+2. Keep the existing `/platinum <subcommand>` route as a compatibility path where safe.
+3. Route both entry points to the same service/handler so menus, commands and NPCs cannot diverge.
+4. Add `/platinum help` with paginated player, moderator, admin and developer sections. Show only commands the sender can use; do not leak hidden staff tools.
+5. Keep command usage strings and help text generated from, or tested against, the authoritative register.
+6. Add permission-aware tab completion. Never suggest privileged subcommands to unauthorized senders.
+7. Check permissions again when a command executes; tab-completion visibility is not security.
+8. Use clear errors for missing arguments, offline targets, unavailable modules and insufficient permissions.
+9. Require confirmation for destructive, irreversible or high-impact actions; keep safe read-only commands confirmation-free.
+10. Avoid taking over common commands already owned by Minecraft or other plugins. Before registering a short label, check for collisions on the target server and provide a documented fallback alias such as `/platinumcore <name>` or `/pc <name>` only if needed.
+11. Console use must be explicit per command. Player-only actions should explain that they require an in-game player.
+12. Add tests for command registration, dispatch equivalence, permissions, argument validation, tab completion and confirmation boundaries.
+
+## Future NPC command/action binding
+
+NPC interaction support is an approved future capability. It should use a controlled Platinum action registry rather than arbitrary command-string execution.
+
+Each configurable NPC action should store:
+- stable action ID;
+- NPC identity/type and interaction trigger (for example right-click);
+- registered Platinum command/action ID;
+- permitted player context and required capability;
+- optional safe arguments from a strict allowlist;
+- enabled/disabled state and configuration schema version.
+
+At click time:
+- resolve the clicking player and NPC action;
+- verify the action is enabled and the player meets the same permission/capability checks as the direct command;
+- invoke the same underlying handler/service used by the command;
+- reject console-only, destructive, privileged or unsupported actions unless explicitly designed and separately authorized for NPC use;
+- never elevate the clicking player's permissions, impersonate an administrator, accept arbitrary command text, or allow NPC configuration to bypass confirmation;
+- log administrative changes to NPC action configuration.
+
+Examples of future NPC assignments:
+- Guide NPC → open `/menu` or a specific player help page;
+- Banker NPC → open balance/guild-bank information or a safe deposit flow;
+- Job NPC → open job/profession selection;
+- Quest NPC → open quest interaction;
+- Tombstone marker/NPC → open the read-only tombstone details view, never an item redemption action.
+
+NPC support is not part of the current tombstone implementation unless separately scheduled and approved.
+
+## Suggested implementation order
+
+1. Finish and verify the approved tombstone feature before starting a large command-code batch.
+2. Audit every existing handler: exact syntax, permission/capability, console support, module dependency, tests and current status.
+3. Complete this register from the source audit; resolve command-name collisions before registration.
+4. Add shared dispatch/registration helpers and standalone aliases for already-implemented features.
+5. Add permission-aware help and tab completion.
+6. Add command registration/permission/dispatch tests.
+7. Add the NPC action registry as a separate small V1 feature after the direct command system is stable.
+
+## Verification status
+
+- Source inspected: `plugin.yml`, `PlatinumCommand`, and the command-binding section of `Platinum.onEnable()`.
+- Confirmed root labels: `platinum`, `menu`, `atlas`.
+- Confirmed nested dispatch routes are broader than the current root usage string.
+- Not yet audited: every handler's complete argument grammar, capability mapping, all other module command entry points, and target-server command collisions.
+- No standalone aliases or NPC interactions have been implemented by this document.
+- No build, tests, CI, server installation, deployment or live-server changes were performed.
