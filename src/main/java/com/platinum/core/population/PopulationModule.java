@@ -497,7 +497,9 @@ public final class PopulationModule implements PlatinumModule {
         return new PopulationDiagnosticsSnapshot(directory.size(),
                 behaviourDirectory.schedules().size(), behaviourDirectory.patrolGroups().size(),
                 inventoryDirectory.snapshot().size(), Math.toIntExact(pending), Math.toIntExact(review),
-                tickBudget.remaining(currentTick), featureFlags);
+                tickBudget.remaining(currentTick), loadedEntityIndex == null ? 0 : loadedEntityIndex.size(),
+                loadedEntityIndex == null ? 0 : loadedEntityIndex.queuedChunkCount(),
+                naturalResourceClassifier != null, featureFlags);
     }
 
     public PopulationFeatureFlags featureFlags() {
