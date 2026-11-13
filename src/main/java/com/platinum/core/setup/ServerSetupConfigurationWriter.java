@@ -71,9 +71,15 @@ public final class ServerSetupConfigurationWriter {
      */
     public static InMemoryWriteResult applyToCandidate(
             ConfigurationSection candidate,
-            PreparedWrite prepared) {
+            PreparedWrite prepared,
+            long nowEpochMillis) {
         Objects.requireNonNull(candidate, "candidate");
         Objects.requireNonNull(prepared, "prepared");
+        if (nowEpochMillis < prepared.preparedAtEpochMillis()
+                || nowEpochMillis - prepared.preparedAtEpochMillis()
+                        > ServerSetupPlanReadiness.APPROVAL_VALIDITY_MILLIS) {
+            throw new IllegalStateException("Prepared setup write has expired or is future-dated");
+        }
 
         ServerSetupSnapshot current = ServerSetupSnapshotReader.capture(candidate);
         if (!current.snapshotFingerprint().equals(prepared.snapshotFingerprint())) {
