@@ -82,6 +82,20 @@ class ServerSetupTransactionJournalTest {
     }
 
     @Test
+    void journalDeclaresBackupEvidenceForEveryPostCapturePhase() {
+        assertFalse(ServerSetupTransactionJournal.backupRequired(
+                ServerSetupTransactionCoordinator.Phase.CAPTURED));
+        assertTrue(ServerSetupTransactionJournal.backupRequired(
+                ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED));
+        assertTrue(ServerSetupTransactionJournal.backupRequired(
+                ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED));
+        assertTrue(ServerSetupTransactionJournal.backupRequired(
+                ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED));
+        assertFalse(ServerSetupTransactionJournal.backupRequired(
+                ServerSetupTransactionCoordinator.Phase.FAILED));
+    }
+
+    @Test
     void malformedOrTruncatedJournalFailsClosed() throws Exception {
         Path file = directory.resolve("broken.journal");
         Files.write(file, new byte[] { 0x50, 0x42, 0x54 });
