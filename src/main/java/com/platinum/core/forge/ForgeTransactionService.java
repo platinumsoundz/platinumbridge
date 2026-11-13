@@ -48,6 +48,11 @@ public final class ForgeTransactionService {
         this.equipmentIdentities = new ForgeEquipmentIdentityService(plugin.getItemModule().identities());
     }
 
+    static TransactionId refundTransactionId(TransactionId original) {
+        Objects.requireNonNull(original, "original");
+        return TransactionId.deterministic("forge-refund", original.toString());
+    }
+
     public Result upgrade(Player player, ForgeUpgradeDefinition definition) {
         requirePrimaryThread();
         Objects.requireNonNull(player, "player");
@@ -149,7 +154,7 @@ public final class ForgeTransactionService {
             if (paid) {
                 try {
                     EconomyResult refund = plugin.getEconomyModule().service().deposit(
-                            player.getUniqueId(), definition.currencyCost(), transactionId + ":refund",
+                            player.getUniqueId(), definition.currencyCost(), refundTransactionId(transactionKey),
                             "Rollback of failed Forge upgrade " + definition.id());
                     refundSuccessful = refund.successful();
                     refundStatus = refund.status().name();
