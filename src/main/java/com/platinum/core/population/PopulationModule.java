@@ -25,6 +25,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationFeatureFlags featureFlags;
     private PopulationActionRegistry actionRegistry;
     private PopulationPatrolMovementCoordinator patrolMovementCoordinator;
+    private PopulationSoloRoamCoordinator soloRoamCoordinator;
     private PopulationNpcRespawnCoordinator respawnCoordinator;
 
     @Override
@@ -75,6 +76,8 @@ public final class PopulationModule implements PlatinumModule {
         actionRegistry.freeze();
         patrolMovementCoordinator = new PopulationPatrolMovementCoordinator(directory, behaviourDirectory,
                 entityAdapter, movementAdapter, tickBudget, runtimeLimits);
+        soloRoamCoordinator = new PopulationSoloRoamCoordinator(directory, behaviourDirectory,
+                entityAdapter, movementAdapter, tickBudget, runtimeLimits);
         respawnCoordinator = new PopulationNpcRespawnCoordinator(plugin, directory, lifeDirectory,
                 entityAdapter, tickBudget, runtimeLimits);
         if (featureFlags.isFeatureEnabled("combat")) {
@@ -96,6 +99,8 @@ public final class PopulationModule implements PlatinumModule {
         actionRegistry = null;
         if (patrolMovementCoordinator != null) patrolMovementCoordinator.clear();
         patrolMovementCoordinator = null;
+        if (soloRoamCoordinator != null) soloRoamCoordinator.clear();
+        soloRoamCoordinator = null;
         respawnCoordinator = null;
     }
 
@@ -128,6 +133,25 @@ public final class PopulationModule implements PlatinumModule {
             return new PopulationMovementTickResult(0, 0, 0, 0, 0, 0);
         }
         return patrolMovementCoordinator.tick(alreadyLoadedNpcs, currentTick, regionAllows);
+    }
+
+
+    public PopulationMovementTickResult tickSoloRoaming(
+            java.util.Collection<org.bukkit.entity.Mannequin> alreadyLoadedNpcs,
+            long currentTick,
+            java.util.function.Predicate<org.bukkit.Location> regionAllows) {
+        if (soloRoamCoordinator == null || featureFlags == null
+                || !featureFlags.isFeatureEnabled("roaming")) {
+            return new PopulationMovementTickResult(0, 0, 0, 0, 0, 0);
+        }
+        return soloRoamCoordinator.tick(alreadyLoadedNpcs, currentTick, regionAllows);
+    }
+
+    public PopulationSoloRoamCoordinator soloRoamCoordinator() {
+        if (soloRoamCoordinator == null) {
+            throw new IllegalStateException("Solo roaming coordinator is not initialized.");
+        }
+        return soloRoamCoordinator;
     }
 
     public PopulationPatrolMovementCoordinator patrolMovementCoordinator() {
