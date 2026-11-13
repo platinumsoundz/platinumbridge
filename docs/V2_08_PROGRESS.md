@@ -9,7 +9,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | Batch | Scope | Status |
 |---|---|---|
 | B21 | Protected transaction state-machine contract | Source and test files committed; verification deferred |
-| B22 | Exact configuration byte capture bound to fresh snapshot | Not started |
+| B22 | Exact configuration byte capture bound to fresh snapshot | Source, tests and backup binding committed; verification deferred |
 | B23 | Protected allowlisted configuration writer | Not started |
 | B24 | Final execution gate and concurrent-change recheck | Not started |
 | B25 | Safe durable configuration save | Not started |
@@ -17,6 +17,22 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B27 | Exact-byte rollback and critical recovery failure | Not started |
 | B28 | Audit integration for every transaction outcome | Not started |
 | B29 | Explicit owner execution command | Not started |
+
+## B22 checkpoint
+
+- Source: `src/main/java/com/platinum/core/setup/ServerSetupConfigCapture.java`
+- Backup integration: `src/main/java/com/platinum/core/setup/ServerSetupConfigBackupStore.java` now accepts a capture and writes its exact bytes without rereading the live file.
+- Tests: `src/test/java/com/platinum/core/setup/ServerSetupConfigCaptureTest.java` and expanded `ServerSetupConfigBackupStoreTest.java`.
+- Batch notes: [B22 exact configuration capture](PLATINUMBRIDGE_V2_08_BATCH_B22_EXACT_CONFIG_CAPTURE_2026-11-13.md)
+- Capture source commit: `821a2f03938556e5a32dc5a82b3fc73ae9bad0cd`
+- Digest-validation correction: `02aab34e00eb66145b5505550896cf2da452c828`
+- Capture tests commit: `60dc74e14cab8529ef607d8319f844dca22593be`
+- Test string correction: `9fd255e901c20b108cee9f8b557312654c6b5d0d`
+- Backup integration commit: `4ca8b206f94b571f5f0b795273b3266e58cb34ea`
+- Backup tests commit: `e295c3dfab2462c68857b779b2dba930d21252b3`
+- Documentation commit: `ae4ccee2c5b93bd79b3268d6fcfe42412bf54aaf`
+
+The capture reads a bounded source byte sequence, checks file identity/metadata before and after, hashes those exact bytes, and requires the supplied snapshot parser to parse that byte array. The backup overload consumes the capture payload and refuses if the live path identity/metadata changed before backup creation. The parser callback is a production wiring contract: it must parse only the provided bytes, never reopen the live file.
 
 ## B21 checkpoint
 
