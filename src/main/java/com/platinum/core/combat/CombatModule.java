@@ -25,6 +25,18 @@ public final class CombatModule implements PlatinumModule {
     @Override public String displayName() { return "Combat Engine"; }
 
     @Override
+    public List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "combat.safe-zones", "core.combat.safe-zones.enabled", List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "combat.boss-phases", "core.combat.boss-phases.enabled", List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "combat.elemental-affinities", "core.combat.elemental-affinities.enabled", List.of(), true)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
         service = new CombatService(context.plugin());
         if (context.plugin() instanceof Platinum platinum) {
