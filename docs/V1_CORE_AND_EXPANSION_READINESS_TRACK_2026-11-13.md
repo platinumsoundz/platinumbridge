@@ -63,6 +63,21 @@ Existing lifecycle foundations were reviewed and hardened on 2026-11-13:
 - Existing source tests cover dependency ordering/cycles, cleanup continuation, task failure gates and event compatibility. They have not been run.
 
 **Status:** CORE-03 source implemented/reviewed; build and runtime verification deferred.
+## 3C. CORE-04 feature gates and readiness source review
+
+The existing feature registry already provides stable feature IDs, independent config paths, default-off declarations where required, cross-module feature dependencies, cycle/missing-dependency blocking, immutable readiness snapshots and human-readable block reasons. Registration of each module's feature declarations is atomic. Existing tests cover enabled/disabled/default states, startup-time resolution, missing dependencies, cycles, invalid declarations and immutable snapshots.
+
+**Status:** CORE-04 source foundation reviewed and present; additional feature declarations remain owned by their feature batches rather than being duplicated in this readiness track.
+
+## 3D. CORE-05 persistence and recovery hardening
+
+- Existing source contains bounded, backup-aware stores for profiles, community, properties, Atlas, shop ledgers, population identities/behaviour/inventories/life-state, economy journals, tombstones and server-setup transactions. Their recovery policies are store-specific; do not assume one store's backup rules apply to another.
+- Audit logging now uses a dedicated bounded JSONL storage component: 64 MiB per segment, up to 32 segments per UTC day, 64 KiB per record, symlink/path checks, forced append writes, rollback to the prior file length on a caught append failure, and startup repair of an incomplete final line only.
+- Audit record fields are bounded before queueing. The audit module fails closed if its existing log segments cannot be safely recovered; other modules continue through the module registry's failure isolation.
+- Existing audit queueing still batches writes on the server thread every 20 ticks. A sudden process/power loss can still lose records accepted into memory but not yet flushed; `record()` means queued, not synchronously durable. This limitation is explicit and should be revisited if strict write-through auditing becomes a release requirement.
+- Added source tests for incomplete-tail recovery, append after recovery and oversized-line rejection. They have not been run.
+
+**Status:** Audit storage source hardening implemented; full store-by-store corruption/crash matrix and runtime acceptance remain open.
 ## 4. Current approved source work
 
 ### CMD-01 — command naming and routing
