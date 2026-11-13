@@ -138,6 +138,51 @@ public final class PopulationNpcInventoryDirectory {
     }
 
 
+
+    /** Read-only all-or-nothing capacity check for one extraction payload. */
+    public synchronized boolean canFitAll(UUID npcId, List<ItemStack> incoming) {
+        requireLoaded();
+        Objects.requireNonNull(npcId, "npcId");
+        Objects.requireNonNull(incoming, "incoming");
+        if (npcs.find(npcId).isEmpty()) return false;
+        PopulationNpcInventoryRecord current = inventories.get(npcId);
+        List<ItemStack> slots = new ArrayList<>(java.util.Collections.nCopies(
+                PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        if (current != null) {
+            List<ItemStack> old = current.items();
+            for (int i = 0; i < Math.min(old.size(), slots.size()); i++) {
+                ItemStack item = old.get(i);
+                slots.set(i, item == null ? null : item.clone());
+            }
+        }
+        for (ItemStack supplied : incoming) {
+            if (supplied == null || supplied.getType().isAir() || supplied.getAmount() <= 0) continue;
+            ItemStack remaining = supplied.clone();
+            for (int slot = 0; slot < PopulationNpcEquipmentAdapter.CARRIED_SLOTS
+                    && remaining.getAmount() > 0; slot++) {
+                ItemStack existing = slots.get(slot);
+                if (existing == null || !existing.isSimilar(remaining)) continue;
+                int moved = Math.min(Math.max(0, existing.getMaxStackSize() - existing.getAmount()),
+                        remaining.getAmount());
+                if (moved > 0) {
+                    existing.setAmount(existing.getAmount() + moved);
+                    remaining.setAmount(remaining.getAmount() - moved);
+                }
+            }
+            for (int slot = 0; slot < PopulationNpcEquipmentAdapter.CARRIED_SLOTS
+                    && remaining.getAmount() > 0; slot++) {
+                if (slots.get(slot) != null) continue;
+                int moved = Math.min(remaining.getMaxStackSize(), remaining.getAmount());
+                ItemStack placed = remaining.clone();
+                placed.setAmount(moved);
+                slots.set(slot, placed);
+                remaining.setAmount(remaining.getAmount() - moved);
+            }
+            if (remaining.getAmount() > 0) return false;
+        }
+        return true;
+    }
+
     /**
      * All-or-nothing, receipt-backed deposit for a single world extraction.
      * A transaction ID is committed in the same durable inventory snapshot as
