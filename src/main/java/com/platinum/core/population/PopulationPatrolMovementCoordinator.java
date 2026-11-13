@@ -61,7 +61,9 @@ public final class PopulationPatrolMovementCoordinator {
             }
             inspected++;
             PopulationNpcIdentity identity = npcs.find(npcId).orElse(null);
-            if (identity == null || identity.role() != PopulationNpcIdentity.Role.HOSTILE) {
+            if (identity == null || identity.role() != PopulationNpcIdentity.Role.HOSTILE
+                    || entities.role(mannequin).filter(identity.role()::equals).isEmpty()
+                    || !identity.factionId().equals(entities.factionId(mannequin).orElse(""))) {
                 movement.stop(mannequin);
                 unsafe++;
                 continue;
