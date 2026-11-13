@@ -54,6 +54,12 @@ core:
     enabled: false
     # Respawn delay after a defeat; bounded to seven days by the source policy.
     respawn-delay-seconds: 60
+    maximum-npcs-per-world: 250
+    maximum-npcs-per-chunk: 4
+    maximum-updates-per-tick: 20
+    spawn-search-radius: 8
+    gathering-cooldown-ticks: 100
+    movement-speed: 0.15
   vehicles:
     # Module loading (core.modules.vehicles.enabled) is separate from garage/racing readiness.
     enabled: false
