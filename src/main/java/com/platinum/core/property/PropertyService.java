@@ -107,6 +107,12 @@ public final class PropertyService implements Listener {
                 chunkX,chunkZ,List.of(),"Property data unavailable",true);
     }
     /** Storage or record corruption must never be interpreted as unclaimed land. */
+    /** Owner-scoped protection check for a companion's commanded hostile-mob attack. */
+    public synchronized boolean mayCompanionDamage(UUID owner, Location target) {
+        return owner != null && target != null && target.getWorld() != null
+                && mayBuildAt(owner, target);
+    }
+
     private boolean mayBuildAt(UUID actor,Location location){
         try{
             Claim claim=claimAt(location);
