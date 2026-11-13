@@ -89,3 +89,8 @@ The active tree inventory at the source baseline contains 1,058 tracked files, 5
 ### Additional source correction: complete module configuration defaults
 
 The 35 registered module IDs now have 35 explicit module enable switches. `population` was the missing entry; it is explicitly true to preserve the pre-existing ModuleRegistry fallback, while the separate Living Population gameplay master switch remains false. `ModuleConfigurationTest` now lists the full 35-module set. The test was not run.
+
+
+### Module-default test-set reconciliation
+
+A static comparison of registered IDs, config keys and `ModuleConfigurationTest.EXPECTED_MODULES` found that `equipment-mastery` was the only registered/configured module missing from the expected-default test map. Added the missing true-default row. The three inventories now contain 35 IDs each; the test remains unrun.
