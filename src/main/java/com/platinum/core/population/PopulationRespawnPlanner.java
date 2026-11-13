@@ -1,0 +1,53 @@
+package com.platinum.core.population;
+
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+/** Finds a safe, unoccupied, already-loaded respawn point around an NPC's home. */
+public final class PopulationRespawnPlanner {
+    private PopulationRespawnPlanner() { }
+
+    public static Optional<Location> findHomeSpawn(World world,
+                                                   PopulationNpcIdentity.Home home,
+                                                   int searchRadius,
+                                                   Predicate<Location> regionAllows) {
+        Objects.requireNonNull(world, "world");
+        Objects.requireNonNull(home, "home");
+        Objects.requireNonNull(regionAllows, "regionAllows");
+        if (searchRadius < 0 || searchRadius > 16
+                || !world.getKey().toString().equals(home.worldKey())) return Optional.empty();
+
+        for (int radius = 0; radius <= searchRadius; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (radius > 0 && Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int x = home.x() + dx;
+                    int z = home.z() + dz;
+                    Location candidate = new Location(world, x + 0.5D, home.y(), z + 0.5D);
+                    if (!PopulationRoamingPlanner.isSafeLoadedLocation(candidate, regionAllows)) continue;
+                    if (hasNearbyPlayer(candidate) || hasCrowdingLivingEntity(candidate)) continue;
+                    return Optional.of(candidate);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean hasNearbyPlayer(Location location) {
+        World world = location.getWorld();
+        return world.getNearbyEntities(location, 8.0D, 4.0D, 8.0D,
+                entity -> entity instanceof Player).size() > 0;
+    }
+
+    private static boolean hasCrowdingLivingEntity(Location location) {
+        World world = location.getWorld();
+        return world.getNearbyEntities(location, 1.5D, 2.0D, 1.5D,
+                entity -> entity instanceof LivingEntity).size() > 0;
+    }
+}
