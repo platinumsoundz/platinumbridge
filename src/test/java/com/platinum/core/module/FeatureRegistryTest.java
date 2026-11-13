@@ -239,6 +239,22 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("mobs.movement.aerial-hunter").state());
     }
 
+    @Test void equipmentBonusesAndTradeEscrowRemainSeparatelyOptIn() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("equipment-mastery", new com.platinum.core.item.EquipmentMasteryModule().features());
+        registry.registerAll("trade", new com.platinum.core.trade.TradeModule().features());
+        var snapshot = registry.resolve(Map.of(
+                "equipment-mastery", ModuleState.ENABLED,
+                "trade", ModuleState.ENABLED), Map.of(
+                "core.equipment.mastery.enabled", true,
+                "core.equipment.armor-set-bonuses.enabled", false,
+                "core.trade.escrow-verified", false));
+
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("equipment.mastery").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("equipment.armor-set-bonuses").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("trade.escrow").state());
+    }
+
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
         FeatureRegistry registry = new FeatureRegistry();
         assertThrows(IllegalArgumentException.class, () -> registry.registerAll("hud", List.of(
