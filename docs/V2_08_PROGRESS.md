@@ -253,6 +253,16 @@ B32 — recovery-focused tests for restart/journal classification once the durab
 - Recommended explicit enabled state, click-time recheck, clearer disabled/unavailable/permission messaging and focused tests.
 - Review/documentation only. No source, permission defaults/nodes, plugin descriptor, configuration, player data or live server changed. No tests/build/Gradle/CI/runtime/client tests/merge/release/deployment/live-server action.
 
+## B37 checkpoint — final release-readiness review (2026-11-13)
+
+- Added [B37 final release-readiness review](PLATINUMBRIDGE_V2_08_BATCH_B37_FINAL_RELEASE_READINESS_REVIEW_2026-11-13.md).
+- Consolidated B21–B36 source primitives, transaction safety findings, authored-but-unrun tests, operator/owner/player guides and permission/player-experience review.
+- Confirmed PlatinumBridge is not certified release-ready. Authored tests have not been run; no build, CI or runtime verification is claimed.
+- B29 remains blocked: production exact-byte parser/serializer wiring, durable write-ahead journal and startup recovery, settings-owner-safe reload lifecycle, complete transaction orchestration and reconciled audit handling remain required. `/platinum setup apply` stays unavailable.
+- B36 disabled-category click routing remains a pre-release player-experience/defensive-routing fix; this review does not claim it has been corrected.
+- Added a safe release gate covering source fixes, owner-run build/tests, Paper runtime, Java/Bedrock compatibility, permissions, persistence, spawn and documentation checks. All boxes remain unchecked until evidenced.
+- Documentation only. No Java source, permissions, plugin descriptor, configuration, player data or live server changed. No Gradle/build/test/CI/runtime/client tests/merge/release/deployment/live-server action.
+
 ## Next
 
-B37 — final release-readiness review: consolidate remaining source, documentation and verification blockers; keep setup execution disabled until the B29 transaction executor requirements are met.
+V2-08 review checkpoint documented. Remaining work: implement the B29 transaction lifecycle and B36 defensive-routing fix, then owner-run consolidated verification. Keep merge, release, deployment, CI and live-server actions approval-gated.
