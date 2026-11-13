@@ -12,6 +12,12 @@ import java.util.UUID;
  * <p>The API version is independent from the PlatinumBridge plugin version.
  * Returned records are immutable snapshots; internal services, mutable profile
  * objects and persistence stores are never exposed.</p>
+ *
+ * <p>Compatibility policy: incompatible contract changes require a major API
+ * version increase. Additive, backward-compatible surface additions increase
+ * the minor version. Consumers should tolerate absent/disabled modules and
+ * features, unknown IDs and empty optional snapshots. Implementations must not
+ * expose mutable internal state through this interface.</p>
  */
 public interface PlatinumApi {
 
