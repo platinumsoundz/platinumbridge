@@ -11,7 +11,9 @@ class ServerSetupProfileTest {
         assertEquals(ServerSetupProfile.RPG, ServerSetupProfile.fromInput("RPG"));
         assertEquals(ServerSetupProfile.TOWN_COMMUNITY, ServerSetupProfile.fromInput("town"));
         assertEquals(ServerSetupProfile.TOWN_COMMUNITY, ServerSetupProfile.fromInput("Town & Community"));
-        assertEquals(ServerSetupProfile.MINIGAMES, ServerSetupProfile.fromInput("mini-games".replace("-", "")));
+        assertEquals(ServerSetupProfile.TOWN_COMMUNITY, ServerSetupProfile.fromInput("town-community"));
+        assertEquals(ServerSetupProfile.MINIGAMES, ServerSetupProfile.fromInput("mini-games"));
+        assertEquals(ServerSetupProfile.MINIGAMES, ServerSetupProfile.fromInput("mini games"));
         assertEquals(ServerSetupProfile.CUSTOM, ServerSetupProfile.fromInput("custom"));
     }
 
