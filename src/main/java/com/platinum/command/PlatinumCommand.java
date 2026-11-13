@@ -636,8 +636,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     return;
                 }
                 for (var progress : onboarding.progress(profile)) {
-                    String title = plugin.getUiModule().messages().text(player, progress.step().titleKey());
-                    String description = plugin.getUiModule().messages().text(player, progress.step().descriptionKey());
+                    String title = onboardingText(player, progress.step().titleKey());
+                    String description = onboardingText(player, progress.step().descriptionKey());
                     player.sendMessage((progress.complete() ? LEGACY_GREEN + "✓ " : LEGACY_YELLOW + "○ ")
                             + title + LEGACY_GRAY + " — " + description);
                 }
@@ -669,7 +669,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 profiles.save(player.getUniqueId());
                 player.sendMessage(changed
                         ? LEGACY_GREEN + "Completed: "
-                                + plugin.getUiModule().messages().text(player, step.titleKey())
+                                + onboardingText(player, step.titleKey())
                         : LEGACY_GRAY + "That onboarding step is already complete.");
                 return;
             }
@@ -680,6 +680,15 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             plugin.getLogger().warning("[Onboarding] Could not update progress for "
                     + player.getUniqueId() + ": " + failure.getMessage());
         }
+    }
+
+    private String onboardingText(Player player, String key) {
+        try {
+            if (plugin.getUiModule() != null) return plugin.getUiModule().messages().text(player, key);
+        } catch (RuntimeException unavailable) {
+            // Keep the player command usable when optional UI services are disabled.
+        }
+        return key;
     }
 
     private void handleProfileTransfer(CommandSender sender, String[] args) {
