@@ -136,7 +136,7 @@ The consolidated source line was promoted to `master`, now the default branch. T
 - PR **#9** (build validation): closed after cleanup. Generated `.gradle/` and `build/` outputs are not tracked on `master`, ignore rules are present, and the unused Forge `mods.toml` template was removed. No generated artifacts were imported.
 - PR **#1** ecosystem boundaries were integrated into `docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md`; PR **#2** was closed as an obsolete proposal superseded by the current V2 plan.
 
-The current source line was reconciled and promoted to the default `master` branch on 2026-11-13. The Owner requested one continuous development line and no per-batch branches. The useful content from the old master-only commits was checked and ported where missing; current source/test versions were retained where more advanced. Historical branch refs remain inactive; no open pull requests remain. No release or deployment is included.
+The earlier promotion-to-master statement is superseded. The Owner has now designated `feature/standalone-core` as the sole active development line. `master` is retained as a legacy/reference branch and has not been merged into or deleted. A fresh comparison found 35 master-only commits; their changed files are confined to the separate tombstone foundation and its progress note. The integrated service on `feature/standalone-core` is retained, with two useful hardening corrections selectively ported. No wholesale merge, branch creation, release or deployment is included.
 
 ## 8. Documentation authority and maintenance
 
@@ -152,8 +152,8 @@ Historical batch reports and earlier status snapshots are retained for traceabil
 
 ## 9. Development-line policy
 
-The repository default/main branch is `master`. Continue normal implementation directly on this branch with incremental commits; do not create a new branch for each batch or feature. V1 and V2 are roadmap stages, not separate long-lived development branches. Release numbering is assigned independently when the Owner is ready to publish.
+The repository's current GitHub default branch remains `master`, but the Owner's active development branch is `feature/standalone-core`. Continue implementation only on `feature/standalone-core` with incremental commits; do not create additional branches. `master` is a preserved legacy/reference line, not the active merge target. V1 and V2 are roadmap stages, not separate development branches. Any rename of `master` to `platinum-bridge` is a separate GitHub branch-administration action and has not been performed.
 
 ## 10. Next action
 
-Continue V2-01B — Feature-row and evidence reconciliation — on the single main development line. The first pass and confirmed fixes are recorded in [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md). Reconcile every feature row against source, registration, configuration, menus/commands, permissions, persistence, tests and Java/Bedrock evidence; fix any confirmed source defects found within the authorised V1/V2 foundation scope. Only after this audit is complete should V2-02C2 implement the server-profile preset model and read-only preview. Do not apply presets, change live configuration, run builds/tests/CI, merge into `master`, release or deploy until separately authorised.
+Continue the cleanup and check-and-fix audit on `feature/standalone-core`, then proceed to CORE-05 persistence/recovery reconciliation. CORE-04 feature readiness is already present and must not be repeated. The master-only tombstone foundation has been compared against the integrated service; only the confirmed marker-protection and atomic-save hardening changes were ported. Reconcile remaining documentation and feature evidence before beginning new implementation. Do not create branches, run builds/tests/CI, change server/player/world data, merge, release or deploy until separately authorised.
