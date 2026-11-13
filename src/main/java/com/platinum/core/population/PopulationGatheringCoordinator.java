@@ -50,13 +50,13 @@ public final class PopulationGatheringCoordinator {
                                           MannequinPopulationEntityAdapter entities,
                                           PopulationTickBudget budget,
                                           int maximumCandidatesPerNpc) {
+        if (maximumCandidatesPerNpc < 1 || maximumCandidatesPerNpc > MAX_CANDIDATES_PER_NPC) {
+            throw new IllegalArgumentException("Gathering candidate limit must be 1..8.");
+        }
         this.npcs = Objects.requireNonNull(npcs, "npcs");
         this.behaviours = Objects.requireNonNull(behaviours, "behaviours");
         this.entities = Objects.requireNonNull(entities, "entities");
         this.budget = Objects.requireNonNull(budget, "budget");
-        if (maximumCandidatesPerNpc < 1 || maximumCandidatesPerNpc > MAX_CANDIDATES_PER_NPC) {
-            throw new IllegalArgumentException("Gathering candidate limit must be 1..8.");
-        }
         this.maximumCandidatesPerNpc = maximumCandidatesPerNpc;
     }
 
