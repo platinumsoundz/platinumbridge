@@ -258,6 +258,15 @@ public final class ConfigurationEngine {
     }
 
     public void saveConfigurations() {
-        plugin.saveConfig();
+        try {
+            AtomicConfigStore.save(new File(plugin.getDataFolder(), "config.yml"), plugin.getConfig());
+        } catch (IOException failure) {
+            if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
+                    DiagnosticPhase.VALIDATION,
+                    "Atomic configuration save failed; the active config file was not replaced.", failure);
+            else plugin.getLogger().log(java.util.logging.Level.SEVERE,
+                    "Atomic configuration save failed; the active config file was not replaced.", failure);
+            throw new IllegalStateException("Could not safely persist Platinum configuration.", failure);
+        }
     }
 }
