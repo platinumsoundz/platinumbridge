@@ -952,3 +952,8 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 
 
 > **V2-08B32 — recovery-focused tests (2026-11-13):** Added three isolated tests for missing backup, truncated backup, and runtime-reader failure after exact restore/reload. Existing coverage also exercises exact restore, external-edit refusal, wrong digest, reload failure and runtime mismatch. Durable journal/startup recovery tests remain blocked because those production components do not exist; restart classifications are documented as future acceptance scenarios, not passing tests. Not run. No build/CI/runtime/merge/release/deployment/live-server actions. B29 remains blocked; apply stays disabled. See [V2-08B32](PLATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md).
+
+
+> **V2-08B40 — protected setup transaction executor (2026-11-13):** Connected the exact-byte YAML codec, allowlist-only Paper-thread reload lifecycle, configured-owner transaction executor, backup/final-gate/durable-save/post-save verification/guarded rollback/journal/audit flow, `/platinum setup apply`, and read-only startup plus `/platinum setup journal` classification. Added the distinct `WRITE_NOT_APPLIED` terminal outcome and hardened journal identity/backup evidence. Tests authored but not run; no builds/CI/runtime/client checks or live changes. Audit history remains bounded without a tamper-evident chain or cross-process append lock; backup retention remains bounded and not transaction-pinned. See [B40](PLATINUMBRIDGE_V2_08_BATCH_B40_PROTECTED_TRANSACTION_EXECUTOR_2026-11-13.md).
+
+**Next:** B41 — final V2-08 source/readiness audit and roadmap reconciliation. Owner-run build/tests/Paper runtime/Java/Bedrock verification remains outstanding.
