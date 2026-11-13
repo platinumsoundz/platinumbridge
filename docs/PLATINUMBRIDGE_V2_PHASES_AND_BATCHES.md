@@ -1,4 +1,4 @@
-# PlatinumBridge V2 — Phases and Batches
+> **V1 source closeout / V2 starting point — 2026-11-13:** B1–B41 tracked source batches are complete, but release verification and V2 feature-row reconciliation remain open. Existing V2 foundations are already implemented in part; V2 is an upgrade programme, not a blank-slate rewrite. The next batch remains **V2-02C2 — server-profile preset model and read-only preview**. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md).\n\n# PlatinumBridge V2 — Phases and Batches
 
 **Version:** V2  
 **Approved direction:** 2026-11-12  
