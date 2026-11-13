@@ -16,6 +16,7 @@ public final class PopulationNpcLifeDirectory {
     private final PopulationNpcDirectory npcs;
     private final Map<UUID, PopulationNpcLifeState> states = new LinkedHashMap<>();
     private UUID dueRespawnCursor;
+    private UUID recoveryReviewCursor;
     private boolean loaded;
 
     public PopulationNpcLifeDirectory(PopulationNpcLifeRepository repository,
@@ -35,6 +36,7 @@ public final class PopulationNpcLifeDirectory {
         states.clear();
         states.putAll(restored);
         dueRespawnCursor = null;
+        recoveryReviewCursor = null;
         loaded = true;
     }
 
@@ -140,12 +142,27 @@ public final class PopulationNpcLifeDirectory {
             throw new IllegalArgumentException("Recovery-review page size is outside the supported bound.");
         }
         Map<UUID, PopulationNpcLifeState> result = new LinkedHashMap<>();
-        for (Map.Entry<UUID, PopulationNpcLifeState> entry : states.entrySet()) {
-            if (entry.getValue().status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW) {
-                result.put(entry.getKey(), entry.getValue());
-                if (result.size() >= maximumRecords) break;
+        if (states.isEmpty()) return Map.of();
+        java.util.List<Map.Entry<UUID, PopulationNpcLifeState>> entries =
+                new java.util.ArrayList<>(states.entrySet());
+        int start = 0;
+        if (recoveryReviewCursor != null) {
+            for (int index = 0; index < entries.size(); index++) {
+                if (entries.get(index).getKey().equals(recoveryReviewCursor)) {
+                    start = (index + 1) % entries.size();
+                    break;
+                }
             }
         }
+        UUID lastVisited = recoveryReviewCursor;
+        for (int offset = 0; offset < entries.size() && result.size() < maximumRecords; offset++) {
+            Map.Entry<UUID, PopulationNpcLifeState> entry = entries.get((start + offset) % entries.size());
+            lastVisited = entry.getKey();
+            if (entry.getValue().status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW) {
+                result.put(entry.getKey(), entry.getValue());
+            }
+        }
+        recoveryReviewCursor = lastVisited;
         return Map.copyOf(result);
     }
 
