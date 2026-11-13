@@ -17,7 +17,7 @@ A batch may be split when it becomes too large to review or test safely. A batch
 
 The original Server Setup/source-hardening sequence (B1–B39) reached 39/39 source batches. V2-08 then added B40 (protected transaction executor) and B41 (final source/readiness audit), bringing the current V2-08 source sequence to B21–B41, 21/21 complete. These are separate historical workstreams and do not complete the universal gameplay platform. The next feature-upgrade work follows the already Owner-approved V2 roadmap, not a duplicate replacement plan.
 
-See [Post-setup V2 upgrade roadmap and batch rebaseline](PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md) for the refreshed phase status, next sub-batches and preserved constraints. The immediate next planning batch is **V2-02C2 — Server-profile preset model and read-only preset preview**.
+See [Post-setup V2 upgrade roadmap and batch rebaseline](PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md) for the refreshed phase status, next sub-batches and preserved constraints. The immediate next V2 source batch is **V2-01B — Feature-row and evidence reconciliation**. V2-02C2 — Server-profile preset model and read-only preset preview — follows only after that audit gate.
 
 No build, Gradle task, JUnit test, CI job, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep/live-server action was performed as part of this checkpoint.
 
