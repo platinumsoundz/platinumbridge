@@ -19,6 +19,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B29 | Owner execution command integration review | Blocked — safe runtime reload, durable journal and full transaction orchestrator are not yet available |
 | B30 | End-to-end transaction safety review | Review and acceptance criteria documented; execution remains disabled |
 | B31 | Transaction integration test coverage | Test source authored; verification deferred |
+| B32 | Recovery-focused tests | Primitive failure tests authored; restart/journal coverage blocked until journal implementation |
 
 ## B22 checkpoint
 
@@ -202,3 +203,17 @@ B31 — author end-to-end integration test coverage against the protected transa
 ## Next
 
 B32 — recovery-focused tests for restart/journal classification once the durable journal contract exists, plus explicit coverage of implemented recovery primitives. Keep setup execution disabled.
+
+
+## B32 checkpoint — recovery-focused tests (2026-11-13)
+
+- Added three isolated rollback-recovery tests: missing backup, truncated backup, and runtime-reader failure after exact restoration/reload.
+- Existing tests also cover exact restore, external-edit refusal, wrong expected digest, reload failure and runtime snapshot mismatch.
+- Restart/journal recovery is explicitly blocked: no durable journal, journal codec/store, startup scanner or restart orchestrator exists. The B32 notes list required restart classifications without pretending they are executable tests.
+- Documented the unresolved-backup retention risk: current backup store caps history at ten and is not aware of transaction-pinned backups.
+- Tests authored only; not run. No build/Gradle/CI/runtime/merge/release/deployment/live-server actions. B29 remains blocked; owner apply remains disabled.
+- Batch notes: [B32 recovery-focused tests](PLATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md)
+
+## Next
+
+B33 — operator documentation. Keep setup apply unavailable until durable journal, startup recovery and full transaction orchestration acceptance criteria are met.
