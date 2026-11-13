@@ -227,6 +227,18 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 CompanionRescueEncounterService.Encounter::token);
     }
 
+    /** Completes the matching owner-bound encounter without accepting a player-supplied token. */
+    public CompanionAcquisitionService.Result completeTrustedCompanionRescue(
+            Player player, String encounterId, String catalogueId) {
+        if (player == null || !player.isOnline() || companionRescueEncounters == null) {
+            return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+        }
+        UUID token = companionRescueEncounters.find(player.getUniqueId(), encounterId, catalogueId,
+                System.currentTimeMillis()).map(CompanionRescueEncounterService.Encounter::token).orElse(null);
+        return token == null ? CompanionAcquisitionService.Result.INVALID_EVIDENCE
+                : completeTrustedCompanionRescue(player, token);
+    }
+
     /**
      * Completes only the rescue token previously issued to this online player.
      * The same proof is reused after a profile-save failure, so retries cannot
