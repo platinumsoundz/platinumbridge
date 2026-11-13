@@ -63,8 +63,13 @@ public final class ProfessionModule implements PlatinumModule {
     @Override public String displayName() { return "Gathering & Professions"; }
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "skills"); }
     @Override public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
-        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
-                "professions.core", "core.professions.enabled", java.util.List.of(), true));
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "professions.core", "core.professions.enabled", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "gathering.safe-vein-mining", "core.gathering.safe-vein-mining.enabled", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "gathering.tree-felling", "core.gathering.tree-felling.enabled", java.util.List.of(), true));
     }
 
     @Override
@@ -82,6 +87,9 @@ public final class ProfessionModule implements PlatinumModule {
                 ProfessionProgressionService.DEFAULT_PROFESSIONS);
         if (context.isFeatureEnabled("professions.core")) {
             context.registerListener(new ProfessionListener());
+        }
+        if (context.isFeatureEnabled("gathering.safe-vein-mining")
+                || context.isFeatureEnabled("gathering.tree-felling")) {
             context.registerListener(new GatheringChainService(context));
         }
     }
