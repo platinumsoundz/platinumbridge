@@ -135,19 +135,23 @@ public final class ProfessionModule implements PlatinumModule {
             plugin.getLogger().warning("[Professions] Rolled back invalid reward for " + profession + ": "
                     + failure.getMessage());
         }
-        if (experienceAwarded) payProfessionReward(player, profile, profession);
+        if (experienceAwarded) payProfessionReward(player, profile, profession, now);
     }
 
-    private void payProfessionReward(org.bukkit.entity.Player player, PlayerProfile profile, String profession) {
+    private void payProfessionReward(org.bukkit.entity.Player player, PlayerProfile profile, String profession, long now) {
         if (plugin.getConfig().getBoolean("core.professions.require-active-job", false)
                 && !profession.equals(service.activeJob(profile))) return;
 
         BigDecimal configured = moneySetting("core.professions.money-payouts." + profession, "0.00");
         BigDecimal dailyCap = moneySetting("core.professions.money-daily-caps." + profession, "100.00");
+        long payoutCooldown = Math.max(250L, Math.min(3_600_000L,
+                plugin.getConfig().getLong("core.professions.money-cooldowns-ms." + profession, cooldownMillis)));
         if (configured.signum() <= 0 || dailyCap.signum() <= 0) return;
 
-        long today = LocalDate.now(ZoneOffset.UTC).toEpochDay();
         String prefix = "professions." + profession + ".";
+        long lastMoneyAt = Math.max(0L, profile.longStatistic(prefix + "money-last-award-at"));
+        if (lastMoneyAt > 0L && now - lastMoneyAt < payoutCooldown) return;
+        long today = LocalDate.now(ZoneOffset.UTC).toEpochDay();
         long recordedDay = profile.longStatistic(prefix + "money-day");
         long earnedCents = recordedDay == today
                 ? Math.max(0L, profile.longStatistic(prefix + "money-earned-cents")) : 0L;
@@ -170,6 +174,7 @@ public final class ProfessionModule implements PlatinumModule {
             profile.setLongStatistic(prefix + "money-day", today);
             profile.setLongStatistic(prefix + "money-earned-cents",
                     Math.addExact(earnedCents, payout.movePointRight(2).longValueExact()));
+            profile.setLongStatistic(prefix + "money-last-award-at", now);
             player.sendMessage("§a+" + payout.toPlainString() + " §7" + title(profession) + " reward");
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("[Professions] Could not pay " + profession + " reward: "
