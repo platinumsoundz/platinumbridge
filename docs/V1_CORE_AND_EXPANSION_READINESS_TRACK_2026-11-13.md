@@ -93,7 +93,7 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **UI ownership, inventory safety, accessibility defaults and localization foundation complete; translation/runtime acceptance pending** | V2-06C3, V2-06D2, V2-06E2 |
 | CORE-09 | Read-only server-profile preview and first-run setup design | **Preview, per-setting approval, transaction journal and recovery foundation source-complete; wizard/profile scope and runtime acceptance pending** | V2-02C2, V2-07B1 |
 | CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | **Optional onboarding and same-UUID profile transfer source-complete; setup recovery integrated with CORE-09; runtime acceptance pending** | V2-07B2, V2-07B3 |
-| CORE-11 | Public API/content extension contract and compatibility inventory | **API/content foundations present; compatibility review open** | V2-04F, V2-26 |
+| CORE-11 | Public API/content extension contract and compatibility inventory | **API v1/events/content contract source-reviewed and hardened; third-party compatibility acceptance pending** | V2-04F, V2-26 |
 | CORE-12 | Release evidence, Paper compatibility and Java/Bedrock capability matrix | **Open** | V2-27 |
 
 ### CORE-03 — module lifecycle
@@ -164,6 +164,12 @@ Profile labels currently describe the preview; they do not infer broad settings.
 ### CORE-10 — onboarding, profile transfer and setup recovery
 
 The implementation is recorded in [CORE-10 Onboarding, Profile Transfer and Recovery](CORE_10_ONBOARDING_PROFILE_TRANSFER_RECOVERY_2026-11-13.md). Added six-step optional onboarding with status/complete/skip/resume commands and persisted profile progress. Added bounded, forced and atomic same-UUID profile export/import; import is staff-only, requires the target offline and unloaded, validates embedded UUID/schema and preserves the existing primary as backup. Exports are stored server-side, not downloaded directly to the client. Cross-account remapping is intentionally unsupported. Setup recovery continues to use the CORE-09 durable transaction journal. Tests authored but not run.
+
+### CORE-11 — public API and content extension contract
+
+The source contract is documented in [CORE-11 Public API and Content Extension Contract](CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md). Reviewed API v1.0 service registration/unregistration, immutable module/feature/progression snapshots, self/admin progression privacy, synchronous ability/quest/challenge events, and the legacy RewardProvider boundary.
+
+Canonical content now has an explicit supported schema ceiling (1–2), safe bounded YAML loading (1 MiB per file, 5,000 files, symlink/path rejection), duplicate rejection, stable sorted snapshots and a registry frozen after startup loading. Existing content identity mappings remain unchanged. Tests were authored but not run. A separate published API-only artifact and real third-party/Java/Bedrock compatibility acceptance remain open.
 
 ### CORE-10–CORE-12
 
