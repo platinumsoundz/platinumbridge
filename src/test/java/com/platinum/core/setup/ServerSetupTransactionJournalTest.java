@@ -18,8 +18,12 @@ class ServerSetupTransactionJournalTest {
     private static final String SNAPSHOT = "d".repeat(64);
 
     private ServerSetupTransactionJournal.Record record(ServerSetupTransactionCoordinator.Phase phase) {
+        return record(phase, 1_800_000_000_000L);
+    }
+
+    private ServerSetupTransactionJournal.Record record(ServerSetupTransactionCoordinator.Phase phase, long timestamp) {
         return new ServerSetupTransactionJournal.Record(
-                1_800_000_000_000L, UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+                timestamp, UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
                 phase, "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
                 "setup-config-1.backup", ORIGINAL,\n                (phase == ServerSetupTransactionCoordinator.Phase.VERIFIED\n                        || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK\n                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED)\n                        ? "AUDIT_RECORDED: journal test" : "journal test");
     }
@@ -27,7 +31,10 @@ class ServerSetupTransactionJournalTest {
     @Test
     void atomicallyWrittenJournalCanBeReadBackWithAllEvidence() throws Exception {
         var journal = new ServerSetupTransactionJournal(directory.resolve("setup.journal"));
-        var expected = record(ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED);
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.CAPTURED));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED, 1_800_000_000_000L + 1));
+        journal.write(record(ServerSetupTransactionCoordinator.Phase.PREFLIGHTED, 1_800_000_000_000L + 2));
+        var expected = record(ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED, 1_800_000_000_000L + 3);
         journal.write(expected);
         assertEquals(expected, journal.read());
     }
