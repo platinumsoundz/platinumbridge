@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import com.platinum.Platinum;
+import com.platinum.core.setup.ServerSetupSnapshot;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
@@ -241,6 +242,31 @@ public final class SpawnVillageService implements Listener {
     }
     private SpawnMode configuredSpawnMode(){
         return SpawnMode.fromConfig(plugin.getConfig().getString("core.spawn-village.mode","WORLD_SPAWN"));
+    }
+
+    /**
+     * Read-only live-world validation for a proposed setup snapshot. It never
+     * loads chunks or changes the world; an unloaded, hazardous, obstructed or
+     * out-of-border destination is rejected.
+     */
+    public boolean isConfiguredArrivalSafe(ServerSetupSnapshot snapshot) {
+        if (snapshot == null || !enabled()) return false;
+        try {
+            String worldName = snapshot.valueOf("core.spawn-village.spawn-location.world");
+            if (worldName == null || worldName.isBlank()) return false;
+            World world = Bukkit.getWorld(worldName);
+            if (world == null) return false;
+            double x = Double.parseDouble(snapshot.valueOf("core.spawn-village.spawn-location.x"));
+            double y = Double.parseDouble(snapshot.valueOf("core.spawn-village.spawn-location.y"));
+            double z = Double.parseDouble(snapshot.valueOf("core.spawn-village.spawn-location.z"));
+            float yaw = (float) Double.parseDouble(snapshot.valueOf("core.spawn-village.spawn-location.yaw"));
+            float pitch = (float) Double.parseDouble(snapshot.valueOf("core.spawn-village.spawn-location.pitch"));
+            if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
+                    || !Float.isFinite(yaw) || !Float.isFinite(pitch)) return false;
+            return safeSpawnLocation(new Location(world, x, y, z, yaw, pitch));
+        } catch (RuntimeException invalid) {
+            return false;
+        }
     }
 
     private Location configuredArrival(Player player){
