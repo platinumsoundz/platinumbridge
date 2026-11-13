@@ -24,7 +24,7 @@ public record CompanionPurchaseRecord(
                 || catalogueId.contains("..") || catalogueId.endsWith("/")) {
             throw new IllegalArgumentException("Invalid companion catalogue ID.");
         }
-        if (price < 0L) throw new IllegalArgumentException("Purchase price cannot be negative.");
+        if (price < 1L) throw new IllegalArgumentException("Marketplace purchase price must be at least one currency unit.");
         if (providerId == null || !providerId.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
             throw new IllegalArgumentException("Invalid economy provider ID.");
         }
@@ -44,7 +44,7 @@ public record CompanionPurchaseRecord(
         boolean allowed = switch (status) {
             case PREPARED -> next == Status.DEBITED || next == Status.ABORTED || next == Status.REVIEW_REQUIRED;
             case DEBITED -> next == Status.GRANTED || next == Status.REFUNDED || next == Status.REVIEW_REQUIRED;
-            case REVIEW_REQUIRED -> next == Status.GRANTED || next == Status.REFUNDED;
+            case REVIEW_REQUIRED -> next == Status.GRANTED || next == Status.REFUNDED || next == Status.ABORTED;
             case GRANTED, REFUNDED, ABORTED -> false;
         };
         if (!allowed && next != status) {
