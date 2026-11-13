@@ -1,7 +1,6 @@
 package com.platinum.core.tombstone;
 
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
@@ -57,8 +56,8 @@ public final class TombstonePlacementPlanner {
         Block target = world.getBlockAt(x, y, z);
         Block support = world.getBlockAt(x, y - 1, z);
         Block above = world.getBlockAt(x, y + 1, z);
-        return target.getType() == Material.AIR
+        return target.getType().isAir()
                 && support.getType().isSolid()
-                && above.getType() == Material.AIR;
+                && above.getType().isAir();
     }
 }
