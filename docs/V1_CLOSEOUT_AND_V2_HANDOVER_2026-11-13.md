@@ -5,7 +5,7 @@
 **Date:** 2026-11-13  
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Current working branch:** `feature/standalone-core`  
-**Latest confirmed source checkpoint:** `4cd8cdde658d9d41387f0eccfba79786ae9e1603`  
+**Latest source closeout:** CORE-05 through CORE-12 completed on `feature/standalone-core` on 2026-11-13; current branch head remains unverified at runtime.  
 **Purpose:** define what V1 delivered, close its tracked source backlog, and establish an evidence-based starting point for V2.
 
 ## 1. Executive result
@@ -20,7 +20,7 @@
 
 ## Current V1 incremental-work direction — 2026-11-13
 
-The Owner has clarified that V1 work should remain small and infrastructure-first. CMD-01 and ER-01–ER-05 are now source-complete on `feature/standalone-core`; the next work is a cleanup/reconciliation audit, then remaining shared-core readiness slices. CORE-04 feature readiness is already present and must not be repeated. This does not cancel the 28-batch V2 roadmap or its 30-family feature register.
+The Owner has clarified that V1 work should remain small and infrastructure-first. CMD-01, ER-01–ER-05 and CORE-05 through CORE-12 are now source/documentation complete on `feature/standalone-core`. CORE-04 feature readiness was already present and was not repeated. The next stage is owner-authorised verification; builds, tests, CI, server changes, deployment and release remain prohibited until explicitly approved. This does not cancel the 28-batch V2 roadmap or its 30-family feature register.
 
 Use [V1 Core and Expansion Readiness Track](V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md) as the focused V1 bridge into the existing V2 plan. The historical B1–B41 completion remains valid; later incremental feature slices are not a reason to rewrite that history.
 
@@ -83,7 +83,7 @@ A registered module, source class, configuration key or menu entry is not proof 
 
 ## 5. What V2 is adding next
 
-The following V2-01B requirement describes the earlier reconciliation gate and remains historical context; it is not the current next action. The current next action is CORE-05 cross-store persistence/recovery reconciliation on `feature/standalone-core`. **V2-01B — Feature-row and evidence reconciliation** must be completed before V2-02C2. It will map every catalogue row to concrete source paths, module registration, configuration, player/staff route, permission/capability, persistence/recovery, test source, known limitation and Java/Bedrock status. It will classify each row as implemented-unverified, partial, planned, adapter/external, deferred or unsupported, and record defects that need source fixes.
+The focused V1 readiness sequence CORE-05 through CORE-12 is now complete at source/documentation level. The next action is not an automatic new gameplay batch: owner-authorised verification must be scheduled separately, and no build/test/server action may occur until the Owner changes the current restriction. The V2-01B feature-row reconciliation remains a distinct V2 planning gate before V2-02C2; it is preserved in the V2 roadmap and has not been silently declared complete by this focused CORE pass.
 
 After that gate, the dependency-ordered feature work is:
 
