@@ -146,15 +146,21 @@ public final class ServerSetupTransactionExecutor {
             }
 
             ServerSetupSnapshot originalSnapshot = original.snapshot();
-            ServerSetupPostSaveVerifier.VerificationResult verification =
-                    ServerSetupPostSaveVerifier.verify(save, ServerSetupYamlCodec::parseSnapshot,
-                            () -> {
-                                if (!plugin.getConfigEngine().reloadSetupSettings(
-                                        prepared.expectedResultSnapshot())) {
-                                    throw new IllegalStateException("Settings-safe setup reload or runtime snapshot verification failed");
-                                }
-                            },
-                            () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+            ServerSetupPostSaveVerifier.VerificationResult verification;
+            try {
+                verification = ServerSetupPostSaveVerifier.verify(save, ServerSetupYamlCodec::parseSnapshot,
+                        () -> {
+                            if (!plugin.getConfigEngine().reloadSetupSettings(
+                                    prepared.expectedResultSnapshot())) {
+                                throw new IllegalStateException("Settings-safe setup reload or runtime snapshot verification failed");
+                            }
+                        },
+                        () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+            } catch (RuntimeException | LinkageError verificationFailure) {
+                verification = new ServerSetupPostSaveVerifier.VerificationResult(
+                        false, false, false, false, true, "", "",
+                        List.of("Post-save verifier failed unexpectedly: " + safeMessage(verificationFailure)));
+            }
 
             if (verification.fullyVerified()) {
                 state = advance(state, ServerSetupTransactionCoordinator.Phase.VERIFIED,
@@ -166,7 +172,12 @@ public final class ServerSetupTransactionExecutor {
             state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED,
                     "Post-save verification failed; exact-byte rollback is being attempted: "
                             + String.join("; ", verification.blockers()), backupFile, backup);
-            writeJournal(state, candidateSha, backupFile, backup);
+            try {
+                writeJournal(state, candidateSha, backupFile, backup);
+            } catch (IOException journalFailure) {
+                plugin.getLogger().severe("[Setup] Could not persist rollback-attempt journal state; "
+                        + "continuing only with exact-backup guarded recovery: " + safeMessage(journalFailure));
+            }
             ServerSetupRollbackRecovery.RecoveryResult recovery =
                     ServerSetupRollbackRecovery.recover(save, backups, backupFile, backup.sha256(),
                             original.snapshot().snapshotFingerprint(), ServerSetupYamlCodec::parseSnapshot,
