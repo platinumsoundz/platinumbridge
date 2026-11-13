@@ -18,6 +18,8 @@ class PopulationRuntimeLimitsTest {
         assertThrows(IllegalArgumentException.class, () -> new PopulationRuntimeLimits(
                 10_000, 4, 20, 8, 60L, 100, 0.15D));
         assertThrows(IllegalArgumentException.class, () -> new PopulationRuntimeLimits(
+                250, 4, 20, 9, 60L, 100, 0.15D));
+        assertThrows(IllegalArgumentException.class, () -> new PopulationRuntimeLimits(
                 250, 4, 20, 8, 60L, 100, Double.NaN));
     }
 }
