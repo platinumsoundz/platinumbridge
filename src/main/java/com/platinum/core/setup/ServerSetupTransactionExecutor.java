@@ -122,9 +122,13 @@ public final class ServerSetupTransactionExecutor {
                     backupFile, backup);
             writeJournal(state, candidateSha, backupFile, backup);
 
-            state = advance(state, ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED,
+            ServerSetupTransactionCoordinator.State writeAttemptState = advance(state,
+                    ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED,
                     "Durable atomic replacement is about to be attempted.", backupFile, backup);
-            writeJournal(state, candidateSha, backupFile, backup);
+            // Do not move the in-memory coordinator beyond PREFLIGHTED until the
+            // WRITE_ATTEMPTED journal record is durably persisted.
+            writeJournal(writeAttemptState, candidateSha, backupFile, backup);
+            state = writeAttemptState;
 
             writeInvocationStarted = true;
             try {
@@ -134,8 +138,11 @@ public final class ServerSetupTransactionExecutor {
             } catch (IOException | RuntimeException writeFailure) {
                 var live = capture(configFile);
                 if (live.sourceSha256().equals(original.sourceSha256())) {
-                    return finishPreWriteFailure(state, candidateSha, backupFile, backup,
-                            "Atomic save did not replace the original file: " + safeMessage(writeFailure));
+                    state = advance(state, ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED,
+                            "Save invocation failed and the live file still matches the exact original bytes: "
+                                    + safeMessage(writeFailure), backupFile, backup);
+                    return finishTerminal(state, candidateSha, backupFile, backup,
+                            Status.FAILED_BEFORE_WRITE, false);
                 }
                 if (live.sourceSha256().equals(candidateSha)) {
                     save = new ServerSetupDurableConfigWriter.SaveResult(configFile, owner.ownerId(),
@@ -273,7 +280,8 @@ public final class ServerSetupTransactionExecutor {
         if (prior == null) return;
         if (prior.phase() == ServerSetupTransactionCoordinator.Phase.VERIFIED
                 || prior.phase() == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
-                || prior.phase() == ServerSetupTransactionCoordinator.Phase.FAILED) {
+                || prior.phase() == ServerSetupTransactionCoordinator.Phase.FAILED
+                || prior.phase() == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED) {
             if (prior.detail().startsWith("AUDIT_RECORDED:")) return;
         }
         throw new IOException("A previous setup transaction needs manual recovery/audit review before another apply ("
