@@ -42,6 +42,7 @@ public final class ServerSetupTransactionJournal {
     public synchronized void write(Record record) throws IOException {
         Objects.requireNonNull(record, "record");
         Path parent = file.getParent();
+        rejectSymlinkComponents(file);
         Files.createDirectories(parent);
         rejectSymlinkComponents(file);
         Path lockPath = parent.resolve(file.getFileName() + ".lock");
@@ -56,6 +57,36 @@ public final class ServerSetupTransactionJournal {
             }
             if (lock == null) throw new IOException("Another setup journal writer is active");
             try (lock) {
+                Record previous = read();
+                if (previous != null) {
+                    boolean sameTransaction = previous.transactionId().equals(record.transactionId());
+                    if (!sameTransaction) {
+                        boolean previousClosed = (previous.phase() == ServerSetupTransactionCoordinator.Phase.VERIFIED
+                                || previous.phase() == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                                || previous.phase() == ServerSetupTransactionCoordinator.Phase.FAILED)
+                                && previous.detail().startsWith("AUDIT_RECORDED:");
+                        if (!previousClosed || record.phase() != ServerSetupTransactionCoordinator.Phase.CAPTURED) {
+                            throw new IOException("A prior setup transaction is not safely closed; journal replacement refused");
+                        }
+                    } else {
+                        if (record.updatedAtEpochMillis() <= previous.updatedAtEpochMillis()) {
+                            throw new IOException("Transaction journal timestamps must increase");
+                        }
+                        if (record.phase() != previous.phase() && !allowedTransition(previous.phase(), record.phase())) {
+                            throw new IOException("Illegal durable journal transition: "
+                                    + previous.phase() + " -> " + record.phase());
+                        }
+                        if (record.phase() == previous.phase()
+                                && !(isTerminal(record.phase())
+                                && (record.detail().startsWith("AUDIT_PENDING:")
+                                || record.detail().startsWith("AUDIT_RECORDED:"))
+                                && !previous.detail().startsWith("AUDIT_RECORDED:"))) {
+                            throw new IOException("Same-phase journal update is allowed only for terminal audit reconciliation");
+                        }
+                    }
+                } else if (record.phase() != ServerSetupTransactionCoordinator.Phase.CAPTURED) {
+                    throw new IOException("A transaction journal must begin at CAPTURED");
+                }
                 Path temporary = Files.createTempFile(parent, ".platinum-setup-journal-", ".tmp");
                 boolean moved = false;
                 try {
@@ -147,6 +178,34 @@ public final class ServerSetupTransactionJournal {
                 }
                 yield RecoveryAssessment.MANUAL_REVIEW;
             }
+        };
+    }
+
+    private static boolean isTerminal(ServerSetupTransactionCoordinator.Phase phase) {
+        return phase == ServerSetupTransactionCoordinator.Phase.VERIFIED
+                || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                || phase == ServerSetupTransactionCoordinator.Phase.FAILED
+                || phase == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
+    }
+
+    private static boolean allowedTransition(ServerSetupTransactionCoordinator.Phase current,
+                                             ServerSetupTransactionCoordinator.Phase next) {
+        return switch (current) {
+            case CAPTURED -> next == ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED
+                    || next == ServerSetupTransactionCoordinator.Phase.FAILED;
+            case BACKUP_VERIFIED -> next == ServerSetupTransactionCoordinator.Phase.PREFLIGHTED
+                    || next == ServerSetupTransactionCoordinator.Phase.FAILED;
+            case PREFLIGHTED -> next == ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
+                    || next == ServerSetupTransactionCoordinator.Phase.FAILED;
+            case WRITE_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED
+                    || next == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
+                    || next == ServerSetupTransactionCoordinator.Phase.FAILED
+                    || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
+            case RELOAD_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.VERIFIED
+                    || next == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED;
+            case ROLLBACK_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                    || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
+            case VERIFIED, ROLLED_BACK, FAILED, RECOVERY_FAILED -> false;
         };
     }
 
