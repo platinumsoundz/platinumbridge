@@ -47,6 +47,14 @@ public final class CapabilityService {
         service.register(new Capability("admin.abilities.inspect", "platinum.admin", "Inspect another player's unlocked abilities."));
         service.register(new Capability("admin.abilities.manage", "platinum.admin", "Grant or revoke player abilities."));
         service.register(new Capability("admin.plugins.inspect", "platinum.admin", "Inspect installed plugin integrations."));
+        service.register(new Capability("admin.tombstones.review", "platinum.tombstone.admin", "Review interrupted permanent tombstone claims."));
+        service.register(new Capability("population.view", "platinum.population.view", "View registered Living Population NPCs."));
+        service.register(new Capability("population.interact", "platinum.population.interact", "Use enabled Living Population services."));
+        service.register(new Capability("population.manage", "platinum.population.manage", "Manage Living Population identities and behaviour."));
+        service.register(new Capability("population.spawn", "platinum.population.spawn", "Spawn registered Living Population NPCs."));
+        service.register(new Capability("population.remove", "platinum.population.remove", "Remove registered Living Population NPCs."));
+        service.register(new Capability("population.debug", "platinum.population.debug", "View Living Population diagnostics."));
+        service.register(new Capability("population.admin", "platinum.population.admin", "Administer Living Population systems."));
         service.register(new Capability("moderator.reports.review", "platinum.moderator.reports", "Review and resolve player reports without admin access."));
         service.register(new Capability("moderator.players.warn", "platinum.moderator.warn", "Issue and record player warnings."));
         service.register(new Capability("moderator.players.mute", "platinum.moderator.mute", "Apply and remove time-limited chat mutes."));
