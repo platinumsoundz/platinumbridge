@@ -53,6 +53,11 @@ public final class PopulationRespawnPlanner {
                 entity -> entity instanceof LivingEntity).isEmpty();
     }
 
+    public static boolean isSearchAreaLoaded(World world, Location center, int radius) {
+        if (world == null || center == null || center.getWorld() != world || radius < 0 || radius > 16) return false;
+        return allChunksLoaded(world, center, radius);
+    }
+
     private static boolean allChunksLoaded(World world, Location center, double radius) {
         int minX = (int) Math.floor(center.getX() - radius) >> 4;
         int maxX = (int) Math.floor(center.getX() + radius) >> 4;
