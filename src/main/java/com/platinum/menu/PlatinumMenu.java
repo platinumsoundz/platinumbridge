@@ -419,7 +419,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (entries.isEmpty()) inventory.setItem(22, button(Material.LIME_DYE,
                 legacy(NamedTextColor.GREEN, "") + "No matching diagnostics", "No conditions match this search."));
         if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Developer & Admin"));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back to Developer & Admin"));
         if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
         player.openInventory(inventory);
     }
@@ -939,7 +939,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 roster.size() + " saved companion records."));
         if (safePage > 0) inventory.setItem(48, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
         if (safePage + 1 < pageCount) inventory.setItem(50, button(Material.ARROW,
                 legacy(NamedTextColor.YELLOW, "") + "Next Page"));
         player.openInventory(inventory);
@@ -1471,7 +1471,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     legacy(NamedTextColor.YELLOW, "")+mail.subject(),"From: "+sender,mail.body(),"Click to mark read."));
         }
         if(safePage>0)inventory.setItem(48,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Newer messages"));
-        inventory.setItem(49,button(Material.BARRIER,legacy(NamedTextColor.YELLOW, "")+"Back"));
+        inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));
         if(safePage+1<pageCount)inventory.setItem(50,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Older messages"));
         inventory.setItem(4,button(Material.PAPER,legacy(NamedTextColor.AQUA, "")+"Page "+(safePage+1)+"/"+pageCount,
                 messages.size()+" messages in your mailbox."));
@@ -3378,7 +3378,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (start + 36 < online.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
         inventory.setItem(47, button(Material.WRITABLE_BOOK, legacy(NamedTextColor.GOLD, "") + "My Sent Requests",
                 "Review or cancel invitations you have sent."));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Community."));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Community."));
         viewer.openInventory(inventory);
     }
 
@@ -3428,7 +3428,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "New invitations will appear here."));
         if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous page"));
         if (start + 36 < requests.size()) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next page"));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Community."));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Community."));
         player.openInventory(inventory);
     }
 
@@ -3563,7 +3563,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         if (safePage > 0) inventory.setItem(45, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous"));
         if (safePage + 1 < pageCount) inventory.setItem(53, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next"));
-        inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to Economy & Trading"));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back to Economy & Trading"));
         inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Marketplace",
                 "Browse active player listings.",
                 "Purchases reserve the listing and use one atomic economy transfer.",
@@ -3662,7 +3662,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "World: " + record.worldName()));
                 if (slot == 17 || slot == 26 || slot == 35 || slot == 44) slot += 2;
             }
-            inventory.setItem(49, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back to World & Adventure"));
+            inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back to World & Adventure"));
             player.openInventory(inventory);
         } catch (RuntimeException unavailable) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "The World Atlas could not be opened. Your saved data was not changed.");
