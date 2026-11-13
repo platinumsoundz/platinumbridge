@@ -360,17 +360,88 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
 
     private void handlePopulation(CommandSender sender, String[] args) {
-        if (!sender.hasPermission(PopulationPermissions.DEBUG)) {
-            sender.sendMessage(LEGACY_RED + "You do not have permission to view Living Population diagnostics.");
-            return;
-        }
-        if (args.length != 2 || !"status".equalsIgnoreCase(args[1])) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum population status");
+        boolean spawnAction = args.length > 1
+                && ("spawn".equalsIgnoreCase(args[1]) || "create".equalsIgnoreCase(args[1]));
+        String requiredPermission = spawnAction ? PopulationPermissions.SPAWN : PopulationPermissions.DEBUG;
+        if (!sender.hasPermission(requiredPermission)) {
+            sender.sendMessage(LEGACY_RED + (spawnAction
+                    ? "You do not have permission to create or spawn Living Population NPCs."
+                    : "You do not have permission to view Living Population diagnostics."));
             return;
         }
         var module = plugin.getPopulationModule();
         if (module == null) {
             sender.sendMessage(LEGACY_RED + "Living Population module is unavailable.");
+            return;
+        }
+
+        if (args.length > 1 && "create".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_YELLOW + "NPC creation must be started in-game at a safe home location.");
+                return;
+            }
+            if (args.length < 5) {
+                sender.sendMessage(LEGACY_YELLOW
+                        + "Usage: /platinum population create <friendly|neutral|hostile> <faction-id> <display name>");
+                return;
+            }
+            com.platinum.core.population.PopulationNpcIdentity.Role role;
+            try {
+                role = com.platinum.core.population.PopulationNpcIdentity.Role.valueOf(
+                        args[2].toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException invalid) {
+                sender.sendMessage(LEGACY_RED + "Choose friendly, neutral or hostile.");
+                return;
+            }
+            String faction = args[3].toLowerCase(java.util.Locale.ROOT);
+            String displayName = String.join(" ", java.util.Arrays.copyOfRange(args, 4, args.length));
+            var result = module.createAndSpawnNpc(player.getLocation(), role, faction, displayName);
+            switch (result.status()) {
+                case SPAWNED -> sender.sendMessage(LEGACY_GREEN + "NPC created and spawned. ID: " + result.npcId());
+                case REGISTERED_NOT_SPAWNED -> sender.sendMessage(LEGACY_YELLOW
+                        + "NPC identity was saved, but it could not spawn yet. Use /platinum population spawn "
+                        + result.npcId() + " when its home area is loaded and safe.");
+                case FEATURE_DISABLED -> sender.sendMessage(LEGACY_RED + "NPC spawning is disabled in the population feature settings.");
+                case INDEX_NOT_READY -> sender.sendMessage(LEGACY_YELLOW + "The loaded-world index is still preparing. Try again shortly.");
+                case UNSAFE_LOCATION -> sender.sendMessage(LEGACY_RED + "No safe, already-loaded home location was found nearby.");
+                case CAPACITY_REACHED -> sender.sendMessage(LEGACY_RED + "The configured world or chunk NPC limit has been reached.");
+                case STORAGE_ERROR -> sender.sendMessage(LEGACY_RED + "The NPC identity could not be saved.");
+                default -> sender.sendMessage(LEGACY_RED + "The NPC could not be created safely: " + result.status());
+            }
+            return;
+        }
+
+        if (args.length > 1 && "spawn".equalsIgnoreCase(args[1])) {
+            if (args.length != 3) {
+                sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum population spawn <npc-uuid>");
+                return;
+            }
+            java.util.UUID npcId;
+            try {
+                npcId = java.util.UUID.fromString(args[2]);
+            } catch (IllegalArgumentException invalid) {
+                sender.sendMessage(LEGACY_RED + "That NPC identity UUID is invalid.");
+                return;
+            }
+            var result = module.spawnRegisteredNpc(npcId);
+            switch (result.status()) {
+                case SPAWNED -> sender.sendMessage(LEGACY_GREEN + "Registered NPC spawned: " + npcId);
+                case ALREADY_PRESENT -> sender.sendMessage(LEGACY_YELLOW + "That NPC is already present in its loaded home area.");
+                case FEATURE_DISABLED -> sender.sendMessage(LEGACY_RED + "NPC spawning is disabled in the population feature settings.");
+                case INDEX_NOT_READY -> sender.sendMessage(LEGACY_YELLOW + "The loaded-world index is still preparing, or the home area is not loaded.");
+                case UNKNOWN_IDENTITY -> sender.sendMessage(LEGACY_RED + "No registered NPC has that identity UUID.");
+                case CAPACITY_REACHED -> sender.sendMessage(LEGACY_RED + "The configured world or chunk NPC limit has been reached.");
+                case UNSAFE_LOCATION -> sender.sendMessage(LEGACY_RED + "No safe, already-loaded home location is available.");
+                default -> sender.sendMessage(LEGACY_RED + "The NPC could not be spawned safely: " + result.status());
+            }
+            return;
+        }
+
+        if (args.length != 2 || !"status".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum population status");
+            sender.sendMessage(LEGACY_YELLOW
+                    + "/platinum population create <friendly|neutral|hostile> <faction-id> <display name>");
+            sender.sendMessage(LEGACY_YELLOW + "/platinum population spawn <npc-uuid>");
             return;
         }
         try {
