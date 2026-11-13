@@ -181,6 +181,14 @@ public final class ServerSetupTransactionJournal {
         };
     }
 
+    public static boolean backupRequired(ServerSetupTransactionCoordinator.Phase phase) {
+        return switch (Objects.requireNonNull(phase, "phase")) {
+            case BACKUP_VERIFIED, PREFLIGHTED, WRITE_ATTEMPTED, RELOAD_ATTEMPTED,
+                    VERIFIED, ROLLBACK_ATTEMPTED, ROLLED_BACK, RECOVERY_FAILED -> true;
+            case CAPTURED, FAILED -> false;
+        };
+    }
+
     private static boolean isTerminal(ServerSetupTransactionCoordinator.Phase phase) {
         return phase == ServerSetupTransactionCoordinator.Phase.VERIFIED
                 || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
