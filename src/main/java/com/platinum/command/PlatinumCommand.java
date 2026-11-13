@@ -88,6 +88,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleOnboarding(sender, args);
             return true;
         }
+        if (args.length > 0 && "profile".equalsIgnoreCase(args[0])) {
+            handleProfileTransfer(sender, args);
+            return true;
+        }
         if (args.length > 0 && "companions".equalsIgnoreCase(args[0])) {
             handleCompanions(sender, args);
             return true;
@@ -676,6 +680,54 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             plugin.getLogger().warning("[Onboarding] Could not update progress for "
                     + player.getUniqueId() + ": " + failure.getMessage());
         }
+    }
+
+    private void handleProfileTransfer(CommandSender sender, String[] args) {
+        if (args.length == 2 && "export".equalsIgnoreCase(args[1])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_YELLOW + "Use /platinum profile export in-game to export your own profile.");
+                return;
+            }
+            try {
+                java.nio.file.Path export = plugin.getPlayerProfileModule().profiles()
+                        .exportProfile(player.getUniqueId());
+                player.sendMessage(LEGACY_GREEN + "Your Platinum profile export was saved on this server:");
+                player.sendMessage(LEGACY_GRAY + plugin.getDataFolder().toPath().relativize(export));
+                player.sendMessage(LEGACY_DARK_GRAY
+                        + "This export contains Platinum profile/progression data only; it does not include balances or permissions.");
+            } catch (IOException | RuntimeException failure) {
+                player.sendMessage(LEGACY_RED + "Your profile could not be exported safely. No export was confirmed.");
+                plugin.getLogger().warning("[Profiles] Export failed for " + player.getUniqueId()
+                        + ": " + failure.getMessage());
+            }
+            return;
+        }
+
+        if (args.length == 3 && "import".equalsIgnoreCase(args[1])) {
+            if (!requireCapability(sender, "admin.progression.manage")) return;
+            final java.util.UUID targetId;
+            try {
+                targetId = java.util.UUID.fromString(args[2]);
+            } catch (IllegalArgumentException invalidId) {
+                sender.sendMessage(LEGACY_RED + "A valid target player UUID is required.");
+                return;
+            }
+            java.nio.file.Path export = plugin.getDataFolder().toPath()
+                    .resolve("profile-exports").resolve(targetId + ".profile.yml");
+            try {
+                plugin.getPlayerProfileModule().profiles().importProfile(targetId, export);
+                sender.sendMessage(LEGACY_GREEN + "Profile export imported for " + targetId
+                        + ". The target profile must be unloaded before import.");
+            } catch (IOException | RuntimeException failure) {
+                sender.sendMessage(LEGACY_RED + "Profile import refused or failed safely: " + failure.getMessage());
+                plugin.getLogger().warning("[Profiles] Import failed for " + targetId
+                        + ": " + failure.getMessage());
+            }
+            return;
+        }
+
+        sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum profile export | /platinum profile import <player-uuid>");
+        sender.sendMessage(LEGACY_GRAY + "Export is self-service. Import is staff-only, same-UUID and requires the target profile to be unloaded.");
     }
 
     private void handleDebug(CommandSender sender, String[] args) {
