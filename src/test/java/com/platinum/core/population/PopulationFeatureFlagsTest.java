@@ -2,6 +2,9 @@ package com.platinum.core.population;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import com.platinum.core.module.FeatureRegistry;
+import com.platinum.core.module.ModuleState;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,4 +43,22 @@ class PopulationFeatureFlagsTest {
         assertTrue(flags.isFeatureEnabled("respawning"));
         assertFalse(flags.isFeatureEnabled("gathering"));
     }
+    @Test
+    void sharedFeatureRegistryPreservesPopulationMasterAndIndependentChildGates() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("population", new PopulationModule().features());
+        var disabled = registry.resolve(Map.of("population", ModuleState.ENABLED), Map.of(
+                "core.population.enabled", false,
+                "core.population.features.spawning", true));
+        assertEquals(FeatureRegistry.State.DISABLED, disabled.get("population.enabled").state());
+        assertEquals(FeatureRegistry.State.BLOCKED, disabled.get("population.spawning").state());
+
+        var enabled = registry.resolve(Map.of("population", ModuleState.ENABLED), Map.of(
+                "core.population.enabled", true,
+                "core.population.features.spawning", true,
+                "core.population.features.roaming", false));
+        assertEquals(FeatureRegistry.State.ENABLED, enabled.get("population.spawning").state());
+        assertEquals(FeatureRegistry.State.DISABLED, enabled.get("population.roaming").state());
+    }
+
 }
