@@ -46,7 +46,7 @@ public final class BossPhaseListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBossDamage(EntityDamageEvent event) {
-        if (!plugin.getConfig().getBoolean("core.combat.boss-phases.enabled", true)
+        if (!featureEnabled("combat.boss-phases")
                 || !(event.getEntity() instanceof LivingEntity boss) || !isBoss(boss)) return;
         encounters.begin(boss, encounterType(boss));
         var maxHealth = boss.getAttribute(Attribute.MAX_HEALTH);
@@ -199,4 +199,9 @@ public final class BossPhaseListener implements Listener {
         if (entity instanceof Projectile projectile && projectile.getShooter() instanceof Player player) return player;
         return entity instanceof Player player ? player : null;
     }
+    private boolean featureEnabled(String featureId) {
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
