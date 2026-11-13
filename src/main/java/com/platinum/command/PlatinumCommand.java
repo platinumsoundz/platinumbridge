@@ -19,6 +19,7 @@ import com.platinum.core.setup.ServerSetupConfigCapture;
 import com.platinum.core.setup.ServerSetupYamlCodec;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.adventure.CompanionStance;
+import com.platinum.core.population.PopulationPermissions;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
 import com.platinum.menu.PlatinumMenu;
@@ -69,6 +70,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "population".equalsIgnoreCase(args[0])) {
+            handlePopulation(sender, args);
+            return true;
+        }
         if (args.length > 0 && "companions".equalsIgnoreCase(args[0])) {
             handleCompanions(sender, args);
             return true;
@@ -346,6 +351,42 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                         : LEGACY_RED + "That companion could not be released.");
             }
             default -> player.sendMessage(LEGACY_YELLOW + "Unknown companion action. Use /platinum companions help.");
+        }
+    }
+
+
+    private void handlePopulation(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(PopulationPermissions.DEBUG)) {
+            sender.sendMessage(LEGACY_RED + "You do not have permission to view Living Population diagnostics.");
+            return;
+        }
+        if (args.length != 2 || !"status".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum population status");
+            return;
+        }
+        var module = plugin.getPopulationModule();
+        if (module == null) {
+            sender.sendMessage(LEGACY_RED + "Living Population module is unavailable.");
+            return;
+        }
+        try {
+            var snapshot = module.diagnosticsSnapshot(org.bukkit.Bukkit.getCurrentTick());
+            var flags = snapshot.featureFlags();
+            sender.sendMessage(LEGACY_GOLD + "Living Population (read-only)");
+            sender.sendMessage(LEGACY_GRAY + "Stored NPC identities: " + snapshot.npcIdentities());
+            sender.sendMessage(LEGACY_GRAY + "Schedules / patrol groups / inventories: "
+                    + snapshot.scheduledNpcs() + " / " + snapshot.patrolGroups() + " / " + snapshot.inventories());
+            sender.sendMessage(LEGACY_GRAY + "Respawn pending / review required: "
+                    + snapshot.respawnPending() + " / " + snapshot.recoveryReviewRequired());
+            sender.sendMessage(LEGACY_GRAY + "Tick work remaining: " + snapshot.remainingTickOperations());
+            sender.sendMessage(LEGACY_GRAY + "Feature gates: master=" + flags.enabled()
+                    + ", spawn=" + flags.spawning() + ", roam=" + flags.roaming()
+                    + ", combat=" + flags.combat() + ", respawn=" + flags.respawning()
+                    + ", gather=" + flags.gathering() + ", interact=" + flags.interactions()
+                    + ", companions=" + flags.companions());
+            sender.sendMessage(LEGACY_YELLOW + "Stored identity counts are not a live loaded-entity count. No changes were made.");
+        } catch (RuntimeException failure) {
+            sender.sendMessage(LEGACY_RED + "Population diagnostics are unavailable: " + failure.getMessage());
         }
     }
 
