@@ -58,6 +58,7 @@ import com.platinum.core.spawn.SpawnVillageModule;
 import com.platinum.core.quest.QuestModule;
 import com.platinum.core.community.CommunityModule;
 import com.platinum.core.teleport.TeleportCountdownService;
+import com.platinum.core.death.TombstoneService;
 import com.platinum.core.property.PropertyModule;
 import com.platinum.core.adventure.AdventureModule;
 import com.platinum.core.population.PopulationModule;
@@ -138,6 +139,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private VehicleModule vehicleModule;
     private ExplorerModule explorerModule;
     private TeleportCountdownService teleportCountdownService;
+    private TombstoneService tombstoneService;
 
     /**
      * Classifies an interrupted setup transaction without attempting an
@@ -306,6 +308,9 @@ public class Platinum extends JavaPlugin implements Listener {
             BootstrapStageRunner.runAll(diagnosticService,
                     new BootstrapStageRunner.Stage("events", () -> {
                         new com.platinum.events.EventsRegister(this).registerAll();
+                        tombstoneService = new TombstoneService(this);
+                        GuardedEventRegistrar.register(getServer().getPluginManager(), tombstoneService,
+                                this, diagnosticService, "tombstones");
                         GuardedEventRegistrar.register(getServer().getPluginManager(), teleportCountdownService,
                                 this, diagnosticService, "teleport-countdown");
                     }),
@@ -695,6 +700,11 @@ public class Platinum extends JavaPlugin implements Listener {
     public TeleportCountdownService getTeleportCountdownService() {
         if (teleportCountdownService == null) throw new IllegalStateException("Teleport countdown service is not initialized.");
         return teleportCountdownService;
+    }
+
+    public TombstoneService getTombstoneService() {
+        if (tombstoneService == null) throw new IllegalStateException("Tombstone service is not initialized.");
+        return tombstoneService;
     }
 
     public VehicleModule getVehicleModule() {
