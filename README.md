@@ -31,7 +31,7 @@ The intended delivery is **one plugin JAR with internally separated modules**. T
 | Delivery | One PlatinumBridge plugin JAR |
 | Primary player interface | Nether Star menu and shared GUI framework |
 | Development source of truth | Private GitHub repository |
-| Active branch | `master` (source-only working branch) |
+| Main development branch | `master` (default branch; one continuous development line) |
 | First target | Platinum Survival |
 | Deferred scope | The 5 Sleeves is on hold and excluded from the V2 universal roadmap |
 | Client support | Java first, Bedrock through the host's Geyser/Floodgate route and platform-specific presentation where required |
