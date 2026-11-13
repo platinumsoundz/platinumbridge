@@ -153,7 +153,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 && isMenuItem(player.getInventory().getItemInMainHand())) return;
 
         event.setCancelled(true);
-        openPlayerMenu(player);
+        // Route the Nether Star through the same simple command players can type.
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) player.performCommand("menu");
+        });
     }
 
     @EventHandler
@@ -555,6 +558,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Byte marker = meta.getPersistentDataContainer().get(menuItemKey, PersistentDataType.BYTE);
         String type = meta.getPersistentDataContainer().get(menuItemValue, PersistentDataType.STRING);
         if (marker != null && marker == (byte) 1 && "main".equals(type)) return true;
+        // Also recognise older menu stars by their visible name if their item tag was lost.
+        Component customName = meta.customName();
+        if (customName != null && plainText(customName).equalsIgnoreCase("Platinum Menu")) return true;
         List<Component> lore = meta.lore();
         return lore != null && lore.stream().anyMatch(line ->
                 plainText(line).contains("platinum_menu_item"));
@@ -2954,7 +2960,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Selecting one job gives it a 25% profession XP bonus.",
                 "Only one active job can be selected at a time.",
                 "Your profession levels and XP are kept when changing jobs."));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 26};
         int index = 0;
         for (String profession : service.professions().stream().sorted().toList()) {
             if (index >= slots.length) break;
@@ -2967,7 +2973,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     active ? legacy(NamedTextColor.GREEN, "") + "Selected active job" : legacy(NamedTextColor.YELLOW, "") + "Click to select as your active job",
                     legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
                     legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
-                    legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession, 0.0D),
+                    legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession, 1.0D),
                     legacy(NamedTextColor.GRAY, "") + "Daily cap: $" + plugin.getConfig().getDouble("core.professions.money-daily-caps." + profession, 0.0D),
                     progressBar(snapshot.percentComplete()),
                     snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
@@ -2995,7 +3001,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             player.openInventory(confirm);
             return;
         }
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 24, 26};
         int index = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == slot) { index = i; break; }
         if (index < 0 || !moduleEnabled("professions") || !moduleEnabled("profiles")) return;
