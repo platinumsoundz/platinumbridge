@@ -193,4 +193,25 @@ class CompanionRosterTest {
         assertEquals(1, CompanionRoster.activeCount(profile));
     }
 
+    @Test
+    void recoverySnapshotMetadataIsRetainedUntilSuccessfulReattachment() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "HORSE", 3);
+        CompanionRecoverySnapshot snapshot =
+                new CompanionRecoverySnapshot("equipment", "inventory", 0.75D);
+
+        ContentInstance recovering = CompanionRoster.markRecoverable(profile, companion.instanceId(),
+                123_456L, "minecraft:overworld", 12, 64, -8, snapshot);
+
+        assertEquals("equipment", recovering.metadata().get(CompanionRoster.RECOVERY_EQUIPMENT));
+        assertEquals("inventory", recovering.metadata().get(CompanionRoster.RECOVERY_INVENTORY));
+        assertEquals("0.75", recovering.metadata().get(CompanionRoster.RECOVERY_HEALTH));
+
+        ContentInstance restored = CompanionRoster.reattach(profile, companion.instanceId(), UUID.randomUUID());
+        assertFalse(restored.metadata().containsKey(CompanionRoster.RECOVERY_EQUIPMENT));
+        assertFalse(restored.metadata().containsKey(CompanionRoster.RECOVERY_INVENTORY));
+        assertFalse(restored.metadata().containsKey(CompanionRoster.RECOVERY_HEALTH));
+        assertFalse(restored.metadata().containsKey(CompanionRoster.HOME_WORLD));
+    }
+
 }
