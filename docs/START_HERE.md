@@ -30,7 +30,7 @@ If older documents say implementation has not started, use the current branch ev
 - **Single development line:** continue on the repository's main/default branch after consolidation. Do not create a branch for each batch or feature. Make normal incremental commits on the same line. Create a temporary branch only when a genuinely isolated experiment or conflict-resolution requirement makes it necessary.
 - Keep V1/V2 as product roadmap stages, not separate long-lived development branches. Release versions are assigned separately when the Owner is ready to publish.
 
-- Continue on `work/batch-14-and-source-backlog-2026-11-12` unless the Owner explicitly changes the branch instruction. This closeout had explicit approval for safe historical branch merges; PR #3 and #4 were merged into their historical parent branches. Do not merge the active branch into `master` or perform future merges without explicit approval.
+- Continue on `master` unless the Owner explicitly changes the branch instruction. This closeout had explicit approval for safe historical branch merges; PR #3 and #4 were merged into their historical parent branches. Do not merge the active branch into `master` or perform future merges without explicit approval.
 - GitHub repository is the source of truth; do not require the Owner to clone the project locally.
 - No SSH, shell access, local IDE setup or local clone is required from the Owner for normal code changes.
 - Do not merge to the default branch, create a public release, deploy, install on MineKeep, change live settings, alter live data or remove existing plugins without explicit approval.
@@ -47,7 +47,7 @@ If older documents say implementation has not started, use the current branch ev
 
 ## Current branch and verification
 
-**Current working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Current/default working branch:** `master`  
 **Latest source checkpoint before documentation closeout:** `4cd8cdde658d9d41387f0eccfba79786ae9e1603`  
 **Tracked source status:** active sequence B1–B41 complete (41/41); historical original B1–B39 complete (39/39); V2-08 B21–B41 complete (21/21). V1 is the initial Platinum Survival product generation, not a label for every numbered batch. This closes the tracked source batches, not every feature in the V2 catalogue.
 
