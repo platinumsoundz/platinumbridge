@@ -57,7 +57,10 @@ public final class ServerSetupConfigBackupStore {
         if (size <= 0 || size > MAX_CONFIG_BYTES) {
             throw new IOException("Configuration source size is invalid");
         }
-        byte[] bytes = Files.readAllBytes(source);
+        byte[] bytes;
+        try (var input = Files.newInputStream(source)) {
+            bytes = input.readNBytes((int) MAX_CONFIG_BYTES + 1);
+        }
         if (bytes.length != size || bytes.length > MAX_CONFIG_BYTES) {
             throw new IOException("Configuration source changed or exceeded its size limit while being read");
         }
@@ -98,8 +101,10 @@ public final class ServerSetupConfigBackupStore {
 
     /** Reads and verifies a backup without changing the live configuration. */
     public synchronized Backup readVerified(Path backupFile) throws IOException {
+        createSafeDirectory();
         Path backup = Objects.requireNonNull(backupFile, "backupFile")
                 .toAbsolutePath().normalize();
+        rejectSymlinkComponents(backup);
         if (!backup.getParent().equals(directory) || Files.isSymbolicLink(backup)
                 || !Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Backup must be a regular file directly inside the configured backup directory");
@@ -131,8 +136,6 @@ public final class ServerSetupConfigBackupStore {
                 throw new IOException("Backup integrity check failed");
             }
             return new Backup(backup, createdAt, sourceName, actualDigest, bytes);
-        } catch (EOFExceptionLike malformed) {
-            throw new IOException("Backup file is truncated", malformed);
         } catch (java.io.EOFException malformed) {
             throw new IOException("Backup file is truncated", malformed);
         }
@@ -205,8 +208,4 @@ public final class ServerSetupConfigBackupStore {
         }
     }
 
-    // Marker kept private so malformed stream handling remains an IOException.
-    private static final class EOFExceptionLike extends Exception {
-        private static final long serialVersionUID = 1L;
-    }
 }
