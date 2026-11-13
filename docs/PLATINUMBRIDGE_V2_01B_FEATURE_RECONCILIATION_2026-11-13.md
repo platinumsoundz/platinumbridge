@@ -28,6 +28,7 @@ This is a **first reconciliation pass, not V2-01B completion**. The 30 module-fa
 9. **Player-facing XP currency clarified.** Vehicle race rewards now explicitly say "vanilla Minecraft XP" so they are not confused with Platinum XP or skill XP.
 10. **Paper packaging cleanup.** Removed the unused Forge `META-INF/mods.toml` template from the Paper plugin resources. The tracked generated `.gradle/` and `build/` outputs are not present on the current working line; `.gitignore` excludes them.
 11. **Excluded 5 Sleeves player and command routes removed.** Removed the player-facing Sleeve Collection category, Sleeve loadout screen/actions, profile Sleeve counters, developer-menu prototype grant, and `/platinum sleeves` developer command/status/give route. Removed the corresponding category availability branch and updated its source test. The Sleeve module, prototype implementation, IDs and persisted profile fields remain preserved but are no longer exposed through the universal menu or command surface. This is a route cleanup only; no player data migration or deletion was made.
+12. **Population module default made explicit.** The active bootstrap registers 35 modules, but `core.modules` contained only 34 explicit switches. `ModuleRegistry` defaults missing switches to `true`, so the runtime default was already enabled; the missing `core.modules.population.enabled: true` entry and matching `ModuleConfigurationTest` row now make that behaviour explicit and keep the registered-module/default test inventory complete. The separate `core.population.enabled: false` master gate and child feature gates still keep Living Population gameplay opt-in. No runtime behaviour change is intended.
 
 All source changes above are committed to the existing working line. Authored tests remain unrun.
 
@@ -161,3 +162,14 @@ Changed source/test files:
 - `src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java`
 
 No build, compilation, test execution, CI, server or data operation was performed. Static source inspection only.
+
+
+## 11. V2-01B source correction — explicit Population module default
+
+A direct comparison of `Platinum.java` registrations, `ModuleRegistry` configuration lookup, `config.yml` and `ModuleConfigurationTest` found that the active bootstrap registers `population`, but `core.modules.population.enabled` was absent. Since `ModuleRegistry` defaults a missing switch to true, the effective runtime default was true but was not explicit or covered by the configuration-default test. Added the explicit true switch and matching expected-default test entry. The independent `core.population.enabled` master feature gate remains false by default, with all child population feature flags also opt-in. Tests remain unrun.
+
+Changed files:
+- `src/main/resources/config.yml`
+- `src/test/java/com/platinum/config/ModuleConfigurationTest.java`
+
+This is a configuration clarity/test-coverage correction; no module enablement behaviour was intentionally changed.
