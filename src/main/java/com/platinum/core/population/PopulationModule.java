@@ -26,6 +26,9 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationActionRegistry actionRegistry;
     private PopulationPatrolMovementCoordinator patrolMovementCoordinator;
     private PopulationSoloRoamCoordinator soloRoamCoordinator;
+    private PopulationLoadedEntityIndex loadedEntityIndex;
+    private com.platinum.Platinum pluginHost;
+    private boolean soloFirstPass;
     private PopulationNpcRespawnCoordinator respawnCoordinator;
 
     @Override
@@ -48,6 +51,7 @@ public final class PopulationModule implements PlatinumModule {
         if (!(context.plugin() instanceof com.platinum.Platinum plugin)) {
             throw new IllegalStateException("Living Population requires the PlatinumBridge plugin host.");
         }
+        pluginHost = plugin;
         PopulationNpcRepository repository = new PopulationNpcRepository(plugin);
         PopulationNpcDirectory loadedDirectory = new PopulationNpcDirectory(repository);
         loadedDirectory.load();
@@ -80,6 +84,12 @@ public final class PopulationModule implements PlatinumModule {
                 entityAdapter, movementAdapter, tickBudget, runtimeLimits);
         respawnCoordinator = new PopulationNpcRespawnCoordinator(plugin, directory, lifeDirectory,
                 entityAdapter, tickBudget, runtimeLimits);
+        if (featureFlags.isFeatureEnabled("roaming")) {
+            loadedEntityIndex = new PopulationLoadedEntityIndex(entityAdapter, runtimeLimits.maximumNpcsPerWorld());
+            loadedEntityIndex.queueAlreadyLoadedChunks(org.bukkit.Bukkit.getWorlds());
+            context.registerListener(loadedEntityIndex);
+            context.runTaskTimer(this::tickRoaming, 1L, 5L);
+        }
         if (featureFlags.isFeatureEnabled("combat")) {
             context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
         }
@@ -102,10 +112,63 @@ public final class PopulationModule implements PlatinumModule {
         if (soloRoamCoordinator != null) soloRoamCoordinator.clear();
         soloRoamCoordinator = null;
         respawnCoordinator = null;
+        if (loadedEntityIndex != null) loadedEntityIndex.clear();
+        loadedEntityIndex = null;
+        pluginHost = null;
+        soloFirstPass = false;
     }
 
 
 
+
+
+    /** Registers a newly spawned tagged NPC without scanning its world or loading its chunk. */
+    public void registerSpawnedNpc(org.bukkit.entity.Mannequin mannequin) {
+        if (loadedEntityIndex != null) loadedEntityIndex.registerSpawned(mannequin);
+    }
+
+    public int indexedLoadedNpcCount() {
+        return loadedEntityIndex == null ? 0 : loadedEntityIndex.size();
+    }
+
+    private void tickRoaming() {
+        if (loadedEntityIndex == null || featureFlags == null
+                || !featureFlags.isFeatureEnabled("roaming")) return;
+        loadedEntityIndex.indexQueuedChunks(4);
+        java.util.List<org.bukkit.entity.Mannequin> loaded = loadedEntityIndex.snapshot();
+        long tick = org.bukkit.Bukkit.getCurrentTick();
+        if (soloFirstPass) {
+            tickSoloRoaming(loaded, tick, this::mayRoamTo);
+            tickPatrolMovement(loaded, tick, this::mayRoamTo);
+        } else {
+            tickPatrolMovement(loaded, tick, this::mayRoamTo);
+            tickSoloRoaming(loaded, tick, this::mayRoamTo);
+        }
+        soloFirstPass = !soloFirstPass;
+    }
+
+    private boolean mayRoamTo(org.bukkit.Location location) {
+        if (pluginHost == null || location == null || location.getWorld() == null) return false;
+        if (pluginHost.getConfig().getBoolean("core.modules.spawn-village.enabled", true)
+                && pluginHost.getConfig().getBoolean("core.spawn-village.enabled", true)) {
+            try {
+                if (pluginHost.getSpawnVillageModule() == null) return false;
+                var bounds = pluginHost.getSpawnVillageModule().service().bounds();
+                if (bounds != null && bounds.contains(location)) return false;
+            } catch (RuntimeException unavailable) {
+                return false;
+            }
+        }
+        if (pluginHost.getConfig().getBoolean("core.properties.enabled", true)) {
+            try {
+                if (pluginHost.getPropertyModule() == null
+                        || pluginHost.getPropertyModule().service().claimAt(location) != null) return false;
+            } catch (RuntimeException unavailable) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public PopulationRespawnTickResult tickRespawns(
             long nowEpochMillis, long currentTick,
