@@ -31,7 +31,7 @@ public final class PopulationNpcCombatListener implements Listener {
     public void onPopulationDamage(EntityDamageByEntityEvent event) {
         if (event.getEntity() instanceof Mannequin victim && entities.isPopulationNpc(victim)) {
             PopulationNpcIdentity identity = identity(victim);
-            if (identity == null || !regionAllows.test(victim.getLocation())) {
+            if (identity == null || !safeRegion(victim.getLocation())) {
                 event.setCancelled(true);
                 return;
             }
@@ -49,8 +49,8 @@ public final class PopulationNpcCombatListener implements Listener {
             if (!(event.getEntity() instanceof Player player)
                     || identity == null
                     || PopulationNpcCombatPolicy.mayAttackPlayer(identity,
-                    !regionAllows.test(attacker.getLocation()),
-                    !regionAllows.test(player.getLocation())) != PopulationNpcCombatPolicy.Decision.ALLOW) {
+                    !safeRegion(attacker.getLocation()),
+                    !safeRegion(player.getLocation())) != PopulationNpcCombatPolicy.Decision.ALLOW) {
                 event.setCancelled(true);
             }
         }
@@ -59,10 +59,18 @@ public final class PopulationNpcCombatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onMobTargetPopulationNpc(EntityTargetLivingEntityEvent event) {
         if (!(event.getTarget() instanceof Mannequin target) || !entities.isPopulationNpc(target)) return;
-        boolean safeZone = !regionAllows.test(target.getLocation());
+        boolean safeZone = !safeRegion(target.getLocation());
         if (PopulationNpcCombatPolicy.mayBeAttackedByMob(safeZone, false)
                 != PopulationNpcCombatPolicy.Decision.ALLOW) {
             event.setCancelled(true);
+        }
+    }
+
+    private boolean safeRegion(Location location) {
+        try {
+            return location != null && location.getWorld() != null && regionAllows.test(location.clone());
+        } catch (RuntimeException unavailable) {
+            return false;
         }
     }
 
