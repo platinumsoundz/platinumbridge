@@ -31,6 +31,14 @@ class ServerSetupYamlCodecTest {
     }
 
     @Test
+    void keepsOperatorCommentsWhenTheYamlCandidateIsSerialized() throws Exception {
+        byte[] source = ("# Keep this operator note\\n" + new String(VALID, StandardCharsets.UTF_8))
+                .getBytes(StandardCharsets.UTF_8);
+        var parsed = ServerSetupYamlCodec.parseConfiguration(source);
+        assertTrue(parsed.saveToString().contains("# Keep this operator note"));
+    }
+
+    @Test
     void rejectsMalformedUtf8RatherThanSilentlyReplacingBytes() {
         byte[] malformed = new byte[] { (byte) 0xC3, (byte) 0x28 };
         assertThrows(java.io.IOException.class,
