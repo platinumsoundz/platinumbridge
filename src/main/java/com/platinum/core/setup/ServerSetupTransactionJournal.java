@@ -284,6 +284,9 @@ public final class ServerSetupTransactionJournal {
                     || backupFileName.isBlank() != backupSha256.isBlank()) {
                 throw new IllegalArgumentException("Journal backup evidence is incomplete or oversized");
             }
+            if (phase == ServerSetupTransactionCoordinator.Phase.CAPTURED && !backupFileName.isBlank()) {
+                throw new IllegalArgumentException("A captured transaction cannot claim backup evidence before backup creation");
+            }
             if (ServerSetupTransactionJournal.backupRequired(phase) && backupFileName.isBlank()) {
                 throw new IllegalArgumentException("This journal phase requires verified backup evidence");
             }
