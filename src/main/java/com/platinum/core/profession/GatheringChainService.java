@@ -137,10 +137,15 @@ public final class GatheringChainService implements Listener {
                     if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                     Block block = world.getBlockAt(x, y, z);
                     if (!(block.getBlockData() instanceof Leaves leaves) || leaves.isPersistent()) continue;
-                    boolean supported = remainingLogs.stream().anyMatch(log ->
-                            Math.abs(log.getBlockX() - x) <= supportRadius
-                                    && Math.abs(log.getBlockY() - y) <= supportRadius
-                                    && Math.abs(log.getBlockZ() - z) <= supportRadius);
+                    boolean supported = false;
+                    for (org.bukkit.Location log : remainingLogs) {
+                        if (Math.abs(log.getBlockX() - x) <= supportRadius
+                                && Math.abs(log.getBlockY() - y) <= supportRadius
+                                && Math.abs(log.getBlockZ() - z) <= supportRadius) {
+                            supported = true;
+                            break;
+                        }
+                    }
                     if (supported) continue;
                     leaves.setDistance(7);
                     block.setBlockData(leaves, true);
