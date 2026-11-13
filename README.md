@@ -58,6 +58,8 @@ The roadmap is broader than the current implementation. A feature appearing in a
 
 ## Start here
 
+- [Ecosystem alignment](docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md) — SmartHub remains optional; PlatinumBridge is independently owned and operated.
+
 0. **[V1 Closeout and V2 Handover](docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md)** — V1 source closeout, branch reconciliation, current V2 implementation and the first V2 audit gate.
 
 Read these in order when joining the project or starting a new development task:
