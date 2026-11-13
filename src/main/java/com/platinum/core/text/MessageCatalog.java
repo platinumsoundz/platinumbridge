@@ -86,7 +86,8 @@ public final class MessageCatalog {
             Map<String, Map<String, String>> loaded = new TreeMap<>();
             loaded.put("en_us", DEFAULTS);
             try (Stream<Path> files = Files.list(directory)) {
-                for (Path file : files.sorted().limit(MAX_LOCALE_FILES).toList()) {
+                for (Path file : files.filter(candidate -> candidate.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".yml"))
+                        .sorted().limit(MAX_LOCALE_FILES).toList()) {
                     String filename = file.getFileName().toString().toLowerCase(Locale.ROOT);
                     if (!filename.endsWith(".yml")) continue;
                     String locale = filename.substring(0, filename.length() - 4);
