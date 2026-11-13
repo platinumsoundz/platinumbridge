@@ -88,6 +88,21 @@ class ServerSetupTransactionJournalTest {
     }
 
     @Test
+    void confirmedUnchangedWriteIsTerminalOnlyAfterAuditReconciliation() {
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.TERMINAL,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED), ORIGINAL));
+        var pending = new ServerSetupTransactionJournal.Record(
+                1_800_000_000_001L,
+                UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+                ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED,
+                "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
+                "setup-config-1.backup", ORIGINAL, "AUDIT_PENDING: unavailable");
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.MANUAL_REVIEW,
+                ServerSetupTransactionJournal.assess(pending, ORIGINAL));
+    }
+
+    @Test
     void journalDeclaresBackupEvidenceForEveryPostCapturePhase() {
         assertFalse(ServerSetupTransactionJournal.backupRequired(
                 ServerSetupTransactionCoordinator.Phase.CAPTURED));
