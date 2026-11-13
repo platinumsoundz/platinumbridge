@@ -68,7 +68,7 @@ Reconcile unique archive work against active source and the universal feature re
 - Death drops are saved to durable UUID-owned YAML records before vanilla drops are cleared. If persistence fails, vanilla drops remain untouched.
 - The owner has exclusive retrieval for the first **10 minutes**; public access begins after that window.
 - Tombstones have **no automatic expiry**.
-- A protected chest marker and adjacent sign show the player's display name, cause and date/time. Right-clicking either opens the tombstone view.
+- A protected chest marker and adjacent sign show the player's account name, death cause and date/time. Right-clicking either opens the tombstone view.
 - If no safe location in an already-loaded chunk is available, the durable virtual record remains accessible by UUID.
 - Owner/public lists are paginated; retrieval supports individual stacks and claim-all.
 - Claim intent is persisted before delivery. Ambiguous interrupted claims are locked for read-only operator review and are never automatically replayed.
