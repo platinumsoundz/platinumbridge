@@ -56,6 +56,25 @@ public final class PopulationNpcLifeDirectory {
         return state == null ? PopulationNpcLifeState.Status.ACTIVE : state.status();
     }
 
+    /** Persists an initial-spawn intent before the runtime entity is created. */
+    public synchronized PopulationNpcLifeState beginSpawnAttempt(UUID npcId, long nowEpochMillis,
+                                                                  String homeWorldKey,
+                                                                  int x, int y, int z) throws IOException {
+        requireLoaded();
+        if (npcs.find(Objects.requireNonNull(npcId, "npcId")).isEmpty()) {
+            throw new IllegalArgumentException("Cannot spawn an unknown NPC identity.");
+        }
+        if (states.containsKey(npcId)) {
+            throw new IllegalStateException("NPC already has a durable life/spawn state.");
+        }
+        PopulationNpcLifeState intent = PopulationNpcLifeState.spawnReview(
+                npcId, nowEpochMillis, homeWorldKey, x, y, z);
+        Map<UUID, PopulationNpcLifeState> next = new LinkedHashMap<>(states);
+        next.put(npcId, intent);
+        persist(next);
+        return intent;
+    }
+
     public synchronized PopulationNpcLifeState markDefeated(UUID npcId, long nowEpochMillis,
                                                               long respawnDelayMillis,
                                                               String deathWorldKey, int x, int y, int z,
