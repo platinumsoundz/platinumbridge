@@ -318,7 +318,7 @@ public final class ServerSetupTransactionExecutor {
                                 }
                             },
                             () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
-            if (recovery.recovered()) {
+            if (recovery.fullyRecovered()) {
                 state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
                         "Rolled back after journal update failure: " + safeMessage(journalFailure),
                         backupFile, backup);
