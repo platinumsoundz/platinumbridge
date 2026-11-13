@@ -56,6 +56,75 @@ permissions:
   platinum.population.action.companion.recruit.horse:
     description: Recruit a horse companion from a trusted friendly inhabitant.
     default: true
+  platinum.population.action.quest.board:
+    description: View the friendly NPC quest board.
+    default: true
+  platinum.population.action.banker.balance:
+    description: View a read-only Platinum account balance at a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.gather_wood:
+    description: Accept the gather wood quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.monster_hunter:
+    description: Accept the monster hunter quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.angler:
+    description: Accept the angler quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.mine_ore:
+    description: Accept the mine ore quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.craft_item:
+    description: Accept the craft item quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.explore_biome:
+    description: Accept the explore biome quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.complete_dungeon:
+    description: Accept the complete dungeon quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.event_participant:
+    description: Accept the event participant quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.interact_npc:
+    description: Accept the interact npc quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.survive_night:
+    description: Accept the survive night quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.archaeology:
+    description: Accept the archaeology quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.treasure_hunter:
+    description: Accept the treasure hunter quest from a friendly NPC.
+    default: true
+  platinum.population.action.quest.accept.deliver_item:
+    description: Accept the deliver item quest from a friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.wolf:
+    description: Begin a wolf companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.wolf:
+    description: Claim a wolf companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.cat:
+    description: Begin a cat companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.cat:
+    description: Claim a cat companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.horse:
+    description: Begin a horse companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.horse:
+    description: Claim a horse companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.begin.parrot:
+    description: Begin a parrot companion rescue from a trusted friendly NPC.
+    default: true
+  platinum.population.action.companion.rescue.claim.parrot:
+    description: Claim a parrot companion rescue from a trusted friendly NPC.
+    default: true
   platinum.moderator:
     description: Platinum Moderator role; grants only the listed moderation capabilities.
     default: false
