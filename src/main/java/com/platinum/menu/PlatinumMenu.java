@@ -120,6 +120,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        pendingShopSearch.remove(event.getPlayer().getUniqueId());
         upgradeLegacyMenuItems(event.getPlayer());
         giveAccessItem(event.getPlayer());
     }
@@ -4011,7 +4012,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         if (slot == 4) {
-            pendingShopSearch.add(player.getUniqueId());
+            UUID searcher = player.getUniqueId();
+            pendingShopSearch.add(searcher);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> pendingShopSearch.remove(searcher), 1200L);
             player.closeInventory();
             player.sendMessage(legacy(NamedTextColor.AQUA, "")
                     + "Type an item name, material or category to search the shop. Type 'cancel' to return.");
