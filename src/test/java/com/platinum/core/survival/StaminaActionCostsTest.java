@@ -22,6 +22,16 @@ class StaminaActionCostsTest {
     }
 
     @Test
+    void eligibilityUsesTheBoundedStaminaRange() {
+        assertTrue(StaminaActionCosts.hasEnough(100.0D, 100.0D));
+        assertFalse(StaminaActionCosts.hasEnough(150.0D, 101.0D));
+        assertFalse(StaminaActionCosts.hasEnough(-10.0D, 1.0D));
+        assertFalse(StaminaActionCosts.hasEnough(Double.NaN, 1.0D));
+        assertFalse(StaminaActionCosts.hasEnough(100.0D, Double.POSITIVE_INFINITY));
+        assertFalse(StaminaActionCosts.hasEnough(100.0D, -1.0D));
+    }
+
+    @Test
     void rejectsNonFiniteValues() {
         assertThrows(IllegalArgumentException.class,
                 () -> StaminaActionCosts.afterCost(Double.NaN, 1.0D));
