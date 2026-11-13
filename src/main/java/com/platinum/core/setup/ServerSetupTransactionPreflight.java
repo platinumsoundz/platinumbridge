@@ -67,7 +67,8 @@ public final class ServerSetupTransactionPreflight {
         String backupName = backupFile.getFileName() == null ? "" : backupFile.getFileName().toString();
         String backupDigest = "";
         try {
-            if (Files.isSymbolicLink(liveConfigFile)\n                    || !Files.isRegularFile(liveConfigFile, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.isSymbolicLink(liveConfigFile)
+                    || !Files.isRegularFile(liveConfigFile, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 blockers.add("Live configuration is missing or is not a regular file.");
             } else {
                 ServerSetupConfigBackupStore.Backup backup = backupStore.readVerified(backupFile);
