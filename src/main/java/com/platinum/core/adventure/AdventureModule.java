@@ -58,6 +58,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private long activeActivityToken;
     private long activeActivityEndsAt;
     private long nextActivityAt;
+    private CompanionCatalogueMenu companionCatalogueMenu;
 
     @Override public String id() { return "adventure"; }
     @Override public String displayName() { return "Adventure, Bestiary and Companions"; }
@@ -71,6 +72,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
         petInstanceKey = new NamespacedKey(plugin, "platinum_companion_instance");
         petRecoveryHealthKey = new NamespacedKey(plugin, "platinum_companion_recovery_health");
         context.registerListener(this);
+        companionCatalogueMenu = new CompanionCatalogueMenu(plugin);
+        context.registerListener(companionCatalogueMenu);
         nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
         context.runTaskTimer(this::tickActivity, 1200L, 1200L);
         context.runTaskTimer(this::recoverDueCompanions, 100L, 100L);
@@ -81,12 +84,23 @@ public final class AdventureModule implements PlatinumModule, Listener {
         activeActivityTarget = null;
         activeActivityToken = 0L;
         activeActivityEndsAt = 0L;
+        companionCatalogueMenu = null;
     }
 
     // Wild creature taming remains vanilla behaviour and does not automatically
     // create a Platinum companion. CP-02 acquisition is through the explicit
     // recruitment, rescue, achievement, quest, exploration, event or marketplace
     // routes represented by CompanionCatalogue and CompanionAcquisitionSource.
+
+
+    public void openCompanionCatalogue(Player player) {
+        if (player == null) return;
+        if (!enabled("pets.enabled") || companionCatalogueMenu == null) {
+            player.sendMessage(Component.text("The companion catalogue is currently disabled.", NamedTextColor.YELLOW));
+            return;
+        }
+        companionCatalogueMenu.open(player);
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onTameFinalized(EntityTameEvent event) {
