@@ -531,3 +531,15 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 - Fallback is conservative: if profile service is unavailable, existing title timing is retained.
 - This does not yet implement particle/sound reduction, localization, font scaling or Java/Bedrock-specific menu layout. Those remain open in V2-06D.
 - No build, tests, CI, Paper/client runtime, merge, release, deployment or MineKeep action was performed.
+
+
+## V2-07A1 checkpoint — standalone custom server spawn (2026-11-13)
+
+- Server spawn can now be saved outside the optional spawn-village editing cuboid.
+- Teleport-to-spawn no longer requires the village-builder region to be configured. The builder region still restricts blueprint operations and was not widened.
+- Existing `core.spawn-village.spawn-location` settings remain the storage path for backward compatibility.
+- A configured spawn requires a non-blank world name and saved X coordinate; the world must resolve at runtime.
+- Existing safety checks remain: already-loaded chunk only, world border, world height, passable two-block arrival space, solid non-liquid floor and hazardous-material rejection. Teleport countdown and destination recheck remain active.
+- Added source-level tests for valid and invalid configured-spawn metadata.
+- No build, tests, CI, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep action was performed.
+- V2-07 remains in progress: first-run setup wizard, spawn-mode selection, first-join/respawn flow, tutorial route, starter kits, information points, portals/server selector and reviewable NPC hub templates remain open.
