@@ -28,6 +28,14 @@ Reviewed the configured Paper API generation (`26.1.2.build.74-stable`) and its 
 - Therefore LP-01 must compare: (a) native living entity plus controlled player-like presentation, and (b) an optional, explicitly versioned disguise/NPC adapter. No NMS or third-party dependency has been selected.
 - Exact player-skin rendering, vanilla mob targeting, tab-list exclusion, damage attribution, drops and persistence must be proven together before selecting the production representation.
 
+## LP-01 candidate discovered: Paper Mannequin
+
+The Paper 26.1.2 API exposes `org.bukkit.entity.Mannequin` as a damageable `LivingEntity`, with a configurable `ResolvableProfile` skin, equipment, visible name/description, and an immovable toggle. It is not a `Player` or `Mob`, so it should not occupy a player slot or appear as a real online player. This is a promising native visual/entity candidate for the requested player-like NPC.
+
+Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs can potentially be directed at a mannequin. However, the API signatures alone do not prove that vanilla pathfinding/melee attacks work correctly against a mannequin, nor that it can be moved with reliable collision-aware AI. Those are the decisive LP-01 runtime tests.
+
+**Provisional direction:** prototype a Paper Mannequin as the visible/player-skin entity, with Platinum-owned movement/behaviour logic and controlled mob targeting. Do not select it for production until a disposable Paper test proves damage, attack animations/knockback, pathfinding, nameplate, equipment, death/loot, chunk persistence and no player-list/slot impact. If any critical requirement fails, evaluate an explicitly versioned adapter rather than silently falling back to a packet-only illusion.
+
 ## Delivery plan (10 batches)
 
 | Batch | Scope | Status |
