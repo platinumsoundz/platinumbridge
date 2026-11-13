@@ -43,7 +43,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | Source complete: native Paper Mannequin adapter and public-API target assignment; runtime proof deferred |
 | LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Partial: faction relations, daily routines, stable patrol-group model, safe loaded-waypoint planner, bounded routine/patrol persistence, validated behaviour directory and conservative physics-based Mannequin steering; route scheduling, obstacle detours and live AI loop remain open |
-| LP-04 | Combat, defeat and respawn | Partial: durable active/respawn-pending/manual-review lifecycle model, backup-protected repository and persist-before-publish directory; combat targeting, death-event integration and safe respawn coordinator remain open |
+| LP-04 | Combat, defeat and respawn | Partial: durable life-state model/storage, role/faction/safe-zone combat policy, opt-in defeat capture with kill-reward suppression, and safe loaded-home respawn planner; active combat targeting and transactional respawn coordinator remain open |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
 | CP-01 | Companion ownership, recovery and respawning | Source complete: stable owner-bound roster, delayed safe recovery, health/equipment/horse-inventory snapshots and duplicate-drop prevention; runtime proof deferred |
 | CP-02 | Acquisition catalogue, recruitment/rescue and menus | Not started |
@@ -81,7 +81,13 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Started LP-04 with `PopulationNpcLifeState`: stable ACTIVE, RESPAWN_PENDING and RECOVERY_REVIEW states, bounded respawn deadlines, death location/cause, overflow-safe deadline calculation and explicit manual-review state that is never automatically respawned.
 - Added `PopulationNpcLifeRepository`: bounded, schema-versioned, backup-protected persistence with strict field validation, forced temporary writes and mandatory atomic replacement.
 - Added `PopulationNpcLifeDirectory`: requires NPC identities to load first, refuses orphan life-state records, persists defeat/review/activation transitions before publishing them, caps respawn delays at seven days and exposes only due RESPAWN_PENDING records to a future coordinator.
-- Wired the life-state repository/directory into the dormant `PopulationModule`. This does not yet spawn or respawn entities, and no death listener is registered.
+- Wired the life-state repository/directory into the dormant `PopulationModule`.
+- Added `PopulationNpcCombatPolicy`: hostile-only player attacks, explicit faction hostility for NPC-vs-NPC attacks, friendly-only player assistance, safe-zone/protected-target blocks, mob-target eligibility for NPCs, and no default player XP/quest/currency rewards or carried-inventory drops.
+- Added `PopulationNpcDefeatListener`: when `core.population.enabled` is explicitly enabled, captures tagged Mannequin deaths into durable life state, clears vanilla XP/drops, and blocks automatic respawn if the stable NPC ID or persistence is invalid. Respawn delay is bounded to seven days (default 60 seconds).
+- Added opt-in `core.population.enabled: false` and `core.population.respawn-delay-seconds: 60` defaults. The listener is not registered while the feature remains disabled.
+- Added `PopulationRespawnPlanner`: selects a safe home-area spawn only in already-loaded chunks, inside the world border and caller-approved region, with solid support, clear space, no nearby players and no nearby living-entity crowding. Proximity checks refuse to inspect a radius if any intersecting chunk is unloaded.
+- Added source tests for combat decisions, life-state transitions, persistence and directory validation. They have not been executed.
+- No respawn entity is spawned yet: a transactional spawn/reconciliation coordinator is still required to prevent duplicate NPCs across crash windows.
 - Exposed the movement adapter from the dormant `PopulationModule`. No repeating task or entity movement is enabled until a bounded runtime coordinator can own schedules, patrol route cursors, region checks and per-tick budgets.
 - Added source-only JUnit coverage for faction relation defaults/symmetry/conflicts, role/routine/safe-zone policy, schedule windows/overlaps, patrol-group constraints, behaviour repository round-trip, role-checked behaviour directory persistence, NPC life-state transitions/deadlines, life-state repository round-trip, life-state directory due-state handling and companion snapshot metadata lifecycle. None of these tests have been executed.
 - LP-03 is now partially implemented at source level. A real movement controller is still open: Paper Mannequin is a `LivingEntity`, not a `Mob`, so it has no public `Pathfinder` API. The planner deliberately does not pretend that a route target is proof of actual pathfinding. The dormant population module still spawns no NPCs.
@@ -94,7 +100,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 ## Next work
 
 1. Finish LP-03 by connecting the conservative Mannequin steering adapter to a bounded route coordinator, adding safe obstacle detours/route cursor handling and enforcing population tick budgets. Paper Mannequin still has no public pathfinder; the new adapter is local physics steering, not full navigation, so the module remains dormant until the route loop is complete.
-2. Continue LP-04 by adding role/faction-aware combat decisions, death capture and a safe loaded-home respawn coordinator. Death/reward handling must not create XP, quest or currency kill-farming.
+2. Finish LP-04 by building a transactional respawn/spawn-reconciliation coordinator that detects an existing stable NPC entity before spawning and safely handles interrupted persistence. Death/reward handling must not create XP, quest or currency kill-farming.
 3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
 
