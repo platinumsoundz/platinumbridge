@@ -22,8 +22,7 @@ public final class SkillProgressionModule implements PlatinumModule {
     public void enable(ModuleContext context) {
         Set<String> configured = new LinkedHashSet<>(plugin.getConfig().getStringList("core.skills.catalogue"));
         if (configured.isEmpty()) {
-            configured.addAll(Set.of("archery", "fighting", "defense", "farming", "foraging",
-                    "mining", "fishing", "excavation", "agility", "alchemy", "enchanting"));
+            configured.addAll(SkillProgressionService.DEFAULT_SKILLS);
         }
         service = new SkillProgressionService(
                 Math.max(1L, plugin.getConfig().getLong("core.skills.base-xp-per-level", 50L)),
