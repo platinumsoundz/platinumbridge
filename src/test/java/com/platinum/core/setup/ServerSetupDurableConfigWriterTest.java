@@ -81,11 +81,11 @@ class ServerSetupDurableConfigWriterTest {
         ServerSetupPlan noOp = ServerSetupPlanBuilder.build(ServerSetupProfile.SURVIVAL, snapshot, Map.of());
         var prepared = ServerSetupConfigurationWriter.prepare(noOp, snapshot,
                 new ServerSetupApprovalSet(List.of()), OWNER, NOW + 1);
+        var backupStore = new ServerSetupConfigBackupStore(directory.resolve("backups"));
+        Path backupFile = backupStore.createBackup(capture);
         byte[] changed = (new String(capture.sourceBytes(), StandardCharsets.UTF_8) + "# external edit\n")
                 .getBytes(StandardCharsets.UTF_8);
         Files.write(configFile, changed);
-        var backupStore = new ServerSetupConfigBackupStore(directory.resolve("backups"));
-        Path backupFile = backupStore.createBackup(capture);
         var gate = new ServerSetupFinalExecutionGate.Result(true, List.of(), OWNER,
                 noOp.previewFingerprint(), snapshot.snapshotFingerprint(), capture.sourceSha256(),
                 backupFile.getFileName().toString(), capture.sourceSha256());
