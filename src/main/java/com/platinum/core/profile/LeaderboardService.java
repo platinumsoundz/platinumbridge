@@ -28,7 +28,7 @@ public final class LeaderboardService {
             "archery", "defense", "alchemy", "enchanting", "agility");
     private static final List<String> PROFESSIONS = List.of(
             "blacksmith", "engineer", "chef", "alchemist", "hunter", "farmer",
-            "miner", "fisher", "merchant", "explorer", "forager");
+            "miner", "fisher", "merchant", "explorer", "forager", "enchanting");
 
     private LeaderboardService() { }
 
