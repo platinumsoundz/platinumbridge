@@ -77,7 +77,6 @@ class UIRequestRulesTest {
         var beta = new UIRequestRules.Request("beta", "b", "", 20, 500, 2);
         assertEquals("beta", UIRequestRules.select(List.of(alpha, beta), 100).orElseThrow().ownerId());
     }
-}
 
     @Test
     void expiredOwnersReleaseCapacityForNewRequests() {
@@ -88,3 +87,4 @@ class UIRequestRulesTest {
         assertTrue(registry.put(new UIRequestRules.Request("new", "accepted", "", 10, 500, 3), 1));
         assertEquals("new", registry.selected(101).orElseThrow().ownerId());
     }
+}
