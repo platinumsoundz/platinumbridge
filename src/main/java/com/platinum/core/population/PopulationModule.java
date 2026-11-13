@@ -156,7 +156,8 @@ public final class PopulationModule implements PlatinumModule {
             long currentTick, long nowEpochMillis) {
         if (extractionService == null || featureFlags == null
                 || !featureFlags.isFeatureEnabled("gathering") || runtimeLimits == null
-                || naturalResourceClassifier == null || currentTick < 0L) {
+                || naturalResourceClassifier == null || block == null || npcId == null
+                || mannequin == null || currentTick < 0L) {
             return PopulationResourceExtractionService.Result.NOT_ALLOWED;
         }
         Long previous = lastGatherTick.get(npcId);
@@ -170,7 +171,7 @@ public final class PopulationModule implements PlatinumModule {
         } catch (RuntimeException unavailable) {
             natural = false;
         }
-        if (!natural || block == null) return PopulationResourceExtractionService.Result.NOT_ALLOWED;
+        if (!natural) return PopulationResourceExtractionService.Result.NOT_ALLOWED;
         boolean safeZone = isInSpawnVillage(block.getLocation());
         boolean protectedRegion = isInProtectedClaim(block.getLocation());
         PopulationResourceExtractionService.Result result = extractionService.extract(
