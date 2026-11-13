@@ -114,7 +114,8 @@ public final class PopulationModule implements PlatinumModule {
             context.runTaskTimer(this::tickRoaming, 1L, 5L);
         }
         if (featureFlags.isFeatureEnabled("combat")) {
-            context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
+            context.registerListener(new PopulationNpcDefeatListener(
+                    plugin, entityAdapter, lifeDirectory, inventoryDirectory));
         }
         if (featureFlags.isFeatureEnabled("respawning")) {
             // Respawn work is opt-in and runs on the primary server thread.
