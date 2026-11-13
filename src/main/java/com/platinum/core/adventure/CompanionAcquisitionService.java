@@ -82,7 +82,7 @@ public final class CompanionAcquisitionService {
     private static String claimKey(CompanionAcquisitionEvidence evidence) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(
-                    (evidence.source().name() + ":" + evidence.evidenceId())
+                    (evidence.source().name() + ":" + evidence.referenceId())
                             .getBytes(StandardCharsets.UTF_8));
             return "adventure.companions.claim." + HexFormat.of().formatHex(digest, 0, 16);
         } catch (NoSuchAlgorithmException impossible) {
