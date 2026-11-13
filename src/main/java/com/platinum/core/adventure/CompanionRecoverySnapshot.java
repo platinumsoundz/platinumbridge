@@ -41,6 +41,7 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
     public static CompanionRecoverySnapshot capture(Tameable companion, double savedHealthFraction) {
         Objects.requireNonNull(companion, "companion");
         EntityEquipment equipment = companion.getEquipment();
+        if (equipment == null) throw new IllegalStateException("Companion equipment is unavailable for recovery.");
         ItemStack[] equipmentItems = new ItemStack[] {
                 equipment.getItemInMainHand(),
                 equipment.getItemInOffHand(),
@@ -84,6 +85,7 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
                 throw new IllegalArgumentException("Stored companion equipment slot count is invalid.");
             }
             EntityEquipment equipment = companion.getEquipment();
+            if (equipment == null) throw new IllegalStateException("Replacement companion equipment is unavailable.");
             equipment.setItemInMainHand(items[0]);
             equipment.setItemInOffHand(items[1]);
             equipment.setHelmet(items[2]);
