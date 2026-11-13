@@ -142,7 +142,7 @@ public final class ProfessionModule implements PlatinumModule {
         if (plugin.getConfig().getBoolean("core.professions.require-active-job", false)
                 && !profession.equals(service.activeJob(profile))) return;
 
-        BigDecimal configured = moneySetting("core.professions.money-payouts." + profession, "0.00");
+        BigDecimal configured = moneySetting("core.professions.money-payouts." + profession, "1.00");
         BigDecimal dailyCap = moneySetting("core.professions.money-daily-caps." + profession, "100.00");
         long payoutCooldown = Math.max(250L, Math.min(3_600_000L,
                 plugin.getConfig().getLong("core.professions.money-cooldowns-ms." + profession, cooldownMillis)));
