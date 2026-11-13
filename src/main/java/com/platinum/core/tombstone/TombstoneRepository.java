@@ -7,7 +7,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.channels.FileChannel;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -122,6 +123,9 @@ public final class TombstoneRepository {
 
         try {
             Files.write(temp, bytes);
+            try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
+                channel.force(true);
+            }
             if (exists(backup) && !safeRegularFile(backup)) {
                 throw new IOException("Refusing to replace an unsafe tombstone backup.");
             }
@@ -132,11 +136,7 @@ public final class TombstoneRepository {
                     throw new IOException("Refusing to overwrite an invalid tombstone index without a valid backup.");
                 }
             }
-            try {
-                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
-            }
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException failure) {
             Files.deleteIfExists(temp);
             throw failure;
@@ -175,6 +175,7 @@ public final class TombstoneRepository {
                             entry.getLong("created-at"),
                             required(entry.getString("death-cause"), "death-cause"),
                             items, entry.getBoolean("retrieved", false));
+                    record.items(); // Validate the serialized Bukkit item payload before accepting the index.
                     if (result.putIfAbsent(id, record) != null) throw new IllegalArgumentException("Duplicate UUID.");
                 } catch (RuntimeException invalid) {
                     throw new IOException("Invalid tombstone entry '" + rawId + "'; refusing partial load.", invalid);
