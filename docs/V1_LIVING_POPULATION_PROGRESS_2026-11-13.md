@@ -45,7 +45,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Not started |
 | LP-04 | Combat, defeat and respawn | Not started |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
-| CP-01 | Companion ownership, recovery and respawning | Existing foundation audited; implementation open |
+| CP-01 | Companion ownership, recovery and respawning | Delayed defeat/recovery source added; equipment/inventory preservation and full recovery acceptance remain open |
 | CP-02 | Acquisition catalogue, recruitment/rescue and menus | Not started |
 | CP-03 | Follow/stay/defend/attack/stable management | Partial legacy controls; reconcile and extend |
 | LP-06 | Safe NPC interactions and registered actions | Not started |
@@ -60,6 +60,10 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added `PopulationNpcDirectory`, which requires an explicit load and persists each registration/update/removal before publishing the in-memory change.
 - Added `PopulationModule` and registered it in Platinum bootstrap. It loads the durable identity directory but deliberately does not spawn entities or schedule AI yet.
 - LP-02 source scope is complete. Build/runtime verification is intentionally excluded under the Owner's source-only instruction.
+- Extended `CompanionRoster` with a recoverable state, recovery timestamp and last-known home anchor while retaining the stable content-instance UUID and progression.
+- Companion defeat now records a configurable recovery deadline (default 60 seconds) and last-known world/block location. A bounded periodic task attempts recovery only for online owners, at an already-loaded and safe home area, with property protection checked and no chunk force-loading.
+- Recovery creates a replacement tameable entity, restores owner/name/roster markers, persists the new entity reference and rolls back the new entity and in-memory record if the profile save fails. Offline owners and unavailable/unsafe/unloaded home areas remain pending rather than spawning elsewhere.
+- CP-01 remains in progress: equipment/inventory snapshots, companion health restoration, and broader family-specific recovery details still need source work.
 - LP-01 remains API-reviewed but runtime-unproven. Paper Mannequin is still only a candidate; no production entity representation has been selected.
 - Per the Owner's source-only instruction: do not run builds, compilation, tests, CI or server operations. Batch completion is judged by finished source implementation; verification remains a separate activity.
 - No MineKeep configuration, live server, deployment, paid dependency or external plugin has been changed or installed.
@@ -69,6 +73,6 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 ## Next work
 
 1. Finish the LP-01 disposable-server prototype for mannequin rendering, mob targeting, damage, movement, death and persistence before choosing the production representation.
-2. Start CP-01 by extending the existing companion roster state model and recovery metadata; preserve owner UUID and content-instance identity across entity replacement.
-3. Continue LP-03 only after the entity representation has an approved source adapter; do not spawn or simulate entities from the dormant population directory.
+2. Continue CP-01 by preserving companion health and supported equipment/inventory through defeat and replacement; keep item ownership and drops duplication-safe.
+3. Continue LP-01 with a source-level entity adapter boundary, while keeping the production entity choice unresolved until the owner-authorized runtime phase.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
