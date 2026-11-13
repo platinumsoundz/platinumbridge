@@ -68,7 +68,7 @@ public final class TombstoneService implements Listener {
         this.directory = plugin.getDataFolder().toPath().resolve("tombstones");
         // Keep the existing persistent-data namespace stable across the planned
         // plugin.yml display/name correction.
-        this.markerKey = new NamespacedKey("platinum-core-v1", "tombstone_id");
+        this.markerKey = com.platinum.core.persistence.PersistentDataKeys.key("tombstone_id");
         loadAll();
     }
 
@@ -118,7 +118,7 @@ public final class TombstoneService implements Listener {
     public void onPlayerDeath(PlayerDeathEvent event) {
         if (!plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
                 || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) return;
-        NamespacedKey menuItemKey = new NamespacedKey("platinum-core-v1", "menu_item");
+        NamespacedKey menuItemKey = com.platinum.core.persistence.PersistentDataKeys.key("menu_item");
         if (records.size() >= MAX_RECORDS) {
             plugin.getLogger().severe("[Tombstones] Record cap reached; vanilla death drops were left untouched.");
             return;
