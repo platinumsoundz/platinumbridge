@@ -44,7 +44,8 @@ class ModuleConfigurationTest {
             Map.entry("marketplace", true),
             Map.entry("adventure", true),
             Map.entry("vehicles", false),
-            Map.entry("explorer", true)
+            Map.entry("explorer", true),
+            Map.entry("population", true)
     );
 
     @Test
