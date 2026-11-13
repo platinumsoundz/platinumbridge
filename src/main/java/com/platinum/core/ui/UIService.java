@@ -131,7 +131,7 @@ public final class UIService implements AutoCloseable {
         if (channel == UIChannel.BOSS_BAR) {
             for (UUID playerId : bossRequests.keySet().toArray(UUID[]::new)) {
                 Map<String, BossRequest> requests = bossRequests.get(playerId);
-                if (requests != null && requests.remove(ownerId)) {
+                if (requests != null && requests.remove(ownerId) != null) {
                     if (requests.isEmpty()) bossRequests.remove(playerId);
                     renderBossBar(playerId);
                 }
