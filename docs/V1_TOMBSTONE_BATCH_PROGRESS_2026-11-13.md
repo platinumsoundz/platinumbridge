@@ -17,6 +17,8 @@
 - Added `TombstoneTransactionJournal` with bounded, schema-versioned, backup-protected persistence, forced temporary-file writes, mandatory atomic replacement, duplicate-operation prevention and an unresolved-transaction view.
 - Added persist-before-publish `TombstoneDirectory.markRetrieved`; it refuses unknown/already-claimed records.
 - Made the ten-minute access check safe against timestamp overflow.
+- Added a no-write placement planner that only considers already-loaded chunks, world-border-safe coordinates, solid support blocks, clear chest/sign footprints and caller-supplied claim/region permission checks. It refuses adjacent chest merging and never places blocks.
+- Added persistent PDC identity markers for tombstone blocks and a protection listener covering player breaking, fire, block/entity explosions, piston movement and hopper inventory transfers. Malformed marker data fails closed. The listener is a source component and is not yet registered by the plugin lifecycle.
 - Interrupted retrievals can be marked `DELIVERY_REVIEW_REQUIRED`; the journal intentionally provides no automatic replay or automatic completion for that ambiguous state.
 - Added source tests for owner/public access timing, defensive payload copying, repository round-trip and duplicate identity rejection. Tests are authored only and have not been executed.
 
@@ -27,8 +29,8 @@ This is the durable data foundation, not the complete player-facing tombstone fe
 1. Death-event capture and exact eligible inventory/drop handling, including armour and offhand.
 2. Emergency Respawn menu confirmation and genuine-death flow.
 3. Add a durable, idempotent delivery receipt/mailbox protocol and integrate it with the journal before any inventory transfer is enabled. The directory can now persist the claimed marker, but that method must only be called after delivery is independently confirmed. The journal state model and durable storage now exist, but they are not yet wired to item transfer and do not by themselves guarantee crash-safe delivery.
-4. Physical chest/sign placement in already-loaded safe terrain, with fallback recovery access when placement is unsafe.
-5. Protection against breaking, explosions, pistons, fire and hopper extraction.
+4. Integrate the placement planner into the eventual creation coordinator, then place chest/sign blocks only after the durable tombstone record is committed. The planner and persistent markers exist, but actual placement and fallback recovery access remain open.
+5. Register and integrate the block protection listener with the feature lifecycle; verify hopper/holder behaviour and add protection for any additional supported block mechanics.
 6. Read-only information UI and actual physical tombstone retrieval.
 7. Startup reconciliation and lifecycle wiring.
 8. Focused acceptance tests and owner-run runtime verification, which remain prohibited for this phase.
@@ -42,9 +44,14 @@ No block placement, inventory mutation, death handling, command/menu wiring, con
 - `src/main/java/com/platinum/core/tombstone/TombstoneDirectory.java`
 - `src/main/java/com/platinum/core/tombstone/TombstoneTransaction.java`
 - `src/main/java/com/platinum/core/tombstone/TombstoneTransactionJournal.java`
+- `src/main/java/com/platinum/core/tombstone/TombstonePlacementPlan.java`
+- `src/main/java/com/platinum/core/tombstone/TombstonePlacementPlanner.java`
+- `src/main/java/com/platinum/core/tombstone/TombstoneBlockMarker.java`
+- `src/main/java/com/platinum/core/tombstone/TombstoneBlockProtectionListener.java`
 - `src/test/java/com/platinum/core/tombstone/TombstoneRecordTest.java`
 - `src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java`
 - `src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java`
 - `src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java`
 - `src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java`
+- `src/test/java/com/platinum/core/tombstone/TombstonePlacementPlanTest.java`
 
