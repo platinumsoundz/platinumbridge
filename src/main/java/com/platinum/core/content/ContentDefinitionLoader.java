@@ -6,6 +6,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -16,19 +17,46 @@ import java.util.stream.Stream;
 
 /** Loads optional content YAML files; one invalid file cannot block later definitions. */
 public final class ContentDefinitionLoader {
+    private static final long MAX_DEFINITION_FILE_BYTES = 1024L * 1024L;
+    private static final int MAX_DEFINITION_FILES = 5_000;
+
     public record LoadSummary(int loaded, int rejected) { }
     private ContentDefinitionLoader() { }
 
     public static LoadSummary loadDirectory(Path directory, ContentRegistry registry, Logger logger)
             throws IOException {
-        Files.createDirectories(directory);
+        if (directory == null || registry == null || logger == null) {
+            throw new IllegalArgumentException("Content directory, registry and logger are required.");
+        }
+        Path safeDirectory = directory.toAbsolutePath().normalize();
+        if (!isSafeDirectoryPath(safeDirectory)) {
+            throw new IOException("Content definition directory or one of its parents is unsafe.");
+        }
+        Files.createDirectories(safeDirectory);
+        if (!isSafeDirectoryPath(safeDirectory)) {
+            throw new IOException("Content definition directory became unsafe during creation.");
+        }
+
         int loaded = 0;
         int rejected = 0;
-        try (Stream<Path> files = Files.list(directory)) {
-            for (Path file : files.filter(Files::isRegularFile)
+        int examined = 0;
+        try (Stream<Path> files = Files.list(safeDirectory)) {
+            for (Path file : files
                     .filter(path -> path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".yml"))
                     .sorted().toList()) {
+                if (++examined > MAX_DEFINITION_FILES) {
+                    logger.warning("[Content] Definition file limit reached; remaining files were not loaded.");
+                    rejected++;
+                    break;
+                }
                 try {
+                    if (Files.isSymbolicLink(file)
+                            || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                        throw new IOException("Content definition is not a regular file.");
+                    }
+                    if (Files.size(file) > MAX_DEFINITION_FILE_BYTES) {
+                        throw new IOException("Content definition exceeds the 1 MiB file limit.");
+                    }
                     YamlConfiguration yaml = new YamlConfiguration();
                     try {
                         yaml.load(file.toFile());
@@ -45,6 +73,17 @@ public final class ContentDefinitionLoader {
             }
         }
         return new LoadSummary(loaded, rejected);
+    }
+
+    private static boolean isSafeDirectoryPath(Path directory) {
+        Path current = directory.toAbsolutePath().normalize();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
     }
 
     static ContentDefinition parse(YamlConfiguration yaml) {
