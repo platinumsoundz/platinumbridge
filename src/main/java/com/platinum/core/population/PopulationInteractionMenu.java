@@ -52,7 +52,7 @@ public final class PopulationInteractionMenu implements Listener {
                 || !entities.isPopulationNpc(mannequin)) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (!player.hasPermission(PopulationPermissions.INTERACT)) {
+        if (!allowsPopulationPermission(player, PopulationPermissions.INTERACT)) {
             player.sendMessage(Component.text("You do not have permission to interact with inhabitants.",
                     NamedTextColor.RED));
             return;
@@ -86,7 +86,7 @@ public final class PopulationInteractionMenu implements Listener {
         PopulationActionContext context = new PopulationActionContext(
                 player.getUniqueId(), current, holder.runtimeEntityId, null, false, false);
         PopulationActionResult result = module.executeAction(actionId, context, (actor, permission) ->
-                actor.equals(player.getUniqueId()) && player.hasPermission(permission));
+                actor.equals(player.getUniqueId()) && allowsPopulationPermission(player, permission));
         NamedTextColor color = switch (result.status()) {
             case SUCCESS -> NamedTextColor.GREEN;
             case DENIED, UNAVAILABLE -> NamedTextColor.YELLOW;
@@ -97,10 +97,23 @@ public final class PopulationInteractionMenu implements Listener {
         player.closeInventory();
     }
 
+    private boolean allowsPopulationPermission(Player player, String permission) {
+        if (player == null || permission == null) return false;
+        if (PopulationPermissions.INTERACT.equals(permission)) {
+            return plugin.getCapabilityService().allows(player, "population.interact");
+        }
+        String actionPrefix = "platinum.population.action.";
+        if (permission.startsWith(actionPrefix)) {
+            String actionId = permission.substring(actionPrefix.length());
+            return plugin.getCapabilityService().allows(player, "population.action." + actionId);
+        }
+        return false;
+    }
+
     private void open(Player player, PopulationNpcIdentity identity, UUID runtimeEntityId) {
         List<Map.Entry<String, PopulationActionDefinition>> available = actions.snapshot().entrySet().stream()
                 .filter(entry -> entry.getValue().allowedRoles().contains(identity.role()))
-                .filter(entry -> player.hasPermission(entry.getValue().permission()))
+                .filter(entry -> allowsPopulationPermission(player, entry.getValue().permission()))
                 .filter(entry -> !entry.getKey().startsWith("quest.")
                         || plugin.getConfig().getBoolean("core.quests.enabled", true))
                 .filter(entry -> !entry.getKey().startsWith("banker.")
