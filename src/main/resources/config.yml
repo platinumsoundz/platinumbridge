@@ -60,6 +60,13 @@ core:
     spawn-search-radius: 8
     gathering-cooldown-ticks: 100
     movement-speed: 0.15
+    features:
+      spawning: false
+      roaming: false
+      combat: false
+      gathering: false
+      interactions: false
+      companions: false
   vehicles:
     # Module loading (core.modules.vehicles.enabled) is separate from garage/racing readiness.
     enabled: false
