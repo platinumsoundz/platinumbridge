@@ -40,10 +40,10 @@ public final class EquipmentMasteryService implements Listener {
 
     public EquipmentMasteryService(JavaPlugin plugin) {
         this.plugin = plugin;
-        instanceKey = new NamespacedKey(plugin, "equipment_mastery_id");
-        experienceKey = new NamespacedKey(plugin, "equipment_mastery_xp");
-        levelKey = new NamespacedKey(plugin, "equipment_mastery_level");
-        projectileDamageBonusKey = new NamespacedKey(plugin, "equipment_mastery_projectile_bonus");
+        instanceKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_id");
+        experienceKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_xp");
+        levelKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_level");
+        projectileDamageBonusKey = com.platinum.core.persistence.PersistentDataKeys.key("equipment_mastery_projectile_bonus");
     }
 
     public boolean enabled() {
@@ -185,7 +185,7 @@ public final class EquipmentMasteryService implements Listener {
     }
 
     private NamespacedKey placedBlockKey(org.bukkit.block.Block block) {
-        return new NamespacedKey(plugin, "placed_" + (block.getX() & 15)
+        return com.platinum.core.persistence.PersistentDataKeys.key("placed_" + (block.getX() & 15)
                 + "_" + block.getY() + "_" + (block.getZ() & 15));
     }
 
