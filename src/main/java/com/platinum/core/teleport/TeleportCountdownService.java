@@ -42,7 +42,7 @@ public final class TeleportCountdownService implements Listener {
         if (player == null || !player.isOnline() || destination == null
                 || destination.getWorld() == null || destinationStillSafe == null
                 || pending.containsKey(player.getUniqueId()) || isCombatTagged(player)
-                || !destinationStillSafe.getAsBoolean()) {
+                || !TeleportSafetyRules.destinationIsSafe(destinationStillSafe)) {
             return false;
         }
 
@@ -65,7 +65,7 @@ public final class TeleportCountdownService implements Listener {
                     cancel();
                     return;
                 }
-                if (isCombatTagged(current) || !destinationStillSafe.getAsBoolean()) {
+                if (isCombatTagged(current) || !TeleportSafetyRules.destinationIsSafe(destinationStillSafe)) {
                     cancelPending(id, "§cTeleport cancelled: combat or destination safety check.", true);
                     cancel();
                     return;
@@ -75,11 +75,24 @@ public final class TeleportCountdownService implements Listener {
                     pending.remove(id);
                     clearCountdown(current);
                     cancel();
-                    boolean moved = current.teleport(target, PlayerTeleportEvent.TeleportCause.PLUGIN);
+                    boolean moved = false;
+                    try {
+                        moved = current.teleport(target, PlayerTeleportEvent.TeleportCause.PLUGIN);
+                    } catch (RuntimeException failure) {
+                        plugin.getLogger().warning("[Teleport] Destination transfer failed for " + id
+                                + ": " + failure.getMessage());
+                    }
                     if (moved) {
                         current.sendMessage(successMessage == null || successMessage.isBlank()
                                 ? "§aTeleport complete." : successMessage);
-                        if (onSuccess != null) onSuccess.run();
+                        if (onSuccess != null) {
+                            try {
+                                onSuccess.run();
+                            } catch (RuntimeException failure) {
+                                plugin.getLogger().warning("[Teleport] Post-arrival callback failed for " + id
+                                        + ": " + failure.getMessage());
+                            }
+                        }
                     } else {
                         current.sendMessage("§cTeleport failed; you have not been moved.");
                     }
@@ -140,13 +153,25 @@ public final class TeleportCountdownService implements Listener {
     }
 
     private void showCountdown(Player player, String message) {
-        plugin.getUiModule().service().actionBarOwned(
-                player, "teleport-countdown", "§e" + message, 70, 22L);
+        try {
+            if (plugin.getUiModule() != null) {
+                plugin.getUiModule().service().actionBarOwned(
+                        player, "teleport-countdown", "§e" + message, 70, 22L);
+            }
+        } catch (RuntimeException unavailable) {
+            // Chat feedback and the countdown task remain usable without the optional HUD owner.
+        }
     }
 
     private void clearCountdown(Player player) {
-        plugin.getUiModule().service().clearOwned(
-                player, com.platinum.core.ui.UIChannel.ACTION_BAR, "teleport-countdown");
+        try {
+            if (plugin.getUiModule() != null) {
+                plugin.getUiModule().service().clearOwned(
+                        player, com.platinum.core.ui.UIChannel.ACTION_BAR, "teleport-countdown");
+            }
+        } catch (RuntimeException unavailable) {
+            // The owned HUD channel may already be unavailable during shutdown.
+        }
     }
 
     private boolean isCombatTagged(Player player) {
