@@ -69,15 +69,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && "companions".equalsIgnoreCase(args[0])) {
-            if (!(sender instanceof Player player)) {
-                sender.sendMessage(LEGACY_YELLOW + "Open the companion catalogue in-game with /platinum companions.");
-                return true;
-            }
-            if (plugin.getAdventureModule() == null) {
-                player.sendMessage(LEGACY_RED + "The companion service is unavailable.");
-                return true;
-            }
-            plugin.getAdventureModule().openCompanionCatalogue(player);
+            handleCompanions(sender, args);
             return true;
         }
         if (args.length > 0 && "debug".equalsIgnoreCase(args[0])) {
@@ -248,6 +240,95 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         return true;
     }
 
+
+
+    private void handleCompanions(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(LEGACY_YELLOW + "Companion commands must be used in-game.");
+            return;
+        }
+        var adventure = plugin.getAdventureModule();
+        if (adventure == null) {
+            player.sendMessage(LEGACY_RED + "The companion service is unavailable.");
+            return;
+        }
+        if (args.length == 1 || "catalogue".equalsIgnoreCase(args[1])) {
+            adventure.openCompanionCatalogue(player);
+            return;
+        }
+        String action = args[1].toLowerCase(java.util.Locale.ROOT);
+        if ("help".equals(action)) {
+            player.sendMessage(LEGACY_GOLD + "Companion commands");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions - open catalogue");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions roster");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions inspect <instance-uuid>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions summon <instance-uuid>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions stable <instance-uuid>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions rename <instance-uuid> <name>");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions release <instance-uuid> confirm");
+            return;
+        }
+        if ("roster".equals(action)) {
+            var roster = adventure.companionRoster(player);
+            if (roster.isEmpty()) {
+                player.sendMessage(LEGACY_YELLOW + "You do not own any registered Platinum companions yet.");
+                return;
+            }
+            player.sendMessage(LEGACY_GOLD + "Your companions:");
+            for (var companion : roster) {
+                String name = companion.customName().isBlank()
+                        ? companion.catalogueId() : companion.customName();
+                player.sendMessage(LEGACY_GRAY + name + " | " + companion.entityType()
+                        + " | " + companion.state().name().toLowerCase(java.util.Locale.ROOT)
+                        + " | Level " + companion.level()
+                        + " | ID " + companion.instanceId());
+            }
+            return;
+        }
+        if (args.length < 3) {
+            player.sendMessage(LEGACY_YELLOW + "Usage: /platinum companions help");
+            return;
+        }
+        java.util.UUID instanceId;
+        try {
+            instanceId = java.util.UUID.fromString(args[2]);
+        } catch (IllegalArgumentException invalid) {
+            player.sendMessage(LEGACY_RED + "That companion instance ID is invalid.");
+            return;
+        }
+        switch (action) {
+            case "inspect" -> adventure.inspectCompanion(player, instanceId).ifPresentOrElse(
+                    companion -> player.sendMessage(LEGACY_GOLD + companion.catalogueId()
+                            + " | " + companion.state().name().toLowerCase(java.util.Locale.ROOT)
+                            + " | Level " + companion.level() + " | XP " + companion.experience()
+                            + " | Acquired via " + companion.acquisitionSource()),
+                    () -> player.sendMessage(LEGACY_RED + "That companion is not in your roster."));
+            case "summon" -> player.sendMessage(adventure.summonCompanion(player, instanceId)
+                    ? LEGACY_GREEN + "Companion summoned." : LEGACY_RED + "That companion could not be summoned safely.");
+            case "stable" -> player.sendMessage(adventure.stableCompanion(player, instanceId)
+                    ? LEGACY_GREEN + "Companion stabled." : LEGACY_RED + "That companion could not be stabled safely.");
+            case "rename" -> {
+                if (args.length < 4) {
+                    player.sendMessage(LEGACY_YELLOW + "Usage: /platinum companions rename <instance-uuid> <name>");
+                    return;
+                }
+                String name = String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length));
+                player.sendMessage(adventure.renameCompanion(player, instanceId, name)
+                        ? LEGACY_GREEN + "Companion renamed." : LEGACY_RED + "The companion could not be renamed.");
+            }
+            case "release" -> {
+                if (args.length != 4 || !"confirm".equalsIgnoreCase(args[3])) {
+                    player.sendMessage(LEGACY_YELLOW + "This releases the Platinum roster link, not the vanilla pet. Confirm with: /platinum companions release "
+                            + instanceId + " confirm");
+                    return;
+                }
+                player.sendMessage(adventure.releaseCompanion(player, instanceId)
+                        ? LEGACY_GREEN + "Companion released from your Platinum roster."
+                        : LEGACY_RED + "That companion could not be released.");
+            }
+            default -> player.sendMessage(LEGACY_YELLOW + "Unknown companion action. Use /platinum companions help.");
+        }
+    }
 
     /** Console-first, read-only diagnostics. Player use requires developer diagnostics access. */
     private void handleDebug(CommandSender sender, String[] args) {
