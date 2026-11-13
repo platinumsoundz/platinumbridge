@@ -1,4 +1,10 @@
-# CURRENT VERIFICATION ADDENDUM — 2026-11-13\n\n> **V1 source closeout:** tracked batches B1–B41 are complete (41/41); V2-08 B21–B41 are complete (21/21). This is not a release-ready status. No builds/tests/CI/Paper runtime/Java/Bedrock checks were run in this closeout. V2 feature-register row reconciliation remains open. The protected setup apply command must not be used on the live server until the owner-run consolidated verification gate succeeds. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [B41 audit](PLATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md) and [V2-08 progress](V2_08_PROGRESS.md).\n\n---\n\n# CURRENT VERIFICATION ADDENDUM
+# CURRENT VERIFICATION ADDENDUM — 2026-11-13
+
+> **V1 source closeout:** tracked batches B1–B41 are complete (41/41); V2-08 B21–B41 are complete (21/21). This is not a release-ready status. No builds/tests/CI/Paper runtime/Java/Bedrock checks were run in this closeout. V2 feature-register row reconciliation remains open and is the first V2 gate (V2-01B). V2-02C2 preset preview follows only after the audit is complete. The protected setup apply command must not be used on the live server until the owner-run consolidated verification gate succeeds. See [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [B41 audit](PLATINUMBRIDGE_V2_08_BATCH_B41_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md) and [V2-08 progress](V2_08_PROGRESS.md).
+
+---
+
+# CURRENT VERIFICATION ADDENDUM
 
 > **Verification update — 2026-11-10:** Earlier build/test statements in this document are historical and superseded by [CHECKPOINT_SNAPSHOT_2026-11-10.md](CHECKPOINT_SNAPSHOT_2026-11-10.md). The user ran `bash gradlew clean build` on branch baseline `457b0f4`; production compilation, JAR task, test compilation, full test task, `check` and `build` passed. Non-fatal Paper/Bukkit deprecation/removal warnings remain. JAR inspection/checksum, disposable Paper startup, feature acceptance, Java/Bedrock and MineKeep compatibility remain open. No live server changes were made.
 
