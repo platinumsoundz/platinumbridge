@@ -85,6 +85,7 @@ public final class ProfessionModule implements PlatinumModule {
         award(player, "merchant", reward("merchant", 1L), null);
     }
 
+    /** Profession actions may add linked skill XP only when no native skill event owns that same action. */
     private void award(org.bukkit.entity.Player player, String profession, long amount, String linkedSkill) {
         if (!plugin.getConfig().getBoolean("core.professions.enabled", true)
                 || player == null || !player.isOnline() || amount <= 0L) return;
@@ -176,25 +177,25 @@ public final class ProfessionModule implements PlatinumModule {
         @EventHandler(ignoreCancelled = true)
         public void onBlockBreak(BlockBreakEvent event) {
             Material type = event.getBlock().getType();
-            if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), "mining");
+            if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), null);
             else if (Tag.LOGS.isTagged(type) || Tag.LEAVES.isTagged(type)) {
-                award(event.getPlayer(), "forager", reward("forager", 1L), "foraging");
+                award(event.getPlayer(), "forager", reward("forager", 1L), null);
             } else if (matureCrop(event.getBlock())) {
-                award(event.getPlayer(), "farmer", reward("farmer", 2L), "farming");
+                award(event.getPlayer(), "farmer", reward("farmer", 2L), null);
             }
         }
 
         @EventHandler(ignoreCancelled = true)
         public void onFish(PlayerFishEvent event) {
             if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
-                award(event.getPlayer(), "fisher", reward("fisher", 3L), "fishing");
+                award(event.getPlayer(), "fisher", reward("fisher", 3L), null);
             }
         }
 
         @EventHandler(ignoreCancelled = true)
         public void onMobDeath(EntityDeathEvent event) {
             if (event.getEntity() instanceof Monster && event.getEntity().getKiller() != null) {
-                award(event.getEntity().getKiller(), "hunter", reward("hunter", 2L), "fighting");
+                award(event.getEntity().getKiller(), "hunter", reward("hunter", 2L), null);
             }
         }
 
@@ -233,7 +234,7 @@ public final class ProfessionModule implements PlatinumModule {
 
         @EventHandler(ignoreCancelled = true)
         public void onEnchant(EnchantItemEvent event) {
-            award(event.getEnchanter(), "enchanting", reward("enchanting", 3L), "enchanting");
+            award(event.getEnchanter(), "enchanting", reward("enchanting", 3L), null);
         }
 
         @EventHandler(ignoreCancelled = true)
