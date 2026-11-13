@@ -27,7 +27,7 @@ public final class AtlasCommand implements CommandExecutor {
             sender.sendMessage("The World Atlas is available in-game.");
             return true;
         }
-        if (!player.hasPermission("platinum.explorer.atlas")) {
+        if (!plugin.getCapabilityService().allows(player, "explorer.atlas")) {
             player.sendMessage(ChatColor.RED + "You do not have permission to use the Atlas.");
             return true;
         }
