@@ -16,6 +16,12 @@
 - **This is a source closeout, not a release certification.** Tests are authored but not run; no new build, CI, Paper runtime, Java client or Bedrock client acceptance was performed during this closeout.
 - No MineKeep/live-server configuration, world, permission, player data or deployment was changed.
 
+## Current V1 incremental-work direction — 2026-11-13
+
+The Owner has clarified that the next V1 work should remain small and infrastructure-first: complete CMD-01 and ER-01–ER-05, then make the shared core, module lifecycle, permissions, persistence/recovery, configuration and UI systems expansion-ready. This does not cancel the 28-batch V2 roadmap or its 30-family feature register.
+
+Use [V1 Core and Expansion Readiness Track](V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md) as the focused V1 bridge into the existing V2 plan. The historical B1–B41 completion remains valid; later incremental feature slices are not a reason to rewrite that history.
+
 ## 2. What V1 is
 
 V1 is the first-generation PlatinumBridge product: a standalone Minecraft Paper plugin focused first on **Platinum Survival**, taking the original plugin/bridge foundation and growing it into a safer native gameplay platform while retaining optional specialist integrations where appropriate.
