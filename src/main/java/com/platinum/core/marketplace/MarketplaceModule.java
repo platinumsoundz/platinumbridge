@@ -13,6 +13,10 @@ public final class MarketplaceModule implements PlatinumModule {
     @Override public String id() { return "marketplace"; }
     @Override public String displayName() { return "Player Marketplace and Guild Bank"; }
     @Override public java.util.List<String> dependencies() { return java.util.List.of("economy", "community"); }
+    @Override public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
+                "marketplace.core", "core.marketplace.enabled", java.util.List.of(), true));
+    }
 
     @Override
     public void enable(ModuleContext context) {
@@ -20,7 +24,7 @@ public final class MarketplaceModule implements PlatinumModule {
         service = new MarketplaceService(plugin, plugin.getEconomyModule().service());
         guildBank = new GuildBankService(plugin, plugin.getEconomyModule().service(),
                 plugin.getCommunityModule().service());
-        if (!plugin.getConfig().getBoolean("core.marketplace.enabled", true)) return;
+        if (!context.isFeatureEnabled("marketplace.core")) return;
         context.registerListener(service);
         context.runTaskTimer(service::tick, 1_200L, 1_200L);
     }
