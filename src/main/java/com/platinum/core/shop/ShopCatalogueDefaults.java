@@ -46,7 +46,7 @@ public final class ShopCatalogueDefaults {
     }
 
     private static boolean isArmor(String name) {
-        return name.contains("HELMET") || name.contains("CHESTPLATE")
+        return name.equals("ELYTRA") || name.contains("HELMET") || name.contains("CHESTPLATE")
                 || name.contains("LEGGINGS") || name.contains("BOOTS")
                 || name.contains("HORSE_ARMOR") || name.contains("WOLF_ARMOR");
     }
