@@ -12,6 +12,10 @@ import java.util.UUID;
  */
 public final class SkillProgressionService {
 
+    public static final Set<String> DEFAULT_SKILLS = Set.of(
+            "archery", "fighting", "defense", "farming", "foraging",
+            "mining", "fishing", "excavation", "agility", "alchemy", "enchanting");
+
     private final long baseXp;
     private final long incrementXp;
     private final int maximumLevel;
