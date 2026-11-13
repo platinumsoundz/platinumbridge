@@ -1,3 +1,5 @@
+> **Checkpoint clarification (2026-11-13):** This B29 note records the first source-integration checkpoint. The work was subsequently formalized as B40 (protected transaction executor) and B41 (final source/readiness audit). The earlier 39/39 count refers only to the original B1–B39 sequence; the current V2-08 source sequence is B21–B41, 21/21 complete.
+
 # PlatinumBridge V2-08 B29 — protected owner execution implementation (2026-11-13)
 
 Working branch: `work/batch-14-and-source-backlog-2026-11-12`
