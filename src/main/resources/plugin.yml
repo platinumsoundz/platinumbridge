@@ -50,6 +50,12 @@ permissions:
   platinum.population.action.guide.dungeons:
     description: Use the read-only friendly guide expedition service.
     default: true
+  platinum.population.action.companion.recruit.wolf:
+    description: Recruit a wolf companion from a trusted friendly inhabitant.
+    default: true
+  platinum.population.action.companion.recruit.horse:
+    description: Recruit a horse companion from a trusted friendly inhabitant.
+    default: true
   platinum.moderator:
     description: Platinum Moderator role; grants only the listed moderation capabilities.
     default: false
