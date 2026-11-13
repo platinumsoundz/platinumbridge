@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /** Persist-before-publish inventory directory keyed by permanent NPC identity. */
 public final class PopulationNpcInventoryDirectory {
@@ -60,8 +62,10 @@ public final class PopulationNpcInventoryDirectory {
         if (items.size() != PopulationNpcEquipmentAdapter.TOTAL_SLOTS) {
             throw new IllegalArgumentException("NPC inventory snapshots must contain exactly 42 carried/equipment slots.");
         }
+        PopulationNpcInventoryRecord current = inventories.get(npcId);
+        Set<UUID> receipts = current == null ? Set.of() : current.depositReceipts();
         PopulationNpcInventoryRecord record = PopulationNpcInventoryRecord.fromItems(
-                npcId, nowEpochMillis, Objects.requireNonNull(items, "items"));
+                npcId, nowEpochMillis, Objects.requireNonNull(items, "items"), receipts);
         Map<UUID, PopulationNpcInventoryRecord> next = new LinkedHashMap<>(inventories);
         next.put(npcId, record);
         persist(next);
@@ -123,13 +127,111 @@ public final class PopulationNpcInventoryDirectory {
         }
 
         if (accepted > 0) {
+            Set<UUID> receipts = current == null ? Set.of() : current.depositReceipts();
             PopulationNpcInventoryRecord updated = PopulationNpcInventoryRecord.fromItems(
-                    npcId, nowEpochMillis, slots);
+                    npcId, nowEpochMillis, slots, receipts);
             Map<UUID, PopulationNpcInventoryRecord> next = new LinkedHashMap<>(inventories);
             next.put(npcId, updated);
             persist(next);
         }
         return new DepositResult(accepted, leftovers);
+    }
+
+
+    /**
+     * All-or-nothing, receipt-backed deposit for a single world extraction.
+     * A transaction ID is committed in the same durable inventory snapshot as
+     * its items, so replay after a crash cannot duplicate the grant.
+     */
+    public synchronized IdempotentDepositResult depositOnce(UUID npcId, UUID transactionId,
+                                                             List<ItemStack> incoming,
+                                                             long nowEpochMillis) throws IOException {
+        requireLoaded();
+        Objects.requireNonNull(npcId, "npcId");
+        Objects.requireNonNull(transactionId, "transactionId");
+        Objects.requireNonNull(incoming, "incoming");
+        if (npcs.find(npcId).isEmpty()) throw new IllegalArgumentException("Cannot deposit into an unknown NPC.");
+        if (incoming.isEmpty() || nowEpochMillis <= 0L) {
+            throw new IllegalArgumentException("A receipt-backed deposit requires items and a positive timestamp.");
+        }
+        PopulationNpcInventoryRecord current = inventories.get(npcId);
+        if (current != null && current.hasDepositReceipt(transactionId)) {
+            return new IdempotentDepositResult(true, true, 0, List.of());
+        }
+        Set<UUID> receipts = current == null ? new LinkedHashSet<>() : new LinkedHashSet<>(current.depositReceipts());
+        if (receipts.size() >= 128) {
+            return new IdempotentDepositResult(false, false, 0, cloneItems(incoming));
+        }
+
+        List<ItemStack> slots = new ArrayList<>(java.util.Collections.nCopies(
+                PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        if (current != null) {
+            List<ItemStack> old = current.items();
+            for (int i = 0; i < Math.min(old.size(), slots.size()); i++) {
+                ItemStack item = old.get(i);
+                slots.set(i, item == null ? null : item.clone());
+            }
+        }
+        int accepted = 0;
+        List<ItemStack> leftovers = new ArrayList<>();
+        for (ItemStack supplied : incoming) {
+            if (supplied == null || supplied.getType().isAir() || supplied.getAmount() <= 0) continue;
+            ItemStack remaining = supplied.clone();
+            for (int slot = 0; slot < PopulationNpcEquipmentAdapter.CARRIED_SLOTS
+                    && remaining.getAmount() > 0; slot++) {
+                ItemStack existing = slots.get(slot);
+                if (existing == null || !existing.isSimilar(remaining)) continue;
+                int moved = Math.min(Math.max(0, existing.getMaxStackSize() - existing.getAmount()),
+                        remaining.getAmount());
+                if (moved > 0) {
+                    existing.setAmount(existing.getAmount() + moved);
+                    remaining.setAmount(remaining.getAmount() - moved);
+                    accepted = Math.addExact(accepted, moved);
+                }
+            }
+            for (int slot = 0; slot < PopulationNpcEquipmentAdapter.CARRIED_SLOTS
+                    && remaining.getAmount() > 0; slot++) {
+                if (slots.get(slot) != null) continue;
+                int moved = Math.min(remaining.getMaxStackSize(), remaining.getAmount());
+                ItemStack placed = remaining.clone();
+                placed.setAmount(moved);
+                slots.set(slot, placed);
+                remaining.setAmount(remaining.getAmount() - moved);
+                accepted = Math.addExact(accepted, moved);
+            }
+            if (remaining.getAmount() > 0) leftovers.add(remaining);
+        }
+        if (!leftovers.isEmpty() || accepted == 0) {
+            return new IdempotentDepositResult(false, false, 0, cloneItems(incoming));
+        }
+        receipts.add(transactionId);
+        PopulationNpcInventoryRecord updated = PopulationNpcInventoryRecord.fromItems(
+                npcId, nowEpochMillis, slots, receipts);
+        Map<UUID, PopulationNpcInventoryRecord> next = new LinkedHashMap<>(inventories);
+        next.put(npcId, updated);
+        persist(next);
+        return new IdempotentDepositResult(false, true, accepted, List.of());
+    }
+
+    public synchronized boolean hasDepositReceipt(UUID npcId, UUID transactionId) {
+        requireLoaded();
+        PopulationNpcInventoryRecord record = inventories.get(Objects.requireNonNull(npcId, "npcId"));
+        return record != null && record.hasDepositReceipt(Objects.requireNonNull(transactionId, "transactionId"));
+    }
+
+    private static List<ItemStack> cloneItems(List<ItemStack> items) {
+        List<ItemStack> copy = new ArrayList<>(items.size());
+        for (ItemStack item : items) copy.add(item == null ? null : item.clone());
+        return java.util.Collections.unmodifiableList(copy);
+    }
+
+    public record IdempotentDepositResult(boolean alreadyApplied, boolean committed,
+                                          int acceptedItems, List<ItemStack> leftovers) {
+        public IdempotentDepositResult {
+            if (acceptedItems < 0) throw new IllegalArgumentException("Accepted item count cannot be negative.");
+            Objects.requireNonNull(leftovers, "leftovers");
+            leftovers = cloneItems(leftovers);
+        }
     }
 
     public record DepositResult(int acceptedItems, List<ItemStack> leftovers) {
@@ -149,8 +251,8 @@ public final class PopulationNpcInventoryDirectory {
         if (existing == null) return false;
         boolean containsItems = existing.items().stream()
                 .anyMatch(item -> item != null && !item.getType().isAir() && item.getAmount() > 0);
-        if (containsItems) {
-            throw new IllegalStateException("Cannot remove a non-empty NPC inventory; transfer or archive its items first.");
+        if (containsItems || !existing.depositReceipts().isEmpty()) {
+            throw new IllegalStateException("Cannot remove an NPC inventory with items or transaction receipts; archive it first.");
         }
         Map<UUID, PopulationNpcInventoryRecord> next = new LinkedHashMap<>(inventories);
         next.remove(npcId);
