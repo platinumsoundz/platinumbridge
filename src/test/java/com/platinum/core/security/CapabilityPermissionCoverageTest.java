@@ -25,6 +25,7 @@ class CapabilityPermissionCoverageTest {
             assertNotNull(input, "plugin.yml must be available as a test resource");
             YamlConfiguration descriptor = YamlConfiguration.loadConfiguration(
                     new InputStreamReader(input, StandardCharsets.UTF_8));
+            descriptor.options().pathSeparator('/');
             ConfigurationSection permissions = descriptor.getConfigurationSection("permissions");
             assertNotNull(permissions, "plugin.yml must declare its permission catalogue");
 
@@ -34,9 +35,10 @@ class CapabilityPermissionCoverageTest {
                         "Declared permission has no named capability mapping: " + permission);
             }
 
-            ConfigurationSection moderatorChildren =
-                    permissions.getConfigurationSection("platinum.moderator.children");
-            assertNotNull(moderatorChildren, "Moderator role must remain an explicit composite permission");
+            ConfigurationSection moderatorRole = permissions.getConfigurationSection("platinum.moderator");
+            assertNotNull(moderatorRole, "Moderator role must remain an explicit composite permission");
+            ConfigurationSection moderatorChildren = moderatorRole.getConfigurationSection("children");
+            assertNotNull(moderatorChildren, "Moderator role must declare child permissions");
             for (String child : moderatorChildren.getKeys(false)) {
                 assertTrue(mapped.contains(child),
                         "Moderator child permission has no named capability mapping: " + child);
