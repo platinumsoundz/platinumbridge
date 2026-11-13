@@ -34,12 +34,12 @@ The source currently targets the Paper 26.1.2 API generation and Java 25. This i
 | Client route | Current source capability | Release status |
 |---|---|---|
 | Java client | Normal Paper player/inventory/event paths are implemented | **Unverified** — no current client acceptance |
-| Bedrock via Geyser/Floodgate | Optional identity-provider extension point exists; no built-in Geyser/Floodgate adapter is registered by the standalone platform module | **UNKNOWN / unverified** |
-| Platform identity | `ClientPlatformService` returns `UNKNOWN` when no provider is installed, and isolates provider failures | Safe fallback exists; no real provider acceptance |
+| Bedrock via Geyser/Floodgate | Internal identity-provider interface/service exists; no external service-discovery contract or built-in Geyser/Floodgate adapter is registered by the standalone platform module | **UNKNOWN / unverified** |
+| Platform identity | `ClientPlatformService` returns `UNKNOWN` when no provider is installed, and isolates provider failures | Safe fallback exists; no external provider registration/acceptance |
 | Java/Bedrock content references | Canonical content definitions can store separate Java and Bedrock asset references | Metadata only; pack delivery, mapping and rendering are unverified |
 | Bedrock UI/input parity | No claim of identical inventory UI, input, resource-pack or control behaviour | **Unverified** |
 
-The plugin descriptor does not declare Geyser or Floodgate as hard dependencies. A Java server behind a proxy must not infer Bedrock identity from names or prefixes. Until a compatible provider is installed and tested, platform-specific features must use the safe `UNKNOWN` path.
+The plugin descriptor does not declare Geyser or Floodgate as hard dependencies. A Java server behind a proxy must not infer Bedrock identity from names or prefixes. Until a compatible provider is integrated and tested through an approved extension route, platform-specific features must use the safe `UNKNOWN` path.
 
 ## Required release evidence
 
