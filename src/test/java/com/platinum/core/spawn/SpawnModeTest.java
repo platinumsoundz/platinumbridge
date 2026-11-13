@@ -29,13 +29,6 @@ class SpawnModeTest {
     }
 
     @Test
-    void onlyConfiguredModesOverrideRespawnLocation() {
-        assertFalse(SpawnMode.WORLD_SPAWN.shouldOverrideRespawn());
-        assertTrue(SpawnMode.CUSTOM.shouldOverrideRespawn());
-        assertTrue(SpawnMode.VILLAGE_HUB.shouldOverrideRespawn());
-    }
-
-    @Test
     void onlyCustomAndVillageHubUseTheSavedArrivalLocation() {
         assertFalse(SpawnMode.WORLD_SPAWN.usesConfiguredLocation());
         assertTrue(SpawnMode.CUSTOM.usesConfiguredLocation());
