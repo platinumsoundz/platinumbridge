@@ -158,8 +158,8 @@ core:
   gathering:
     # Vein mining is deliberate (sneaking); tree felling works naturally with an axe.
     require-sneak: true
-    maximum-chain-blocks: 128
-    maximum-radius: 12
+    maximum-chain-blocks: 8
+    maximum-radius: 4
     safe-vein-mining:
       enabled: true
       require-sneak: true
@@ -173,10 +173,6 @@ core:
       maximum-falling-visuals: 32
       minimum-leaf-contacts: 5
       auto-replant: true
-  shop:
-    catalogue:
-      # Products left in the generic "misc" category are sorted by material type.
-      auto-categorize-misc: true
   equipment:
     mastery:
       enabled: true
@@ -376,6 +372,8 @@ core:
     mob-tracker:
       enabled: true
     action-bars:
+      enabled: true
+    titles:
       enabled: true
   movement:
     enabled: true
@@ -764,6 +762,8 @@ core:
       player-range: 16
       spawn-range: 4
     catalogue:
+      # Products left in the generic "misc" category are sorted by material type.
+      auto-categorize-misc: true
       # Explicit products above always override generated prices. Missing player-obtainable
       # vanilla items are added automatically and grouped into the existing eight shop tabs.
       auto-include-vanilla-items: true
