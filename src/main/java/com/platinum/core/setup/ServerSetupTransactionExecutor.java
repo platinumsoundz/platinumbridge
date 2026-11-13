@@ -179,7 +179,7 @@ public final class ServerSetupTransactionExecutor {
                             },
                             () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
 
-            if (recovery.recovered()) {
+            if (recovery.fullyRecovered()) {
                 state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
                         "Original exact bytes and original runtime snapshot were restored and verified.",
                         backupFile, backup);
