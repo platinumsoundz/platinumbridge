@@ -71,7 +71,7 @@ public final class TombstoneService implements Listener {
 
     public record Summary(UUID id, UUID owner, long createdAt, String cause,
                           String worldName, int x, int y, int z, int itemStacks,
-                          boolean claimPending) { }
+                          boolean claimPending, UUID pendingActor) { }
 
     private static final class Tombstone {
         private final UUID id;
