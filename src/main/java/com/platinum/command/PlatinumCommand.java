@@ -2112,7 +2112,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_YELLOW
                     + "Usage: /platinum setup <owner|preview <profile> [spawn-mode] [respawn-mode]|approvals|journal|reconcile|review <profile> <spawn-mode> <respawn-mode>|approve <profile> <spawn-mode> <respawn-mode> <setting-path>|apply <profile> <spawn-mode> <respawn-mode>>");
             sender.sendMessage(LEGACY_GRAY
-                    + "Profiles: survival, rpg, town-community, mini-games, custom.");
+                    + "Profiles: survival, rpg, town-community, mini-games, hardcore, prison, skyblock/oneblock, creative, custom.");
             sender.sendMessage(LEGACY_GRAY
                     + "Optional modes: WORLD_SPAWN|CUSTOM|VILLAGE_HUB and WORLD_DEFAULT|SERVER_SPAWN.");
             sender.sendMessage(LEGACY_GRAY + "/platinum setup owner - check configured owner identity.");
@@ -2128,7 +2128,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
 
         if (!ServerSetupProfile.isRecognizedInput(args[2])) {
-            sender.sendMessage(LEGACY_RED + "Unknown setup profile. Choose survival, rpg, town-community, mini-games or custom.");
+            sender.sendMessage(LEGACY_RED + "Unknown setup profile. Choose survival, rpg, town-community, mini-games, hardcore, prison, skyblock/oneblock, creative or custom.");
             return;
         }
 
