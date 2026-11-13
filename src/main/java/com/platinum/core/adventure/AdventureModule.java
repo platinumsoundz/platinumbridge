@@ -957,6 +957,75 @@ public final class AdventureModule implements PlatinumModule, Listener {
     }
 
 
+
+    /**
+     * Sends one active owner-bound companion after the hostile mob currently
+     * targeted by its owner. The ray is line-of-sight bounded and respects
+     * spawn-village safe areas and property claims.
+     */
+    public boolean commandCompanionAttack(Player owner, UUID instanceId) {
+        if (owner == null || instanceId == null || !enabled("pets.enabled")) return false;
+        try {
+            PlayerProfile ownerProfile = profile(owner);
+            var record = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+            if (record == null || !CompanionRoster.State.ACTIVE.name().equalsIgnoreCase(
+                    record.metadata().getOrDefault(CompanionRoster.STATE, ""))) return false;
+            String rawEntity = record.metadata().get(CompanionRoster.ENTITY_UUID);
+            if (rawEntity == null) return false;
+            Entity companionEntity = plugin.getServer().getEntity(UUID.fromString(rawEntity));
+            if (!(companionEntity instanceof Tameable tameable)
+                    || !(companionEntity instanceof org.bukkit.entity.Mob companionMob)
+                    || !tameable.isValid() || tameable.isDead()
+                    || !restoreCompanionMarker(tameable)
+                    || !owner.getUniqueId().toString().equals(
+                            tameable.getPersistentDataContainer().get(petOwnerKey, PersistentDataType.STRING))
+                    || !instanceId.toString().equals(
+                            tameable.getPersistentDataContainer().get(petInstanceKey, PersistentDataType.STRING))
+                    || !owner.getWorld().equals(tameable.getWorld())
+                    || tameable.getLocation().distanceSquared(owner.getLocation()) > 24.0D * 24.0D) {
+                return false;
+            }
+
+            Location eye = owner.getEyeLocation();
+            var hit = owner.getWorld().rayTraceEntities(eye, eye.getDirection(), 16.0D, 0.35D,
+                    candidate -> candidate instanceof Monster monster && monster.isValid()
+                            && !monster.isDead() && candidate.getWorld().equals(owner.getWorld()));
+            if (hit == null || !(hit.getHitEntity() instanceof Monster target)
+                    || !owner.hasLineOfSight(target) || !mayCompanionAttackTarget(owner, target)) {
+                return false;
+            }
+            companionMob.setTarget(target);
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion attack command was blocked safely: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    private boolean mayCompanionAttackTarget(Player owner, Monster target) {
+        if (owner == null || target == null || !target.isValid() || target.isDead()
+                || !owner.getWorld().equals(target.getWorld())) return false;
+        if (plugin.getConfig().getBoolean("core.modules.spawn-village.enabled", true)
+                && plugin.getConfig().getBoolean("core.spawn-village.enabled", true)) {
+            try {
+                var bounds = plugin.getSpawnVillageModule().service().bounds();
+                if (bounds != null && bounds.contains(target.getLocation())) return false;
+            } catch (RuntimeException unavailable) {
+                return false;
+            }
+        }
+        if (plugin.getConfig().getBoolean("core.properties.enabled", true)) {
+            try {
+                if (plugin.getPropertyModule() == null
+                        || !plugin.getPropertyModule().service()
+                        .mayCompanionDamage(owner.getUniqueId(), target.getLocation())) return false;
+            } catch (RuntimeException unavailable) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public boolean setCompanionStance(Player player, UUID instanceId, CompanionStance stance) {
         if (player == null || instanceId == null || stance == null || !enabled("pets.enabled")) return false;
         PlayerProfile ownerProfile = null;
