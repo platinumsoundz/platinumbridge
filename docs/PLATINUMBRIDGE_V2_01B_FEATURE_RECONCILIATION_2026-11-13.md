@@ -27,7 +27,7 @@ This is a **first reconciliation pass, not V2-01B completion**. The 30 module-fa
 8. **Forge tier overflow corrected.** `ForgeUpgradeDefinition` now rejects `Integer.MAX_VALUE` as a source tier before the `+1` transition can overflow into a negative target tier. The missing boundary test from the default branch was restored and expanded to cover negative currency/XP and empty ingredients.
 9. **Player-facing XP currency clarified.** Vehicle race rewards now explicitly say "vanilla Minecraft XP" so they are not confused with Platinum XP or skill XP.
 10. **Paper packaging cleanup.** Removed the unused Forge `META-INF/mods.toml` template from the Paper plugin resources. The tracked generated `.gradle/` and `build/` outputs are not present on the current working line; `.gitignore` excludes them.
-11. **Excluded 5 Sleeves player routes removed from the central menu.** Removed the player-facing Sleeve Collection category, Sleeve loadout screen/actions, profile Sleeve counters, and developer-menu Sleeve prototype grant. Removed the corresponding category availability branch and updated its source test. The Sleeve module, prototype implementation, IDs and persisted profile fields remain preserved but are no longer exposed through the universal player menu. This is a UI-route cleanup only; no player data migration or deletion was made.
+11. **Excluded 5 Sleeves player and command routes removed.** Removed the player-facing Sleeve Collection category, Sleeve loadout screen/actions, profile Sleeve counters, developer-menu prototype grant, and `/platinum sleeves` developer command/status/give route. Removed the corresponding category availability branch and updated its source test. The Sleeve module, prototype implementation, IDs and persisted profile fields remain preserved but are no longer exposed through the universal menu or command surface. This is a route cleanup only; no player data migration or deletion was made.
 
 All source changes above are committed to the existing working line. Authored tests remain unrun.
 
@@ -156,6 +156,7 @@ The active menu source no longer exposes the held 5 Sleeves prototype through pl
 
 Changed source/test files:
 - `src/main/java/com/platinum/menu/PlatinumMenu.java`
+- `src/main/java/com/platinum/command/PlatinumCommand.java`
 - `src/main/java/com/platinum/menu/CategoryMenuAvailability.java`
 - `src/test/java/com/platinum/menu/CategoryMenuAvailabilityTest.java`
 
