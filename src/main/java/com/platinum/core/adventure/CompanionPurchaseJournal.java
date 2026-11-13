@@ -53,6 +53,12 @@ public final class CompanionPurchaseJournal {
                 }
                 records.clear();
                 try {
+                    Path corrupt = file.resolveSibling(file.getFileName() + ".corrupt");
+                    if (Files.exists(corrupt, LinkOption.NOFOLLOW_LINKS)) {
+                        if (!safeRegularFile(corrupt)) throw new IOException("Corrupt journal preservation path is unsafe.");
+                        corrupt = file.resolveSibling(file.getFileName() + ".corrupt." + System.currentTimeMillis());
+                    }
+                    Files.move(file, corrupt, StandardCopyOption.ATOMIC_MOVE);
                     load(backup);
                     persist(records);
                 } catch (IOException backupFailure) {
