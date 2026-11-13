@@ -196,8 +196,8 @@ public final class PopulationLoadedEntityIndex implements Listener {
             if (current != null && current.isValid()) {
                 int x = current.getLocation().getBlockX() >> 4;
                 int z = current.getLocation().getBlockZ() >> 4;
-                if (x != chunk.getX() || z != chunk.getZ()) {
-                    ChunkKey currentKey = key(current.getWorld(), x, z);
+                ChunkKey currentKey = key(current.getWorld(), x, z);
+                if (!currentKey.equals(key)) {
                     if (current.getWorld().isChunkLoaded(x, z)) {
                         entityChunks.put(id, currentKey);
                         byChunk.computeIfAbsent(currentKey, ignored -> new HashSet<>()).add(id);
