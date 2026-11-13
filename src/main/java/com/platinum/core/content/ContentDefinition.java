@@ -24,6 +24,8 @@ public record ContentDefinition(
         Map<String, Double> attributes,
         Map<String, String> extensionReferences
 ) {
+    public static final int CURRENT_SCHEMA_VERSION = 2;
+
     /** Backwards-compatible constructor for content that has not yet received full metadata. */
     public ContentDefinition(ContentId id, ContentKind kind, int schemaVersion,
                              Map<String, String> assetReferences) {
@@ -33,7 +35,9 @@ public record ContentDefinition(
     public ContentDefinition {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(kind, "kind");
-        if (schemaVersion < 1) throw new IllegalArgumentException("schemaVersion must be positive");
+        if (schemaVersion < 1 || schemaVersion > CURRENT_SCHEMA_VERSION) {
+            throw new IllegalArgumentException("Unsupported content schema version: " + schemaVersion);
+        }
         displayName = Objects.requireNonNull(displayName, "displayName").trim();
 
         assetReferences = Map.copyOf(new TreeMap<>(
