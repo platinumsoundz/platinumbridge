@@ -86,8 +86,8 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-01 | Plugin identity, PDC namespace and data-folder compatibility | **Complete (unverified)** | CMD-01; V2-04G |
 | CORE-02 | Death-recovery source review and acceptance documentation | **Source/spec complete; runtime acceptance pending** | ER-01–ER-05; V2-03D |
 | CORE-03 | Module listener/task/service ownership, startup rollback and shutdown | **Complete (unverified)** | V2-02C3 |
-| CORE-04 | Stable feature IDs, independent gates, dependency/readiness reasons | **Foundation present and reviewed** | V2-02D |
-| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Audit storage hardened; full store matrix open** | V2-03D |
+| CORE-04 | Stable feature IDs, independent gates, dependency/readiness reasons | **Foundation present and reviewed; no new batch required** | V2-02D |
+| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Audit storage hardened; full store matrix open; next core readiness slice** | V2-03D |
 | CORE-06 | Command/menu/listener/service permission and capability matrix | **Partial; cross-reference pass open** | V2-04G |
 | CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Foundation present and reviewed** | V2-04E2 |
 | CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **Inventory safety foundation present; polish open** | V2-06C3, V2-06D2, V2-06E2 |
@@ -170,3 +170,13 @@ The [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) document co
 - Do not connect to, install on, configure or otherwise change MineKeep or any live server.
 - Do not merge, deploy, release, migrate live data or alter player/world data.
 - Mark source work **Implemented (unverified)** until the separate verification gate is completed.
+
+## 9. Branch reconciliation and tombstone audit — 2026-11-13
+
+- Active development remains on `feature/standalone-core`; no additional working branches are to be created. `master` is retained as a legacy/reference line and is not the active development target.
+- Live comparison found the branches diverged from a common base: `feature/standalone-core` is 552 commits ahead and 35 behind `master` at the audit snapshot. These are commit-history counts, not a feature-completion percentage.
+- The master-only file differences are the separate `core/tombstone` persistence/journal/placement/marker foundation and its progress note. The active branch already has the integrated player-facing `TombstoneService` (death capture, menus, item claims, commands, owner/public timing, permanent retention and manual-review locks), so the separate foundation must not be wholesale copied or registered as a duplicate service.
+- The master-only foundation did reveal two concrete hardening gaps in the integrated service. Both have now been selectively addressed on this branch: malformed marker PDC values remain protected based on marker-key presence, and tombstone file replacement now fails closed if an atomic move is unsupported instead of falling back to a non-atomic replacement.
+- The active service still differs in architecture and limits from the unused foundation (per-record files, 2,000-record cap, 45-stack capture bound, 2 MiB per-file bound). Do not increase limits or replace storage format without a separate migration/compatibility design. Existing tombstone data must remain readable.
+- The feature branch's `CORE-04` feature registry/readiness foundation is already present and reviewed. Do not repeat CORE-04 implementation. The next broad readiness slice is CORE-05 store-by-store persistence/recovery reconciliation, after the focused repository cleanup audit is closed.
+- No merge, branch deletion/rename, build, test, CI, deployment, release, server or player/world-data operation was performed. Source changes are unverified.
