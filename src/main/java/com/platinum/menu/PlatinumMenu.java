@@ -2534,7 +2534,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Owned content definitions: " + profile.ownedContent().size(),
                 "Unique owned content instances: " + profile.contentInstances().size(),
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None")));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         inventory.setItem(26, button(Material.COMPARATOR,
                 legacy(NamedTextColor.AQUA, "") + "Profile & Privacy Settings",
                 "Choose whether a future public profile can show your details.",
