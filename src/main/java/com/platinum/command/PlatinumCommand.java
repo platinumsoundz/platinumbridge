@@ -68,6 +68,18 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && "companions".equalsIgnoreCase(args[0])) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(LEGACY_YELLOW + "Open the companion catalogue in-game with /platinum companions.");
+                return true;
+            }
+            if (plugin.getAdventureModule() == null) {
+                player.sendMessage(LEGACY_RED + "The companion service is unavailable.");
+                return true;
+            }
+            plugin.getAdventureModule().openCompanionCatalogue(player);
+            return true;
+        }
         if (args.length > 0 && "debug".equalsIgnoreCase(args[0])) {
             handleDebug(sender, args);
             return true;
