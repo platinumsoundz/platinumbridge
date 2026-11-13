@@ -24,6 +24,7 @@ public final class AerialTraversalModule implements PlatinumModule, Listener {
     private final Map<UUID, Long> lastUpkeep = new HashMap<>();
     private Platinum plugin;
     private SurvivalModule survival;
+    private ModuleContext moduleContext;
 
     @Override public String id() { return "aerial-traversal"; }
     @Override public String displayName() { return "Aerial Traversal & Elytra"; }
@@ -32,10 +33,22 @@ public final class AerialTraversalModule implements PlatinumModule, Listener {
     }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "flight.core", "core.flight.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "flight.elytra-enhanced-control", "core.flight.elytra.enhanced-control",
+                        java.util.List.of("flight.core"), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         plugin = (Platinum) context.plugin();
         survival = plugin.getSurvivalModule();
-        context.registerListener(this);
+        if (context.isFeatureEnabled("flight.elytra-enhanced-control")) context.registerListener(this);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -43,8 +56,7 @@ public final class AerialTraversalModule implements PlatinumModule, Listener {
         Player player = event.getPlayer();
         if (!player.isGliding() || player.getGameMode() == GameMode.CREATIVE
                 || player.getGameMode() == GameMode.SPECTATOR
-                || !plugin.getConfig().getBoolean("core.flight.enabled", false)
-                || !plugin.getConfig().getBoolean("core.flight.elytra.enhanced-control", false)) return;
+                || moduleContext == null || !moduleContext.isFeatureEnabled("flight.elytra-enhanced-control")) return;
         long now = System.currentTimeMillis();
         long interval = Math.max(250L, plugin.getConfig().getLong(
                 "core.flight.elytra.stamina-interval-ms", 1000L));
@@ -68,5 +80,6 @@ public final class AerialTraversalModule implements PlatinumModule, Listener {
     @Override
     public void disable() {
         lastUpkeep.clear();
+        moduleContext = null;
     }
 }
