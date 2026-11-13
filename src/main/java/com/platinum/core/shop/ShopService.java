@@ -123,7 +123,8 @@ public final class ShopService implements Listener {
                 if (category.isEmpty()) category = "misc";
                 if (category.equals("misc")
                         && plugin.getConfig().getBoolean("core.shop.catalogue.auto-categorize-misc", true)) {
-                    String inferredCategory = ShopCatalogueDefaults.category(material);
+                    String inferredCategory = spawnerType.isEmpty()
+                            ? ShopCatalogueDefaults.category(material) : "spawners";
                     if (!inferredCategory.equals("misc")) category = inferredCategory;
                 }
                 if (!category.matches("[a-z0-9_-]{1,24}")) {
