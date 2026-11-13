@@ -179,7 +179,7 @@ public final class SpawnVillageService implements Listener {
     }
 
     public boolean enabled() {
-        return plugin.getConfig().getBoolean("core.spawn-village.enabled", true);
+        return featureEnabled("spawn-village.core");
     }
 
     public Bounds bounds() {
@@ -881,4 +881,9 @@ public final class SpawnVillageService implements Listener {
             if(plugin.getAuditModule()!=null) plugin.getAuditModule().audit().record(actor.getName(),actor.getUniqueId(),action,target,outcome,details);
         } catch(RuntimeException ignored) { plugin.getLogger().warning("Spawn-village audit service unavailable for "+action); }
     }
+    private boolean featureEnabled(String featureId) {
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
