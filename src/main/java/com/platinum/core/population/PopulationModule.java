@@ -429,7 +429,7 @@ public final class PopulationModule implements PlatinumModule {
                 && !featureFlags.isFeatureEnabled("combat")
                 && !featureFlags.isFeatureEnabled("respawning")
                 && !featureFlags.isFeatureEnabled("spawning"))) return;
-        loadedEntityIndex.indexQueuedChunks(4);
+        loadedEntityIndex.indexQueuedChunks(Math.min(64, runtimeLimits.maximumUpdatesPerTick()));
         java.util.List<org.bukkit.entity.Mannequin> loaded = loadedEntityIndex.snapshot();
         long tick = org.bukkit.Bukkit.getCurrentTick();
         if (featureFlags.isFeatureEnabled("roaming")) {
