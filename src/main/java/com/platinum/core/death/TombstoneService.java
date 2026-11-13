@@ -461,7 +461,13 @@ public final class TombstoneService implements Listener {
         }
     }
 
-    private boolean isMarker(Block block) { return markerId(block) != null; }
+    private boolean isMarker(Block block) {
+        // A malformed marker UUID must still protect the block. Treat marker-key
+        // presence as authoritative for protection; UUID parsing is only needed
+        // when resolving a tombstone for interaction or cleanup.
+        if (!(block.getState() instanceof TileState tile)) return false;
+        return tile.getPersistentDataContainer().has(markerKey, PersistentDataType.STRING);
+    }
     private UUID markerId(Block block) {
         if (!(block.getState() instanceof TileState tile)) return null;
         String raw = tile.getPersistentDataContainer().get(markerKey, PersistentDataType.STRING);
@@ -667,9 +673,11 @@ public final class TombstoneService implements Listener {
             // If the primary is corrupt but a backup exists, preserve that
             // last-known-good backup while replacing the damaged primary.
         }
-        try { Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
-        catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        try {
+            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+            Files.deleteIfExists(temp);
+            throw new IOException("Atomic tombstone replacement is unavailable; refusing a non-atomic save.", unsupported);
         }
     }
 
