@@ -41,13 +41,28 @@ public final class PopulationRespawnPlanner {
 
     private static boolean hasNearbyPlayer(Location location) {
         World world = location.getWorld();
-        return world.getNearbyEntities(location, 8.0D, 4.0D, 8.0D,
-                entity -> entity instanceof Player).size() > 0;
+        if (!allChunksLoaded(world, location, 8.0D)) return true;
+        return !world.getNearbyEntities(location, 8.0D, 4.0D, 8.0D,
+                entity -> entity instanceof Player).isEmpty();
     }
 
     private static boolean hasCrowdingLivingEntity(Location location) {
         World world = location.getWorld();
-        return world.getNearbyEntities(location, 1.5D, 2.0D, 1.5D,
-                entity -> entity instanceof LivingEntity).size() > 0;
+        if (!allChunksLoaded(world, location, 1.5D)) return true;
+        return !world.getNearbyEntities(location, 1.5D, 2.0D, 1.5D,
+                entity -> entity instanceof LivingEntity).isEmpty();
+    }
+
+    private static boolean allChunksLoaded(World world, Location center, double radius) {
+        int minX = (int) Math.floor(center.getX() - radius) >> 4;
+        int maxX = (int) Math.floor(center.getX() + radius) >> 4;
+        int minZ = (int) Math.floor(center.getZ() - radius) >> 4;
+        int maxZ = (int) Math.floor(center.getZ() + radius) >> 4;
+        for (int chunkX = minX; chunkX <= maxX; chunkX++) {
+            for (int chunkZ = minZ; chunkZ <= maxZ; chunkZ++) {
+                if (!world.isChunkLoaded(chunkX, chunkZ)) return false;
+            }
+        }
+        return true;
     }
 }
