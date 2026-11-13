@@ -89,7 +89,7 @@ public final class PopulationInteractionMenu implements Listener {
                 actor.equals(player.getUniqueId()) && player.hasPermission(permission));
         NamedTextColor color = switch (result.status()) {
             case SUCCESS -> NamedTextColor.GREEN;
-            case DENIED -> NamedTextColor.YELLOW;
+            case DENIED, UNAVAILABLE -> NamedTextColor.YELLOW;
             case FAILED -> NamedTextColor.RED;
         };
         player.sendMessage(Component.text(result.message(), color));
@@ -112,25 +112,20 @@ public final class PopulationInteractionMenu implements Listener {
             return;
         }
         ActionHolder holder = new ActionHolder(player.getUniqueId(), identity.npcId(), identity, runtimeEntityId);
-        Inventory inventory = Bukkit.createInventory(holder, 27,
+        Inventory inventory = Bukkit.createInventory(holder, 54,
                 Component.text(identity.displayName() + " • Services"));
         holder.inventory = inventory;
-        Material[] icons = {Material.BOOK, Material.MAP, Material.COMPASS, Material.ENDER_EYE,
-                Material.WOLF_SPAWN_EGG, Material.SADDLE};
-        int[] slots = {10, 11, 12, 13, 14, 15};
-        int count = Math.min(available.size(), slots.length);
+        int count = Math.min(available.size(), inventory.getSize());
         for (int index = 0; index < count; index++) {
             var action = available.get(index);
-            ItemStack item = new ItemStack(icons[index]);
+            ItemStack item = new ItemStack(iconFor(action.getKey()));
             ItemMeta meta = item.getItemMeta();
             meta.displayName(Component.text(displayName(action.getKey()), NamedTextColor.GOLD));
-            String description = action.getKey().startsWith("companion.recruit.")
-                    ? "Recruit a companion into your stable" : "Read-only guide service";
-            meta.lore(List.of(Component.text(description, NamedTextColor.GRAY),
+            meta.lore(List.of(Component.text(description(action.getKey()), NamedTextColor.GRAY),
                     Component.text("Click to continue", NamedTextColor.YELLOW)));
             meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, action.getKey());
             item.setItemMeta(meta);
-            inventory.setItem(slots[index], item);
+            inventory.setItem(index, item);
         }
         player.openInventory(inventory);
     }
@@ -144,6 +139,29 @@ public final class PopulationInteractionMenu implements Listener {
         return identity;
     }
 
+    private static Material iconFor(String actionId) {
+        if (actionId.startsWith("quest.")) return Material.WRITABLE_BOOK;
+        if (actionId.startsWith("banker.")) return Material.EMERALD;
+        if (actionId.startsWith("companion.rescue.")) return Material.LEAD;
+        if (actionId.endsWith("wolf")) return Material.WOLF_SPAWN_EGG;
+        if (actionId.endsWith("horse")) return Material.SADDLE;
+        if (actionId.endsWith("cat")) return Material.CAT_SPAWN_EGG;
+        if (actionId.endsWith("parrot")) return Material.PARROT_SPAWN_EGG;
+        if (actionId.equals("guide.exploration")) return Material.COMPASS;
+        if (actionId.equals("guide.dungeons")) return Material.ENDER_EYE;
+        return Material.BOOK;
+    }
+
+    private static String description(String actionId) {
+        if (actionId.equals("quest.board")) return "View available and active quests";
+        if (actionId.startsWith("quest.accept.")) return "Accept this quest to track its objective";
+        if (actionId.equals("banker.balance")) return "View your Platinum balance; no money is moved";
+        if (actionId.startsWith("companion.rescue.begin.")) return "Open a time-limited rescue after the protector quest";
+        if (actionId.startsWith("companion.rescue.claim.")) return "Claim your active rescue into your stable";
+        if (actionId.startsWith("companion.recruit.")) return "Recruit a companion into your stable";
+        return "Read-only guide service";
+    }
+
     private static String displayName(String actionId) {
         String suffix = actionId.substring(actionId.lastIndexOf('.') + 1);
         return switch (suffix) {
@@ -151,8 +169,20 @@ public final class PopulationInteractionMenu implements Listener {
             case "quests" -> "Quest Guidance";
             case "exploration" -> "Exploration Tips";
             case "dungeons" -> "Expedition Guidance";
-            default -> actionId.endsWith("wolf") ? "Recruit Wolf"
-                    : actionId.endsWith("horse") ? "Recruit Horse" : suffix.replace('-', ' ');
+            case "board" -> "Quest Board";
+            case "balance" -> "Bank Balance";
+            case "begin" -> "Begin Rescue";
+            case "claim" -> "Claim Rescue";
+            default -> {
+                if (actionId.startsWith("quest.accept.")) {
+                    yield "Accept " + suffix.replace('_', ' ');
+                }
+                String family = actionId.substring(actionId.lastIndexOf('.') + 1);
+                if (actionId.startsWith("companion.rescue.begin.")) yield "Begin " + family + " Rescue";
+                if (actionId.startsWith("companion.rescue.claim.")) yield "Claim " + family + " Rescue";
+                yield actionId.endsWith("wolf") ? "Recruit Wolf"
+                        : actionId.endsWith("horse") ? "Recruit Horse" : suffix.replace('-', ' ');
+            }
         };
     }
 
