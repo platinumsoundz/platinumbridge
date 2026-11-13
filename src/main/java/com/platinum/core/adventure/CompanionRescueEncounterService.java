@@ -40,7 +40,9 @@ public final class CompanionRescueEncounterService {
                                                    String catalogueId, long nowEpochMillis,
                                                    long lifetimeMillis) {
         Objects.requireNonNull(ownerId, "ownerId");
-        if (nowEpochMillis < 1L || lifetimeMillis < 1L || lifetimeMillis > MAX_LIFETIME_MILLIS) {
+        if (encounterId == null || !encounterId.matches("[A-Za-z0-9._:-]{1,48}")
+                || catalogueId == null || nowEpochMillis < 1L
+                || lifetimeMillis < 1L || lifetimeMillis > MAX_LIFETIME_MILLIS) {
             return Optional.empty();
         }
         CompanionCatalogueEntry entry = CompanionCatalogue.find(catalogueId).orElse(null);
