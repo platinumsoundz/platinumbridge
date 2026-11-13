@@ -89,7 +89,12 @@ public final class PopulationModule implements PlatinumModule {
                 entityAdapter, tickBudget, PopulationGatheringCoordinator.MAX_CANDIDATES_PER_NPC);
         actionRegistry = new PopulationActionRegistry();
         PopulationBuiltInActions.registerGuideActions(actionRegistry);
-        PopulationBuiltInActions.registerRecruitmentActions(actionRegistry, plugin);
+        PopulationBuiltInActions.registerQuestActions(actionRegistry, plugin);
+        PopulationBuiltInActions.registerEconomyActions(actionRegistry, plugin);
+        if (featureFlags.isFeatureEnabled("companions")) {
+            PopulationBuiltInActions.registerRecruitmentActions(actionRegistry, plugin);
+            PopulationBuiltInActions.registerRescueActions(actionRegistry, plugin);
+        }
         actionRegistry.freeze();
         if (featureFlags.isFeatureEnabled("interactions")) {
             interactionMenu = new PopulationInteractionMenu(plugin, this, directory, entityAdapter, actionRegistry);
