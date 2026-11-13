@@ -3439,6 +3439,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "merchant" -> Material.EMERALD;
             case "explorer" -> Material.COMPASS;
             case "forager" -> Material.OAK_SAPLING;
+            case "woodcutter" -> Material.OAK_LOG;
             case "enchanting" -> Material.ENCHANTING_TABLE;
             default -> Material.EXPERIENCE_BOTTLE;
         };
