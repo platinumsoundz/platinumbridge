@@ -11,6 +11,10 @@ public enum ServerSetupProfile {
     RPG,
     TOWN_COMMUNITY,
     MINIGAMES,
+    HARDCORE,
+    PRISON,
+    SKYBLOCK,
+    CREATIVE,
     CUSTOM;
 
     public static ServerSetupProfile fromInput(String raw) {
@@ -20,6 +24,10 @@ public enum ServerSetupProfile {
             case "RPG" -> RPG;
             case "TOWN", "COMMUNITY", "TOWN_COMMUNITY", "TOWN_AND_COMMUNITY" -> TOWN_COMMUNITY;
             case "MINIGAME", "MINIGAMES", "MINI_GAME", "MINI_GAMES" -> MINIGAMES;
+            case "HARDCORE" -> HARDCORE;
+            case "PRISON" -> PRISON;
+            case "SKYBLOCK", "SKY_BLOCK", "ONEBLOCK", "ONE_BLOCK", "SKYBLOCK_ONEBLOCK" -> SKYBLOCK;
+            case "CREATIVE" -> CREATIVE;
             case "CUSTOM" -> CUSTOM;
             default -> CUSTOM;
         };
@@ -31,7 +39,8 @@ public enum ServerSetupProfile {
         return switch (normalize(raw)) {
             case "SURVIVAL", "RPG", "TOWN", "COMMUNITY", "TOWN_COMMUNITY",
                     "TOWN_AND_COMMUNITY", "MINIGAME", "MINIGAMES", "MINI_GAME",
-                    "MINI_GAMES", "CUSTOM" -> true;
+                    "MINI_GAMES", "HARDCORE", "PRISON", "SKYBLOCK", "SKY_BLOCK",
+                    "ONEBLOCK", "ONE_BLOCK", "SKYBLOCK_ONEBLOCK", "CREATIVE", "CUSTOM" -> true;
             default -> false;
         };
     }
@@ -51,6 +60,10 @@ public enum ServerSetupProfile {
             case RPG -> "RPG";
             case TOWN_COMMUNITY -> "Town & Community";
             case MINIGAMES -> "Minigames";
+            case HARDCORE -> "Hardcore";
+            case PRISON -> "Prison";
+            case SKYBLOCK -> "Skyblock / OneBlock";
+            case CREATIVE -> "Creative";
             case CUSTOM -> "Custom";
         };
     }
