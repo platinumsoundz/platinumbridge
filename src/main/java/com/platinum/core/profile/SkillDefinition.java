@@ -1,0 +1,103 @@
+package com.platinum.core.profile;
+
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
+
+/** Immutable, versionable metadata and progression rules for one native skill. */
+public record SkillDefinition(
+        String id,
+        String displayName,
+        Category category,
+        long baseXpPerLevel,
+        long incrementPerLevel,
+        int maximumLevel,
+        Set<String> linkedAttributes,
+        Set<String> rewardSourceIds) {
+
+    public enum Category { COMBAT, GATHERING, CRAFTING, MOVEMENT, GENERAL }
+
+    public SkillDefinition {
+        id = normalizeId(id);
+        displayName = requireText(displayName, "displayName");
+        if (displayName.length() > 64) throw new IllegalArgumentException("Skill display name exceeds 64 characters.");
+        category = Objects.requireNonNull(category, "category");
+        if (baseXpPerLevel < 1 || incrementPerLevel < 0 || maximumLevel < 1) {
+            throw new IllegalArgumentException("Invalid per-skill XP curve.");
+        }
+        linkedAttributes = immutableIds(linkedAttributes, "linkedAttributes");
+        rewardSourceIds = immutableIds(rewardSourceIds, "rewardSourceIds");
+    }
+
+    public static SkillDefinition defaults(String rawId, long baseXp, long increment, int maximumLevel) {
+        String id = normalizeId(rawId);
+        Category category = switch (id) {
+            case "archery", "fighting", "defense" -> Category.COMBAT;
+            case "farming", "foraging", "mining", "fishing", "excavation" -> Category.GATHERING;
+            case "alchemy", "enchanting" -> Category.CRAFTING;
+            case "agility" -> Category.MOVEMENT;
+            default -> Category.GENERAL;
+        };
+        Set<String> attributes = switch (id) {
+            case "archery", "fighting" -> Set.of("damage");
+            case "defense" -> Set.of("defence");
+            case "farming", "foraging", "fishing" -> Set.of("gathering_yield");
+            case "mining", "excavation" -> Set.of("mining_speed");
+            case "agility" -> Set.of("stamina");
+            default -> Set.of();
+        };
+        Set<String> rewards = switch (id) {
+            case "archery" -> Set.of("projectile.hit");
+            case "fighting" -> Set.of("mob-kill.hostile");
+            case "defense" -> Set.of("damage.defended");
+            case "farming" -> Set.of("block-break.farming");
+            case "foraging" -> Set.of("block-break.foraging");
+            case "mining" -> Set.of("block-break.mining");
+            case "fishing" -> Set.of("fishing.catch");
+            case "excavation" -> Set.of("block-break.excavation");
+            case "agility" -> Set.of("movement.milestone");
+            case "alchemy" -> Set.of("potion.brew");
+            case "enchanting" -> Set.of("item.enchant");
+            default -> Set.of();
+        };
+        return new SkillDefinition(id, titleCase(id), category, baseXp, increment, maximumLevel, attributes, rewards);
+    }
+
+    public static String normalizeId(String raw) {
+        String id = requireText(raw, "id").toLowerCase(Locale.ROOT);
+        if (!id.matches("[a-z0-9][a-z0-9_-]{0,31}")) {
+            throw new IllegalArgumentException("Invalid skill ID: " + raw);
+        }
+        return id;
+    }
+
+    private static Set<String> immutableIds(Set<String> values, String name) {
+        Objects.requireNonNull(values, name);
+        LinkedHashSet<String> copy = new LinkedHashSet<>();
+        for (String value : values) {
+            String id = requireText(value, name + " entry").toLowerCase(Locale.ROOT);
+            if (!id.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
+                throw new IllegalArgumentException("Invalid " + name + " entry: " + value);
+            }
+            copy.add(id);
+        }
+        return Set.copyOf(copy);
+    }
+
+    private static String titleCase(String id) {
+        String[] parts = id.split("[-_]");
+        StringBuilder result = new StringBuilder();
+        for (String part : parts) {
+            if (result.length() > 0) result.append(' ');
+            if (!part.isEmpty()) result.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        }
+        return result.toString();
+    }
+
+    private static String requireText(String value, String name) {
+        Objects.requireNonNull(value, name);
+        if (value.isBlank()) throw new IllegalArgumentException(name + " must not be blank.");
+        return value.trim();
+    }
+}
