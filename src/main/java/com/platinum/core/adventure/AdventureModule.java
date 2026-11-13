@@ -34,6 +34,7 @@ import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.inventory.EquipmentSlot;
 
@@ -62,6 +63,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private CompanionCatalogueMenu companionCatalogueMenu;
     private CompanionAcquisitionService companionAcquisitionService;
     private CompanionAcquisitionEvidenceAuthority companionEvidenceAuthority;
+    private CompanionMarketplaceService companionMarketplaceService;
 
     @Override public String id() { return "adventure"; }
     @Override public String displayName() { return "Adventure, Bestiary and Companions"; }
@@ -79,6 +81,14 @@ public final class AdventureModule implements PlatinumModule, Listener {
         companionEvidenceAuthority = new CompanionAcquisitionEvidenceAuthority(this::save);
         companionAcquisitionService = new CompanionAcquisitionService(
                 new ProfileCompanionAcquisitionVerifier(companionEvidenceAuthority::verify), this::save);
+        try {
+            companionMarketplaceService = new CompanionMarketplaceService(
+                    new CompanionPurchaseJournal(plugin), this::save);
+        } catch (IOException failure) {
+            companionMarketplaceService = null;
+            plugin.getLogger().severe("Companion marketplace disabled: purchase journal could not be opened safely: "
+                    + failure.getMessage());
+        }
         context.registerListener(companionCatalogueMenu);
         nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
         context.runTaskTimer(this::tickActivity, 1200L, 1200L);
@@ -93,6 +103,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         companionCatalogueMenu = null;
         companionAcquisitionService = null;
         companionEvidenceAuthority = null;
+        companionMarketplaceService = null;
     }
 
     // Wild creature taming remains vanilla behaviour and does not automatically
@@ -102,6 +113,56 @@ public final class AdventureModule implements PlatinumModule, Listener {
 
 
 
+
+
+    /** Returns the server-configured marketplace view of a catalogue entry. */
+    public CompanionCatalogueEntry marketplaceEntry(String catalogueId) {
+        CompanionCatalogueEntry base = CompanionCatalogue.find(catalogueId).orElse(null);
+        if (base == null) return null;
+        if (!plugin.getConfig().getBoolean("core.adventure.pets.marketplace.enabled", false)) {
+            return base.withMarketplacePrice(-1L);
+        }
+        long price = plugin.getConfig().getLong(
+                "core.adventure.pets.marketplace.prices." + base.catalogueId(), -1L);
+        if (price < 1L || price > 1_000_000_000L) return base.withMarketplacePrice(-1L);
+        return base.withMarketplacePrice(price);
+    }
+
+    public CompanionMarketplaceService.Result purchaseCompanion(Player player, String catalogueId) {
+        if (player == null || !enabled("pets.enabled") || companionMarketplaceService == null) {
+            return CompanionMarketplaceService.Result.MARKETPLACE_DISABLED;
+        }
+        CompanionCatalogueEntry entry = marketplaceEntry(catalogueId);
+        if (entry == null || !entry.marketplaceEnabled()) {
+            return CompanionMarketplaceService.Result.MARKETPLACE_DISABLED;
+        }
+        try {
+            if (plugin.getEconomyModule() == null) return CompanionMarketplaceService.Result.ECONOMY_UNAVAILABLE;
+            return companionMarketplaceService.purchase(profile(player), entry,
+                    plugin.getEconomyModule().service());
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion marketplace purchase requires reconciliation: "
+                    + failure.getMessage());
+            return CompanionMarketplaceService.Result.REVIEW_REQUIRED;
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onCompanionPurchaseRecovery(PlayerJoinEvent event) {
+        if (companionMarketplaceService == null || !enabled("pets.enabled")) return;
+        try {
+            if (plugin.getEconomyModule() == null) return;
+            int recovered = companionMarketplaceService.reconcile(
+                    profile(event.getPlayer()), plugin.getEconomyModule().service());
+            if (recovered > 0) {
+                event.getPlayer().sendMessage(Component.text(
+                        "Your companion marketplace purchase has been reconciled.", NamedTextColor.GREEN));
+            }
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion marketplace recovery deferred for "
+                    + event.getPlayer().getUniqueId() + ": " + failure.getMessage());
+        }
+    }
 
     /**
      * Records a trusted recruitment/rescue proof after a server-side handler has
