@@ -43,8 +43,6 @@ public final class CategoryMenuAvailability {
             case PLAYER -> {
                 if (slot == 12 && !state.moduleEnabled().test("character-build"))
                     yield "Character Build is currently unavailable.";
-                if (slot == 14 && !state.moduleEnabled().test("sleeves"))
-                    yield "Sleeve Collection is currently unavailable.";
                 if (slot == 16 && !state.moduleEnabled().test("survival"))
                     yield "Survival & Health is currently unavailable.";
                 yield null;
