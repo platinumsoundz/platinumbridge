@@ -42,6 +42,7 @@ public final class MovementAbilityModule implements PlatinumModule {
     private Platinum plugin;
     private AbilityService abilities;
     private SurvivalModule survival;
+    private ModuleContext moduleContext;
     private final Set<UUID> grantedDoubleJumpFlight = new HashSet<>();
     private final Map<UUID, String> traversalStates = new HashMap<>();
     private final Map<UUID, Long> wallRunUpkeep = new HashMap<>();
@@ -59,7 +60,22 @@ public final class MovementAbilityModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.core", "core.movement.enabled", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.freerunning", "core.movement.freerunning.enabled", java.util.List.of("movement.core"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.double-jump", "core.movement.freerunning.double-jump", java.util.List.of("movement.freerunning"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.air-dash", "core.movement.freerunning.air-dash", java.util.List.of("movement.freerunning"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.combat-roll", "core.movement.freerunning.combat-roll", java.util.List.of("movement.freerunning"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.sliding", "core.movement.freerunning.sliding", java.util.List.of("movement.freerunning"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.wall-jumping", "core.movement.freerunning.wall-jumping", java.util.List.of("movement.freerunning"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("movement.wall-running", "core.movement.freerunning.wall-running", java.util.List.of("movement.freerunning"), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         plugin = (Platinum) context.plugin();
         abilities = plugin.getAbilityModule().service();
         survival = plugin.getSurvivalModule();
@@ -85,7 +101,11 @@ public final class MovementAbilityModule implements PlatinumModule {
                 player -> isAirborne(player) && findWallNormal(player) != null,
                 this::wallJump);
 
-        context.registerListener(new MovementInputListener());
+        if (java.util.List.of("movement.double-jump", "movement.air-dash", "movement.combat-roll",
+                "movement.sliding", "movement.wall-jumping", "movement.wall-running")
+                .stream().anyMatch(context::isFeatureEnabled)) {
+            context.registerListener(new MovementInputListener());
+        }
         plugin.getLogger().info("[Movement] Freerunning ability registry ready; live feature gates are controlled by config.");
 
     }
@@ -108,17 +128,16 @@ public final class MovementAbilityModule implements PlatinumModule {
     }
 
     private boolean isAbilityEnabled(String id) {
-        if (!plugin.getConfig().getBoolean("core.movement.enabled", true)
-                || !plugin.getConfig().getBoolean("core.movement.freerunning.enabled", false)) return false;
-        String key = switch (id) {
-            case "double_jump" -> "double-jump";
-            case "air_dash" -> "air-dash";
-            case "combat_roll" -> "combat-roll";
-            case "floor_slide" -> "sliding";
-            case "wall_jump" -> "wall-jumping";
+        if (moduleContext == null || !moduleContext.isFeatureEnabled("movement.freerunning")) return false;
+        String featureId = switch (id) {
+            case "double_jump" -> "movement.double-jump";
+            case "air_dash" -> "movement.air-dash";
+            case "combat_roll" -> "movement.combat-roll";
+            case "floor_slide" -> "movement.sliding";
+            case "wall_jump" -> "movement.wall-jumping";
             default -> "";
         };
-        return !key.isEmpty() && plugin.getConfig().getBoolean("core.movement.freerunning." + key, false);
+        return !featureId.isEmpty() && moduleContext.isFeatureEnabled(featureId);
     }
 
     private boolean isSurvivalPlayer(Player player) {
