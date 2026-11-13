@@ -109,9 +109,9 @@ public final class AbilityService {
 
             ability.execute(player);
             if (ability.cooldownMillis() > 0) {
-                long duration = ability.cooldownMillis() * 1_000_000L;
+                long deadline = AbilityCooldownMath.deadlineAfter(activationTime, ability.cooldownMillis());
                 cooldowns.computeIfAbsent(player.getUniqueId(), ignored -> new LinkedHashMap<>())
-                        .put(ability.id(), activationTime + duration);
+                        .put(ability.id(), deadline);
             }
             Bukkit.getPluginManager().callEvent(
                     new PlatinumAbilityActivatedEvent(player, ability.id(), ability.cooldownMillis()));
@@ -130,7 +130,7 @@ public final class AbilityService {
         }
         long expiresAt = cooldowns.getOrDefault(player.getUniqueId(), Collections.emptyMap())
                 .getOrDefault(normalizeId(abilityId), 0L);
-        return Math.max(0L, (expiresAt - System.nanoTime()) / 1_000_000L);
+        return AbilityCooldownMath.remainingMillis(System.nanoTime(), expiresAt);
     }
 
     public void clearPlayer(UUID playerId) {
