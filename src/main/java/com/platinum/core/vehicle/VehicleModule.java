@@ -458,7 +458,7 @@ public final class VehicleModule implements PlatinumModule, Listener {
             save(player, profile);
             int reward = clamp(plugin.getConfig().getInt("core.vehicles.racing.reward-xp", 25), 1, 250);
             player.giveExp(reward);
-            player.sendMessage(Component.text("Race complete in " + formatTime(elapsed) + "! +" + reward + " XP", NamedTextColor.GOLD));
+            player.sendMessage(Component.text("Race complete in " + formatTime(elapsed) + "! +" + reward + " vanilla Minecraft XP", NamedTextColor.GOLD));
         } catch (RuntimeException failure) {
             if (profile != null) {
                 profile.setLongStatistic("adventure.racing.completed", oldCompleted);
