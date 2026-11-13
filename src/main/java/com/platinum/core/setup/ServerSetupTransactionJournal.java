@@ -70,6 +70,18 @@ public final class ServerSetupTransactionJournal {
                             throw new IOException("A prior setup transaction is not safely closed; journal replacement refused");
                         }
                     } else {
+                        if (!previous.ownerId().equals(record.ownerId())
+                                || !previous.planFingerprint().equals(record.planFingerprint())
+                                || !previous.snapshotFingerprint().equals(record.snapshotFingerprint())
+                                || !previous.originalSha256().equals(record.originalSha256())
+                                || !previous.candidateSha256().equals(record.candidateSha256())) {
+                            throw new IOException("Transaction identity and source/candidate digests are immutable");
+                        }
+                        if (!previous.backupFileName().isBlank()
+                                && (!previous.backupFileName().equals(record.backupFileName())
+                                || !previous.backupSha256().equals(record.backupSha256()))) {
+                            throw new IOException("Verified backup evidence cannot be replaced during a transaction");
+                        }
                         if (record.updatedAtEpochMillis() <= previous.updatedAtEpochMillis()) {
                             throw new IOException("Transaction journal timestamps must increase");
                         }
@@ -271,6 +283,9 @@ public final class ServerSetupTransactionJournal {
             if (backupFileName.length() > 255 || backupSha256.length() > 64
                     || backupFileName.isBlank() != backupSha256.isBlank()) {
                 throw new IllegalArgumentException("Journal backup evidence is incomplete or oversized");
+            }
+            if (ServerSetupTransactionJournal.backupRequired(phase) && backupFileName.isBlank()) {
+                throw new IllegalArgumentException("This journal phase requires verified backup evidence");
             }
             if (!backupSha256.isEmpty() && !backupSha256.matches("[a-f0-9]{64}")) {
                 throw new IllegalArgumentException("Journal backup digest is invalid");
