@@ -1270,8 +1270,6 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      * Explicit mode arguments are previewed only; this command never saves config.
      */
     private void handleSetupCommand(CommandSender sender, String[] args) {
-        if (!requireCapability(sender, "admin.config")) return;
-
         if (args.length == 2 && "owner".equalsIgnoreCase(args[1])) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(LEGACY_RED + "Owner identity checks must be performed by the owner in-game.");
@@ -1332,6 +1330,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             return;
         }
+
+        if (!"approve".equalsIgnoreCase(args.length > 1 ? args[1] : "")
+                && !requireCapability(sender, "admin.config")) return;
 
         if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
             sender.sendMessage(LEGACY_YELLOW
