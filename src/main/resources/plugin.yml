@@ -157,6 +157,9 @@ commands:
   menu:
     description: Opens the Platinum Core main menu.
     usage: /menu
+  population:
+    description: Manages Living Population NPCs and read-only diagnostics.
+    usage: /population [status|create|spawn]
   atlas:
     description: Opens your World Atlas and manages personal waypoints.
     usage: /atlas [list|waypoint]
