@@ -67,7 +67,7 @@ Existing lifecycle foundations were reviewed and hardened on 2026-11-13:
 
 ### CMD-01 — command naming and routing
 
-<badge label="Source complete · unverified" color="success" />
+**Status: Source complete (unverified).**
 
 - Direct `/population` root routed through the existing population handler.
 - Preferred `/platinum:menu` namespaced alias, with collision protection.
