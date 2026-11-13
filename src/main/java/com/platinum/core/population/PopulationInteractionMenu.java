@@ -62,7 +62,7 @@ public final class PopulationInteractionMenu implements Listener {
             player.sendMessage(Component.text("This inhabitant's identity is unavailable.", NamedTextColor.YELLOW));
             return;
         }
-        open(player, identity);
+        open(player, identity, mannequin.getUniqueId());
     }
 
     @EventHandler
@@ -84,7 +84,7 @@ public final class PopulationInteractionMenu implements Listener {
             return;
         }
         PopulationActionContext context = new PopulationActionContext(
-                player.getUniqueId(), current, null, false, false);
+                player.getUniqueId(), current, holder.runtimeEntityId, null, false, false);
         PopulationActionResult result = module.executeAction(actionId, context, (actor, permission) ->
                 actor.equals(player.getUniqueId()) && player.hasPermission(permission));
         NamedTextColor color = switch (result.status()) {
@@ -97,10 +97,13 @@ public final class PopulationInteractionMenu implements Listener {
         player.closeInventory();
     }
 
-    private void open(Player player, PopulationNpcIdentity identity) {
+    private void open(Player player, PopulationNpcIdentity identity, UUID runtimeEntityId) {
         List<Map.Entry<String, PopulationActionDefinition>> available = actions.snapshot().entrySet().stream()
                 .filter(entry -> entry.getValue().allowedRoles().contains(identity.role()))
                 .filter(entry -> player.hasPermission(entry.getValue().permission()))
+                .filter(entry -> !entry.getKey().startsWith("companion.recruit.")
+                        || (plugin.getConfig().getBoolean("core.adventure.enabled", false)
+                        && plugin.getConfig().getBoolean("core.adventure.pets.enabled", false)))
                 .sorted(Map.Entry.comparingByKey())
                 .toList();
         if (available.isEmpty()) {
@@ -108,20 +111,23 @@ public final class PopulationInteractionMenu implements Listener {
                     + " has no available services for you right now.", NamedTextColor.YELLOW));
             return;
         }
-        ActionHolder holder = new ActionHolder(player.getUniqueId(), identity.npcId(), identity);
+        ActionHolder holder = new ActionHolder(player.getUniqueId(), identity.npcId(), identity, runtimeEntityId);
         Inventory inventory = Bukkit.createInventory(holder, 27,
                 Component.text(identity.displayName() + " • Services"));
         holder.inventory = inventory;
-        Material[] icons = {Material.BOOK, Material.MAP, Material.COMPASS, Material.ENDER_EYE};
-        int[] slots = {10, 12, 14, 16};
+        Material[] icons = {Material.BOOK, Material.MAP, Material.COMPASS, Material.ENDER_EYE,
+                Material.WOLF_SPAWN_EGG, Material.SADDLE};
+        int[] slots = {10, 11, 12, 13, 14, 15};
         int count = Math.min(available.size(), slots.length);
         for (int index = 0; index < count; index++) {
             var action = available.get(index);
             ItemStack item = new ItemStack(icons[index]);
             ItemMeta meta = item.getItemMeta();
             meta.displayName(Component.text(displayName(action.getKey()), NamedTextColor.GOLD));
-            meta.lore(List.of(Component.text("Read-only guide service", NamedTextColor.GRAY),
-                    Component.text("Click to speak", NamedTextColor.YELLOW)));
+            String description = action.getKey().startsWith("companion.recruit.")
+                    ? "Recruit a companion into your stable" : "Read-only guide service";
+            meta.lore(List.of(Component.text(description, NamedTextColor.GRAY),
+                    Component.text("Click to continue", NamedTextColor.YELLOW)));
             meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, action.getKey());
             item.setItemMeta(meta);
             inventory.setItem(slots[index], item);
@@ -145,7 +151,8 @@ public final class PopulationInteractionMenu implements Listener {
             case "quests" -> "Quest Guidance";
             case "exploration" -> "Exploration Tips";
             case "dungeons" -> "Expedition Guidance";
-            default -> suffix.replace('-', ' ');
+            default -> actionId.endsWith("wolf") ? "Recruit Wolf"
+                    : actionId.endsWith("horse") ? "Recruit Horse" : suffix.replace('-', ' ');
         };
     }
 
@@ -153,12 +160,14 @@ public final class PopulationInteractionMenu implements Listener {
         private final UUID ownerId;
         private final UUID npcId;
         private final PopulationNpcIdentity identity;
+        private final UUID runtimeEntityId;
         private Inventory inventory;
 
-        private ActionHolder(UUID ownerId, UUID npcId, PopulationNpcIdentity identity) {
+        private ActionHolder(UUID ownerId, UUID npcId, PopulationNpcIdentity identity, UUID runtimeEntityId) {
             this.ownerId = ownerId;
             this.npcId = npcId;
             this.identity = identity;
+            this.runtimeEntityId = runtimeEntityId;
         }
 
         @Override public Inventory getInventory() { return inventory; }
