@@ -653,11 +653,40 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if (entry.icon() == null || entry.icon() == Material.GRAY_STAINED_GLASS_PANE) continue;
             inventory.setItem(entry.slot(), button(entry.icon(), entry.title(), entry.description()));
         }
-        var messages = plugin.getUiModule().messages();
         inventory.setItem(CATEGORY_BACK_SLOT, button(Material.BARRIER,
-                legacy(NamedTextColor.GRAY, "") + messages.text(player, "menu.close.title"),
-                messages.text(player, "menu.close.description")));
+                legacy(NamedTextColor.GRAY, "") + localizedText(player, "menu.close.title"),
+                localizedText(player, "menu.close.description")));
         player.openInventory(inventory);
+    }
+
+    private String localizedText(Player player, String key) {
+        try {
+            if (plugin.getUiModule() != null) return plugin.getUiModule().messages().text(player, key);
+        } catch (RuntimeException unavailable) {
+            // Keep the menu usable with its built-in English labels if UI localization is unavailable.
+        }
+        return switch (key) {
+            case "menu.tabs.player" -> "Player";
+            case "menu.tabs.progression" -> "Progress";
+            case "menu.tabs.world" -> "World";
+            case "menu.tabs.community" -> "Community";
+            case "menu.tabs.economy" -> "Economy";
+            case "menu.tabs.settings" -> "Settings";
+            case "menu.tabs.admin" -> "Admin";
+            case "menu.category.current" -> "Current category";
+            case "menu.category.switch_to" -> "Switch to {category}";
+            case "menu.close.title" -> "Close Menu";
+            case "menu.close.description" -> "Close the Platinum menu.";
+            default -> key;
+        };
+    }
+
+    private String localizedText(Player player, String key, java.util.Map<String, String> placeholders) {
+        String template = localizedText(player, key);
+        for (java.util.Map.Entry<String, String> entry : placeholders.entrySet()) {
+            template = template.replace("{" + entry.getKey() + "}", entry.getValue());
+        }
+        return template;
     }
 
     private void addCategoryTabs(Player player, Inventory inventory, MenuPage selected) {
@@ -672,23 +701,22 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 Material.PLAYER_HEAD, Material.ENCHANTED_BOOK, Material.COMPASS,
                 Material.CAMPFIRE, Material.EMERALD, Material.BOOK, Material.REPEATER
         };
-        var messages = plugin.getUiModule().messages();
         String[] labels = {
-                messages.text(player, "menu.tabs.player"),
-                messages.text(player, "menu.tabs.progression"),
-                messages.text(player, "menu.tabs.world"),
-                messages.text(player, "menu.tabs.community"),
-                messages.text(player, "menu.tabs.economy"),
-                messages.text(player, "menu.tabs.settings"),
-                messages.text(player, "menu.tabs.admin")
+                localizedText(player, "menu.tabs.player"),
+                localizedText(player, "menu.tabs.progression"),
+                localizedText(player, "menu.tabs.world"),
+                localizedText(player, "menu.tabs.community"),
+                localizedText(player, "menu.tabs.economy"),
+                localizedText(player, "menu.tabs.settings"),
+                localizedText(player, "menu.tabs.admin")
         };
         for (int i = 0; i < pages.length; i++) {
             if (pages[i] == MenuPage.DEVELOPER_HUB && !developer) continue;
             String colour = pages[i] == selected
                     ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.YELLOW, "");
             inventory.setItem(CATEGORY_TAB_SLOTS[i], button(icons[i], colour + labels[i],
-                    pages[i] == selected ? messages.text(player, "menu.category.current")
-                            : messages.text(player, "menu.category.switch_to", java.util.Map.of("category", labels[i]))));
+                    pages[i] == selected ? localizedText(player, "menu.category.current")
+                            : localizedText(player, "menu.category.switch_to", java.util.Map.of("category", labels[i]))));
         }
     }
 
