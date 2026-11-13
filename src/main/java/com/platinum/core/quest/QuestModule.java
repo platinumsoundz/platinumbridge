@@ -23,8 +23,10 @@ public final class QuestModule implements PlatinumModule {
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new QuestService(plugin,plugin.getPlayerProfileModule());
-        if(context.isFeatureEnabled("quests.core")) {
+        if (context.isFeatureEnabled("quests.core")) {
             context.registerListener(service);
+        }
+        if (context.isFeatureEnabled("dungeons.core")) {
             dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service));
             context.registerListener(dungeonService);
             context.runTaskTimer(dungeonService::tick, 20L, 20L);
