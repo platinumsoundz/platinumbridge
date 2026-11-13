@@ -14,10 +14,16 @@ public final class QuestModule implements PlatinumModule {
     @Override public String id(){return "quests";}
     @Override public String displayName(){return "Quests and Onboarding";}
     @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles", "combat", "community", "properties", "spawn-village");}
+    @Override public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features(){
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition("quests.core", "core.quests.enabled", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition("dungeons.core", "core.dungeons.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("dungeons.arena", "core.dungeons.arena.enabled", java.util.List.of("dungeons.core"), false));
+    }
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new QuestService(plugin,plugin.getPlayerProfileModule());
-        if(plugin.getConfig().getBoolean("core.quests.enabled",true)) {
+        if(context.isFeatureEnabled("quests.core")) {
             context.registerListener(service);
             dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service));
             context.registerListener(dungeonService);
