@@ -61,6 +61,81 @@ public final class PopulationNpcInventoryDirectory {
         persist(next);
     }
 
+
+    /**
+     * Adds resources to the 36 carried slots, persisting the complete snapshot
+     * before returning which item quantities were accepted. Equipment slots
+     * (36..41) are preserved unchanged.
+     */
+    public synchronized DepositResult deposit(UUID npcId, List<ItemStack> incoming,
+                                               long nowEpochMillis) throws IOException {
+        requireLoaded();
+        Objects.requireNonNull(npcId, "npcId");
+        Objects.requireNonNull(incoming, "incoming");
+        if (npcs.find(npcId).isEmpty()) throw new IllegalArgumentException("Cannot deposit into an unknown NPC.");
+        if (nowEpochMillis <= 0L) throw new IllegalArgumentException("Inventory timestamp must be positive.");
+
+        List<ItemStack> slots = new ArrayList<>(java.util.Collections.nCopies(
+                PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        PopulationNpcInventoryRecord current = inventories.get(npcId);
+        if (current != null) {
+            List<ItemStack> old = current.items();
+            for (int i = 0; i < Math.min(old.size(), slots.size()); i++) {
+                ItemStack item = old.get(i);
+                slots.set(i, item == null ? null : item.clone());
+            }
+        }
+
+        List<ItemStack> leftovers = new ArrayList<>();
+        int accepted = 0;
+        for (ItemStack supplied : incoming) {
+            if (supplied == null || supplied.getType().isAir() || supplied.getAmount() <= 0) continue;
+            ItemStack remaining = supplied.clone();
+            for (int slot = 0; slot < PopulationNpcEquipmentAdapter.CARRIED_SLOTS
+                    && remaining.getAmount() > 0; slot++) {
+                ItemStack existing = slots.get(slot);
+                if (existing == null || !existing.isSimilar(remaining)) continue;
+                int capacity = Math.max(0, existing.getMaxStackSize() - existing.getAmount());
+                int moved = Math.min(capacity, remaining.getAmount());
+                if (moved > 0) {
+                    existing.setAmount(existing.getAmount() + moved);
+                    remaining.setAmount(remaining.getAmount() - moved);
+                    accepted = Math.addExact(accepted, moved);
+                }
+            }
+            for (int slot = 0; slot < PopulationNpcEquipmentAdapter.CARRIED_SLOTS
+                    && remaining.getAmount() > 0; slot++) {
+                if (slots.get(slot) != null) continue;
+                int moved = Math.min(remaining.getMaxStackSize(), remaining.getAmount());
+                ItemStack placed = remaining.clone();
+                placed.setAmount(moved);
+                slots.set(slot, placed);
+                remaining.setAmount(remaining.getAmount() - moved);
+                accepted = Math.addExact(accepted, moved);
+            }
+            if (remaining.getAmount() > 0) leftovers.add(remaining);
+        }
+
+        if (accepted > 0) {
+            PopulationNpcInventoryRecord updated = PopulationNpcInventoryRecord.fromItems(
+                    npcId, nowEpochMillis, slots);
+            Map<UUID, PopulationNpcInventoryRecord> next = new LinkedHashMap<>(inventories);
+            next.put(npcId, updated);
+            persist(next);
+        }
+        return new DepositResult(accepted, leftovers);
+    }
+
+    public record DepositResult(int acceptedItems, List<ItemStack> leftovers) {
+        public DepositResult {
+            if (acceptedItems < 0) throw new IllegalArgumentException("Accepted item count cannot be negative.");
+            Objects.requireNonNull(leftovers, "leftovers");
+            List<ItemStack> copy = new ArrayList<>(leftovers.size());
+            for (ItemStack item : leftovers) copy.add(item == null ? null : item.clone());
+            leftovers = java.util.Collections.unmodifiableList(copy);
+        }
+    }
+
     public synchronized boolean remove(UUID npcId) throws IOException {
         requireLoaded();
         if (!inventories.containsKey(Objects.requireNonNull(npcId, "npcId"))) return false;
