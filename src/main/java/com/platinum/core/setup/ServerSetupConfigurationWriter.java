@@ -91,7 +91,7 @@ public final class ServerSetupConfigurationWriter {
             throw new IllegalStateException("Candidate configuration no longer matches the approved snapshot");
         }
 
-        for (SettingWrite write : prepared.writes()) {
+        for (SettingWrite write : prepared.writes) {
             if (!ServerSetupSnapshot.supportedPaths().contains(write.path())) {
                 throw new IllegalStateException("Prepared write contains an unsupported setting path");
             }
@@ -101,13 +101,13 @@ public final class ServerSetupConfigurationWriter {
             }
         }
 
-        for (SettingWrite write : prepared.writes()) {
+        for (SettingWrite write : prepared.writes) {
             candidate.set(write.path(), write.proposedValue());
         }
 
         return new InMemoryWriteResult(prepared.ownerId(), prepared.planFingerprint(),
                 prepared.snapshotFingerprint(),
-                prepared.writes().stream().map(SettingWrite::path).toList());
+                prepared.writes.stream().map(SettingWrite::path).toList());
     }
 
     private static Object convertValue(String path, String value) {
