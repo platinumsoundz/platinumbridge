@@ -230,6 +230,14 @@ B32 — recovery-focused tests for restart/journal classification once the durab
 - Includes an owner checklist and safe responses to identity mismatch, unexpected proposals, backup failures, external edits, reload/runtime failures, audit errors and restart ambiguity.
 - Documentation only. No production source, permissions, configuration or live server changed. No tests/build/Gradle/CI/runtime/client tests/merge/release/deployment/live-server action.
 
+## B35 checkpoint — player onboarding (2026-11-13)
+
+- Added [B35 player onboarding](PLATINUMBRIDGE_V2_08_BATCH_B35_PLAYER_ONBOARDING_2026-11-13.md) using the implemented first-join welcome, returning-profile, backup-recovery and profile-load-failure behaviour.
+- Explains the `/platinum` menu entry, optional menu item, and current limits: no forced menu, tutorial, starter rewards or automatic quest acceptance.
+- Documents world-spawn/custom-hub arrival modes and the separate respawn default, without promising a teleport when a destination is unavailable or unsafe.
+- Keeps owner-only setup and approval details out of player-facing guidance.
+- Documentation only; no source, permissions, configuration, player data or live server changed. No tests/build/Gradle/CI/runtime/client tests/merge/release/deployment/live-server action.
+
 ## Next
 
-B35 — player onboarding: explain the player-facing arrival/spawn experience and what players should expect, without exposing owner-only setup or approval controls.
+B36 — permissions and player-experience polish: review player-facing feature access and unavailable/disabled feedback without weakening permission boundaries.
