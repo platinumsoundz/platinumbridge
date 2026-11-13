@@ -35,10 +35,10 @@ class ServerSetupApprovalSetTest {
         ServerSetupApprovalSet one = new ServerSetupApprovalSet(List.of(
                 approval(plan, snapshot, "core.spawn-village.mode")));
 
-        assertFalse(none.fullyApproves(plan, snapshot));
-        assertEquals(0, none.matchingApprovalCount(plan, snapshot));
-        assertTrue(one.fullyApproves(plan, snapshot));
-        assertEquals(1, one.matchingApprovalCount(plan, snapshot));
+        assertFalse(none.fullyApproves(plan, snapshot, "owner-uuid"));
+        assertEquals(0, none.matchingApprovalCount(plan, snapshot, "owner-uuid"));
+        assertTrue(one.fullyApproves(plan, snapshot, "owner-uuid"));
+        assertEquals(1, one.matchingApprovalCount(plan, snapshot, "owner-uuid"));
     }
 
     @Test
@@ -48,8 +48,8 @@ class ServerSetupApprovalSetTest {
         ServerSetupApprovalSet approvals = new ServerSetupApprovalSet(List.of(
                 approval(original, snapshot, "core.spawn-village.mode")));
 
-        assertFalse(approvals.fullyApproves(plan("Different proposed reason."), snapshot));
-        assertFalse(approvals.fullyApproves(original, snapshot("CUSTOM")));
+        assertFalse(approvals.fullyApproves(plan("Different proposed reason."), snapshot, "owner-uuid"));
+        assertFalse(approvals.fullyApproves(original, snapshot("CUSTOM"), "owner-uuid"));
     }
 
     @Test
@@ -59,7 +59,18 @@ class ServerSetupApprovalSetTest {
                 new ServerSetupChange("core.spawn-village.mode",
                         "WORLD_SPAWN", "WORLD_SPAWN", "Keep current mode.")));
 
-        assertTrue(new ServerSetupApprovalSet(List.of()).fullyApproves(noOp, snapshot));
+        assertTrue(new ServerSetupApprovalSet(List.of()).fullyApproves(noOp, snapshot, "owner-uuid"));
+    }
+
+    @Test
+    void approvalsFromAnotherOwnerDoNotCount() {
+        ServerSetupSnapshot snapshot = snapshot("WORLD_SPAWN");
+        ServerSetupPlan plan = plan("Use the configured safe arrival.");
+        ServerSetupApprovalSet approvals = new ServerSetupApprovalSet(List.of(
+                approval(plan, snapshot, "core.spawn-village.mode")));
+
+        assertFalse(approvals.fullyApproves(plan, snapshot, "different-owner"));
+        assertEquals(0, approvals.matchingApprovalCount(plan, snapshot, "different-owner"));
     }
 
     @Test
