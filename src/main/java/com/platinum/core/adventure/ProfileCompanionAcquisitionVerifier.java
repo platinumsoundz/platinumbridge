@@ -7,7 +7,7 @@ import java.util.Set;
 
 /**
  * Verifies acquisition routes against the existing authoritative profile flags.
- * Recruitment, rescue and event grants require a separately trusted evidence adapter.
+ * Recruitment and rescue grants require a separately trusted evidence adapter.
  */
 public final class ProfileCompanionAcquisitionVerifier implements CompanionAcquisitionVerifier {
     @FunctionalInterface
