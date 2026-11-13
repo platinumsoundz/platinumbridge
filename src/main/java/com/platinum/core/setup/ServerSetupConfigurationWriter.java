@@ -60,9 +60,14 @@ public final class ServerSetupConfigurationWriter {
         if (!blockers.isEmpty()) {
             return new PreparationResult(null, blockers);
         }
+        Map<String, String> expectedResultValues = new LinkedHashMap<>(snapshot.values());
+        for (SettingWrite write : writes) {
+            expectedResultValues.put(write.path(), String.valueOf(write.proposedValue()));
+        }
         return new PreparationResult(new PreparedWrite(
                 authenticatedOwnerId.trim(), plan.previewFingerprint(),
-                snapshot.snapshotFingerprint(), nowEpochMillis, writes), List.of());
+                snapshot.snapshotFingerprint(), nowEpochMillis, writes,
+                expectedResultValues), List.of());
     }
 
     /**
@@ -157,14 +162,22 @@ public final class ServerSetupConfigurationWriter {
         private final String snapshotFingerprint;
         private final long preparedAtEpochMillis;
         private final List<SettingWrite> writes;
+        private final Map<String, String> expectedResultValues;
 
         private PreparedWrite(String ownerId, String planFingerprint, String snapshotFingerprint,
-                              long preparedAtEpochMillis, List<SettingWrite> writes) {
+                              long preparedAtEpochMillis, List<SettingWrite> writes,
+                              Map<String, String> expectedResultValues) {
             this.ownerId = Objects.requireNonNull(ownerId, "ownerId");
             this.planFingerprint = Objects.requireNonNull(planFingerprint, "planFingerprint");
             this.snapshotFingerprint = Objects.requireNonNull(snapshotFingerprint, "snapshotFingerprint");
             this.preparedAtEpochMillis = preparedAtEpochMillis;
             this.writes = List.copyOf(writes);
+            this.expectedResultValues = Map.copyOf(expectedResultValues);
+        }
+
+        /** Exact allowlisted snapshot expected after the prepared writes. */
+        public ServerSetupSnapshot expectedResultSnapshot() {
+            return new ServerSetupSnapshot(expectedResultValues);
         }
 
         public String ownerId() { return ownerId; }
