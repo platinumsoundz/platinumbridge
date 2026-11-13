@@ -22,7 +22,7 @@ public final class CompanionRosterRules {
         Objects.requireNonNull(owner, "owner");
         Objects.requireNonNull(companion, "companion");
         if (companion.equals(owner) || activeCount < 0) return false;
-        if (recordedOwner != null) return recordedOwner.equals(owner);
+        if (recordedOwner != null) return false;
         return activeCount < clampLimit(configuredLimit);
     }
 
