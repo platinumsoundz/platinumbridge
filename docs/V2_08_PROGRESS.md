@@ -16,7 +16,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B26 | Reload and persisted/runtime verification | Source, tests and documentation committed; verification deferred |
 | B27 | Exact-byte rollback and critical recovery failure | Source, tests and documentation committed; verification deferred |
 | B28 | Audit integration for every transaction outcome | Source, tests and documentation committed; verification deferred |
-| B29 | Explicit owner execution command | Not started |
+| B29 | Owner execution command integration review | Blocked — safe runtime reload and full transaction orchestrator are not yet available |
 
 ## B22 checkpoint
 
@@ -157,3 +157,16 @@ No automatic B26-to-B27 orchestration, command or plugin lifecycle wiring is ena
 - Documentation commit: `30bc5c9bb1ac593ae056911660de6fb9be9eb4a2`
 
 B28 supplies a terminal-state audit adapter but does not wire it into a live command/lifecycle. The future execution workflow must append every terminal outcome and surface audit persistence failures. The store remains local bounded history, not a cryptographically tamper-proof ledger.
+
+
+## B29 review — owner execution command (2026-11-13)
+
+- Reviewed the owner identity, approval workflow/store, readiness checks, exact-byte capture, backup store, isolated candidate writer, final execution gate, durable writer, post-save verifier, rollback recovery, transaction coordinator, terminal auditor, existing setup command and plugin lifecycle.
+- **No `/platinum setup apply` command was added.** The existing command remains preview/approval/review only.
+- B29 is blocked because production exact-byte parser/serializer adapters, settings-safe reload callbacks for settings-owning modules, and a single full transaction orchestrator are not available. A plain Bukkit config reload cannot prove module runtime state has been refreshed safely.
+- Documented the complete required execution order, failure reporting, audit handling and exact work needed to unblock B29 in [B29 owner execution integration review](PLATINUMBRIDGE_V2_08_BATCH_B29_OWNER_EXECUTION_COMMAND_REVIEW_2026-11-13.md).
+- No build, test, CI, Paper runtime, Java/Bedrock client test, merge, release, deployment or live-server action was performed.
+
+## Next
+
+B30 — transaction safety review of B21–B29 as one workflow, including failure windows and crash/restart behavior. Keep execution disabled until the reload and orchestration gaps are closed.
