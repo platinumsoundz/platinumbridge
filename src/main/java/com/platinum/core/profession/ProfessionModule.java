@@ -28,6 +28,10 @@ import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -107,6 +111,7 @@ public final class ProfessionModule implements PlatinumModule {
                 : profile.longStatistic("skills." + linkedSkill + ".experience");
         long previousSkillLevel = linkedSkill == null ? 0L
                 : profile.longStatistic("skills." + linkedSkill + ".level");
+        boolean experienceAwarded = false;
         try {
             ProfessionProgressionService.Change change = service.award(profile, profession, amount);
             if (linkedSkill != null && skills.service().contains(linkedSkill)) {
@@ -114,6 +119,7 @@ public final class ProfessionModule implements PlatinumModule {
             }
             profile.setLongStatistic("professions." + profession + ".last-award-at", now);
             lastAward.put(key, now);
+            experienceAwarded = true;
             if (change.levelChanged()) {
                 player.sendMessage("§6Profession level up! §e" + title(profession)
                         + " §7is now level §a" + change.after().level() + "§7.");
@@ -128,6 +134,59 @@ public final class ProfessionModule implements PlatinumModule {
             }
             plugin.getLogger().warning("[Professions] Rolled back invalid reward for " + profession + ": "
                     + failure.getMessage());
+        }
+        if (experienceAwarded) payProfessionReward(player, profile, profession);
+    }
+
+    private void payProfessionReward(org.bukkit.entity.Player player, PlayerProfile profile, String profession) {
+        if (plugin.getConfig().getBoolean("core.professions.require-active-job", false)
+                && !profession.equals(service.activeJob(profile))) return;
+
+        BigDecimal configured = moneySetting("core.professions.money-payouts." + profession, "0.00");
+        BigDecimal dailyCap = moneySetting("core.professions.money-daily-caps." + profession, "100.00");
+        if (configured.signum() <= 0 || dailyCap.signum() <= 0) return;
+
+        long today = LocalDate.now(ZoneOffset.UTC).toEpochDay();
+        String prefix = "professions." + profession + ".";
+        long recordedDay = profile.longStatistic(prefix + "money-day");
+        long earnedCents = recordedDay == today
+                ? Math.max(0L, profile.longStatistic(prefix + "money-earned-cents")) : 0L;
+        long capCents = dailyCap.movePointRight(2).setScale(0, RoundingMode.DOWN).longValue();
+        long remainingCents = Math.max(0L, capCents - earnedCents);
+        if (remainingCents <= 0L) return;
+
+        BigDecimal payout = configured.min(BigDecimal.valueOf(remainingCents, 2))
+                .setScale(2, RoundingMode.HALF_UP);
+        if (payout.signum() <= 0) return;
+        String transactionId = "profession:" + player.getUniqueId() + ":" + profession + ":" + UUID.randomUUID();
+        try {
+            var result = plugin.getEconomyModule().service().deposit(player.getUniqueId(), payout,
+                    transactionId, "Profession reward: " + profession);
+            if (!result.successful()) {
+                plugin.getLogger().warning("[Professions] Money payout failed for " + profession
+                        + " and player " + player.getUniqueId() + ": " + result.message());
+                return;
+            }
+            profile.setLongStatistic(prefix + "money-day", today);
+            profile.setLongStatistic(prefix + "money-earned-cents",
+                    Math.addExact(earnedCents, payout.movePointRight(2).longValueExact()));
+            player.sendMessage("§a+" + payout.toPlainString() + " §7" + title(profession) + " reward");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("[Professions] Could not pay " + profession + " reward: "
+                    + failure.getMessage());
+        }
+    }
+
+    private BigDecimal moneySetting(String path, String fallback) {
+        try {
+            BigDecimal value = new BigDecimal(plugin.getConfig().getString(path, fallback))
+                    .setScale(2, RoundingMode.HALF_UP);
+            if (value.signum() < 0 || value.compareTo(new BigDecimal("1000000.00")) > 0) {
+                return new BigDecimal(fallback);
+            }
+            return value;
+        } catch (RuntimeException invalid) {
+            return new BigDecimal(fallback);
         }
     }
 
