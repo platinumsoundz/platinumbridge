@@ -44,7 +44,8 @@ public final class PopulationNpcRespawnCoordinator {
     public PopulationRespawnTickResult tick(long nowEpochMillis, long currentTick,
                                              Predicate<Location> regionAllows) {
         Objects.requireNonNull(regionAllows, "regionAllows");
-        Map<UUID, PopulationNpcLifeState> due = lifeStates.dueRespawns(nowEpochMillis);
+        Map<UUID, PopulationNpcLifeState> due = lifeStates.dueRespawns(
+                nowEpochMillis, limits.maximumUpdatesPerTick());
         int inspected = 0, spawned = 0, reconciled = 0, deferred = 0, review = 0;
         for (Map.Entry<UUID, PopulationNpcLifeState> entry : due.entrySet()) {
             if (!budget.tryAcquire(currentTick)) {
