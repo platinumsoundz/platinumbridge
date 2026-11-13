@@ -221,8 +221,8 @@ public final class TombstoneService implements Listener {
             actor.sendMessage("The owner-only protection window is still active.");
             return;
         }
-        List<Integer> indexes = requestedIndexes.stream().distinct()
-                .filter(i -> i >= 0 && i < record.items.size()).sorted().toList();
+        List<Integer> indexes = new ArrayList<>(requestedIndexes.stream().distinct()
+                .filter(i -> i >= 0 && i < record.items.size()).sorted().toList());
         if (indexes.isEmpty()) return;
         List<ItemStack> transfer = indexes.stream().map(i -> record.items.get(i).clone()).toList();
         if (!canFit(actor, transfer)) {
