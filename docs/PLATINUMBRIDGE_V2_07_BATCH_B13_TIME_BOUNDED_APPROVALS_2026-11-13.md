@@ -9,6 +9,7 @@
 - The final read-only readiness gate now accepts approvals only when they match the exact owner, setting, plan fingerprint and current snapshot fingerprint, and were recorded no more than **15 minutes** before the readiness check.
 - Future-dated approvals are rejected to avoid treating clock-skewed records as valid early.
 - Added a clock-injected readiness overload so expiry behaviour can be tested deterministically.
+- Marked the older identity-only `fullyApproves` helper deprecated and explicitly non-authoritative for applying changes; future apply code must use the time-bounded check.
 - Added source test cases for valid, expired and future-dated approvals.
 
 ## Safety boundaries
