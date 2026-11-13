@@ -557,3 +557,14 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 - This is not an interactive setup wizard and does not yet hook first join or respawn events.
 - No build, tests, CI, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep action was performed.
 - V2-07 remaining: first-run setup, first-join/respawn routing, tutorial route, starter kits, information points, optional portals/server selector and reversible NPC hub templates.
+
+
+## V2-07A3 checkpoint — first-join and opt-in respawn routing (2026-11-13)
+
+- First-time players are routed to the configured safe custom arrival point when spawn mode is `CUSTOM` or `VILLAGE_HUB`. Routing is deferred one server tick; if the player is no longer online or the target is unavailable/unsafe, the original spawn remains.
+- Added independent `core.spawn-village.respawn-mode`: `WORLD_DEFAULT` preserves vanilla bed/anchor/world respawns; `SERVER_SPAWN` explicitly opts into the configured custom destination.
+- Respawn routing only applies when both the respawn policy opts in and the primary spawn mode uses the configured location.
+- Unsafe/unavailable custom respawn points leave Bukkit's original respawn location unchanged.
+- Added source tests for first-join selection and respawn policy defaults/opt-in.
+- No build, tests, CI, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep action was performed.
+- V2-07 still needs the interactive first-run wizard, tutorial route, starter kits, information points, optional portals/server selector and reversible NPC hub templates.
