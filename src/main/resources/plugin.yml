@@ -17,9 +17,39 @@ permissions:
   platinum.developer:
     description: Access validated Platinum developer tools.
     default: op
+  platinum.population.view:
+    description: View registered Living Population NPC information.
+    default: op
+  platinum.population.interact:
+    description: Interact with enabled Living Population services.
+    default: true
+  platinum.population.manage:
+    description: Manage Living Population identities and behaviour.
+    default: op
+  platinum.population.spawn:
+    description: Spawn registered Living Population NPCs.
+    default: op
+  platinum.population.remove:
+    description: Remove registered Living Population NPCs.
+    default: op
   platinum.population.debug:
     description: View read-only Living Population diagnostics.
     default: op
+  platinum.population.admin:
+    description: Administer Living Population systems.
+    default: op
+  platinum.population.action.guide.welcome:
+    description: Use the read-only friendly guide welcome service.
+    default: true
+  platinum.population.action.guide.quests:
+    description: Use the read-only friendly guide quest service.
+    default: true
+  platinum.population.action.guide.exploration:
+    description: Use the read-only friendly guide exploration service.
+    default: true
+  platinum.population.action.guide.dungeons:
+    description: Use the read-only friendly guide expedition service.
+    default: true
   platinum.moderator:
     description: Platinum Moderator role; grants only the listed moderation capabilities.
     default: false
