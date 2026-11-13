@@ -42,7 +42,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 |---|---|---|
 | LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | Source complete: native Paper Mannequin adapter and public-API target assignment; runtime proof deferred |
 | LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
-| LP-03 | Friendly/neutral solo roaming and hostile group patrols | Shared source foundations added: faction relations, daily routines, stable patrol-group model and safe loaded-waypoint planner; actual movement/runtime controller remains open |
+| LP-03 | Friendly/neutral solo roaming and hostile group patrols | Partial: faction relations, daily routines, stable patrol-group model, safe loaded-waypoint planner, bounded routine/patrol persistence and validated behaviour directory; actual collision-aware movement adapter and live AI loop remain open |
 | LP-04 | Combat, defeat and respawn | Not started |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
 | CP-01 | Companion ownership, recovery and respawning | Source complete: stable owner-bound roster, delayed safe recovery, health/equipment/horse-inventory snapshots and duplicate-drop prevention; runtime proof deferred |
@@ -72,9 +72,12 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added `PopulationFactionRelations`: symmetric, explicit faction alliances/hostilities with neutral-by-default cross-faction behaviour. This is reusable by Living Population, guards, companions and future V2 faction/settlement systems.
 - Added `PopulationBehaviourRules`: shared role restrictions (hostiles patrol; friendly/neutral inhabitants remain solo), schedule-action permissions, and attack/assist decisions that fail closed in safe zones or against protected targets.
 - Added `PopulationSchedule`: validated non-overlapping Minecraft-day routine windows for roam, patrol, guard, gather, trade, assist, rest and return-home actions. This can later drive service NPC schedules without tying those services to the population entity implementation.
-- Added `PopulationPatrolGroup`: stable leader/member/faction/route data model with bounded group size and route length. It enforces the owner rule that a patrol group has multiple unique members and one leader. Group records and schedules are not yet persisted or wired into a live AI loop; that remains part of LP-03.
+- Added `PopulationPatrolGroup`: stable leader/member/faction/route data model with bounded group size and route length. It enforces the owner rule that a patrol group has multiple unique members and one leader.
+- Added `PopulationBehaviourRepository`: schema-versioned, bounded, backup-protected and fail-closed persistence for per-NPC daily schedules and stable patrol routes. It validates declared counts, route coordinates, unique IDs and size limits; writes through a forced temporary file and mandatory atomic replacement.
+- Added `PopulationBehaviourDirectory`: loads only after NPC identities, validates schedule actions against NPC roles and patrol membership against the identity directory, and persists schedule/patrol mutations before publishing them in memory. Supports read-only snapshots and per-NPC patrol lookup.
+- Wired the behaviour repository/directory into the dormant `PopulationModule`; schedule and patrol data now load at module startup, but no NPCs are spawned and no AI is scheduled.
 - Added `PopulationRoamingPlanner`: selects a safe waypoint only in an already-loaded chunk, inside the world border, on a solid floor with clear feet/head space, and accepted by an injected region/claim predicate. It never loads chunks and does not itself move entities.
-- Added source-only JUnit coverage for faction relation defaults/symmetry/conflicts, role/routine/safe-zone policy, schedule windows/overlaps, patrol-group constraints and companion snapshot metadata lifecycle. None of these tests have been executed.
+- Added source-only JUnit coverage for faction relation defaults/symmetry/conflicts, role/routine/safe-zone policy, schedule windows/overlaps, patrol-group constraints, behaviour repository round-trip, role-checked behaviour directory persistence and companion snapshot metadata lifecycle. None of these tests have been executed.
 - LP-03 is now partially implemented at source level. A real movement controller is still open: Paper Mannequin is a `LivingEntity`, not a `Mob`, so it has no public `Pathfinder` API. The planner deliberately does not pretend that a route target is proof of actual pathfinding. The dormant population module still spawns no NPCs.
 - No NPC spawn loop, entity movement adapter, combat policy, death/loot handler or chunk reconciliation is active yet; those belong to later batches.
 - Per the Owner's source-only instruction: do not run builds, compilation, tests, CI or server operations. Batch completion is judged by finished source implementation; verification remains a separate activity.
@@ -84,7 +87,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Next work
 
-1. Finish LP-03 by designing a movement adapter appropriate for the Paper Mannequin representation (or a documented alternative) and connecting the route planner without unsafe teleporting or chunk loads.
+1. Finish LP-03 by implementing a collision-aware movement adapter appropriate for the Paper Mannequin representation (or choosing a documented alternative) and connecting the route planner without unsafe teleporting or chunk loads. Paper Mannequin still has no public pathfinder, so the module remains dormant until this is solved.
 2. Continue LP-04/LP-05 source after the entity movement/targeting contracts are fixed; no arbitrary drops or kill-farm rewards.
 3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
