@@ -58,12 +58,12 @@ public final class MobBehaviourModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         plugin = context.plugin();
-        groundCooldownKey = new NamespacedKey(plugin, "ground_hunter_next_burst");
-        skirmisherCooldownKey = new NamespacedKey(plugin, "agile_skirmisher_next_dodge");
-        climbingCooldownKey = new NamespacedKey(plugin, "climber_next_pull");
-        aerialCooldownKey = new NamespacedKey(plugin, "aerial_hunter_next_dive");
-        aquaticCooldownKey = new NamespacedKey(plugin, "aquatic_hunter_next_burst");
-        crawlerCooldownKey = new NamespacedKey(plugin, "crawler_next_scamper");
+        groundCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("ground_hunter_next_burst");
+        skirmisherCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("agile_skirmisher_next_dodge");
+        climbingCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("climber_next_pull");
+        aerialCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("aerial_hunter_next_dive");
+        aquaticCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("aquatic_hunter_next_burst");
+        crawlerCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("crawler_next_scamper");
         context.runTaskTimer(this::tickBehaviours, 10L, 10L);
     }
 
