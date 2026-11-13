@@ -1,7 +1,7 @@
 # V1 Command Register and Interaction Standard
 
 **Date:** 2026-11-13  
-**Status:** CMD-01 command-root source changes implemented (unverified); full command catalogue and plugin identity migration remain open  
+**Status:** CMD-01 approved command-root source scope complete (unverified); wider command catalogue remains separate; plugin descriptor/data identity migration is tracked as CORE-01  
 **Repository:** `platinumsoundz/PlatinumBridge`  
 **Branch:** `master`
 
