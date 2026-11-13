@@ -14,6 +14,7 @@ import java.util.Set;
 
 /** Loads and validates the configured skill definitions while preserving legacy IDs. */
 public final class SkillDefinitionCatalog {
+    public static final int MAX_SKILLS_WITH_CURRENT_MENU = 12;
     private final Map<String, SkillDefinition> definitions;
 
     private SkillDefinitionCatalog(Map<String, SkillDefinition> definitions) {
@@ -64,6 +65,10 @@ public final class SkillDefinitionCatalog {
             definitions.put(id, definition);
         }
         if (definitions.isEmpty()) throw new IllegalArgumentException("The skill catalogue must not be empty.");
+        if (definitions.size() > MAX_SKILLS_WITH_CURRENT_MENU) {
+            throw new IllegalArgumentException("The current skill menu supports at most "
+                    + MAX_SKILLS_WITH_CURRENT_MENU + " skills; add menu pagination before expanding the catalogue.");
+        }
         ConfigurationSection configuredDefinitions = config.getConfigurationSection("core.skills.definitions");
         if (configuredDefinitions != null) {
             for (String configuredId : configuredDefinitions.getKeys(false)) {
