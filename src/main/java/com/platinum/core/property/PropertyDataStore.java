@@ -125,11 +125,11 @@ final class PropertyDataStore {
         if (!isSafeRegularFile(source)) {
             throw new IllegalStateException("Property data is not a safe regular file: " + source);
         }
-        if (Files.size(source) > MAXIMUM_FILE_BYTES) {
-            throw new IllegalStateException("Property data exceeds the 16 MiB safety limit: " + source);
-        }
-        YamlConfiguration yaml = new YamlConfiguration();
         try {
+            if (Files.size(source) > MAXIMUM_FILE_BYTES) {
+                throw new IllegalStateException("Property data exceeds the 16 MiB safety limit: " + source);
+            }
+            YamlConfiguration yaml = new YamlConfiguration();
             yaml.load(source.toFile());
             return yaml;
         } catch (IOException | InvalidConfigurationException failure) {
