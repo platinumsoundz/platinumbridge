@@ -11,7 +11,7 @@
 - Records retain display name, world UUID/key, coordinates, creation timestamp, readable death cause, serialized item payload and retrieval marker.
 - Added a ten-minute owner-only access rule; after the protection window, any player may access an unclaimed record.
 - Item payload bytes are defensively copied and bounded to 2 MiB per record. Item stack count is bounded to 256 when records are created from Bukkit items.
-- Added `TombstoneRepository`, a bounded YAML index with schema versioning, duplicate identity rejection, primary/backup loading, corruption fail-closed behaviour, symbolic-link/path checks, a temporary write and atomic replacement where supported.
+- Added `TombstoneRepository`, a bounded YAML index with schema versioning, duplicate identity rejection, primary/backup loading, corruption and malformed item-payload fail-closed behaviour, symbolic-link/path checks, a forced temporary-file write and mandatory atomic replacement (unsupported atomic moves fail closed).
 - Added `TombstoneDirectory`, which requires explicit loading, exposes immutable snapshots and persists a new tombstone before publishing it in memory.
 - Added source tests for owner/public access timing, defensive payload copying, repository round-trip and duplicate identity rejection. Tests are authored only and have not been executed.
 
