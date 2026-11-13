@@ -18,7 +18,7 @@ The active tree inventory at the source baseline contains 1,058 tracked files, 5
 - `src/main/java/com/platinum/Platinum.java` contains 35 `moduleRegistry.registerSafely` calls.
 - The 35 registered module IDs are: `profiles`, `abilities`, `combat`, `content`, `items`, `equipment-mastery`, `platform`, `ui`, `mob-profiles`, `mob-behaviours`, `audit`, `economy`, `shop`, `skills`, `character-build`, `professions`, `hud`, `admin`, `sleeves`, `placeholders`, `progression-gameplay`, `survival`, `movement-abilities`, `aerial-traversal`, `forge`, `trade`, `spawn-village`, `community`, `properties`, `quests`, `marketplace`, `adventure`, `population`, `vehicles`, `explorer`.
 - `src/main/resources/plugin.yml` declares 47 `platinum.*` permission nodes. CORE-06's 67 named capabilities are a separate count and must not be conflated with permission nodes.
-- `src/main/resources/config.yml` contains root/module switches and many nested gameplay gates. Each key still needs to be traced to the code that reads it and the route it actually controls.
+- `src/main/resources/config.yml` now declares 35 explicit `core.modules.*.enabled` switches matching the 35 registered modules (32 true, 3 false: vehicles, trade and sleeves). Living Population's module switch is explicitly true for diagnostics/data access, while its separate `core.population.enabled` master gameplay gate remains false and child features remain opt-in. Each key still needs to be traced to the code that reads it and the route it actually controls.
 - The central command/menu entry points and selected global listeners/services are created by the plugin bootstrap outside per-module `ModuleContext` ownership. This remains an explicit V2-01C/lifecycle audit item.
 - `ModuleRegistry`, `FeatureRegistry`, `ModuleContext`, `ResourceCleanup`, `GuardedEventRegistrar` and `TaskFailureGate` are the shared lifecycle foundations. Their existence does not prove that every module uses them for every resource.
 
@@ -84,3 +84,8 @@ The active tree inventory at the source baseline contains 1,058 tracked files, 5
 ## V2-01B result
 
 **Status: IN PROGRESS.** This index improves navigation and corrects the active source inventory. It does not close the detailed feature-row audit or certify any feature. The next source-only work is the detailed config/route/capability/persistence cross-reference, followed by resource ownership and vanilla-loop adapter traces.
+
+
+### Additional source correction: complete module configuration defaults
+
+The 35 registered module IDs now have 35 explicit module enable switches. `population` was the missing entry; it is explicitly true to preserve the pre-existing ModuleRegistry fallback, while the separate Living Population gameplay master switch remains false. `ModuleConfigurationTest` now lists the full 35-module set. The test was not run.
