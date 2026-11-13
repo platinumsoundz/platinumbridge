@@ -64,6 +64,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
     private CompanionAcquisitionService companionAcquisitionService;
     private CompanionAcquisitionEvidenceAuthority companionEvidenceAuthority;
     private CompanionMarketplaceService companionMarketplaceService;
+    private CompanionRescueEncounterService companionRescueEncounters;
 
     @Override public String id() { return "adventure"; }
     @Override public String displayName() { return "Adventure, Bestiary and Companions"; }
@@ -79,6 +80,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         context.registerListener(this);
         companionCatalogueMenu = new CompanionCatalogueMenu(plugin);
         companionEvidenceAuthority = new CompanionAcquisitionEvidenceAuthority(this::save);
+        companionRescueEncounters = new CompanionRescueEncounterService();
         companionAcquisitionService = new CompanionAcquisitionService(
                 new ProfileCompanionAcquisitionVerifier(companionEvidenceAuthority::verify), this::save);
         try {
@@ -104,6 +106,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
         companionAcquisitionService = null;
         companionEvidenceAuthority = null;
         companionMarketplaceService = null;
+        if (companionRescueEncounters != null) companionRescueEncounters.clear();
+        companionRescueEncounters = null;
     }
 
     // Wild creature taming remains vanilla behaviour and does not automatically
@@ -208,6 +212,55 @@ public final class AdventureModule implements PlatinumModule, Listener {
             plugin.getLogger().warning("Companion acquisition failed safely: " + failure.getMessage());
             return CompanionAcquisitionService.Result.SAVE_FAILED;
         }
+    }
+
+    /**
+     * Opens a short-lived rescue opportunity after a trusted server-side encounter
+     * has been completed. Never call this from player-supplied command arguments.
+     */
+    public java.util.Optional<UUID> beginTrustedCompanionRescue(
+            Player player, String encounterId, String catalogueId) {
+        if (player == null || !player.isOnline() || !enabled("pets.enabled")
+                || companionRescueEncounters == null) return java.util.Optional.empty();
+        return companionRescueEncounters.begin(player.getUniqueId(), encounterId, catalogueId,
+                System.currentTimeMillis(), 15L * 60L * 1_000L).map(
+                CompanionRescueEncounterService.Encounter::token);
+    }
+
+    /**
+     * Completes only the rescue token previously issued to this online player.
+     * The same proof is reused after a profile-save failure, so retries cannot
+     * create a second rescue identity or a second companion.
+     */
+    public CompanionAcquisitionService.Result completeTrustedCompanionRescue(
+            Player player, UUID encounterToken) {
+        if (player == null || encounterToken == null || !player.isOnline()
+                || !enabled("pets.enabled") || companionRescueEncounters == null) {
+            return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+        }
+        CompanionRescueEncounterService.Encounter encounter = companionRescueEncounters
+                .find(player.getUniqueId(), encounterToken, System.currentTimeMillis()).orElse(null);
+        if (encounter == null) return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+        CompanionAcquisitionEvidence evidence;
+        try {
+            evidence = new CompanionAcquisitionEvidence(CompanionAcquisitionSource.RESCUE,
+                    encounter.token().toString(),
+                    "rescue:" + encounter.encounterId() + ":" + encounter.catalogueId(),
+                    System.currentTimeMillis());
+        } catch (IllegalArgumentException invalid) {
+            return CompanionAcquisitionService.Result.INVALID_EVIDENCE;
+        }
+        if (!recordTrustedCompanionEvidence(player, evidence)) {
+            return CompanionAcquisitionService.Result.SAVE_FAILED;
+        }
+        CompanionAcquisitionService.Result result = acquireCompanion(
+                player, encounter.catalogueId(), evidence);
+        if (result == CompanionAcquisitionService.Result.GRANTED
+                || result == CompanionAcquisitionService.Result.ALREADY_GRANTED) {
+            companionRescueEncounters.complete(player.getUniqueId(), encounterToken,
+                    System.currentTimeMillis());
+        }
+        return result;
     }
 
     public void openCompanionCatalogue(Player player) {
