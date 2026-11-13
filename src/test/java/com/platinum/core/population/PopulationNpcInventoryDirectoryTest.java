@@ -119,4 +119,81 @@ class PopulationNpcInventoryDirectoryTest {
         assertTrue(inventory.find(npcId).isPresent());
     }
 
+
+    @Test
+    void receiptBackedDepositSurvivesReloadAndRejectsReplay() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-inventory-directory-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.FRIENDLY,
+                "town", "Gatherer", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcInventoryRepository repository = new PopulationNpcInventoryRepository(
+                directory, Logger.getLogger("population-inventory-directory-test"));
+        PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(repository, npcs);
+        inventory.load();
+        UUID transactionId = UUID.randomUUID();
+
+        var first = inventory.depositOnce(npcId, transactionId,
+                List.of(new ItemStack(Material.DIAMOND, 3)), 1_800_000_000_000L);
+        assertTrue(first.committed());
+        assertFalse(first.alreadyApplied());
+        assertEquals(3, first.acceptedItems());
+
+        PopulationNpcInventoryDirectory restored = new PopulationNpcInventoryDirectory(repository, npcs);
+        restored.load();
+        assertTrue(restored.hasDepositReceipt(npcId, transactionId));
+        var replay = restored.depositOnce(npcId, transactionId,
+                List.of(new ItemStack(Material.DIAMOND, 3)), 1_800_000_000_001L);
+        assertTrue(replay.committed());
+        assertTrue(replay.alreadyApplied());
+        assertEquals(3, restored.items(npcId).get(0).getAmount());
+    }
+
+    @Test
+    void receiptBackedDepositIsAllOrNothingWhenInventoryCannotFitEverything() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-inventory-directory-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.HOSTILE,
+                "raiders", "Raider", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(
+                new PopulationNpcInventoryRepository(directory, Logger.getLogger("population-inventory-directory-test")), npcs);
+        inventory.load();
+        java.util.List<ItemStack> full = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        for (int i = 0; i < PopulationNpcEquipmentAdapter.CARRIED_SLOTS; i++) {
+            full.set(i, new ItemStack(Material.STONE, 64));
+        }
+        inventory.replace(npcId, full, 1_800_000_000_000L);
+        UUID transactionId = UUID.randomUUID();
+
+        var result = inventory.depositOnce(npcId, transactionId,
+                List.of(new ItemStack(Material.DIAMOND, 3)), 1_800_000_000_001L);
+        assertFalse(result.committed());
+        assertFalse(inventory.hasDepositReceipt(npcId, transactionId));
+        assertEquals(3, result.leftovers().getFirst().getAmount());
+    }
+
+    @Test
+    void inventoryReplacementPreservesExistingDepositReceipts() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-inventory-directory-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.NEUTRAL,
+                "town", "Resident", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(
+                new PopulationNpcInventoryRepository(directory, Logger.getLogger("population-inventory-directory-test")), npcs);
+        inventory.load();
+        UUID transactionId = UUID.randomUUID();
+        inventory.depositOnce(npcId, transactionId, List.of(new ItemStack(Material.EMERALD, 1)),
+                1_800_000_000_000L);
+        inventory.replace(npcId, inventory.items(npcId), 1_800_000_000_001L);
+
+        assertTrue(inventory.hasDepositReceipt(npcId, transactionId));
+        assertThrows(IllegalStateException.class, () -> inventory.remove(npcId));
+    }
+
 }
