@@ -28,6 +28,7 @@ public final class PopulationNpcCombatCoordinator {
     private final PopulationTickBudget budget;
     private final PopulationRuntimeLimits limits;
     private final Map<UUID, Long> lastAttackTick = new HashMap<>();
+    private final java.util.Set<UUID> pursuing = new java.util.HashSet<>();
     private int cursor;
 
     public record TickResult(int inspected, int pursuing, int attacks,
@@ -84,10 +85,11 @@ public final class PopulationNpcCombatCoordinator {
 
             Player target = nearestEligiblePlayer(npc, regionAllows);
             if (target == null) {
-                movement.stop(npc);
+                if (pursuing.remove(npcId)) movement.stop(npc);
                 lastAttackTick.remove(npcId);
                 continue;
             }
+            pursuing.add(npcId);
             double distance = npc.getLocation().distanceSquared(target.getLocation());
             if (distance <= ATTACK_RANGE_SQUARED && npc.hasLineOfSight(target)) {
                 movement.stop(npc);
@@ -140,6 +142,7 @@ public final class PopulationNpcCombatCoordinator {
 
     public synchronized void clear() {
         lastAttackTick.clear();
+        pursuing.clear();
         cursor = 0;
     }
 }
