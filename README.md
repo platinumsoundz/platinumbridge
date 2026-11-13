@@ -58,6 +58,8 @@ The roadmap is broader than the current implementation. A feature appearing in a
 
 ## Start here
 
+- [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md) — first V2 feature-family status matrix, confirmed source fixes and exact implementation order.
+
 - [Ecosystem alignment](docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md) — SmartHub remains optional; PlatinumBridge is independently owned and operated.
 
 0. **[V1 Closeout and V2 Handover](docs/V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md)** — V1 source closeout, branch reconciliation, current V2 implementation and the first V2 audit gate.
