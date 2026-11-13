@@ -372,3 +372,15 @@ B41 — final V2-08 source/readiness audit and roadmap reconciliation. The owner
 ## Next
 
 B42 — final V2-08 source/readiness audit and roadmap reconciliation. Owner-run build/tests/Paper runtime/Java/Bedrock verification remains outstanding.
+
+
+## B42 checkpoint — final V2-08 source readiness audit (2026-11-13)
+
+- Reconciled the historical B29/B37 blockers: the source-level owner apply path is now connected by B40/B41; B36 category routing is fixed by B38 and covered by B39.
+- V2-08 source/documentation batches are complete through B42. This means 100% of the planned source batches are authored, not that the plugin is runtime-verified or release-ready.
+- Owner-run Gradle build/tests, Paper runtime, Java/Bedrock compatibility, permissions, persistence, spawn/respawn and restart verification remain outstanding and have not been run here.
+- Audit history remains bounded without a tamper-evident chain; backup retention is bounded and not transaction-pinned; ambiguous configuration recovery remains manual review.
+- No live command/config/permission/player-data/server actions; no CI/build/tests; no merge/release/deployment.
+- Final audit: [B42 final source readiness](PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md)
+
+**Next roadmap boundary:** after owner-run verification, start a separate feature-upgrade roadmap with its own phases and batches. Do not reopen V2-08 for feature additions.
