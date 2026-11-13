@@ -251,9 +251,12 @@ public final class TombstoneService implements Listener {
             actor.sendMessage("Tombstone items claimed. The tombstone record is retained permanently.");
             actor.closeInventory();
         } catch (IOException | RuntimeException failure) {
-            // The durable pending payload remains in the last saved record.
-            // It is deliberately not replayed after restart.
+            // Restore the in-memory pending payload to match the last durable
+            // record. It is deliberately not replayed after restart.
             record.claimPending = true;
+            record.pendingActor = actor.getUniqueId();
+            record.pendingItems.clear();
+            transfer.forEach(item -> record.pendingItems.add(item.clone()));
             actor.sendMessage("Items were transferred, but the final receipt could not be saved. Keep your inventory unchanged and contact an administrator for reconciliation.");
             plugin.getLogger().severe("[Tombstones] Final claim receipt failed for " + record.id + ": " + failure.getMessage());
         }
@@ -360,9 +363,13 @@ public final class TombstoneService implements Listener {
     private void removeMarker(Tombstone record) {
         World world = Bukkit.getWorld(record.worldId);
         if (world == null || !world.isChunkLoaded(record.x >> 4, record.z >> 4)) return;
-        for (int y = record.y - 1; y <= record.y + 2; y++) {
-            Block block = world.getBlockAt(record.x, y, record.z);
-            if (record.id.equals(markerId(block))) block.setType(Material.AIR, false);
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            for (int y = record.y - 3; y <= record.y + 3; y++) {
+                int x = record.x + dx, z = record.z + dz;
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                Block block = world.getBlockAt(x, y, z);
+                if (record.id.equals(markerId(block))) block.setType(Material.AIR, false);
+            }
         }
     }
 
