@@ -56,6 +56,26 @@ class ForgeUpgradeRegistryTest {
     }
 
     @Test
+    void rejectsTierOverflowNegativeCostsAndMissingIngredients() {
+        assertThrows(IllegalArgumentException.class, () -> new ForgeUpgradeDefinition(
+                "overflow", "path", Integer.MAX_VALUE, Integer.MIN_VALUE, "Overflow",
+                ForgeUpgradeDefinition.Category.TOOL, ForgeUpgradeDefinition.Rarity.COMMON,
+                "", 0, BigDecimal.ZERO, 0, Map.of("STICK", 1), false));
+        assertThrows(IllegalArgumentException.class, () -> new ForgeUpgradeDefinition(
+                "negative_currency", "path", 0, 1, "Bad",
+                ForgeUpgradeDefinition.Category.TOOL, ForgeUpgradeDefinition.Rarity.COMMON,
+                "", 0, new BigDecimal("-0.01"), 0, Map.of("STICK", 1), false));
+        assertThrows(IllegalArgumentException.class, () -> new ForgeUpgradeDefinition(
+                "negative_xp", "path", 0, 1, "Bad",
+                ForgeUpgradeDefinition.Category.TOOL, ForgeUpgradeDefinition.Rarity.COMMON,
+                "", 0, BigDecimal.ZERO, -1, Map.of("STICK", 1), false));
+        assertThrows(IllegalArgumentException.class, () -> new ForgeUpgradeDefinition(
+                "no_ingredients", "path", 0, 1, "Bad",
+                ForgeUpgradeDefinition.Category.TOOL, ForgeUpgradeDefinition.Rarity.COMMON,
+                "", 0, BigDecimal.ZERO, 0, Map.of(), false));
+    }
+
+    @Test
     void keepsIngredientRequirementsImmutable() {
         ForgeUpgradeDefinition upgrade = definition("upgrade", "path", 0, false);
         assertThrows(UnsupportedOperationException.class,
