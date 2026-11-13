@@ -133,7 +133,8 @@ public final class ServerSetupTransactionJournal {
             return RecoveryAssessment.MANUAL_REVIEW;
         }
         return switch (record.phase()) {
-            case VERIFIED, ROLLED_BACK, FAILED -> RecoveryAssessment.TERMINAL;
+            case VERIFIED, ROLLED_BACK, FAILED -> record.detail().startsWith("AUDIT_RECORDED:")
+                    ? RecoveryAssessment.TERMINAL : RecoveryAssessment.MANUAL_REVIEW;
             case RECOVERY_FAILED -> RecoveryAssessment.MANUAL_REVIEW;
             case CAPTURED, BACKUP_VERIFIED, PREFLIGHTED -> RecoveryAssessment.INTERRUPTED_BEFORE_WRITE;
             case WRITE_ATTEMPTED, RELOAD_ATTEMPTED, ROLLBACK_ATTEMPTED -> {
