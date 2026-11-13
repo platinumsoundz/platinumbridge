@@ -39,8 +39,9 @@
 - Owner access succeeds before 10 minutes; another player is denied.
 - Another player can retrieve after 10 minutes.
 - Tombstone contents remain after 10 minutes, days, and a server restart.
-- Partial retrieval and full retrieval both work without item loss or duplication.
-- Death in lava, water, void, unsafe terrain, unloaded chunks or protected regions uses a safe nearby marker or the recovery interface.
+- Partial retrieval and full retrieval through the actual tombstone interaction both work without item loss or duplication.
+- Opening the information interface is read-only and never transfers items.
+- Death in lava, water, void, unsafe terrain, unloaded chunks or protected regions uses a safe nearby marker or the read-only tombstone information interface, with a separately protected retrieval path.
 - Chest/sign protection covers player actions and automation.
 - Simulated interrupted creation and retrieval recover safely.
 - Existing bed/anchor/world respawn behaviour and Return to Spawn remain unchanged.
