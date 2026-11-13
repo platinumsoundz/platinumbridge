@@ -20,7 +20,7 @@ public final class ArmorSetDamageModifier implements CombatModifier {
     @Override
     public double modify(CombatContext context, double currentDamage) {
         if (!(context.target() instanceof Player player)
-                || !plugin.getConfig().getBoolean("core.equipment.armor-set-bonuses.enabled", false)) {
+                || !featureEnabled("equipment.armor-set-bonuses")) {
             return currentDamage;
         }
         ItemStack[] armor = player.getInventory().getArmorContents();
@@ -39,4 +39,10 @@ public final class ArmorSetDamageModifier implements CombatModifier {
         if (!Double.isFinite(reduction) || reduction < 0.0D || reduction > 0.25D) return currentDamage;
         return currentDamage * (1.0D - reduction);
     }
+    private boolean featureEnabled(String featureId) {
+        if (!(plugin instanceof com.platinum.Platinum platinum)) return false;
+        var registry = platinum.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
