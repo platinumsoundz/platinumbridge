@@ -82,7 +82,7 @@ public final class SkillProgressionService {
     public boolean contains(String skillId) {
         try {
             return definitions.containsKey(SkillDefinition.normalizeId(skillId));
-        } catch (IllegalArgumentException invalid) {
+        } catch (RuntimeException invalid) {
             return false;
         }
     }
