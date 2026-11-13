@@ -65,8 +65,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         this.runs = runs;
         this.quests = quests;
         this.encounters = plugin.getCombatModule().encounters();
-        this.runKey = new NamespacedKey(plugin, "dungeon_run_id");
-        this.waveKey = new NamespacedKey(plugin, "dungeon_wave");
+        this.runKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_run_id");
+        this.waveKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_wave");
         cleanupOrphanedLoadedEntities();
     }
 
