@@ -1,4 +1,4 @@
-# PlatinumBridge V2 — Universal Feature Register
+> **Latest source baseline — 2026-11-13:** The active branch contains 33 registered modules and substantial shared foundations, including module lifecycle, profiles/progression, capability/audit, UI/HUD, world-profile/feature-ownership, Explorer/Atlas, economy/marketplace, survival/combat and protected setup. This does not close individual feature rows. V2-01 row-by-row reconciliation, feature acceptance criteria and Java/Bedrock evidence remain open. Use [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md) for the V1/V2 split and current next batch.\n\n# PlatinumBridge V2 — Universal Feature Register
 
 **Version:** V2  
 **Purpose:** stable index for auditing every capability in the approved V2 catalogue against actual source and acceptance evidence.  
