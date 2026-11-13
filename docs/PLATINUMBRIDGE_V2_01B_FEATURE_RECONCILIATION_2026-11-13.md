@@ -177,6 +177,8 @@ This is a configuration clarity/test-coverage correction; no module enablement b
 
 ## 12. Existing cross-cutting evidence incorporated into V2-01B
 
+The 35-module declared dependency/resource-call inventory is now recorded in [V2-01B Module Dependency Recheck](PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md). It distinguishes hard dependencies from optional fail-closed service lookups and records the remaining global-resource ownership work.
+
 The following active-branch documents are now treated as supporting evidence for the corresponding V2-01B dimensions. They provide cross-cutting matrices; they do not automatically complete every feature-family row.
 
 - **Commands, menu actions and capabilities:** [CORE-06 Permission and Capability Matrix](CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md) and [Menu Action Matrix](MENU_ACTION_MATRIX.md). CORE-06 records 67 named capabilities mapped across 47 descriptor nodes, with action-boundary checks and population NPC action authorization. The menu matrix has been refreshed against the active source and now records 64 current pages with the excluded Sleeve route removed. Remaining per-feature route-to-service/readiness trace is open.
@@ -196,3 +198,10 @@ The 30-family crosswalk is now recorded in [V2-01B Feature Crosswalk](PLATINUMBR
 ## 14. V2-01B source correction — full module-default test coverage
 
 A static set comparison between the 35 bootstrap registration IDs, 35 explicit `core.modules.*.enabled` keys and `ModuleConfigurationTest.EXPECTED_MODULES` found one remaining mismatch: `equipment-mastery` was registered and configured but absent from the test's expected-default map. Added `Map.entry("equipment-mastery", true)`. The authored configuration-default test now has an expected row for every registered module. This is static source reconciliation only; the test was not run.
+
+
+## 15. V2-01B source correction — optional profession economy service
+
+The 35-module dependency recheck found that `ProfessionModule` calls the Economy service for optional money rewards without declaring Economy as a hard dependency. Adding a hard dependency would disable profession XP when Economy is intentionally off, so the source now checks that the Economy module is ENABLED before attempting the currency payout. Profession XP and linked skill XP continue independently. Added `ProfessionModuleTest` source for the state gate; not run.
+
+See [V2-01B Module Dependency Recheck](PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md).
