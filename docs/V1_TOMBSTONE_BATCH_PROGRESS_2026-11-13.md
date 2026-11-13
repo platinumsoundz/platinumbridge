@@ -15,6 +15,8 @@
 - Added `TombstoneDirectory`, which requires explicit loading, exposes immutable snapshots and persists a new tombstone before publishing it in memory.
 - Added `TombstoneTransaction` with explicit create/retrieve phases and illegal-transition rejection.
 - Added `TombstoneTransactionJournal` with bounded, schema-versioned, backup-protected persistence, forced temporary-file writes, mandatory atomic replacement, duplicate-operation prevention and an unresolved-transaction view.
+- Added persist-before-publish `TombstoneDirectory.markRetrieved`; it refuses unknown/already-claimed records.
+- Made the ten-minute access check safe against timestamp overflow.
 - Interrupted retrievals can be marked `DELIVERY_REVIEW_REQUIRED`; the journal intentionally provides no automatic replay or automatic completion for that ambiguous state.
 - Added source tests for owner/public access timing, defensive payload copying, repository round-trip and duplicate identity rejection. Tests are authored only and have not been executed.
 
@@ -24,7 +26,7 @@ This is the durable data foundation, not the complete player-facing tombstone fe
 
 1. Death-event capture and exact eligible inventory/drop handling, including armour and offhand.
 2. Emergency Respawn menu confirmation and genuine-death flow.
-3. Integrate the new journal with actual create/retrieve workflows and implement owner-reviewed reconciliation for ambiguous states. The journal state model and durable storage now exist, but they are not yet wired to item transfer and do not by themselves guarantee crash-safe delivery.
+3. Add a durable, idempotent delivery receipt/mailbox protocol and integrate it with the journal before any inventory transfer is enabled. The directory can now persist the claimed marker, but that method must only be called after delivery is independently confirmed. The journal state model and durable storage now exist, but they are not yet wired to item transfer and do not by themselves guarantee crash-safe delivery.
 4. Physical chest/sign placement in already-loaded safe terrain, with fallback recovery access when placement is unsafe.
 5. Protection against breaking, explosions, pistons, fire and hopper extraction.
 6. Read-only information UI and actual physical tombstone retrieval.
@@ -44,4 +46,5 @@ No block placement, inventory mutation, death handling, command/menu wiring, con
 - `src/test/java/com/platinum/core/tombstone/TombstoneRepositoryTest.java`
 - `src/test/java/com/platinum/core/tombstone/TombstoneTransactionTest.java`
 - `src/test/java/com/platinum/core/tombstone/TombstoneTransactionJournalTest.java`
+- `src/test/java/com/platinum/core/tombstone/TombstoneDirectoryTest.java`
 
