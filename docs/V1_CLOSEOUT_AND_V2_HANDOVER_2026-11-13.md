@@ -1,8 +1,10 @@
+> **Working-line reconciliation — 2026-11-13:** This handover now reflects `feature/standalone-core` as the active development branch. `master` remains a legacy/reference branch; no merge or branch creation is authorised by this handover. See the [V1 Core and Expansion Readiness Track](V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md) for the branch comparison and selective tombstone reconciliation.
+
 # PlatinumBridge — V1 Closeout and V2 Handover
 
 **Date:** 2026-11-13  
 **Repository:** `platinumsoundz/PlatinumBridge`  
-**Current working branch:** `master`  
+**Current working branch:** `feature/standalone-core`  
 **Latest confirmed source checkpoint:** `4cd8cdde658d9d41387f0eccfba79786ae9e1603`  
 **Purpose:** define what V1 delivered, close its tracked source backlog, and establish an evidence-based starting point for V2.
 
@@ -18,7 +20,7 @@
 
 ## Current V1 incremental-work direction — 2026-11-13
 
-The Owner has clarified that the next V1 work should remain small and infrastructure-first: complete CMD-01 and ER-01–ER-05, then make the shared core, module lifecycle, permissions, persistence/recovery, configuration and UI systems expansion-ready. This does not cancel the 28-batch V2 roadmap or its 30-family feature register.
+The Owner has clarified that V1 work should remain small and infrastructure-first. CMD-01 and ER-01–ER-05 are now source-complete on `feature/standalone-core`; the next work is a cleanup/reconciliation audit, then remaining shared-core readiness slices. CORE-04 feature readiness is already present and must not be repeated. This does not cancel the 28-batch V2 roadmap or its 30-family feature register.
 
 Use [V1 Core and Expansion Readiness Track](V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md) as the focused V1 bridge into the existing V2 plan. The historical B1–B41 completion remains valid; later incremental feature slices are not a reason to rewrite that history.
 
