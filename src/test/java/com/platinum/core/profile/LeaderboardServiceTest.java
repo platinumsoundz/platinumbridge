@@ -44,8 +44,10 @@ class LeaderboardServiceTest {
         profile.setLongStatistic("skills.defense.level", 5L);
         profile.setLongStatistic("professions.miner.level", 6L);
         profile.setLongStatistic("professions.fisher.level", 4L);
+        profile.setLongStatistic("professions.enchanting.level", 7L);
 
         assertEquals(33L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.SKILLS, 1).get(0).value());
-        assertEquals(19L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.PROFESSIONS, 1).get(0).value());
+        // All 12 default professions are counted, including Enchanting.
+        assertEquals(26L, LeaderboardService.top(List.of(profile), LeaderboardService.Metric.PROFESSIONS, 1).get(0).value());
     }
 }
