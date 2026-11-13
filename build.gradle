@@ -34,7 +34,7 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
-// Keep the distributable name clear for phone-based test installation.
+// Clear, stable name for the V1 core plugin distributable.
 tasks.named('jar') {
-    archiveBaseName.set('PlatinumBridge')
+    archiveBaseName.set('platinum-core-v1')
 }
