@@ -266,3 +266,16 @@ B32 — recovery-focused tests for restart/journal classification once the durab
 ## Next
 
 V2-08 review checkpoint documented. Remaining work: implement the B29 transaction lifecycle and B36 defensive-routing fix, then owner-run consolidated verification. Keep merge, release, deployment, CI and live-server actions approval-gated.
+
+## B38 checkpoint — defensive category-menu routing (2026-11-13)
+
+- Updated `PlatinumMenu.handleCategoryClick` to recheck live module/configuration/permission availability immediately before routing.
+- Unavailable category entries now show a reason and leave the player on the current category page instead of entering an unavailable destination or bouncing to the main menu.
+- Covered the greyable entries across Player & Profile, Progression, World & Adventure, Community, Economy, Utilities and Developer/Admin categories.
+- Preserved existing destination-level checks as defence in depth; this is a targeted category-menu fix, not a rewrite of every inventory.
+- Added [B38 defensive category-routing record](PLATINUMBRIDGE_V2_08_BATCH_B38_DEFENSIVE_CATEGORY_ROUTING_2026-11-13.md).
+- Source and documentation writes were fetched again for verification. No tests/build/CI/runtime/client checks were run; no permissions/config/player data/live server changed; no merge/release/deployment.
+
+## Next
+
+Add focused tests for category availability decisions where the existing test architecture permits. B29 transaction lifecycle remains the critical setup-apply blocker. Keep builds/tests for the owner's consolidated verification window.
