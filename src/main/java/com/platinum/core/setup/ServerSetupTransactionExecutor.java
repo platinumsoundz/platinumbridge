@@ -70,6 +70,8 @@ public final class ServerSetupTransactionExecutor {
             refuseUnreconciledJournal();
 
             original = capture(configFile);
+            // Refuse before the write boundary if the existing audit history is unreadable.
+            audit.load();
             ServerSetupApprovalSet approvalSet = approvals.load();
             ServerSetupConfigurationWriter.PreparationResult preparation =
                     ServerSetupConfigurationWriter.prepare(plan, original.snapshot(),
