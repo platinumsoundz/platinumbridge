@@ -43,8 +43,8 @@ public final class ForgeTransactionService {
 
     public ForgeTransactionService(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        this.pathKey = new NamespacedKey(plugin, "forge_path");
-        this.tierKey = new NamespacedKey(plugin, "forge_tier");
+        this.pathKey = com.platinum.core.persistence.PersistentDataKeys.key("forge_path");
+        this.tierKey = com.platinum.core.persistence.PersistentDataKeys.key("forge_tier");
         this.equipmentIdentities = new ForgeEquipmentIdentityService(plugin.getItemModule().identities());
     }
 
