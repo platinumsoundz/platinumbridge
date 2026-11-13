@@ -142,7 +142,8 @@ public final class CompanionMarketplaceService {
 
         boolean debited = economy.hasProcessedTransaction(record.debitTransactionId());
         if (!debited) {
-            if (record.status() == CompanionPurchaseRecord.Status.PREPARED) {
+            if (record.status() == CompanionPurchaseRecord.Status.PREPARED
+                    || record.status() == CompanionPurchaseRecord.Status.REVIEW_REQUIRED) {
                 try {
                     journal.transition(purchaseId, CompanionPurchaseRecord.Status.ABORTED, System.currentTimeMillis());
                     return Result.STORAGE_ERROR;
