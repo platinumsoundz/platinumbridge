@@ -224,6 +224,7 @@ public final class ServerSetupTransactionExecutor {
                     && state.phase() != ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
                     && state.phase() != ServerSetupTransactionCoordinator.Phase.VERIFIED
                     && state.phase() != ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
+                    && state.phase() != ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED
                     && state.phase() != ServerSetupTransactionCoordinator.Phase.FAILED
                     && state.phase() != ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED) {
                 try {
@@ -244,6 +245,11 @@ public final class ServerSetupTransactionExecutor {
             if (state != null && state.phase() == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK) {
                 return Result.auditPending(Status.ROLLED_BACK, state.transactionId(),
                         "Original configuration and runtime were restored, but terminal journal/audit closure failed: "
+                                + safeMessage(failure));
+            }
+            if (state != null && state.phase() == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED) {
+                return Result.auditPending(Status.FAILED_BEFORE_WRITE, state.transactionId(),
+                        "Original configuration bytes remain unchanged, but terminal journal/audit closure failed: "
                                 + safeMessage(failure));
             }
             if (state != null && (state.phase() == ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
