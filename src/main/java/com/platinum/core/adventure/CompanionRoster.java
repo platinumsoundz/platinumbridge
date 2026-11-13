@@ -22,6 +22,7 @@ public final class CompanionRoster {
     public static final String CATALOGUE_ID = "catalogue-id";
     public static final String ACQUISITION_SOURCE = "acquisition-source";
     public static final String STATE = "state";
+    public static final String STANCE = "stance";
     public static final String RECOVERY_AT = "recovery-at";
     public static final String HOME_WORLD = "home-world";
     public static final String HOME_X = "home-x";
@@ -132,6 +133,33 @@ public final class CompanionRoster {
         ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
                 existing.level(), existing.experience(), existing.customName(),
                 existing.attributes(), metadata);
+        profile.updateContentInstance(updated);
+        return updated;
+    }
+
+
+    public static CompanionStance stance(ContentInstance instance) {
+        Objects.requireNonNull(instance, "instance");
+        try {
+            return CompanionStance.valueOf(instance.metadata()
+                    .getOrDefault(STANCE, CompanionStance.FOLLOW.name()).toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException invalid) {
+            return CompanionStance.STAY; // Unknown persisted values fail closed.
+        }
+    }
+
+    public static ContentInstance setStance(PlayerProfile profile, UUID instanceId, CompanionStance stance) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(stance, "stance");
+        ContentInstance existing = findByInstanceId(profile, instanceId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown companion instance."));
+        if (!State.ACTIVE.name().equalsIgnoreCase(existing.metadata().getOrDefault(STATE, ""))) {
+            throw new IllegalStateException("Only active companions can change stance.");
+        }
+        Map<String, String> metadata = new LinkedHashMap<>(existing.metadata());
+        metadata.put(STANCE, stance.name().toLowerCase(java.util.Locale.ROOT));
+        ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
+                existing.level(), existing.experience(), existing.customName(), existing.attributes(), metadata);
         profile.updateContentInstance(updated);
         return updated;
     }
