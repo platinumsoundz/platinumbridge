@@ -88,6 +88,10 @@ public final class PlayerProfileService {
     /** Saves a loaded session first, then writes a validated same-UUID export snapshot. */
     public Path exportProfile(UUID playerId) throws IOException {
         requirePrimaryThread();
+        if (!loaded.containsKey(playerId)) {
+            if (!store.exists(playerId)) throw new IOException("No saved profile exists for this player.");
+            load(playerId);
+        }
         save(playerId);
         return store.exportProfile(playerId);
     }
@@ -98,9 +102,8 @@ public final class PlayerProfileService {
      */
     public void importProfile(UUID playerId, Path exportFile) throws IOException {
         requirePrimaryThread();
-        if (loaded.containsKey(playerId)
-                || (org.bukkit.Bukkit.getPlayer(playerId) != null
-                && org.bukkit.Bukkit.getPlayer(playerId).isOnline())) {
+        org.bukkit.entity.Player online = org.bukkit.Bukkit.getPlayer(playerId);
+        if (loaded.containsKey(playerId) || (online != null && online.isOnline())) {
             throw new IllegalStateException("The target player must be offline and their profile unloaded before importing an export.");
         }
         try {
