@@ -70,6 +70,7 @@
 - A claim that is interrupted after its durable intent is written is intentionally locked. The review queue exposes the actor and pending item summary, but an administrator must reconcile the recorded pending payload manually; no automatic replay or automatic refund/delivery is attempted.
 - Source review cannot prove Bukkit world/chest persistence and YAML persistence are atomic. They are not treated as one transaction.
 - Physical marker placement, all protection edge cases, partial/full inventory delivery, crash/restart recovery, lava/water/void deaths, protected-region integration, bed/anchor behaviour and player acceptance remain unverified.
+- The plugin identity is now `platinum-core`; its old data folder is migrated only when safe, and all PDC marker/item keys retain the prior namespace for compatibility.
 - No build, test, CI, server, MineKeep or deployment action was performed.
 
 ## Delivery evidence
