@@ -3403,6 +3403,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         // Grey stained glass is reserved for deliberately marked future
         // features. Disabled or unavailable features are left genuinely empty.
         if (material == null || material == Material.GRAY_STAINED_GLASS_PANE) return null;
+        return createMenuButton(material, title, descriptions);
+    }
+
+    /** Creates an explicitly labelled, non-interactive future-feature marker. */
+    private ItemStack futureFeatureButton(String title, String... descriptions) {
+        return createMenuButton(Material.GRAY_STAINED_GLASS_PANE,
+                legacy(NamedTextColor.GRAY, "") + title, descriptions);
+    }
+
+    private ItemStack createMenuButton(Material material, String title, String... descriptions) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
