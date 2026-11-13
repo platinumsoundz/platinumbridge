@@ -100,6 +100,45 @@ public final class CompanionRoster {
         return instance;
     }
 
+    /** Creates an owned/stabled companion from a journalled in-game purchase. */
+    static ContentInstance registerMarketplaceOwned(PlayerProfile profile,
+                                                     CompanionCatalogueEntry entry,
+                                                     UUID purchaseId) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(entry, "entry");
+        Objects.requireNonNull(purchaseId, "purchaseId");
+        if (!entry.marketplaceEnabled()
+                || !entry.acquisitionSources().contains(CompanionAcquisitionSource.MARKETPLACE)) {
+            throw new IllegalStateException("This companion is not available through the marketplace.");
+        }
+        int owned = (int) profile.contentInstances().values().stream()
+                .filter(CompanionRoster::isCompanion).count();
+        boolean alreadyOwned = findByCatalogueId(profile, entry.catalogueId()).isPresent();
+        CompanionAcquisitionRules.Decision decision = CompanionAcquisitionRules.evaluate(
+                entry, CompanionAcquisitionSource.MARKETPLACE, owned, alreadyOwned,
+                CompanionRosterRules.MAX_OWNED, entry.marketplacePrice(), true);
+        if (decision != CompanionAcquisitionRules.Decision.ALLOW) {
+            throw new IllegalStateException("Companion marketplace purchase rejected: " + decision.name());
+        }
+        if (profile.contentInstances().values().stream()
+                .filter(CompanionRoster::isCompanion)
+                .anyMatch(instance -> purchaseId.toString().equals(instance.metadata().get("purchase-id")))) {
+            throw new IllegalStateException("This purchase has already granted a companion.");
+        }
+        Map<String, String> metadata = new LinkedHashMap<>();
+        metadata.put(ENTITY_TYPE, entry.entityType().toLowerCase(java.util.Locale.ROOT));
+        metadata.put(STATE, State.STABLED.name().toLowerCase(java.util.Locale.ROOT));
+        metadata.put(CATALOGUE_ID, entry.catalogueId());
+        metadata.put(ACQUISITION_SOURCE, CompanionAcquisitionSource.MARKETPLACE.name().toLowerCase(java.util.Locale.ROOT));
+        metadata.put("purchase-id", purchaseId.toString());
+        metadata.put("purchase-price", Long.toString(entry.marketplacePrice()));
+        ContentInstance instance = new ContentInstance(UUID.randomUUID(),
+                ContentId.parse("platinum:" + CONTENT_PREFIX + entry.entityType().toLowerCase(java.util.Locale.ROOT)),
+                1, 0L, "", Map.of(), metadata);
+        profile.addContentInstance(instance);
+        return instance;
+    }
+
     public static Optional<ContentInstance> findByCatalogueId(PlayerProfile profile, String catalogueId) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(catalogueId, "catalogueId");
