@@ -273,7 +273,7 @@ public final class SpawnVillageService implements Listener {
     @EventHandler(priority=EventPriority.MONITOR)
     public void onFirstJoin(PlayerJoinEvent event){
         Player player=event.getPlayer();
-        if(player.hasPlayedBefore()||!configuredSpawnMode().usesConfiguredLocation())return;
+        if(!configuredSpawnMode().shouldRouteFirstJoin(player.hasPlayedBefore()))return;
         Bukkit.getScheduler().runTask(plugin,()->{
             if(!player.isOnline())return;
             Location target=configuredArrival(player);
@@ -288,7 +288,7 @@ public final class SpawnVillageService implements Listener {
 
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onRespawn(PlayerRespawnEvent event){
-        if(!configuredSpawnMode().usesConfiguredLocation())return;
+        if(!configuredSpawnMode().shouldOverrideRespawn())return;
         Location target=configuredArrival(event.getPlayer());
         if(target!=null)event.setRespawnLocation(target);
         // An unavailable custom destination leaves Bukkit's original respawn point untouched.
