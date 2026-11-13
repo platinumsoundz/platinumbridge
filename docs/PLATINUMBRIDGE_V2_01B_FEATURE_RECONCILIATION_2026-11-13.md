@@ -2,7 +2,8 @@
 
 **Date:** 2026-11-13  
 **Repository:** `platinumsoundz/PlatinumBridge`  
-**Main development line:** `master` (default branch)  
+**Active development branch:** `feature/standalone-core`  
+**Reference branch:** `master` (preserved; not the development target)  
 **Audit type:** static source, configuration, documentation and test-source review  
 **Verification boundary:** no Gradle build, test execution, CI, Paper runtime, Java/Bedrock client, live server or deployment was run.
 
@@ -67,7 +68,7 @@ Statuses describe source evidence only. "Implemented-unverified" means a connect
 
 ### 4.1 Module ownership and dependencies
 
-- 33 modules are registered. The module registry orders declared dependencies, detects cycles, blocks unavailable dependencies and cleans resources registered through ModuleContext.
+- 35 modules are registered. The module registry orders declared dependencies, detects cycles, blocks unavailable dependencies and cleans resources registered through ModuleContext.
 - The lifecycle contract does not automatically own resources created outside ModuleContext. Every module still needs a resource inventory.
 - Several services and root command/menu listeners are created outside module ownership and need explicit global lifecycle treatment.
 - A declared module dependency must match actual service calls. The mob-to-HUD dependency was one confirmed mismatch and has now been corrected.
@@ -108,7 +109,7 @@ Statuses describe source evidence only. "Implemented-unverified" means a connect
 ## 6. Exact next implementation sequence
 
 1. Finish V2-01B by reconciling every sub-feature in the V2 Universal Platform Plan and Minecraft loop catalogue against exact source paths, feature registry entries, config keys, UI/command routes, capabilities, persistence, tests and acceptance criteria.
-2. Complete the remaining resource ownership audit across all 33 registered modules and all globally owned listeners/tasks/services.
+2. Complete the remaining resource ownership audit across all 35 registered modules and all globally owned listeners/tasks/services.
 3. Complete the action permission/readiness matrix and correct every missing/dead/unsafe route found.
 4. Complete the persistence/recovery matrix for profiles, economy, shop, marketplace, trade, guild bank, Forge, property, mail, rewards, Atlas and events.
 5. Only after V2-01B exits, start **V2-02C2 — Server-profile preset model and read-only preview**.
@@ -124,3 +125,23 @@ The initial preset catalogue will cover Survival/SMP, RPG, Town, Hardcore, Priso
 - No Gradle build, CI, Paper server, Java client, Bedrock client or live MineKeep operation was run.
 - No live configuration, world, player data, permission, release or deployment was changed.
 - No paid service, licence, Lite/Pro split or payment feature is authorised.
+
+
+## 8. Active-branch inventory recheck — 2026-11-13
+
+This section supersedes the earlier 33-module count in the first-pass inventory. It was re-counted directly from the active branch bootstrap and descriptor at commit `0e54cc30f75439c54094811a0eed83735af01091`.
+
+- **Active branch:** `feature/standalone-core`; the audited source head is `0e54cc30f75439c54094811a0eed83735af01091`.
+- **Tracked tree inventory:** 1,058 files; 588 Java files; 213 Java files under the test source tree. These are inventory counts only, not quality or coverage scores.
+- **Registered modules:** 35 `registerSafely` registrations in `src/main/java/com/platinum/Platinum.java`, not 33. The exact IDs are: `profiles`, `abilities`, `combat`, `content`, `items`, `equipment-mastery`, `platform`, `ui`, `mob-profiles`, `mob-behaviours`, `audit`, `economy`, `shop`, `skills`, `character-build`, `professions`, `hud`, `admin`, `sleeves`, `placeholders`, `progression-gameplay`, `survival`, `movement-abilities`, `aerial-traversal`, `forge`, `trade`, `spawn-village`, `community`, `properties`, `quests`, `marketplace`, `adventure`, `population`, `vehicles`, `explorer`.
+- **Permission descriptor:** 47 `platinum.*` permission nodes are declared in `src/main/resources/plugin.yml`. This is a node count, not a count of capability IDs or protected actions; CORE-06's separate 67 named capability inventory remains a different measure.
+- **Bootstrap boundary:** the module registry is created and populated in `Platinum.java`; the root command, central menu and selected global services/listeners are also registered outside module-owned startup. The earlier resource-ownership finding therefore remains open; 35 registrations do not prove complete isolation.
+- **Configuration:** `src/main/resources/config.yml` contains module switches plus independent gameplay families. A key's presence/default is not proof that every advertised feature is wired to it.
+
+The count correction is a documentation reconciliation only. No source, test, configuration, build, CI or server state was changed in this recheck.
+
+## 9. Current execution boundary
+
+The Owner's current instruction is to continue the V2 source batches on `feature/standalone-core` through V2-27 without routine pauses. The current verification restriction remains in force: source and documentation edits only; tests may be authored but must not be executed; no build, compilation, CI, JAR packaging, Paper runtime, Java/Bedrock client run, MineKeep/live-server operation, deployment, merge or release. Stop only for a genuine Owner decision or a verification that cannot be replaced by source-level work.
+
+V2-01B remains **IN PROGRESS** until the detailed catalogue and Minecraft-loop sub-features have source, registration, configuration, route/capability, persistence/recovery, test-source, limitation and acceptance evidence. The inventory correction above does not close that gate.
