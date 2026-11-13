@@ -4,7 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -53,6 +56,18 @@ class ServerSetupAuditStoreTest {
                         ServerSetupAuditStore.Outcome.FAILED, "owner",
                         "not-a-hash", "b".repeat(64), "", ""));
         assertThrows(IllegalArgumentException.class, () -> record(1L, "x".repeat(513)));
+    }
+
+    @Test
+    void refusesConcurrentAuditAppendWhenTheCrossProcessLockIsHeld() throws IOException {
+        Path file = temporaryDirectory.resolve("setup-audit.bin");
+        Path lockFile = temporaryDirectory.resolve("setup-audit.bin.lock");
+        ServerSetupAuditStore store = new ServerSetupAuditStore(file);
+        try (FileChannel channel = FileChannel.open(lockFile,
+                StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+             FileLock ignored = channel.lock()) {
+            assertThrows(IOException.class, () -> store.append(record(100L, "concurrent append")));
+        }
     }
 
     @Test
