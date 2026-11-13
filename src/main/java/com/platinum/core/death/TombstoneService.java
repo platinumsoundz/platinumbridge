@@ -469,7 +469,13 @@ public final class TombstoneService implements Listener {
                         }
                     }
                     Tombstone record = decode(yaml);
-                    if (record != null) records.put(record.id, record);
+                    String expectedFileName = record == null ? "" : record.id + ".yml";
+                    if (record != null && path.getFileName().toString().equals(expectedFileName)) {
+                        records.put(record.id, record);
+                    } else {
+                        plugin.getLogger().severe("[Tombstones] Record identity did not match its filename; preserved for manual inspection: "
+                                + path.getFileName());
+                    }
                 }
             }
         } catch (IOException | RuntimeException failure) {
@@ -529,7 +535,24 @@ public final class TombstoneService implements Listener {
         yaml.save(temp.toFile());
         if (Files.size(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
         try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) { channel.force(true); }
-        if (Files.exists(target)) Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+        if (Files.exists(target)) {
+            boolean primaryIsValid = false;
+            try {
+                YamlConfiguration current = new YamlConfiguration();
+                current.load(target.toFile());
+                primaryIsValid = decode(current) != null;
+            } catch (IOException | InvalidConfigurationException ignored) {
+                primaryIsValid = false;
+            }
+            if (primaryIsValid) {
+                Files.copy(target, backup, StandardCopyOption.REPLACE_EXISTING);
+            } else if (!Files.isRegularFile(backup) || Files.isSymbolicLink(backup)) {
+                Files.deleteIfExists(temp);
+                throw new IOException("Existing tombstone is corrupt and has no safe backup; refusing to overwrite it.");
+            }
+            // If the primary is corrupt but a backup exists, preserve that
+            // last-known-good backup while replacing the damaged primary.
+        }
         try { Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
         catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
             Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
