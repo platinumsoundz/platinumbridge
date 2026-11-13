@@ -49,6 +49,11 @@ core:
       duration-minutes: 20
       kills-to-complete: 10
       reward-xp: 50
+  population:
+    # Living Population is opt-in. Identity and behaviour data remain dormant until enabled.
+    enabled: false
+    # Respawn delay after a defeat; bounded to seven days by the source policy.
+    respawn-delay-seconds: 60
   vehicles:
     # Module loading (core.modules.vehicles.enabled) is separate from garage/racing readiness.
     enabled: false
