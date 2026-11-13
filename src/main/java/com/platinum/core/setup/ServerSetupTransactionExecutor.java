@@ -418,6 +418,16 @@ public final class ServerSetupTransactionExecutor {
                             + String.join("; ", recovery.blockers()), backupFile, backup);
             return finishTerminal(state, candidateSha, backupFile, backup, Status.RECOVERY_FAILED, true);
         } catch (IOException | RuntimeException failure) {
+            if (state.phase() == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK) {
+                return Result.auditPending(Status.ROLLED_BACK, state.transactionId(),
+                        "Original configuration and runtime were restored, but journal/audit closure failed: "
+                                + safeMessage(failure));
+            }
+            if (state.phase() == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED) {
+                return Result.auditPending(Status.RECOVERY_FAILED, state.transactionId(),
+                        "Recovery failed and terminal journal/audit closure also failed: "
+                                + safeMessage(failure));
+            }
             return new Result(Status.RECOVERY_FAILED, state.transactionId(),
                     "CRITICAL: journal update failed after the file save and rollback could not be confirmed: "
                             + safeMessage(failure), true, false);
