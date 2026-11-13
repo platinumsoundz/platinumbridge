@@ -40,7 +40,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 | Batch | Scope | Status |
 |---|---|---|
-| LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | Paper Mannequin source adapter implemented; movement/pathfinding and runtime proof open |
+| LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | Source complete: native Paper Mannequin adapter and public-API target assignment; runtime proof deferred |
 | LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Not started |
 | LP-04 | Combat, defeat and respawn | Not started |
@@ -65,7 +65,8 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Recovery creates a replacement tameable entity, restores owner/name/roster markers, persists the new entity reference and rolls back the new entity and in-memory record if the profile save fails. Offline owners and unavailable/unsafe/unloaded home areas remain pending rather than spawning elsewhere.
 - CP-01 remains in progress: equipment/inventory snapshots, companion health restoration, and broader family-specific recovery details still need source work.
 - Added `MannequinPopulationEntityAdapter` using the Paper API: spawns a damageable `Mannequin` living entity, applies a supplied player skin profile or Paper's default profile, shows a role-coloured nameplate/description, tags stable NPC identity/role/faction in PDC, and exposes safe identity lookup plus `Mob#setTarget` assignment.
-- The adapter is wired into the dormant `PopulationModule`, but no NPC spawn loop, movement/pathfinding controller, combat policy, death/loot handler or chunk reconciliation is active yet. Mannequin remains a source-level candidate pending owner-authorized runtime validation; no NMS or third-party dependency was introduced.
+- The adapter is wired into the dormant `PopulationModule`. Because Mannequin is a `LivingEntity`, not a `Player`, it does not become a real online player or consume a player slot/tab-list entry. The adapter assigns vanilla mobs' targets through the public `Mob#setTarget(LivingEntity)` API. LP-01 source scope is complete; actual pathfinding/attack behaviour remains an explicitly deferred runtime proof. No NMS or third-party dependency was introduced.
+- No NPC spawn loop, movement controller, faction combat policy, death/loot handler or chunk reconciliation is active yet; those belong to later batches.
 - Per the Owner's source-only instruction: do not run builds, compilation, tests, CI or server operations. Batch completion is judged by finished source implementation; verification remains a separate activity.
 - No MineKeep configuration, live server, deployment, paid dependency or external plugin has been changed or installed.
 - Existing companion defaults remain unchanged.
