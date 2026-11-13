@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-13  
 **Repository:** `platinumsoundz/PlatinumBridge`  
-**Working line:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Main development line:** `master` (default branch)  
 **Audit type:** static source, configuration, documentation and test-source review  
 **Verification boundary:** no Gradle build, test execution, CI, Paper runtime, Java/Bedrock client, live server or deployment was run.
 
