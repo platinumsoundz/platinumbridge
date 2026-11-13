@@ -55,6 +55,7 @@ public final class PopulationNpcCombatCoordinator {
         if (snapshot.isEmpty()) {
             cursor = 0;
             lastAttackTick.clear();
+            pursuing.clear();
             return new TickResult(0, 0, 0, 0, 0);
         }
         int start = Math.floorMod(cursor, snapshot.size());
