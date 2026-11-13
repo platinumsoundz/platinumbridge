@@ -41,7 +41,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | Batch | Scope | Status |
 |---|---|---|
 | LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | API review started; runtime proof open |
-| LP-02 | Stable NPC identities, roles, factions and persistence | Identity model and map codec implemented; persistence integration open |
+| LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Not started |
 | LP-04 | Combat, defeat and respawn | Not started |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
@@ -55,10 +55,13 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 - Added `PopulationNpcIdentity`, a UUID-based immutable identity model with role, stable faction ID, display name and home world/block anchor.
 - Added a version-1 map codec with strict validation for required fields, UUIDs, role values, namespaced world keys, faction IDs and integer coordinates.
-- Added focused JUnit tests for round-trip storage, all three roles, normalization, malformed data and unsupported schema versions. Test source is committed but has not been executed.
-- This is LP-02 groundwork only: there is not yet a live YAML repository, NPC spawn integration, entity adapter, faction AI, movement, combat, gathering or menu workflow.
+- Added focused JUnit test source for identity validation, repository backup recovery/corruption handling and directory mutation persistence. Tests have not been executed.
+- Added `PopulationNpcRepository` with an 8 MiB file bound, 5,000-identity cap, symlink/unsafe-path rejection, primary/backup recovery, schema checks, duplicate detection, temporary writes and atomic replacement where supported.
+- Added `PopulationNpcDirectory`, which requires an explicit load and persists each registration/update/removal before publishing the in-memory change.
+- Added `PopulationModule` and registered it in Platinum bootstrap. It loads the durable identity directory but deliberately does not spawn entities or schedule AI yet.
+- LP-02 source scope is complete. Build/runtime verification is intentionally excluded under the Owner's source-only instruction.
 - LP-01 remains API-reviewed but runtime-unproven. Paper Mannequin is still only a candidate; no production entity representation has been selected.
-- No build, unit test, CI run or Paper runtime test has been performed for this phase.
+- Per the Owner's source-only instruction: do not run builds, compilation, tests, CI or server operations. Batch completion is judged by finished source implementation; verification remains a separate activity.
 - No MineKeep configuration, live server, deployment, paid dependency or external plugin has been changed or installed.
 - Existing companion defaults remain unchanged.
 - No fake-player implementation is being claimed as complete.
@@ -66,6 +69,6 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 ## Next work
 
 1. Finish the LP-01 disposable-server prototype for mannequin rendering, mob targeting, damage, movement, death and persistence before choosing the production representation.
-2. Continue LP-02 with a bounded durable repository and restart/recovery tests, keeping entity UUIDs as replaceable references rather than NPC identity.
-3. Start CP-01 after the profile persistence and stable/retrieve transaction paths have been fully reviewed; make defeat recoverable without duplicating the companion or its inventory.
-4. Keep each implementation batch independently testable and record exact build/test evidence.
+2. Start CP-01 by extending the existing companion roster state model and recovery metadata; preserve owner UUID and content-instance identity across entity replacement.
+3. Continue LP-03 only after the entity representation has an approved source adapter; do not spawn or simulate entities from the dormant population directory.
+4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
