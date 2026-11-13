@@ -111,7 +111,7 @@ final class PropertyDataStore {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
             } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+                throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
             }
             cache = updated;
             recoveredFromBackup = false;
