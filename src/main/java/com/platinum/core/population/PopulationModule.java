@@ -33,6 +33,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationExtractionJournal extractionJournal;
     private PopulationResourceExtractionService extractionService;
     private PopulationGatheringCoordinator gatheringCoordinator;
+    private java.util.function.Predicate<org.bukkit.block.Block> naturalResourceClassifier;
     private PopulationExtractionRecoveryListener extractionRecoveryListener;
     private final java.util.ArrayDeque<org.bukkit.Chunk> extractionRecoveryQueue = new java.util.ArrayDeque<>();
     private final java.util.Map<java.util.UUID, Long> lastGatherTick = new java.util.HashMap<>();
@@ -112,8 +113,9 @@ public final class PopulationModule implements PlatinumModule {
             queuePendingExtractionChunks(plugin);
             if (!extractionRecoveryQueue.isEmpty()) context.runTaskTimer(this::tickExtractionRecovery, 1L, 1L);
         }
-        if (featureFlags.isFeatureEnabled("roaming")) {
-            loadedEntityIndex = new PopulationLoadedEntityIndex(entityAdapter, runtimeLimits.maximumNpcsPerWorld());
+        if (featureFlags.isFeatureEnabled("roaming") || featureFlags.isFeatureEnabled("gathering")) {
+            loadedEntityIndex = new PopulationLoadedEntityIndex(entityAdapter,
+                    runtimeLimits.maximumNpcsPerWorld(), runtimeLimits.maximumNpcsPerChunk());
             loadedEntityIndex.queueAlreadyLoadedChunks(org.bukkit.Bukkit.getWorlds());
             context.registerListener(loadedEntityIndex);
             context.runTaskTimer(this::tickRoaming, 1L, 5L);
@@ -158,6 +160,7 @@ public final class PopulationModule implements PlatinumModule {
         extractionService = null;
         if (gatheringCoordinator != null) gatheringCoordinator.reset();
         gatheringCoordinator = null;
+        naturalResourceClassifier = null;
         extractionJournal = null;
     }
 
@@ -284,18 +287,59 @@ public final class PopulationModule implements PlatinumModule {
 
     private void tickRoaming() {
         if (loadedEntityIndex == null || featureFlags == null
-                || !featureFlags.isFeatureEnabled("roaming")) return;
+                || (!featureFlags.isFeatureEnabled("roaming")
+                && !featureFlags.isFeatureEnabled("gathering"))) return;
         loadedEntityIndex.indexQueuedChunks(4);
         java.util.List<org.bukkit.entity.Mannequin> loaded = loadedEntityIndex.snapshot();
         long tick = org.bukkit.Bukkit.getCurrentTick();
-        if (soloFirstPass) {
-            tickSoloRoaming(loaded, tick, this::mayRoamTo);
-            tickPatrolMovement(loaded, tick, this::mayRoamTo);
-        } else {
-            tickPatrolMovement(loaded, tick, this::mayRoamTo);
-            tickSoloRoaming(loaded, tick, this::mayRoamTo);
+        if (featureFlags.isFeatureEnabled("roaming")) {
+            if (soloFirstPass) {
+                tickSoloRoaming(loaded, tick, this::mayRoamTo);
+                tickPatrolMovement(loaded, tick, this::mayRoamTo);
+            } else {
+                tickPatrolMovement(loaded, tick, this::mayRoamTo);
+                tickSoloRoaming(loaded, tick, this::mayRoamTo);
+            }
+            soloFirstPass = !soloFirstPass;
         }
-        soloFirstPass = !soloFirstPass;
+        if (featureFlags.isFeatureEnabled("gathering") && naturalResourceClassifier != null) {
+            tickGathering(loaded, tick, System.currentTimeMillis(),
+                    this::nearbyGatherCandidates, naturalResourceClassifier);
+        }
+    }
+
+    /** Installs a trusted provenance check; without it NPC gathering stays inactive. */
+    public boolean configureNaturalResourceClassifier(
+            java.util.function.Predicate<org.bukkit.block.Block> classifier) {
+        if (featureFlags == null || !featureFlags.isFeatureEnabled("gathering")) return false;
+        naturalResourceClassifier = classifier;
+        return classifier != null;
+    }
+
+    private java.util.List<org.bukkit.block.Block> nearbyGatherCandidates(
+            org.bukkit.entity.Mannequin mannequin, int maximumCandidates) {
+        if (mannequin == null || !mannequin.isValid() || mannequin.isDead()
+                || maximumCandidates < 1
+                || maximumCandidates > PopulationGatheringCoordinator.MAX_CANDIDATES_PER_NPC) {
+            return java.util.List.of();
+        }
+        org.bukkit.World world = mannequin.getWorld();
+        org.bukkit.Location location = mannequin.getLocation();
+        int centerX = location.getBlockX(), centerY = location.getBlockY(), centerZ = location.getBlockZ();
+        java.util.List<org.bukkit.block.Block> candidates = new java.util.ArrayList<>(maximumCandidates);
+        for (int dy = -1; dy <= 1 && candidates.size() < maximumCandidates; dy++) {
+            for (int dx = -2; dx <= 2 && candidates.size() < maximumCandidates; dx++) {
+                for (int dz = -2; dz <= 2 && candidates.size() < maximumCandidates; dz++) {
+                    int x = centerX + dx, z = centerZ + dz;
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                    org.bukkit.block.Block block = world.getBlockAt(x, centerY + dy, z);
+                    if (PopulationGatheringRules.isEligibleResource(block.getType())) {
+                        candidates.add(block);
+                    }
+                }
+            }
+        }
+        return java.util.List.copyOf(candidates);
     }
 
     private boolean mayRoamTo(org.bukkit.Location location) {
