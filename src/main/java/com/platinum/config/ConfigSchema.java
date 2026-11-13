@@ -154,6 +154,7 @@ public final class ConfigSchema {
             new Rule("core.professions.maximum-level", Kind.INTEGER, 1, 1000, 100),
             new Rule("core.professions.action-cooldown-ms", Kind.LONG, 250, 60_000, 2_000L),
             new Rule("core.professions.exploration-cooldown-ms", Kind.LONG, 30_000, 3_600_000, 300_000L),
+            new Rule("core.shop.catalogue.auto-categorize-misc", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.professions.require-active-job", Kind.BOOLEAN, 0, 1, false),
             new Rule("core.professions.money-cooldowns-ms.blacksmith", Kind.LONG, 250, 3600000, 2000L),
             new Rule("core.professions.money-cooldowns-ms.engineer", Kind.LONG, 250, 3600000, 2000L),
