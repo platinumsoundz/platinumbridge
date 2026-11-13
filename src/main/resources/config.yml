@@ -27,6 +27,9 @@ core:
     pets:
       enabled: false
       maximum-per-player: 3
+      # Defeated registered companions recover after this delay at their last safe home anchor.
+      # Recovery waits for the owner and an already-loaded, safe home area; it never force-loads chunks.
+      recovery-delay-seconds: 60
       progression:
         # Companion XP is opt-in until gameplay balance and restart acceptance.
         enabled: false
