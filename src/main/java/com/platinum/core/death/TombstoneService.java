@@ -508,6 +508,7 @@ public final class TombstoneService implements Listener {
 
     private Tombstone decode(YamlConfiguration yaml) {
         try {
+            if (yaml.getInt("schema-version", -1) != 1) return null;
             UUID id = UUID.fromString(yaml.getString("id", ""));
             UUID owner = UUID.fromString(yaml.getString("owner", ""));
             UUID worldId = UUID.fromString(yaml.getString("world-uuid", ""));
@@ -557,6 +558,27 @@ public final class TombstoneService implements Listener {
         yaml.set("pending-items", r.pendingItems.stream().map(ItemStack::serialize).toList());
         yaml.save(temp.toFile());
         if (Files.size(temp) > MAX_FILE_BYTES) { Files.deleteIfExists(temp); throw new IOException("Tombstone record exceeds size limit."); }
+        try (var files = Files.list(directory)) {
+            List<Path> existing = files.filter(path -> path.getFileName().toString().endsWith(".yml")).toList();
+            boolean creating = !Files.exists(target);
+            if (creating && existing.size() >= MAX_RECORDS) {
+                Files.deleteIfExists(temp);
+                throw new IOException("Tombstone record count exceeds safety limit.");
+            }
+            long total = 0L;
+            for (Path path : existing) {
+                if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)) {
+                    Files.deleteIfExists(temp);
+                    throw new IOException("Tombstone storage contains an unsafe record path.");
+                }
+                if (!path.equals(target)) total += Files.size(path);
+            }
+            total += Files.size(temp);
+            if (total > MAX_TOTAL_STORAGE_BYTES) {
+                Files.deleteIfExists(temp);
+                throw new IOException("Tombstone storage would exceed aggregate size limit.");
+            }
+        }
         try (FileChannel channel = FileChannel.open(temp, StandardOpenOption.WRITE)) { channel.force(true); }
         if (Files.exists(target)) {
             boolean primaryIsValid = false;
