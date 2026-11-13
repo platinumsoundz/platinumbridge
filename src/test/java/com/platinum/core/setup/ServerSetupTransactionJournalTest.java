@@ -1,0 +1,74 @@
+package com.platinum.core.setup;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ServerSetupTransactionJournalTest {
+    @TempDir Path directory;
+
+    private static final String ORIGINAL = "a".repeat(64);
+    private static final String CANDIDATE = "b".repeat(64);
+    private static final String PLAN = "c".repeat(64);
+    private static final String SNAPSHOT = "d".repeat(64);
+
+    private ServerSetupTransactionJournal.Record record(ServerSetupTransactionCoordinator.Phase phase) {
+        return new ServerSetupTransactionJournal.Record(
+                1_800_000_000_000L, UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+                phase, "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
+                "setup-config-1.backup", ORIGINAL, "journal test");
+    }
+
+    @Test
+    void atomicallyWrittenJournalCanBeReadBackWithAllEvidence() throws Exception {
+        var journal = new ServerSetupTransactionJournal(directory.resolve("setup.journal"));
+        var expected = record(ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED);
+        journal.write(expected);
+        assertEquals(expected, journal.read());
+    }
+
+    @Test
+    void missingJournalIsReportedAsNoPreviousTransaction() throws Exception {
+        var journal = new ServerSetupTransactionJournal(directory.resolve("missing.journal"));
+        assertNull(journal.read());
+    }
+
+    @Test
+    void restartAssessmentDistinguishesPreWriteOriginalCandidateAndDivergentStates() {
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.INTERRUPTED_BEFORE_WRITE,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.PREFLIGHTED), ORIGINAL));
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.ORIGINAL_BYTES_PRESENT,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED), ORIGINAL));
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.CANDIDATE_BYTES_PRESENT,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED), CANDIDATE));
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.MANUAL_REVIEW,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED), "e".repeat(64)));
+    }
+
+    @Test
+    void terminalAndRecoveryFailedPhasesAreNotTreatedAsPendingSuccess() {
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.TERMINAL,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.VERIFIED), CANDIDATE));
+        assertEquals(ServerSetupTransactionJournal.RecoveryAssessment.MANUAL_REVIEW,
+                ServerSetupTransactionJournal.assess(
+                        record(ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED), ORIGINAL));
+    }
+
+    @Test
+    void malformedOrTruncatedJournalFailsClosed() throws Exception {
+        Path file = directory.resolve("broken.journal");
+        Files.write(file, new byte[] { 0x50, 0x42, 0x54 });
+        var journal = new ServerSetupTransactionJournal(file);
+        assertThrows(java.io.IOException.class, journal::read);
+    }
+}
