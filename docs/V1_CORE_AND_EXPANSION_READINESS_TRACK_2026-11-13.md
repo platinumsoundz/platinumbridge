@@ -2,264 +2,167 @@
 
 **Date:** 2026-11-13  
 **Repository:** `platinumsoundz/PlatinumBridge`  
-**Working branch:** `feature/standalone-core`  
-**Purpose:** Keep V1 moving through small, self-contained improvements while making the infrastructure and shared core reliable enough to support the larger V2 feature catalogue.
+**Working branch:** `feature/standalone-core`
 
-## 1. Product direction
+## 1. Purpose and direction
 
-V1 should not become a second, smaller V2 gameplay expansion. Its remaining work should concentrate on:
+V1 should continue through small, self-contained improvements while preparing the shared infrastructure and core systems for future expansion. This is not a smaller replacement V2 roadmap and does not cancel or reduce any previously requested features.
 
-- finishing small, useful upgrades already approved for V1;
-- hardening shared infrastructure that multiple features depend on;
-- making modules, permissions, configuration, persistence and UI predictable;
-- documenting exactly what is implemented versus what still needs runtime acceptance;
-- avoiding large new gameplay systems until their foundations are ready.
+Priorities:
+- complete approved small V1 upgrades;
+- harden shared lifecycle, permissions, persistence, configuration and UI foundations;
+- preserve existing features rather than rebuilding them from archive snapshots;
+- clearly distinguish source completion from runtime/release verification;
+- defer large gameplay expansions until the foundations they depend on are ready.
 
-The universal V2 plan remains intact. This document does not replace, shrink, renumber or cancel it.
+## 2. Setup/source completion baseline
 
-## 2. Existing completion baseline
+- **B1–B39:** original setup/source-hardening sequence complete in source.
+- **B40:** protected setup transaction executor complete in source.
+- **B41:** final source/readiness audit complete in source.
+- The tracked sequence is **B1–B41: 41/41 source batches complete**. B40–B41 are recorded under V2-08 protected setup work, not as V1-only features.
+- **B42** is a later V2-08 closeout/readiness document consolidating B40–B41; it is not an unfinished implementation batch and does not change the historical B1–B41 count.
+- Builds, tests, CI, Paper runtime, Java/Bedrock and live-server acceptance remain separate verification gates.
 
-- Setup/source-hardening batches **B1–B39** are complete in source.
-- **B40** added the protected setup transaction executor.
-- **B41** completed the final source/readiness audit.
-- The tracked B1–B41 source sequence is **41/41 complete**. The B40–B41 work is recorded under the V2-08 protected-setup sequence; it must not be relabelled as V1-only work.
-- A later V2-08 B42 document is a final closeout/readiness report that consolidates the completed B40–B41 work; it does not change the historical B1–B41 source count or represent an unfinished V1 feature batch.
-- Source completion is not release readiness. No build, test, CI, Paper runtime, Java/Bedrock acceptance or live-server verification is implied.
+## 3. Owner-requested upgrades already present in active source
 
-## 3. Requested upgrades already represented in active source
+An archived snapshot is historical preservation, not a decision to abandon requested features.
 
-These items must not be treated as abandoned merely because an earlier implementation snapshot was archived.
-
-| Requested feature | Current active-source evidence | Correct status |
+| Requested feature | Active-source evidence | Current status |
 |---|---|---|
-| Per-item Equipment Mastery | `EquipmentMasteryModule`, module registration, player menu page and configuration | Implemented in source; runtime/balance acceptance unverified |
+| Equipment Mastery | `EquipmentMasteryModule`, registration, menu and configuration | Implemented in source; balance/runtime acceptance unverified |
 | Tree felling | `GatheringChainService`, axe/natural-leaf checks, bounded chain rules and configuration | Implemented in source; protection/performance acceptance unverified |
 | Safe vein mining | `GatheringChainService`, pickaxe/sneak checks, bounded connected-ore rules and configuration | Implemented in source; protection/performance acceptance unverified |
-| Woodcutter profession | Profession source and configuration entries | Present in active source; catalogue/reward parity and acceptance still require reconciliation |
-| Forager profession | Profession source and configuration entries | Present in active source; catalogue/reward parity and acceptance still require reconciliation |
+| Woodcutter | Profession source and configuration entries | Present in active source; catalogue/reward parity still needs reconciliation |
+| Forager | Profession source and configuration entries | Present in active source; catalogue/reward parity still needs reconciliation |
 
-The archive branch is a preservation snapshot, not a decision to abandon Owner-requested features. Reconcile its unique work against active source and the V2 feature register; do not copy duplicate implementations or mark an existing feature missing just because its first design appeared in the archive.
+Reconcile unique archive work against active source and the universal feature register. Import only missing, reviewed improvements; do not wholesale merge archived implementations or label requested work abandoned.
 
-## 3A. CMD-01 command-root completion
+## 4. Completed V1 command and identity work
 
-CMD-01's source scope is complete on the working branch:
+### CMD-01 — command roots and routing
 
-- `/population` is a declared direct root and dispatches to the existing population handler.
-- `/platinum:menu` is registered through the Bukkit fallback namespace using the correct fallback-prefix/label order, with collision detection.
-- `/grave` and `/tombstones` are declared command roots sharing one handler.
-- Tombstone commands support owner listing, paginated public listing after the ten-minute protection window, UUID retrieval and permission-gated read-only recovery review.
+**Source complete; runtime registration unverified.**
 
-The plugin descriptor is now `platinum-core`. CORE-01 preserves the old identity safely: startup moves `plugins/platinum-core-v1` only when the new folder is absent or empty, and fails closed without merging if both contain data. All identified plugin-derived persistent-data keys now route through the stable `platinum-core-v1` namespace helper, including items, sleeves, companions, vehicles, spawners, equipment mastery, survival/event markers, mob profiles/behaviours, population NPCs, menus, encounter/dungeon state, trades, spawn-village tools, property furniture, forge/shop markers and tombstones. The preferred short menu alias and the old namespaced alias are collision-checked. CORE-01 is source complete; next-enable migration and runtime command registration remain unverified.
-## 3B. CORE-03 module lifecycle source checkpoint
+- `/population` is a direct root routed through the existing population handler.
+- `/platinum:menu` is the preferred short namespaced alias, registered with collision protection.
+- `/platinum-core:menu` is the plugin's automatic namespace.
+- `/platinum-core-v1:menu` remains a collision-checked compatibility alias.
+- `/grave` and `/tombstones` are declared roots sharing one handler.
+- Tombstone commands support owner listing, paginated public listing, UUID retrieval and permission-gated read-only recovery review.
 
-Existing lifecycle foundations were reviewed and hardened on 2026-11-13:
+### CORE-01 — plugin identity compatibility
 
-- Modules are registered before startup, validate stable IDs and dependencies, and start in dependency-resolved order.
-- Failed or intentionally blocked startup rolls back module-owned resources; shutdown follows reverse startup order.
-- ModuleContext tracks listener registrations and scheduled tasks for cleanup.
-- Listener cleanup is now registered before Bukkit handler registration, so partial registration failures are also covered by rollback.
-- Repeating and one-shot scheduled tasks now check a context-wide active gate before invoking module code. Closing the context disables that gate before cancelling tracked tasks, preventing a late task from running after shutdown.
-- Resource cleanup continues after individual close failures and records diagnostics.
-- Module state lookup now safely handles null/blank IDs.
-- Existing source tests cover dependency ordering/cycles, cleanup continuation, task failure gates and event compatibility. They have not been run.
+**Source complete; next-enable migration unverified.**
 
-**Status:** CORE-03 source implemented/reviewed; build and runtime verification deferred.
-## 3C. CORE-04 feature gates and readiness source review
+- `plugin.yml` now uses `name: platinum-core`.
+- On next enable, `plugins/platinum-core-v1` is moved intact only if the new folder is absent or empty.
+- If both old and new folders contain data, startup stops safely and preserves both; no automatic merge or overwrite is attempted.
+- All identified plugin-derived persistent-data keys use the stable `platinum-core-v1` namespace helper, preserving existing metadata for items, sleeves, companions, vehicles, spawners, equipment mastery, survival/event markers, mob profiles/behaviours, population NPCs/actions, menus, encounter/dungeon state, trades, spawn-village tools, property furniture, forge/shop markers and tombstones.
 
-The existing feature registry already provides stable feature IDs, independent config paths, default-off declarations where required, cross-module feature dependencies, cycle/missing-dependency blocking, immutable readiness snapshots and human-readable block reasons. Registration of each module's feature declarations is atomic. Existing tests cover enabled/disabled/default states, startup-time resolution, missing dependencies, cycles, invalid declarations and immutable snapshots.
+## 5. ER-01–ER-05 — Emergency Respawn and Permanent Tombstones
 
-**Status:** CORE-04 source foundation reviewed and present; additional feature declarations remain owned by their feature batches rather than being duplicated in this readiness track.
+**Source complete; runtime/gameplay acceptance unverified.**
 
-## 3F. CORE-07 configuration transaction source review
+- A confirmed Emergency Respawn menu flow causes a genuine player death; cancellation does not change health or inventory.
+- Death drops are saved to durable UUID-owned YAML records before vanilla drops are cleared. If persistence fails, vanilla drops remain untouched.
+- The owner has exclusive retrieval for the first **10 minutes**; public access begins after that window.
+- Tombstones have **no automatic expiry**.
+- A protected chest marker and adjacent sign show the player's display name, cause and date/time. Right-clicking either opens the tombstone view.
+- If no safe location in an already-loaded chunk is available, the durable virtual record remains accessible by UUID.
+- Owner/public lists are paginated; retrieval supports individual stacks and claim-all.
+- Claim intent is persisted before delivery. Ambiguous interrupted claims are locked for read-only operator review and are never automatically replayed.
+- Marker protection covers ordinary breaking, fire, explosions, piston movement, fluid flow and hopper transfer. Virtual tombstone clicks/drags are blocked.
+- Feature gates default off until a disposable-server acceptance pass.
 
-- `AtomicConfigStore` validates YAML before replacement, preserves the previous valid file as a backup, bounds config size, forces the temporary file and uses atomic replacement where supported.
-- `ConfigSaveTransaction` applies, persists and rolls back in-memory state; it preserves both the original failure and any rollback failure.
-- `ConfigurationEngine` provides read-only candidate previews and change-impact reporting. General runtime reload refuses changed paths; the narrow protected-setup reload accepts only the exact setup allowlist and verifies the expected snapshot fingerprint.
-- Existing source tests cover atomic save/backup, unsafe paths, oversized config, mutation/persistence rollback and configuration reload contracts. They have not been run.
+The YAML record is the sole item authority; the physical chest is only a marker. Manual reconciliation remains necessary for ambiguous interrupted claims.
 
-**Status:** CORE-07 source foundations present and reviewed; restart-required paths remain the safe fallback. Runtime acceptance deferred.
+## 6. V1 Core Readiness slices
 
-## 3G. CORE-08 menu and inventory safety source checkpoint
+These are small infrastructure-first slices that prepare V1 for expansion without duplicating the V2 catalogue.
 
-- The main menu uses a dedicated holder/page model and stable persistent-data keys; menu access items are protected against dropping, moving between hands, shift-clicking, cursor swaps and storage in other inventories.
-- Dragging is handled separately for the sell-preview page and normal menu pages so the intentional sell workflow is retained while other top-inventory mutation is blocked.
-- Tombstone inventory clicks and drags are cancelled; the YAML record remains the only item authority.
-- Accessibility, localization, consistent phone/controller layouts and a complete cross-menu ownership review remain open.
-
-**Status:** Inventory-safety foundations present; broader UI polish and acceptance remain open.
-## 3E. CORE-06 permission/capability source checkpoint
-
-- Added central capability IDs for tombstone recovery review, VIP Ender Chest, World Atlas and the seven Living Population permission nodes.
-- `/grave review` now checks the central `admin.tombstones.review` capability; `/population` spawn/debug entry points use the central population capability mappings; player-menu VIP and Atlas gates use `vip.ender-chest` and `explorer.atlas`; the admin menu's developer indicator uses `developer.tools`.
-- Added source tests proving these capabilities map to their dedicated permission nodes and do not inherit moderator-report or unrelated staff access.
-- The full permission matrix is still open: NPC action-specific permissions, all command roots, menu actions, module listeners and third-party protection adapters need one cross-reference pass.
-
-**Status:** CORE-06 partial source implementation; full matrix and runtime permission acceptance remain open.
-## 3D. CORE-05 persistence and recovery hardening
-
-- Existing source contains bounded, backup-aware stores for profiles, community, properties, Atlas, shop ledgers, population identities/behaviour/inventories/life-state, economy journals, tombstones and server-setup transactions. Their recovery policies are store-specific; do not assume one store's backup rules apply to another.
-- Audit logging now uses a dedicated bounded JSONL storage component: 64 MiB per segment, up to 32 segments per UTC day, 64 KiB per record, symlink/path checks, forced append writes, rollback to the prior file length on a caught append failure, and startup repair of an incomplete final line only.
-- Audit record fields are bounded before queueing. The audit module fails closed if its existing log segments cannot be safely recovered; other modules continue through the module registry's failure isolation.
-- Existing audit queueing still batches writes on the server thread every 20 ticks. A sudden process/power loss can still lose records accepted into memory but not yet flushed; `record()` means queued, not synchronously durable. This limitation is explicit and should be revisited if strict write-through auditing becomes a release requirement.
-- Added source tests for incomplete-tail recovery, append after recovery and oversized-line rejection. They have not been run.
-
-**Status:** Audit storage source hardening implemented; full store-by-store corruption/crash matrix and runtime acceptance remain open.
-## 3H. CORE-09 server-profile preview foundation
-
-- Existing `ServerSetupProfile` defines Survival, RPG, Town & Community, Minigames and Custom as descriptive profiles; selection is preview-only.
-- `ServerSetupPlanBuilder` accepts only explicit proposals against a captured snapshot and rejects unsupported or missing setting paths. It does not infer defaults or apply changes.
-- Plans are immutable, fingerprinted and require owner confirmation for effective changes. Individual approvals are bound to the exact plan/snapshot and expire after 15 minutes; readiness rechecks current values and spawn constraints.
-- The protected setup executor remains a separate approval-gated path; this profile preview does not execute setup.
-
-**Status:** CORE-09 preview/approval foundations present; user-facing preset comparison and onboarding polish remain open.
-
-## 3I. CORE-10–CORE-12 remaining readiness work
-
-- **CORE-10:** onboarding, optional profile import/export and reversible first-run recovery remain future source work. No automatic player-profile migration is authorised by this track.
-- **CORE-11:** versioned read-only Platinum API v1 and content-definition foundations already exist. Extension compatibility inventory, schema/version guarantees and example-plugin acceptance remain open.
-- **CORE-12:** release evidence, supported Paper/Java matrix, Java/Bedrock interaction capability table and a release-readiness review remain open. No builds, tests, CI or runtime acceptance will be performed under the current source-only instruction.
-## 4. Current approved source work
-
-### CMD-01 — command naming and routing
-
-**Status: Source complete (unverified).**
-
-- Direct `/population` root routed through the existing population handler.
-- Preferred `/platinum:menu` short alias, automatic `/platinum-core:menu` plugin namespace and collision-checked `/platinum-core-v1:menu` compatibility alias.
-- `/grave` and `/tombstones` roots share one tombstone handler.
-- The plugin descriptor is now `platinum-core`. The previous `plugins/platinum-core-v1` data folder is moved intact only when the new folder is absent or empty. If both contain data, startup stops safely and preserves both; no automatic merge or overwrite is attempted. Persistent item/NPC/menu/tombstone keys continue using the original `platinum-core-v1` PDC namespace.
-
-### ER-01 to ER-05 — Emergency Respawn and Permanent Tombstones
-
-- Confirmed Emergency Respawn menu flow.
-- Durable UUID-owned death records and save-before-clear death-drop capture.
-- Fixed 10-minute owner-only access, then public access.
-- No automatic expiry.
-- Protected chest marker with a standing sign beside it showing the player's display name, cause and date/time; right-click either marker to open. Virtual-record fallback remains available if no safe loaded location exists.
-- Per-stack and claim-all retrieval with a durable pending-claim state.
-- Ambiguous interrupted claims are locked for manual review, never automatically replayed.
-- Feature gates default off until disposable-server acceptance.
-
-These batches are **source implemented, unverified**. The durable YAML record is authoritative; the physical chest is a marker, not a second copy of the items. Operator-led recovery remains required for ambiguous claims.
-
-## 5. Proposed V1 Core Readiness batches
-
-These are deliberately small, infrastructure-first slices mapped to the existing V2 work so no second roadmap is created.
-
-| V1 slice | Focus | Source status | Existing V2 alignment |
+| V1 slice | Focus | Current source status | V2 alignment |
 |---|---|---|---|
-| CORE-01 | Plugin identity, persistent-data namespace and data-folder compatibility | **Complete (unverified)** | CMD-01; V2-04G |
-| CORE-02 | Source review and acceptance documentation for death recovery | **Source/spec complete; runtime acceptance pending** | ER-01–ER-05; V2-03D |
-| CORE-03 | Module listener/task/service ownership, clean startup failure and shutdown | **Source complete (unverified)** | V2-02C3 |
-| CORE-04 | Stable feature IDs, independent gates, readiness reasons and safe disabled routing | Planned | V2-02D |
-| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction recovery matrix | Planned | V2-03D |
-| CORE-06 | Full command/menu/listener/service permission and capability matrix | Planned | V2-04G |
-| CORE-07 | Safe configuration prepare/apply/rollback contracts; restart-required fallback | Planned | V2-04E2 |
-| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | Planned | V2-06C3, V2-06D2, V2-06E2 |
-| CORE-09 | Read-only server-profile preset preview and first-run setup design | Planned | V2-02C2, V2-07B1 |
-| CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | Planned | V2-07B2, V2-07B3 |
-| CORE-11 | Public API/content extension contract and compatibility inventory | Planned | V2-04F, V2-26 |
-| CORE-12 | Release-readiness evidence, Paper compatibility and Java/Bedrock capability matrix | Planned | V2-27 |
+| CORE-01 | Plugin identity, PDC namespace and data-folder compatibility | **Complete (unverified)** | CMD-01; V2-04G |
+| CORE-02 | Death-recovery source review and acceptance documentation | **Source/spec complete; runtime acceptance pending** | ER-01–ER-05; V2-03D |
+| CORE-03 | Module listener/task/service ownership, startup rollback and shutdown | **Complete (unverified)** | V2-02C3 |
+| CORE-04 | Stable feature IDs, independent gates, dependency/readiness reasons | **Foundation present and reviewed** | V2-02D |
+| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Audit storage hardened; full store matrix open** | V2-03D |
+| CORE-06 | Command/menu/listener/service permission and capability matrix | **Partial; cross-reference pass open** | V2-04G |
+| CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Foundation present and reviewed** | V2-04E2 |
+| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **Inventory safety foundation present; polish open** | V2-06C3, V2-06D2, V2-06E2 |
+| CORE-09 | Read-only server-profile preview and first-run setup design | **Preview/approval foundation present; UX polish open** | V2-02C2, V2-07B1 |
+| CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | **Open** | V2-07B2, V2-07B3 |
+| CORE-11 | Public API/content extension contract and compatibility inventory | **API/content foundations present; compatibility review open** | V2-04F, V2-26 |
+| CORE-12 | Release evidence, Paper compatibility and Java/Bedrock capability matrix | **Open** | V2-27 |
 
-Each slice needs its own detailed acceptance criteria before implementation. Existing source should be reused rather than rebuilt. Do not turn this list into permission to implement the whole V2 catalogue inside V1.
+### CORE-03 — module lifecycle
 
-## 5A. Full V2 catalogue reference
+Existing dependency-ordered startup, isolated module failure, reverse-order shutdown and tracked resource cleanup were reviewed. Source hardening now registers listener cleanup before Bukkit listener registration, guards scheduled callbacks with a context-wide active gate, and makes module-state lookup safe for null/blank IDs. Existing source tests have not been run.
 
-The earlier nine-phase summary is only a navigation aid, not the full roadmap. The approved [Universal Modular Platform Master Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) contains 23 catalogue domains (A–W), covering core foundations; character/RPG; combat/magic; items/crafting; professions/gathering; survival; mobs/ecology; quests/NPCs; exploration/travel; dungeons; economy; social/community; land/protection; spawn/onboarding; events; UI/accessibility; administration/security; APIs/integrations; housing/settlements; world lifecycle; network support; retention/collections; and server modes/minigames.
+### CORE-04 — feature readiness
 
-The [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) plan contains V2-00 through V2-27 plus dependency-driven sub-batches. The [Universal Feature Register](PLATINUMBRIDGE_V2_FEATURE_REGISTER.md) separately tracks 30 feature families and their detailed source/acceptance status. None of these catalogues are replaced by the focused V1 readiness slices.
-## 6. V2 remains the full feature roadmap
+The existing registry provides atomic feature declaration registration, stable IDs, independent config paths, cross-module dependencies, cycle/missing-dependency blocking, immutable readiness snapshots and human-readable block reasons. Existing source tests have not been run.
 
-The canonical V2 programme remains:
+### CORE-05 — persistence and audit
 
-- **28 numbered batches:** V2-00 through V2-27.
-- **30 feature families** in the universal feature register.
-- Additional dependency-driven sub-batches, including V2-02C2/C3/D, V2-03D, V2-04E2/G, V2-06C3/D2/E2 and V2-07B1/B2/B3.
-- Gameplay expansion remains organised around character progression, combat, items, survival, professions, mobs, quests, NPCs, exploration, dungeons, economy, community, land, events, world lifecycle, networking, administration, APIs/content packs and release engineering.
+- Existing bounded/backup-aware stores include profiles, community, properties, Atlas, shop ledgers, population identity/behaviour/inventory/life-state, economy journals, tombstones and setup transactions. Their recovery rules differ; do not assume one store's policy applies to another.
+- Audit logging now uses bounded JSONL storage: 64 MiB per segment, up to 32 segments per UTC day, 64 KiB per record, path/symlink checks, forced append writes, rollback to the prior file length on caught write failure, and startup repair of an incomplete final line.
+- Audit record fields are bounded before queueing. The audit module fails closed if existing log segments cannot be safely recovered.
+- Audit writes are still batched on the server thread every 20 ticks. A sudden process/power loss can lose records accepted into memory but not yet flushed; `record()` means queued, not synchronously durable. This limitation is explicit.
+- Focused audit storage tests were authored but not run. Full store-by-store corruption/crash matrix remains open.
 
-The nine-phase overview is only a summary. The detailed phases/batches plan and universal feature register remain authoritative.
+### CORE-06 — permissions and capabilities
 
-## 7. Operating restrictions
+Central capability IDs now cover tombstone recovery review, VIP Ender Chest, World Atlas and the seven Living Population permission nodes. Relevant grave/population command gates and VIP/Atlas menu gates use the capability service. Tests for dedicated permission mapping and isolation were authored but not run. NPC action-specific permissions, all commands, menus, listeners and third-party protection adapters still need a full cross-reference.
 
-- Source code and documentation only until the Owner changes the instruction.
-- Do not run builds, tests, CI or compilation.
-- Do not connect to, install on, configure or otherwise change MineKeep or any live server.
-- Do not merge, deploy, release, migrate live data or alter player/world data.
-- Mark source work **Implemented (unverified)** until the separate verification gate is completed.
+### CORE-07 — configuration
 
+Existing `AtomicConfigStore` validates YAML, preserves the previous valid file, bounds size, forces the temporary file and uses atomic replacement where supported. `ConfigSaveTransaction` supports apply/persist/rollback and preserves both original and rollback failures. `ConfigurationEngine` offers read-only previews, refuses general changed-path reloads and limits protected setup reloads to an exact allowlist plus expected snapshot fingerprint. Existing tests have not been run.
 
-- Added central capability IDs for tombstone recovery review, VIP Ender Chest, World Atlas and the seven Living Population permission nodes.
-- `/grave review` now checks the central `admin.tombstones.review` capability; `/population` spawn/debug entry points use the central population capability mappings; player-menu VIP and Atlas gates use `vip.ender-chest` and `explorer.atlas`; the admin menu's developer indicator uses `developer.tools`.
-- Added source tests proving these capabilities map to their dedicated permission nodes and do not inherit moderator-report or unrelated staff access.
-- The full permission matrix is still open: NPC action-specific permissions, all command roots, menu actions, module listeners and third-party protection adapters need one cross-reference pass.
+### CORE-08 — menu/inventory safety
 
-**Status:** CORE-06 partial source implementation; full matrix and runtime permission acceptance remain open.
-## 3D. CORE-05 persistence and recovery hardening
+The main menu uses a holder/page model and stable PDC keys. Its access item is protected against dropping, hand swaps, clicks and storage; drag handling preserves the sell-preview workflow while blocking other top-inventory mutation. Tombstone inventory clicks/drags are blocked. Accessibility, localization and broader UI acceptance remain open.
 
-- Existing source contains bounded, backup-aware stores for profiles, community, properties, Atlas, shop ledgers, population identities/behaviour/inventories/life-state, economy journals, tombstones and server-setup transactions. Their recovery policies are store-specific; do not assume one store's backup rules apply to another.
-- Audit logging now uses a dedicated bounded JSONL storage component: 64 MiB per segment, up to 32 segments per UTC day, 64 KiB per record, symlink/path checks, forced append writes, rollback to the prior file length on a caught append failure, and startup repair of an incomplete final line only.
-- Audit record fields are bounded before queueing. The audit module fails closed if its existing log segments cannot be safely recovered; other modules continue through the module registry's failure isolation.
-- Existing audit queueing still batches writes on the server thread every 20 ticks. A sudden process/power loss can still lose records accepted into memory but not yet flushed; `record()` means queued, not synchronously durable. This limitation is explicit and should be revisited if strict write-through auditing becomes a release requirement.
-- Added source tests for incomplete-tail recovery, append after recovery and oversized-line rejection. They have not been run.
+### CORE-09 — server-profile preview
 
-**Status:** Audit storage source hardening implemented; full store-by-store corruption/crash matrix and runtime acceptance remain open.
-## 4. Current approved source work
+Existing preview-only profiles cover Survival, RPG, Town & Community, Minigames and Custom. The plan builder accepts explicit proposals against a captured snapshot; plans are immutable and fingerprinted. Individual owner approvals are bound to the exact plan/snapshot and expire after 15 minutes; readiness rechecks current values and spawn constraints. No profile selection applies changes.
 
-### CMD-01 — command naming and routing
+### CORE-10–CORE-12
 
-**Status: Source complete (unverified).**
+Player onboarding/import-export and reversible first-run recovery remain open. Platinum API v1 and content-definition foundations exist, but extension compatibility acceptance remains open. Release evidence and the supported Paper/Java plus Java/Bedrock capability matrix remain open.
 
-- Direct `/population` root routed through the existing population handler.
-- Preferred `/platinum:menu` short alias, automatic `/platinum-core:menu` plugin namespace and collision-checked `/platinum-core-v1:menu` compatibility alias.
-- `/grave` and `/tombstones` roots share one tombstone handler.
-- The plugin descriptor is now `platinum-core`. The previous `plugins/platinum-core-v1` data folder is moved intact only when the new folder is absent or empty. If both contain data, startup stops safely and preserves both; no automatic merge or overwrite is attempted. Persistent item/NPC/menu/tombstone keys continue using the original `platinum-core-v1` PDC namespace.
+## 7. Full V2 catalogue — preserved, not reduced
 
-### ER-01 to ER-05 — Emergency Respawn and Permanent Tombstones
+The earlier nine-phase view is only a navigation summary. The approved [Universal Modular Platform Master Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) contains **23 catalogue domains (A–W)**:
 
-- Confirmed Emergency Respawn menu flow.
-- Durable UUID-owned death records and save-before-clear death-drop capture.
-- Fixed 10-minute owner-only access, then public access.
-- No automatic expiry.
-- Protected chest marker with a standing sign beside it showing the player's display name, cause and date/time; right-click either marker to open. Virtual-record fallback remains available if no safe loaded location exists.
-- Per-stack and claim-all retrieval with a durable pending-claim state.
-- Ambiguous interrupted claims are locked for manual review, never automatically replayed.
-- Feature gates default off until disposable-server acceptance.
+A. Core platform and shared foundations  
+B. Character, RPG and progression  
+C. Combat, abilities and magic  
+D. Equipment, weapons, items and crafting  
+E. Professions, jobs and gathering  
+F. Survival and environment  
+G. Mobs, creatures, bosses and ecology  
+H. Quests, story and NPCs  
+I. World exploration and travel  
+J. Dungeons, instances, arenas and challenges  
+K. Economy, shops, markets and trading  
+L. Social, community, guilds and factions  
+M. Land, building and protection  
+N. Spawn, onboarding and server setup  
+O. Events and changing world state  
+P. Interface, presentation and accessibility  
+Q. Administration, security and operations  
+R. Developer tools, APIs and integrations  
+S. World ownership, housing and settlement simulation  
+T. World generation and lifecycle  
+U. Multiplayer and networked server support  
+V. Retention, collections and long-term goals  
+W. Server modes and minigame foundations
 
-These batches are **source implemented, unverified**. The durable YAML record is authoritative; the physical chest is a marker, not a second copy of the items. Operator-led recovery remains required for ambiguous claims.
+The [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) document contains **V2-00 through V2-27**, plus dependency-driven sub-batches. The [Universal Feature Register](PLATINUMBRIDGE_V2_FEATURE_REGISTER.md) tracks **30 feature families** and their detailed source/acceptance status. This focused V1 readiness track supplements those documents; it does not replace them.
 
-## 5. Proposed V1 Core Readiness batches
-
-These are deliberately small, infrastructure-first slices mapped to the existing V2 work so no second roadmap is created.
-
-| V1 slice | Focus | Source status | Existing V2 alignment |
-|---|---|---|---|
-| CORE-01 | Plugin identity, persistent-data namespace and data-folder compatibility | **Complete (unverified)** | CMD-01; V2-04G |
-| CORE-02 | Source review and acceptance documentation for death recovery | **Source/spec complete; runtime acceptance pending** | ER-01–ER-05; V2-03D |
-| CORE-03 | Module listener/task/service ownership, clean startup failure and shutdown | **Source complete (unverified)** | V2-02C3 |
-| CORE-04 | Stable feature IDs, independent gates, readiness reasons and safe disabled routing | Planned | V2-02D |
-| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction recovery matrix | Planned | V2-03D |
-| CORE-06 | Full command/menu/listener/service permission and capability matrix | Planned | V2-04G |
-| CORE-07 | Safe configuration prepare/apply/rollback contracts; restart-required fallback | Planned | V2-04E2 |
-| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | Planned | V2-06C3, V2-06D2, V2-06E2 |
-| CORE-09 | Read-only server-profile preset preview and first-run setup design | Planned | V2-02C2, V2-07B1 |
-| CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | Planned | V2-07B2, V2-07B3 |
-| CORE-11 | Public API/content extension contract and compatibility inventory | Planned | V2-04F, V2-26 |
-| CORE-12 | Release-readiness evidence, Paper compatibility and Java/Bedrock capability matrix | Planned | V2-27 |
-
-Each slice needs its own detailed acceptance criteria before implementation. Existing source should be reused rather than rebuilt. Do not turn this list into permission to implement the whole V2 catalogue inside V1.
-
-## 6. V2 remains the full feature roadmap
-
-The canonical V2 programme remains:
-
-- **28 numbered batches:** V2-00 through V2-27.
-- **30 feature families** in the universal feature register.
-- Additional dependency-driven sub-batches, including V2-02C2/C3/D, V2-03D, V2-04E2/G, V2-06C3/D2/E2 and V2-07B1/B2/B3.
-- Gameplay expansion remains organised around character progression, combat, items, survival, professions, mobs, quests, NPCs, exploration, dungeons, economy, community, land, events, world lifecycle, networking, administration, APIs/content packs and release engineering.
-
-The nine-phase overview is only a summary. The detailed phases/batches plan and universal feature register remain authoritative.
-
-## 7. Operating restrictions
+## 8. Operating restrictions
 
 - Source code and documentation only until the Owner changes the instruction.
 - Do not run builds, tests, CI or compilation.
