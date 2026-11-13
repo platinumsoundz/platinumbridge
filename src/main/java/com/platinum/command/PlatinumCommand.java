@@ -401,6 +401,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 case REGISTERED_NOT_SPAWNED -> sender.sendMessage(LEGACY_YELLOW
                         + "NPC identity was saved, but it could not spawn yet. Use /platinum population spawn "
                         + result.npcId() + " when its home area is loaded and safe.");
+                case MANUAL_REVIEW_REQUIRED -> sender.sendMessage(LEGACY_YELLOW
+                        + "The identity and spawn intent were saved, but the entity result is uncertain. Do not retry spawning; recovery review must reconcile it. ID: "
+                        + result.npcId());
                 case FEATURE_DISABLED -> sender.sendMessage(LEGACY_RED + "NPC spawning is disabled in the population feature settings.");
                 case INDEX_NOT_READY -> sender.sendMessage(LEGACY_YELLOW + "The loaded-world index is still preparing. Try again shortly.");
                 case UNSAFE_LOCATION -> sender.sendMessage(LEGACY_RED + "No safe, already-loaded home location was found nearby.");
@@ -426,7 +429,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             var result = module.spawnRegisteredNpc(npcId);
             switch (result.status()) {
                 case SPAWNED -> sender.sendMessage(LEGACY_GREEN + "Registered NPC spawned: " + npcId);
-                case ALREADY_PRESENT -> sender.sendMessage(LEGACY_YELLOW + "That NPC is already present in its loaded home area.");
+                case ALREADY_PRESENT -> sender.sendMessage(LEGACY_YELLOW + "That NPC is already active or present; no duplicate was created.");
+                case RESPAWN_PENDING -> sender.sendMessage(LEGACY_YELLOW + "That NPC is already waiting for its scheduled respawn.");
+                case MANUAL_REVIEW_REQUIRED -> sender.sendMessage(LEGACY_YELLOW + "That NPC has an unresolved spawn/respawn review. Do not create another entity.");
+                case STORAGE_ERROR -> sender.sendMessage(LEGACY_RED + "The spawn intent could not be saved.");
                 case FEATURE_DISABLED -> sender.sendMessage(LEGACY_RED + "NPC spawning is disabled in the population feature settings.");
                 case INDEX_NOT_READY -> sender.sendMessage(LEGACY_YELLOW + "The loaded-world index is still preparing, or the home area is not loaded.");
                 case UNKNOWN_IDENTITY -> sender.sendMessage(LEGACY_RED + "No registered NPC has that identity UUID.");
