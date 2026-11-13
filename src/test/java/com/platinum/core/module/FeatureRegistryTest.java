@@ -192,7 +192,9 @@ class FeatureRegistryTest {
                 "core.dungeons.arena.enabled", false,
                 "core.marketplace.enabled", false,
                 "core.spawn-village.enabled", true,
-                "core.professions.enabled", true));
+                "core.professions.enabled", true,
+                "core.gathering.safe-vein-mining.enabled", true,
+                "core.gathering.tree-felling.enabled", false));
 
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("properties.core").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("quests.core").state());
@@ -201,6 +203,8 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("marketplace.core").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("spawn-village.core").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("professions.core").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("gathering.safe-vein-mining").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("gathering.tree-felling").state());
     }
 
     @Test void movementFlightAndMobFeaturesResolveParentAndIndependentChildGates() {
