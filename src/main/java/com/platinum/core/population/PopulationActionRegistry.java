@@ -43,6 +43,7 @@ public final class PopulationActionRegistry {
         Objects.requireNonNull(hasPermission, "hasPermission");
         PopulationActionDefinition definition;
         synchronized (this) {
+            if (!frozen) return PopulationActionResult.denied("NPC actions are not ready.");
             definition = actions.get(Objects.requireNonNull(actionId, "actionId"));
         }
         if (definition == null) return PopulationActionResult.denied("That NPC action is unavailable.");
@@ -56,10 +57,10 @@ public final class PopulationActionRegistry {
         if (definition.mutatesWorld() && (context.inSafeZone() || context.targetProtected())) {
             return PopulationActionResult.denied("That action is blocked by the current protection rules.");
         }
-        if (!hasPermission.test(context.actorId(), definition.permission())) {
-            return PopulationActionResult.denied("You do not have permission to use that NPC action.");
-        }
         try {
+            if (!hasPermission.test(context.actorId(), definition.permission())) {
+                return PopulationActionResult.denied("You do not have permission to use that NPC action.");
+            }
             PopulationActionResult result = definition.handler().execute(context);
             return result == null
                     ? new PopulationActionResult(PopulationActionResult.Status.FAILED,
