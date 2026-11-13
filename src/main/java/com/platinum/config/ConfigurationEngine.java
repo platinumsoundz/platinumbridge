@@ -215,7 +215,7 @@ public final class ConfigurationEngine {
             if (!issues.isEmpty()) return false;
             ServerSetupSnapshot active = ServerSetupSnapshotReader.capture(plugin.getConfig());
             return active.snapshotFingerprint().equals(expectedRuntimeSnapshot.snapshotFingerprint());
-        } catch (RuntimeException | LinkageError failure) {
+        } catch (InvalidConfigurationException | RuntimeException | LinkageError failure) {
             if (diagnostics != null) diagnostics.record(DiagnosticSeverity.ERROR, "configuration",
                     DiagnosticPhase.VALIDATION,
                     "Protected setup reload failed; transaction recovery is required.", failure);
