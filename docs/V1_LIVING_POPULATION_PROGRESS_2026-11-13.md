@@ -40,7 +40,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 | Batch | Scope | Status |
 |---|---|---|
-| LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | API review started; runtime proof open |
+| LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | Paper Mannequin source adapter implemented; movement/pathfinding and runtime proof open |
 | LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Not started |
 | LP-04 | Combat, defeat and respawn | Not started |
@@ -64,7 +64,8 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Companion defeat now records a configurable recovery deadline (default 60 seconds) and last-known world/block location. A bounded periodic task attempts recovery only for online owners, at an already-loaded and safe home area, with property protection checked and no chunk force-loading.
 - Recovery creates a replacement tameable entity, restores owner/name/roster markers, persists the new entity reference and rolls back the new entity and in-memory record if the profile save fails. Offline owners and unavailable/unsafe/unloaded home areas remain pending rather than spawning elsewhere.
 - CP-01 remains in progress: equipment/inventory snapshots, companion health restoration, and broader family-specific recovery details still need source work.
-- LP-01 remains API-reviewed but runtime-unproven. Paper Mannequin is still only a candidate; no production entity representation has been selected.
+- Added `MannequinPopulationEntityAdapter` using the Paper API: spawns a damageable `Mannequin` living entity, applies a supplied player skin profile or Paper's default profile, shows a role-coloured nameplate/description, tags stable NPC identity/role/faction in PDC, and exposes safe identity lookup plus `Mob#setTarget` assignment.
+- The adapter is wired into the dormant `PopulationModule`, but no NPC spawn loop, movement/pathfinding controller, combat policy, death/loot handler or chunk reconciliation is active yet. Mannequin remains a source-level candidate pending owner-authorized runtime validation; no NMS or third-party dependency was introduced.
 - Per the Owner's source-only instruction: do not run builds, compilation, tests, CI or server operations. Batch completion is judged by finished source implementation; verification remains a separate activity.
 - No MineKeep configuration, live server, deployment, paid dependency or external plugin has been changed or installed.
 - Existing companion defaults remain unchanged.
@@ -72,7 +73,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Next work
 
-1. Finish the LP-01 disposable-server prototype for mannequin rendering, mob targeting, damage, movement, death and persistence before choosing the production representation.
+1. Continue LP-03 with bounded solo roaming for friendly/neutral NPCs and faction-linked hostile patrol groups, while ensuring the dormant population module does not spawn them prematurely.
 2. Continue CP-01 by preserving companion health and supported equipment/inventory through defeat and replacement; keep item ownership and drops duplication-safe.
-3. Continue LP-01 with a source-level entity adapter boundary, while keeping the production entity choice unresolved until the owner-authorized runtime phase.
+3. Complete LP-04/LP-05 source after the entity movement/targeting contracts are fixed; no arbitrary drops or kill-farm rewards.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
