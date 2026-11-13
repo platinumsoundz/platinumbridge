@@ -113,6 +113,12 @@ public final class PopulationModule implements PlatinumModule {
         if (featureFlags.isFeatureEnabled("combat")) {
             context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
         }
+        if (featureFlags.isFeatureEnabled("respawning")) {
+            // Respawn work is opt-in and runs on the primary server thread.
+            // The coordinator only examines due records and already-loaded home areas.
+            context.runTaskTimer(() -> tickRespawns(System.currentTimeMillis(),
+                    org.bukkit.Bukkit.getCurrentTick(), this::mayRoamTo), 20L, 20L);
+        }
     }
 
     @Override
