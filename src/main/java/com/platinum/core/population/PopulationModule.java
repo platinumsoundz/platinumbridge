@@ -78,6 +78,7 @@ public final class PopulationModule implements PlatinumModule {
         tickBudget = new PopulationTickBudget(runtimeLimits.maximumUpdatesPerTick());
         actionRegistry = new PopulationActionRegistry();
         PopulationBuiltInActions.registerGuideActions(actionRegistry);
+        PopulationBuiltInActions.registerRecruitmentActions(actionRegistry, plugin);
         actionRegistry.freeze();
         if (featureFlags.isFeatureEnabled("interactions")) {
             interactionMenu = new PopulationInteractionMenu(plugin, this, directory, entityAdapter, actionRegistry);
@@ -239,6 +240,21 @@ public final class PopulationModule implements PlatinumModule {
         if (context == null || !directory.find(context.npc().npcId())
                 .filter(context.npc()::equals).isPresent()) {
             return PopulationActionResult.denied("That NPC identity is not registered.");
+        }
+        if (actionId != null && actionId.startsWith("companion.recruit.")
+                && context.runtimeEntityId() == null) {
+            return PopulationActionResult.denied("Recruitment requires a verified live inhabitant.");
+        }
+        if (context.runtimeEntityId() != null) {
+            org.bukkit.entity.Entity live = pluginHost == null ? null
+                    : pluginHost.getServer().getEntity(context.runtimeEntityId());
+            if (!(live instanceof org.bukkit.entity.Mannequin mannequin)
+                    || entityAdapter == null || !entityAdapter.isPopulationNpc(mannequin)
+                    || entityAdapter.identityId(mannequin).filter(context.npc().npcId()::equals).isEmpty()
+                    || entityAdapter.role(mannequin).filter(context.npc().role()::equals).isEmpty()
+                    || !context.npc().factionId().equals(entityAdapter.factionId(mannequin).orElse(""))) {
+                return PopulationActionResult.denied("The live inhabitant identity could not be verified.");
+            }
         }
         return actionRegistry.execute(actionId, context, hasPermission);
     }
