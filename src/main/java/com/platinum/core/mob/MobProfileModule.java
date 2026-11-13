@@ -61,7 +61,20 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     @Override public java.util.List<String> dependencies() { return java.util.List.of("ui", "hud"); }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.core", "core.mobs.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.spawn-pressure", "core.mobs.spawn-pressure.enabled", java.util.List.of("mobs.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.rank-scaling", "core.mobs.rank-scaling.enabled", java.util.List.of("mobs.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.level-scaling", "core.mobs.level-scaling.enabled", java.util.List.of("mobs.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.packs", "core.mobs.packs.enabled", java.util.List.of("mobs.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("mobs.elite-templates", "core.mobs.elite-templates.enabled", java.util.List.of("mobs.core"), false)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         plugin = context.plugin();
         levelKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_level");
         rankKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_rank");
@@ -72,22 +85,24 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         abilityCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_elite_ability_until");
         abilityTelegraphKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_elite_telegraph_at");
         packKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_pack_id");
-        context.registerListener(this);
-        context.runTaskLater(this::refreshLoadedEntities, 1L);
-        healthNameplateTask = context.runTaskTimer(this::refreshHealthNameplates, 10L, 10L);
+        if (context.isFeatureEnabled("mobs.core")) {
+            context.registerListener(this);
+            context.runTaskLater(this::refreshLoadedEntities, 1L);
+            healthNameplateTask = context.runTaskTimer(this::refreshHealthNameplates, 10L, 10L);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
         if (!(event.getEntity() instanceof Monster monster)
-                || !plugin.getConfig().getBoolean("core.mobs.enabled", false)) return;
+                || !featureEnabled("mobs.core")) return;
         // Preserve named/custom entities owned by other plugins. Existing Platinum-tagged
         // entities remain eligible for refresh and profile migration.
         if (monster.customName() != null
                 && !monster.getPersistentDataContainer().has(nameplateKey, PersistentDataType.STRING)) return;
 
         if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.NATURAL
-                && plugin.getConfig().getBoolean("core.mobs.spawn-pressure.enabled", false)) {
+                && featureEnabled("mobs.spawn-pressure")) {
             int radius = Math.max(8, Math.min(48,
                     plugin.getConfig().getInt("core.mobs.spawn-pressure.radius", 24)));
             int cap = Math.max(1, Math.min(256,
@@ -125,7 +140,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                             monster.getUniqueId().getLeastSignificantBits()));
         }
         if (!data.has(scaledKey, PersistentDataType.BYTE)
-                && plugin.getConfig().getBoolean("core.mobs.rank-scaling.enabled", false)) {
+                && featureEnabled("mobs.rank-scaling")) {
             applyRankScaling(monster, rank(monster), level(monster));
             data.set(scaledKey, PersistentDataType.BYTE, (byte) 1);
         }
@@ -136,7 +151,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
                 plugin.getConfig().getInt("core.mobs.default-level", 1)));
         int maximum = Math.max(base, Math.min(100,
                 plugin.getConfig().getInt("core.mobs.max-level", 30)));
-        if (!plugin.getConfig().getBoolean("core.mobs.level-scaling.enabled", false)) return base;
+        if (!featureEnabled("mobs.level-scaling")) return base;
         int blocksPerLevel = plugin.getConfig().getInt(
                 "core.mobs.level-scaling.blocks-from-world-spawn-per-level", 500);
         int depthBlocksPerLevel = plugin.getConfig().getInt(
@@ -265,7 +280,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     }
 
     private void assignPack(Monster monster) {
-        if (!plugin.getConfig().getBoolean("core.mobs.packs.enabled", false)) return;
+        if (!featureEnabled("mobs.packs")) return;
         int radius = Math.max(4, Math.min(24, plugin.getConfig().getInt("core.mobs.packs.radius", 12)));
         int maximum = Math.max(2, Math.min(12, plugin.getConfig().getInt("core.mobs.packs.maximum-size", 5)));
         String pack = null;
@@ -300,7 +315,7 @@ public final class MobProfileModule implements PlatinumModule, Listener {
 
     @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void applyEliteAbility(EntityDamageByEntityEvent event) {
-        if (!plugin.getConfig().getBoolean("core.mobs.elite-templates.enabled", false)
+        if (!featureEnabled("mobs.elite-templates")
                 || !(event.getDamager() instanceof Monster mob)
                 || !(event.getEntity() instanceof Player target) || event.getFinalDamage() <= 0.0D) return;
         String template = mob.getPersistentDataContainer().get(templateKey, PersistentDataType.STRING);
@@ -530,4 +545,8 @@ public final class MobProfileModule implements PlatinumModule, Listener {
         String value = entity.getPersistentDataContainer().get(rankKey, PersistentDataType.STRING);
         return value == null ? "common" : value;
     }
+    private boolean featureEnabled(String featureId) {
+        return moduleContext != null && moduleContext.isFeatureEnabled(featureId);
+    }
+
 }
