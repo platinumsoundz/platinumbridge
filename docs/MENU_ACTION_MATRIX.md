@@ -129,3 +129,17 @@ case PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB,
 ```
 
 All other enum pages have an explicit dispatch branch. This remains a static source check; it does not prove every slot or action works in a live inventory.
+
+## V1 unified category menu — 2026-11-13
+
+The player-facing menu now opens directly on the Player category and uses a consistent top-row category tab bar. Selecting a tab replaces the category contents in the same 54-slot inventory; players no longer need to return to a separate root menu just to change category.
+
+- Tabs: Player, Progression, World, Community, Economy, Settings and permission-restricted Admin.
+- Jobs & Professions is now directly available from the Progression tab.
+- Slot 49 closes the menu; it no longer sends players back through another root screen.
+- Category pages no longer use grey stained glass as decorative top/bottom borders.
+- Disabled or unavailable entries are left empty and cannot be clicked.
+- Grey stained glass is reserved for explicitly identified future-feature placeholders; it is not used as generic filler or as the visual for a temporarily unavailable module.
+- Existing feature pages, shop/sell flows, confirmations, and their service-level permission checks are retained. The sell inventory interaction path is unchanged.
+
+This is a source-level menu reorganisation. It still requires a clean Termux test/build and in-game Paper/client acceptance before it should be treated as verified.
