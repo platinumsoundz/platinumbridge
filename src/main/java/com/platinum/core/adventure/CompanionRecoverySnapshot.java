@@ -1,7 +1,6 @@
 package com.platinum.core.adventure;
 
 import org.bukkit.entity.AbstractHorse;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Tameable;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.Inventory;
@@ -41,10 +40,7 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
 
     public static CompanionRecoverySnapshot capture(Tameable companion, double savedHealthFraction) {
         Objects.requireNonNull(companion, "companion");
-        if (!(companion instanceof LivingEntity living)) {
-            throw new IllegalArgumentException("Companion must be a living entity.");
-        }
-        EntityEquipment equipment = living.getEquipment();
+        EntityEquipment equipment = companion.getEquipment();
         ItemStack[] equipmentItems = new ItemStack[] {
                 equipment.getItemInMainHand(),
                 equipment.getItemInOffHand(),
@@ -55,9 +51,8 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
         };
         String encodedEquipment = encode(equipmentItems);
 
-        ItemStack[] inventoryItems = companion instanceof AbstractHorse horse
-                ? horse.getInventory().getContents() : new ItemStack[0];
-        String encodedInventory = encode(inventoryItems);
+        String encodedInventory = companion instanceof AbstractHorse horse
+                ? encode(horse.getInventory().getContents()) : "";
         double health = Double.isFinite(savedHealthFraction)
                 ? Math.max(0.05D, Math.min(1.0D, savedHealthFraction)) : 0.5D;
         return new CompanionRecoverySnapshot(encodedEquipment, encodedInventory, health);
@@ -83,15 +78,12 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
 
     public void restore(Tameable companion) {
         Objects.requireNonNull(companion, "companion");
-        if (!(companion instanceof LivingEntity living)) {
-            throw new IllegalArgumentException("Companion must be a living entity.");
-        }
         if (!equipmentData.isEmpty()) {
             ItemStack[] items = decode(equipmentData);
             if (items.length != EQUIPMENT_SLOTS) {
                 throw new IllegalArgumentException("Stored companion equipment slot count is invalid.");
             }
-            EntityEquipment equipment = living.getEquipment();
+            EntityEquipment equipment = companion.getEquipment();
             equipment.setItemInMainHand(items[0]);
             equipment.setItemInOffHand(items[1]);
             equipment.setHelmet(items[2]);
@@ -115,9 +107,9 @@ public record CompanionRecoverySnapshot(String equipmentData, String inventoryDa
             }
         }
 
-        double maximum = living.getMaxHealth();
+        double maximum = companion.getMaxHealth();
         if (Double.isFinite(maximum) && maximum > 0.0D) {
-            living.setHealth(Math.max(1.0D, Math.min(maximum, maximum * healthFraction)));
+            companion.setHealth(Math.max(1.0D, Math.min(maximum, maximum * healthFraction)));
         }
     }
 
