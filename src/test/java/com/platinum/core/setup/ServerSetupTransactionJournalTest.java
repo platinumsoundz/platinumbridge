@@ -21,7 +21,7 @@ class ServerSetupTransactionJournalTest {
         return new ServerSetupTransactionJournal.Record(
                 1_800_000_000_000L, UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
                 phase, "owner-uuid", PLAN, SNAPSHOT, ORIGINAL, CANDIDATE,
-                "setup-config-1.backup", ORIGINAL, "journal test");
+                "setup-config-1.backup", ORIGINAL,\n                (phase == ServerSetupTransactionCoordinator.Phase.VERIFIED\n                        || phase == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK\n                        || phase == ServerSetupTransactionCoordinator.Phase.FAILED)\n                        ? "AUDIT_RECORDED: journal test" : "journal test");
     }
 
     @Test
