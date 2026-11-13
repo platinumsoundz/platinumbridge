@@ -106,6 +106,37 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("vehicles.racing").state());
     }
 
+    @Test void optionalShopEquipmentAndSurvivalFeaturesUseIndependentConfigurationGates() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("shop", new com.platinum.core.shop.ShopModule().features());
+        registry.registerAll("equipment-mastery", new com.platinum.core.item.EquipmentMasteryModule().features());
+        registry.registerAll("survival", new com.platinum.core.survival.SurvivalModule(
+                new com.platinum.core.profile.PlayerProfileModule(),
+                new com.platinum.core.item.ItemModule()).features());
+
+        var states = Map.of(
+                "shop", ModuleState.ENABLED,
+                "equipment-mastery", ModuleState.ENABLED,
+                "survival", ModuleState.ENABLED);
+        var snapshot = registry.resolve(states, Map.of(
+                "core.shop.spawners.enabled", false,
+                "core.shop.auto-sell-chest.enabled", true,
+                "core.equipment.mastery.enabled", false,
+                "core.survival.features.thirst", true,
+                "core.survival.features.injuries", false,
+                "core.survival.medical-recipes.enabled", true,
+                "core.survival.event-director.enabled", true,
+                "core.survival.features.world-events", false));
+
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("shop.spawners").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("shop.auto-sell-chest").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("equipment.mastery").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("survival.thirst").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("survival.injuries").state());
+        assertEquals(FeatureRegistry.State.BLOCKED, snapshot.get("survival.medical-recipes").state());
+        assertEquals(FeatureRegistry.State.BLOCKED, snapshot.get("survival.event-director").state());
+    }
+
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
         FeatureRegistry registry = new FeatureRegistry();
         assertThrows(IllegalArgumentException.class, () -> registry.registerAll("hud", List.of(
