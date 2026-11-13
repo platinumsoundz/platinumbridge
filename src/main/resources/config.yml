@@ -188,6 +188,36 @@ core:
       forager: 1
       enchanting: 3
       merchant: 1
+    # Money is paid for eligible profession actions without requiring job selection.
+    # Set require-active-job to true to pay only the player's one selected active job.
+    require-active-job: false
+    money-payouts:
+      blacksmith: 2.00
+      engineer: 1.75
+      chef: 1.00
+      alchemist: 2.00
+      hunter: 2.50
+      farmer: 0.75
+      miner: 1.25
+      fisher: 1.50
+      explorer: 0.75
+      forager: 0.50
+      enchanting: 2.00
+      merchant: 1.00
+    # Per-profession daily limits prevent repetitive actions from generating unlimited money.
+    money-daily-caps:
+      blacksmith: 150.00
+      engineer: 125.00
+      chef: 100.00
+      alchemist: 125.00
+      hunter: 175.00
+      farmer: 100.00
+      miner: 150.00
+      fisher: 125.00
+      explorer: 75.00
+      forager: 75.00
+      enchanting: 125.00
+      merchant: 100.00
   modules:
     profiles:
       enabled: true
