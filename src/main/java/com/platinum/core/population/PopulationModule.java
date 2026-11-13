@@ -24,6 +24,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationTickBudget tickBudget;
     private PopulationFeatureFlags featureFlags;
     private PopulationActionRegistry actionRegistry;
+    private PopulationPatrolMovementCoordinator patrolMovementCoordinator;
 
     @Override
     public String id() {
@@ -71,6 +72,8 @@ public final class PopulationModule implements PlatinumModule {
         actionRegistry = new PopulationActionRegistry();
         PopulationBuiltInActions.registerGuideActions(actionRegistry);
         actionRegistry.freeze();
+        patrolMovementCoordinator = new PopulationPatrolMovementCoordinator(directory, behaviourDirectory,
+                entityAdapter, movementAdapter, tickBudget, runtimeLimits);
         if (featureFlags.isFeatureEnabled("combat")) {
             context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
         }
@@ -88,8 +91,29 @@ public final class PopulationModule implements PlatinumModule {
         tickBudget = null;
         featureFlags = null;
         actionRegistry = null;
+        if (patrolMovementCoordinator != null) patrolMovementCoordinator.clear();
+        patrolMovementCoordinator = null;
     }
 
+
+
+    public PopulationMovementTickResult tickPatrolMovement(
+            java.util.Collection<org.bukkit.entity.Mannequin> alreadyLoadedNpcs,
+            long currentTick,
+            java.util.function.Predicate<org.bukkit.Location> regionAllows) {
+        if (patrolMovementCoordinator == null || featureFlags == null
+                || !featureFlags.isFeatureEnabled("roaming")) {
+            return new PopulationMovementTickResult(0, 0, 0, 0, 0, 0);
+        }
+        return patrolMovementCoordinator.tick(alreadyLoadedNpcs, currentTick, regionAllows);
+    }
+
+    public PopulationPatrolMovementCoordinator patrolMovementCoordinator() {
+        if (patrolMovementCoordinator == null) {
+            throw new IllegalStateException("Patrol movement coordinator is not initialized.");
+        }
+        return patrolMovementCoordinator;
+    }
 
     public PopulationActionResult executeAction(String actionId, PopulationActionContext context,
                                                 java.util.function.BiPredicate<java.util.UUID, String> hasPermission) {
