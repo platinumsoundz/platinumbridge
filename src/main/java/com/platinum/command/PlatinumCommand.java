@@ -382,6 +382,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     + snapshot.scheduledNpcs() + " / " + snapshot.patrolGroups() + " / " + snapshot.inventories());
             sender.sendMessage(LEGACY_GRAY + "Respawn pending / review required: "
                     + snapshot.respawnPending() + " / " + snapshot.recoveryReviewRequired());
+            sender.sendMessage(LEGACY_GRAY + "Live indexed NPCs / queued chunks: "
+                    + snapshot.indexedLoadedEntities() + " / " + snapshot.queuedChunks());
+            sender.sendMessage(LEGACY_GRAY + "Natural-resource provenance provider: "
+                    + (snapshot.gatheringProvenanceConfigured() ? "CONFIGURED" : "NOT CONFIGURED (gathering dormant)"));
             sender.sendMessage(LEGACY_GRAY + "Tick work remaining: " + snapshot.remainingTickOperations());
             sender.sendMessage(LEGACY_GRAY + "Feature gates: master=" + flags.enabled()
                     + ", spawn=" + flags.spawning() + ", roam=" + flags.roaming()
