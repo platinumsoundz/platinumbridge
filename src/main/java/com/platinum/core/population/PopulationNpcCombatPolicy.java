@@ -60,7 +60,7 @@ public final class PopulationNpcCombatPolicy {
         return false;
     }
 
-    /** Carried inventory drops remain disabled until LP-05's ownership-safe loot transaction exists. */
+    /** Carried inventory is never automatically dropped; hostile death loot uses LP-05's durable receipt path. */
     public static boolean mayDropCarriedInventory(PopulationNpcIdentity.Role role) {
         Objects.requireNonNull(role, "role");
         return false;
