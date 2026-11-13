@@ -133,6 +133,55 @@ class ServerSetupRollbackRecoveryTest {
         assertArrayEquals(f.original, Files.readAllBytes(f.config));
     }
 
+
+    @Test
+    void refusesRecoveryWhenBackupFileIsMissing() throws Exception {
+        Fixture f = fixture();
+        Files.delete(f.backup);
+
+        var result = ServerSetupRollbackRecovery.recover(f.save, f.backups, f.backup,
+                sha256(f.original), f.originalSnapshot, this::parse, () -> { },
+                () -> parse(f.original));
+
+        assertFalse(result.backupVerified());
+        assertFalse(result.restoreAttempted());
+        assertTrue(result.recoveryFailed());
+        assertArrayEquals(f.saved, Files.readAllBytes(f.config));
+    }
+
+    @Test
+    void refusesRecoveryWhenBackupFileIsTruncated() throws Exception {
+        Fixture f = fixture();
+        Files.write(f.backup, new byte[] { 0x50, 0x42, 0x43 });
+
+        var result = ServerSetupRollbackRecovery.recover(f.save, f.backups, f.backup,
+                sha256(f.original), f.originalSnapshot, this::parse, () -> { },
+                () -> parse(f.original));
+
+        assertFalse(result.backupVerified());
+        assertFalse(result.restoreAttempted());
+        assertTrue(result.recoveryFailed());
+        assertArrayEquals(f.saved, Files.readAllBytes(f.config));
+    }
+
+    @Test
+    void reportsCriticalRecoveryFailureWhenRuntimeReaderThrowsAfterRestore() throws Exception {
+        Fixture f = fixture();
+
+        var result = ServerSetupRollbackRecovery.recover(f.save, f.backups, f.backup,
+                sha256(f.original), f.originalSnapshot, this::parse, () -> {
+                }, () -> { throw new IllegalStateException("runtime unavailable"); });
+
+        assertTrue(result.backupVerified());
+        assertTrue(result.liveSaveMatched());
+        assertTrue(result.fileRestored());
+        assertTrue(result.restoredFileVerified());
+        assertTrue(result.reloadSucceeded());
+        assertFalse(result.runtimeVerified());
+        assertTrue(result.recoveryFailed());
+        assertArrayEquals(f.original, Files.readAllBytes(f.config));
+    }
+
     private record Fixture(Path config, byte[] original, byte[] saved, String originalSnapshot,
                            ServerSetupConfigBackupStore backups, Path backup,
                            ServerSetupDurableConfigWriter.SaveResult save) {
