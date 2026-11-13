@@ -94,8 +94,12 @@ public final class TombstoneService implements Listener {
         }
     }
 
-    private record GraveHolder(UUID tombstoneId) implements InventoryHolder {
-        @Override public Inventory getInventory() { return null; }
+    private static final class GraveHolder implements InventoryHolder {
+        private final UUID tombstoneId;
+        private Inventory inventory;
+        private GraveHolder(UUID tombstoneId) { this.tombstoneId = tombstoneId; }
+        private UUID tombstoneId() { return tombstoneId; }
+        @Override public Inventory getInventory() { return inventory; }
     }
 
     public void emergencyRespawn(Player player) {
@@ -167,8 +171,10 @@ public final class TombstoneService implements Listener {
                     + Math.max(1L, (remaining + 999L) / 1000L) + " seconds.");
             return false;
         }
-        Inventory inventory = Bukkit.createInventory(new GraveHolder(id), 54,
+        GraveHolder holder = new GraveHolder(id);
+        Inventory inventory = Bukkit.createInventory(holder, 54,
                 "Tombstone • " + record.owner.toString().substring(0, 8));
+        holder.inventory = inventory;
         for (int i = 0; i < Math.min(45, record.items.size()); i++) {
             inventory.setItem(i, record.items.get(i).clone());
         }
