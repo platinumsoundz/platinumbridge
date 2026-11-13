@@ -7,7 +7,7 @@ import java.util.Set;
 
 /**
  * Immutable collection of individual owner approvals. Approval is valid only
- * for the exact plan and exact captured configuration snapshot supplied.
+ * for the exact plan, exact captured configuration snapshot and expected owner.
  */
 public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
     public ServerSetupApprovalSet {
@@ -15,8 +15,8 @@ public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
         Set<String> keys = new HashSet<>();
         for (ServerSetupApproval approval : approvals) {
             Objects.requireNonNull(approval, "approvals must not contain null");
-            String key = approval.planFingerprint() + ":" + approval.snapshotFingerprint()
-                    + ":" + approval.settingPath();
+            String key = approval.ownerId() + ":" + approval.planFingerprint() + ":"
+                    + approval.snapshotFingerprint() + ":" + approval.settingPath();
             if (!keys.add(key)) {
                 throw new IllegalArgumentException(
                         "Duplicate approval for setting: " + approval.settingPath());
@@ -26,11 +26,14 @@ public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
 
     /**
      * Returns true only when every effective change has its own matching
-     * approval for this plan and this snapshot. No-op changes need no approval.
+     * approval from the expected owner for this exact plan and snapshot.
+     * No-op changes need no approval.
      */
-    public boolean fullyApproves(ServerSetupPlan plan, ServerSetupSnapshot snapshot) {
+    public boolean fullyApproves(
+            ServerSetupPlan plan, ServerSetupSnapshot snapshot, String expectedOwnerId) {
         Objects.requireNonNull(plan, "plan");
         Objects.requireNonNull(snapshot, "snapshot");
+        String ownerId = requireOwnerId(expectedOwnerId);
         String planFingerprint = plan.previewFingerprint();
         String snapshotFingerprint = snapshot.snapshotFingerprint();
 
@@ -39,7 +42,8 @@ public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
                 continue;
             }
             boolean approved = approvals.stream().anyMatch(approval ->
-                    approval.settingPath().equals(change.settingPath())
+                    approval.ownerId().equals(ownerId)
+                            && approval.settingPath().equals(change.settingPath())
                             && approval.planFingerprint().equals(planFingerprint)
                             && approval.snapshotFingerprint().equals(snapshotFingerprint));
             if (!approved) {
@@ -49,17 +53,28 @@ public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
         return true;
     }
 
-    public long matchingApprovalCount(ServerSetupPlan plan, ServerSetupSnapshot snapshot) {
+    public long matchingApprovalCount(
+            ServerSetupPlan plan, ServerSetupSnapshot snapshot, String expectedOwnerId) {
         Objects.requireNonNull(plan, "plan");
         Objects.requireNonNull(snapshot, "snapshot");
+        String ownerId = requireOwnerId(expectedOwnerId);
         String planFingerprint = plan.previewFingerprint();
         String snapshotFingerprint = snapshot.snapshotFingerprint();
         return approvals.stream().filter(approval ->
-                plan.changes().stream().anyMatch(change ->
-                        change.isEffectiveChange()
-                                && change.settingPath().equals(approval.settingPath()))
+                approval.ownerId().equals(ownerId)
+                        && plan.changes().stream().anyMatch(change ->
+                                change.isEffectiveChange()
+                                        && change.settingPath().equals(approval.settingPath()))
                         && approval.planFingerprint().equals(planFingerprint)
                         && approval.snapshotFingerprint().equals(snapshotFingerprint))
                 .count();
+    }
+
+    private static String requireOwnerId(String ownerId) {
+        Objects.requireNonNull(ownerId, "expectedOwnerId");
+        if (ownerId.isBlank()) {
+            throw new IllegalArgumentException("expectedOwnerId must not be blank");
+        }
+        return ownerId.trim();
     }
 }
