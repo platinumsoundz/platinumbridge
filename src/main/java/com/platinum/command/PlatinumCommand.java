@@ -70,6 +70,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if ("grave".equalsIgnoreCase(command.getName())
+                || "tombstones".equalsIgnoreCase(command.getName())) {
+            handleGrave(sender, args);
+            return true;
+        }
         if ("population".equalsIgnoreCase(command.getName())) {
             String[] populationArgs = new String[args.length + 1];
             populationArgs[0] = "population";
@@ -359,6 +364,63 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             default -> player.sendMessage(LEGACY_YELLOW + "Unknown companion action. Use /platinum companions help.");
         }
+    }
+
+
+    private void handleGrave(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Permanent tombstone commands require an in-game player.");
+            return;
+        }
+        if (!plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) {
+            player.sendMessage(LEGACY_YELLOW + "Permanent tombstones are currently disabled.");
+            return;
+        }
+        String action = args.length == 0 ? "list" : args[0].toLowerCase(java.util.Locale.ROOT);
+        if ("open".equals(action)) {
+            if (args.length < 2) {
+                player.sendMessage(LEGACY_YELLOW + "Usage: /grave open <tombstone-uuid>");
+                return;
+            }
+            try {
+                plugin.getTombstoneService().open(player, java.util.UUID.fromString(args[1]));
+            } catch (IllegalArgumentException invalid) {
+                player.sendMessage(LEGACY_RED + "That tombstone ID is invalid.");
+            }
+            return;
+        }
+        if ("review".equals(action)) {
+            if (!player.hasPermission("platinum.tombstone.admin")) {
+                player.sendMessage(LEGACY_RED + "You do not have permission to review interrupted tombstone claims.");
+                return;
+            }
+            var pending = plugin.getTombstoneService().recoveryQueue();
+            player.sendMessage(LEGACY_GOLD + "Tombstone recovery review queue: " + pending.size());
+            for (var entry : pending) {
+                player.sendMessage(LEGACY_YELLOW + entry.id() + LEGACY_GRAY
+                        + " • owner " + entry.owner() + " • " + entry.itemStacks()
+                        + " remaining stacks • pending actor " + "recorded in durable journal");
+            }
+            return;
+        }
+        if (!"list".equals(action)) {
+            player.sendMessage(LEGACY_YELLOW + "Usage: /grave [list|open <tombstone-uuid>|review]");
+            return;
+        }
+        var graves = plugin.getTombstoneService().list(player.getUniqueId(), false);
+        if (graves.isEmpty()) {
+            player.sendMessage(LEGACY_GRAY + "You have no recorded tombstones.");
+            return;
+        }
+        player.sendMessage(LEGACY_GOLD + "Your permanent tombstones:");
+        for (var grave : graves) {
+            player.sendMessage(LEGACY_YELLOW + grave.id() + LEGACY_GRAY + " • "
+                    + grave.worldName() + " " + grave.x() + ", " + grave.y() + ", " + grave.z()
+                    + " • " + grave.itemStacks() + " stacks"
+                    + (grave.claimPending() ? " • MANUAL REVIEW REQUIRED" : ""));
+        }
+        player.sendMessage(LEGACY_GRAY + "Use /grave open <tombstone-uuid> to access one.");
     }
 
 
