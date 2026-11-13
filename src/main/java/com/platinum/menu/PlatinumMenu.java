@@ -163,10 +163,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         if (event.getView().getTopInventory().getHolder() instanceof MenuHolder holder) {
             if (holder.page == MenuPage.SELL_INVENTORY) {
-                boolean onlySellSlots = event.getRawSlots().stream()
-                        .allMatch(slot -> slot >= SELL_FIRST_SLOT && slot <= SELL_LAST_SLOT);
-                if (!onlySellSlots) event.setCancelled(true);
-                else if (event.getWhoClicked() instanceof Player player) {
+                event.setCancelled(true);
+                if (event.getRawSlots().stream().allMatch(slot ->
+                        slot >= SELL_FIRST_SLOT && slot <= SELL_LAST_SLOT)
+                        && event.getWhoClicked() instanceof Player player) {
+                    ItemStack dragged = event.getOldCursor();
+                    if (dragged != null && !dragged.getType().isAir()) {
+                        previewIntoSellArea(event.getView().getTopInventory(), player,
+                                dragged, dragged.getAmount());
+                        restoreCursorToInventory(player);
+                        event.getView().setCursor(null);
+                    }
                     scheduleSellRefresh(player, event.getView().getTopInventory());
                 }
                 return;
@@ -183,7 +190,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (!(event.getPlayer() instanceof Player player)
                 || !(event.getInventory().getHolder() instanceof MenuHolder holder)
                 || holder.page != MenuPage.SELL_INVENTORY) return;
-        returnSellItems(player, event.getInventory());
+        clearSellPreview(event.getInventory());
+        restoreCursorToInventory(player);
     }
 
     @EventHandler
@@ -3679,9 +3687,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory = createInventory(MenuPage.SELL_INVENTORY, 0,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Sell Items • Review & Confirm", 54);
         inventory.setItem(0, button(Material.CHEST, legacy(NamedTextColor.AQUA, "") + "Your Sell Basket",
-                "Place items in the marked slots below.",
-                "Drag and drop, or shift-click from your inventory.",
-                "Items are not sold until you confirm."));
+                "Add items to the marked slots below.",
+                "Drag items in, or shift-click to add a stack quickly.",
+                "Basket entries are previews; originals stay in your inventory until confirmation."));
         inventory.setItem(2, button(Material.PAPER, legacy(NamedTextColor.YELLOW, "") + "How selling works",
                 "Only items with a configured sell price are included.",
                 "The total updates as you add or remove items.",
@@ -3726,10 +3734,20 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 player.closeInventory();
                 return;
             }
-            if (slot < SELL_FIRST_SLOT || slot > SELL_LAST_SLOT
-                    || (!event.getClick().isLeftClick() && !event.getClick().isRightClick())) {
+            if (slot < SELL_FIRST_SLOT || slot > SELL_LAST_SLOT) {
                 event.setCancelled(true);
                 return;
+            }
+            event.setCancelled(true);
+            ItemStack cursor = event.getCursor();
+            if (cursor != null && !cursor.getType().isAir()) {
+                previewIntoSellArea(top, player, cursor, cursor.getAmount());
+                restoreCursorToInventory(player);
+                event.getView().setCursor(null);
+            } else {
+                // Basket entries are previews; removing one never removes the
+                // corresponding original item from the player's inventory.
+                top.setItem(slot, null);
             }
             scheduleSellRefresh(player, top);
             return;
@@ -3738,7 +3756,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if (event.getClickedInventory() == player.getInventory()) {
             if (event.isShiftClick()) {
                 event.setCancelled(true);
-                moveIntoSellArea(event, top, player);
+                ItemStack source = event.getCurrentItem();
+                if (source != null && !source.getType().isAir()) {
+                    previewIntoSellArea(top, player, source, source.getAmount());
+                }
                 scheduleSellRefresh(player, top);
                 return;
             }
@@ -3750,43 +3771,74 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         event.setCancelled(true);
     }
 
-    private void moveIntoSellArea(InventoryClickEvent event, Inventory top, Player player) {
-        ItemStack source = event.getCurrentItem();
-        if (source == null || source.getType().isAir()) return;
-        ItemStack moving = source.clone();
-        int originalAmount = moving.getAmount();
-        int remaining = originalAmount;
+    /**
+     * Adds a preview copy to the basket. The real item stays in the player's
+     * inventory until confirmation, so closing or interrupting the screen
+     * cannot destroy staged items.
+     */
+    private void previewIntoSellArea(Inventory top, Player player, ItemStack source, int requested) {
+        if (source == null || source.getType().isAir() || requested < 1) return;
+        int available = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item != null && item.isSimilar(source)) available += item.getAmount();
+        }
+        ItemStack cursor = player.getItemOnCursor();
+        if (cursor != null && !cursor.getType().isAir() && cursor.isSimilar(source)) {
+            available += cursor.getAmount();
+        }
+        int staged = 0;
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
+            ItemStack item = top.getItem(slot);
+            if (item != null && item.isSimilar(source)) staged += item.getAmount();
+        }
+        int remaining = Math.min(requested, Math.max(0, available - staged));
+        if (remaining <= 0) {
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                    + "That quantity is already in your sell basket.");
+            return;
+        }
 
-        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT && remaining > 0; slot++) {
+        ItemStack preview = source.clone();
+        preview.setAmount(Math.min(remaining, preview.getMaxStackSize()));
+        int left = remaining;
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT && left > 0; slot++) {
             ItemStack existing = top.getItem(slot);
-            if (existing == null || existing.getType().isAir() || !existing.isSimilar(moving)) continue;
-            int room = Math.max(0, existing.getMaxStackSize() - existing.getAmount());
-            int transfer = Math.min(room, remaining);
+            if (existing == null || existing.getType().isAir() || !existing.isSimilar(preview)) continue;
+            int transfer = Math.min(existing.getMaxStackSize() - existing.getAmount(), left);
             if (transfer > 0) {
                 existing.setAmount(existing.getAmount() + transfer);
                 top.setItem(slot, existing);
-                remaining -= transfer;
+                left -= transfer;
             }
         }
-        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT && remaining > 0; slot++) {
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT && left > 0; slot++) {
             ItemStack existing = top.getItem(slot);
             if (existing != null && !existing.getType().isAir()) continue;
-            int transfer = Math.min(moving.getMaxStackSize(), remaining);
-            ItemStack placed = moving.clone();
+            int transfer = Math.min(preview.getMaxStackSize(), left);
+            ItemStack placed = source.clone();
             placed.setAmount(transfer);
             top.setItem(slot, placed);
-            remaining -= transfer;
+            left -= transfer;
         }
+        if (left > 0) {
+            player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                    + "The sell basket is full; only part of that stack was added.");
+        }
+    }
 
-        int moved = originalAmount - remaining;
-        if (moved > 0) {
-            if (remaining == 0) event.getClickedInventory().setItem(event.getSlot(), null);
-            else {
-                source.setAmount(remaining);
-                event.getClickedInventory().setItem(event.getSlot(), source);
-            }
-        } else {
-            player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "There is no room left in the sell area.");
+    private void restoreCursorToInventory(Player player) {
+        ItemStack cursor = player.getItemOnCursor();
+        if (cursor == null || cursor.getType().isAir()) return;
+        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(cursor.clone());
+        player.setItemOnCursor(null);
+        for (ItemStack leftover : leftovers.values()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+        }
+    }
+
+    private void clearSellPreview(Inventory inventory) {
+        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
+            inventory.setItem(slot, null);
         }
     }
 
@@ -3841,16 +3893,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(slot, null);
         }
         if (quantities.isEmpty()) {
-            returnSellItems(player, staged);
+            clearSellPreview(inventory);
+            restoreCursorToInventory(player);
             player.closeInventory();
             player.sendMessage(legacy(NamedTextColor.YELLOW, "")
-                    + "There are no eligible items to sell. Your items have been returned.");
+                    + "There are no eligible items to sell. Your inventory has not been changed.");
             return;
         }
 
-        // Restore the staged contents first. ShopService then performs its
-        // durable, idempotent sale transaction against the player's inventory.
-        returnSellItems(player, staged);
+        // Basket entries are previews only; the originals remain in the
+        // player's inventory until ShopService commits their removal.
+        restoreCursorToInventory(player);
         player.closeInventory();
 
         int sold = 0;
@@ -3880,31 +3933,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         for (String failure : failures) {
             player.sendMessage(legacy(NamedTextColor.YELLOW, "") + failure);
-        }
-    }
-
-    private void returnSellItems(Player player, Inventory inventory) {
-        List<ItemStack> staged = new ArrayList<>();
-        for (int slot = SELL_FIRST_SLOT; slot <= SELL_LAST_SLOT; slot++) {
-            ItemStack item = inventory.getItem(slot);
-            if (item == null || item.getType().isAir()) continue;
-            staged.add(item.clone());
-            inventory.setItem(slot, null);
-        }
-        returnSellItems(player, staged);
-    }
-
-    private void returnSellItems(Player player, List<ItemStack> staged) {
-        for (ItemStack item : staged) {
-            if (item == null || item.getType().isAir()) continue;
-            Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item.clone());
-            for (ItemStack leftover : leftovers.values()) {
-                player.getWorld().dropItemNaturally(player.getLocation(), leftover);
-                if (player.isOnline()) {
-                    player.sendMessage(legacy(NamedTextColor.YELLOW, "")
-                            + "Some returned items were dropped nearby because your inventory is full.");
-                }
-            }
         }
     }
 
