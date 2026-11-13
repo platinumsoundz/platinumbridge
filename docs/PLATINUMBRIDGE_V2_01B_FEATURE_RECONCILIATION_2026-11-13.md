@@ -9,7 +9,7 @@
 
 ## 1. Purpose and current result
 
-The active-branch package/test navigation evidence is now recorded in [V2-01B Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md). This is an index only; it does not replace the remaining detailed sub-feature audit.
+The active-branch package/test navigation evidence is recorded in [V2-01B Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md), and the family-level source/configuration/route/persistence/test anchors are cross-referenced in [V2-01B Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). This is an index only; it does not replace the remaining detailed sub-feature audit.
 
 V2-01B is the first required V2 task. It reconciles what is actually implemented before adding more feature families. This first pass uses the existing V2-01 Parts 1–9, the Phase 2 progression audit, the current source and configuration, and targeted reinspection of affected code.
 
@@ -186,3 +186,8 @@ The following active-branch documents are now treated as supporting evidence for
 - **API/content and compatibility:** [CORE-11 Public API and Content Extension Contract](CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md) and [CORE-12 Release Evidence and Compatibility Matrix](CORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md). These are contract/release evidence, not proof of third-party or Java/Bedrock runtime acceptance.
 
 V2-01B remains **IN PROGRESS** until every detailed V2 catalogue and Minecraft-loop sub-feature is individually reconciled to its implementation, owner module, exact config gate, player/staff route, capability, persistence/recovery path, authored test and known limitation. Existing cross-cutting documents reduce duplication but do not waive that requirement.
+
+
+## 13. Feature crosswalk added
+
+The 30-family crosswalk is now recorded in [V2-01B Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). It maps owning modules, main configuration gates, player/staff entry routes, primary durable state and representative authored tests, with a conservative source status and explicit remaining boundary for every family. It is a family-level map; exact nested feature/action tracing and test assertion review remain open.
