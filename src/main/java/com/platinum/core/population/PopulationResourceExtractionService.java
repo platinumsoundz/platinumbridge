@@ -167,6 +167,9 @@ public final class PopulationResourceExtractionService {
                             journal.transition(record.transactionId(), PopulationExtractionRecord.Status.ABORTED,
                                     Math.max(nowEpochMillis, record.updatedAtMillis()));
                             reconciled++;
+                        } else if (block.getType().isAir()) {
+                            restoreDuringRecovery(block, record, nowEpochMillis);
+                            reconciled++;
                         } else {
                             journal.transition(record.transactionId(), PopulationExtractionRecord.Status.REVIEW_REQUIRED,
                                     Math.max(nowEpochMillis, record.updatedAtMillis()));
@@ -183,9 +186,8 @@ public final class PopulationResourceExtractionService {
                                 completeCommitted(record, nowEpochMillis);
                                 reconciled++;
                             } else {
-                                journal.transition(record.transactionId(),
-                                        PopulationExtractionRecord.Status.REVIEW_REQUIRED,
-                                        Math.max(nowEpochMillis, record.updatedAtMillis()));
+                                restoreDuringRecovery(block, record, nowEpochMillis);
+                                reconciled++;
                             }
                         } else if (block.getBlockData().getAsString().equals(record.originalBlockData())) {
                             journal.transition(record.transactionId(), PopulationExtractionRecord.Status.ABORTED,
@@ -215,6 +217,24 @@ public final class PopulationResourceExtractionService {
             }
         }
         return reconciled;
+    }
+
+
+    private void restoreDuringRecovery(Block block, PopulationExtractionRecord record,
+                                       long nowEpochMillis) throws IOException {
+        if (!block.getType().isAir()) {
+            journal.transition(record.transactionId(), PopulationExtractionRecord.Status.REVIEW_REQUIRED,
+                    Math.max(nowEpochMillis, record.updatedAtMillis()));
+            return;
+        }
+        block.setBlockData(Bukkit.createBlockData(record.originalBlockData()), false);
+        if (!block.getBlockData().getAsString().equals(record.originalBlockData())) {
+            journal.transition(record.transactionId(), PopulationExtractionRecord.Status.REVIEW_REQUIRED,
+                    Math.max(nowEpochMillis, record.updatedAtMillis()));
+            return;
+        }
+        journal.transition(record.transactionId(), PopulationExtractionRecord.Status.ABORTED,
+                Math.max(nowEpochMillis, record.updatedAtMillis()));
     }
 
     private Result restoreBlockAndAbort(Block block, PopulationExtractionRecord record, UUID transactionId) {
