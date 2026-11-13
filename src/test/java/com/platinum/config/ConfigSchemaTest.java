@@ -43,6 +43,17 @@ class ConfigSchemaTest {
     }
 
     @Test
+    void suppliesNewProfessionEconomyDefaultsToExistingConfigurations() {
+        YamlConfiguration config = new YamlConfiguration();
+
+        assertTrue(ConfigSchema.validate(config).isEmpty());
+        assertFalse(config.getBoolean("core.professions.require-active-job"));
+        assertEquals(2.00D, config.getDouble("core.professions.money-payouts.blacksmith"), 0.000001D);
+        assertEquals(150.00D, config.getDouble("core.professions.money-daily-caps.blacksmith"), 0.000001D);
+        assertEquals(2000L, config.getLong("core.professions.money-cooldowns-ms.blacksmith"));
+    }
+
+    @Test
     void quotedNumericGatheringValuesStillRespectSafeBounds() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.gathering.maximum-chain-blocks", "17");
