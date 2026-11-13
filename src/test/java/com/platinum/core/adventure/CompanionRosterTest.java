@@ -159,4 +159,38 @@ class CompanionRosterTest {
         assertEquals(1, CompanionRoster.activeCount(profile));
     }
 
+
+    @Test
+    void defeatedCompanionKeepsStableInstanceAndHomeUntilRecovery() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+
+        ContentInstance recovering = CompanionRoster.markRecoverable(profile, companion.instanceId(),
+                123_456L, "minecraft:overworld", 12, 64, -8);
+
+        assertEquals(companion.instanceId(), recovering.instanceId());
+        assertEquals("recovering", recovering.metadata().get(CompanionRoster.STATE));
+        assertEquals("123456", recovering.metadata().get(CompanionRoster.RECOVERY_AT));
+        assertEquals("minecraft:overworld", recovering.metadata().get(CompanionRoster.HOME_WORLD));
+        assertEquals(0, CompanionRoster.activeCount(profile));
+        assertEquals(123_456L, CompanionRoster.recoveryAt(recovering));
+    }
+
+    @Test
+    void recoveryReattachmentClearsPendingRecoveryAndPreservesProgression() {
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        ContentInstance companion = CompanionRoster.register(profile, UUID.randomUUID(), "WOLF", 3);
+        CompanionRoster.awardExperience(profile, companion.instanceId(), 125L, 5, 100L);
+        CompanionRoster.markRecoverable(profile, companion.instanceId(),
+                123_456L, "minecraft:overworld", 12, 64, -8);
+
+        ContentInstance restored = CompanionRoster.reattach(profile, companion.instanceId(), UUID.randomUUID());
+
+        assertEquals("active", restored.metadata().get(CompanionRoster.STATE));
+        assertFalse(restored.metadata().containsKey(CompanionRoster.RECOVERY_AT));
+        assertEquals(125L, restored.experience());
+        assertEquals(2, restored.level());
+        assertEquals(1, CompanionRoster.activeCount(profile));
+    }
+
 }
