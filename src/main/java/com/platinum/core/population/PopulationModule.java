@@ -62,6 +62,29 @@ public final class PopulationModule implements PlatinumModule {
     }
 
     @Override
+    public List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.enabled", "core.population.enabled", List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.spawning", "core.population.features.spawning", List.of("population.enabled"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.roaming", "core.population.features.roaming", List.of("population.enabled"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.combat", "core.population.features.combat", List.of("population.enabled"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.respawning", "core.population.features.respawning", List.of("population.enabled"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.gathering", "core.population.features.gathering", List.of("population.enabled"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.interactions", "core.population.features.interactions", List.of("population.enabled"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "population.companions", "core.population.features.companions", List.of("population.enabled"), false)
+        );
+    }
+
+
+    @Override
     public List<String> dependencies() {
         return List.of();
     }
@@ -95,7 +118,15 @@ public final class PopulationModule implements PlatinumModule {
         movementAdapter = new PopulationMannequinMovementAdapter();
         var populationConfig = plugin.getConfig().getConfigurationSection("core.population");
         if (populationConfig == null) throw new IllegalStateException("core.population configuration is missing.");
-        featureFlags = PopulationFeatureFlags.from(populationConfig);
+        featureFlags = new PopulationFeatureFlags(
+                context.isFeatureEnabled("population.enabled"),
+                context.isFeatureEnabled("population.spawning"),
+                context.isFeatureEnabled("population.roaming"),
+                context.isFeatureEnabled("population.combat"),
+                context.isFeatureEnabled("population.respawning"),
+                context.isFeatureEnabled("population.gathering"),
+                context.isFeatureEnabled("population.interactions"),
+                context.isFeatureEnabled("population.companions"));
         runtimeLimits = PopulationRuntimeLimits.from(populationConfig, plugin.getLogger()::warning);
         tickBudget = new PopulationTickBudget(runtimeLimits.maximumUpdatesPerTick());
         gatheringCoordinator = new PopulationGatheringCoordinator(loadedDirectory, loadedBehaviourDirectory,
