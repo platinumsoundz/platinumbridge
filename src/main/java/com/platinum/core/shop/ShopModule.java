@@ -27,16 +27,26 @@ public final class ShopModule implements PlatinumModule {
     }
 
     @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "shop.spawners", "core.shop.spawners.enabled", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "shop.auto-sell-chest", "core.shop.auto-sell-chest.enabled", java.util.List.of(), true)
+        );
+    }
+
+    @Override
     public void enable(ModuleContext context) {
         Platinum plugin = (Platinum) context.plugin();
         service = new ShopService(plugin);
         context.registerListener(service);
         if (!plugin.getConfig().getBoolean("core.modules.shop.enabled", true)) return;
-        if (plugin.getConfig().getBoolean("core.shop.spawners.enabled", true)) {
+        if (context.isFeatureEnabled("shop.spawners")) {
             spawners = new NativeSpawnerService(plugin);
             context.registerListener(spawners);
         }
-        if (plugin.getConfig().getBoolean("core.shop.auto-sell-chest.enabled", true)) {
+        if (context.isFeatureEnabled("shop.auto-sell-chest")) {
             autoSellChests = new AutoSellChestService(plugin, service, plugin.getItemModule().identities());
             context.registerListener(autoSellChests);
             long intervalSeconds = Math.max(10L,
