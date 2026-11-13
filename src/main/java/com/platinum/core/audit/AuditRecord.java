@@ -43,7 +43,7 @@ public record AuditRecord(
     }
 
     private static String requireId(String value, String field) {
-        String normalized = clean(value, "").toLowerCase(java.util.Locale.ROOT);
+        String normalized = clean(value, "", 96).toLowerCase(java.util.Locale.ROOT);
         if (normalized.length() > 96 || !normalized.matches("[a-z0-9][a-z0-9._-]*")) {
             throw new IllegalArgumentException("Invalid audit " + field + ": " + value);
         }
