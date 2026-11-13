@@ -200,7 +200,7 @@ final class ShopLedgerPersistence {
             Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.ATOMIC_MOVE);
         } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
-        }
+                throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
+            }
     }
 }
