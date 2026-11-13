@@ -296,7 +296,7 @@ public final class PopulationModule implements PlatinumModule {
     }
 
     /** Creates a durable identity at a player-selected safe home and spawns its Paper Mannequin. */
-    public SpawnResult createAndSpawnNpc(org.bukkit.Location anchor,
+    public SpawnResult createAndSpawnNpc(org.bukkit.Location anchor, java.util.UUID actorId,
                                          PopulationNpcIdentity.Role role,
                                          String factionId, String displayName) {
         if (featureFlags == null || !featureFlags.isFeatureEnabled("spawning")) {
@@ -312,7 +312,7 @@ public final class PopulationModule implements PlatinumModule {
         PopulationNpcIdentity.Home home = new PopulationNpcIdentity.Home(
                 world.getKey().toString(), anchor.getBlockX(), anchor.getBlockY(), anchor.getBlockZ());
         org.bukkit.Location destination = PopulationRespawnPlanner.findHomeSpawn(
-                world, home, runtimeLimits.spawnSearchRadius(), this::mayRoamTo).orElse(null);
+                world, home, runtimeLimits.spawnSearchRadius(), this::mayRoamTo, actorId).orElse(null);
         if (destination == null) return new SpawnResult(SpawnResult.Status.UNSAFE_LOCATION, null);
         if (!loadedEntityIndex.hasCapacity(destination)) {
             return new SpawnResult(SpawnResult.Status.CAPACITY_REACHED, null);
