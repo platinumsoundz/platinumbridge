@@ -88,7 +88,7 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-03 | Module listener/task/service ownership, startup rollback and shutdown | **Complete (unverified)** | V2-02C3 |
 | CORE-04 | Stable feature IDs, independent gates, dependency/readiness reasons | **Foundation present and reviewed; no new batch required** | V2-02D |
 | CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Source matrix complete; targeted atomic-write hardening complete; recovery/fault-injection acceptance pending** | V2-03D |
-| CORE-06 | Command/menu/listener/service permission and capability matrix | **Partial; cross-reference pass open** | V2-04G |
+| CORE-06 | Command/menu/listener/service permission and capability matrix | **Source cross-reference and permission catalogue coverage complete; runtime acceptance pending** | V2-04G |
 | CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Foundation present and reviewed** | V2-04E2 |
 | CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **Inventory safety foundation present; polish open** | V2-06C3, V2-06D2, V2-06E2 |
 | CORE-09 | Read-only server-profile preview and first-run setup design | **Preview/approval foundation present; UX polish open** | V2-02C2, V2-07B1 |
@@ -124,6 +124,12 @@ The matrix makes the important limitations explicit: cross-store exactly-once is
 ### CORE-06 — permissions and capabilities
 
 Central capability IDs now cover tombstone recovery review, VIP Ender Chest, World Atlas, the seven Living Population base permission nodes and all 29 built-in friendly-NPC action permissions. Grave/population command gates, VIP/Atlas menu gates and the NPC interaction menu use the capability service; unknown action permissions fail closed. Tests for dedicated permission mapping and isolation were authored but not run. Remaining work is a cross-reference of other command roots, menus, module listeners and third-party protection adapters.
+
+### CORE-06 — permission and capability cross-reference
+
+The source cross-reference is recorded in [CORE-06 Permission and Capability Matrix](CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md). The standard service has 67 named capability IDs; the plugin descriptor declares 46 permission nodes. Individual nodes are covered, with `platinum.moderator` intentionally acting as a composite role over five separately mapped children.
+
+Reviewed routes include `/platinum` staff subcommands, `/menu`, `/population`, `/grave`, `/tombstones`, `/atlas`, privileged menu clicks, NPC actions and first-party property claim checks. Added descriptor-to-capability and all-29-NPC-action coverage tests. Unknown capabilities and unknown NPC permission prefixes fail closed. The current standalone bootstrap does not load third-party gameplay bridges; plugin inventory/legacy adapter inspection is read-only. Real Bukkit permission-group and third-party protection acceptance remains pending. Tests were authored but not run.
 
 ### CORE-07 — configuration
 
