@@ -58,8 +58,8 @@ public final class AutoSellChestService implements Listener {
         this.plugin = plugin;
         this.shop = shop;
         this.identities = identities;
-        this.blockKey = new NamespacedKey(plugin, "auto_sell_chest");
-        this.saleSequenceKey = new NamespacedKey(plugin, "auto_sell_sale_sequence");
+        this.blockKey = com.platinum.core.persistence.PersistentDataKeys.key("auto_sell_chest");
+        this.saleSequenceKey = com.platinum.core.persistence.PersistentDataKeys.key("auto_sell_sale_sequence");
         this.registryFile = plugin.getDataFolder().toPath().resolve("shop/auto-sell-chests.yml");
         loadRegistry();
         registerRecipe();
@@ -80,7 +80,7 @@ public final class AutoSellChestService implements Listener {
     }
 
     private void registerRecipe() {
-        NamespacedKey key = new NamespacedKey(plugin, "auto_sell_chest");
+        NamespacedKey key = com.platinum.core.persistence.PersistentDataKeys.key("auto_sell_chest");
         Bukkit.removeRecipe(key);
         ShapedRecipe recipe = new ShapedRecipe(key, createItem());
         recipe.shape("HGH", "GCG", "HGH");
@@ -106,7 +106,7 @@ public final class AutoSellChestService implements Listener {
             return;
         }
         state.getPersistentDataContainer().set(blockKey, PersistentDataType.BYTE, (byte) 1);
-        state.getPersistentDataContainer().set(new NamespacedKey(plugin, "auto_sell_owner"),
+        state.getPersistentDataContainer().set(com.platinum.core.persistence.PersistentDataKeys.key("auto_sell_owner"),
                 PersistentDataType.STRING, event.getPlayer().getUniqueId().toString());
         if (!state.update(true, false)) {
             event.setCancelled(true);
@@ -319,7 +319,7 @@ public final class AutoSellChestService implements Listener {
     private UUID ownerId(Chest chest) {
         TileState state = (TileState) chest;
         String owner = state.getPersistentDataContainer().get(
-                new NamespacedKey(plugin, "auto_sell_owner"), PersistentDataType.STRING);
+                com.platinum.core.persistence.PersistentDataKeys.key("auto_sell_owner"), PersistentDataType.STRING);
         if (owner == null) return null;
         try { return UUID.fromString(owner); }
         catch (IllegalArgumentException invalid) { return null; }
