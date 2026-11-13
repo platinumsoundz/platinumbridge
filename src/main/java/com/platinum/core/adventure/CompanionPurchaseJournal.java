@@ -164,7 +164,10 @@ public final class CompanionPurchaseJournal {
         byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_FILE_BYTES) throw new IOException("Companion purchase journal exceeded its size limit.");
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        if (Files.exists(temporary, LinkOption.NOFOLLOW_LINKS)) Files.delete(temporary);
+        if (Files.exists(temporary, LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.isSymbolicLink(temporary)) throw new IOException("Temporary purchase journal is a symbolic link.");
+            Files.delete(temporary);
+        }
         try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) channel.write(buffer);
@@ -172,7 +175,9 @@ public final class CompanionPurchaseJournal {
         }
         if (!safeRegularFileOrAbsent(temporary)) throw new IOException("Temporary purchase journal path is unsafe.");
         if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
-            if (!safeRegularFile(file)) throw new IOException("Primary purchase journal is unsafe.");
+            if (!safeRegularFile(file) || !safeRegularFileOrAbsent(backup)) {
+                throw new IOException("Primary or backup purchase journal path is unsafe.");
+            }
             Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
             try (FileChannel channel = FileChannel.open(backup, StandardOpenOption.WRITE)) {
                 channel.force(true);
