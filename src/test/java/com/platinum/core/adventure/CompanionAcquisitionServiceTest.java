@@ -47,7 +47,7 @@ class CompanionAcquisitionServiceTest {
                 service.grant(profile, cat, evidence("quest-reward-7")));
         assertTrue(profile.contentInstances().isEmpty());
         assertEquals(0L, profile.longStatistic(
-                "adventure.companions.claim." + claimHash("RESCUE:quest-reward-7")));
+                "adventure.companions.claim." + claimHash("RESCUE:rescue-npc-01")));
     }
 
     @Test
