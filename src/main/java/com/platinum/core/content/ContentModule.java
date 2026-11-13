@@ -34,6 +34,7 @@ public final class ContentModule implements PlatinumModule {
             context.plugin().getLogger().warning("[Content] Could not scan content definitions: "
                     + failure.getMessage());
         }
+        registry.freeze();
     }
 
     public LegacyContentIdentityRegistry legacyIdentities() {
