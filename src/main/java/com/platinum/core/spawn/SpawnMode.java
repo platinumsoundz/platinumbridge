@@ -24,4 +24,12 @@ public enum SpawnMode {
     public boolean usesConfiguredLocation() {
         return this == CUSTOM || this == VILLAGE_HUB;
     }
+
+    public boolean shouldRouteFirstJoin(boolean hasPlayedBefore) {
+        return !hasPlayedBefore && usesConfiguredLocation();
+    }
+
+    public boolean shouldOverrideRespawn() {
+        return usesConfiguredLocation();
+    }
 }
