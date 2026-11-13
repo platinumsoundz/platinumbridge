@@ -114,6 +114,30 @@ public final class SurvivalModule implements PlatinumModule {
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "items", "ui"); }
     @Override public String displayName() { return "Platinum Survival, Health & Events"; }
 
+    @Override
+    public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.thirst", "core.survival.features.thirst", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.stamina", "core.survival.features.stamina", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.temperature", "core.survival.features.temperature", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.injuries", "core.survival.features.injuries", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.food-illness", "core.survival.features.food-illness", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.world-events", "core.survival.features.world-events", java.util.List.of(), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.medical-recipes", "core.survival.medical-recipes.enabled",
+                        java.util.List.of("survival.injuries"), true),
+                new com.platinum.core.module.FeatureRegistry.Definition(
+                        "survival.event-director", "core.survival.event-director.enabled",
+                        java.util.List.of("survival.world-events"), false)
+        );
+    }
+
     public EventDirectorService eventDirector() {
         return eventDirector;
     }
@@ -129,7 +153,7 @@ public final class SurvivalModule implements PlatinumModule {
                                            double amount, long actionCooldownMillis) {
         if (moduleContext == null || player == null || !player.isOnline()
                 || !isFeatureEnabled("world-events")
-                || !moduleContext.plugin().getConfig().getBoolean("core.survival.event-director.enabled", false)) {
+                || !eventDirectorEnabled()) {
             return false;
         }
         try {
@@ -233,8 +257,16 @@ public final class SurvivalModule implements PlatinumModule {
     }
 
     public boolean isFeatureEnabled(String feature) {
-        if (moduleContext == null || feature == null || !feature.matches("[a-z-]+")) return false;
-        return moduleContext.plugin().getConfig().getBoolean("core.survival.features." + feature, true);
+        if (moduleContext == null || feature == null) return false;
+        return switch (feature) {
+            case "thirst", "stamina", "temperature", "injuries", "food-illness", "world-events" ->
+                    moduleContext.isFeatureEnabled("survival." + feature);
+            default -> false;
+        };
+    }
+
+    private boolean eventDirectorEnabled() {
+        return moduleContext != null && moduleContext.isFeatureEnabled("survival.event-director");
     }
 
     @Override public void enable(ModuleContext context) {
@@ -261,7 +293,7 @@ public final class SurvivalModule implements PlatinumModule {
         this.medicalItems = new MedicalItemFactory(identities);
         if (!context.plugin().getConfig().getBoolean("core.modules.survival.enabled", true)) return;
         if (isFeatureEnabled("injuries")
-                && context.plugin().getConfig().getBoolean("core.survival.medical-recipes.enabled", true)) {
+                && context.isFeatureEnabled("survival.medical-recipes")) {
             registerMedicalRecipes(context);
         }
         context.registerListener(new SurvivalListener(context));
@@ -2113,8 +2145,7 @@ public final class SurvivalModule implements PlatinumModule {
                             && mobLocation.getBlockZ() <= region.maxZ();
                     keep = insideRegion && owner.status() == EventDirectorService.Status.ACTIVE
                             && owner.plan().kind() == EventDirectorService.Kind.ZOMBIE_HORDE
-                            && moduleContext.plugin().getConfig().getBoolean(
-                                    "core.survival.event-director.enabled", false)
+                            && eventDirectorEnabled()
                             && isFeatureEnabled("world-events")
                             && moduleContext.plugin().getConfig().getBoolean(
                                     "core.survival.event-types." + typeKey, false);
