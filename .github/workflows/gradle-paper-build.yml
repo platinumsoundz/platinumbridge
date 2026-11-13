@@ -1,11 +1,9 @@
-name: Gradle Paper plugin build
+name: Platinum Core V1 build and tests
 
 on:
   push:
     branches:
-      - feature/cross-platform-bedrock-foundation
-      - feature/standalone-core
-      - work/batch-14-and-source-backlog-2026-11-12
+      - '**'
     paths:
       - '.github/workflows/gradle-paper-build.yml'
       - 'build.gradle'
@@ -17,8 +15,6 @@ on:
       - 'src/**'
   pull_request:
     branches:
-      - feature/cross-platform-bedrock-foundation
-      - feature/standalone-core
       - master
     paths:
       - '.github/workflows/gradle-paper-build.yml'
@@ -34,15 +30,13 @@ on:
 permissions:
   contents: read
 
-# Current consolidation branch is included in the push trigger above for owner-approved verification.
-# Do not cancel a useful build merely because another documentation/code commit lands.
 concurrency:
-  group: platinumbridge-paper-build-${{ github.ref }}
+  group: platinum-core-v1-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Compile, test and package PlatinumBridge
+    name: Compile, test and package Platinum Core V1
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -55,11 +49,6 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
-
-      - name: Show build environment
-        run: |
-          java -version
-          ./gradlew --version
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
@@ -77,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name 'PlatinumBridge-*.jar' -print -quit)"
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'platinum-core-v1-*.jar' -print -quit)"
           test -n "$JAR"
           jar tf "$JAR" | grep -Fxq 'plugin.yml'
           jar tf "$JAR" | grep -Fxq 'com/platinum/Platinum.class'
@@ -89,10 +78,10 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## PlatinumBridge build"
+            echo "## Platinum Core V1 build"
             echo ""
-            echo "- Commit: \`${{ github.sha }}\`"
-            echo "- Gradle result: \`${{ job.status }}\`"
+            echo "- Commit: ` ${{ github.sha }} `"
+            echo "- Gradle result: ` ${{ job.status }} `"
             echo "- Runtime target: Java 25 / Paper API 26.1.2"
             echo ""
             if [ -f build-ci.log ]; then
@@ -109,11 +98,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: PlatinumBridge-test-${{ github.sha }}
+          name: platinum-core-v1-test-${{ github.sha }}
           path: |
             build-ci.log
-            build/libs/PlatinumBridge-*.jar
-            build/libs/PlatinumBridge-*.jar.sha256
+            build/libs/platinum-core-v1-*.jar
+            build/libs/platinum-core-v1-*.jar.sha256
             build/reports/tests/
             build/test-results/
           if-no-files-found: warn
