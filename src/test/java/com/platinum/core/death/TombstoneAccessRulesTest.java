@@ -1,0 +1,54 @@
+package com.platinum.core.death;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TombstoneAccessRulesTest {
+
+    private final UUID owner = UUID.randomUUID();
+    private final UUID other = UUID.randomUUID();
+    private static final long CREATED = 1_000_000L;
+
+    @Test
+    void ownerCanAlwaysAccessTheirTombstone() {
+        assertTrue(TombstoneAccessRules.mayAccess(owner, owner, CREATED, CREATED));
+        assertTrue(TombstoneAccessRules.mayAccess(owner, owner, CREATED, CREATED + 60_000L));
+        assertTrue(TombstoneAccessRules.mayAccess(owner, owner, CREATED, CREATED + 30L * 86_400_000L));
+    }
+
+    @Test
+    void otherPlayersAreBlockedDuringTheTenMinuteProtectionWindow() {
+        assertFalse(TombstoneAccessRules.mayAccess(owner, other, CREATED, CREATED));
+        assertFalse(TombstoneAccessRules.mayAccess(owner, other, CREATED, CREATED + 599_999L));
+    }
+
+    @Test
+    void otherPlayersCanAccessAtExactlyTenMinutes() {
+        assertTrue(TombstoneAccessRules.mayAccess(
+                owner, other, CREATED, CREATED + TombstoneAccessRules.OWNER_PROTECTION_MILLIS));
+    }
+
+    @Test
+    void tombstonesNeverExpire() {
+        assertFalse(TombstoneAccessRules.isExpired(CREATED, CREATED));
+        assertFalse(TombstoneAccessRules.isExpired(CREATED, CREATED + 365L * 86_400_000L));
+        assertFalse(TombstoneAccessRules.isExpired(CREATED, Long.MAX_VALUE));
+    }
+
+    @Test
+    void invalidIdentityCannotAccessAndClockRollbackDoesNotOpenTheGrave() {
+        assertFalse(TombstoneAccessRules.mayAccess(owner, null, CREATED, CREATED));
+        assertFalse(TombstoneAccessRules.mayAccess(null, other, CREATED, CREATED));
+        assertFalse(TombstoneAccessRules.mayAccess(owner, other, CREATED, CREATED - 1L));
+    }
+
+    @Test
+    void remainingProtectionIsBoundedAndReachesZeroAtTenMinutes() {
+        assertEquals(600_000L, TombstoneAccessRules.remainingOwnerProtectionMillis(CREATED, CREATED));
+        assertEquals(1L, TombstoneAccessRules.remainingOwnerProtectionMillis(CREATED, CREATED + 599_999L));
+        assertEquals(0L, TombstoneAccessRules.remainingOwnerProtectionMillis(CREATED, CREATED + 600_000L));
+    }
+}
