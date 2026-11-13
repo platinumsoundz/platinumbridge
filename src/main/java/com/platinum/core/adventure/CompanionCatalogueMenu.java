@@ -21,15 +21,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Read-only player catalogue for the four initial companion families. */
+/** Player catalogue and owner-scoped companion roster management menus. */
 public final class CompanionCatalogueMenu implements Listener {
+    private static final int ROSTER_PAGE_SIZE = 21;
+
     private final Platinum plugin;
     private final NamespacedKey catalogueKey;
+    private final NamespacedKey instanceKey;
     private final NamespacedKey actionKey;
 
     public CompanionCatalogueMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         catalogueKey = new NamespacedKey(plugin, "companion_catalogue_id");
+        instanceKey = new NamespacedKey(plugin, "companion_instance_id");
         actionKey = new NamespacedKey(plugin, "companion_catalogue_action");
     }
 
@@ -49,16 +53,47 @@ public final class CompanionCatalogueMenu implements Listener {
         if (clicked == null || clicked.getType().isAir() || !clicked.hasItemMeta()) return;
         ItemMeta meta = clicked.getItemMeta();
         String action = meta.getPersistentDataContainer().get(actionKey, PersistentDataType.STRING);
-        if ("back".equals(action)) {
-            openCatalogue(player);
+        String rawInstance = meta.getPersistentDataContainer().get(instanceKey, PersistentDataType.STRING);
+
+        if (action != null) {
+            switch (action) {
+                case "back-catalogue" -> openCatalogue(player);
+                case "roster" -> openRoster(player, 0);
+                case "back-roster" -> openRoster(player, holder.page);
+                case "previous-roster" -> openRoster(player, Math.max(0, holder.page - 1));
+                case "next-roster" -> openRoster(player, holder.page + 1);
+                case "inspect" -> openOwnedDetails(player, parseUuid(rawInstance));
+                case "summon" -> {
+                    if (rawInstance != null && plugin.getAdventureModule().summonCompanion(player, parseUuid(rawInstance))) {
+                        player.sendMessage(Component.text("Companion summoned.", NamedTextColor.GREEN));
+                    }
+                    openRoster(player, holder.page);
+                }
+                case "stable" -> {
+                    if (rawInstance != null && plugin.getAdventureModule().stableCompanion(player, parseUuid(rawInstance))) {
+                        player.sendMessage(Component.text("Companion stabled.", NamedTextColor.GREEN));
+                    }
+                    openRoster(player, holder.page);
+                }
+                case "release" -> openReleaseConfirmation(player, parseUuid(rawInstance), holder.page);
+                case "confirm-release" -> {
+                    if (rawInstance != null && plugin.getAdventureModule().releaseCompanion(player, parseUuid(rawInstance))) {
+                        player.sendMessage(Component.text("Companion released from your Platinum roster.", NamedTextColor.YELLOW));
+                    }
+                    openRoster(player, holder.page);
+                }
+                case "cancel-release" -> openOwnedDetails(player, parseUuid(rawInstance));
+                default -> { }
+            }
             return;
         }
+
         String catalogueId = meta.getPersistentDataContainer().get(catalogueKey, PersistentDataType.STRING);
-        if (catalogueId != null) openDetails(player, catalogueId);
+        if (catalogueId != null) openCatalogueDetails(player, catalogueId);
     }
 
     private void openCatalogue(Player player) {
-        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId());
+        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), 0);
         Inventory inventory = Bukkit.createInventory(holder, 27, Component.text("Companions"));
         holder.inventory = inventory;
         Material[] icons = {Material.BONE, Material.STRING, Material.SADDLE, Material.FEATHER};
@@ -77,19 +112,18 @@ public final class CompanionCatalogueMenu implements Listener {
             item.setItemMeta(meta);
             inventory.setItem(slots[i], item);
         }
+        inventory.setItem(22, actionItem(Material.BOOK, "My Companions", "roster", null));
         player.openInventory(inventory);
     }
 
-    private void openDetails(Player player, String catalogueId) {
+    private void openCatalogueDetails(Player player, String catalogueId) {
         CompanionCatalogueEntry entry = CompanionCatalogue.find(catalogueId).orElse(null);
         if (entry == null) {
             player.sendMessage(Component.text("That companion catalogue entry is unavailable.", NamedTextColor.RED));
             return;
         }
-        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId());
-        holder.selectedId = catalogueId;
-        Inventory inventory = Bukkit.createInventory(holder, 27,
-                Component.text(entry.displayName()));
+        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), 0);
+        Inventory inventory = Bukkit.createInventory(holder, 27, Component.text(entry.displayName()));
         holder.inventory = inventory;
 
         ItemStack profile = new ItemStack(iconFor(entry.family()));
@@ -108,14 +142,123 @@ public final class CompanionCatalogueMenu implements Listener {
         profileMeta.lore(lore);
         profile.setItemMeta(profileMeta);
         inventory.setItem(13, profile);
-
-        ItemStack back = new ItemStack(Material.ARROW);
-        ItemMeta backMeta = back.getItemMeta();
-        backMeta.displayName(Component.text("Back to Companions", NamedTextColor.YELLOW));
-        backMeta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, "back");
-        back.setItemMeta(backMeta);
-        inventory.setItem(22, back);
+        inventory.setItem(22, actionItem(Material.ARROW, "Back to Companions", "back-catalogue", null));
         player.openInventory(inventory);
+    }
+
+    private void openRoster(Player player, int requestedPage) {
+        List<CompanionRosterSummary> roster = plugin.getAdventureModule().companionRoster(player);
+        int pages = Math.max(1, (roster.size() + ROSTER_PAGE_SIZE - 1) / ROSTER_PAGE_SIZE);
+        int page = Math.max(0, Math.min(requestedPage, pages - 1));
+        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), page);
+        Inventory inventory = Bukkit.createInventory(holder, 27,
+                Component.text("My Companions " + (page + 1) + "/" + pages));
+        holder.inventory = inventory;
+        int start = page * ROSTER_PAGE_SIZE;
+        int end = Math.min(roster.size(), start + ROSTER_PAGE_SIZE);
+        for (int index = start; index < end; index++) {
+            CompanionRosterSummary summary = roster.get(index);
+            String name = summary.customName().isBlank() ? summary.catalogueId() : summary.customName();
+            ItemStack item = new ItemStack(iconFor(summary.catalogueId()));
+            ItemMeta meta = item.getItemMeta();
+            meta.displayName(Component.text(name, NamedTextColor.GOLD));
+            meta.lore(List.of(
+                    Component.text("State: " + summary.state().name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY),
+                    Component.text("Level: " + summary.level() + " | XP: " + summary.experience(), NamedTextColor.GRAY),
+                    Component.text("Acquired: " + summary.acquisitionSource(), NamedTextColor.DARK_GRAY),
+                    Component.text("Select to inspect and manage", NamedTextColor.YELLOW)));
+            meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, "inspect");
+            meta.getPersistentDataContainer().set(instanceKey, PersistentDataType.STRING, summary.instanceId().toString());
+            item.setItemMeta(meta);
+            inventory.setItem(index - start, item);
+        }
+        inventory.setItem(22, actionItem(Material.ARROW, "Back to Catalogue", "back-catalogue", null));
+        if (page > 0) inventory.setItem(18, actionItem(Material.SPECTRAL_ARROW, "Previous Page", "previous-roster", null));
+        if (page + 1 < pages) inventory.setItem(26, actionItem(Material.SPECTRAL_ARROW, "Next Page", "next-roster", null));
+        player.openInventory(inventory);
+    }
+
+    private void openOwnedDetails(Player player, UUID instanceId) {
+        if (instanceId == null) return;
+        CompanionRosterSummary summary = plugin.getAdventureModule()
+                .inspectCompanion(player, instanceId).orElse(null);
+        if (summary == null) {
+            player.sendMessage(Component.text("That companion is not in your roster.", NamedTextColor.RED));
+            openRoster(player, 0);
+            return;
+        }
+        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), 0);
+        Inventory inventory = Bukkit.createInventory(holder, 27, Component.text("Manage Companion"));
+        holder.inventory = inventory;
+        String name = summary.customName().isBlank() ? summary.catalogueId() : summary.customName();
+        ItemStack profile = new ItemStack(iconFor(summary.catalogueId()));
+        ItemMeta profileMeta = profile.getItemMeta();
+        profileMeta.displayName(Component.text(name, NamedTextColor.GOLD));
+        profileMeta.lore(List.of(
+                Component.text("State: " + summary.state().name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY),
+                Component.text("Level: " + summary.level() + " | XP: " + summary.experience(), NamedTextColor.GRAY),
+                Component.text("Acquired: " + summary.acquisitionSource(), NamedTextColor.DARK_GRAY)));
+        profile.setItemMeta(profileMeta);
+        inventory.setItem(13, profile);
+
+        if (summary.state() == CompanionRoster.State.STABLED) {
+            inventory.setItem(11, actionItem(Material.LEAD, "Summon", "summon", instanceId));
+        } else if (summary.state() == CompanionRoster.State.ACTIVE) {
+            inventory.setItem(11, actionItem(Material.CHEST, "Stable", "stable", instanceId));
+        }
+        if (CompanionManagementRules.mayRelease(summary.state())) {
+            inventory.setItem(15, actionItem(Material.SHEARS, "Release", "release", instanceId));
+        }
+        inventory.setItem(17, infoItem(Material.NAME_TAG, "Rename",
+                "Use /platinum companions rename " + instanceId + " <name>"));
+        inventory.setItem(22, actionItem(Material.ARROW, "Back to Roster", "back-roster", null));
+        player.openInventory(inventory);
+    }
+
+    private void openReleaseConfirmation(Player player, UUID instanceId, int page) {
+        if (instanceId == null) return;
+        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), page);
+        Inventory inventory = Bukkit.createInventory(holder, 27, Component.text("Confirm Companion Release"));
+        holder.inventory = inventory;
+        inventory.setItem(11, actionItem(Material.LIME_DYE, "Confirm Release", "confirm-release", instanceId));
+        inventory.setItem(15, actionItem(Material.RED_DYE, "Cancel", "cancel-release", instanceId));
+        player.openInventory(inventory);
+    }
+
+    private ItemStack actionItem(Material material, String name, String action, UUID instanceId) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text(name, NamedTextColor.YELLOW));
+        meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, action);
+        if (instanceId != null) meta.getPersistentDataContainer().set(
+                instanceKey, PersistentDataType.STRING, instanceId.toString());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private ItemStack infoItem(Material material, String name, String description) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text(name, NamedTextColor.YELLOW));
+        meta.lore(List.of(Component.text(description, NamedTextColor.GRAY)));
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private static UUID parseUuid(String raw) {
+        if (raw == null) return null;
+        try { return UUID.fromString(raw); }
+        catch (IllegalArgumentException invalid) { return null; }
+    }
+
+    private static Material iconFor(String catalogueId) {
+        return switch (catalogueId) {
+            case "wolf" -> Material.BONE;
+            case "cat" -> Material.STRING;
+            case "horse" -> Material.SADDLE;
+            case "parrot" -> Material.FEATHER;
+            default -> Material.BOOK;
+        };
     }
 
     private static Material iconFor(CompanionCatalogueEntry.Family family) {
@@ -129,10 +272,13 @@ public final class CompanionCatalogueMenu implements Listener {
 
     private static final class CatalogueHolder implements InventoryHolder {
         private final UUID ownerId;
-        private String selectedId;
+        private final int page;
         private Inventory inventory;
 
-        private CatalogueHolder(UUID ownerId) { this.ownerId = ownerId; }
+        private CatalogueHolder(UUID ownerId, int page) {
+            this.ownerId = ownerId;
+            this.page = page;
+        }
 
         @Override public Inventory getInventory() { return inventory; }
     }
