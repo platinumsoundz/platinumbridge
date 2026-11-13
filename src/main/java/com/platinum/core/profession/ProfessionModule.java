@@ -47,6 +47,7 @@ public final class ProfessionModule implements PlatinumModule {
     private final PlayerProfileModule profiles;
     private final SkillProgressionModule skills;
     private ProfessionProgressionService service;
+    private ModuleContext moduleContext;
     private final Map<String, Long> lastAward = new HashMap<>();
     private final Map<UUID, Long> lastExploration = new HashMap<>();
     private long cooldownMillis = 2_000L;
@@ -61,9 +62,14 @@ public final class ProfessionModule implements PlatinumModule {
     @Override public String id() { return "professions"; }
     @Override public String displayName() { return "Gathering & Professions"; }
     @Override public java.util.List<String> dependencies() { return java.util.List.of("profiles", "skills"); }
+    @Override public java.util.List<com.platinum.core.module.FeatureRegistry.Definition> features() {
+        return java.util.List.of(new com.platinum.core.module.FeatureRegistry.Definition(
+                "professions.core", "core.professions.enabled", java.util.List.of(), true));
+    }
 
     @Override
     public void enable(ModuleContext context) {
+        moduleContext = context;
         var config = context.plugin().getConfig();
         cooldownMillis = Math.max(250L, Math.min(60_000L,
                 config.getLong("core.professions.action-cooldown-ms", 2_000L)));
@@ -74,8 +80,10 @@ public final class ProfessionModule implements PlatinumModule {
                 Math.max(0L, config.getLong("core.professions.increment-per-level", 50L)),
                 Math.max(1, Math.min(1000, config.getInt("core.professions.maximum-level", 100))),
                 ProfessionProgressionService.DEFAULT_PROFESSIONS);
-        context.registerListener(new ProfessionListener());
-        context.registerListener(new GatheringChainService(context));
+        if (context.isFeatureEnabled("professions.core")) {
+            context.registerListener(new ProfessionListener());
+            context.registerListener(new GatheringChainService(context));
+        }
     }
 
     public ProfessionProgressionService service() {
@@ -83,7 +91,7 @@ public final class ProfessionModule implements PlatinumModule {
         return service;
     }
 
-    public boolean enabled() { return plugin.getConfig().getBoolean("core.professions.enabled", true); }
+    public boolean enabled() { return moduleContext != null && moduleContext.isFeatureEnabled("professions.core"); }
 
     /** Called only after a marketplace transaction has completed successfully. */
     public void recordCommerce(org.bukkit.entity.Player player) {
@@ -92,7 +100,7 @@ public final class ProfessionModule implements PlatinumModule {
 
     /** Profession actions may add linked skill XP only when no native skill event owns that same action. */
     private void award(org.bukkit.entity.Player player, String profession, long amount, String linkedSkill) {
-        if (!plugin.getConfig().getBoolean("core.professions.enabled", true)
+        if (!enabled()
                 || player == null || !player.isOnline() || amount <= 0L) return;
         PlayerProfile profile = profiles.profiles().get(player.getUniqueId()).orElse(null);
         if (profile == null) return;
