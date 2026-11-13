@@ -266,6 +266,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 || (!event.getClick().isLeftClick() && !event.getClick().isRightClick())) {
             return;
         }
+        ItemStack clickedItem = event.getCurrentItem();
+        if (clickedItem == null || clickedItem.getType().isAir()
+                || clickedItem.getType() == Material.GRAY_STAINED_GLASS_PANE) {
+            return;
+        }
 
         int slot = event.getRawSlot();
         switch (holder.page) {
