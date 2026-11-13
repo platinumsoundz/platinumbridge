@@ -55,6 +55,27 @@ class ContentRegistryTest {
     }
 
     @Test
+    void frozenRegistryRejectsLateDefinitionsAndReturnsStableSnapshots() {
+        ContentRegistry registry = new ContentRegistry();
+        ContentDefinition definition = new ContentDefinition(
+                ContentId.parse("platinum:stable_item"), ContentKind.ITEM, 1, Map.of());
+        registry.register(definition);
+        registry.freeze();
+
+        assertTrue(registry.isFrozen());
+        assertEquals(java.util.List.of(definition), registry.definitions().stream().toList());
+        assertThrows(IllegalStateException.class, () -> registry.register(new ContentDefinition(
+                ContentId.parse("platinum:late_item"), ContentKind.ITEM, 1, Map.of())));
+    }
+
+    @Test
+    void rejectsUnsupportedFutureContentSchemaVersions() {
+        assertThrows(IllegalArgumentException.class, () -> new ContentDefinition(
+                ContentId.parse("platinum:future_schema"), ContentKind.ITEM,
+                ContentDefinition.CURRENT_SCHEMA_VERSION + 1, Map.of()));
+    }
+
+    @Test
     void rejectsNonFiniteContentAttributesAndInvalidTags() {
         assertThrows(IllegalArgumentException.class, () -> new ContentDefinition(
                 ContentId.parse("platinum:bad_creature"), ContentKind.ENTITY, 1, Map.of(),
