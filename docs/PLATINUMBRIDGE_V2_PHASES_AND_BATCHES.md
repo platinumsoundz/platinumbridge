@@ -119,6 +119,9 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - See [V2-06A UI and route audit](PLATINUMBRIDGE_V2_06_BATCH_A_UI_ROUTE_AND_HUD_OWNERSHIP_AUDIT_2026-11-12.md).
 
 ### Batch V2-07 — Spawn and server setup
+
+**Sub-batches:** **V2-07A1 standalone custom server spawn (source implemented; verification pending)**; remaining first-run server-mode wizard, spawn-mode selection and first-player journey.
+
 - Add first-run server-mode wizard and spawn-mode selection.
 - Support starter village, custom spawn and natural survival start.
 - Add safe spawn/respawn, tutorial route, starter kits, information points and optional portal/server selector.
