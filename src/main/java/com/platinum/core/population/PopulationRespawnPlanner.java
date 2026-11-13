@@ -17,6 +17,14 @@ public final class PopulationRespawnPlanner {
                                                    PopulationNpcIdentity.Home home,
                                                    int searchRadius,
                                                    Predicate<Location> regionAllows) {
+        return findHomeSpawn(world, home, searchRadius, regionAllows, null);
+    }
+
+    public static Optional<Location> findHomeSpawn(World world,
+                                                   PopulationNpcIdentity.Home home,
+                                                   int searchRadius,
+                                                   Predicate<Location> regionAllows,
+                                                   UUID ignoredPlayerId) {
         Objects.requireNonNull(world, "world");
         Objects.requireNonNull(home, "home");
         Objects.requireNonNull(regionAllows, "regionAllows");
@@ -31,7 +39,8 @@ public final class PopulationRespawnPlanner {
                     int z = home.z() + dz;
                     Location candidate = new Location(world, x + 0.5D, home.y(), z + 0.5D);
                     if (!PopulationRoamingPlanner.isSafeLoadedLocation(candidate, regionAllows)) continue;
-                    if (hasNearbyPlayer(candidate) || hasCrowdingLivingEntity(candidate)) continue;
+                    if (hasNearbyPlayer(candidate, ignoredPlayerId)
+                            || hasCrowdingLivingEntity(candidate)) continue;
                     return Optional.of(candidate);
                 }
             }
@@ -39,11 +48,12 @@ public final class PopulationRespawnPlanner {
         return Optional.empty();
     }
 
-    private static boolean hasNearbyPlayer(Location location) {
+    private static boolean hasNearbyPlayer(Location location, UUID ignoredPlayerId) {
         World world = location.getWorld();
         if (!allChunksLoaded(world, location, 8.0D)) return true;
         return !world.getNearbyEntities(location, 8.0D, 4.0D, 8.0D,
-                entity -> entity instanceof Player).isEmpty();
+                entity -> entity instanceof Player player
+                        && (ignoredPlayerId == null || !player.getUniqueId().equals(ignoredPlayerId))).isEmpty();
     }
 
     private static boolean hasCrowdingLivingEntity(Location location) {
