@@ -2833,10 +2833,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         var service = plugin.getProfessionModule().service();
         Inventory inventory = createInventory(MenuPage.PROFESSIONS, legacy(NamedTextColor.DARK_GREEN, "") + "Jobs & Professions");
+        boolean requireActiveJob = plugin.getConfig().getBoolean("core.professions.require-active-job", false);
         inventory.setItem(4, button(Material.ANVIL,
                 legacy(NamedTextColor.GREEN, "") + "Your Active Job: " + (service.activeJob(profile).isEmpty()
                         ? "None" : service.activeJob(profile)),
-                "Choose one profession to receive its 25% XP bonus.",
+                requireActiveJob ? "Cash rewards require your selected active job."
+                        : "Cash rewards are automatic; you do not need to select a job.",
+                "Selecting one job gives it a 25% profession XP bonus.",
+                "Only one active job can be selected at a time.",
                 "Your profession levels and XP are kept when changing jobs."));
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23};
         int index = 0;
@@ -2851,6 +2855,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     active ? legacy(NamedTextColor.GREEN, "") + "Selected active job" : legacy(NamedTextColor.YELLOW, "") + "Click to select as your active job",
                     legacy(NamedTextColor.GRAY, "") + "Level " + snapshot.level(),
                     legacy(NamedTextColor.GRAY, "") + "Total XP: " + snapshot.totalExperience(),
+                    legacy(NamedTextColor.GREEN, "") + "Cash reward: $" + plugin.getConfig().getDouble("core.professions.money-payouts." + profession, 0.0D),
+                    legacy(NamedTextColor.GRAY, "") + "Daily cap: $" + plugin.getConfig().getDouble("core.professions.money-daily-caps." + profession, 0.0D),
                     progressBar(snapshot.percentComplete()),
                     snapshot.maximumLevelReached() ? legacy(NamedTextColor.GREEN, "") + "Maximum level"
                             : legacy(NamedTextColor.YELLOW, "").toString() + snapshot.experienceRemaining() + " XP to next level",
