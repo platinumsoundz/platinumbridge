@@ -39,4 +39,63 @@ class PopulationNpcInventoryDirectoryTest {
                 java.util.Collections.nCopies(PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null),
                 1_800_000_000_001L));
     }
+
+    @Test
+    void depositMergesStacksAndPreservesEquipmentSlots() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-inventory-directory-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.FRIENDLY,
+                "town", "Gatherer", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(
+                new PopulationNpcInventoryRepository(directory, Logger.getLogger("population-inventory-directory-test")), npcs);
+        inventory.load();
+
+        java.util.List<ItemStack> initial = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        initial.set(0, new ItemStack(Material.DIAMOND, 60));
+        initial.set(PopulationNpcEquipmentAdapter.ARMOUR_START, new ItemStack(Material.IRON_HELMET));
+        inventory.replace(npcId, initial, 1_800_000_000_000L);
+
+        PopulationNpcInventoryDirectory.DepositResult result = inventory.deposit(npcId,
+                List.of(new ItemStack(Material.DIAMOND, 10), new ItemStack(Material.STONE, 5)),
+                1_800_000_000_001L);
+
+        assertEquals(15, result.acceptedItems());
+        assertTrue(result.leftovers().isEmpty());
+        assertEquals(64, inventory.items(npcId).get(0).getAmount());
+        assertEquals(6, inventory.items(npcId).get(1).getAmount());
+        assertEquals(Material.STONE, inventory.items(npcId).get(2).getType());
+        assertEquals(Material.IRON_HELMET,
+                inventory.items(npcId).get(PopulationNpcEquipmentAdapter.ARMOUR_START).getType());
+    }
+
+    @Test
+    void depositReturnsItemsWhenCarriedSlotsAreFull() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-inventory-directory-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.HOSTILE,
+                "raiders", "Raider", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(
+                new PopulationNpcInventoryRepository(directory, Logger.getLogger("population-inventory-directory-test")), npcs);
+        inventory.load();
+
+        java.util.List<ItemStack> full = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        for (int i = 0; i < PopulationNpcEquipmentAdapter.CARRIED_SLOTS; i++) {
+            full.set(i, new ItemStack(Material.STONE, 64));
+        }
+        inventory.replace(npcId, full, 1_800_000_000_000L);
+
+        PopulationNpcInventoryDirectory.DepositResult result = inventory.deposit(npcId,
+                List.of(new ItemStack(Material.DIAMOND, 3)), 1_800_000_000_001L);
+
+        assertEquals(0, result.acceptedItems());
+        assertEquals(1, result.leftovers().size());
+        assertEquals(3, result.leftovers().get(0).getAmount());
+    }
+
 }
