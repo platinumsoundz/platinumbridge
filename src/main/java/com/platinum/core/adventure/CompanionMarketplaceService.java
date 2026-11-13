@@ -42,6 +42,9 @@ public final class CompanionMarketplaceService {
             return Result.MARKETPLACE_DISABLED;
         }
         if (CompanionRoster.findByCatalogueId(owner, entry.catalogueId()).isPresent()) return Result.ALREADY_OWNED;
+        boolean pendingPurchase = journal.unresolved().stream().anyMatch(record ->
+                record.ownerId().equals(owner.playerId()) && record.catalogueId().equals(entry.catalogueId()));
+        if (pendingPurchase) return Result.REVIEW_REQUIRED;
         long owned = owner.contentInstances().values().stream().filter(CompanionRoster::isCompanion).count();
         if (owned >= CompanionRosterRules.MAX_OWNED) return Result.OWNERSHIP_LIMIT;
         String provider = economy.activeProviderId();
@@ -96,7 +99,7 @@ public final class CompanionMarketplaceService {
         } catch (Exception failure) {
             return Result.REVIEW_REQUIRED;
         }
-        return grantAndCommit(owner, entry, economy, purchaseId);
+        return grantAndCommit(owner, entry, purchaseId);
     }
 
     /** Reconciles unresolved purchases for a profile after it has been loaded from durable storage. */
@@ -111,8 +114,7 @@ public final class CompanionMarketplaceService {
         return reconciled;
     }
 
-    private Result grantAndCommit(PlayerProfile owner, CompanionCatalogueEntry entry,
-                                  EconomyService economy, UUID purchaseId) {
+    private Result grantAndCommit(PlayerProfile owner, CompanionCatalogueEntry entry, UUID purchaseId) {
         try {
             CompanionRoster.registerMarketplaceOwned(owner, entry, purchaseId);
             saver.save(owner);
