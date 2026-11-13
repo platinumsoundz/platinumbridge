@@ -713,7 +713,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "Platinum Progress", "Your overall level, total XP and next level."),
                 new CategoryEntry(14, moduleEnabled("profiles") ? Material.GOLD_INGOT : null,
                         "Leaderboards", "Shared rankings for progression and achievements."),
-                new CategoryEntry(16, moduleEnabled("professions") ? Material.ANVIL : null,
+                new CategoryEntry(16, moduleEnabled("professions") && moduleEnabled("profiles")
+                        ? Material.ANVIL : null,
                         "Jobs & Professions", "Choose an active job and view profession levels and rewards."));
     }
 
