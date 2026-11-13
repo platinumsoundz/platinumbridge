@@ -5,6 +5,7 @@ import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -81,6 +82,30 @@ public final class PlayerProfileService {
         if (profile != null) {
             save(playerId);
             loaded.remove(playerId);
+        }
+    }
+
+    /** Saves a loaded session first, then writes a validated same-UUID export snapshot. */
+    public Path exportProfile(UUID playerId) throws IOException {
+        requirePrimaryThread();
+        save(playerId);
+        return store.exportProfile(playerId);
+    }
+
+    /**
+     * Imports a complete export only while the target profile is unloaded.
+     * The next normal load will read the newly committed profile snapshot.
+     */
+    public void importProfile(UUID playerId, Path exportFile) throws IOException {
+        requirePrimaryThread();
+        if (loaded.containsKey(playerId)) {
+            throw new IllegalStateException("Unload the target player profile before importing an export.");
+        }
+        try {
+            store.importProfile(playerId, exportFile);
+        } catch (IOException failure) {
+            reportStorageFailure("import", playerId, failure);
+            throw failure;
         }
     }
 
