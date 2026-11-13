@@ -167,3 +167,8 @@ The current repository already contains older audit documents that overlap this 
 10. Define module-level and feature-level acceptance criteria before any implementation batch is approved.
 
 **Conclusion:** PlatinumBridge has a substantial modular lifecycle foundation and 33 registered modules. The next major architecture task is not simply adding more module classes: it is making module state, feature readiness, world ownership, dependency reasons, permissions and player-facing access agree everywhere. This audit is source-only; all runtime behaviour remains unverified.
+
+
+## Active-branch inventory correction — V2-01B, 2026-11-13
+
+The 33-module count in this 2026-11-12 audit is historical. A direct re-count of `Platinum.java` on `feature/standalone-core` finds 35 registered module IDs. `config.yml` now declares 35 matching `core.modules.*.enabled` switches (32 true, 3 false); the previously missing `population` switch is explicitly true, while the separate `core.population.enabled` gameplay master remains false. See [V2-01B Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md). The two additional registrations relative to the historical snapshot still need a full dependency/resource audit; this note does not claim that audit is complete.
