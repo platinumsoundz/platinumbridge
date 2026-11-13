@@ -86,8 +86,10 @@ public final class TombstoneRecord {
     public boolean mayAccess(UUID playerId, long nowEpochMillis) {
         Objects.requireNonNull(playerId, "playerId");
         if (retrieved) return false;
-        long protectedUntil = createdAtEpochMillis + 10L * 60L * 1000L;
-        return playerId.equals(ownerId) || nowEpochMillis >= protectedUntil;
+        long protectionMillis = 10L * 60L * 1000L;
+        boolean protectionElapsed = nowEpochMillis >= createdAtEpochMillis
+                && nowEpochMillis - createdAtEpochMillis >= protectionMillis;
+        return playerId.equals(ownerId) || protectionElapsed;
     }
 
     public UUID tombstoneId() { return tombstoneId; }
