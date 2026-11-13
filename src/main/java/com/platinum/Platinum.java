@@ -60,6 +60,7 @@ import com.platinum.core.community.CommunityModule;
 import com.platinum.core.teleport.TeleportCountdownService;
 import com.platinum.core.property.PropertyModule;
 import com.platinum.core.adventure.AdventureModule;
+import com.platinum.core.population.PopulationModule;
 import com.platinum.core.vehicle.VehicleModule;
 import com.platinum.core.explorer.ExplorerModule;
 import com.platinum.core.explorer.AtlasCommand;
@@ -133,6 +134,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private com.platinum.core.marketplace.MarketplaceModule marketplaceModule;
     private PropertyModule propertyModule;
     private AdventureModule adventureModule;
+    private PopulationModule populationModule;
     private VehicleModule vehicleModule;
     private ExplorerModule explorerModule;
     private TeleportCountdownService teleportCountdownService;
@@ -284,6 +286,7 @@ public class Platinum extends JavaPlugin implements Listener {
             marketplaceModule = moduleRegistry.registerSafely("marketplace",
                     com.platinum.core.marketplace.MarketplaceModule::new);
             adventureModule = moduleRegistry.registerSafely("adventure", AdventureModule::new);
+            populationModule = moduleRegistry.registerSafely("population", PopulationModule::new);
             vehicleModule = moduleRegistry.registerSafely("vehicles", VehicleModule::new);
             explorerModule = moduleRegistry.registerSafely("explorer", ExplorerModule::new);
             moduleRegistry.enableAll();
@@ -668,6 +671,11 @@ public class Platinum extends JavaPlugin implements Listener {
     public AdventureModule getAdventureModule() {
         if (adventureModule == null) throw new IllegalStateException("Adventure module is not initialized.");
         return adventureModule;
+    }
+
+    public PopulationModule getPopulationModule() {
+        if (populationModule == null) throw new IllegalStateException("Population module is not initialized.");
+        return populationModule;
     }
 
     public ExplorerModule getExplorerModule() {
