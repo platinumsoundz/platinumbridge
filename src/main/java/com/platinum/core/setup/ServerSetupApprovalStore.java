@@ -9,6 +9,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -38,11 +39,15 @@ public final class ServerSetupApprovalStore {
     }
 
     public synchronized ServerSetupApprovalSet load() throws IOException {
-        if (Files.isSymbolicLink(file)) {
-            throw new IOException("Approval store must not be a symbolic link");
+        if (!isSafeDirectory(file.getParent())) {
+            throw new IOException("Approval store parent path is unsafe");
         }
-        if (!Files.exists(file)) {
+        if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
             return new ServerSetupApprovalSet(List.of());
+        }
+        if (Files.isSymbolicLink(file)
+                || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Approval store must be a safe regular file");
         }
         long size = Files.size(file);
         if (size <= 0 || size > MAX_FILE_BYTES) {
@@ -91,9 +96,15 @@ public final class ServerSetupApprovalStore {
         }
 
         Path parent = file.getParent();
+        if (!isSafeDirectory(parent)) {
+            throw new IOException("Approval store parent path is unsafe");
+        }
         Files.createDirectories(parent);
-        if (Files.isSymbolicLink(file)) {
-            throw new IOException("Approval store must not be a symbolic link");
+        if (!isSafeDirectory(parent)
+                || (Files.exists(file, LinkOption.NOFOLLOW_LINKS)
+                && (Files.isSymbolicLink(file)
+                || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)))) {
+            throw new IOException("Approval store path became unsafe");
         }
 
         Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
@@ -129,6 +140,18 @@ public final class ServerSetupApprovalStore {
                 Files.deleteIfExists(temporary);
             }
         }
+    }
+
+    private static boolean isSafeDirectory(Path directory) {
+        if (directory == null) return false;
+        Path current = directory.toAbsolutePath().normalize();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
     }
 
     public Path file() {
