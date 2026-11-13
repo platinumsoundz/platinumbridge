@@ -966,3 +966,8 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 > **V2-08B41 — audit reconciliation and exact-byte reload hardening (2026-11-13):** Added configured-owner `/platinum setup reconcile` to verify/reuse or restore terminal audit records and journal markers without touching `config.yml`; RECOVERY_FAILED remains blocked for manual recovery. Added cross-process audit append locking and bound reload allowlist checks plus activation to the same captured YAML bytes. Regression tests authored, not run. No builds/CI/runtime/client checks or live changes. See [B41](PLATINUMBRIDGE_V2_08_BATCH_B41_AUDIT_RECONCILIATION_2026-11-13.md).
 
 **Next:** B42 — final V2-08 source/readiness audit and roadmap reconciliation. Owner-run verification remains outstanding.
+
+
+> **V2-08B42 — final source readiness audit (2026-11-13):** V2-08 source/documentation batches are complete through B42. The earlier B29 “apply unavailable” blocker is superseded by the B40/B41 owner transaction executor and audit reconciliation; the B36 category-routing issue is fixed by B38 and covered by B39. This is 100% source-batch authoring, not runtime or release certification. Owner-run build/tests, Paper runtime, Java/Bedrock compatibility, permissions, persistence and restart verification remain outstanding. No live changes, build/test/CI, merge/release/deployment. See [B42](PLATINUMBRIDGE_V2_08_BATCH_B42_FINAL_SOURCE_READINESS_AUDIT_2026-11-13.md).
+
+**Next:** after owner-run verification, open a separate feature-upgrade roadmap. V2-08 remains closed to new feature scope.
