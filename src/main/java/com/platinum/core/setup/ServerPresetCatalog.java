@@ -45,6 +45,10 @@ public final class ServerPresetCatalog {
             unsupportedCapabilities = copyText(unsupportedCapabilities, "unsupportedCapabilities");
             safeDefaults = copyText(safeDefaults, "safeDefaults");
         }
+
+        public boolean isPreviewOnly() {
+            return true;
+        }
     }
 
     private static final Map<ServerSetupProfile, Definition> DEFINITIONS = createDefinitions();
