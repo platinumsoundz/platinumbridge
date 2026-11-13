@@ -70,6 +70,23 @@ class ServerSetupApprovalStoreTest {
     }
 
     @Test
+    void symbolicLinkParentDirectoryIsRejectedWhenSupported() throws IOException {
+        Path realDirectory = temporaryDirectory.resolve("real");
+        Files.createDirectory(realDirectory);
+        Path linkedDirectory = temporaryDirectory.resolve("linked");
+        try {
+            Files.createSymbolicLink(linkedDirectory, realDirectory.getFileName());
+        } catch (UnsupportedOperationException | SecurityException | IOException unavailable) {
+            return;
+        }
+        ServerSetupApprovalStore store = new ServerSetupApprovalStore(
+                linkedDirectory.resolve("setup-approvals.bin"));
+
+        assertThrows(IOException.class, store::load);
+        assertThrows(IOException.class, () -> store.save(approvals()));
+    }
+
+    @Test
     void storeRejectsUnexpectedTrailingBytes() throws IOException {
         Path file = temporaryDirectory.resolve("trailing.bin");
         ServerSetupApprovalStore store = new ServerSetupApprovalStore(file);
