@@ -128,7 +128,7 @@ public final class SpawnVillageService implements Listener {
                     if(!region.world().isChunkLoaded(x>>4,z>>4)){skipped++;continue;}
                     Location targetLocation=new Location(region.world(),x,y,z);
                     if(!region.world().getWorldBorder().isInside(targetLocation)){skipped++;continue;}
-                    if(plugin.getConfig().getBoolean("core.modules.properties.enabled",true)&&plugin.getConfig().getBoolean("core.properties.enabled",true)){
+                    if(plugin.getConfig().getBoolean("core.modules.properties.enabled",true)&&featureEnabled("properties.core")){
                         try{if(plugin.getPropertyModule().service().claimAt(targetLocation)!=null){skipped++;continue;}}
                         catch(RuntimeException unavailable){throw new IllegalStateException("Property protection status is unavailable; refusing to modify the spawn region.",unavailable);}
                     }
