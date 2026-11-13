@@ -3,7 +3,7 @@
 **Version:** V2  
 **Approved direction:** 2026-11-12  
 **Active branch:** work/batch-14-and-source-backlog-2026-11-12  
-**Planning status:** Original Server Setup/source-only backlog B1–B39 is complete in source (2026-11-13). V2-00 documentation baseline completed. V2-01 static source audit Parts 1–9 consolidated; row-level feature reconciliation and runtime acceptance remain open. V2-02A/B/C1 and later V2-03–07 slices are partially implemented in source; verification remains separate.
+**Planning status:** Original Server Setup/source-only backlog B1–B39 is complete in source; V2-08 closeout B40 (protected transaction executor) and B41 (final source/readiness audit) are also complete. V2-08 source sequence B21–B41 is 21/21 complete (2026-11-13). V2-00 documentation baseline completed. V2-01 static source audit Parts 1–9 consolidated; row-level feature reconciliation and runtime acceptance remain open. V2-02A/B/C1 and later V2-03–07 slices are partially implemented in source; verification remains separate.
 
 ## How to use this plan
 
@@ -13,7 +13,7 @@ A batch may be split when it becomes too large to review or test safely. A batch
 
 ## Post-setup checkpoint — 2026-11-13
 
-The original Server Setup/source-hardening sequence (B1–B39) has reached 39/39 source batches. This is a separate historical workstream and does not complete the universal gameplay platform. The next feature-upgrade work follows the already Owner-approved V2 roadmap, not a duplicate replacement plan.
+The original Server Setup/source-hardening sequence (B1–B39) reached 39/39 source batches. V2-08 then added B40 (protected transaction executor) and B41 (final source/readiness audit), bringing the current V2-08 source sequence to B21–B41, 21/21 complete. These are separate historical workstreams and do not complete the universal gameplay platform. The next feature-upgrade work follows the already Owner-approved V2 roadmap, not a duplicate replacement plan.
 
 See [Post-setup V2 upgrade roadmap and batch rebaseline](PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md) for the refreshed phase status, next sub-batches and preserved constraints. The immediate next planning batch is **V2-02C2 — Server-profile preset model and read-only preset preview**.
 
