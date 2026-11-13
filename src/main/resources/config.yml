@@ -231,6 +231,8 @@ core:
       forager: 0.50
       enchanting: 2.00
       merchant: 1.00
+      miner: 1.25
+      woodcutter: 1.00
     # Per-profession payout cooldowns and daily limits prevent repetitive actions from generating unlimited money.
     money-cooldowns-ms:
       blacksmith: 2000
