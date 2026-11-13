@@ -653,8 +653,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if (entry.icon() == null || entry.icon() == Material.GRAY_STAINED_GLASS_PANE) continue;
             inventory.setItem(entry.slot(), button(entry.icon(), entry.title(), entry.description()));
         }
+        var messages = plugin.getUiModule().messages();
         inventory.setItem(CATEGORY_BACK_SLOT, button(Material.BARRIER,
-                legacy(NamedTextColor.GRAY, "") + "Close Menu", "Close the Platinum menu."));
+                legacy(NamedTextColor.GRAY, "") + messages.text(player, "menu.close.title"),
+                messages.text(player, "menu.close.description")));
         player.openInventory(inventory);
     }
 
@@ -670,15 +672,23 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 Material.PLAYER_HEAD, Material.ENCHANTED_BOOK, Material.COMPASS,
                 Material.CAMPFIRE, Material.EMERALD, Material.BOOK, Material.REPEATER
         };
+        var messages = plugin.getUiModule().messages();
         String[] labels = {
-                "Player", "Progress", "World", "Community", "Economy", "Settings", "Admin"
+                messages.text(player, "menu.tabs.player"),
+                messages.text(player, "menu.tabs.progression"),
+                messages.text(player, "menu.tabs.world"),
+                messages.text(player, "menu.tabs.community"),
+                messages.text(player, "menu.tabs.economy"),
+                messages.text(player, "menu.tabs.settings"),
+                messages.text(player, "menu.tabs.admin")
         };
         for (int i = 0; i < pages.length; i++) {
             if (pages[i] == MenuPage.DEVELOPER_HUB && !developer) continue;
             String colour = pages[i] == selected
                     ? legacy(NamedTextColor.GREEN, "") : legacy(NamedTextColor.YELLOW, "");
             inventory.setItem(CATEGORY_TAB_SLOTS[i], button(icons[i], colour + labels[i],
-                    pages[i] == selected ? "Current category" : "Switch to " + labels[i]));
+                    pages[i] == selected ? messages.text(player, "menu.category.current")
+                            : messages.text(player, "menu.category.switch_to", java.util.Map.of("category", labels[i]))));
         }
     }
 
