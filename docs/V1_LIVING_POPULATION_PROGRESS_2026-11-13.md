@@ -108,6 +108,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added `CompanionManagementRules` for summon/stable/rename/release/progression state gates.
 - Added AdventureModule APIs to list/inspect, summon, stable, rename and release an owned companion. Stable/release/rename operations preserve the owner-bound roster and use profile-save rollback handling.
 - Added `/platinum companions` catalogue access and `/platinum companions roster|inspect|summon|stable|rename|release` commands. Release requires the explicit `confirm` argument; commands resolve only the caller's own profile and entity references without force-loading chunks.
+- Extended `CompanionCatalogueMenu` with a paged My Companions roster, owner-bound inspect/manage pages, summon/stable actions, a two-step release confirmation, and a rename instruction. All inventory clicks are cancelled and every menu is bound to the opening player's UUID.
 - Existing sneak-interaction controls remain for sit/follow, name-tag rename, lead-to-stable and shears-to-release. Defend/attack target stance controls and full in-menu roster actions remain open.
 - Wired the inventory directory into the dormant `PopulationModule`. No block is mined, no inventory is automatically mutated from the world, and no hostile loot is dropped yet; those require a crash-safe extraction/loot transaction.
 - No respawn entity is spawned yet: a transactional spawn/reconciliation coordinator is still required to prevent duplicate NPCs across crash windows.
