@@ -40,7 +40,7 @@ public record PopulationRuntimeLimits(
                 boundedInt(section.getInt("maximum-updates-per-tick", defaults.maximumUpdatesPerTick()),
                         1, 1_000, defaults.maximumUpdatesPerTick()),
                 boundedInt(section.getInt("spawn-search-radius", defaults.spawnSearchRadius()),
-                        0, 16, defaults.spawnSearchRadius()),
+                        0, 8, defaults.spawnSearchRadius()),
                 boundedLong(section.getLong("respawn-delay-seconds", defaults.respawnDelaySeconds()),
                         0L, 604_800L, defaults.respawnDelaySeconds()),
                 boundedInt(section.getInt("gathering-cooldown-ticks", defaults.gatheringCooldownTicks()),
