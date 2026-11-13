@@ -61,6 +61,8 @@ V2 product rules:
 The following foundations are already present in the active source branch. This is an inventory, not a claim that every associated feature is complete.
 
 - **Core/module architecture:** module registry, lifecycle/dependency/readiness foundations, diagnostics and 33 registered modules.
+
+  The 33 module IDs currently registered in `Platinum.onEnable()` are: `profiles`, `abilities`, `combat`, `content`, `items`, `platform`, `ui`, `mob-profiles`, `mob-behaviours`, `audit`, `economy`, `shop`, `skills`, `character-build`, `professions`, `hud`, `admin`, `sleeves`, `placeholders`, `progression-gameplay`, `survival`, `movement-abilities`, `aerial-traversal`, `forge`, `trade`, `spawn-village`, `community`, `properties`, `quests`, `marketplace`, `adventure`, `vehicles` and `explorer`. Registration confirms wiring exists; it does not prove every feature in each module is complete. The `sleeves` module remains isolated/out of universal V2 scope, and advanced vehicle expansion remains deferred.
 - **Profiles and progression:** UUID-backed player profiles, schema/persistence foundations, progression, skills, professions, character-build and unlock foundations.
 - **Permissions and audit:** capability checks, staff boundaries, audit and moderation foundations.
 - **UI/HUD:** Nether Star menus, category gating, UI/HUD coordination foundations and interface settings.
