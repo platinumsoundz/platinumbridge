@@ -34,6 +34,31 @@ class PopulationNpcLifeDirectoryTest {
     }
 
     @Test
+    void dueRespawnPageIsBoundedAndLeavesLaterDueRecordsForNextPass() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-life-directory-page-test")));
+        npcs.load();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(first, PopulationNpcIdentity.Role.HOSTILE,
+                "raiders", "Raider One", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        npcs.register(new PopulationNpcIdentity(second, PopulationNpcIdentity.Role.HOSTILE,
+                "raiders", "Raider Two", new PopulationNpcIdentity.Home("minecraft:overworld", 4, 64, 0)));
+        PopulationNpcLifeDirectory life = new PopulationNpcLifeDirectory(
+                new PopulationNpcLifeRepository(directory, Logger.getLogger("population-life-directory-page-test")), npcs);
+        life.load();
+        long now = 1_800_000_000_000L;
+        life.markDefeated(first, now, 1_000L, "minecraft:overworld", 0, 64, 0, "Test");
+        life.markDefeated(second, now, 1_000L, "minecraft:overworld", 4, 64, 0, "Test");
+
+        var firstPage = life.dueRespawns(now + 1_000L, 1);
+        assertEquals(1, firstPage.size());
+        var remaining = life.dueRespawns(now + 1_000L, 10);
+        assertEquals(2, remaining.size());
+        assertThrows(IllegalArgumentException.class, () -> life.dueRespawns(now, 0));
+    }
+
+    @Test
     void refusesLifeStateForUnknownNpc() throws Exception {
         PopulationNpcDirectory npcs = new PopulationNpcDirectory(
                 new PopulationNpcRepository(directory, Logger.getLogger("population-life-directory-test")));
