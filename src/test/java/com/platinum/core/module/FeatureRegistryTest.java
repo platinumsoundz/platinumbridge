@@ -255,6 +255,37 @@ class FeatureRegistryTest {
         assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("trade.escrow").state());
     }
 
+    @Test void allCurrentFeatureOwnersRegisterWithoutDuplicateStableIds() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("hud", new com.platinum.core.ui.HudModule().features());
+        registry.registerAll("explorer", new com.platinum.core.explorer.ExplorerModule().features());
+        registry.registerAll("population", new com.platinum.core.population.PopulationModule().features());
+        registry.registerAll("adventure", new com.platinum.core.adventure.AdventureModule().features());
+        registry.registerAll("vehicles", new com.platinum.core.vehicle.VehicleModule().features());
+        registry.registerAll("shop", new com.platinum.core.shop.ShopModule().features());
+        registry.registerAll("equipment-mastery", new com.platinum.core.item.EquipmentMasteryModule().features());
+        registry.registerAll("survival", new com.platinum.core.survival.SurvivalModule(
+                new com.platinum.core.profile.PlayerProfileModule(),
+                new com.platinum.core.item.ItemModule()).features());
+        registry.registerAll("community", new com.platinum.core.community.CommunityModule().features());
+        registry.registerAll("combat", new com.platinum.core.combat.CombatModule().features());
+        registry.registerAll("forge", new com.platinum.core.forge.ForgeModule().features());
+        registry.registerAll("properties", new com.platinum.core.property.PropertyModule().features());
+        registry.registerAll("quests", new com.platinum.core.quest.QuestModule().features());
+        registry.registerAll("marketplace", new com.platinum.core.marketplace.MarketplaceModule().features());
+        registry.registerAll("spawn-village", new com.platinum.core.spawn.SpawnVillageModule().features());
+        registry.registerAll("professions", new com.platinum.core.profession.ProfessionModule(
+                null, null, null).features());
+        registry.registerAll("movement-abilities", new com.platinum.core.ability.MovementAbilityModule().features());
+        registry.registerAll("aerial-traversal", new com.platinum.core.ability.AerialTraversalModule().features());
+        registry.registerAll("mob-profiles", new com.platinum.core.mob.MobProfileModule().features());
+        registry.registerAll("mob-behaviours", new com.platinum.core.mob.MobBehaviourModule().features());
+        registry.registerAll("trade", new com.platinum.core.trade.TradeModule().features());
+
+        assertEquals(85, registry.definitions().size());
+        assertThrows(UnsupportedOperationException.class, () -> registry.definitions().clear());
+    }
+
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
         FeatureRegistry registry = new FeatureRegistry();
         assertThrows(IllegalArgumentException.class, () -> registry.registerAll("hud", List.of(
