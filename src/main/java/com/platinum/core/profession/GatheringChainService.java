@@ -59,12 +59,12 @@ public final class GatheringChainService implements Listener {
         Material material = event.getBlock().getType();
         var config = plugin.getConfig();
         GatheringType type;
-        if (config.getBoolean("core.gathering.tree-felling.enabled", true) && isLog(material)) {
+        if (context.isFeatureEnabled("gathering.tree-felling") && isLog(material)) {
             if (!isAxe(player.getInventory().getItemInMainHand().getType())) return;
             boolean requireSneak = config.getBoolean("core.gathering.tree-felling.require-sneak", false);
             if (requireSneak && !player.isSneaking()) return;
             type = GatheringType.TREE;
-        } else if (config.getBoolean("core.gathering.safe-vein-mining.enabled", true) && isOre(material)) {
+        } else if (context.isFeatureEnabled("gathering.safe-vein-mining") && isOre(material)) {
             if (!isPickaxe(player.getInventory().getItemInMainHand().getType())) return;
             boolean requireSneak = config.getBoolean("core.gathering.safe-vein-mining.require-sneak",
                     config.getBoolean("core.gathering.require-sneak", true));
