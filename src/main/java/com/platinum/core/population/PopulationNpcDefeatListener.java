@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Level;
 
-/** Captures population NPC defeat without awarding kill-farm XP or vanilla loot. */
+/** Captures NPC defeat without XP rewards; hostile drops are suppressed only after durable receipt transfer. */
 public final class PopulationNpcDefeatListener implements Listener {
     private static final long DEFAULT_RESPAWN_DELAY_SECONDS = 60L;
     private static final long MAX_RESPAWN_DELAY_SECONDS = 7L * 24L * 60L * 60L;
