@@ -156,13 +156,23 @@ core:
       elder_guardian:
         entries: []
   gathering:
+    # Vein mining is deliberate (sneaking); tree felling works naturally with an axe.
     require-sneak: true
-    maximum-chain-blocks: 8
-    maximum-radius: 4
+    maximum-chain-blocks: 128
+    maximum-radius: 12
     safe-vein-mining:
-      enabled: false
+      enabled: true
+      require-sneak: true
+      maximum-blocks: 64
+      maximum-radius: 8
     tree-felling:
-      enabled: false
+      enabled: true
+      require-sneak: false
+      maximum-blocks: 256
+      maximum-radius: 12
+      maximum-falling-visuals: 32
+      minimum-leaf-contacts: 5
+      auto-replant: true
   shop:
     catalogue:
       # Products left in the generic "misc" category are sorted by material type.
@@ -190,6 +200,7 @@ core:
       fisher: 3
       explorer: 2
       forager: 1
+      woodcutter: 2
       enchanting: 3
       merchant: 1
     # Money is paid for eligible profession actions without requiring job selection.
