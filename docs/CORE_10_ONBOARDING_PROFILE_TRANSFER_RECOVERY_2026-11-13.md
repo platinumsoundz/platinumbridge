@@ -21,7 +21,7 @@
 - Export selects only a validated primary or known-good backup, writes a bounded 16 MiB snapshot under `plugins/platinum-core/profile-exports/`, forces the temporary file and atomically replaces the export.
 - `/platinum profile export` exports the player's own profile. The export is stored on the server; an administrator must retrieve/share the file. It is not a direct client download.
 - Import is staff-only through `/platinum profile import <player-uuid>`, uses only the fixed export filename for that UUID and requires the target player to be offline with the profile unloaded.
-- Import requires the embedded UUID to exactly match the target UUID, validates YAML/schema/size and refuses unsafe paths. Cross-account UUID remapping is intentionally unsupported.
+- Import requires the embedded UUID to exactly match the target UUID, validates YAML/schema/size, verifies the resulting file through the normal profile deserialization path and refuses unsafe paths. Cross-account UUID remapping is intentionally unsupported.
 - The current primary is preserved as the recovery backup before import. If the primary is damaged, import is refused unless a validated backup exists; the damaged primary is archived before replacement.
 - Profile exports contain Platinum-owned profile/progression/preferences/content data only. Balances, permissions and third-party skill levels are not part of the PlayerProfile authority and are not exported.
 
