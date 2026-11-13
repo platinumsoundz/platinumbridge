@@ -91,7 +91,7 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-06 | Command/menu/listener/service permission and capability matrix | **Source cross-reference and permission catalogue coverage complete; runtime acceptance pending** | V2-04G |
 | CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Source contract reviewed and hardened; runtime acceptance pending** | V2-04E2 |
 | CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **UI ownership, inventory safety, accessibility defaults and localization foundation complete; translation/runtime acceptance pending** | V2-06C3, V2-06D2, V2-06E2 |
-| CORE-09 | Read-only server-profile preview and first-run setup design | **Preview/approval foundation present; UX polish open** | V2-02C2, V2-07B1 |
+| CORE-09 | Read-only server-profile preview and first-run setup design | **Preview, per-setting approval, transaction journal and recovery foundation source-complete; wizard/profile scope and runtime acceptance pending** | V2-02C2, V2-07B1 |
 | CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | **Open** | V2-07B2, V2-07B3 |
 | CORE-11 | Public API/content extension contract and compatibility inventory | **API/content foundations present; compatibility review open** | V2-04F, V2-26 |
 | CORE-12 | Release evidence, Paper compatibility and Java/Bedrock capability matrix | **Open** | V2-27 |
@@ -154,6 +154,12 @@ Added bounded locale catalogue loading with English fallback and safe placeholde
 ### CORE-09 — server-profile preview
 
 Existing preview-only profiles cover Survival, RPG, Town & Community, Minigames and Custom. The plan builder accepts explicit proposals against a captured snapshot; plans are immutable and fingerprinted. Individual owner approvals are bound to the exact plan/snapshot and expire after 15 minutes; readiness rechecks current values and spawn constraints. No profile selection applies changes.
+
+### CORE-09 — server setup preview and approval
+
+The command-led setup flow and limitations are recorded in [CORE-09 Server Setup Preview and Approval](CORE_09_SERVER_SETUP_PREVIEW_AND_APPROVAL_2026-11-13.md). Existing source supports read-only profile preview, current/proposed differences, spawn validation, per-setting approvals bound to owner/plan/snapshot, 15-minute expiry, final readiness checks, durable transaction journaling, backup fingerprints, narrow apply allowlist and recovery blocking. This pass hardened the approval store against symlinked parent directories and added a source test (not run).
+
+Profile labels currently describe the preview; they do not infer broad settings. Only the explicit spawn/respawn allowlist is proposed. A polished first-run wizard and wider profile presets remain future work; no runtime apply was performed.
 
 ### CORE-10–CORE-12
 
