@@ -231,7 +231,7 @@ public final class ServerSetupTransactionJournal {
                     || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
             case ROLLBACK_ATTEMPTED -> next == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK
                     || next == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED;
-            case VERIFIED, ROLLED_BACK, FAILED, RECOVERY_FAILED -> false;
+            case WRITE_NOT_APPLIED, VERIFIED, ROLLED_BACK, FAILED, RECOVERY_FAILED -> false;
         };
     }
 
