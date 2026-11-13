@@ -18,6 +18,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B28 | Audit integration for every transaction outcome | Source, tests and documentation committed; verification deferred |
 | B29 | Owner execution command integration review | Blocked — safe runtime reload, durable journal and full transaction orchestrator are not yet available |
 | B30 | End-to-end transaction safety review | Review and acceptance criteria documented; execution remains disabled |
+| B31 | Transaction integration test coverage | Test source authored; verification deferred |
 
 ## B22 checkpoint
 
@@ -186,3 +187,18 @@ B30 — transaction safety review of B21–B29 as one workflow, including failur
 ## Next
 
 B31 — author end-to-end integration test coverage against the protected transaction contract using isolated temporary files and fake module callbacks. Tests remain unrun; keep setup execution disabled.
+
+
+## B31 checkpoint — transaction integration contract tests (2026-11-13)
+
+- Added `ServerSetupTransactionIntegrationTest` with four isolated scenarios: verified application and APPLIED audit, reload failure followed by exact-byte rollback and ROLLED_BACK audit, external-edit refusal and RECOVERY_FAILED audit, and audit persistence IOException propagation.
+- Uses JUnit temporary directories and fake parser/reload/runtime callbacks. No real server config is accessed.
+- Important boundary: the integration fixture models the already-tested durable-writer output by writing candidate bytes directly; it does not claim to test a complete production executor or atomic save integration. B25 has its own durable-writer tests.
+- Crash/restart recovery and journal reconciliation remain unimplemented and are not claimed by these tests.
+- Tests authored only; not run. No Gradle/build/CI/runtime/merge/release/deployment/live-server action.
+- Batch notes: [B31 transaction integration tests](PLATINUMBRIDGE_V2_08_BATCH_B31_TRANSACTION_INTEGRATION_TESTS_2026-11-13.md)
+- B29 remains blocked; the owner apply command stays disabled.
+
+## Next
+
+B32 — recovery-focused tests for restart/journal classification once the durable journal contract exists, plus explicit coverage of implemented recovery primitives. Keep setup execution disabled.
