@@ -1,3 +1,13 @@
+## B29 implementation checkpoint — source complete (2026-11-13)
+
+The previously blocked owner execution path is now wired. Added strict exact-byte YAML parsing and isolated candidate serialization; a durable versioned transaction journal with monotonic phase transitions and startup classification; independent backup verification; a Paper-primary-thread, setup-allowlist-scoped reload lifecycle; live safe-spawn validation; one transaction executor for approval, backup, final gate, atomic save, persisted/runtime verification, exact-byte rollback and terminal audit; configured-owner-only `/platinum setup apply`; and read-only `/platinum setup journal`.
+
+The executor refuses no-op plans, unreadable audit history, unresolved prior journals, stale/mismatched approvals, changed source bytes, invalid candidate YAML, unsafe configured spawn destinations and any out-of-allowlist reload. Post-write failures attempt rollback only when the live file still exactly matches the failed candidate. Audit-pending and recovery-failed outcomes remain distinct and block another apply.
+
+Added `ServerSetupYamlCodecTest` and `ServerSetupTransactionJournalTest`. Existing B31/B32 test sources remain. **All tests are authored only and have not been run.** No build, Gradle task, CI, Paper runtime, Java/Bedrock client or live-server verification was performed.
+
+Implementation notes: [B29 protected execution implementation](PLATINUMBRIDGE_V2_08_BATCH_B29_PROTECTED_EXECUTION_IMPLEMENTATION_2026-11-13.md). The older [B29 safety review](PLATINUMBRIDGE_V2_08_BATCH_B29_OWNER_EXECUTION_COMMAND_REVIEW_2026-11-13.md) remains the historical record of the original blocker decision.
+
 ## B39 checkpoint — focused category-routing tests (2026-11-13)
 
 - Extracted B38's click-time category availability rules into pure `CategoryMenuAvailability`.
@@ -10,7 +20,7 @@
 - Test commit: `af3e4bf4685e95d3cc87407bd89c9615c89dd792`
 - Documentation commit: `aa1cd0a76234c5d692634d057b4066d4c0b41c2f`
 
-B39 completes the focused source/test task introduced after B38. B29 remains blocked: production parser/serializer wiring, durable journal/startup recovery, settings-owner-safe reload lifecycle and a complete transaction orchestrator are still required. Keep `/platinum setup apply` unavailable until the full workflow is implemented and verified.
+B39 completes the focused source/test task introduced after B38. B29's protected execution implementation is now wired in source; tests and runtime verification remain deferred. `/platinum setup apply` is present in source but must not be used on a live server until the consolidated owner verification pass succeeds.
 
 # PlatinumBridge V2-08 — Protected setup execution progress
 
@@ -30,14 +40,17 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B26 | Reload and persisted/runtime verification | Source, tests and documentation committed; verification deferred |
 | B27 | Exact-byte rollback and critical recovery failure | Source, tests and documentation committed; verification deferred |
 | B28 | Audit integration for every transaction outcome | Source, tests and documentation committed; verification deferred |
-| B29 | Owner execution command integration review | Blocked — safe runtime reload, durable journal and full transaction orchestrator are not yet available |
+| B29 | Protected owner execution implementation | Source implementation complete: exact-byte YAML codec, durable journal/startup classification, scoped runtime reload, live spawn safety checks, transaction orchestrator, apply command and audit reconciliation; verification deferred |
 | B30 | End-to-end transaction safety review | Review and acceptance criteria documented; execution remains disabled |
 | B31 | Transaction integration test coverage | Test source authored; verification deferred |
-| B32 | Recovery-focused tests | Primitive failure tests authored; restart/journal coverage blocked until journal implementation |
+| B32 | Recovery-focused tests | Primitive recovery tests plus journal restart-classification tests authored; not run |
 | B33 | Operator guide | Documentation complete; verification deferred |
 | B34 | Owner onboarding | Documentation complete; verification deferred |
 | B35 | Player onboarding | Documentation complete; verification deferred |
-| B36 | Permissions and player-experience access review | Source review and documentation complete; disabled-entry routing polish remains a follow-up |
+| B36 | Permissions and player-experience access review | Review complete; B38 later implemented defensive disabled-entry routing |
+| B37 | Final release-readiness review | Review complete; operational verification remains deferred |
+| B38 | Defensive category-menu routing | Source implemented; verification deferred |
+| B39 | Focused category-routing tests | Test source authored; not run |
 
 ## B22 checkpoint
 
