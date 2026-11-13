@@ -88,7 +88,12 @@ public final class PopulationGatheringCoordinator {
                 break;
             }
             Mannequin npc = snapshot.get((start + visited) % snapshot.size());
-            if (!eligibleScheduledGatherer(npc)) continue;
+            try {
+                if (!eligibleScheduledGatherer(npc)) continue;
+            } catch (RuntimeException unavailable) {
+                rejected++;
+                continue;
+            }
             if (!budget.tryAcquire(currentTick)) {
                 exhausted = true;
                 break;
@@ -115,7 +120,11 @@ public final class PopulationGatheringCoordinator {
             for (int i = 0; i < count; i++) {
                 Block block = supplied.get(i);
                 examined++;
-                if (!validCandidate(npc, block)) continue;
+                try {
+                    if (!validCandidate(npc, block)) continue;
+                } catch (RuntimeException unavailable) {
+                    continue;
+                }
                 boolean natural;
                 try {
                     natural = naturalResourceClassifier.test(block);
