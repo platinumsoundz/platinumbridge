@@ -59,6 +59,7 @@ The roadmap is broader than the current implementation. A feature appearing in a
 ## Start here
 
 - [V1 Core and Expansion Readiness Track](docs/V1_CORE_AND_EXPANSION_READINESS_TRACK_2026-11-13.md) — current CORE-05 through CORE-12 source closeout and verification gates.
+- [CORE-05 to CORE-12 Source Closeout](docs/CORE_05_TO_12_SOURCE_CLOSEOUT_2026-11-13.md) — one-page summary of completed source slices and remaining verification gates.
 - [CORE-05–12 closeout](docs/CORE_05_PERSISTENCE_RECOVERY_MATRIX_2026-11-13.md) — persistence/recovery matrix; the linked readiness track contains the remaining core reports.
 
 - [Ecosystem alignment](docs/ECOSYSTEM_ALIGNMENT_AND_ROADMAP.md) — SmartHub remains optional; PlatinumBridge is independently owned and operated.
