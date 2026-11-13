@@ -1,0 +1,183 @@
+package com.platinum.core.population;
+
+import org.bukkit.Chunk;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Mannequin;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Indexes only loaded population Mannequins. Initial indexing is incremental;
+ * chunk load/unload and death events maintain the index without world scans or
+ * force-loading chunks.
+ */
+public final class PopulationLoadedEntityIndex implements Listener {
+    private final MannequinPopulationEntityAdapter adapter;
+    private final int maximumPerWorld;
+    private final Map<UUID, Mannequin> entities = new HashMap<>();
+    private final Map<ChunkKey, Set<UUID>> byChunk = new HashMap<>();
+    private final Map<UUID, Integer> countsByWorld = new HashMap<>();
+    private final ArrayDeque<Chunk> initialChunks = new ArrayDeque<>();
+
+    public PopulationLoadedEntityIndex(MannequinPopulationEntityAdapter adapter, int maximumPerWorld) {
+        this.adapter = Objects.requireNonNull(adapter, "adapter");
+        if (maximumPerWorld < 1 || maximumPerWorld > PopulationNpcRepository.MAX_NPCS) {
+            throw new IllegalArgumentException("Loaded population index cap is invalid.");
+        }
+        this.maximumPerWorld = maximumPerWorld;
+    }
+
+    /** Queues only chunks which are already loaded; indexing itself is tick-bounded. */
+    public void queueAlreadyLoadedChunks(Collection<World> worlds) {
+        Objects.requireNonNull(worlds, "worlds");
+        initialChunks.clear();
+        for (World world : worlds) {
+            if (world == null) continue;
+            for (Chunk chunk : world.getLoadedChunks()) initialChunks.addLast(chunk);
+        }
+    }
+
+    public int indexQueuedChunks(int maximumChunks) {
+        if (maximumChunks < 1 || maximumChunks > 64) {
+            throw new IllegalArgumentException("Chunk indexing budget must be 1..64.");
+        }
+        int inspected = 0;
+        while (inspected < maximumChunks && !initialChunks.isEmpty()) {
+            Chunk chunk = initialChunks.removeFirst();
+            inspected++;
+            if (chunk.isLoaded()) indexChunk(chunk);
+        }
+        return inspected;
+    }
+
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
+        indexChunk(event.getChunk());
+    }
+
+    @EventHandler
+    public void onChunkUnload(ChunkUnloadEvent event) {
+        removeChunk(event.getChunk());
+    }
+
+    @EventHandler
+    public void onEntityDeath(EntityDeathEvent event) {
+        remove(event.getEntity().getUniqueId());
+    }
+
+    public void registerSpawned(Mannequin mannequin) {
+        add(mannequin);
+    }
+
+    public void remove(UUID entityId) {
+        if (entityId == null) return;
+        Mannequin removed = entities.remove(entityId);
+        if (removed == null) return;
+        UUID worldId = removed.getWorld().getUID();
+        countsByWorld.computeIfPresent(worldId, (ignored, count) -> count <= 1 ? null : count - 1);
+        ChunkKey key = key(removed.getWorld(), removed.getLocation().getChunk().getX(),
+                removed.getLocation().getChunk().getZ());
+        Set<UUID> members = byChunk.get(key);
+        if (members != null) {
+            members.remove(entityId);
+            if (members.isEmpty()) byChunk.remove(key);
+        }
+    }
+
+    public List<Mannequin> snapshot() {
+        List<Mannequin> result = new ArrayList<>(entities.size());
+        var iterator = entities.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            Mannequin mannequin = entry.getValue();
+            if (mannequin == null || !mannequin.isValid() || mannequin.isDead()
+                    || !adapter.isPopulationNpc(mannequin)) {
+                UUID worldId = mannequin == null ? null : mannequin.getWorld().getUID();
+                if (worldId != null) {
+                    countsByWorld.computeIfPresent(worldId, (ignored, count) -> count <= 1 ? null : count - 1);
+                    ChunkKey chunk = key(mannequin.getWorld(), mannequin.getLocation().getChunk().getX(),
+                            mannequin.getLocation().getChunk().getZ());
+                    Set<UUID> members = byChunk.get(chunk);
+                    if (members != null) {
+                        members.remove(entry.getKey());
+                        if (members.isEmpty()) byChunk.remove(chunk);
+                    }
+                }
+                iterator.remove();
+                continue;
+            }
+            result.add(mannequin);
+        }
+        return List.copyOf(result);
+    }
+
+    public int size() { return entities.size(); }
+    public int queuedChunkCount() { return initialChunks.size(); }
+
+    public void clear() {
+        entities.clear();
+        byChunk.clear();
+        countsByWorld.clear();
+        initialChunks.clear();
+    }
+
+    private void indexChunk(Chunk chunk) {
+        if (chunk == null || !chunk.isLoaded()) return;
+        for (Entity entity : chunk.getEntities()) {
+            if (entity instanceof Mannequin mannequin) add(mannequin);
+        }
+    }
+
+    private void add(Mannequin mannequin) {
+        if (mannequin == null || !mannequin.isValid() || !adapter.isPopulationNpc(mannequin)) return;
+        UUID id = mannequin.getUniqueId();
+        Mannequin previous = entities.get(id);
+        if (previous != null) {
+            entities.put(id, mannequin);
+            return;
+        }
+        UUID worldId = mannequin.getWorld().getUID();
+        int count = countsByWorld.getOrDefault(worldId, 0);
+        if (count >= maximumPerWorld) return;
+        entities.put(id, mannequin);
+        countsByWorld.put(worldId, count + 1);
+        ChunkKey key = key(mannequin.getWorld(), mannequin.getLocation().getChunk().getX(),
+                mannequin.getLocation().getChunk().getZ());
+        byChunk.computeIfAbsent(key, ignored -> new HashSet<>()).add(id);
+    }
+
+    private void removeChunk(Chunk chunk) {
+        if (chunk == null) return;
+        ChunkKey key = key(chunk.getWorld(), chunk.getX(), chunk.getZ());
+        Set<UUID> ids = byChunk.remove(key);
+        if (ids == null) return;
+        for (UUID id : ids) {
+            Mannequin removed = entities.remove(id);
+            if (removed != null) {
+                countsByWorld.computeIfPresent(removed.getWorld().getUID(),
+                        (ignored, count) -> count <= 1 ? null : count - 1);
+            }
+        }
+    }
+
+    private static ChunkKey key(World world, int x, int z) {
+        return new ChunkKey(world.getUID(), x, z);
+    }
+
+    private record ChunkKey(UUID worldId, int x, int z) { }
+}
