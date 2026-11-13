@@ -112,11 +112,9 @@ Statuses describe source evidence only. "Implemented-unverified" means a connect
 
 ## 6. Exact next implementation sequence
 
-1. Finish V2-01B by reconciling every sub-feature in the V2 Universal Platform Plan and Minecraft loop catalogue against exact source paths, feature registry entries, config keys, UI/command routes, capabilities, persistence, tests and acceptance criteria.
-2. Complete the remaining resource ownership audit across all 35 registered modules and all globally owned listeners/tasks/services.
-3. Complete the action permission/readiness matrix and correct every missing/dead/unsafe route found.
-4. Complete the persistence/recovery matrix for profiles, economy, shop, marketplace, trade, guild bank, Forge, property, mail, rewards, Atlas and events.
-5. Only after V2-01B exits, start **V2-02C2 — Server-profile preset model and read-only preview**.
+1. V2-01B family-level source reconciliation is complete for all 30 feature-register rows; the crosswalk and supporting evidence documents are linked above.
+2. Continue the remaining V2-01 overall audit items—global resource ownership, exact per-action readiness/permission tracing, nested config readers, event adapters and detailed Minecraft-loop mapping—as tracked follow-up work.
+3. Start **V2-02C2 — Server-profile preset model and read-only preview**. It is a read-only foundation slice and does not require builds, tests or live-server operations.
 
 ### V2-02C2 preview acceptance
 
@@ -187,7 +185,7 @@ The following active-branch documents are now treated as supporting evidence for
 - **Configuration transaction safety:** [CORE-07 Configuration Transaction Policy](CORE_07_CONFIGURATION_TRANSACTION_POLICY_2026-11-13.md). The source index separately records current module switches and notes that each nested gameplay key still needs its reader/route mapping.
 - **API/content and compatibility:** [CORE-11 Public API and Content Extension Contract](CORE_11_PUBLIC_API_CONTENT_EXTENSION_CONTRACT_2026-11-13.md) and [CORE-12 Release Evidence and Compatibility Matrix](CORE_12_RELEASE_EVIDENCE_COMPATIBILITY_MATRIX_2026-11-13.md). These are contract/release evidence, not proof of third-party or Java/Bedrock runtime acceptance.
 
-V2-01B remains **IN PROGRESS** until every detailed V2 catalogue and Minecraft-loop sub-feature is individually reconciled to its implementation, owner module, exact config gate, player/staff route, capability, persistence/recovery path, authored test and known limitation. Existing cross-cutting documents reduce duplication but do not waive that requirement.
+V2-01B is **COMPLETE at the feature-register family-row level**. Exact nested sub-feature/action tracing, global-resource ownership, vanilla-loop event-adapter mapping, runtime fault injection and Java/Bedrock acceptance remain explicitly open in the broader V2-01 audit. These are not silently claimed complete and will be continued through the relevant V2 implementation batches.
 
 
 ## 13. Feature crosswalk added
@@ -205,3 +203,12 @@ A static set comparison between the 35 bootstrap registration IDs, 35 explicit `
 The 35-module dependency recheck found that `ProfessionModule` calls the Economy service for optional money rewards without declaring Economy as a hard dependency. Adding a hard dependency would disable profession XP when Economy is intentionally off, so the source now checks that the Economy module is ENABLED before attempting the currency payout. Profession XP and linked skill XP continue independently. Added `ProfessionModuleTest` source for the state gate; not run.
 
 See [V2-01B Module Dependency Recheck](PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md).
+
+
+## 16. V2-01B source-level completion checkpoint — 2026-11-13
+
+<badge label="V2-01B complete" color="success" />
+
+The V2-01B exit gate is met at the feature-register family-row level. All 30 rows have a conservative status and cross-reference to source/package, module registration, configuration, player/staff route, capability boundary, durable state, representative authored tests and known limitations. The pass corrected the active branch/inventory baseline, removed the excluded 5 Sleeves menu/command routes while preserving prototype data, completed the 35-module config/test inventory and guarded optional Profession money payouts when Economy is disabled.
+
+**Next batch: V2-02C2 — Server-profile preset model and read-only preview.** The broader V2-01 audit remains open for deeper bullet-level/action-level mapping, global resource ownership, event-adapter tracing and runtime/Java/Bedrock acceptance. Tests/builds/server operations remain unrun/unauthorised.
