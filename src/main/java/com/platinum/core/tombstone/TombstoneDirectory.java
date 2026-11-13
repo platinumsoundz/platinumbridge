@@ -63,6 +63,25 @@ public final class TombstoneDirectory {
         records.putAll(next);
     }
 
+
+    /**
+     * Marks a tombstone claimed only after a future delivery coordinator has
+     * independently confirmed durable, receipt-backed item delivery.
+     * The updated index is saved before the in-memory state is published.
+     */
+    public void markRetrieved(UUID tombstoneId) throws IOException {
+        requireLoaded();
+        Objects.requireNonNull(tombstoneId, "tombstoneId");
+        TombstoneRecord current = records.get(tombstoneId);
+        if (current == null) throw new IllegalArgumentException("Unknown tombstone.");
+        if (current.retrieved()) throw new IllegalStateException("Tombstone has already been retrieved.");
+        Map<UUID, TombstoneRecord> next = new LinkedHashMap<>(records);
+        next.put(tombstoneId, current.withRetrieved(true));
+        repository.saveAll(next.values());
+        records.clear();
+        records.putAll(next);
+    }
+
     /** Returns only unclaimed records the viewer is currently allowed to access. */
     public Optional<TombstoneRecord> findAccessible(UUID tombstoneId, UUID viewerId, long nowEpochMillis) {
         requireLoaded();
