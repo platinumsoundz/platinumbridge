@@ -59,11 +59,11 @@ class ServerSetupTransactionIntegrationTest {
         Path backup = backups.createBackup(capture);
 
         var save = new ServerSetupDurableConfigWriter.SaveResult(
-                config, OWNER, PLAN, capture.snapshotFingerprint(),
+                config, OWNER, PLAN, capture.sourceSha256(),
                 sha256(candidate), parse(candidate).snapshotFingerprint(), candidate.length);
 
         var state = ServerSetupTransactionCoordinator.begin(OWNER, PLAN,
-                capture.snapshotFingerprint(), capture.sourceSha256(), 1_000L);
+                capture.snapshotSha256(), capture.sourceSha256(), 1_000L);
         state = ServerSetupTransactionCoordinator.advance(state,
                 ServerSetupTransactionCoordinator.Phase.BACKUP_VERIFIED, 1_001L,
                 "Backup verified", backup.getFileName().toString(), capture.sourceSha256());
@@ -119,7 +119,7 @@ class ServerSetupTransactionIntegrationTest {
                 ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED, 1_005L,
                 "Post-save verification failed; restoring verified backup", "", "");
         var recovery = ServerSetupRollbackRecovery.recover(f.save(), f.backups(), f.backup(),
-                f.capture().sourceSha256(), f.capture().snapshotFingerprint(),
+                f.capture().sourceSha256(), f.capture().snapshotSha256(),
                 this::parse, () -> { }, () -> parse(f.original()));
         assertTrue(recovery.fullyRecovered());
 
@@ -172,16 +172,17 @@ class ServerSetupTransactionIntegrationTest {
         Files.createDirectory(directoryAsFile);
         var unusableAudit = new ServerSetupAuditStore(directoryAsFile);
 
+        var terminalState = state;
         assertThrows(IOException.class,
-                () -> ServerSetupTransactionAuditor.appendTerminal(unusableAudit, state, 2_002L));
-        assertEquals(ServerSetupTransactionCoordinator.Phase.FAILED, state.phase());
+                () -> ServerSetupTransactionAuditor.appendTerminal(unusableAudit, terminalState, 2_002L));
+        assertEquals(ServerSetupTransactionCoordinator.Phase.FAILED, terminalState.phase());
     }
 
     private record Fixture(
             Path config,
             byte[] original,
             byte[] candidate,
-            ServerSetupConfigCapture.Capture capture,
+            ServerSetupConfigCapture.Capture<ServerSetupSnapshot> capture,
             ServerSetupConfigBackupStore backups,
             Path backup,
             ServerSetupDurableConfigWriter.SaveResult save,
