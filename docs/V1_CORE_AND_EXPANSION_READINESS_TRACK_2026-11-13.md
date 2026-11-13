@@ -48,7 +48,7 @@ CMD-01's source scope is complete on the working branch:
 - `/grave` and `/tombstones` are declared command roots sharing one handler.
 - Tombstone commands support owner listing, paginated public listing after the ten-minute protection window, UUID retrieval and permission-gated read-only recovery review.
 
-The plugin descriptor is intentionally still `platinum-core-v1`. The requested descriptor rename is not silently folded into CMD-01: it is now explicitly CORE-01 because the active source contains many plugin-derived persistent-data keys and uses the plugin data-folder path for durable state. Changing the descriptor without preserving those keys and migrating the old folder would risk existing item/entity/chunk metadata and player/server records.
+The plugin descriptor is now `platinum-core`. CORE-01 preserves the old identity safely: startup moves `plugins/platinum-core-v1` only when the new folder is absent or empty, and fails closed without merging if both contain data. Persistent item, sleeve, NPC, menu and tombstone keys continue using the original `platinum-core-v1` namespace. The preferred short menu alias and the old namespaced alias are collision-checked. CORE-01 is source complete; next-enable migration and runtime command registration remain unverified.
 ## 3B. CORE-03 module lifecycle source checkpoint
 
 Existing lifecycle foundations were reviewed and hardened on 2026-11-13:
@@ -91,20 +91,20 @@ These batches are **source implemented, unverified**. The durable YAML record is
 
 These are deliberately small, infrastructure-first slices mapped to the existing V2 work so no second roadmap is created.
 
-| Proposed V1 slice | Focus | Existing V2 alignment |
-|---|---|---|
-| CORE-01 | Rename descriptor to platinum-core only after every plugin-derived persistent-data key and the old data-folder path have a verified compatibility/migration path | V2-04G |
-| CORE-02 | Complete source review and acceptance documentation for death recovery | ER-01–ER-05; V2-03D |
-| CORE-03 | Module listener/task/service ownership, clean startup failure and shutdown | V2-02C3 |
-| CORE-04 | Stable feature IDs, independent gates, readiness reasons and safe disabled routing | V2-02D |
-| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction recovery matrix | V2-03D |
-| CORE-06 | Full command/menu/listener/service permission and capability matrix | V2-04G |
-| CORE-07 | Safe configuration prepare/apply/rollback contracts; restart-required fallback | V2-04E2 |
-| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | V2-06C3, V2-06D2, V2-06E2 |
-| CORE-09 | Read-only server-profile preset preview and first-run setup design | V2-02C2, V2-07B1 |
-| CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | V2-07B2, V2-07B3 |
-| CORE-11 | Public API/content extension contract and compatibility inventory | V2-04F, V2-26 |
-| CORE-12 | Release-readiness evidence, Paper compatibility and Java/Bedrock capability matrix | V2-27 |
+| V1 slice | Focus | Source status | Existing V2 alignment |
+|---|---|---|---|
+| CORE-01 | Plugin identity, persistent-data namespace and data-folder compatibility | **Complete (unverified)** | CMD-01; V2-04G |
+| CORE-02 | Source review and acceptance documentation for death recovery | **Source/spec complete; runtime acceptance pending** | ER-01–ER-05; V2-03D |
+| CORE-03 | Module listener/task/service ownership, clean startup failure and shutdown | **Source complete (unverified)** | V2-02C3 |
+| CORE-04 | Stable feature IDs, independent gates, readiness reasons and safe disabled routing | Planned | V2-02D |
+| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction recovery matrix | Planned | V2-03D |
+| CORE-06 | Full command/menu/listener/service permission and capability matrix | Planned | V2-04G |
+| CORE-07 | Safe configuration prepare/apply/rollback contracts; restart-required fallback | Planned | V2-04E2 |
+| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | Planned | V2-06C3, V2-06D2, V2-06E2 |
+| CORE-09 | Read-only server-profile preset preview and first-run setup design | Planned | V2-02C2, V2-07B1 |
+| CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | Planned | V2-07B2, V2-07B3 |
+| CORE-11 | Public API/content extension contract and compatibility inventory | Planned | V2-04F, V2-26 |
+| CORE-12 | Release-readiness evidence, Paper compatibility and Java/Bedrock capability matrix | Planned | V2-27 |
 
 Each slice needs its own detailed acceptance criteria before implementation. Existing source should be reused rather than rebuilt. Do not turn this list into permission to implement the whole V2 catalogue inside V1.
 
