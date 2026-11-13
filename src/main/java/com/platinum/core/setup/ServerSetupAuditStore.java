@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Bounded, integrity-checked local audit history for future setup transactions.
+ * Bounded, structurally validated local audit history for future setup transactions.
  *
  * This store records evidence only. It has no configuration write, restore,
  * reload, approval or transaction-execution operation.
