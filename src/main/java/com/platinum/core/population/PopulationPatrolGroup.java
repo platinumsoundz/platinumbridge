@@ -7,8 +7,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Stable patrol-group assignment for hostile inhabitants and future guards.
- * This is durable group identity, not a live Bukkit entity collection.
+ * Stable patrol-group data for hostile inhabitants and future guards.
+ * Persistence and live entity membership are owned by later runtime services.
  */
 public record PopulationPatrolGroup(
         UUID groupId,
