@@ -19,6 +19,8 @@ public final class CompanionRoster {
     public static final String CONTENT_PREFIX = "companion/";
     public static final String ENTITY_UUID = "entity-uuid";
     public static final String ENTITY_TYPE = "entity-type";
+    public static final String CATALOGUE_ID = "catalogue-id";
+    public static final String ACQUISITION_SOURCE = "acquisition-source";
     public static final String STATE = "state";
     public static final String RECOVERY_AT = "recovery-at";
     public static final String HOME_WORLD = "home-world";
@@ -59,6 +61,51 @@ public final class CompanionRoster {
                 1, 0L, "", Map.of(), metadata);
         profile.addContentInstance(instance);
         return instance;
+    }
+
+
+    /**
+     * Creates a durable owned/stabled companion from an approved non-capture
+     * acquisition route. Marketplace purchases must use a future transactional
+     * purchase coordinator and are intentionally rejected here.
+     */
+    public static ContentInstance registerOwned(PlayerProfile profile,
+                                                CompanionCatalogueEntry entry,
+                                                CompanionAcquisitionSource source) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(entry, "entry");
+        Objects.requireNonNull(source, "source");
+        if (source == CompanionAcquisitionSource.MARKETPLACE) {
+            throw new IllegalStateException("Marketplace acquisition requires the transactional purchase coordinator.");
+        }
+        int owned = (int) profile.contentInstances().values().stream()
+                .filter(CompanionRoster::isCompanion).count();
+        boolean alreadyOwned = findByCatalogueId(profile, entry.catalogueId()).isPresent();
+        CompanionAcquisitionRules.Decision decision = CompanionAcquisitionRules.evaluate(
+                entry, source, owned, alreadyOwned, CompanionRosterRules.MAX_OWNED, 0L, false);
+        if (decision != CompanionAcquisitionRules.Decision.ALLOW) {
+            throw new IllegalStateException("Companion acquisition rejected: " + decision.name());
+        }
+
+        Map<String, String> metadata = new LinkedHashMap<>();
+        metadata.put(ENTITY_TYPE, entry.entityType().toLowerCase(java.util.Locale.ROOT));
+        metadata.put(STATE, State.STABLED.name().toLowerCase(java.util.Locale.ROOT));
+        metadata.put(CATALOGUE_ID, entry.catalogueId());
+        metadata.put(ACQUISITION_SOURCE, source.name().toLowerCase(java.util.Locale.ROOT));
+        ContentInstance instance = new ContentInstance(UUID.randomUUID(),
+                ContentId.parse("platinum:" + CONTENT_PREFIX + entry.entityType().toLowerCase(java.util.Locale.ROOT)),
+                1, 0L, "", Map.of(), metadata);
+        profile.addContentInstance(instance);
+        return instance;
+    }
+
+    public static Optional<ContentInstance> findByCatalogueId(PlayerProfile profile, String catalogueId) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(catalogueId, "catalogueId");
+        return profile.contentInstances().values().stream()
+                .filter(CompanionRoster::isCompanion)
+                .filter(instance -> catalogueId.equals(instance.metadata().get(CATALOGUE_ID)))
+                .findFirst();
     }
 
     public static Optional<ContentInstance> findByEntityId(PlayerProfile profile, UUID entityId) {
