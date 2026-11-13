@@ -181,9 +181,10 @@ public final class PopulationModule implements PlatinumModule {
                 || inventoryDirectory == null || tickBudget == null || featureFlags == null) {
             throw new IllegalStateException("Population diagnostics are not initialized.");
         }
-        long pending = lifeDirectory.snapshot().values().stream()
+        var lifeSnapshot = lifeDirectory.snapshot();
+        long pending = lifeSnapshot.values().stream()
                 .filter(state -> state.status() == PopulationNpcLifeState.Status.RESPAWN_PENDING).count();
-        long review = lifeDirectory.snapshot().values().stream()
+        long review = lifeSnapshot.values().stream()
                 .filter(state -> state.status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW).count();
         return new PopulationDiagnosticsSnapshot(directory.size(),
                 behaviourDirectory.schedules().size(), behaviourDirectory.patrolGroups().size(),
