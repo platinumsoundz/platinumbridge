@@ -9,6 +9,10 @@ import com.platinum.core.diagnostics.RuntimeHealthMonitor;
 import com.platinum.core.diagnostics.GuardedEventRegistrar;
 import com.platinum.core.diagnostics.BootstrapStageRunner;
 import com.platinum.core.security.CapabilityService;
+import com.platinum.core.setup.ServerSetupTransactionJournal;
+import com.platinum.core.setup.ServerSetupConfigCapture;
+import com.platinum.core.setup.ServerSetupYamlCodec;
+import com.platinum.core.setup.ServerSetupSnapshot;
 import com.platinum.api.PlatinumApi;
 import com.platinum.api.internal.DefaultPlatinumApi;
 import org.bukkit.plugin.ServicePriority;
@@ -131,6 +135,44 @@ public class Platinum extends JavaPlugin implements Listener {
     private ExplorerModule explorerModule;
     private TeleportCountdownService teleportCountdownService;
 
+    /**
+     * Classifies an interrupted setup transaction without attempting an
+     * automatic restore. Ambiguous states are left untouched for manual review.
+     */
+    private void inspectSetupTransactionJournalAtStartup() {
+        try {
+            var journal = new ServerSetupTransactionJournal(
+                    getDataFolder().toPath().resolve("setup-transaction.journal"));
+            var record = journal.read();
+            if (record == null) return;
+            String liveDigest = null;
+            try {
+                var capture = ServerSetupConfigCapture.capture(
+                        getDataFolder().toPath().resolve("config.yml"),
+                        ServerSetupYamlCodec::parseSnapshot,
+                        ServerSetupSnapshot::snapshotFingerprint);
+                liveDigest = capture.sourceSha256();
+            } catch (IOException | RuntimeException captureFailure) {
+                getLogger().severe("[Setup Recovery] Live config could not be safely classified: "
+                        + captureFailure.getMessage());
+            }
+            var assessment = ServerSetupTransactionJournal.assess(record, liveDigest);
+            if (assessment == ServerSetupTransactionJournal.RecoveryAssessment.TERMINAL) {
+                getLogger().info("[Setup Recovery] Previous transaction " + record.transactionId()
+                        + " has a terminal, audit-reconciled state: " + record.phase() + ".");
+            } else {
+                getLogger().severe("[Setup Recovery] Manual review required for transaction "
+                        + record.transactionId() + " (phase " + record.phase()
+                        + ", assessment " + assessment + "). No automatic file restore was attempted. "
+                        + "Do not run another setup apply until this journal is reconciled.");
+            }
+        } catch (IOException | RuntimeException journalFailure) {
+            getLogger().severe("[Setup Recovery] Transaction journal could not be read safely. "
+                    + "Setup apply must remain blocked; no recovery write was attempted. "
+                    + journalFailure.getMessage());
+        }
+    }
+
     @Override
     public void onEnable() {
         instance = this;
@@ -142,6 +184,7 @@ public class Platinum extends JavaPlugin implements Listener {
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
+            inspectSetupTransactionJournalAtStartup();
             worldProfileConfiguration = WorldProfileConfiguration.load(getConfig());
             worldProfileContextResolver = new WorldProfileContextResolver(
                     worldProfileConfiguration.worldProfiles(), worldProfileConfiguration.featureOwnership());
