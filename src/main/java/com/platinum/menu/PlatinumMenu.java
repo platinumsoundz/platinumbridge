@@ -317,6 +317,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case SKILLS -> handleSkillsClick(player, holder.pageIndex == 1, slot);
             case PROFESSIONS -> handleProfessionsClick(player, slot);
             case PROFESSION_JOB_CONFIRM -> handleProfessionJobConfirmClick(player, slot);
+            case EQUIPMENT_MASTERY -> { if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1); }
             case SKILL_DETAIL -> {
                 if (slot == BACK_SLOT) openSkills(player, holder.pageIndex == 1);
             }
@@ -2772,6 +2773,87 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
+    private void openEquipmentMastery(Player player, boolean returnToProfile) {
+        if (!moduleEnabled("equipment-mastery") || plugin.getEquipmentMasteryModule() == null
+                || !plugin.getEquipmentMasteryModule().service().enabled()) {
+            unavailable(player, "Equipment mastery is currently disabled.");
+            return;
+        }
+        var mastery = plugin.getEquipmentMasteryModule().service();
+        Inventory inventory = createInventory(MenuPage.EQUIPMENT_MASTERY, returnToProfile ? 1 : 0,
+                legacy(NamedTextColor.DARK_PURPLE, "") + "Equipment Mastery");
+        inventory.setItem(4, button(Material.ANVIL,
+                legacy(NamedTextColor.GOLD, "") + "Master the gear you use",
+                "Each individual tool or armour piece has its own XP and level.",
+                "Level 5: first mastery enchantment. Level 10: second enchantment.",
+                "Bonuses travel with the item when it is traded."));
+        putMasteryItem(inventory, 10, "Main hand", player.getInventory().getItemInMainHand(), mastery);
+        putMasteryItem(inventory, 12, "Helmet", player.getInventory().getHelmet(), mastery);
+        putMasteryItem(inventory, 13, "Chestplate", player.getInventory().getChestplate(), mastery);
+        putMasteryItem(inventory, 14, "Leggings", player.getInventory().getLeggings(), mastery);
+        putMasteryItem(inventory, 15, "Boots", player.getInventory().getBoots(), mastery);
+        putMasteryItem(inventory, 16, "Off hand", player.getInventory().getItemInOffHand(), mastery);
+        inventory.setItem(26, button(Material.ARROW,
+                legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Skills & Progression."));
+        player.openInventory(inventory);
+    }
+
+    private void putMasteryItem(Inventory inventory, int slot, String label, ItemStack item,
+                                com.platinum.core.item.EquipmentMasteryService mastery) {
+        var progress = mastery.progress(item);
+        if (progress == null) {
+            inventory.setItem(slot, button(Material.GRAY_STAINED_GLASS_PANE,
+                    legacy(NamedTextColor.GRAY, "") + label, "No supported equipment item is in this slot."));
+            return;
+        }
+        List<String> details = new ArrayList<>();
+        details.add(legacy(NamedTextColor.GRAY, "") + "Type: " + progress.category().name());
+        details.add(legacy(NamedTextColor.GRAY, "") + "Mastery level: " + progress.level());
+        details.add(legacy(NamedTextColor.GRAY, "") + "Total mastery XP: " + progress.experience());
+        details.add(mastery.progressPercent(progress) >= 100.0D
+                ? legacy(NamedTextColor.GREEN, "") + "Mastery progress: MAX"
+                : progressBar(mastery.progressPercent(progress)));
+        if (progress.level() >= mastery.maximumLevel()) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Maximum mastery level");
+        } else {
+            details.add(legacy(NamedTextColor.YELLOW, "") + Math.max(0L,
+                    progress.nextLevelAt() - progress.experience()) + " XP to next level");
+        }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.PICKAXE) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Mining XP bonus: "
+                    + Math.round(mastery.miningExperienceBonus(progress) * 1000.0D) / 10.0D + "%");
+        }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.SWORD
+                || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.AXE) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Melee damage bonus: "
+                    + Math.round(mastery.weaponDamageBonus(progress) * 1000.0D) / 10.0D + "%");
+        }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.BOW
+                || progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.CROSSBOW) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Projectile damage bonus: "
+                    + Math.round(mastery.projectileDamageBonus(progress) * 1000.0D) / 10.0D + "%");
+        }
+        if (progress.category() == com.platinum.core.item.EquipmentMasteryService.Category.ARMOUR) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Damage reduction: "
+                    + Math.round(mastery.armourDamageReduction(progress) * 1000.0D) / 10.0D + "%");
+        }
+        double durabilityChance = mastery.durabilitySaveChance(progress);
+        if (durabilityChance > 0.0D) {
+            details.add(legacy(NamedTextColor.GREEN, "") + "Durability save chance: "
+                    + Math.round(durabilityChance * 1000.0D) / 10.0D + "%");
+        }
+        if (item.getEnchantments().isEmpty()) {
+            details.add(legacy(NamedTextColor.GRAY, "") + "No enchantments unlocked yet.");
+        } else {
+            item.getEnchantments().forEach((enchantment, level) -> details.add(
+                    legacy(NamedTextColor.AQUA, "") + "Enchantment: "
+                            + enchantment.getKey().getKey().replace('_', ' ') + " " + level));
+        }
+        details.add(legacy(NamedTextColor.AQUA, "") + "Use this exact item to keep progressing it.");
+        inventory.setItem(slot, button(item.getType(), legacy(NamedTextColor.GOLD, "") + label,
+                details.toArray(String[]::new)));
+    }
+
     private void openSkills(Player player) {
         openSkills(player, false);
     }
@@ -2812,6 +2894,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleSkillsClick(Player player, boolean returnToProfile, int slot) {
+        if (slot == 25) { openEquipmentMastery(player, returnToProfile); return; }
         if (slot == BACK_SLOT) { if (returnToProfile) openProfile(player); else openProgressionCategory(player); return; }
         int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
         int index = -1;
@@ -4310,7 +4393,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
