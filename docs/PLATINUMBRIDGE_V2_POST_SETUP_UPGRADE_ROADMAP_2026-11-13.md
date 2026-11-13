@@ -42,7 +42,7 @@ The target remains one universal, standalone, modular Paper plugin with shared s
 | Technical phase | Batches | Current status |
 |---|---|---|
 | Phase 0 — Scope and source baseline | V2-00–01 | V2-00 documentation baseline complete. V2-01 static source audit Parts 1–9 consolidated; individual feature-register row reconciliation and all runtime acceptance remain open. |
-| Phase 1 — Universal core architecture | V2-02–04 | Partially implemented in source. V2-02A/B/C1 exist; V2-03 source contracts are complete; V2-04 has capability/API/event foundations, while configuration lifecycle and full action-route authorization remain partial. |
+| Phase 1 — Universal core architecture | V2-02–04 | V2-02A/B/C1 implemented; V2-03 source contracts complete; V2-04 capability/API/event foundations implemented with configuration lifecycle and full action-route authorization still partial. |
 | Phase 2 — Player journey and interface | V2-05–07 | Substantial source work exists. V2-05A–F source complete; V2-06 has UI coordinator, interface-profile, reduced-motion and menu-safety slices with remaining UI/accessibility/Bedrock acceptance; V2-07A1–A3 spawn slices exist, while the full first-run wizard remains open. |
 | Phase 3 — RPG, combat and items | V2-08–10 | Substantial foundations exist; full player journeys and shared engines remain incomplete. |
 | Phase 4 — Survival, professions and creatures | V2-11–13 | Survival, profession, mob and event foundations exist; complete configurable loops and content remain. |
