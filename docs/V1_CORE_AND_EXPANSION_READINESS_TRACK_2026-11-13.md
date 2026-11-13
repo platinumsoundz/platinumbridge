@@ -1,0 +1,102 @@
+# PlatinumBridge V1 — Core and Expansion Readiness Track
+
+**Date:** 2026-11-13  
+**Repository:** `platinumsoundz/PlatinumBridge`  
+**Working branch:** `feature/standalone-core`  
+**Purpose:** Keep V1 moving through small, self-contained improvements while making the infrastructure and shared core reliable enough to support the larger V2 feature catalogue.
+
+## 1. Product direction
+
+V1 should not become a second, smaller V2 gameplay expansion. Its remaining work should concentrate on:
+
+- finishing small, useful upgrades already approved for V1;
+- hardening shared infrastructure that multiple features depend on;
+- making modules, permissions, configuration, persistence and UI predictable;
+- documenting exactly what is implemented versus what still needs runtime acceptance;
+- avoiding large new gameplay systems until their foundations are ready.
+
+The universal V2 plan remains intact. This document does not replace, shrink, renumber or cancel it.
+
+## 2. Existing completion baseline
+
+- Setup/source-hardening batches **B1–B39** are complete in source.
+- **B40** added the protected setup transaction executor.
+- **B41** completed the final source/readiness audit.
+- The tracked B1–B41 source sequence is **41/41 complete**. The B40–B41 work is recorded under the V2-08 protected-setup sequence; it must not be relabelled as V1-only work.
+- Source completion is not release readiness. No build, test, CI, Paper runtime, Java/Bedrock acceptance or live-server verification is implied.
+
+## 3. Requested upgrades already represented in active source
+
+These items must not be treated as abandoned merely because an earlier implementation snapshot was archived.
+
+| Requested feature | Current active-source evidence | Correct status |
+|---|---|---|
+| Per-item Equipment Mastery | `EquipmentMasteryModule`, module registration, player menu page and configuration | Implemented in source; runtime/balance acceptance unverified |
+| Tree felling | `GatheringChainService`, axe/natural-leaf checks, bounded chain rules and configuration | Implemented in source; protection/performance acceptance unverified |
+| Safe vein mining | `GatheringChainService`, pickaxe/sneak checks, bounded connected-ore rules and configuration | Implemented in source; protection/performance acceptance unverified |
+| Woodcutter profession | Profession source and configuration entries | Present in active source; catalogue/reward parity and acceptance still require reconciliation |
+| Forager profession | Profession source and configuration entries | Present in active source; catalogue/reward parity and acceptance still require reconciliation |
+
+The archive branch is a preservation snapshot, not a decision to abandon Owner-requested features. Reconcile its unique work against active source and the V2 feature register; do not copy duplicate implementations or mark an existing feature missing just because its first design appeared in the archive.
+
+## 4. Current approved source work
+
+### CMD-01 — command naming and routing
+
+- Direct `/population` root routed through the existing population handler.
+- Preferred `/platinum:menu` namespaced alias, with collision protection.
+- `/grave` and `/tombstones` roots share one tombstone handler.
+- The plugin descriptor rename from `platinum-core-v1` to `platinum-core` remains a compatibility subtask until every plugin-derived persistent-data namespace and the old data-folder migration are audited. Do not rename blindly.
+
+### ER-01 to ER-05 — Emergency Respawn and Permanent Tombstones
+
+- Confirmed Emergency Respawn menu flow.
+- Durable UUID-owned death records and save-before-clear death-drop capture.
+- Fixed 10-minute owner-only access, then public access.
+- No automatic expiry.
+- Protected chest/sign marker with a virtual-record fallback if no safe loaded location exists.
+- Per-stack and claim-all retrieval with a durable pending-claim state.
+- Ambiguous interrupted claims are locked for manual review, never automatically replayed.
+- Feature gates default off until disposable-server acceptance.
+
+These batches are **source implemented, unverified**. The durable YAML record is authoritative; the physical chest is a marker, not a second copy of the items. Operator-led recovery remains required for ambiguous claims.
+
+## 5. Proposed V1 Core Readiness batches
+
+These are deliberately small, infrastructure-first slices mapped to the existing V2 work so no second roadmap is created.
+
+| Proposed V1 slice | Focus | Existing V2 alignment |
+|---|---|---|
+| CORE-01 | Finish command/plugin identity compatibility and migration audit | CMD-01; V2-04G |
+| CORE-02 | Complete source review and acceptance documentation for death recovery | ER-01–ER-05; V2-03D |
+| CORE-03 | Module listener/task/service ownership, clean startup failure and shutdown | V2-02C3 |
+| CORE-04 | Stable feature IDs, independent gates, readiness reasons and safe disabled routing | V2-02D |
+| CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction recovery matrix | V2-03D |
+| CORE-06 | Full command/menu/listener/service permission and capability matrix | V2-04G |
+| CORE-07 | Safe configuration prepare/apply/rollback contracts; restart-required fallback | V2-04E2 |
+| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | V2-06C3, V2-06D2, V2-06E2 |
+| CORE-09 | Read-only server-profile preset preview and first-run setup design | V2-02C2, V2-07B1 |
+| CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | V2-07B2, V2-07B3 |
+| CORE-11 | Public API/content extension contract and compatibility inventory | V2-04F, V2-26 |
+| CORE-12 | Release-readiness evidence, Paper compatibility and Java/Bedrock capability matrix | V2-27 |
+
+Each slice needs its own detailed acceptance criteria before implementation. Existing source should be reused rather than rebuilt. Do not turn this list into permission to implement the whole V2 catalogue inside V1.
+
+## 6. V2 remains the full feature roadmap
+
+The canonical V2 programme remains:
+
+- **28 numbered batches:** V2-00 through V2-27.
+- **30 feature families** in the universal feature register.
+- Additional dependency-driven sub-batches, including V2-02C2/C3/D, V2-03D, V2-04E2/G, V2-06C3/D2/E2 and V2-07B1/B2/B3.
+- Gameplay expansion remains organised around character progression, combat, items, survival, professions, mobs, quests, NPCs, exploration, dungeons, economy, community, land, events, world lifecycle, networking, administration, APIs/content packs and release engineering.
+
+The nine-phase overview is only a summary. The detailed phases/batches plan and universal feature register remain authoritative.
+
+## 7. Operating restrictions
+
+- Source code and documentation only until the Owner changes the instruction.
+- Do not run builds, tests, CI or compilation.
+- Do not connect to, install on, configure or otherwise change MineKeep or any live server.
+- Do not merge, deploy, release, migrate live data or alter player/world data.
+- Mark source work **Implemented (unverified)** until the separate verification gate is completed.
