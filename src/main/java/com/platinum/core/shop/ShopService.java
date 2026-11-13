@@ -58,8 +58,8 @@ public final class ShopService implements Listener {
         } catch (IOException failure) {
             throw new IllegalStateException("Could not open durable shop purchase ledger.", failure);
         }
-        this.deliveryKey = new NamespacedKey(plugin, "shop_delivery_order");
-        this.saleKey = new NamespacedKey(plugin, "shop_sale_order");
+        this.deliveryKey = com.platinum.core.persistence.PersistentDataKeys.key("shop_delivery_order");
+        this.saleKey = com.platinum.core.persistence.PersistentDataKeys.key("shop_sale_order");
         reload();
     }
 
@@ -702,7 +702,7 @@ public final class ShopService implements Listener {
                     legacyComponent("§7Mob: §f" + product.spawnerType()),
                     legacyComponent("§8Place to configure the spawner")));
             meta.getPersistentDataContainer().set(
-                    new org.bukkit.NamespacedKey(plugin, "spawner_type"),
+                    com.platinum.core.persistence.PersistentDataKeys.key("spawner_type"),
                     org.bukkit.persistence.PersistentDataType.STRING, product.spawnerType());
             item.setItemMeta(meta);
         }
