@@ -702,56 +702,29 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
      * entry is unavailable, and retain destination-level checks as defence in depth.
      */
     private String categoryEntryUnavailableReason(Player player, MenuPage page, int slot) {
-        boolean available = true;
-        String reason = "That feature is currently unavailable on this server.";
-        switch (page) {
-            case PLAYER_HUB -> {
-                if (slot == 12) { available = moduleEnabled("character-build"); reason = "Character Build is currently unavailable."; }
-                else if (slot == 14) { available = sleevesEnabled(); reason = "Sleeve Collection is currently unavailable."; }
-                else if (slot == 16) { available = moduleEnabled("survival"); reason = "Survival & Health is currently unavailable."; }
-            }
-            case PROGRESSION_HUB -> {
-                if (slot == 10) { available = moduleEnabled("skills"); reason = "Skills are currently unavailable."; }
-                else if (slot == 12 || slot == 14) { available = moduleEnabled("profiles"); reason = "Player progression data is currently unavailable."; }
-            }
-            case WORLD_HUB -> {
-                if (slot == 10) { available = moduleEnabled("adventure"); reason = "Adventure is currently unavailable."; }
-                else if (slot == 12) { available = moduleEnabled("quests"); reason = "The Quest Board is currently unavailable."; }
-                else if (slot == 14) { available = moduleEnabled("explorer"); reason = "The World Atlas is currently unavailable."; }
-                else if (slot == 16) { available = moduleEnabled("properties"); reason = "Property services are currently unavailable."; }
-                else if (slot == 28) {
-                    available = moduleEnabled("spawn-village")
-                            && plugin.getConfig().getBoolean("core.spawn-village.enabled", true);
-                    reason = "The spawn hub is unavailable or disabled.";
-                } else if (slot == 30) { available = moduleEnabled("movement-abilities"); reason = "Movement abilities are currently unavailable."; }
-            }
-            case COMMUNITY_HUB -> {
-                if (slot == 10) { available = moduleEnabled("community"); reason = "Community services are currently unavailable."; }
-                else if (slot == 12 || slot == 14) { available = tradingEnabled(); reason = tradingUnavailableReason(); }
-            }
-            case ECONOMY_HUB -> {
-                if (slot == 10) { available = moduleEnabled("shop") && moduleEnabled("economy"); reason = "The server shop is currently unavailable."; }
-                else if (slot == 12) { available = moduleEnabled("marketplace") && moduleEnabled("economy"); reason = "The player marketplace is currently unavailable."; }
-                else if (slot == 14) { available = moduleEnabled("forge"); reason = "The Platinum Forge is currently unavailable."; }
-            }
-            case UTILITIES_HUB -> {
-                if (slot == 10) { available = moduleEnabled("hud"); reason = "HUD settings are currently unavailable."; }
-                else if (slot == 14) {
-                    available = player.hasPermission("platinum.vip")
-                            && plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true);
-                    reason = player.hasPermission("platinum.vip")
-                            ? "The VIP Ender Chest is disabled on this server."
-                            : "The VIP Ender Chest requires platinum.vip.";
-                }
-            }
-            case DEVELOPER_HUB -> {
-                if (slot == 10) { available = plugin.getCapabilityService().allows(player, "developer.tools") || plugin.getCapabilityService().allows(player, "admin.panel"); reason = "Developer tools are not available to you."; }
-                else if (slot == 12) { available = plugin.getCapabilityService().allows(player, "developer.diagnostics"); reason = "Diagnostics require the developer permission."; }
-                else if (slot == 14 || slot == 16) { available = plugin.getCapabilityService().allows(player, "developer.tools") || plugin.getCapabilityService().allows(player, "admin.panel"); reason = "Developer test items are not available to you."; }
-            }
-            default -> { }
-        }
-        return available ? null : reason;
+        CategoryMenuAvailability.Category category = switch (page) {
+            case PLAYER_HUB -> CategoryMenuAvailability.Category.PLAYER;
+            case PROGRESSION_HUB -> CategoryMenuAvailability.Category.PROGRESSION;
+            case WORLD_HUB -> CategoryMenuAvailability.Category.WORLD;
+            case COMMUNITY_HUB -> CategoryMenuAvailability.Category.COMMUNITY;
+            case ECONOMY_HUB -> CategoryMenuAvailability.Category.ECONOMY;
+            case UTILITIES_HUB -> CategoryMenuAvailability.Category.UTILITIES;
+            case DEVELOPER_HUB -> CategoryMenuAvailability.Category.DEVELOPER;
+            default -> null;
+        };
+        if (category == null) return null;
+
+        var capabilities = plugin.getCapabilityService();
+        CategoryMenuAvailability.State state = new CategoryMenuAvailability.State(
+                this::moduleEnabled,
+                plugin.getConfig().getBoolean("core.spawn-village.enabled", true),
+                tradingUnavailableReason(),
+                player.hasPermission("platinum.vip"),
+                plugin.getConfig().getBoolean("core.vip.ender-chest.enabled", true),
+                capabilities.allows(player, "developer.tools")
+                        || capabilities.allows(player, "admin.panel"),
+                capabilities.allows(player, "developer.diagnostics"));
+        return CategoryMenuAvailability.unavailableReason(category, slot, state);
     }
 
     private void handleCategoryClick(Player player, MenuPage page, int slot) {
