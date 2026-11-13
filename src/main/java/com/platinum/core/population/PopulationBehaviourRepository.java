@@ -15,7 +15,6 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -109,6 +108,9 @@ public final class PopulationBehaviourRepository {
         for (Map.Entry<UUID, PopulationPatrolGroup> entry : snapshot.patrolGroups().entrySet()) {
             String base = "patrols." + entry.getKey();
             PopulationPatrolGroup group = Objects.requireNonNull(entry.getValue(), "patrolGroup");
+            if (!entry.getKey().equals(group.groupId())) {
+                throw new IOException("Patrol map key does not match the group's stable UUID.");
+            }
             yaml.set(base + ".faction-id", group.factionId());
             yaml.set(base + ".leader", group.leaderNpcId().toString());
             yaml.set(base + ".member-count", group.memberNpcIds().size());
@@ -186,6 +188,9 @@ public final class PopulationBehaviourRepository {
                             required(entry.getString("default-action"), "default-action"));
                     int count = boundedCount(entry.getInt("window-count", -1), 24, "window-count");
                     ConfigurationSection windows = entry.getConfigurationSection("windows");
+                    if ((windows == null ? 0 : windows.getKeys(false).size()) != count) {
+                        throw new IllegalArgumentException("Schedule window count does not match its entries.");
+                    }
                     List<PopulationSchedule.Window> values = new ArrayList<>();
                     for (int i = 0; i < count; i++) {
                         ConfigurationSection window = windows == null ? null : windows.getConfigurationSection(Integer.toString(i));
@@ -218,6 +223,9 @@ public final class PopulationBehaviourRepository {
                             PopulationPatrolGroup.MAX_MEMBERS, "member-count");
                     if (memberCount < 2) throw new IllegalArgumentException("Patrol requires at least two members.");
                     ConfigurationSection members = entry.getConfigurationSection("members");
+                    if ((members == null ? 0 : members.getKeys(false).size()) != memberCount) {
+                        throw new IllegalArgumentException("Patrol member count does not match its entries.");
+                    }
                     List<UUID> memberIds = new ArrayList<>();
                     for (int i = 0; i < memberCount; i++) {
                         memberIds.add(UUID.fromString(required(members == null ? null
@@ -227,10 +235,15 @@ public final class PopulationBehaviourRepository {
                             PopulationPatrolGroup.MAX_WAYPOINTS, "waypoint-count");
                     if (waypointCount < 2) throw new IllegalArgumentException("Patrol requires at least two waypoints.");
                     ConfigurationSection route = entry.getConfigurationSection("route");
+                    if ((route == null ? 0 : route.getKeys(false).size()) != waypointCount) {
+                        throw new IllegalArgumentException("Patrol waypoint count does not match its entries.");
+                    }
                     List<PopulationPatrolGroup.Waypoint> waypoints = new ArrayList<>();
                     for (int i = 0; i < waypointCount; i++) {
                         ConfigurationSection point = route == null ? null : route.getConfigurationSection(Integer.toString(i));
-                        if (point == null) throw new IllegalArgumentException("Missing route waypoint " + i);
+                        if (point == null || !point.contains("x") || !point.contains("y") || !point.contains("z")) {
+                            throw new IllegalArgumentException("Missing route waypoint coordinates " + i);
+                        }
                         waypoints.add(new PopulationPatrolGroup.Waypoint(
                                 required(point.getString("world"), "route.world"),
                                 point.getInt("x"), point.getInt("y"), point.getInt("z")));
