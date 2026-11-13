@@ -65,12 +65,16 @@ public final class ServerSetupDurableConfigWriter {
             ServerSetupConfigCapture.Capture<ServerSetupSnapshot> originalCapture,
             ServerSetupFinalExecutionGate.Result finalGate,
             ServerSetupConfigurationWriter.PreparedWrite prepared,
+            ServerSetupConfigBackupStore backupStore,
+            Path verifiedBackupFile,
             byte[] serializedCandidate,
             SnapshotParser parser,
             long nowEpochMillis) throws IOException {
         Objects.requireNonNull(originalCapture, "originalCapture");
         Objects.requireNonNull(finalGate, "finalGate");
         Objects.requireNonNull(prepared, "prepared");
+        Objects.requireNonNull(backupStore, "backupStore");
+        Objects.requireNonNull(verifiedBackupFile, "verifiedBackupFile");
         Objects.requireNonNull(serializedCandidate, "serializedCandidate");
         Objects.requireNonNull(parser, "parser");
         if (nowEpochMillis <= 0) throw new IllegalArgumentException("Save time must be positive");
@@ -85,6 +89,14 @@ public final class ServerSetupDurableConfigWriter {
                 || !finalGate.sourceSha256().equals(originalCapture.sourceSha256())
                 || !originalCapture.snapshotSha256().equals(finalGate.snapshotFingerprint())) {
             throw new IOException("Final execution gate evidence does not match the prepared setup write");
+        }
+        ServerSetupConfigBackupStore.Backup verifiedBackup = backupStore.readVerified(verifiedBackupFile);
+        if (!verifiedBackup.sourceFileName().equals(originalCapture.sourcePath().getFileName().toString())
+                || !verifiedBackup.sha256().equals(originalCapture.sourceSha256())
+                || !MessageDigest.isEqual(verifiedBackup.content(), originalCapture.sourceBytes())
+                || !verifiedBackupFile.getFileName().toString().equals(finalGate.backupFileName())
+                || !verifiedBackup.sha256().equals(finalGate.backupSha256())) {
+            throw new IOException("Verified backup no longer matches the exact approved original configuration");
         }
         if (nowEpochMillis < prepared.preparedAtEpochMillis()
                 || nowEpochMillis - prepared.preparedAtEpochMillis()
