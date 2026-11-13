@@ -109,8 +109,8 @@ public final class CommunityStore {
             Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
-        }
+                throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
+            }
     }
 
     private static YamlConfiguration loadFile(Path path) throws IOException {
@@ -188,7 +188,7 @@ public final class CommunityStore {
                 Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, primary, StandardCopyOption.REPLACE_EXISTING);
+                throw new IOException("Atomic replacement is unavailable; refusing a non-atomic persistence operation.", unsupported);
             }
         } finally {
             Files.deleteIfExists(temporary);
