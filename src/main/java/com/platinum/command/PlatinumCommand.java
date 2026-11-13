@@ -266,6 +266,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(LEGACY_YELLOW + "/platinum companions stable <instance-uuid>");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions rename <instance-uuid> <name>");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions release <instance-uuid> confirm");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions stance <instance-uuid> follow|stay|defend");
             return;
         }
         if ("roster".equals(action)) {
@@ -315,6 +316,23 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 String name = String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length));
                 player.sendMessage(adventure.renameCompanion(player, instanceId, name)
                         ? LEGACY_GREEN + "Companion renamed." : LEGACY_RED + "The companion could not be renamed.");
+            }
+
+            case "stance" -> {
+                if (args.length != 4) {
+                    player.sendMessage(LEGACY_YELLOW + "Usage: /platinum companions stance <instance-uuid> follow|stay|defend");
+                    return;
+                }
+                CompanionStance stance;
+                try {
+                    stance = CompanionStance.valueOf(args[3].toUpperCase(java.util.Locale.ROOT));
+                } catch (IllegalArgumentException invalid) {
+                    player.sendMessage(LEGACY_RED + "Choose follow, stay or defend.");
+                    return;
+                }
+                player.sendMessage(adventure.setCompanionStance(player, instanceId, stance)
+                        ? LEGACY_GREEN + "Companion stance set to " + stance.name().toLowerCase(java.util.Locale.ROOT) + "."
+                        : LEGACY_RED + "That companion's stance could not be changed.");
             }
             case "release" -> {
                 if (args.length != 4 || !"confirm".equalsIgnoreCase(args[3])) {
