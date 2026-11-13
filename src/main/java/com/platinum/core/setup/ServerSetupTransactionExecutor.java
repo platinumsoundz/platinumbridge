@@ -70,6 +70,10 @@ public final class ServerSetupTransactionExecutor {
             refuseUnreconciledJournal();
 
             original = capture(configFile);
+            if (requiresConfiguredSpawn(original.snapshot())
+                    && !isConfiguredSpawnSafe(original.snapshot())) {
+                return Result.failed("The existing configured spawn destination is not currently safe; rollback could not be guaranteed.", null, false);
+            }
             // Refuse before the write boundary if the existing audit history is unreadable.
             audit.load();
             ServerSetupApprovalSet approvalSet = approvals.load();
@@ -81,6 +85,10 @@ public final class ServerSetupTransactionExecutor {
                         + String.join("; ", preparation.blockers()), null, false);
             }
             ServerSetupConfigurationWriter.PreparedWrite prepared = preparation.preparedWrite();
+            if (requiresConfiguredSpawn(prepared.expectedResultSnapshot())
+                    && !isConfiguredSpawnSafe(prepared.expectedResultSnapshot())) {
+                return Result.failed("The proposed spawn destination is not loaded and safe in the live world; no configuration was written.", null, false);
+            }
             candidateBytes = ServerSetupYamlCodec.serializePreparedCandidate(
                     original.sourceBytes(), prepared, now);
             candidateSha = sha256(candidateBytes);
@@ -160,7 +168,7 @@ public final class ServerSetupTransactionExecutor {
                                 throw new IllegalStateException("Settings-safe setup reload or runtime snapshot verification failed");
                             }
                         },
-                        () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+                        () -> readRuntimeSnapshot(prepared.expectedResultSnapshot()));
             } catch (RuntimeException | LinkageError verificationFailure) {
                 verification = new ServerSetupPostSaveVerifier.VerificationResult(
                         false, false, false, false, true, "", "",
@@ -191,7 +199,7 @@ public final class ServerSetupTransactionExecutor {
                                     throw new IllegalStateException("Original setup settings could not be safely reloaded");
                                 }
                             },
-                            () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+                            () -> readRuntimeSnapshot(originalSnapshot));
 
             if (recovery.fullyRecovered()) {
                 state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
@@ -245,6 +253,32 @@ public final class ServerSetupTransactionExecutor {
         }
         throw new IOException("A previous setup transaction needs manual recovery/audit review before another apply ("
                 + prior.transactionId() + ", " + prior.phase() + ").");
+    }
+
+    private boolean requiresConfiguredSpawn(ServerSetupSnapshot snapshot) {
+        String mode = snapshot.valueOf("core.spawn-village.mode");
+        String respawn = snapshot.valueOf("core.spawn-village.respawn-mode");
+        return com.platinum.core.spawn.SpawnMode.fromConfig(mode).usesConfiguredLocation()
+                || com.platinum.core.spawn.SpawnRespawnMode.fromConfig(respawn).usesConfiguredLocation();
+    }
+
+    private boolean isConfiguredSpawnSafe(ServerSetupSnapshot snapshot) {
+        try {
+            return plugin.getSpawnVillageModule().service().isConfiguredArrivalSafe(snapshot);
+        } catch (RuntimeException | LinkageError unavailable) {
+            return false;
+        }
+    }
+
+    private ServerSetupSnapshot readRuntimeSnapshot(ServerSetupSnapshot expected) {
+        ServerSetupSnapshot runtime = ServerSetupSnapshotReader.capture(plugin.getConfig());
+        if (!runtime.snapshotFingerprint().equals(expected.snapshotFingerprint())) {
+            throw new IllegalStateException("Active runtime setup snapshot differs from the expected transaction state");
+        }
+        if (requiresConfiguredSpawn(expected) && !isConfiguredSpawnSafe(expected)) {
+            throw new IllegalStateException("Configured spawn destination is not safe in the active world");
+        }
+        return runtime;
     }
 
     private ServerSetupConfigCapture.Capture<ServerSetupSnapshot> capture(Path path) throws IOException {
@@ -341,7 +375,7 @@ public final class ServerSetupTransactionExecutor {
                                     throw new IllegalStateException("Original setup settings could not be safely reloaded");
                                 }
                             },
-                            () -> ServerSetupSnapshotReader.capture(plugin.getConfig()));
+                            () -> readRuntimeSnapshot(original.snapshot()));
             if (recovery.fullyRecovered()) {
                 state = advance(state, ServerSetupTransactionCoordinator.Phase.ROLLED_BACK,
                         "Rolled back after journal update failure: " + safeMessage(journalFailure),
