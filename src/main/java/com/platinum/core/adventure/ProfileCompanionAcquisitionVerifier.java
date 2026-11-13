@@ -47,8 +47,11 @@ public final class ProfileCompanionAcquisitionVerifier implements CompanionAcqui
             case EXPLORATION -> reference.matches("[a-z0-9_]{1,48}")
                     && evidence.evidenceId().equals(reference)
                     && owner.longStatistic("adventure.biomes." + reference) == 1L;
-            case RECRUITMENT, RESCUE, EVENT ->
-                    specialEvidence.verify(owner, entry, evidence);
+            case EVENT -> "event_participant".equals(reference)
+                    && evidence.evidenceId().equals(reference)
+                    && (owner.longStatistic("quests.event_participant.completed") == 1L
+                    || owner.longStatistic("challenges.weekly_event.completed") == 1L);
+            case RECRUITMENT, RESCUE -> specialEvidence.verify(owner, entry, evidence);
             case MARKETPLACE -> false;
         };
     }
