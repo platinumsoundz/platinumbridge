@@ -20,6 +20,8 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationMannequinMovementAdapter movementAdapter;
     private PopulationNpcLifeDirectory lifeDirectory;
     private PopulationNpcInventoryDirectory inventoryDirectory;
+    private PopulationRuntimeLimits runtimeLimits;
+    private PopulationTickBudget tickBudget;
 
     @Override
     public String id() {
@@ -59,6 +61,10 @@ public final class PopulationModule implements PlatinumModule {
         inventoryDirectory = loadedInventoryDirectory;
         entityAdapter = new MannequinPopulationEntityAdapter(plugin);
         movementAdapter = new PopulationMannequinMovementAdapter();
+        var populationConfig = plugin.getConfig().getConfigurationSection("core.population");
+        if (populationConfig == null) throw new IllegalStateException("core.population configuration is missing.");
+        runtimeLimits = PopulationRuntimeLimits.from(populationConfig);
+        tickBudget = new PopulationTickBudget(runtimeLimits.maximumUpdatesPerTick());
         if (plugin.getConfig().getBoolean("core.population.enabled", false)) {
             context.registerListener(new PopulationNpcDefeatListener(plugin, entityAdapter, lifeDirectory));
         }
@@ -72,6 +78,8 @@ public final class PopulationModule implements PlatinumModule {
         movementAdapter = null;
         lifeDirectory = null;
         inventoryDirectory = null;
+        runtimeLimits = null;
+        tickBudget = null;
     }
 
     public PopulationNpcDirectory directory() {
@@ -91,6 +99,17 @@ public final class PopulationModule implements PlatinumModule {
 
 
 
+
+
+    public PopulationRuntimeLimits runtimeLimits() {
+        if (runtimeLimits == null) throw new IllegalStateException("Population runtime limits are not initialized.");
+        return runtimeLimits;
+    }
+
+    public PopulationTickBudget tickBudget() {
+        if (tickBudget == null) throw new IllegalStateException("Population tick budget is not initialized.");
+        return tickBudget;
+    }
 
     public PopulationNpcInventoryDirectory inventoryDirectory() {
         if (inventoryDirectory == null) {
