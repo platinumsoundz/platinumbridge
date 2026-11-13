@@ -148,7 +148,7 @@ public final class CommunityService implements Listener {
         moderator.sendMessage(Component.text("Warning recorded for "+target.getName()+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean mute(Player moderator,Player target,long minutes,String reason){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+        if(!featureEnabled("community.moderation")
                 ||!canModerate(moderator,"moderator.players.mute")
                 ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(moderator,target)||minutes<1||minutes>10080)return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
@@ -162,7 +162,7 @@ public final class CommunityService implements Listener {
         moderator.sendMessage(Component.text("Chat mute applied to "+target.getName()+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean unmute(Player moderator,String targetName){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+        if(!featureEnabled("community.moderation")
                 ||!canModerate(moderator,"moderator.players.mute")
                 ||targetName==null||targetName.isBlank())return false;
         UUID id=Bukkit.getOfflinePlayer(targetName).getUniqueId();YamlConfiguration y=moderationCopy();
@@ -173,7 +173,7 @@ public final class CommunityService implements Listener {
         audit(moderator,"moderation.unmute",id.toString(),"SUCCESS","");moderator.sendMessage(Component.text("Chat mute removed for "+targetName+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean kick(Player moderator,Player target,String reason){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+        if(!featureEnabled("community.moderation")
                 ||!canModerate(moderator,"moderator.players.kick")
                 ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(moderator,target))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
@@ -184,7 +184,7 @@ public final class CommunityService implements Listener {
         moderator.sendMessage(Component.text("Kick recorded for "+target.getName()+".", NamedTextColor.GREEN));return true;
     }
     public synchronized boolean tempBan(Player moderator,String targetName,long hours,String reason){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+        if(!featureEnabled("community.moderation")
                 ||!canModerate(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank()||hours<1||hours>720
                 ||targetName.equalsIgnoreCase(moderator.getName()))return false;
@@ -226,7 +226,7 @@ public final class CommunityService implements Listener {
     }
 
     public synchronized boolean unban(Player moderator,String targetName){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+        if(!featureEnabled("community.moderation")
                 ||!canModerate(moderator,"moderator.players.tempban")
                 ||targetName==null||targetName.isBlank())return false;
         var offline=Bukkit.getOfflinePlayer(targetName);UUID id=offline.getUniqueId();
@@ -253,12 +253,12 @@ public final class CommunityService implements Listener {
     }
 
     public synchronized int moderationHistoryCount(Player viewer){
-        if(!canViewModerationHistory(viewer)||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return 0;
+        if(!canViewModerationHistory(viewer)||!featureEnabled("community.moderation"))return 0;
         return moderationCopy().getMapList("actions").size();
     }
 
     public synchronized List<ModerationEntry> moderationHistory(Player viewer,int offset,int limit){
-        if(!canViewModerationHistory(viewer)||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return List.of();
+        if(!canViewModerationHistory(viewer)||!featureEnabled("community.moderation"))return List.of();
         List<Map<?,?>> rows=moderationCopy().getMapList("actions");List<ModerationEntry> result=new ArrayList<>();
         int safeLimit=Math.max(1,Math.min(100,limit));
         int safeOffset=Math.max(0,offset);
@@ -278,7 +278,7 @@ public final class CommunityService implements Listener {
         return moderator!=null&&target!=null&&!moderator.getUniqueId().equals(target.getUniqueId())&&!protectedStaffTarget(moderator,target);
     }
     public boolean beginModeration(Player moderator,UUID targetId,String action,long duration){
-        if(moderator==null||targetId==null||!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return false;
+        if(moderator==null||targetId==null||!featureEnabled("community.moderation"))return false;
         Player target=Bukkit.getPlayer(targetId);if(!eligibleModerationTarget(moderator,target))return false;
         String capability=switch(action==null?"":action.toLowerCase(java.util.Locale.ROOT)){
             case "warn"->"moderator.players.warn";case "mute"->"moderator.players.mute";
@@ -295,7 +295,7 @@ public final class CommunityService implements Listener {
     }
 
     public boolean isMuted(UUID player){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true))return false;
+        if(!featureEnabled("community.moderation"))return false;
         Long until=activeMutes.get(player);if(until==null)return false;
         if(until>System.currentTimeMillis())return true;
         activeMutes.remove(player,until);return false;
@@ -510,7 +510,7 @@ public final class CommunityService implements Listener {
         return save(y,owner,"community.guild.rank",target.toString());
     }
     public synchronized boolean awardGuildXp(Player member,long amount){
-        if(amount<=0||!plugin.getConfig().getBoolean("core.community.enabled",true))return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
+        if(amount<=0||!featureEnabled("community.core"))return false;UUID id=guildId(member.getUniqueId());if(id==null)return false;
         YamlConfiguration y=copy();String path="guilds."+id;long xp=Math.max(0,y.getLong(path+".xp",0));
         long next=GuildProgression.addXp(xp,amount);
         int newLevel=GuildProgression.levelFor(next);
@@ -532,7 +532,7 @@ public final class CommunityService implements Listener {
     public synchronized boolean submitReport(Player reporter,UUID target,String reason){
         if(reporter==null)return false;
         String cleanReason=reason==null?"":plainText(reason).replaceAll("[\\p{Cntrl}]"," ").trim();
-        if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)||target==null
+        if(!featureEnabled("community.reports")||target==null
                 ||reporter.getUniqueId().equals(target)||cleanReason.length()<10||cleanReason.length()>300)return false;
         YamlConfiguration y=copy();
         long now=System.currentTimeMillis();
@@ -723,7 +723,7 @@ public final class CommunityService implements Listener {
     }
 
     public synchronized boolean sendMail(Player actor,UUID recipient,String subject,String body){
-        if(!plugin.getConfig().getBoolean("core.community.enabled",true)||actor==null||recipient==null
+        if(!featureEnabled("community.core")||actor==null||recipient==null
                 ||actor.getUniqueId().equals(recipient)||subject==null||body==null)return false;
         String cleanSubject=plainText(subject).replaceAll("[\\p{Cntrl}]"," ").trim();
         String cleanBody=plainText(body).replaceAll("[\\p{Cntrl}]"," ").trim();
