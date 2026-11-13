@@ -143,7 +143,8 @@ The player-facing menu now opens directly on the Player category and uses a cons
 - Jobs & Professions is now directly available from the Progression tab.
 - Slot 49 closes the menu; it no longer sends players back through another root screen.
 - Category pages no longer use grey stained glass as decorative top/bottom borders.
-- Disabled or unavailable entries are left empty and cannot be clicked.
+- Disabled or unavailable entries are left empty; empty slots are ignored by the click handler.
+- Explicit grey stained-glass future-feature markers are also inert and cannot be clicked.
 - Grey stained glass is reserved for explicitly identified future-feature placeholders; it is not used as generic filler or as the visual for a temporarily unavailable module.
 - Existing feature pages, shop/sell flows, confirmations, and their service-level permission checks are retained. The sell inventory interaction path is unchanged.
 
