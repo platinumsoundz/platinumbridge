@@ -3,13 +3,21 @@
 **Version:** V2  
 **Approved direction:** 2026-11-12  
 **Active branch:** work/batch-14-and-source-backlog-2026-11-12  
-**Planning status:** V2-00 documentation baseline completed. V2-01 static source audit consolidated; runtime acceptance remains open. Phase 1 V2-02A feature-registry foundation implemented on 2026-11-12; CI verification pending.
+**Planning status:** Original Server Setup/source-only backlog B1–B39 is complete in source (2026-11-13). V2-00 documentation baseline completed. V2-01 static source audit Parts 1–9 consolidated; row-level feature reconciliation and runtime acceptance remain open. V2-02A/B/C1 and later V2-03–07 slices are partially implemented in source; verification remains separate.
 
 ## How to use this plan
 
 This plan adds a new universal-platform delivery structure without rewriting or renumbering historical batches 0–19. Existing batch records remain historical evidence. The V2 work packages below are the forward roadmap after the current source-only backlog and the first consolidated verification gate.
 
 A batch may be split when it becomes too large to review or test safely. A batch may be combined with a neighbour only when dependencies and acceptance tests remain coherent. Do not start a dependent gameplay feature before its shared foundation is ready.
+
+## Post-setup checkpoint — 2026-11-13
+
+The original Server Setup/source-hardening sequence (B1–B39) has reached 39/39 source batches. This is a separate historical workstream and does not complete the universal gameplay platform. The next feature-upgrade work follows the already Owner-approved V2 roadmap, not a duplicate replacement plan.
+
+See [Post-setup V2 upgrade roadmap and batch rebaseline](PLATINUMBRIDGE_V2_POST_SETUP_UPGRADE_ROADMAP_2026-11-13.md) for the refreshed phase status, next sub-batches and preserved constraints. The immediate next planning batch is **V2-02C2 — Server-profile preset model and read-only preset preview**.
+
+No build, Gradle task, JUnit test, CI job, Paper runtime, Java/Bedrock client test, merge, release, deployment or MineKeep/live-server action was performed as part of this checkpoint.
 
 ## Phase 0 — V2 scope reconciliation and current-source baseline
 
@@ -321,13 +329,15 @@ Every batch must document:
 - Build/test execution, disposable Paper testing, JAR publication, merge, MineKeep deployment and live data changes each require their own explicit gate.
 - Keep the current user instruction to continue documentation and planning on the active branch; do not run builds or tests unless separately authorised.
 
-## Immediate forward sequence
+## Immediate forward sequence — after the original B1–B39 source backlog
 
-1. V2-00 documentation and scope baseline.
-2. V2-01 source-to-feature audit and feature register.
-3. Reconcile the existing P0 source backlog and historical batches without losing evidence.
-4. Once the Owner authorises the next source phase, proceed with V2-02 through V2-04 before expanding gameplay verticals.
-5. Keep the V2 roadmap expandable; new ideas enter the register with dependencies and acceptance criteria rather than being improvised as isolated code.
+1. Preserve B1–B39 as complete source history; keep their build/test/runtime verification separate.
+2. Reconcile the V2 Feature Register against the consolidated V2-01 Parts 1–9 evidence without promoting source-only work to verified.
+3. Continue Phase 1 with V2-02C2 (server-profile preset model and read-only preview), V2-02C3 (module resource ownership), and V2-02D (feature-level adoption).
+4. Complete V2-03D persistence/recovery acceptance design and V2-04E2 configuration lifecycle plus V2-04G action authorization coverage.
+5. Close the remaining V2-05/06/07 player journey, UI/accessibility and setup-wizard slices.
+6. Only then expand the gameplay verticals in V2-08 through V2-27 in dependency order.
+7. Keep every new idea in the V2 Feature Register with dependencies, owner scope, acceptance criteria and evidence; do not improvise isolated systems.
 
 
 
