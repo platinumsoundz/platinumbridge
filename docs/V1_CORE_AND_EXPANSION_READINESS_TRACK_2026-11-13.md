@@ -123,7 +123,7 @@ The matrix makes the important limitations explicit: cross-store exactly-once is
 
 ### CORE-06 — permissions and capabilities
 
-Central capability IDs now cover tombstone recovery review, VIP Ender Chest, World Atlas, the seven Living Population base permission nodes and all 29 built-in friendly-NPC action permissions. Grave/population command gates, VIP/Atlas menu gates and the NPC interaction menu use the capability service; unknown action permissions fail closed. Tests for dedicated permission mapping and isolation were authored but not run. Remaining work is a cross-reference of other command roots, menus, module listeners and third-party protection adapters.
+**Historical partial audit — superseded by the CORE-06 cross-reference below.** The full current command/menu/NPC/property capability inventory and descriptor coverage status are recorded in the detailed CORE-06 section and its companion document.
 
 ### CORE-06 — permission and capability cross-reference
 
@@ -133,7 +133,7 @@ Reviewed routes include `/platinum` staff subcommands, `/menu`, `/population`, `
 
 ### CORE-07 — configuration
 
-Existing `AtomicConfigStore` validates YAML, preserves the previous valid file, bounds size, forces the temporary file and uses atomic replacement where supported. `ConfigSaveTransaction` supports apply/persist/rollback and preserves both original and rollback failures. `ConfigurationEngine` offers read-only previews, refuses general changed-path reloads and limits protected setup reloads to an exact allowlist plus expected snapshot fingerprint. Existing tests have not been run.
+**Historical configuration foundation note — superseded by the CORE-07 policy below.** AtomicConfigStore now fails closed when atomic replacement is unavailable, and ConfigurationEngine routes saves through validated atomic storage. The current transaction/restart contract is recorded in the companion CORE-07 document.
 
 ### CORE-07 — configuration transaction policy
 
@@ -143,7 +143,7 @@ This pass removed the non-atomic fallback from `AtomicConfigStore` and routed `C
 
 ### CORE-08 — menu/inventory safety
 
-The main menu uses a holder/page model and stable PDC keys. Its access item is protected against dropping, hand swaps, clicks and storage; drag handling preserves the sell-preview workflow while blocking other top-inventory mutation. Tombstone inventory clicks/drags are blocked. Accessibility, localization and broader UI acceptance remain open.
+The main menu uses a holder/page model and stable PDC keys. Its access item is protected against dropping, hand swaps, clicks and storage; drag handling preserves the sell-preview workflow while blocking other top-inventory mutation. Tombstone inventory clicks/drags are blocked. Accessibility and localization foundations are now documented in the detailed CORE-08 section below; full translation/client acceptance remains pending.
 
 ### CORE-08 — UI, accessibility and localization
 
@@ -153,7 +153,7 @@ Added bounded locale catalogue loading with English fallback and safe placeholde
 
 ### CORE-09 — server-profile preview
 
-Existing preview-only profiles cover Survival, RPG, Town & Community, Minigames and Custom. The plan builder accepts explicit proposals against a captured snapshot; plans are immutable and fingerprinted. Individual owner approvals are bound to the exact plan/snapshot and expire after 15 minutes; readiness rechecks current values and spawn constraints. No profile selection applies changes.
+**Initial CORE-09 snapshot — expanded and superseded by the detailed setup preview/approval section below.** The current profile-label limitation, explicit spawn/respawn allowlist, per-setting approvals and durable recovery workflow are documented in the companion CORE-09 report.
 
 ### CORE-09 — server setup preview and approval
 
@@ -179,7 +179,7 @@ Java client acceptance remains unverified. Bedrock identity safely resolves to `
 
 ### CORE-10–CORE-12
 
-Player onboarding/import-export and reversible first-run recovery remain open. Platinum API v1 and content-definition foundations exist, but extension compatibility acceptance remains open. Release evidence and the supported Paper/Java plus Java/Bedrock capability matrix remain open.
+**Historical CORE-10–CORE-12 baseline — superseded by the detailed closeouts above.** CORE-10 now includes optional onboarding and same-UUID profile transfer; CORE-11 documents and hardens the API/content contract; CORE-12 records the Paper/Java target and unverified release/client gates. None of these source closeouts constitutes runtime or release verification.
 
 ## 7. Full V2 catalogue — preserved, not reduced
 
@@ -226,7 +226,7 @@ The [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) document co
 - The master-only file differences are the separate `core/tombstone` persistence/journal/placement/marker foundation and its progress note. The active branch already has the integrated player-facing `TombstoneService` (death capture, menus, item claims, commands, owner/public timing, permanent retention and manual-review locks), so the separate foundation must not be wholesale copied or registered as a duplicate service.
 - The master-only foundation did reveal two concrete hardening gaps in the integrated service. Both have now been selectively addressed on this branch: malformed marker PDC values remain protected based on marker-key presence, and tombstone file replacement now fails closed if an atomic move is unsupported instead of falling back to a non-atomic replacement.
 - The active service still differs in architecture and limits from the unused foundation (per-record files, 2,000-record cap, 45-stack capture bound, 2 MiB per-file bound). Do not increase limits or replace storage format without a separate migration/compatibility design. Existing tombstone data must remain readable.
-- The feature branch's `CORE-04` feature registry/readiness foundation is already present and reviewed. Do not repeat CORE-04 implementation. The focused branch/source cleanup audit is now closed at source/documentation level. The next broad readiness slice is CORE-05 store-by-store persistence/recovery reconciliation; its audit-log hardening is already present, so continue from the outstanding cross-store recovery matrix rather than repeating audit-log implementation.
+- The feature branch's `CORE-04` feature registry/readiness foundation is already present and reviewed. Do not repeat CORE-04 implementation. The focused branch/source cleanup audit is now closed at source/documentation level. CORE-05 through CORE-12 have since been completed at source/documentation level; the detailed sections above record each slice and its remaining verification boundary.
 - No merge, branch deletion/rename, build, test, CI, deployment, release, server or player/world-data operation was performed. Source changes are unverified.
 
 
@@ -238,4 +238,4 @@ The [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) document co
 - Corrected the stale roadmap, closeout handover, feature-register, archive-review and release-readiness branch statements. Historical reports are retained and explicitly superseded rather than rewritten as if they had always described the current branch.
 - Existing source feature families including Equipment Mastery, tree felling, safe vein mining, Woodcutter and Forager remain in the active-source reconciliation register; no archive candidate was deleted.
 - No merge, branch rename/deletion, new branch, build, test, CI, deployment, server operation or player/world-data change was performed.
-- **Audit outcome:** no additional master-only gameplay system was found that needs porting before proceeding. The next source-only task is the remaining CORE-05 cross-store persistence/recovery matrix. Runtime verification remains deferred.
+- **Audit outcome:** no additional master-only gameplay system was found that needs porting before proceeding. CORE-05 through CORE-12 source/documentation work is now closed. Runtime verification remains deferred until separately authorised by the Owner.
