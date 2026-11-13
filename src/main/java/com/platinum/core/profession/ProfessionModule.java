@@ -242,8 +242,12 @@ public final class ProfessionModule implements PlatinumModule {
         public void onBlockBreak(BlockBreakEvent event) {
             Material type = event.getBlock().getType();
             if (isOre(type)) award(event.getPlayer(), "miner", reward("miner", 2L), null);
-            else if (Tag.LOGS.isTagged(type) || Tag.LEAVES.isTagged(type)) {
-                award(event.getPlayer(), "forager", reward("forager", 1L), null);
+            else if (Tag.LOGS.isTagged(type) || type.name().endsWith("_LOG")
+                    || type.name().endsWith("_WOOD") || type.name().endsWith("_STEM")
+                    || type.name().endsWith("_HYPHAE")) {
+                award(event.getPlayer(), "woodcutter", reward("woodcutter", 2L), "foraging");
+            } else if (Tag.LEAVES.isTagged(type)) {
+                award(event.getPlayer(), "forager", reward("forager", 1L), "foraging");
             } else if (matureCrop(event.getBlock())) {
                 award(event.getPlayer(), "farmer", reward("farmer", 2L), null);
             }
