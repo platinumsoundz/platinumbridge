@@ -10,11 +10,14 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -405,7 +408,12 @@ public final class PlayerProfileStore {
             throw new IOException("Refusing to replace an unsafe profile primary without a safe backup: " + target);
         }
         try {
-            Files.write(temporary, serializedBytes);
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                ByteBuffer buffer = ByteBuffer.wrap(serializedBytes);
+                while (buffer.hasRemaining()) channel.write(buffer);
+                channel.force(true);
+            }
             if (Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     && (!Files.isRegularFile(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                     || Files.isSymbolicLink(backup))) {
