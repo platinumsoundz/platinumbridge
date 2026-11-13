@@ -13,7 +13,7 @@ public final class ElementalDamageModifier implements CombatModifier {
 
     @Override
     public double modify(CombatContext context, double currentDamage) {
-        if (!plugin.getConfig().getBoolean("core.combat.elemental-affinities.enabled", true)) return currentDamage;
+        if (!featureEnabled("combat.elemental-affinities")) return currentDamage;
         String affinity = switch (context.cause()) {
             case FIRE, FIRE_TICK, LAVA, HOT_FLOOR -> "fire";
             case FREEZE -> "ice";
@@ -34,4 +34,9 @@ public final class ElementalDamageModifier implements CombatModifier {
         }
         return currentDamage * multiplier;
     }
+    private boolean featureEnabled(String featureId) {
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
