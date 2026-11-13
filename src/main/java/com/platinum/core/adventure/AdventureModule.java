@@ -70,6 +70,7 @@ public final class AdventureModule implements PlatinumModule, Listener {
         context.registerListener(this);
         nextActivityAt = System.currentTimeMillis() + activityIntervalMillis();
         context.runTaskTimer(this::tickActivity, 1200L, 1200L);
+        context.runTaskTimer(this::recoverDueCompanions, 100L, 100L);
     }
 
     @Override
@@ -218,7 +219,18 @@ public final class AdventureModule implements PlatinumModule, Listener {
                 UUID instanceId = UUID.fromString(instance);
                 previousRecord = CompanionRoster.findByInstanceId(profile, instanceId).orElse(null);
                 if (previousRecord != null) {
-                    CompanionRoster.setState(profile, instanceId, CompanionRoster.State.DECEASED);
+                    long delaySeconds = clamp(
+                            plugin.getConfig().getLong("core.adventure.pets.recovery-delay-seconds", 60L),
+                            5L, 86_400L);
+                    long recoveryAt = Math.addExact(System.currentTimeMillis(),
+                            Math.multiplyExact(delaySeconds, 1_000L));
+                    Location lastHome = tameable.getLocation();
+                    if (lastHome.getWorld() == null) {
+                        throw new IllegalStateException("Companion death location has no loaded world.");
+                    }
+                    CompanionRoster.markRecoverable(profile, instanceId, recoveryAt,
+                            lastHome.getWorld().getKey().toString(),
+                            lastHome.getBlockX(), lastHome.getBlockY(), lastHome.getBlockZ());
                 } else {
                     plugin.getLogger().warning("Companion death had no matching durable roster record for " + tameable.getUniqueId());
                 }
@@ -226,7 +238,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
             profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
             save(profile);
             Player onlineOwner = plugin.getServer().getPlayer(ownerId);
-            if (onlineOwner != null) onlineOwner.sendMessage(Component.text("One of your registered companions has died. Its record remains in your roster history.", NamedTextColor.RED));
+            if (onlineOwner != null) onlineOwner.sendMessage(Component.text(
+                    "Your companion has been defeated. Its saved record will recover after the configured delay when its home area is safely loaded.",
+                    NamedTextColor.YELLOW));
         } catch (RuntimeException failure) {
             if (profile != null) {
                 if (previousRecord != null) profile.updateContentInstance(previousRecord);
@@ -234,6 +248,105 @@ public final class AdventureModule implements PlatinumModule, Listener {
             }
             plugin.getLogger().warning("Companion death could not update its owner profile; the active roster record was restored in memory: " + failure.getMessage());
         }
+    }
+
+    /**
+     * Recovers defeated companions only for online owners and only at their
+     * saved home anchor when that world/chunk is already loaded and safe.
+     * This loop never requests a chunk load.
+     */
+    private void recoverDueCompanions() {
+        if (!enabled("pets.enabled")) return;
+        long now = System.currentTimeMillis();
+        for (Player owner : plugin.getServer().getOnlinePlayers()) {
+            PlayerProfile profile;
+            try {
+                profile = profile(owner);
+            } catch (RuntimeException unavailable) {
+                continue;
+            }
+            java.util.List<com.platinum.core.content.ContentInstance> due = profile.contentInstances()
+                    .values().stream()
+                    .filter(CompanionRoster::isCompanion)
+                    .filter(instance -> CompanionRoster.State.RECOVERING.name().equalsIgnoreCase(
+                            instance.metadata().getOrDefault(CompanionRoster.STATE, "")))
+                    .filter(instance -> CompanionRoster.recoveryAt(instance) > 0L
+                            && CompanionRoster.recoveryAt(instance) <= now)
+                    .toList();
+            for (com.platinum.core.content.ContentInstance original : due) {
+                recoverCompanionAtHome(owner, profile, original);
+            }
+        }
+    }
+
+    private void recoverCompanionAtHome(Player owner, PlayerProfile profile,
+                                        com.platinum.core.content.ContentInstance original) {
+        Tameable spawned = null;
+        long previousActive = profile.longStatistic("adventure.pets.active");
+        try {
+            String worldKey = original.metadata().get(CompanionRoster.HOME_WORLD);
+            int x = Integer.parseInt(original.metadata().get(CompanionRoster.HOME_X));
+            int y = Integer.parseInt(original.metadata().get(CompanionRoster.HOME_Y));
+            int z = Integer.parseInt(original.metadata().get(CompanionRoster.HOME_Z));
+            org.bukkit.World homeWorld = plugin.getServer().getWorlds().stream()
+                    .filter(world -> world.getKey().toString().equals(worldKey))
+                    .findFirst().orElse(null);
+            if (homeWorld == null) return;
+            Location home = new Location(homeWorld, x + 0.5D, y, z + 0.5D);
+            Location destination = safeCompanionSpawnAt(owner, home);
+            if (destination == null) return;
+
+            EntityType type = EntityType.valueOf(
+                    original.metadata().get(CompanionRoster.ENTITY_TYPE).toUpperCase(Locale.ROOT));
+            Entity entity = destination.getWorld().spawnEntity(destination, type);
+            if (!(entity instanceof Tameable tameable)) {
+                entity.remove();
+                plugin.getLogger().warning("A recovering companion has an unsupported entity type: " + type);
+                return;
+            }
+            spawned = tameable;
+            tameable.setOwner(owner);
+            tameable.setTamed(true);
+            var data = tameable.getPersistentDataContainer();
+            data.set(petKey, PersistentDataType.BYTE, (byte) 1);
+            data.set(petOwnerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
+            data.set(petInstanceKey, PersistentDataType.STRING, original.instanceId().toString());
+            applyCompanionName(tameable, original);
+
+            CompanionRoster.reattach(profile, original.instanceId(), tameable.getUniqueId());
+            profile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(profile));
+            try {
+                save(profile);
+            } catch (RuntimeException failure) {
+                profile.updateContentInstance(original);
+                profile.setLongStatistic("adventure.pets.active", previousActive);
+                tameable.remove();
+                throw failure;
+            }
+            owner.sendMessage(Component.text("Your companion has recovered and returned home.", NamedTextColor.GREEN));
+        } catch (RuntimeException failure) {
+            if (spawned != null && spawned.isValid()) spawned.remove();
+            plugin.getLogger().warning("Companion recovery was deferred safely: " + failure.getMessage());
+        }
+    }
+
+    private Location safeCompanionSpawnAt(Player actor, Location home) {
+        if (actor == null || home == null || home.getWorld() == null) return null;
+        var world = home.getWorld();
+        int baseX = home.getBlockX(), baseY = home.getBlockY(), baseZ = home.getBlockZ();
+        for (int radius = 1; radius <= 3; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    Location candidate = new Location(world, baseX + dx + 0.5D, baseY,
+                            baseZ + dz + 0.5D);
+                    if (!world.isChunkLoaded(candidate.getBlockX() >> 4, candidate.getBlockZ() >> 4)) continue;
+                    if (actor.getWorld().equals(world) && actor.getLocation().distanceSquared(candidate) < 4.0D) continue;
+                    if (safeCompanionLocation(candidate) && maySpawnOwnedEntity(actor, candidate)) return candidate;
+                }
+            }
+        }
+        return null;
     }
 
     @EventHandler(ignoreCancelled = true)
