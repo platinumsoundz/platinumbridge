@@ -14,13 +14,13 @@ class ServerSetupWizardSessionTest {
     @Test
     void wizardRequiresEachStepInOrderAndProducesOnlyACompleteDraft() {
         UUID owner = UUID.randomUUID();
-        var session = ServerSetupWizardSession.start(owner, NOW);
-        assertEquals(ServerSetupWizardSession.Step.PROFILE, session.step());
-        assertFalse(session.isReadyForPreview());
+        var started = ServerSetupWizardSession.start(owner, NOW);
+        assertEquals(ServerSetupWizardSession.Step.PROFILE, started.step());
+        assertFalse(started.isReadyForPreview());
         assertThrows(IllegalStateException.class,
-                () -> session.chooseSpawnMode(SpawnMode.CUSTOM, NOW + 1));
+                () -> started.chooseSpawnMode(SpawnMode.CUSTOM, NOW + 1));
 
-        session = session.chooseProfile(ServerSetupProfile.SURVIVAL, NOW + 1);
+        var session = started.chooseProfile(ServerSetupProfile.SURVIVAL, NOW + 1);
         assertEquals(ServerSetupWizardSession.Step.SPAWN_MODE, session.step());
         session = session.chooseSpawnMode(SpawnMode.CUSTOM, NOW + 2);
         assertEquals(ServerSetupWizardSession.Step.RESPAWN_MODE, session.step());
