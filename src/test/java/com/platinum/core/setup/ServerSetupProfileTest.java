@@ -18,6 +18,16 @@ class ServerSetupProfileTest {
     }
 
     @Test
+    void recognizesOnlySupportedProfileAliases() {
+        assertTrue(ServerSetupProfile.isRecognizedInput("mini-games"));
+        assertTrue(ServerSetupProfile.isRecognizedInput("Town & Community"));
+        assertTrue(ServerSetupProfile.isRecognizedInput("custom"));
+        assertFalse(ServerSetupProfile.isRecognizedInput("survial"));
+        assertFalse(ServerSetupProfile.isRecognizedInput(null));
+        assertFalse(ServerSetupProfile.isRecognizedInput(" "));
+    }
+
+    @Test
     void unknownOrMissingInputFailsBackToNonMutatingCustomProfile() {
         assertEquals(ServerSetupProfile.CUSTOM, ServerSetupProfile.fromInput(null));
         assertEquals(ServerSetupProfile.CUSTOM, ServerSetupProfile.fromInput(""));
