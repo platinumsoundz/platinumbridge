@@ -43,3 +43,8 @@ Use a common vocabulary in documentation and diagnostics, but let each domain ke
 V2-03 source contracts now include typed identity, reusable schema migration, typed transaction identity, selected call-site adoption and documented store-specific recovery boundaries. Shop recovery tests have been authored; Marketplace ledger recovery tests already exist. Full Java25/Paper26.1.2 test execution and service-level fault injection remain verification work.
 
 **V2-03 status:** source design/implementation complete; verification pending. Next: V2-04 shared permissions, events, API and configuration.
+
+
+## V2-03D follow-up (2026-11-13)
+
+The store-specific recovery acceptance matrix is recorded in [V2-03D Store Recovery Acceptance](PLATINUMBRIDGE_V2_03_BATCH_D_STORE_RECOVERY_ACCEPTANCE_2026-11-13.md). Forge refund identity now uses a deterministic typed `forge-refund` TransactionId and has authored source tests. The durable Forge compensation journal and Guild Bank caller-intent receipt remain explicit implementation gaps; no global coordinator is introduced. Tests/build/runtime verification remain pending.
