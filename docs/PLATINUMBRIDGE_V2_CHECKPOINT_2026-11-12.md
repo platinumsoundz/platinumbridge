@@ -1,4 +1,6 @@
-> **Checkpoint supersession — 2026-11-13:** This 2026-11-12 snapshot is retained as historical evidence. The current V1 source closeout, V2 status, branch reconciliation and verification boundary are recorded in [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [Active Work](ACTIVE_WORK.md), [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) and [Release Readiness](RELEASE_READINESS.md). B1–B41 tracked source batches are complete; the next V2 source batch is V2-02C2.\n\n# PlatinumBridge V2 — Checkpoint 2026-11-12
+> **Checkpoint supersession — 2026-11-13:** This 2026-11-12 snapshot is retained as historical evidence. The current V1 source closeout, V2 status, branch reconciliation and verification boundary are recorded in [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [Active Work](ACTIVE_WORK.md), [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) and [Release Readiness](RELEASE_READINESS.md). B1–B41 tracked source batches are complete; the next V2 source batch is V2-01B (feature-row reconciliation); V2-02C2 follows after that gate.
+
+# PlatinumBridge V2 — Checkpoint 2026-11-12
 
 **Version:** V2 — Universal Modular Platform  
 **Repository:** platinumsoundz/PlatinumBridge (private)  
