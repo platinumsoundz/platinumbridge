@@ -418,11 +418,17 @@ public final class TombstoneService implements Listener {
                     }
                     if (signBlock == null) continue;
                     chest.setType(Material.CHEST, false);
+                    boolean chestTagged = false;
                     if (chest.getState() instanceof TileState tile) {
                         tile.getPersistentDataContainer().set(markerKey, PersistentDataType.STRING, record.id.toString());
-                        tile.update(true, false);
+                        chestTagged = tile.update(true, false);
+                    }
+                    if (!chestTagged) {
+                        chest.setType(Material.AIR, false);
+                        continue;
                     }
                     signBlock.setType(Material.OAK_SIGN, false);
+                    boolean signTagged = false;
                     if (signBlock.getState() instanceof Sign sign) {
                         sign.setLine(0, "Tombstone");
                         sign.setLine(1, record.ownerName.length() > 15 ? record.ownerName.substring(0, 15) : record.ownerName);
@@ -431,8 +437,11 @@ public final class TombstoneService implements Listener {
                                 .withZone(java.time.ZoneId.systemDefault())
                                 .format(java.time.Instant.ofEpochMilli(record.createdAt)));
                         sign.getPersistentDataContainer().set(markerKey, PersistentDataType.STRING, record.id.toString());
-                        sign.update(true, false);
+                        signTagged = sign.update(true, false);
                     }
+                    // The chest remains a valid marker if the sign cannot be
+                    // persisted; never leave an untagged sign beside it.
+                    if (!signTagged) signBlock.setType(Material.AIR, false);
                     return;
                 }
             }
