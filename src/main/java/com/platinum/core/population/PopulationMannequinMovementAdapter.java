@@ -53,15 +53,45 @@ public final class PopulationMannequinMovementAdapter {
         dx /= horizontalLength;
         dz /= horizontalLength;
 
+        // Try the direct heading first, then bounded side-step headings. This
+        // provides local obstacle detours without teleporting or pathfinding
+        // through unloaded chunks. The next tick steers back toward the route.
+        double[][] headings = {
+                {dx, dz},
+                {rotateX(dx, dz, Math.toRadians(30.0D)), rotateZ(dx, dz, Math.toRadians(30.0D))},
+                {rotateX(dx, dz, Math.toRadians(-30.0D)), rotateZ(dx, dz, Math.toRadians(-30.0D))},
+                {rotateX(dx, dz, Math.toRadians(60.0D)), rotateZ(dx, dz, Math.toRadians(60.0D))},
+                {rotateX(dx, dz, Math.toRadians(-60.0D)), rotateZ(dx, dz, Math.toRadians(-60.0D))}
+        };
+        Step selected = null;
+        for (double[] heading : headings) {
+            selected = safeStep(entity, current, heading[0], heading[1], regionAllows);
+            if (selected != null) break;
+        }
+        if (selected == null) {
+            preserveVerticalVelocity(entity, 0.0D);
+            return Result.BLOCKED;
+        }
+
+        entity.setImmovable(false);
+        Vector velocity = entity.getVelocity();
+        entity.setVelocity(new Vector(selected.dx() * speed,
+                selected.verticalImpulse() > 0.0D ? selected.verticalImpulse() : velocity.getY(),
+                selected.dz() * speed));
+        return Result.MOVING;
+    }
+
+    private record Step(double dx, double dz, double verticalImpulse) { }
+
+    private static Step safeStep(Mannequin entity, Location current, double dx, double dz,
+                                 Predicate<Location> regionAllows) {
+        World world = current.getWorld();
         double nextX = current.getX() + dx * STEP_AHEAD;
         double nextZ = current.getZ() + dz * STEP_AHEAD;
         int blockX = Location.locToBlock(nextX);
         int blockY = current.getBlockY();
         int blockZ = Location.locToBlock(nextZ);
-        if (!world.isChunkLoaded(blockX >> 4, blockZ >> 4)) {
-            preserveVerticalVelocity(entity, 0.0D);
-            return Result.UNSAFE;
-        }
+        if (!world.isChunkLoaded(blockX >> 4, blockZ >> 4)) return null;
 
         Location next = new Location(world, nextX, blockY, nextZ);
         boolean regionAllowed;
@@ -70,40 +100,31 @@ public final class PopulationMannequinMovementAdapter {
         } catch (RuntimeException unavailable) {
             regionAllowed = false;
         }
-        if (!world.getWorldBorder().isInside(next) || !regionAllowed) {
-            preserveVerticalVelocity(entity, 0.0D);
-            return Result.UNSAFE;
-        }
+        if (!world.getWorldBorder().isInside(next) || !regionAllowed) return null;
 
         Block feet = world.getBlockAt(blockX, blockY, blockZ);
         Block head = world.getBlockAt(blockX, blockY + 1, blockZ);
         Block aboveHead = world.getBlockAt(blockX, blockY + 2, blockZ);
         Block floor = world.getBlockAt(blockX, blockY - 1, blockZ);
-
-        if (!floor.getType().isSolid() || floor.isLiquid()) {
-            preserveVerticalVelocity(entity, 0.0D);
-            return Result.BLOCKED;
-        }
+        if (!floor.getType().isSolid() || floor.isLiquid()) return null;
 
         double verticalImpulse = 0.0D;
         if (!feet.isPassable() || feet.isLiquid()) {
             if (!entity.isOnGround() || !head.isPassable() || head.isLiquid()
-                    || !aboveHead.isPassable() || aboveHead.isLiquid()) {
-                preserveVerticalVelocity(entity, 0.0D);
-                return Result.BLOCKED;
-            }
+                    || !aboveHead.isPassable() || aboveHead.isLiquid()) return null;
             verticalImpulse = JUMP_VELOCITY;
         } else if (!head.isPassable() || head.isLiquid()) {
-            preserveVerticalVelocity(entity, 0.0D);
-            return Result.BLOCKED;
+            return null;
         }
+        return new Step(dx, dz, verticalImpulse);
+    }
 
-        entity.setImmovable(false);
-        Vector velocity = entity.getVelocity();
-        entity.setVelocity(new Vector(dx * speed,
-                verticalImpulse > 0.0D ? verticalImpulse : velocity.getY(),
-                dz * speed));
-        return Result.MOVING;
+    private static double rotateX(double x, double z, double angle) {
+        return x * Math.cos(angle) - z * Math.sin(angle);
+    }
+
+    private static double rotateZ(double x, double z, double angle) {
+        return x * Math.sin(angle) + z * Math.cos(angle);
     }
 
     public void stop(Mannequin entity) {
