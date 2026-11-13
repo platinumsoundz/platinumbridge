@@ -248,7 +248,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MOVEMENT -> { if (slot == 26) openMain(player); }
             case RPG_SYSTEMS -> handleRpgSystemsClick(player, slot);
             case RPG_SYSTEMS_COMBAT -> handleRpgCombatSettingsClick(player, slot);
-            case HANDBOOK -> { if(slot==26)openMain(player); }
+            case HANDBOOK -> { if(slot==26)openUtilitiesCategory(player); }
             case QUESTS -> handleQuestClick(player, slot);
             case ACHIEVEMENTS -> { if(slot==22)openTitles(player); else if(slot==26)openQuestBoard(player); }
             case TITLES -> handleTitlesClick(player,slot);
@@ -276,13 +276,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case DIAGNOSTICS -> handleDiagnosticsClick(player, holder.pageIndex, holder.payload, slot);
             case DIAGNOSTIC_DETAIL -> handleDiagnosticDetailClick(player, holder.pageIndex, holder.payload, slot);
             case PROFILE -> {
-                if (slot == 12) openSleeves(player);
-                else if (slot == 14) openProgress(player, true);
-                else if (slot == 10) openCharacterBuild(player);
-                else if (slot == 16) { if (moduleEnabled("skills")) openSkills(player, true); else unavailable(player, "Skills are currently unavailable."); }
-                else if (slot == 18) openLeaderboards(player, 0);
-                else if (slot == 26) openProfileSettings(player);
-                else if (slot == BACK_SLOT) openMain(player);
+                if (slot == 26) openProfileSettings(player);
+                else if (slot == BACK_SLOT) openPlayerCategory(player);
             }
             case PROFILE_SETTINGS -> handleProfileSettingsClick(player, slot);
             case LEADERBOARDS -> handleLeaderboardsClick(player, holder.pageIndex, slot);
@@ -2438,7 +2433,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Track the nearest hostile mob with a personal boss bar.",
                 "Includes rank, level and current health.",
                 "This setting affects only your own display."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
+        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         player.openInventory(inventory);
     }
 
@@ -2539,19 +2534,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Owned content definitions: " + profile.ownedContent().size(),
                 "Unique owned content instances: " + profile.contentInstances().size(),
                 "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None")));
-        inventory.setItem(10, button(moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_DYE,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Character Build", "Skill tree, specialisation and derived attributes."));
-        inventory.setItem(12, button(Material.PAPER, legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Loadout",
-                "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None"),
-                "Select to view your Sleeve collection."));
-        inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, legacy(NamedTextColor.GOLD, "") + "Progression",
-                "View your Platinum level and overall XP."));
-        inventory.setItem(16, button(moduleEnabled("skills") ? Material.ENCHANTED_BOOK : Material.GRAY_DYE,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Skills" + (moduleEnabled("skills") ? "" : " • Unavailable"),
-                "View each skill and its individual progression."));
-        inventory.setItem(18, button(Material.GOLD_INGOT, legacy(NamedTextColor.GOLD, "") + "Leaderboards",
-                "Shared live rankings for Platinum XP, achievements, skills and professions.",
-                "Includes currently loaded players; your privacy choice is respected."));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to PlatinumBridge."));
         inventory.setItem(26, button(Material.COMPARATOR,
                 legacy(NamedTextColor.AQUA, "") + "Profile & Privacy Settings",
@@ -3900,7 +3882,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
         List<String> categories = shop.categories();
-        Inventory inventory = createInventory(MenuPage.SHOP, 0, legacy(NamedTextColor.DARK_GREEN, "") + "Platinum Marketplace", 54);
+        Inventory inventory = createInventory(MenuPage.SHOP, 0, legacy(NamedTextColor.DARK_GREEN, "") + "Server Shop", 54);
         for (int index = 0; index < categories.size() && index < MARKET_CATEGORY_SLOTS.length; index++) {
             String category = categories.get(index);
             inventory.setItem(MARKET_CATEGORY_SLOTS[index], button(
@@ -3913,8 +3895,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(13, button(Material.BARREL, legacy(NamedTextColor.GREEN, "") + "Marketplace Catalogue",
                     "No products are configured yet."));
         }
-        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Back",
-                "Return to PlatinumBridge."));
+        inventory.setItem(MARKET_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back",
+                "Return to Economy & Trading."));
         player.openInventory(inventory);
     }
 
@@ -3948,7 +3930,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void handleShopCategoryClick(Player player, int slot) {
         if (slot == MARKET_BACK_SLOT) {
-            openMain(player);
+            openEconomyCategory(player);
             return;
         }
         var shop = plugin.getShopModule().service();
