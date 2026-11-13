@@ -8,6 +8,8 @@ PlatinumBridge is one standalone Paper plugin JAR with modular internals, intend
 
 ## Current source of truth
 
+0. [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md) — authoritative V1/V2 boundary, current branch state and source/verification status.
+
 0. [V2 Universal Platform Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) and [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) — approved future product scope and forward delivery plan.
 
 1. [Release Readiness](RELEASE_READINESS.md) — current code inventory, confidence labels, blockers and private test-candidate gates.
@@ -23,7 +25,7 @@ If older documents say implementation has not started, use the current branch ev
 
 ## Owner's operating rules
 
-- Continue on `work/batch-14-and-source-backlog-2026-11-12` unless the Owner explicitly changes the branch instruction. Do not create a new branch or merge as part of V2 documentation work.
+- Continue on `work/batch-14-and-source-backlog-2026-11-12` unless the Owner explicitly changes the branch instruction. This closeout had explicit approval for safe historical branch merges; PR #3 and #4 were merged into their historical parent branches. Do not merge the active branch into `master` or perform future merges without explicit approval.
 - GitHub repository is the source of truth; do not require the Owner to clone the project locally.
 - No SSH, shell access, local IDE setup or local clone is required from the Owner for normal code changes.
 - Do not merge to the default branch, create a public release, deploy, install on MineKeep, change live settings, alter live data or remove existing plugins without explicit approval.
@@ -40,12 +42,15 @@ If older documents say implementation has not started, use the current branch ev
 
 ## Current branch and verification
 
-Active branch: `feature/standalone-core`.
+**Current working branch:** `work/batch-14-and-source-backlog-2026-11-12`  
+**Latest source checkpoint before documentation closeout:** `4cd8cdde658d9d41387f0eccfba79786ae9e1603`  
+**Tracked source status:** B1–B41 complete (41/41); V2-08 B21–B41 complete (21/21). This closes the tracked source batches, not every feature in the V2 catalogue.
 
-Batch 0 repository navigation/hygiene, Batch 1 diagnostics safety foundations, Batch 2 player journey/persistence, Batch 3 survival/RPG/environment, Batch 4 durable economy/commerce, and Batch 5 combat/equipment/crafting/gathering/professions source implementation are complete. Focused tests have been added across these batches but have not been executed in a verified build. No packaged JAR, clean Paper boot or player acceptance test has been verified.
+The active source contains 33 module registrations, plus substantial shared foundations. V2-01 Parts 1–9 are consolidated, but feature-row reconciliation remains open and is now the first V2 gate (V2-01B). V2-02C2 follows that audit.
 
-See [Release Readiness](RELEASE_READINESS.md) for the status matrix and next actions.
+No build/test/CI/Paper runtime/Java/Bedrock acceptance was performed during this closeout. The owner-run consolidated verification gate remains open. No live-server change, release or deployment is authorised.
 
+Read [V1 Closeout and V2 Handover](V1_CLOSEOUT_AND_V2_HANDOVER_2026-11-13.md), [Release Readiness](RELEASE_READINESS.md) and [Active Work](ACTIVE_WORK.md) before continuing.
 ## Development order
 
 1. Complete the profile → action → progression/skill → reward → item identity → GUI/HUD → persistence/audit journey.
