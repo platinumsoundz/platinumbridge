@@ -204,7 +204,20 @@ core:
       forager: 0.50
       enchanting: 2.00
       merchant: 1.00
-    # Per-profession daily limits prevent repetitive actions from generating unlimited money.
+    # Per-profession payout cooldowns and daily limits prevent repetitive actions from generating unlimited money.
+    money-cooldowns-ms:
+      blacksmith: 2000
+      engineer: 2000
+      chef: 2000
+      alchemist: 3000
+      hunter: 3000
+      farmer: 2000
+      miner: 2000
+      fisher: 3000
+      explorer: 300000
+      forager: 2000
+      enchanting: 5000
+      merchant: 30000
     money-daily-caps:
       blacksmith: 150.00
       engineer: 125.00
