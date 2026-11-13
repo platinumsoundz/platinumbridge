@@ -3359,7 +3359,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SHOP_BACK_SLOT = 49;
     private static final int SHOP_PAGE_SIZE = SHOP_SLOTS.length;
 
-    private static final int[] MARKET_CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17};
+    private static final int[] MARKET_CATEGORY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 17, 19, 20};
     private static final int[] MARKET_PRODUCT_SLOTS = {
             19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43
@@ -3983,7 +3983,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "blocks" -> Material.GRASS_BLOCK;
             case "food" -> Material.COOKED_BEEF;
             case "ores" -> Material.DIAMOND;
+            case "tools" -> Material.DIAMOND_PICKAXE;
             case "weapons" -> Material.IRON_SWORD;
+            case "armor" -> Material.IRON_CHESTPLATE;
             case "redstone" -> Material.REDSTONE;
             case "misc" -> Material.CHEST;
             case "nether" -> Material.NETHERRACK;
@@ -3997,7 +3999,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "blocks" -> "Blocks & Building";
             case "food" -> "Food & Farming";
             case "ores" -> "Ores & Minerals";
-            case "weapons" -> "Weapons & Tools";
+            case "tools" -> "Tools & Utility";
+            case "weapons" -> "Weapons & Combat";
+            case "armor" -> "Armour & Protection";
             case "redstone" -> "Redstone";
             case "misc" -> "Miscellaneous";
             case "nether" -> "Nether & End";
