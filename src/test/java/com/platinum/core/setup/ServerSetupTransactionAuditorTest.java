@@ -41,6 +41,10 @@ class ServerSetupTransactionAuditorTest {
                 ServerSetupTransactionCoordinator.Phase.PREFLIGHTED, 3_000, "ready", "", "");
         state = ServerSetupTransactionCoordinator.advance(state,
                 ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED, 4_000, "write attempted", "", "");
+        if (terminal == ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED) {
+            return ServerSetupTransactionCoordinator.advance(state, terminal, 5_000,
+                    "exact original bytes remain", "", "");
+        }
         state = ServerSetupTransactionCoordinator.advance(state,
                 ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED, 5_000, "reload attempted", "", "");
         return ServerSetupTransactionCoordinator.advance(state, terminal, 6_000,
@@ -58,6 +62,9 @@ class ServerSetupTransactionAuditorTest {
         assertEquals(ServerSetupAuditStore.Outcome.FAILED,
                 ServerSetupTransactionAuditor.terminalRecord(
                         state(ServerSetupTransactionCoordinator.Phase.FAILED), 7_000).outcome());
+        assertEquals(ServerSetupAuditStore.Outcome.FAILED,
+                ServerSetupTransactionAuditor.terminalRecord(
+                        state(ServerSetupTransactionCoordinator.Phase.WRITE_NOT_APPLIED), 7_000).outcome());
         assertEquals(ServerSetupAuditStore.Outcome.RECOVERY_FAILED,
                 ServerSetupTransactionAuditor.terminalRecord(
                         state(ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED), 7_000).outcome());
