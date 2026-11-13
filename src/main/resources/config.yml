@@ -59,6 +59,8 @@ core:
     # WORLD_SPAWN preserves vanilla world-spawn starts.
     # CUSTOM uses spawn-location below; VILLAGE_HUB uses that same safe point as the hub arrival.
     mode: WORLD_SPAWN
+    # WORLD_DEFAULT preserves bed/anchor respawns; SERVER_SPAWN opts into the configured Platinum arrival point.
+    respawn-mode: WORLD_DEFAULT
     # Leave unset until a dedicated staging world and cuboid have been chosen.
     region:
       world: ""
