@@ -24,6 +24,7 @@ public final class PopulationPatrolMovementCoordinator {
     private final PopulationTickBudget budget;
     private final PopulationRuntimeLimits limits;
     private final Map<UUID, PopulationRouteProgress> progress = new HashMap<>();
+    private int cursor;
 
     public PopulationPatrolMovementCoordinator(
             PopulationNpcDirectory npcs,
@@ -46,8 +47,16 @@ public final class PopulationPatrolMovementCoordinator {
                                                Predicate<Location> regionAllows) {
         Objects.requireNonNull(alreadyLoaded, "alreadyLoaded");
         Objects.requireNonNull(regionAllows, "regionAllows");
+        List<Mannequin> snapshot = alreadyLoaded.stream().filter(Objects::nonNull).toList();
+        if (snapshot.isEmpty()) {
+            cursor = 0;
+            return new PopulationMovementTickResult(0, 0, 0, 0, 0, 0);
+        }
+        int start = Math.floorMod(cursor, snapshot.size());
         int inspected = 0, moving = 0, arrived = 0, blocked = 0, unsafe = 0, skipped = 0;
-        for (Mannequin mannequin : alreadyLoaded) {
+        int visited = 0;
+        for (; visited < snapshot.size(); visited++) {
+            Mannequin mannequin = snapshot.get((start + visited) % snapshot.size());
             if (mannequin == null || !mannequin.isValid() || !entities.isPopulationNpc(mannequin)) continue;
             UUID npcId = entities.identityId(mannequin).orElse(null);
             if (npcId == null) {
@@ -123,6 +132,7 @@ public final class PopulationPatrolMovementCoordinator {
         if (progress.size() > PopulationNpcRepository.MAX_NPCS) {
             progress.keySet().removeIf(id -> npcs.find(id).isEmpty());
         }
+        cursor = (start + Math.max(1, visited)) % snapshot.size();
         return new PopulationMovementTickResult(inspected, moving, arrived, blocked, unsafe, skipped);
     }
 
@@ -130,5 +140,5 @@ public final class PopulationPatrolMovementCoordinator {
         if (npcId != null) progress.remove(npcId);
     }
 
-    public void clear() { progress.clear(); }
+    public void clear() { progress.clear(); cursor = 0; }
 }
