@@ -4,8 +4,13 @@ import org.bukkit.entity.Player;
 import java.util.Map;
 
 /**
- * Interface to be implemented by bridge classes that provide rewards
- * to be processed by the RewardsManager.
+ * Legacy reward hook retained for existing integrations.
+ *
+ * <p>New integrations should prefer the versioned, read-only {@link PlatinumApi}
+ * for discovery and capability checks. This callback may perform side effects;
+ * callers should treat the context map as read-only. Implementations should
+ * override {@link #providerId()} with a stable identifier rather than relying
+ * on the default Java class name.</p>
  */
 public interface RewardProvider {
 
