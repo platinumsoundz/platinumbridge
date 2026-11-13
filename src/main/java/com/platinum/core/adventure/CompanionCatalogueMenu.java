@@ -69,6 +69,18 @@ public final class CompanionCatalogueMenu implements Listener {
                     }
                     openRoster(player, holder.page);
                 }
+                case "defend" -> {
+                    if (rawInstance != null && plugin.getAdventureModule().setCompanionStance(player, parseUuid(rawInstance), CompanionStance.DEFEND)) {
+                        player.sendMessage(Component.text("Your companion will defend you when a hostile mob attacks.", NamedTextColor.GREEN));
+                    }
+                    openOwnedDetails(player, parseUuid(rawInstance));
+                }
+                case "follow" -> {
+                    if (rawInstance != null && plugin.getAdventureModule().setCompanionStance(player, parseUuid(rawInstance), CompanionStance.FOLLOW)) {
+                        player.sendMessage(Component.text("Your companion is set to follow.", NamedTextColor.GREEN));
+                    }
+                    openOwnedDetails(player, parseUuid(rawInstance));
+                }
                 case "stable" -> {
                     if (rawInstance != null && plugin.getAdventureModule().stableCompanion(player, parseUuid(rawInstance))) {
                         player.sendMessage(Component.text("Companion stabled.", NamedTextColor.GREEN));
@@ -164,6 +176,7 @@ public final class CompanionCatalogueMenu implements Listener {
             meta.displayName(Component.text(name, NamedTextColor.GOLD));
             meta.lore(List.of(
                     Component.text("State: " + summary.state().name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY),
+                    Component.text("Stance: " + summary.stance().name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GRAY),
                     Component.text("Level: " + summary.level() + " | XP: " + summary.experience(), NamedTextColor.GRAY),
                     Component.text("Acquired: " + summary.acquisitionSource(), NamedTextColor.DARK_GRAY),
                     Component.text("Select to inspect and manage", NamedTextColor.YELLOW)));
@@ -202,9 +215,11 @@ public final class CompanionCatalogueMenu implements Listener {
         inventory.setItem(13, profile);
 
         if (summary.state() == CompanionRoster.State.STABLED) {
-            inventory.setItem(11, actionItem(Material.LEAD, "Summon", "summon", instanceId));
+            inventory.setItem(10, actionItem(Material.LEAD, "Summon", "summon", instanceId));
         } else if (summary.state() == CompanionRoster.State.ACTIVE) {
-            inventory.setItem(11, actionItem(Material.CHEST, "Stable", "stable", instanceId));
+            inventory.setItem(10, actionItem(Material.CHEST, "Stable", "stable", instanceId));
+            inventory.setItem(11, actionItem(Material.SHIELD, "Defend Me", "defend", instanceId));
+            inventory.setItem(12, actionItem(Material.LEATHER_BOOTS, "Follow", "follow", instanceId));
         }
         if (CompanionManagementRules.mayRelease(summary.state())) {
             inventory.setItem(15, actionItem(Material.SHEARS, "Release", "release", instanceId));
