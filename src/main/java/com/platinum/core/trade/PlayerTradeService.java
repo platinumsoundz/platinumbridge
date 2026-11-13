@@ -70,8 +70,8 @@ public final class PlayerTradeService implements Listener, AutoCloseable {
         } catch (IOException failure) {
             throw new IllegalStateException("Could not open durable trade escrow ledger.", failure);
         }
-        this.escrowKey = new NamespacedKey(plugin, "trade_escrow_offer");
-        this.deliveryKey = new NamespacedKey(plugin, "trade_delivery_offer");
+        this.escrowKey = com.platinum.core.persistence.PersistentDataKeys.key("trade_escrow_offer");
+        this.deliveryKey = com.platinum.core.persistence.PersistentDataKeys.key("trade_delivery_offer");
     }
 
     public boolean request(Player requester, Player target) {
