@@ -62,7 +62,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Fix confirmed source defects within the authorised scope; add focused tests as source only and mark them unrun.
 - Update the feature register, source evidence map, release readiness and next-batch dependencies.
 
-**Exit:** every catalogue row has a defensible source status and evidence/limitation record; confirmed source defects are fixed or explicitly assigned; no feature is marked complete from a class/config/menu name alone.
+**V2-01B exit:** every catalogue row has a defensible source status and evidence/limitation record; confirmed source defects are fixed or explicitly assigned; no feature is marked complete from a class/config/menu name alone.
 
 **Exit:** no feature is presented as complete without traceable source evidence; all unknowns are explicitly listed.
 
