@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CategoryMenuAvailabilityTest {
     private static final Set<String> ALL_MODULES = Set.of(
-            "character-build", "sleeves", "survival", "skills", "profiles",
+            "character-build", "survival", "skills", "profiles",
             "adventure", "quests", "explorer", "properties", "spawn-village",
             "movement-abilities", "community", "trade", "shop", "economy",
             "marketplace", "forge", "hud", "professions");
@@ -33,7 +33,6 @@ class CategoryMenuAvailabilityTest {
         var state = fullyAvailable();
         assertAll(
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PLAYER, 12, state)),
-                () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PLAYER, 14, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PLAYER, 16, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 10, state)),
                 () -> assertNull(CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PROGRESSION, 12, state)),
@@ -64,8 +63,6 @@ class CategoryMenuAvailabilityTest {
         var state = state(Set.of(), true, null, true, true, true, true);
         assertEquals("Character Build is currently unavailable.",
                 CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PLAYER, 12, state));
-        assertEquals("Sleeve Collection is currently unavailable.",
-                CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PLAYER, 14, state));
         assertEquals("Survival & Health is currently unavailable.",
                 CategoryMenuAvailability.unavailableReason(CategoryMenuAvailability.Category.PLAYER, 16, state));
         assertEquals("Skills are currently unavailable.",
@@ -125,6 +122,8 @@ class CategoryMenuAvailabilityTest {
     void unrelatedSlotsRemainUngatedAndUnknownInputsAreRejected() {
         assertNull(CategoryMenuAvailability.unavailableReason(
                 CategoryMenuAvailability.Category.PLAYER, 10, fullyAvailable()));
+        assertNull(CategoryMenuAvailability.unavailableReason(
+                CategoryMenuAvailability.Category.PLAYER, 14, fullyAvailable()));
         assertThrows(NullPointerException.class, () ->
                 CategoryMenuAvailability.unavailableReason(null, 10, fullyAvailable()));
         assertThrows(NullPointerException.class, () ->
