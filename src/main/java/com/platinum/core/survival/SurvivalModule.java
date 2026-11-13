@@ -507,7 +507,7 @@ public final class SurvivalModule implements PlatinumModule {
         if (required == 0.0D) return true;
         try {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
-            return profile.statistic(STAMINA) + 0.0001D >= required;
+            return StaminaActionCosts.hasEnough(profile.statistic(STAMINA), required);
         } catch (IOException | RuntimeException ex) {
             return false;
         }
