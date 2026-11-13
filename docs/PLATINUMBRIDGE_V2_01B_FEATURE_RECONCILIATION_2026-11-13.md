@@ -9,6 +9,8 @@
 
 ## 1. Purpose and current result
 
+The active-branch package/test navigation evidence is now recorded in [V2-01B Source Package Evidence Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md). This is an index only; it does not replace the remaining detailed sub-feature audit.
+
 V2-01B is the first required V2 task. It reconciles what is actually implemented before adding more feature families. This first pass uses the existing V2-01 Parts 1–9, the Phase 2 progression audit, the current source and configuration, and targeted reinspection of affected code.
 
 This is a **first reconciliation pass, not V2-01B completion**. The 30 module-family rows below have an initial source classification, but every sub-feature in the Universal Platform Plan still needs a traceable path/route/config/permission/persistence/test/acceptance record.
