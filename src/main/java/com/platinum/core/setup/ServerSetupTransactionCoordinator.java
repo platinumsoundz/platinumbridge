@@ -18,6 +18,7 @@ public final class ServerSetupTransactionCoordinator {
         BACKUP_VERIFIED,
         PREFLIGHTED,
         WRITE_ATTEMPTED,
+        WRITE_NOT_APPLIED,
         RELOAD_ATTEMPTED,
         VERIFIED,
         ROLLBACK_ATTEMPTED,
@@ -122,16 +123,16 @@ public final class ServerSetupTransactionCoordinator {
             case CAPTURED -> next == Phase.BACKUP_VERIFIED || next == Phase.FAILED;
             case BACKUP_VERIFIED -> next == Phase.PREFLIGHTED || next == Phase.FAILED;
             case PREFLIGHTED -> next == Phase.WRITE_ATTEMPTED || next == Phase.FAILED;
-            case WRITE_ATTEMPTED -> next == Phase.RELOAD_ATTEMPTED || next == Phase.ROLLBACK_ATTEMPTED || next == Phase.FAILED || next == Phase.RECOVERY_FAILED;
+            case WRITE_ATTEMPTED -> next == Phase.RELOAD_ATTEMPTED || next == Phase.ROLLBACK_ATTEMPTED || next == Phase.WRITE_NOT_APPLIED || next == Phase.RECOVERY_FAILED;
             case RELOAD_ATTEMPTED -> next == Phase.VERIFIED || next == Phase.ROLLBACK_ATTEMPTED;
             case ROLLBACK_ATTEMPTED -> next == Phase.ROLLED_BACK || next == Phase.RECOVERY_FAILED;
-            case VERIFIED, ROLLED_BACK, FAILED, RECOVERY_FAILED -> false;
+            case WRITE_NOT_APPLIED, VERIFIED, ROLLED_BACK, FAILED, RECOVERY_FAILED -> false;
         };
     }
 
     private static boolean requiresBackup(Phase phase) {
         return switch (phase) {
-            case BACKUP_VERIFIED, PREFLIGHTED, WRITE_ATTEMPTED, RELOAD_ATTEMPTED,
+            case BACKUP_VERIFIED, PREFLIGHTED, WRITE_ATTEMPTED, WRITE_NOT_APPLIED, RELOAD_ATTEMPTED,
                     VERIFIED, ROLLBACK_ATTEMPTED, ROLLED_BACK, RECOVERY_FAILED -> true;
             case CAPTURED, FAILED -> false;
         };
