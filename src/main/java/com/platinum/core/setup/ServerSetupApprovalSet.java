@@ -1,0 +1,65 @@
+package com.platinum.core.setup;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Immutable collection of individual owner approvals. Approval is valid only
+ * for the exact plan and exact captured configuration snapshot supplied.
+ */
+public record ServerSetupApprovalSet(List<ServerSetupApproval> approvals) {
+    public ServerSetupApprovalSet {
+        approvals = List.copyOf(Objects.requireNonNull(approvals, "approvals"));
+        Set<String> keys = new HashSet<>();
+        for (ServerSetupApproval approval : approvals) {
+            Objects.requireNonNull(approval, "approvals must not contain null");
+            String key = approval.planFingerprint() + ":" + approval.snapshotFingerprint()
+                    + ":" + approval.settingPath();
+            if (!keys.add(key)) {
+                throw new IllegalArgumentException(
+                        "Duplicate approval for setting: " + approval.settingPath());
+            }
+        }
+    }
+
+    /**
+     * Returns true only when every effective change has its own matching
+     * approval for this plan and this snapshot. No-op changes need no approval.
+     */
+    public boolean fullyApproves(ServerSetupPlan plan, ServerSetupSnapshot snapshot) {
+        Objects.requireNonNull(plan, "plan");
+        Objects.requireNonNull(snapshot, "snapshot");
+        String planFingerprint = plan.previewFingerprint();
+        String snapshotFingerprint = snapshot.snapshotFingerprint();
+
+        for (ServerSetupChange change : plan.changes()) {
+            if (!change.isEffectiveChange()) {
+                continue;
+            }
+            boolean approved = approvals.stream().anyMatch(approval ->
+                    approval.settingPath().equals(change.settingPath())
+                            && approval.planFingerprint().equals(planFingerprint)
+                            && approval.snapshotFingerprint().equals(snapshotFingerprint));
+            if (!approved) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public long matchingApprovalCount(ServerSetupPlan plan, ServerSetupSnapshot snapshot) {
+        Objects.requireNonNull(plan, "plan");
+        Objects.requireNonNull(snapshot, "snapshot");
+        String planFingerprint = plan.previewFingerprint();
+        String snapshotFingerprint = snapshot.snapshotFingerprint();
+        return approvals.stream().filter(approval ->
+                plan.changes().stream().anyMatch(change ->
+                        change.isEffectiveChange()
+                                && change.settingPath().equals(approval.settingPath()))
+                        && approval.planFingerprint().equals(planFingerprint)
+                        && approval.snapshotFingerprint().equals(snapshotFingerprint))
+                .count();
+    }
+}
