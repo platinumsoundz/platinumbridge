@@ -720,8 +720,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         boolean ready = plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
                 && plugin.getConfig().getBoolean("core.death-recovery.emergency-respawn.enabled", false)
                 && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false);
-        if (!ready || plugin.getTombstoneService() == null) {
+        if (!ready) {
             unavailable(player, "Emergency Respawn is disabled until tombstone recovery is enabled.");
+            return;
+        }
+        try { plugin.getTombstoneService(); }
+        catch (IllegalStateException unavailableService) {
+            unavailable(player, "The tombstone recovery service did not initialise.");
             return;
         }
         Inventory inventory = createInventory(MenuPage.EMERGENCY_RESPAWN_CONFIRM,
@@ -746,7 +751,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleEmergencyRespawnConfirmClick(Player player, int slot) {
         if (slot == 20) {
             player.closeInventory();
-            plugin.getTombstoneService().emergencyRespawn(player);
+            try { plugin.getTombstoneService().emergencyRespawn(player); }
+            catch (IllegalStateException unavailableService) {
+                player.sendMessage(legacy(NamedTextColor.RED, "")
+                        + "Emergency Respawn is unavailable because tombstone recovery did not initialise.");
+            }
         } else if (slot == 24 || slot == 26) {
             openPlayerCategory(player);
         }
