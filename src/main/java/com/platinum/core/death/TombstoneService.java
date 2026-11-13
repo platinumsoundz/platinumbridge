@@ -99,8 +99,10 @@ public final class TombstoneService implements Listener {
     }
 
     public void emergencyRespawn(Player player) {
-        if (player == null || !player.isOnline() || !plugin.getConfig()
-                .getBoolean("core.death-recovery.emergency-respawn.enabled", false)) return;
+        if (player == null || !player.isOnline()
+                || !plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
+                || !plugin.getConfig().getBoolean("core.death-recovery.emergency-respawn.enabled", false)
+                || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) return;
         player.setHealth(0.0);
     }
 
@@ -108,8 +110,11 @@ public final class TombstoneService implements Listener {
     public void onPlayerDeath(PlayerDeathEvent event) {
         if (!plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
                 || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) return;
+        NamespacedKey menuItemKey = new NamespacedKey("platinum-core-v1", "menu_item");
         List<ItemStack> drops = event.getDrops().stream()
                 .filter(Objects::nonNull).filter(item -> !item.getType().isAir())
+                .filter(item -> item.getItemMeta() == null
+                        || !item.getItemMeta().getPersistentDataContainer().has(menuItemKey, PersistentDataType.BYTE))
                 .map(ItemStack::clone).toList();
         if (drops.isEmpty() || drops.size() > MAX_ITEMS) return;
         Player player = event.getEntity();
@@ -410,8 +415,23 @@ public final class TombstoneService implements Listener {
                     YamlConfiguration yaml = new YamlConfiguration();
                     try { yaml.load(path.toFile()); }
                     catch (IOException | InvalidConfigurationException invalid) {
-                        plugin.getLogger().severe("[Tombstones] Preserved unreadable record for manual inspection: " + path.getFileName());
-                        continue;
+                        Path backup = directory.resolve(path.getFileName().toString() + ".bak");
+                        if (Files.isSymbolicLink(backup) || !Files.isRegularFile(backup)
+                                || Files.size(backup) > MAX_FILE_BYTES) {
+                            plugin.getLogger().severe("[Tombstones] Preserved unreadable record for manual inspection: " + path.getFileName());
+                            continue;
+                        }
+                        try {
+                            yaml = new YamlConfiguration();
+                            yaml.load(backup.toFile());
+                            plugin.getLogger().warning("[Tombstones] Loaded verified-format backup for " + path.getFileName()
+                                    + "; the damaged primary was preserved.");
+                        } catch (IOException | InvalidConfigurationException backupFailure) {
+                            backupFailure.addSuppressed(invalid);
+                            plugin.getLogger().severe("[Tombstones] Primary and backup are unreadable; preserved both for manual review: "
+                                    + path.getFileName());
+                            continue;
+                        }
                     }
                     Tombstone record = decode(yaml);
                     if (record != null) records.put(record.id, record);
