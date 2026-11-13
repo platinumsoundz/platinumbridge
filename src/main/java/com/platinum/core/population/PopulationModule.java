@@ -82,7 +82,7 @@ public final class PopulationModule implements PlatinumModule {
         var populationConfig = plugin.getConfig().getConfigurationSection("core.population");
         if (populationConfig == null) throw new IllegalStateException("core.population configuration is missing.");
         featureFlags = PopulationFeatureFlags.from(populationConfig);
-        runtimeLimits = PopulationRuntimeLimits.from(populationConfig);
+        runtimeLimits = PopulationRuntimeLimits.from(populationConfig, plugin.getLogger()::warning);
         tickBudget = new PopulationTickBudget(runtimeLimits.maximumUpdatesPerTick());
         actionRegistry = new PopulationActionRegistry();
         PopulationBuiltInActions.registerGuideActions(actionRegistry);
