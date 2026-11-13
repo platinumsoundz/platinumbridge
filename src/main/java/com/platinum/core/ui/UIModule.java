@@ -2,6 +2,7 @@ package com.platinum.core.ui;
 
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
+import com.platinum.core.text.MessageCatalog;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -12,6 +13,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public final class UIModule implements PlatinumModule {
 
     private UIService service;
+    private MessageCatalog messages;
 
     @Override
     public String id() {
@@ -26,12 +28,18 @@ public final class UIModule implements PlatinumModule {
     @Override
     public void enable(ModuleContext context) {
         service = context.track(new UIService(context.plugin()));
+        messages = new MessageCatalog(context.plugin());
         context.registerListener(new Listener() {
             @EventHandler
             public void onQuit(PlayerQuitEvent event) {
                 service.clearPlayer(event.getPlayer().getUniqueId());
             }
         });
+    }
+
+    public MessageCatalog messages() {
+        if (messages == null) throw new IllegalStateException("Message catalogue is not enabled.");
+        return messages;
     }
 
     public UIService service() {
