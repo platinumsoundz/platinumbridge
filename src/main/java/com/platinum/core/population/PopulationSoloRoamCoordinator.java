@@ -119,7 +119,7 @@ public final class PopulationSoloRoamCoordinator {
         return new PopulationMovementTickResult(inspected, moving, arrived, blocked, unsafe, skipped);
     }
 
-    private static List<PopulationPatrolGroup.Waypoint> homeLoop(PopulationNpcIdentity identity) {
+    static List<PopulationPatrolGroup.Waypoint> homeLoop(PopulationNpcIdentity identity) {
         PopulationNpcIdentity.Home home = identity.home();
         String world = home.worldKey();
         int x = home.x(), y = home.y(), z = home.z();
