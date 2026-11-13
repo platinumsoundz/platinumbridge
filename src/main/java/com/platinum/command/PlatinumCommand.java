@@ -400,7 +400,8 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             for (var entry : pending) {
                 player.sendMessage(LEGACY_YELLOW + entry.id() + LEGACY_GRAY
                         + " • owner " + entry.owner() + " • " + entry.itemStacks()
-                        + " remaining stacks • pending actor " + "recorded in durable journal");
+                        + " pending stacks • actor " + (entry.pendingActor() == null
+                                ? "unknown" : entry.pendingActor()) + " • manual reconciliation only");
             }
             return;
         }
