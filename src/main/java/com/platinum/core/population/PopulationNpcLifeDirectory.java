@@ -15,9 +15,14 @@ public final class PopulationNpcLifeDirectory {
     private final PopulationNpcLifeRepository repository;
     private final PopulationNpcDirectory npcs;
     private final Map<UUID, PopulationNpcLifeState> states = new LinkedHashMap<>();
-    private UUID dueRespawnCursor;
-    private UUID recoveryReviewCursor;
+    private final java.util.PriorityQueue<DueEntry> dueRespawns =
+            new java.util.PriorityQueue<>(java.util.Comparator.comparingLong(DueEntry::dueAtEpochMillis)
+                    .thenComparingLong(DueEntry::sequence));
+    private final java.util.ArrayDeque<UUID> recoveryReviews = new java.util.ArrayDeque<>();
+    private long queueSequence;
     private boolean loaded;
+
+    private record DueEntry(long dueAtEpochMillis, long sequence, UUID npcId) { }
 
     public PopulationNpcLifeDirectory(PopulationNpcLifeRepository repository,
                                      PopulationNpcDirectory npcs) {
@@ -35,8 +40,7 @@ public final class PopulationNpcLifeDirectory {
         }
         states.clear();
         states.putAll(restored);
-        dueRespawnCursor = null;
-        recoveryReviewCursor = null;
+        rebuildQueues(restored);
         loaded = true;
     }
 
@@ -124,7 +128,7 @@ public final class PopulationNpcLifeDirectory {
         return dueRespawns(nowEpochMillis, PopulationNpcRepository.MAX_NPCS);
     }
 
-    /** Returns at most the requested number of due records without copying the full directory. */
+    /** Returns only due records from a deadline queue; future records are not scanned. */
     public synchronized Map<UUID, PopulationNpcLifeState> dueRespawns(
             long nowEpochMillis, int maximumRecords) {
         requireLoaded();
@@ -132,56 +136,34 @@ public final class PopulationNpcLifeDirectory {
             throw new IllegalArgumentException("Due-respawn page size is outside the supported bound.");
         }
         Map<UUID, PopulationNpcLifeState> due = new LinkedHashMap<>();
-        if (states.isEmpty()) return Map.of();
-        java.util.List<Map.Entry<UUID, PopulationNpcLifeState>> entries =
-                new java.util.ArrayList<>(states.entrySet());
-        int start = 0;
-        if (dueRespawnCursor != null) {
-            for (int index = 0; index < entries.size(); index++) {
-                if (entries.get(index).getKey().equals(dueRespawnCursor)) {
-                    start = (index + 1) % entries.size();
-                    break;
-                }
-            }
+        while (due.size() < maximumRecords && !dueRespawns.isEmpty()
+                && dueRespawns.peek().dueAtEpochMillis() <= nowEpochMillis) {
+            DueEntry entry = dueRespawns.poll();
+            PopulationNpcLifeState state = states.get(entry.npcId());
+            if (state == null || state.status() != PopulationNpcLifeState.Status.RESPAWN_PENDING
+                    || state.respawnAtEpochMillis() != entry.dueAtEpochMillis()) continue;
+            due.put(entry.npcId(), state);
+            dueRespawns.add(new DueEntry(entry.dueAtEpochMillis(), queueSequence++, entry.npcId()));
         }
-        UUID lastVisited = dueRespawnCursor;
-        for (int offset = 0; offset < entries.size() && due.size() < maximumRecords; offset++) {
-            Map.Entry<UUID, PopulationNpcLifeState> entry = entries.get((start + offset) % entries.size());
-            lastVisited = entry.getKey();
-            if (entry.getValue().respawnDue(nowEpochMillis)) due.put(entry.getKey(), entry.getValue());
-        }
-        dueRespawnCursor = lastVisited;
         return Map.copyOf(due);
     }
 
-    /** Returns a bounded page of uncertain spawn attempts for safe loaded-entity reconciliation. */
+    /** Rotates through only the records already marked for recovery review. */
     public synchronized Map<UUID, PopulationNpcLifeState> recoveryReviews(int maximumRecords) {
         requireLoaded();
         if (maximumRecords < 1 || maximumRecords > PopulationNpcRepository.MAX_NPCS) {
             throw new IllegalArgumentException("Recovery-review page size is outside the supported bound.");
         }
         Map<UUID, PopulationNpcLifeState> result = new LinkedHashMap<>();
-        if (states.isEmpty()) return Map.of();
-        java.util.List<Map.Entry<UUID, PopulationNpcLifeState>> entries =
-                new java.util.ArrayList<>(states.entrySet());
-        int start = 0;
-        if (recoveryReviewCursor != null) {
-            for (int index = 0; index < entries.size(); index++) {
-                if (entries.get(index).getKey().equals(recoveryReviewCursor)) {
-                    start = (index + 1) % entries.size();
-                    break;
-                }
+        int inspected = Math.min(maximumRecords, recoveryReviews.size());
+        for (int i = 0; i < inspected; i++) {
+            UUID npcId = recoveryReviews.removeFirst();
+            PopulationNpcLifeState state = states.get(npcId);
+            if (state != null && state.status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW) {
+                result.put(npcId, state);
+                recoveryReviews.addLast(npcId);
             }
         }
-        UUID lastVisited = recoveryReviewCursor;
-        for (int offset = 0; offset < entries.size() && result.size() < maximumRecords; offset++) {
-            Map.Entry<UUID, PopulationNpcLifeState> entry = entries.get((start + offset) % entries.size());
-            lastVisited = entry.getKey();
-            if (entry.getValue().status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW) {
-                result.put(entry.getKey(), entry.getValue());
-            }
-        }
-        recoveryReviewCursor = lastVisited;
         return Map.copyOf(result);
     }
 
@@ -194,6 +176,20 @@ public final class PopulationNpcLifeDirectory {
         repository.saveAll(new ArrayList<>(next.values()));
         states.clear();
         states.putAll(next);
+        rebuildQueues(next);
+    }
+
+    private void rebuildQueues(Map<UUID, PopulationNpcLifeState> source) {
+        dueRespawns.clear();
+        recoveryReviews.clear();
+        queueSequence = 0L;
+        for (PopulationNpcLifeState state : source.values()) {
+            if (state.status() == PopulationNpcLifeState.Status.RESPAWN_PENDING) {
+                dueRespawns.add(new DueEntry(state.respawnAtEpochMillis(), queueSequence++, state.npcId()));
+            } else if (state.status() == PopulationNpcLifeState.Status.RECOVERY_REVIEW) {
+                recoveryReviews.addLast(state.npcId());
+            }
+        }
     }
 
     private void requireLoaded() {
