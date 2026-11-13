@@ -71,6 +71,26 @@ public final class PopulationNpcRespawnCoordinator {
                 review++;
                 continue;
             }
+            List<Mannequin> indexedMatches = loadedEntityIndex == null
+                    ? List.of() : loadedEntityIndex.entitiesForIdentity(npcId);
+            if (indexedMatches.size() > 1) {
+                review++;
+                continue;
+            }
+            if (indexedMatches.size() == 1) {
+                Mannequin indexed = indexedMatches.getFirst();
+                if (matchesIdentity(indexed, identity)) {
+                    try {
+                        lifeStates.markActive(npcId, nowEpochMillis);
+                        reconciled++;
+                    } catch (IOException | RuntimeException failure) {
+                        deferred++;
+                    }
+                } else {
+                    review++;
+                }
+                continue;
+            }
             World world = Bukkit.getWorlds().stream()
                     .filter(candidate -> candidate.getKey().toString().equals(identity.home().worldKey()))
                     .findFirst().orElse(null);
@@ -122,6 +142,28 @@ public final class PopulationNpcRespawnCoordinator {
             if (identity == null) {
                 deferToReview(npcId, nowEpochMillis);
                 review++;
+                continue;
+            }
+            List<Mannequin> indexedMatches = loadedEntityIndex == null
+                    ? List.of() : loadedEntityIndex.entitiesForIdentity(npcId);
+            if (indexedMatches.size() > 1) {
+                deferToReview(npcId, nowEpochMillis);
+                review++;
+                continue;
+            }
+            if (indexedMatches.size() == 1) {
+                Mannequin indexed = indexedMatches.getFirst();
+                if (matchesIdentity(indexed, identity)) {
+                    try {
+                        lifeStates.markActive(npcId, nowEpochMillis);
+                        reconciled++;
+                    } catch (IOException | RuntimeException failure) {
+                        deferred++;
+                    }
+                } else {
+                    deferToReview(npcId, nowEpochMillis);
+                    review++;
+                }
                 continue;
             }
             World world = Bukkit.getWorlds().stream()
@@ -215,6 +257,14 @@ public final class PopulationNpcRespawnCoordinator {
         }
         return new PopulationRespawnTickResult(inspected, spawned, reconciled,
                 deferred, review, budgetExhausted);
+    }
+
+    private boolean matchesIdentity(Mannequin mannequin, PopulationNpcIdentity identity) {
+        return mannequin != null && mannequin.isValid() && !mannequin.isDead()
+                && entities.isPopulationNpc(mannequin)
+                && entities.identityId(mannequin).filter(identity.npcId()::equals).isPresent()
+                && entities.role(mannequin).filter(identity.role()::equals).isPresent()
+                && identity.factionId().equals(entities.factionId(mannequin).orElse(""));
     }
 
     private void deferToReview(UUID npcId, long nowEpochMillis) {
