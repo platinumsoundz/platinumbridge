@@ -7,6 +7,8 @@
 **Audit type:** static source/config/test-path cross-reference  
 **Verification:** no builds, tests, CI, JAR, Paper runtime, Java/Bedrock client or live-server operations were performed.
 
+A companion [Module Dependency Recheck](PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md) inventories all 35 concrete module classes, declared dependency edges and direct ModuleContext resource calls. It also records the optional Profession-to-Economy guard added during this pass.
+
 ## How to read this crosswalk
 
 This is the feature-family level crosswalk for the 30 IDs in the V2 register. It points to the main owning modules, configuration gates, player/staff entry routes, durable state and representative authored tests. It is intentionally conservative:
