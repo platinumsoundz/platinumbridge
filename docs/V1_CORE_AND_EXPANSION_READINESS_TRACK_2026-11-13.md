@@ -127,7 +127,7 @@ The matrix makes the important limitations explicit: cross-store exactly-once is
 
 ### CORE-06 — permission and capability cross-reference
 
-The source cross-reference is recorded in [CORE-06 Permission and Capability Matrix](CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md). The standard service has 67 named capability IDs; the plugin descriptor declares 46 permission nodes. Individual nodes are covered, with `platinum.moderator` intentionally acting as a composite role over five separately mapped children.
+The source cross-reference is recorded in [CORE-06 Permission and Capability Matrix](CORE_06_PERMISSION_CAPABILITY_MATRIX_2026-11-13.md). The standard service has 67 named capability IDs; the plugin descriptor declares 47 permission nodes. Individual nodes are covered, with `platinum.moderator` intentionally acting as a composite role over five separately mapped children.
 
 Reviewed routes include `/platinum` staff subcommands, `/menu`, `/population`, `/grave`, `/tombstones`, `/atlas`, privileged menu clicks, NPC actions and first-party property claim checks. Added descriptor-to-capability and all-29-NPC-action coverage tests. Unknown capabilities and unknown NPC permission prefixes fail closed. The current standalone bootstrap does not load third-party gameplay bridges; plugin inventory/legacy adapter inspection is read-only. Real Bukkit permission-group and third-party protection acceptance remains pending. Tests were authored but not run.
 
