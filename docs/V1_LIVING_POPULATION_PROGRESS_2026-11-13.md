@@ -42,7 +42,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 |---|---|---|
 | LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | Source complete: native Paper Mannequin adapter and public-API target assignment; runtime proof deferred |
 | LP-02 | Stable NPC identities, roles, factions and persistence | Source complete: identity model, bounded YAML repository, transactional directory and module lifecycle |
-| LP-03 | Friendly/neutral solo roaming and hostile group patrols | Not started |
+| LP-03 | Friendly/neutral solo roaming and hostile group patrols | Shared source foundations added: faction relations, daily routines, durable patrol-group model and safe loaded-waypoint planner; actual movement/runtime controller remains open |
 | LP-04 | Combat, defeat and respawn | Not started |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
 | CP-01 | Companion ownership, recovery and respawning | Delayed defeat/recovery source added; equipment/inventory preservation and full recovery acceptance remain open |
@@ -66,7 +66,12 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - CP-01 remains in progress: equipment/inventory snapshots, companion health restoration, and broader family-specific recovery details still need source work.
 - Added `MannequinPopulationEntityAdapter` using the Paper API: spawns a damageable `Mannequin` living entity, applies a supplied player skin profile or Paper's default profile, shows a role-coloured nameplate/description, tags stable NPC identity/role/faction in PDC, and exposes safe identity lookup plus `Mob#setTarget` assignment.
 - The adapter is wired into the dormant `PopulationModule`. Because Mannequin is a `LivingEntity`, not a `Player`, it does not become a real online player or consume a player slot/tab-list entry. The adapter assigns vanilla mobs' targets through the public `Mob#setTarget(LivingEntity)` API. LP-01 source scope is complete; actual pathfinding/attack behaviour remains an explicitly deferred runtime proof. No NMS or third-party dependency was introduced.
-- No NPC spawn loop, movement controller, faction combat policy, death/loot handler or chunk reconciliation is active yet; those belong to later batches.
+- Added `PopulationFactionRelations`: symmetric, explicit faction alliances/hostilities with neutral-by-default cross-faction behaviour. This is reusable by Living Population, guards, companions and future V2 faction/settlement systems.
+- Added `PopulationSchedule`: validated non-overlapping Minecraft-day routine windows for roam, patrol, guard, gather, trade, assist, rest and return-home actions. This can later drive service NPC schedules without tying those services to the population entity implementation.
+- Added `PopulationPatrolGroup`: stable leader/member/faction/route model with bounded group size and route length. It enforces the owner rule that a patrol group has multiple unique members and one leader.
+- Added `PopulationRoamingPlanner`: selects a safe waypoint only in an already-loaded chunk, inside the world border, on a solid floor with clear feet/head space, and accepted by an injected region/claim predicate. It never loads chunks and does not itself move entities.
+- LP-03 is now partially implemented at source level. A real movement controller is still open: Paper Mannequin is a `LivingEntity`, not a `Mob`, so it has no public `Pathfinder` API. The planner deliberately does not pretend that a route target is proof of actual pathfinding. The dormant population module still spawns no NPCs.
+- No NPC spawn loop, entity movement adapter, combat policy, death/loot handler or chunk reconciliation is active yet; those belong to later batches.
 - Per the Owner's source-only instruction: do not run builds, compilation, tests, CI or server operations. Batch completion is judged by finished source implementation; verification remains a separate activity.
 - No MineKeep configuration, live server, deployment, paid dependency or external plugin has been changed or installed.
 - Existing companion defaults remain unchanged.
@@ -74,7 +79,19 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Next work
 
-1. Continue LP-03 with bounded solo roaming for friendly/neutral NPCs and faction-linked hostile patrol groups, while ensuring the dormant population module does not spawn them prematurely.
+1. Finish LP-03 by designing a movement adapter appropriate for the Paper Mannequin representation (or a documented alternative) and connecting the route planner without unsafe teleporting or chunk loads.
 2. Continue CP-01 by preserving companion health and supported equipment/inventory through defeat and replacement; keep item ownership and drops duplication-safe.
 3. Complete LP-04/LP-05 source after the entity movement/targeting contracts are fixed; no arbitrary drops or kill-farm rewards.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
+
+## V2 features worth sharing with this V1 work
+
+The approved V2 plan identifies direct overlap rather than unrelated scope to pull forward:
+
+- **NPC framework (NPC-01):** schedules, routines, patrols, guards, trading routes, service roles and optional menu links. The new schedule and patrol models are intentionally generic so future merchants, bankers, stable masters, guides and quest NPCs can reuse them.
+- **Mobs/factions/ecology (MOB-01):** faction hostility, territory and reputation. The explicit faction relation model is a shared base; territory ownership and reputation rewards remain later work because they need claim, profile and reward-service integration.
+- **Professions/gathering (PROF-01):** gather routines and resource loops. The schedule supports a bounded GATHER action, but real resource collection must use the existing profession/item/protection services and is not duplicated here.
+- **Settlement simulation (WORLD/settlement):** persistent residents, guards and population activity. Stable NPC identities, group membership, home anchors and routines are reusable, while settlement construction/upgrades and regional resource economies remain deferred.
+- **Creature collection/progression:** existing companion roster/progression and bestiary foundations are reused; no separate creature XP, currency or reward system is being introduced.
+
+Only reusable foundations are being implemented now. V2 service actions, faction reputation, territory control, settlement economy, quest rewards and marketplace integrations remain in their own future batches so we do not create duplicate systems or bypass existing permission/protection/transaction services.
