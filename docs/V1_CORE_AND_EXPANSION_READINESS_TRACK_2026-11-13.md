@@ -90,7 +90,7 @@ These are small infrastructure-first slices that prepare V1 for expansion withou
 | CORE-05 | Store-by-store persistence, backup, corruption and interrupted-transaction matrix | **Source matrix complete; targeted atomic-write hardening complete; recovery/fault-injection acceptance pending** | V2-03D |
 | CORE-06 | Command/menu/listener/service permission and capability matrix | **Source cross-reference and permission catalogue coverage complete; runtime acceptance pending** | V2-04G |
 | CORE-07 | Safe configuration prepare/apply/rollback; restart-required fallback | **Source contract reviewed and hardened; runtime acceptance pending** | V2-04E2 |
-| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **Inventory safety foundation present; polish open** | V2-06C3, V2-06D2, V2-06E2 |
+| CORE-08 | UI/HUD ownership, inventory safety, accessibility and localization | **UI ownership, inventory safety, accessibility defaults and localization foundation complete; translation/runtime acceptance pending** | V2-06C3, V2-06D2, V2-06E2 |
 | CORE-09 | Read-only server-profile preview and first-run setup design | **Preview/approval foundation present; UX polish open** | V2-02C2, V2-07B1 |
 | CORE-10 | Optional player onboarding, profile import/export and reversible setup recovery | **Open** | V2-07B2, V2-07B3 |
 | CORE-11 | Public API/content extension contract and compatibility inventory | **API/content foundations present; compatibility review open** | V2-04F, V2-26 |
@@ -144,6 +144,12 @@ This pass removed the non-atomic fallback from `AtomicConfigStore` and routed `C
 ### CORE-08 — menu/inventory safety
 
 The main menu uses a holder/page model and stable PDC keys. Its access item is protected against dropping, hand swaps, clicks and storage; drag handling preserves the sell-preview workflow while blocking other top-inventory mutation. Tombstone inventory clicks/drags are blocked. Accessibility, localization and broader UI acceptance remain open.
+
+### CORE-08 — UI, accessibility and localization
+
+The source review and new localization work are documented in [CORE-08 UI Accessibility and Localization](CORE_08_UI_ACCESSIBILITY_LOCALIZATION_2026-11-13.md). Existing owner-scoped UI arbitration, expiry and cleanup, external scoreboard preservation, menu click-time permission checks, protected access-item rules and tombstone inventory safety were reviewed. The Accessibility interface profile's reduced-motion title timing is already wired into UIService.
+
+Added bounded locale catalogue loading with English fallback and safe placeholders. The UI module exposes it, and category tabs/close-menu labels now use localized keys. Added locale/placeholder source tests; no tests/builds were run. Full translation of existing strings and Java/Bedrock client acceptance remain pending.
 
 ### CORE-09 — server-profile preview
 
