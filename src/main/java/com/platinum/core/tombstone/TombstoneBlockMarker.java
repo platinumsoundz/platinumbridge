@@ -40,6 +40,9 @@ public final class TombstoneBlockMarker {
     }
 
     public boolean isProtected(BlockState state) {
-        return tombstoneId(state).isPresent();
+        if (!(state instanceof TileState tile)) return false;
+        // A malformed marker is still protected: corruption must never make a
+        // tombstone block destructible or available to hopper extraction.
+        return tile.getPersistentDataContainer().has(tombstoneKey, PersistentDataType.STRING);
     }
 }
