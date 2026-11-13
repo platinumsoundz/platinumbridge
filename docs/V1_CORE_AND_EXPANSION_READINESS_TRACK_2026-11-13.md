@@ -149,6 +149,11 @@ These are deliberately small, infrastructure-first slices mapped to the existing
 
 Each slice needs its own detailed acceptance criteria before implementation. Existing source should be reused rather than rebuilt. Do not turn this list into permission to implement the whole V2 catalogue inside V1.
 
+## 5A. Full V2 catalogue reference
+
+The earlier nine-phase summary is only a navigation aid, not the full roadmap. The approved [Universal Modular Platform Master Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md) contains 23 catalogue domains (A–W), covering core foundations; character/RPG; combat/magic; items/crafting; professions/gathering; survival; mobs/ecology; quests/NPCs; exploration/travel; dungeons; economy; social/community; land/protection; spawn/onboarding; events; UI/accessibility; administration/security; APIs/integrations; housing/settlements; world lifecycle; network support; retention/collections; and server modes/minigames.
+
+The [V2 Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md) plan contains V2-00 through V2-27 plus dependency-driven sub-batches. The [Universal Feature Register](PLATINUMBRIDGE_V2_FEATURE_REGISTER.md) separately tracks 30 feature families and their detailed source/acceptance status. None of these catalogues are replaced by the focused V1 readiness slices.
 ## 6. V2 remains the full feature roadmap
 
 The canonical V2 programme remains:
