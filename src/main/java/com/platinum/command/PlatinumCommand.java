@@ -1391,7 +1391,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             }
             if (ServerSetupOwnerIdentity.fromPlayer(player, configuredOwnerId).isPresent()) {
                 sender.sendMessage(LEGACY_GREEN + "Setup owner identity verified for this account.");
-                sender.sendMessage(LEGACY_DARK_GRAY + "This verifies identity only; setup approvals and configuration changes remain unavailable.");
+                sender.sendMessage(LEGACY_DARK_GRAY + "This verifies the configured owner identity. Review and approval commands are available; configuration changes are not applied by these commands.");
             } else {
                 sender.sendMessage(LEGACY_RED + "This account is not the configured setup owner.");
             }
@@ -1470,12 +1470,12 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             if (args.length >= 4) {
                 proposals.put("core.spawn-village.mode",
                         new ServerSetupPlanBuilder.Proposal(args[3],
-                                "Explicit spawn mode supplied for this preview."));
+                                "Explicit owner-reviewed setup proposal."));
             }
             if (args.length >= 5) {
                 proposals.put("core.spawn-village.respawn-mode",
                         new ServerSetupPlanBuilder.Proposal(args[4],
-                                "Explicit respawn mode supplied for this preview."));
+                                "Explicit owner-reviewed setup proposal."));
             }
 
             ServerSetupPlan plan = ServerSetupPlanBuilder.build(profile, snapshot, proposals);
