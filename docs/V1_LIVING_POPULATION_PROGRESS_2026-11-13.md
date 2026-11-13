@@ -47,7 +47,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | LP-05 | Resource gathering, inventories and hostile loot | Partial: durable bounded NPC inventory snapshots, equipment-slot mapping, persist-before-publish resource deposits and conservative natural-resource gathering policy; block extraction transactions and hostile loot transfer remain open |
 | CP-01 | Companion ownership, recovery and respawning | Source complete: stable owner-bound roster, delayed safe recovery, health/equipment/horse-inventory snapshots and duplicate-drop prevention; runtime proof deferred |
 | CP-02 | Acquisition catalogue, recruitment/rescue and menus | Partial: four-family catalogue, explicit non-capture acquisition sources, owned/stabled roster records and one-active-companion limit; marketplace transaction coordinator and player menus remain open |
-| CP-03 | Follow/stay/defend/attack/stable management | Partial legacy controls; reconcile and extend |
+| CP-03 | Follow/stay/defend/attack/stable management | Partial: one-active limit, sorted roster summaries, inspect/summon/stable/rename/release APIs and `/platinum companions` catalogue/roster commands; defend/attack stances and in-menu action controls remain open |
 | LP-06 | Safe NPC interactions and registered actions | Partial: bounded frozen action registry, player-only context, stable permission mapping, role/owner/protection checks and fail-closed handler results; built-in NPC services and menu wiring remain open |
 | LP-07 | Configuration, permissions, performance and acceptance | Partial: independent master/child feature gates, bounded runtime limits, shared per-tick operation budget and stable permission IDs; full admin controls, metrics and acceptance wiring remain open |
 
@@ -104,6 +104,11 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added `CompanionRoster.registerOwned` to create a durable STABLED ownership record for approved non-marketplace routes without capturing or spawning a wild creature. Duplicate catalogue ownership is rejected; marketplace calls are blocked until the transactional purchase coordinator exists.
 - Removed automatic Platinum companion registration from vanilla `EntityTameEvent`; ordinary vanilla taming is left untouched and no longer counts as a Platinum companion acquisition.
 - Set the initial active companion limit to one (`core.adventure.pets.maximum-per-player: 1`); stable ownership remains separate from the single active slot.
+- Added `CompanionRosterSummary` and roster listing/inspection APIs; unknown persisted states are presented as DECEASED rather than active.
+- Added `CompanionManagementRules` for summon/stable/rename/release/progression state gates.
+- Added AdventureModule APIs to list/inspect, summon, stable, rename and release an owned companion. Stable/release/rename operations preserve the owner-bound roster and use profile-save rollback handling.
+- Added `/platinum companions` catalogue access and `/platinum companions roster|inspect|summon|stable|rename|release` commands. Release requires the explicit `confirm` argument; commands resolve only the caller's own profile and entity references without force-loading chunks.
+- Existing sneak-interaction controls remain for sit/follow, name-tag rename, lead-to-stable and shears-to-release. Defend/attack target stance controls and full in-menu roster actions remain open.
 - Wired the inventory directory into the dormant `PopulationModule`. No block is mined, no inventory is automatically mutated from the world, and no hostile loot is dropped yet; those require a crash-safe extraction/loot transaction.
 - No respawn entity is spawned yet: a transactional spawn/reconciliation coordinator is still required to prevent duplicate NPCs across crash windows.
 - Exposed the movement adapter from the dormant `PopulationModule`. No repeating task or entity movement is enabled until a bounded runtime coordinator can own schedules, patrol route cursors, region checks and per-tick budgets.
@@ -121,6 +126,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 2. Finish LP-04 with a transactional respawn/spawn-reconciliation coordinator that detects an existing stable NPC entity before spawning and safely handles interrupted persistence.
 3. Continue LP-05 with a journalled resource extraction/loot transfer that cannot duplicate or lose blocks/items across crashes. Do not enable direct block breaking or death drops before that transaction is complete.
 4. Finish CP-02 with server-verified recruitment/rescue/unlock flows, an EconomyService-backed marketplace transaction with idempotent refund/reconciliation, and the player-facing companion catalogue/menu.
+5. Finish CP-03 with owner-safe defend/attack target controls and direct menu actions, preserving the one-active rule and combat/safe-zone protections.
 5. Continue LP-06 by registering the first safe read-only NPC services (guide/info) and then transactional services (banker, quest giver, recruiter) through the same action registry.
 6. Finish LP-07 with admin population diagnostics, configuration validation/permissions, metrics and final acceptance contracts.
 3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
