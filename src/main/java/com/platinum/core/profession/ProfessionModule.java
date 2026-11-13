@@ -2,6 +2,7 @@ package com.platinum.core.profession;
 
 import com.platinum.Platinum;
 import com.platinum.core.module.ModuleContext;
+import com.platinum.core.module.ModuleState;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileModule;
@@ -139,6 +140,8 @@ public final class ProfessionModule implements PlatinumModule {
     }
 
     private void payProfessionReward(org.bukkit.entity.Player player, PlayerProfile profile, String profession, long now) {
+        var modules = plugin.getModuleRegistry();
+        if (modules == null || !isEconomyEnabled(modules.stateOf("economy"))) return;
         if (plugin.getConfig().getBoolean("core.professions.require-active-job", false)
                 && !profession.equals(service.activeJob(profile))) return;
 
@@ -180,6 +183,10 @@ public final class ProfessionModule implements PlatinumModule {
             plugin.getLogger().warning("[Professions] Could not pay " + profession + " reward: "
                     + failure.getMessage());
         }
+    }
+
+    static boolean isEconomyEnabled(ModuleState state) {
+        return state == ModuleState.ENABLED;
     }
 
     private BigDecimal moneySetting(String path, String fallback) {
