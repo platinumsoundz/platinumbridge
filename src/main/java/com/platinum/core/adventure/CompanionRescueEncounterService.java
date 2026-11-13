@@ -82,6 +82,17 @@ public final class CompanionRescueEncounterService {
         return encounter.ownerId().equals(ownerId) ? Optional.of(encounter) : Optional.empty();
     }
 
+    public synchronized Optional<Encounter> find(UUID ownerId, String encounterId,
+                                                       String catalogueId, long nowEpochMillis) {
+        if (ownerId == null || encounterId == null || catalogueId == null || nowEpochMillis < 1L) {
+            return Optional.empty();
+        }
+        pruneExpired(nowEpochMillis);
+        return active.values().stream().filter(encounter -> encounter.ownerId().equals(ownerId)
+                && encounter.encounterId().equals(encounterId)
+                && encounter.catalogueId().equals(catalogueId)).findFirst();
+    }
+
     public synchronized boolean complete(UUID ownerId, UUID token, long nowEpochMillis) {
         Encounter encounter = find(ownerId, token, nowEpochMillis).orElse(null);
         return encounter != null && active.remove(token, encounter);
