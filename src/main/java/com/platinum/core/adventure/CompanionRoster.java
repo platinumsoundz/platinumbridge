@@ -20,8 +20,13 @@ public final class CompanionRoster {
     public static final String ENTITY_UUID = "entity-uuid";
     public static final String ENTITY_TYPE = "entity-type";
     public static final String STATE = "state";
+    public static final String RECOVERY_AT = "recovery-at";
+    public static final String HOME_WORLD = "home-world";
+    public static final String HOME_X = "home-x";
+    public static final String HOME_Y = "home-y";
+    public static final String HOME_Z = "home-z";
 
-    public enum State { ACTIVE, STABLED, DECEASED }
+    public enum State { ACTIVE, STABLED, RECOVERING, DECEASED }
 
     private CompanionRoster() { }
 
@@ -123,6 +128,46 @@ public final class CompanionRoster {
         return new ProgressionResult(updated, nextLevel > existing.level());
     }
 
+    /**
+     * Marks a defeated companion for delayed recovery at its last known
+     * world location. The stable instance UUID and all progression remain.
+     */
+    public static ContentInstance markRecoverable(PlayerProfile profile, UUID instanceId,
+                                                   long recoveryAtMillis, String worldKey,
+                                                   int x, int y, int z) {
+        Objects.requireNonNull(profile, "profile");
+        Objects.requireNonNull(instanceId, "instanceId");
+        if (recoveryAtMillis < 1L) throw new IllegalArgumentException("Recovery timestamp must be positive.");
+        Objects.requireNonNull(worldKey, "worldKey");
+        if (!worldKey.matches("[a-z0-9._-]+:[a-z0-9/._-]+")) {
+            throw new IllegalArgumentException("Recovery world key is invalid.");
+        }
+        ContentInstance existing = findByInstanceId(profile, instanceId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown companion instance."));
+        Map<String, String> metadata = new LinkedHashMap<>(existing.metadata());
+        metadata.put(STATE, State.RECOVERING.name().toLowerCase(java.util.Locale.ROOT));
+        metadata.put(RECOVERY_AT, Long.toString(recoveryAtMillis));
+        metadata.put(HOME_WORLD, worldKey);
+        metadata.put(HOME_X, Integer.toString(x));
+        metadata.put(HOME_Y, Integer.toString(y));
+        metadata.put(HOME_Z, Integer.toString(z));
+        ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
+                existing.level(), existing.experience(), existing.customName(),
+                existing.attributes(), metadata);
+        profile.updateContentInstance(updated);
+        return updated;
+    }
+
+    public static long recoveryAt(ContentInstance instance) {
+        Objects.requireNonNull(instance, "instance");
+        try {
+            long value = Long.parseLong(instance.metadata().getOrDefault(RECOVERY_AT, ""));
+            return Math.max(0L, value);
+        } catch (NumberFormatException invalid) {
+            return 0L;
+        }
+    }
+
     public static ContentInstance reattach(PlayerProfile profile, UUID instanceId, UUID newEntityId) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(newEntityId, "newEntityId");
@@ -131,6 +176,7 @@ public final class CompanionRoster {
         Map<String, String> metadata = new LinkedHashMap<>(existing.metadata());
         metadata.put(ENTITY_UUID, newEntityId.toString());
         metadata.put(STATE, State.ACTIVE.name().toLowerCase(java.util.Locale.ROOT));
+        metadata.remove(RECOVERY_AT);
         ContentInstance updated = new ContentInstance(existing.instanceId(), existing.contentId(),
                 existing.level(), existing.experience(), existing.customName(),
                 existing.attributes(), metadata);
