@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 public final class MessageCatalog {
     private static final long MAX_FILE_BYTES = 1024L * 1024L;
     private static final int MAX_MESSAGES = 1024;
+    private static final int MAX_LOCALE_FILES = 32;
     private static final Pattern KEY = Pattern.compile("[a-z0-9][a-z0-9_.-]{0,127}");
     private static final Pattern LOCALE = Pattern.compile("[a-z]{2}(?:_[a-z]{2})?");
     private static final Map<String, String> DEFAULTS = Map.ofEntries(
@@ -85,19 +86,24 @@ public final class MessageCatalog {
             Map<String, Map<String, String>> loaded = new TreeMap<>();
             loaded.put("en_us", DEFAULTS);
             try (Stream<Path> files = Files.list(directory)) {
-                for (Path file : files.sorted().toList()) {
+                for (Path file : files.sorted().limit(MAX_LOCALE_FILES).toList()) {
                     String filename = file.getFileName().toString().toLowerCase(Locale.ROOT);
                     if (!filename.endsWith(".yml")) continue;
                     String locale = filename.substring(0, filename.length() - 4);
                     if (!LOCALE.matcher(locale).matches()) continue;
-                    if (Files.isSymbolicLink(file)
-                            || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
-                            || Files.size(file) > MAX_FILE_BYTES) {
-                        logger.warning("[UI] Ignored unsafe or oversized message catalogue: " + filename);
-                        continue;
+                    try {
+                        if (Files.isSymbolicLink(file)
+                                || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
+                                || Files.size(file) > MAX_FILE_BYTES) {
+                            logger.warning("[UI] Ignored unsafe or oversized message catalogue: " + filename);
+                            continue;
+                        }
+                        Map<String, String> messages = readMessages(file);
+                        if (!messages.isEmpty()) loaded.put(locale, Map.copyOf(messages));
+                    } catch (IOException invalidLocale) {
+                        logger.warning("[UI] Ignored invalid message catalogue " + filename + ": "
+                                + invalidLocale.getClass().getSimpleName());
                     }
-                    Map<String, String> messages = readMessages(file);
-                    if (!messages.isEmpty()) loaded.put(locale, Map.copyOf(messages));
                 }
             }
             catalogues = Map.copyOf(loaded);
