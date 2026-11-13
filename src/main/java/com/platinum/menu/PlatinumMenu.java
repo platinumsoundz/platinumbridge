@@ -7,7 +7,6 @@ import com.platinum.config.FeatureTogglePolicy;
 import com.platinum.core.module.ModuleState;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.PlayerProfileService;
-import com.platinum.core.sleeve.SleeveIds;
 import org.bukkit.Bukkit;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -66,11 +65,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int PROFILE_SLOT = 12;
     private static final int PROGRESS_SLOT = 14;
     private static final int SURVIVAL_SLOT = 15;
-    private static final int SLEEVE_COLLECTION_SLOT = 16;
     private static final int FORGE_SLOT = 5;
     private static final int TRADE_SLOT = 6;
     private static final int SWORD_SLOT = 7;
-    private static final int SLEEVE_TEST_SLOT = 8;
     private static final int BACK_SLOT = 22;
     private static final int CATEGORY_BACK_SLOT = 49;
     private static final int[] CATEGORY_TAB_SLOTS = {0, 1, 2, 3, 5, 6, 7};
@@ -79,8 +76,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private static final int SELL_BACK_SLOT = 45;
     private static final int SELL_CONFIRM_SLOT = 49;
     private static final int SELL_CANCEL_SLOT = 53;
-    private static final int UNEQUIP_SLOT = 16;
-    private static final int[] SLEEVE_SLOTS = {10, 11, 12, 13, 14};
 
     private final Platinum plugin;
     private final NamespacedKey menuItemKey;
@@ -335,7 +330,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case CHARACTER_BUILD_RESPEC_CONFIRM -> handleCharacterBuildRespecClick(player, slot);
             case FORGE -> handleForgeClick(player, slot);
             case FORGE_CONFIRM -> handleForgeConfirmationClick(player, holder.pageIndex, slot);
-            case SLEEVES -> handleSleeveClick(player, slot);
             case MARKETPLACE -> handleMarketplaceClick(player, holder.pageIndex, slot);
             case MARKETPLACE_CONFIRM -> handleMarketplaceConfirm(player, holder.payload, slot);
             case SHOP -> handleShopCategoryClick(player, slot);
@@ -517,23 +511,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         String[] parts = payload == null ? new String[0] : payload.split("\\n", 2);
         String query = parts.length > 1 ? parts[1] : "";
         openDiagnostics(player, page, query);
-    }
-
-    private void handleSleeveClick(Player player, int slot) {
-        if (slot == BACK_SLOT) {
-            openPlayerCategory(player);
-            return;
-        }
-        if (slot == UNEQUIP_SLOT) {
-            unequipSleeve(player);
-            return;
-        }
-        for (int i = 0; i < SLEEVE_SLOTS.length; i++) {
-            if (SLEEVE_SLOTS[i] == slot) {
-                equipOwnedSleeve(player, SleeveIds.all().get(i));
-                return;
-            }
-        }
     }
 
     private void giveAccessItem(Player player) {
@@ -743,8 +720,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 new CategoryEntry(10, Material.PLAYER_HEAD, "My Profile", "Your profile, loadout and personal rankings."),
                 new CategoryEntry(12, moduleEnabled("character-build") ? Material.NETHER_STAR : Material.GRAY_STAINED_GLASS_PANE,
                         "Character Build", "Your build tree, specialisation and derived attributes."),
-                new CategoryEntry(14, sleevesEnabled() ? Material.PAPER : Material.GRAY_STAINED_GLASS_PANE,
-                        "Sleeve Collection", "Owned and equipped Sleeve prototypes."),
                 new CategoryEntry(16, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
                         "Survival & Health", "Hydration, stamina, injuries and conditions."),
                 new CategoryEntry(18, plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
@@ -866,7 +841,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 new CategoryEntry(10, Material.COMPARATOR, "Developer Centre", "Spawn Village editor and administration tools."),
                 new CategoryEntry(12, Material.REPEATER, "System Diagnostics", "Collected errors, warnings and recovery status."),
                 new CategoryEntry(14, Material.DIAMOND_SWORD, "Platinum Sword Test", "Developer-only test item."),
-                new CategoryEntry(16, Material.PAPER, "Sleeve Prototype Test", "Developer-only neutral Sleeve prototype."));
+                new CategoryEntry(14, Material.DIAMOND_SWORD, "Platinum Sword Test", "Developer-only test item."));
     }
 
     /**
@@ -916,7 +891,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case PLAYER_HUB -> {
                 if (slot == 10) openProfile(player);
                 else if (slot == 12) openCharacterBuild(player);
-                else if (slot == 14) openSleeves(player);
                 else if (slot == 16) openSurvival(player);
                 else if (slot == 18) openEmergencyRespawnConfirm(player);
             }
@@ -963,7 +937,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 if (slot == 10) openDeveloperCentre(player);
                 else if (slot == 12) openDiagnostics(player, 0, "");
                 else if (slot == 14) givePlatinumSword(player);
-                else if (slot == 16) giveSleevePrototype(player);
             }
             default -> { }
         }
@@ -2677,10 +2650,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         inventory.setItem(4, button(Material.PLAYER_HEAD, legacy(NamedTextColor.AQUA, "") + player.getName(),
                 "Platinum Level: " + profile.level(),
                 "Total Platinum XP: " + profile.experience(),
-                "Owned Sleeves: " + profile.ownedSleeves().size(),
                 "Owned content definitions: " + profile.ownedContent().size(),
                 "Unique owned content instances: " + profile.contentInstances().size(),
-                "Equipped: " + profile.equippedSleeve().map(ContentId::toString).orElse("None")));
+                "Unique owned content instances: " + profile.contentInstances().size()));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
         inventory.setItem(26, button(Material.COMPARATOR,
                 legacy(NamedTextColor.AQUA, "") + "Profile & Privacy Settings",
@@ -3353,100 +3325,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 legacy(NamedTextColor.GOLD, "") + "Your Progress", lore.toArray(String[]::new)));
         inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", returnToProfile ? "Return to your profile." : "Return to Skills & Progression."));
         player.openInventory(inventory);
-    }
-
-    private void openSleeves(Player player) {
-        PlayerProfile profile = loadedProfile(player);
-        if (profile == null) {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "Your Platinum profile is not loaded yet.");
-            return;
-        }
-        Inventory inventory = createInventory(MenuPage.SLEEVES, legacy(NamedTextColor.DARK_PURPLE, "") + "Sleeve Collection");
-        boolean enabled = plugin.getModuleRegistry() != null
-                && plugin.getModuleRegistry().stateOf("sleeves") == ModuleState.ENABLED;
-        for (int i = 0; i < SleeveIds.all().size(); i++) {
-            ContentId id = SleeveIds.all().get(i);
-            boolean owned = profile.hasSleeve(id);
-            boolean equipped = profile.equippedSleeve().filter(id::equals).isPresent();
-            Material material = equipped ? Material.ENCHANTED_BOOK : owned ? Material.BOOK : Material.GRAY_STAINED_GLASS_PANE;
-            String status = equipped ? "Equipped" : owned ? "Owned • click to equip" : "Not owned";
-            List<String> lore = new ArrayList<>();
-            lore.add(legacy(NamedTextColor.GRAY, "") + status);
-            lore.add(legacy(NamedTextColor.DARK_GRAY, "") + id.toString());
-            if (!enabled) lore.add(legacy(NamedTextColor.RED, "") + "Sleeve module is disabled.");
-            else if (!owned) lore.add(legacy(NamedTextColor.GRAY, "") + "Developer test prototypes only.");
-            inventory.setItem(SLEEVE_SLOTS[i], button(material,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve Prototype " + String.format("%02d", i + 1),
-                    lore.toArray(String[]::new)));
-        }
-        inventory.setItem(UNEQUIP_SLOT, button(Material.BARRIER, legacy(NamedTextColor.RED, "") + "Unequip Sleeve",
-                "Remove your currently equipped Sleeve."));
-        inventory.setItem(BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back", "Return to Player & Profile."));
-        player.openInventory(inventory);
-    }
-
-    private void equipOwnedSleeve(Player player, ContentId sleeveId) {
-        if (!sleevesEnabled()) {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "The Sleeve development module is disabled.");
-            return;
-        }
-        PlayerProfile profile = loadedProfile(player);
-        if (profile == null) {
-            unavailable(player, "Your Sleeve profile is not ready; no loadout change was made.");
-            return;
-        }
-        if (!profile.hasSleeve(sleeveId)) {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "You do not own that Sleeve prototype.");
-            return;
-        }
-        Optional<ContentId> previous = profile.equippedSleeve();
-        try {
-            plugin.getSleeveModule().loadouts().equip(profile, sleeveId);
-            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-            player.sendMessage(legacy(NamedTextColor.LIGHT_PURPLE, "") + "Sleeve equipped: " + sleeveId);
-            openSleeves(player);
-        } catch (IOException | RuntimeException failure) {
-            restoreSleeve(profile, previous);
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "Sleeve loadout could not be saved. Your previous loadout was restored.");
-            plugin.getLogger().warning("Could not save Sleeve loadout for " + player.getUniqueId()
-                    + ": " + failure.getMessage());
-        }
-    }
-
-    private void unequipSleeve(Player player) {
-        if (!sleevesEnabled()) {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "The Sleeve development module is disabled.");
-            return;
-        }
-        PlayerProfile profile = loadedProfile(player);
-        if (profile == null) {
-            unavailable(player, "Your Sleeve profile is not ready; no loadout change was made.");
-            return;
-        }
-        Optional<ContentId> previous = profile.equippedSleeve();
-        if (previous.isEmpty()) {
-            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "You do not have a Sleeve equipped.");
-            return;
-        }
-        try {
-            plugin.getSleeveModule().loadouts().unequip(profile);
-            plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-            player.sendMessage(legacy(NamedTextColor.GRAY, "") + "Sleeve unequipped.");
-            openSleeves(player);
-        } catch (IOException | RuntimeException failure) {
-            restoreSleeve(profile, previous);
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "Sleeve loadout could not be saved. Your previous loadout was restored.");
-        }
-    }
-
-    private void restoreSleeve(PlayerProfile profile, Optional<ContentId> previous) {
-        profile.unequipSleeve();
-        previous.ifPresent(profile::equipSleeve);
-    }
-
-    private boolean sleevesEnabled() {
-        return plugin.getModuleRegistry() != null
-                && plugin.getModuleRegistry().stateOf("sleeves") == ModuleState.ENABLED;
     }
 
     private boolean moduleEnabled(String id) {
@@ -4482,19 +4360,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
-    private void giveSleevePrototype(Player player) {
-        if (!plugin.getCapabilityService().allows(player, "developer.tools")) {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "Test items are restricted to Platinum developers.");
-            return;
-        }
-        if (!sleevesEnabled()) {
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "Enable core.modules.sleeves.enabled to use Sleeve test prototypes.");
-            return;
-        }
-        giveSafely(player, plugin.getSleeveModule().items()
-                .createPrototype(SleeveIds.SLEEVE_1), "Sleeve Prototype 01");
-    }
-
     private void giveSafely(Player player, ItemStack item, String label) {
         if (player.getInventory().firstEmpty() < 0) {
             player.sendMessage(legacy(NamedTextColor.RED, "") + "Your inventory is full. Make room before claiming this test item.");
@@ -4524,7 +4389,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, SLEEVES, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
