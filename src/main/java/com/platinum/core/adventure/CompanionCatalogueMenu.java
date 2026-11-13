@@ -32,9 +32,9 @@ public final class CompanionCatalogueMenu implements Listener {
 
     public CompanionCatalogueMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
-        catalogueKey = new NamespacedKey(plugin, "companion_catalogue_id");
-        instanceKey = new NamespacedKey(plugin, "companion_instance_id");
-        actionKey = new NamespacedKey(plugin, "companion_catalogue_action");
+        catalogueKey = com.platinum.core.persistence.PersistentDataKeys.key("companion_catalogue_id");
+        instanceKey = com.platinum.core.persistence.PersistentDataKeys.key("companion_instance_id");
+        actionKey = com.platinum.core.persistence.PersistentDataKeys.key("companion_catalogue_action");
     }
 
     public void open(Player player) {
