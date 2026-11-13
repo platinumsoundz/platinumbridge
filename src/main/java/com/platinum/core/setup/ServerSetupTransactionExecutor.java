@@ -223,8 +223,9 @@ public final class ServerSetupTransactionExecutor {
                     return finishTerminal(state, candidateSha, backupFile, backup,
                             Status.FAILED_BEFORE_WRITE, false);
                 } catch (IOException | RuntimeException closureFailure) {
-                    return Result.failed("Setup was not written, but pre-write journal closure failed: "
-                            + safeMessage(closureFailure), state.transactionId(), true);
+                    return Result.auditPending(Status.FAILED_BEFORE_WRITE, state.transactionId(),
+                            "Setup was not written, but pre-write journal/audit closure failed: "
+                                    + safeMessage(closureFailure));
                 }
             }
             if (state != null && state.phase() != ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
@@ -340,8 +341,8 @@ public final class ServerSetupTransactionExecutor {
                     reason, backupFile, backup);
             return finishTerminal(state, candidateSha, backupFile, backup, Status.FAILED_BEFORE_WRITE, false);
         } catch (IOException | RuntimeException failure) {
-            return Result.failed(reason + " Journal/audit reconciliation failed: " + safeMessage(failure),
-                    state.transactionId(), true);
+            return Result.auditPending(Status.FAILED_BEFORE_WRITE, state.transactionId(),
+                    reason + " Journal/audit reconciliation failed: " + safeMessage(failure));
         }
     }
 
