@@ -54,6 +54,7 @@ public final class TombstoneService implements Listener {
     private static final long MAX_FILE_BYTES = 2L * 1024L * 1024L;
     private static final int MAX_RECORDS = 2_000;
     private static final int MAX_ITEMS = 45;
+    private static final long MAX_TOTAL_STORAGE_BYTES = 32L * 1024L * 1024L;
     private final Platinum plugin;
     private final Path directory;
     private final NamespacedKey markerKey;
@@ -115,6 +116,10 @@ public final class TombstoneService implements Listener {
         if (!plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
                 || !plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)) return;
         NamespacedKey menuItemKey = new NamespacedKey("platinum-core-v1", "menu_item");
+        if (records.size() >= MAX_RECORDS) {
+            plugin.getLogger().severe("[Tombstones] Record cap reached; vanilla death drops were left untouched.");
+            return;
+        }
         List<ItemStack> drops = event.getDrops().stream()
                 .filter(Objects::nonNull).filter(item -> !item.getType().isAir())
                 .filter(item -> item.getItemMeta() == null
@@ -235,13 +240,21 @@ public final class TombstoneService implements Listener {
         transfer.forEach(item -> record.pendingItems.add(item.clone()));
         try {
             save(record); // durable claim intent before removing the source items
-            indexes.sort(Comparator.reverseOrder());
-            for (int index : indexes) record.items.remove(index);
+        } catch (IOException | RuntimeException failure) {
+            record.claimPending = false;
+            record.pendingActor = null;
+            record.pendingItems.clear();
+            actor.sendMessage("The claim could not be safely prepared. No items were transferred.");
+            plugin.getLogger().severe("[Tombstones] Claim intent could not be saved for " + record.id + ": " + failure.getMessage());
+            return;
+        }
+        indexes.sort(Comparator.reverseOrder());
+        for (int index : indexes) record.items.remove(index);
+        try {
             save(record); // source record now excludes the in-flight delivery
         } catch (IOException | RuntimeException failure) {
-            record.claimPending = true;
-            actor.sendMessage("The claim could not be safely prepared. No items were transferred.");
-            plugin.getLogger().severe("[Tombstones] Claim preparation failed for " + record.id + ": " + failure.getMessage());
+            actor.sendMessage("The claim is locked for manual recovery. No items were transferred.");
+            plugin.getLogger().severe("[Tombstones] Claim source update failed for " + record.id + ": " + failure.getMessage());
             return;
         }
         Map<Integer, ItemStack> leftovers = actor.getInventory().addItem(
@@ -287,7 +300,8 @@ public final class TombstoneService implements Listener {
     }
 
     private boolean canFit(Player player, List<ItemStack> additions) {
-        ItemStack[] simulated = player.getInventory().getStorageContents();
+        ItemStack[] simulated = java.util.Arrays.stream(player.getInventory().getStorageContents())
+                .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
         for (ItemStack incoming : additions) {
             int remaining = incoming.getAmount();
             for (ItemStack existing : simulated) {
@@ -414,6 +428,11 @@ public final class TombstoneService implements Listener {
                 List<Path> paths = files.filter(p -> p.getFileName().toString().endsWith(".yml"))
                         .limit(MAX_RECORDS + 1L).toList();
                 if (paths.size() > MAX_RECORDS) throw new IOException("Tombstone record count exceeds safety limit.");
+                long totalBytes = 0L;
+                for (Path path : paths) {
+                    if (!Files.isSymbolicLink(path) && Files.isRegularFile(path)) totalBytes += Files.size(path);
+                    if (totalBytes > MAX_TOTAL_STORAGE_BYTES) throw new IOException("Tombstone storage exceeds aggregate size limit.");
+                }
                 for (Path path : paths) {
                     if (Files.isSymbolicLink(path) || !Files.isRegularFile(path)
                             || Files.size(path) > MAX_FILE_BYTES) continue;
