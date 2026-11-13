@@ -13,7 +13,6 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
-import java.util.Base64;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -87,6 +86,9 @@ public final class TombstoneTransactionJournal {
         Objects.requireNonNull(kind, "kind");
         for (TombstoneTransaction existing : transactions.values()) {
             if (!existing.tombstoneId().equals(tombstoneId)) continue;
+            if (existing.kind() == kind) {
+                throw new IllegalStateException("A transaction of this kind already exists for this tombstone.");
+            }
             if (existing.phase() != TombstoneTransaction.Phase.COMPLETE) {
                 throw new IllegalStateException("An unfinished transaction already exists for this tombstone.");
             }
