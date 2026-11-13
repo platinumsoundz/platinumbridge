@@ -214,6 +214,14 @@ B32 — recovery-focused tests for restart/journal classification once the durab
 - Tests authored only; not run. No build/Gradle/CI/runtime/merge/release/deployment/live-server actions. B29 remains blocked; owner apply remains disabled.
 - Batch notes: [B32 recovery-focused tests](PLATINUMBRIDGE_V2_08_BATCH_B32_RECOVERY_TESTS_2026-11-13.md)
 
+## B33 checkpoint — operator guide (2026-11-13)
+
+- Added [B33 operator guide](PLATINUMBRIDGE_V2_08_BATCH_B33_OPERATOR_GUIDE_2026-11-13.md) for operators using the current read-only preview/review and individual approval workflow.
+- Explicitly states that `/platinum setup apply` is unavailable and that the separate primitives are not a complete production transaction executor.
+- Documents exact-byte capture, backup verification, guarded rollback, module-safe reload limitations, missing durable journal/startup recovery, audit ambiguity, backup retention (maximum ten, not transaction-aware) and incident response.
+- Advises preserving configuration/backup/temp/audit evidence and stopping for manual review rather than overwriting external changes or retrying blindly.
+- No production source or live configuration changed. No tests/build/Gradle/CI/runtime/client tests/merge/release/deployment/live-server action.
+
 ## Next
 
-B33 — operator documentation. Keep setup apply unavailable until durable journal, startup recovery and full transaction orchestration acceptance criteria are met.
+B34 — owner onboarding: explain setup preview, individual approval evidence, safety boundaries and the unavailable apply step in owner-facing onboarding material. Keep the workflow read-only.
