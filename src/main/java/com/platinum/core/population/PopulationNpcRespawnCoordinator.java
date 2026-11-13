@@ -26,6 +26,7 @@ public final class PopulationNpcRespawnCoordinator {
     private final MannequinPopulationEntityAdapter entities;
     private final PopulationTickBudget budget;
     private final PopulationRuntimeLimits limits;
+    private PopulationLoadedEntityIndex loadedEntityIndex;
 
     public PopulationNpcRespawnCoordinator(JavaPlugin plugin,
                                            PopulationNpcDirectory npcs,
@@ -39,6 +40,10 @@ public final class PopulationNpcRespawnCoordinator {
         this.entities = Objects.requireNonNull(entities, "entities");
         this.budget = Objects.requireNonNull(budget, "budget");
         this.limits = Objects.requireNonNull(limits, "limits");
+    }
+
+    public void setLoadedEntityIndex(PopulationLoadedEntityIndex index) {
+        loadedEntityIndex = Objects.requireNonNull(index, "index");
     }
 
     public PopulationRespawnTickResult tick(long nowEpochMillis, long currentTick,
@@ -91,6 +96,7 @@ public final class PopulationNpcRespawnCoordinator {
                     && entities.role(mannequin).filter(identity.role()::equals).isPresent()
                     && identity.factionId().equals(entities.factionId(mannequin).orElse(""))) {
                 try {
+                    if (loadedEntityIndex != null) loadedEntityIndex.registerSpawned(mannequin);
                     lifeStates.markActive(npcId, nowEpochMillis);
                     reconciled++;
                 } catch (IOException | RuntimeException failure) {
@@ -155,6 +161,9 @@ public final class PopulationNpcRespawnCoordinator {
                     continue;
                 }
                 try {
+                    if (loadedEntityIndex != null && entity instanceof Mannequin mannequin) {
+                        loadedEntityIndex.registerSpawned(mannequin);
+                    }
                     lifeStates.markActive(npcId, nowEpochMillis);
                     reconciled++;
                 } catch (IOException | RuntimeException failure) {
@@ -170,6 +179,11 @@ public final class PopulationNpcRespawnCoordinator {
                 continue;
             }
 
+            if (loadedEntityIndex == null || !loadedEntityIndex.hasCapacity(destination)) {
+                deferred++;
+                continue;
+            }
+
             try {
                 // Persist uncertainty before creating the world entity. This
                 // closes the dangerous unjournalled spawn/commit crash window.
@@ -181,12 +195,15 @@ public final class PopulationNpcRespawnCoordinator {
             Mannequin created = null;
             try {
                 created = entities.spawn(identity, destination, null);
+                loadedEntityIndex.registerSpawned(created);
                 lifeStates.markActive(npcId, nowEpochMillis);
                 spawned++;
             } catch (IOException | RuntimeException failure) {
                 if (created != null && created.isValid()) {
-                    try { created.remove(); }
-                    catch (RuntimeException cleanupFailure) {
+                    try {
+                        created.remove();
+                        if (loadedEntityIndex != null) loadedEntityIndex.remove(created.getUniqueId());
+                    } catch (RuntimeException cleanupFailure) {
                         plugin.getLogger().severe("Could not remove uncertain NPC respawn entity "
                                 + created.getUniqueId() + "; recovery review is required.");
                     }
