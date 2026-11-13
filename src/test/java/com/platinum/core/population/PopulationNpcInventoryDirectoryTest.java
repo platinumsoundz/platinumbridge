@@ -1,0 +1,38 @@
+package com.platinum.core.population;
+
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class PopulationNpcInventoryDirectoryTest {
+    @TempDir Path directory;
+
+    @Test
+    void persistsInventoryOnlyForKnownNpcAndReloadsIt() throws Exception {
+        PopulationNpcDirectory npcs = new PopulationNpcDirectory(
+                new PopulationNpcRepository(directory, Logger.getLogger("population-inventory-directory-test")));
+        npcs.load();
+        UUID npcId = UUID.randomUUID();
+        npcs.register(new PopulationNpcIdentity(npcId, PopulationNpcIdentity.Role.HOSTILE,
+                "raiders", "Raider", new PopulationNpcIdentity.Home("minecraft:overworld", 0, 64, 0)));
+        PopulationNpcInventoryRepository repository = new PopulationNpcInventoryRepository(
+                directory, Logger.getLogger("population-inventory-directory-test"));
+        PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(repository, npcs);
+        inventory.load();
+        inventory.replace(npcId, List.of(new ItemStack(Material.GOLD_INGOT, 2)), 1_800_000_000_000L);
+
+        PopulationNpcInventoryDirectory restored = new PopulationNpcInventoryDirectory(repository, npcs);
+        restored.load();
+        assertEquals(2, restored.items(npcId).get(0).getAmount());
+        assertThrows(IllegalArgumentException.class, () -> inventory.replace(UUID.randomUUID(),
+                List.of(new ItemStack(Material.STONE)), 1_800_000_000_001L));
+    }
+}
