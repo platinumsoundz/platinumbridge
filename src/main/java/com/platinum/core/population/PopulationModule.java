@@ -40,6 +40,7 @@ public final class PopulationModule implements PlatinumModule {
     private PopulationLoadedEntityIndex loadedEntityIndex;
     private com.platinum.Platinum pluginHost;
     private boolean soloFirstPass;
+    private int subsystemCursor;
     private PopulationInteractionMenu interactionMenu;
     private PopulationExtractionJournal extractionJournal;
     private PopulationResourceExtractionService extractionService;
@@ -175,6 +176,7 @@ public final class PopulationModule implements PlatinumModule {
         loadedEntityIndex = null;
         pluginHost = null;
         soloFirstPass = false;
+        subsystemCursor = 0;
         interactionMenu = null;
         extractionRecoveryQueue.clear();
         lastGatherTick.clear();
@@ -432,23 +434,35 @@ public final class PopulationModule implements PlatinumModule {
         loadedEntityIndex.indexQueuedChunks(Math.min(64, runtimeLimits.maximumUpdatesPerTick()));
         java.util.List<org.bukkit.entity.Mannequin> loaded = loadedEntityIndex.snapshot();
         long tick = org.bukkit.Bukkit.getCurrentTick();
-        if (featureFlags.isFeatureEnabled("roaming")) {
-            if (soloFirstPass) {
-                tickSoloRoaming(loaded, tick, this::mayRoamTo);
-                tickPatrolMovement(loaded, tick, this::mayRoamTo);
-            } else {
-                tickPatrolMovement(loaded, tick, this::mayRoamTo);
-                tickSoloRoaming(loaded, tick, this::mayRoamTo);
+        for (int offset = 0; offset < 3; offset++) {
+            switch ((subsystemCursor + offset) % 3) {
+                case 0 -> {
+                    if (featureFlags.isFeatureEnabled("roaming")) {
+                        if (soloFirstPass) {
+                            tickSoloRoaming(loaded, tick, this::mayRoamTo);
+                            tickPatrolMovement(loaded, tick, this::mayRoamTo);
+                        } else {
+                            tickPatrolMovement(loaded, tick, this::mayRoamTo);
+                            tickSoloRoaming(loaded, tick, this::mayRoamTo);
+                        }
+                        soloFirstPass = !soloFirstPass;
+                    }
+                }
+                case 1 -> {
+                    if (featureFlags.isFeatureEnabled("gathering") && naturalResourceClassifier != null) {
+                        tickGathering(loaded, tick, System.currentTimeMillis(),
+                                this::nearbyGatherCandidates, naturalResourceClassifier);
+                    }
+                }
+                case 2 -> {
+                    if (featureFlags.isFeatureEnabled("combat") && combatCoordinator != null) {
+                        combatCoordinator.tick(loaded, tick, this::mayRoamTo);
+                    }
+                }
+                default -> { }
             }
-            soloFirstPass = !soloFirstPass;
         }
-        if (featureFlags.isFeatureEnabled("gathering") && naturalResourceClassifier != null) {
-            tickGathering(loaded, tick, System.currentTimeMillis(),
-                    this::nearbyGatherCandidates, naturalResourceClassifier);
-        }
-        if (featureFlags.isFeatureEnabled("combat") && combatCoordinator != null) {
-            combatCoordinator.tick(loaded, tick, this::mayRoamTo);
-        }
+        subsystemCursor = (subsystemCursor + 1) % 3;
     }
 
     /** Installs a trusted provenance check; without it NPC gathering stays inactive. */
