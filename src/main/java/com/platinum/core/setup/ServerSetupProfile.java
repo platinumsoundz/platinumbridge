@@ -15,12 +15,17 @@ public enum ServerSetupProfile {
 
     public static ServerSetupProfile fromInput(String raw) {
         if (raw == null || raw.isBlank()) return CUSTOM;
-        String normalized = raw.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        String normalized = raw.trim().toUpperCase(Locale.ROOT)
+                .replace("&", " AND ")
+                .replace('-', '_')
+                .replaceAll("[^A-Z0-9_]+", "_")
+                .replaceAll("_+", "_")
+                .replaceAll("^_|_$", "");
         return switch (normalized) {
             case "SURVIVAL" -> SURVIVAL;
             case "RPG" -> RPG;
-            case "TOWN", "COMMUNITY", "TOWN_COMMUNITY" -> TOWN_COMMUNITY;
-            case "MINIGAME", "MINIGAMES" -> MINIGAMES;
+            case "TOWN", "COMMUNITY", "TOWN_COMMUNITY", "TOWN_AND_COMMUNITY" -> TOWN_COMMUNITY;
+            case "MINIGAME", "MINIGAMES", "MINI_GAME", "MINI_GAMES" -> MINIGAMES;
             case "CUSTOM" -> CUSTOM;
             default -> CUSTOM;
         };
