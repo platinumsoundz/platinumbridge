@@ -10,8 +10,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ContentRegistry {
 
     private final Map<ContentId, ContentDefinition> definitions = new ConcurrentHashMap<>();
+    private volatile boolean frozen;
 
-    public void register(ContentDefinition definition) {
+    public synchronized void register(ContentDefinition definition) {
+        if (frozen) throw new IllegalStateException("Content registry is frozen.");
         if (definition == null) {
             throw new IllegalArgumentException("definition cannot be null");
         }
@@ -21,11 +23,22 @@ public final class ContentRegistry {
         }
     }
 
+    /** Prevents late registrations after built-in and local definitions are loaded. */
+    public synchronized void freeze() {
+        frozen = true;
+    }
+
+    public boolean isFrozen() {
+        return frozen;
+    }
+
     public Optional<ContentDefinition> find(ContentId id) {
         return Optional.ofNullable(definitions.get(id));
     }
 
     public Collection<ContentDefinition> definitions() {
-        return List.copyOf(definitions.values());
+        return definitions.values().stream()
+                .sorted(java.util.Comparator.comparing(definition -> definition.id().toString()))
+                .toList();
     }
 }
