@@ -57,6 +57,7 @@ public final class PlayerOnboardingService {
         Step step = findStep(stepId).orElseThrow(
                 () -> new IllegalArgumentException("Unknown onboarding step: " + stepId));
         if (completedAtMillis <= 0) throw new IllegalArgumentException("Completion time must be positive.");
+        profile.clearOnboardingStep("guide.skipped");
         profile.setOnboardingVersion(CURRENT_VERSION);
         return profile.completeOnboardingStep(storedId(step), completedAtMillis);
     }
