@@ -36,6 +36,19 @@ class PlayerOnboardingServiceTest {
     }
 
     @Test
+    void aPlayerCanResumeAfterSkippingWithoutLosingOtherProgress() {
+        PlayerOnboardingService service = new PlayerOnboardingService();
+        PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
+        service.complete(profile, "profile.review", 1_700_000_000_000L);
+        service.skip(profile, 1_700_000_000_001L);
+
+        assertTrue(service.resume(profile));
+        assertFalse(service.isSkipped(profile));
+        assertTrue(profile.isOnboardingStepComplete("guide.profile.review"));
+        assertEquals("controls.review", service.nextStep(profile).orElseThrow().id());
+    }
+
+    @Test
     void unknownStepsAndInvalidTimestampsAreRejected() {
         PlayerOnboardingService service = new PlayerOnboardingService();
         PlayerProfile profile = new PlayerProfile(UUID.randomUUID());
