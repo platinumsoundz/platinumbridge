@@ -1,7 +1,7 @@
 # V1 Living Population and Companions — Progress
 
 **Date:** 2026-11-13  
-**Branch:** `master`  
+**Branch:** `feature/standalone-core` (working branch; no merge or deployment)  
 **Specification:** [V1 Living Population and Companion System](V1_LIVING_POPULATION_AND_COMPANIONS_SPEC_2026-11-13.md)
 
 ## Work started
@@ -41,7 +41,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | Batch | Scope | Status |
 |---|---|---|
 | LP-01 | Entity representation, appearance, nametag and mob-targeting feasibility | API review started; runtime proof open |
-| LP-02 | Stable NPC identities, roles, factions and persistence | Not started |
+| LP-02 | Stable NPC identities, roles, factions and persistence | Identity model and map codec implemented; persistence integration open |
 | LP-03 | Friendly/neutral solo roaming and hostile group patrols | Not started |
 | LP-04 | Combat, defeat and respawn | Not started |
 | LP-05 | Resource gathering, inventories and hostile loot | Not started |
@@ -53,7 +53,11 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Verification and safety
 
-- No source gameplay code has been changed for this phase yet.
+- Added `PopulationNpcIdentity`, a UUID-based immutable identity model with role, stable faction ID, display name and home world/block anchor.
+- Added a version-1 map codec with strict validation for required fields, UUIDs, role values, namespaced world keys, faction IDs and integer coordinates.
+- Added focused JUnit tests for round-trip storage, all three roles, normalization, malformed data and unsupported schema versions. Test source is committed but has not been executed.
+- This is LP-02 groundwork only: there is not yet a live YAML repository, NPC spawn integration, entity adapter, faction AI, movement, combat, gathering or menu workflow.
+- LP-01 remains API-reviewed but runtime-unproven. Paper Mannequin is still only a candidate; no production entity representation has been selected.
 - No build, unit test, CI run or Paper runtime test has been performed for this phase.
 - No MineKeep configuration, live server, deployment, paid dependency or external plugin has been changed or installed.
 - Existing companion defaults remain unchanged.
@@ -61,7 +65,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 
 ## Next work
 
-1. Build an isolated LP-01 prototype using only the supported Paper API first; verify target assignment and damage against a server-side living entity.
-2. Determine whether a player-like visual can be delivered without a version-pinned NMS dependency; if not, document an optional adapter choice for owner approval.
-3. Start CP-01 only after reviewing profile persistence and current stable/retrieve transaction paths; make death recoverable without duplicating the companion or its inventory.
+1. Finish the LP-01 disposable-server prototype for mannequin rendering, mob targeting, damage, movement, death and persistence before choosing the production representation.
+2. Continue LP-02 with a bounded durable repository and restart/recovery tests, keeping entity UUIDs as replaceable references rather than NPC identity.
+3. Start CP-01 after the profile persistence and stable/retrieve transaction paths have been fully reviewed; make defeat recoverable without duplicating the companion or its inventory.
 4. Keep each implementation batch independently testable and record exact build/test evidence.
