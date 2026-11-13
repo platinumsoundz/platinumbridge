@@ -64,7 +64,42 @@ public final class ServerSetupConfigBackupStore {
         if (bytes.length != size || bytes.length > MAX_CONFIG_BYTES) {
             throw new IOException("Configuration source changed or exceeded its size limit while being read");
         }
+        return createBackupFromBytes(source, bytes);
+    }
 
+    /**
+     * Creates a backup from the exact bytes already captured and parsed by
+     * ServerSetupConfigCapture. It never rereads the live configuration.
+     */
+    public synchronized Path createBackup(ServerSetupConfigCapture.Capture<?> capture)
+            throws IOException {
+        Objects.requireNonNull(capture, "capture");
+        Path source = capture.sourcePath().toAbsolutePath().normalize();
+        rejectSymlinkComponents(source);
+        if (Files.isSymbolicLink(source)
+                || !Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Captured configuration source is no longer a regular, non-symbolic-link file");
+        }
+        var attributes = Files.readAttributes(
+                source, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (attributes.fileKey() == null
+                || !capture.fileIdentity().equals(attributes.fileKey().toString())
+                || attributes.size() != capture.sourceSize()
+                || attributes.lastModifiedTime().toMillis() != capture.sourceModifiedAtEpochMillis()) {
+            throw new IOException("Live configuration identity or metadata changed after exact capture");
+        }
+        byte[] bytes = capture.sourceBytes();
+        if (bytes.length != capture.sourceSize()
+                || !sha256(bytes).equals(capture.sourceSha256())) {
+            throw new IOException("Captured configuration bytes failed their integrity check");
+        }
+        return createBackupFromBytes(source, bytes);
+    }
+
+    private Path createBackupFromBytes(Path source, byte[] bytes) throws IOException {
+        if (bytes.length <= 0 || bytes.length > MAX_CONFIG_BYTES) {
+            throw new IOException("Configuration backup payload size is invalid");
+        }
         createSafeDirectory();
         String name = PREFIX + System.currentTimeMillis() + "-" + UUID.randomUUID() + SUFFIX;
         Path destination = directory.resolve(name);
