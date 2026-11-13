@@ -44,7 +44,7 @@ public final class ServerSetupTransactionExecutor {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(plan, "plan");
         if (!plugin.getServer().isPrimaryThread()) {
-            return Result.failed("Setup apply must run on the Paper primary thread.", null, true);
+            return Result.failed("Setup apply must run on the Paper primary thread.", null, false);
         }
 
         var ownerOptional = ServerSetupOwnerIdentity.fromPlayer(
@@ -217,8 +217,16 @@ public final class ServerSetupTransactionExecutor {
                             + safeMessage(journalFailure), state.transactionId(), true);
                 }
             }
-            return Result.failed("Setup transaction stopped: " + safeMessage(failure),
-                    state == null ? null : state.transactionId(), true);
+            if (state != null && (state.phase() == ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
+                    || state.phase() == ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED
+                    || state.phase() == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
+                    || state.phase() == ServerSetupTransactionCoordinator.Phase.RECOVERY_FAILED)) {
+                return new Result(Status.RECOVERY_FAILED, state.transactionId(),
+                        "CRITICAL: transaction stopped after the write boundary; inspect the backup and journal. "
+                                + safeMessage(failure), true, false);
+            }
+            return Result.failed("Setup transaction stopped before the write boundary: " + safeMessage(failure),
+                    state == null ? null : state.transactionId(), state != null);
         }
     }
 
@@ -340,8 +348,9 @@ public final class ServerSetupTransactionExecutor {
                             + String.join("; ", recovery.blockers()), backupFile, backup);
             return finishTerminal(state, candidateSha, backupFile, backup, Status.RECOVERY_FAILED, true);
         } catch (IOException | RuntimeException failure) {
-            return Result.failed("CRITICAL: journal update failed after the file save and rollback could not be confirmed: "
-                    + safeMessage(failure), state.transactionId(), true);
+            return new Result(Status.RECOVERY_FAILED, state.transactionId(),
+                    "CRITICAL: journal update failed after the file save and rollback could not be confirmed: "
+                            + safeMessage(failure), true, false);
         }
     }
 
