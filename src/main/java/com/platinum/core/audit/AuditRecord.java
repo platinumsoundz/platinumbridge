@@ -23,18 +23,19 @@ public record AuditRecord(
 
     public AuditRecord {
         timestamp = Objects.requireNonNullElseGet(timestamp, Instant::now);
-        actor = clean(actor, "SYSTEM");
+        actor = clean(actor, "SYSTEM", 128);
         action = requireId(action, "action");
-        target = clean(target, "-");
-        outcome = clean(outcome, "UNKNOWN");
-        details = redactSecrets(clean(details, ""));
+        target = clean(target, "-", 512);
+        outcome = clean(outcome, "UNKNOWN", 64);
+        details = redactSecrets(clean(details, "", 8_192));
     }
 
-    private static String clean(String value, String fallback) {
-        if (value == null || value.isBlank()) {
-            return fallback;
-        }
-        return value.replace('\n', ' ').replace('\r', ' ').trim();
+    private static String clean(String value, String fallback, int maximumLength) {
+        if (value == null || value.isBlank()) return fallback;
+        String normalized = value.replace('\n', ' ').replace('\r', ' ').trim();
+        if (normalized.length() <= maximumLength) return normalized;
+        String suffix = "…[truncated]";
+        return normalized.substring(0, maximumLength - suffix.length()) + suffix;
     }
 
     private static String redactSecrets(String value) {
@@ -43,7 +44,7 @@ public record AuditRecord(
 
     private static String requireId(String value, String field) {
         String normalized = clean(value, "").toLowerCase(java.util.Locale.ROOT);
-        if (!normalized.matches("[a-z0-9][a-z0-9._-]*")) {
+        if (normalized.length() > 96 || !normalized.matches("[a-z0-9][a-z0-9._-]*")) {
             throw new IllegalArgumentException("Invalid audit " + field + ": " + value);
         }
         return normalized;
