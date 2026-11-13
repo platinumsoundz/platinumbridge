@@ -43,7 +43,7 @@ public final class EventDirectorStore {
         for (EventDirectorService.PersistedEvent event : events) rows.add(encode(event));
         yaml.set("events", rows);
         Path temporary = temporaryPath();
-        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporary)) {
             throw new IOException("Event director storage paths are unsafe.");
         }
         String snapshot = yaml.saveToString();
@@ -93,7 +93,7 @@ public final class EventDirectorStore {
 
     /** Loads primary state or falls back to the previous validated backup. */
     public synchronized boolean loadInto(EventDirectorService director) throws IOException {
-        if (!isSafePath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
+        if (!isSafeParentPath(file) || !isSafePath(backup) || !isSafePath(temporaryPath())) {
             throw new IOException("Event director storage paths are unsafe.");
         }
         boolean primaryPresent = Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS);
@@ -286,6 +286,18 @@ public final class EventDirectorStore {
 
     private Path temporaryPath() {
         return file.resolveSibling(file.getFileName() + ".tmp");
+    }
+
+    private static boolean isSafeParentPath(Path path) {
+        if (path == null) return false;
+        Path current = path.toAbsolutePath().normalize().getParent();
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isDirectory(current, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+            current = current.getParent();
+        }
+        return true;
     }
 
     private static boolean isSafePath(Path path) {
