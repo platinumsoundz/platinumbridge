@@ -6,7 +6,7 @@
 
 ## Result
 
-<badge>8 of 8 source slices closed</badge>
+**8 of 8 source slices closed.**
 
 The CORE-05 through CORE-12 source/documentation pass is complete. This means the planned readiness reviews, source hardening and current contracts are recorded. It does **not** mean that the plugin has been compiled, tested, packaged, installed or accepted at runtime.
 
