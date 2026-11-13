@@ -3,6 +3,12 @@ package com.platinum.command;
 import com.platinum.Platinum;
 import com.platinum.config.ConfigSchema;
 import com.platinum.core.admin.DeveloperSettingsService;
+import com.platinum.core.setup.ServerSetupProfile;
+import com.platinum.core.setup.ServerSetupPlan;
+import com.platinum.core.setup.ServerSetupPlanBuilder;
+import com.platinum.core.setup.ServerSetupSnapshot;
+import com.platinum.core.setup.ServerSetupSnapshotReader;
+import com.platinum.core.setup.ServerSetupSpawnValidator;
 import com.platinum.core.profile.PlayerProfile;
 import com.platinum.core.profile.ProgressionService;
 import com.platinum.manager.RewardTransactionLedger;
@@ -106,6 +112,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
         if (args.length > 0 && "config".equalsIgnoreCase(args[0])) {
             handleConfigCommand(sender, args);
+            return true;
+        }
+        if (args.length > 0 && "setup".equalsIgnoreCase(args[0])) {
+            handleSetupCommand(sender, args);
             return true;
         }
         if (args.length > 0 && "health".equalsIgnoreCase(args[0])) {
@@ -1250,6 +1260,81 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (target == null) { player.sendMessage(LEGACY_RED + "That player must be online."); return; }
                 if (!trades.request(player, target)) player.sendMessage(LEGACY_RED + "A trade could not be started. Check that neither player is already trading.");
             }
+        }
+    }
+
+    /**
+     * Read-only first entry point for the server setup preview workflow.
+     * Explicit mode arguments are previewed only; this command never saves config.
+     */
+    private void handleSetupCommand(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.config")) return;
+        if (args.length < 3 || args.length > 5 || !"preview".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(LEGACY_YELLOW
+                    + "Usage: /platinum setup preview <profile> [spawn-mode] [respawn-mode]");
+            sender.sendMessage(LEGACY_GRAY
+                    + "Profiles: survival, rpg, town-community, mini-games, custom.");
+            sender.sendMessage(LEGACY_GRAY
+                    + "Optional modes: WORLD_SPAWN|CUSTOM|VILLAGE_HUB and WORLD_DEFAULT|SERVER_SPAWN.");
+            sender.sendMessage(LEGACY_DARK_GRAY
+                    + "Preview only. No settings are changed; each effective change needs separate owner approval.");
+            return;
+        }
+
+        try {
+            ServerSetupProfile profile = ServerSetupProfile.fromInput(args[2]);
+            ServerSetupSnapshot snapshot = ServerSetupSnapshotReader.capture(plugin.getConfig());
+            Map<String, ServerSetupPlanBuilder.Proposal> proposals = new java.util.LinkedHashMap<>();
+            if (args.length >= 4) {
+                proposals.put("core.spawn-village.mode",
+                        new ServerSetupPlanBuilder.Proposal(args[3],
+                                "Explicit spawn mode supplied for this preview."));
+            }
+            if (args.length >= 5) {
+                proposals.put("core.spawn-village.respawn-mode",
+                        new ServerSetupPlanBuilder.Proposal(args[4],
+                                "Explicit respawn mode supplied for this preview."));
+            }
+
+            ServerSetupPlan plan = ServerSetupPlanBuilder.build(profile, snapshot, proposals);
+            ServerSetupSpawnValidator.ValidationResult validation =
+                    ServerSetupSpawnValidator.validate(plan, snapshot);
+
+            sender.sendMessage(LEGACY_GOLD + "PlatinumBridge • Setup Preview");
+            sender.sendMessage(LEGACY_WHITE + "Profile: " + profile.displayName());
+            sender.sendMessage(LEGACY_GRAY + "Snapshot: " + snapshot.snapshotFingerprint());
+            sender.sendMessage(LEGACY_GRAY + "Preview: " + plan.previewFingerprint());
+
+            if (plan.changes().isEmpty()) {
+                sender.sendMessage(LEGACY_YELLOW + "No changes proposed.");
+                sender.sendMessage(LEGACY_WHITE + "Current spawn mode: "
+                        + snapshot.valueOf("core.spawn-village.mode"));
+                sender.sendMessage(LEGACY_WHITE + "Current respawn mode: "
+                        + snapshot.valueOf("core.spawn-village.respawn-mode"));
+            } else {
+                sender.sendMessage(LEGACY_YELLOW + "Proposed setting differences:");
+                for (var change : plan.changes()) {
+                    sender.sendMessage(LEGACY_WHITE + change.settingPath());
+                    sender.sendMessage(LEGACY_GRAY + "  Current: " + change.currentValue()
+                            + " → Proposed: " + change.proposedValue());
+                    sender.sendMessage(LEGACY_GRAY + "  Reason: " + change.reason());
+                    sender.sendMessage(change.isEffectiveChange()
+                            ? LEGACY_YELLOW + "  Separate owner approval required."
+                            : LEGACY_GREEN + "  Unchanged; no approval required.");
+                }
+            }
+
+            if (validation.isValid()) {
+                sender.sendMessage(LEGACY_GREEN + "Spawn preview validation passed.");
+            } else {
+                sender.sendMessage(LEGACY_RED + "Preview blocked by "
+                        + validation.errors().size() + " validation issue(s):");
+                validation.errors().forEach(error -> sender.sendMessage(LEGACY_RED + "  • " + error));
+            }
+            sender.sendMessage(LEGACY_DARK_GRAY
+                    + "READ-ONLY PREVIEW — nothing was saved or applied. This command cannot approve changes.");
+        } catch (IllegalArgumentException | IllegalStateException failure) {
+            sender.sendMessage(LEGACY_RED + "Setup preview could not be created: " + failure.getMessage());
         }
     }
 
