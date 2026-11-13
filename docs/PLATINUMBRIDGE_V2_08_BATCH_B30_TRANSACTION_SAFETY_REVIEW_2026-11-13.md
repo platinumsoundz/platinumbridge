@@ -1,3 +1,5 @@
+> **Historical safety review — implementation follow-up completed in B40/B41:** This review records the risks identified before the executor was wired. B40 implemented the missing source workflow and B41 reconciled remaining hardening into V2-25/V2-27. The residual limitations below remain valid where noted; do not treat this historical document as the current B29 blocker status.
+
 # PlatinumBridge V2-08 B30 — transaction safety review (2026-11-13)
 
 Working branch: `work/batch-14-and-source-backlog-2026-11-12`
