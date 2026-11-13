@@ -3956,7 +3956,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openShop(Player player) {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
-        List<String> categories = shop.categories();
+        List<String> categories = sortedShopCategories(shop);
         Inventory inventory = createInventory(MenuPage.SHOP, 0, legacy(NamedTextColor.DARK_GREEN, "") + "Server Shop", 54);
         for (int index = 0; index < categories.size() && index < MARKET_CATEGORY_SLOTS.length; index++) {
             String category = categories.get(index);
@@ -4010,6 +4010,30 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         };
     }
 
+    private List<String> sortedShopCategories(com.platinum.core.shop.ShopService shop) {
+        List<String> categories = new ArrayList<>(shop.categories());
+        categories.sort(java.util.Comparator
+                .comparingInt(this::marketCategoryOrder)
+                .thenComparing(this::marketCategoryName, String.CASE_INSENSITIVE_ORDER));
+        return categories;
+    }
+
+    private int marketCategoryOrder(String category) {
+        return switch (category.toLowerCase(java.util.Locale.ROOT)) {
+            case "blocks" -> 0;
+            case "food" -> 1;
+            case "ores" -> 2;
+            case "tools" -> 3;
+            case "weapons" -> 4;
+            case "armor" -> 5;
+            case "redstone" -> 6;
+            case "nether" -> 7;
+            case "misc" -> 8;
+            case "spawners" -> 9;
+            default -> 10;
+        };
+    }
+
     private void handleShopCategoryClick(Player player, int slot) {
         if (slot == MARKET_BACK_SLOT) {
             openEconomyCategory(player);
@@ -4025,7 +4049,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         var shop = plugin.getShopModule().service();
-        List<String> categories = shop.categories();
+        List<String> categories = sortedShopCategories(shop);
         for (int index = 0; index < MARKET_CATEGORY_SLOTS.length && index < categories.size(); index++) {
             if (MARKET_CATEGORY_SLOTS[index] == slot) {
                 openShopCategory(player, index, 0);
@@ -4134,7 +4158,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openShopCategory(Player player, int categoryIndex, int page) {
         var shop = plugin.getShopModule().service();
         shop.recoverPending(player);
-        List<String> categories = shop.categories();
+        List<String> categories = sortedShopCategories(shop);
         if (categoryIndex < 0 || categoryIndex >= categories.size()) {
             openShop(player);
             return;
@@ -4178,12 +4202,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         var shop = plugin.getShopModule().service();
-        List<String> categories = shop.categories();
+        List<String> categories = sortedShopCategories(shop);
         if (categoryIndex < 0 || categoryIndex >= categories.size()) {
             openShop(player);
             return;
         }
-        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(categories.get(categoryIndex));
+        List<com.platinum.core.shop.ShopService.ShopProduct> products = shop.products(categories.get(categoryIndex)).stream()
+                .sorted(java.util.Comparator.comparing(
+                        com.platinum.core.shop.ShopService.ShopProduct::name,
+                        String.CASE_INSENSITIVE_ORDER))
+                .toList();
         int pageCount = Math.max(1, (products.size() + MARKET_PRODUCT_SLOTS.length - 1) / MARKET_PRODUCT_SLOTS.length);
         if (slot == MARKET_PREVIOUS_SLOT) {
             openShopCategory(player, categoryIndex, Math.max(0, currentPage - 1));
