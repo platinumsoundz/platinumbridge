@@ -83,7 +83,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
     private final Map<String, UUID> brewingOwners = new java.util.LinkedHashMap<>();
     private final java.util.LinkedHashSet<String> nonNaturalBlocks = new java.util.LinkedHashSet<>();
     private boolean rewardLedgerUnavailableLogged;
-    private final Set<String> unavailableSkillWarnings = new HashSet<>();
+    private final Set<String> disabledSkillHooks = new HashSet<>();
 
     public ProgressionGameplayModule(Platinum plugin, ProgressionService progression) {
         this.plugin = plugin;
@@ -565,13 +565,13 @@ public final class ProgressionGameplayModule implements PlatinumModule {
         } catch (RuntimeException unavailable) {
             return;
         }
-        if (profile == null) return;
+        if (profile == null || disabledSkillHooks.contains(skillId)) return;
         try {
             SkillProgressionModule skillModule = plugin.getSkillProgressionModule();
             if (skillModule == null) return;
             SkillProgressionService service = skillModule.service();
             if (!service.contains(skillId)) {
-                if (unavailableSkillWarnings.add(skillId)) {
+                if (disabledSkillHooks.add(skillId)) {
                     plugin.getLogger().warning("[Skills] Disabled the " + skillId
                             + " reward hook because that skill is not in the active catalogue.");
                 }
@@ -586,7 +586,7 @@ public final class ProgressionGameplayModule implements PlatinumModule {
                         .append(Component.text(change.after().level(), NamedTextColor.GREEN)));
             }
         } catch (RuntimeException failure) {
-            if (unavailableSkillWarnings.add("failure:" + skillId)) {
+            if (disabledSkillHooks.add(skillId)) {
                 plugin.getLogger().severe("[Skills] Could not award " + skillId + " XP; this reward hook "
                         + "will remain fail-closed: " + failure.getMessage());
             }
