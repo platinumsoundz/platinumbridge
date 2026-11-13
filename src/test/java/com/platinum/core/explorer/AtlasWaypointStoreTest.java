@@ -27,6 +27,44 @@ class AtlasWaypointStoreTest {
     }
 
     @Test
+    void invalidWaypointLoadDoesNotExposePartialRecordsOrOverwriteSource() throws Exception {
+        Path directory = temporary.resolve("atlas");
+        java.nio.file.Files.createDirectories(directory);
+        Path file = directory.resolve("waypoints.yml");
+        String original = """
+                waypoints:
+                  000000:
+                    world: world
+                    profile: platinum
+                    player: 00000000-0000-0000-0000-000000000001
+                    name: valid
+                    x: 1.0
+                    y: 64.0
+                    z: 2.0
+                    yaw: 0.0
+                    pitch: 0.0
+                    created-at: 1970-01-01T00:00:00Z
+                  000001:
+                    world: world
+                    profile: platinum
+                    player: 00000000-0000-0000-0000-000000000002
+                    name: missing-coordinate
+                    y: 64.0
+                    z: 2.0
+                    yaw: 0.0
+                    pitch: 0.0
+                    created-at: 1970-01-01T00:00:00Z
+                """;
+        java.nio.file.Files.writeString(file, original);
+        AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
+
+        assertThrows(java.io.IOException.class, store::load);
+        assertTrue(store.list("world", "platinum", UUID.fromString(
+                "00000000-0000-0000-0000-000000000001")).isEmpty());
+        assertEquals(original, java.nio.file.Files.readString(file));
+    }
+
+    @Test
     void keepsWaypointsSeparateAcrossWorldsAndProfiles() throws Exception {
         UUID player = UUID.randomUUID();
         AtlasWaypointStore store = new AtlasWaypointStore(temporary, Logger.getLogger("AtlasWaypointStoreTest"));
