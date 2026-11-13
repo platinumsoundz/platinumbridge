@@ -230,6 +230,16 @@ public final class ServerSetupTransactionExecutor {
                             + safeMessage(journalFailure), state.transactionId(), true);
                 }
             }
+            if (state != null && state.phase() == ServerSetupTransactionCoordinator.Phase.VERIFIED) {
+                return Result.auditPending(Status.APPLIED, state.transactionId(),
+                        "Configuration and runtime were verified, but terminal journal/audit closure failed: "
+                                + safeMessage(failure));
+            }
+            if (state != null && state.phase() == ServerSetupTransactionCoordinator.Phase.ROLLED_BACK) {
+                return Result.auditPending(Status.ROLLED_BACK, state.transactionId(),
+                        "Original configuration and runtime were restored, but terminal journal/audit closure failed: "
+                                + safeMessage(failure));
+            }
             if (state != null && (state.phase() == ServerSetupTransactionCoordinator.Phase.WRITE_ATTEMPTED
                     || state.phase() == ServerSetupTransactionCoordinator.Phase.RELOAD_ATTEMPTED
                     || state.phase() == ServerSetupTransactionCoordinator.Phase.ROLLBACK_ATTEMPTED
@@ -328,8 +338,14 @@ public final class ServerSetupTransactionExecutor {
         try {
             ServerSetupTransactionAuditor.appendTerminal(audit, state, System.currentTimeMillis());
         } catch (IOException | RuntimeException auditFailure) {
-            writeJournalRecord(state, candidateSha, backupFile, backup,
-                    "AUDIT_PENDING: " + safeMessage(auditFailure));
+            try {
+                writeJournalRecord(state, candidateSha, backupFile, backup,
+                        "AUDIT_PENDING: " + safeMessage(auditFailure));
+            } catch (IOException journalFailure) {
+                return Result.auditPending(status, state.transactionId(),
+                        "Transaction outcome: " + status + ". Audit failed and the journal could not record the pending reconciliation: "
+                                + safeMessage(journalFailure));
+            }
             return Result.auditPending(status, state.transactionId(),
                     "Transaction outcome: " + status + ". Audit persistence failed; manual reconciliation is required.");
         }
