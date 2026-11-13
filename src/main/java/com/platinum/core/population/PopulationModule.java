@@ -256,6 +256,13 @@ public final class PopulationModule implements PlatinumModule {
                 return PopulationActionResult.denied("The live inhabitant identity could not be verified.");
             }
         }
+        try {
+            if (!hasPermission.test(context.actorId(), PopulationPermissions.INTERACT)) {
+                return PopulationActionResult.denied("You do not have permission to interact with inhabitants.");
+            }
+        } catch (RuntimeException permissionFailure) {
+            return PopulationActionResult.denied("NPC interaction permission could not be verified.");
+        }
         return actionRegistry.execute(actionId, context, hasPermission);
     }
 
