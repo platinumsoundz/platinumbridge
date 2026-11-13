@@ -23,6 +23,7 @@ The universal V2 plan remains intact. This document does not replace, shrink, re
 - **B40** added the protected setup transaction executor.
 - **B41** completed the final source/readiness audit.
 - The tracked B1–B41 source sequence is **41/41 complete**. The B40–B41 work is recorded under the V2-08 protected-setup sequence; it must not be relabelled as V1-only work.
+- A later V2-08 B42 document is a final closeout/readiness report that consolidates the completed B40–B41 work; it does not change the historical B1–B41 source count or represent an unfinished V1 feature batch.
 - Source completion is not release readiness. No build, test, CI, Paper runtime, Java/Bedrock acceptance or live-server verification is implied.
 
 ## 3. Requested upgrades already represented in active source
@@ -85,7 +86,7 @@ The existing feature registry already provides stable feature IDs, independent c
 **Status: Source complete (unverified).**
 
 - Direct `/population` root routed through the existing population handler.
-- Preferred `/platinum:menu` namespaced alias, with collision protection.
+- Preferred `/platinum:menu` short alias, automatic `/platinum-core:menu` plugin namespace and collision-checked `/platinum-core-v1:menu` compatibility alias.
 - `/grave` and `/tombstones` roots share one tombstone handler.
 - The plugin descriptor is now `platinum-core`. The previous `plugins/platinum-core-v1` data folder is moved intact only when the new folder is absent or empty. If both contain data, startup stops safely and preserves both; no automatic merge or overwrite is attempted. Persistent item/NPC/menu/tombstone keys continue using the original `platinum-core-v1` PDC namespace.
 
@@ -95,7 +96,7 @@ The existing feature registry already provides stable feature IDs, independent c
 - Durable UUID-owned death records and save-before-clear death-drop capture.
 - Fixed 10-minute owner-only access, then public access.
 - No automatic expiry.
-- Protected chest/sign marker with a virtual-record fallback if no safe loaded location exists.
+- Protected chest marker with a standing sign beside it showing the player's display name, cause and date/time; right-click either marker to open. Virtual-record fallback remains available if no safe loaded location exists.
 - Per-stack and claim-all retrieval with a durable pending-claim state.
 - Ambiguous interrupted claims are locked for manual review, never automatically replayed.
 - Feature gates default off until disposable-server acceptance.
