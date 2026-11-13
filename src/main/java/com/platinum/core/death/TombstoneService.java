@@ -300,6 +300,16 @@ public final class TombstoneService implements Listener {
                         r.x, r.y, r.z, r.pendingItems.size(), true, r.pendingActor)).toList();
     }
 
+    public List<String> recoveryDetails(UUID id) {
+        Tombstone record = records.get(id);
+        if (record == null || !record.claimPending) return List.of();
+        List<String> details = new ArrayList<>();
+        for (ItemStack item : record.pendingItems) {
+            details.add(item.getType().name() + " x" + item.getAmount());
+        }
+        return List.copyOf(details);
+    }
+
     private boolean canFit(Player player, List<ItemStack> additions) {
         ItemStack[] simulated = java.util.Arrays.stream(player.getInventory().getStorageContents())
                 .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
