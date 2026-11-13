@@ -27,12 +27,16 @@ class PopulationNpcInventoryDirectoryTest {
                 directory, Logger.getLogger("population-inventory-directory-test"));
         PopulationNpcInventoryDirectory inventory = new PopulationNpcInventoryDirectory(repository, npcs);
         inventory.load();
-        inventory.replace(npcId, List.of(new ItemStack(Material.GOLD_INGOT, 2)), 1_800_000_000_000L);
+        java.util.List<ItemStack> initial = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null));
+        initial.set(0, new ItemStack(Material.GOLD_INGOT, 2));
+        inventory.replace(npcId, initial, 1_800_000_000_000L);
 
         PopulationNpcInventoryDirectory restored = new PopulationNpcInventoryDirectory(repository, npcs);
         restored.load();
         assertEquals(2, restored.items(npcId).get(0).getAmount());
         assertThrows(IllegalArgumentException.class, () -> inventory.replace(UUID.randomUUID(),
-                List.of(new ItemStack(Material.STONE)), 1_800_000_000_001L));
+                java.util.Collections.nCopies(PopulationNpcEquipmentAdapter.TOTAL_SLOTS, null),
+                1_800_000_000_001L));
     }
 }
