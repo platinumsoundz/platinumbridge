@@ -1,3 +1,17 @@
+## B39 checkpoint — focused category-routing tests (2026-11-13)
+
+- Extracted B38's click-time category availability rules into pure `CategoryMenuAvailability`.
+- Rewired the menu adapter to supply live module, spawn configuration, trading blocker, VIP permission/configuration and developer capability state.
+- Added focused unit-test source covering every guarded category slot in the available state, disabled module gates, spawn module/config gates, trading blocker propagation, economy dependencies, VIP/developer access, unrelated slots and invalid inputs.
+- Confirmed the capability identifiers used by the developer category are registered in `CapabilityService.standard()`.
+- Tests authored only; not run. No Gradle/build/test/CI/Paper runtime/Java or Bedrock client checks. No live server/config/permission/player-data changes, merge, release or deployment.
+- Batch notes: [B39 focused category-routing tests](PLATINUMBRIDGE_V2_08_BATCH_B39_CATEGORY_ROUTING_TESTS_2026-11-13.md)
+- Source commits: `ace93b287bf67d2cc8312251e4efd3e97ec2ae6b`, `95f3f47a2b8150bdf7161f94652b018e96d7413e`
+- Test commit: `af3e4bf4685e95d3cc87407bd89c9615c89dd792`
+- Documentation commit: `aa1cd0a76234c5d692634d057b4066d4c0b41c2f`
+
+B39 completes the focused source/test task introduced after B38. B29 remains blocked: production parser/serializer wiring, durable journal/startup recovery, settings-owner-safe reload lifecycle and a complete transaction orchestrator are still required. Keep `/platinum setup apply` unavailable until the full workflow is implemented and verified.
+
 # PlatinumBridge V2-08 — Protected setup execution progress
 
 Working branch: `work/batch-14-and-source-backlog-2026-11-12`
