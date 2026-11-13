@@ -178,6 +178,22 @@ core:
       # Products left in the generic "misc" category are sorted by material type.
       auto-categorize-misc: true
   equipment:
+    mastery:
+      enabled: true
+      base-xp-per-level: 100
+      increment-per-level: 50
+      maximum-level: 20
+      weapon-damage-per-level: 0.005
+      projectile-damage-per-level: 0.005
+      maximum-projectile-damage-bonus: 0.10
+      mining-experience-per-level: 0.01
+      maximum-mining-experience-bonus: 0.20
+      maximum-weapon-damage-bonus: 0.10
+      armour-reduction-per-level: 0.001
+      maximum-armour-reduction-per-piece: 0.02
+      maximum-armour-reduction-total: 0.08
+      durability-save-chance-per-level: 0.02
+      maximum-durability-save-chance: 0.50
     armor-set-bonuses:
       # Vanilla armour already has mitigation; additional set bonuses are deliberately off until balanced.
       enabled: false
@@ -279,6 +295,8 @@ core:
     combat:
       enabled: true
     items:
+      enabled: true
+    equipment-mastery:
       enabled: true
     content:
       enabled: true
