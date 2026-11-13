@@ -55,16 +55,19 @@ public final class DungeonRunCoordinator {
 
     public synchronized boolean join(String id, UUID player, long now) {
         MutableRun run = find(id);
-        if (run == null || player == null || now < 0L || now >= run.expiresAt
+        if (run == null || player == null || now < run.updatedAt || now >= run.expiresAt
                 || run.state != State.LOBBY || run.participants.size() >= MAXIMUM_PARTICIPANTS) return false;
-        return run.participants.add(player);
+        if (!run.participants.add(player)) return false;
+        run.updatedAt = now;
+        return true;
     }
 
     public synchronized boolean leave(String id, UUID player, long now) {
         MutableRun run = find(id);
-        if (run == null || player == null || now < 0L || run.state == State.COMPLETED
-                || run.state == State.FAILED || run.state == State.CANCELLED
-                || run.state == State.INTERRUPTED || !run.participants.contains(player)) return false;
+        if (run == null || player == null || now < run.updatedAt || now >= run.expiresAt
+                || run.state == State.COMPLETED || run.state == State.FAILED
+                || run.state == State.CANCELLED || run.state == State.INTERRUPTED
+                || !run.participants.contains(player)) return false;
         if (player.equals(run.leader)) {
             run.state = State.CANCELLED;
             run.updatedAt = now;
@@ -78,7 +81,7 @@ public final class DungeonRunCoordinator {
     public synchronized boolean start(String id, UUID actor, long now) {
         MutableRun run = find(id);
         if (run == null || actor == null || !actor.equals(run.leader)
-                || run.state != State.LOBBY || now < run.createdAt || now >= run.expiresAt) return false;
+                || run.state != State.LOBBY || now < run.updatedAt || now >= run.expiresAt) return false;
         run.state = State.ACTIVE;
         run.updatedAt = now;
         return true;
@@ -96,7 +99,7 @@ public final class DungeonRunCoordinator {
 
     public synchronized boolean fail(String id, long now) {
         MutableRun run = find(id);
-        if (run == null || run.state != State.ACTIVE || now < run.updatedAt) return false;
+        if (run == null || run.state != State.ACTIVE || now < run.updatedAt || now >= run.expiresAt) return false;
         run.state = State.FAILED;
         run.updatedAt = now;
         return true;
@@ -106,7 +109,8 @@ public final class DungeonRunCoordinator {
         if (now < 0L) return List.of();
         List<Snapshot> expired = new ArrayList<>();
         for (MutableRun run : runs.values()) {
-            if ((run.state == State.LOBBY || run.state == State.ACTIVE) && now >= run.expiresAt) {
+            if ((run.state == State.LOBBY || run.state == State.ACTIVE)
+                    && now >= run.updatedAt && now >= run.expiresAt) {
                 run.state = State.INTERRUPTED;
                 run.updatedAt = now;
                 expired.add(run.snapshot());
