@@ -467,6 +467,12 @@ public final class QuestService implements Listener {
         UUID playerId = senderPlayer.getUniqueId();
         DialogueSession session = dialogueSessions.get(playerId);
         if (session == null) return;
+        if (System.currentTimeMillis() >= session.expiresAt) {
+            dialogueSessions.remove(playerId, session);
+            Bukkit.getScheduler().runTask(plugin,
+                    () -> senderPlayer.sendMessage(LEGACY_GRAY + "The conversation has expired."));
+            return;
+        }
         String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         if (message.equalsIgnoreCase("cancel")) {
             dialogueSessions.remove(playerId, session);
