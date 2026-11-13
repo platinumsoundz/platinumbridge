@@ -764,6 +764,133 @@ public final class AdventureModule implements PlatinumModule, Listener {
         }
     }
 
+
+    public java.util.List<CompanionRosterSummary> companionRoster(Player player) {
+        if (player == null || !enabled("pets.enabled")) return java.util.List.of();
+        try {
+            return CompanionRoster.list(profile(player));
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Could not read companion roster: " + failure.getMessage());
+            return java.util.List.of();
+        }
+    }
+
+    public java.util.Optional<CompanionRosterSummary> inspectCompanion(Player player, UUID instanceId) {
+        if (player == null || instanceId == null || !enabled("pets.enabled")) return java.util.Optional.empty();
+        try {
+            return CompanionRoster.summary(profile(player), instanceId);
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Could not inspect companion: " + failure.getMessage());
+            return java.util.Optional.empty();
+        }
+    }
+
+    public boolean summonCompanion(Player player, UUID instanceId) {
+        return retrieveCompanion(player, instanceId);
+    }
+
+    public boolean stableCompanion(Player player, UUID instanceId) {
+        if (player == null || instanceId == null || !enabled("pets.enabled")
+                || !enabled("pets.stable.enabled")) return false;
+        try {
+            PlayerProfile ownerProfile = profile(player);
+            com.platinum.core.content.ContentInstance instance =
+                    CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+            if (instance == null || !CompanionManagementRules.mayStable(
+                    CompanionRoster.State.valueOf(instance.metadata().getOrDefault(
+                            CompanionRoster.STATE, "active").toUpperCase(Locale.ROOT)))) return false;
+            String rawEntity = instance.metadata().get(CompanionRoster.ENTITY_UUID);
+            if (rawEntity == null) return false;
+            Entity entity = plugin.getServer().getEntity(UUID.fromString(rawEntity));
+            if (!(entity instanceof Tameable tameable) || !tameable.isValid()
+                    || !restoreCompanionMarker(tameable)
+                    || tameable.getOwner() == null
+                    || !player.getUniqueId().equals(tameable.getOwner().getUniqueId())) return false;
+            stableCompanion(player, tameable);
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion stable request failed safely: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    public boolean renameCompanion(Player player, UUID instanceId, String newName) {
+        if (player == null || instanceId == null || !enabled("pets.enabled")) return false;
+        PlayerProfile ownerProfile = null;
+        com.platinum.core.content.ContentInstance previous = null;
+        try {
+            ownerProfile = profile(player);
+            previous = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+            if (previous == null) return false;
+            CompanionRoster.State state = CompanionRoster.State.valueOf(
+                    previous.metadata().getOrDefault(CompanionRoster.STATE, "active").toUpperCase(Locale.ROOT));
+            if (!CompanionManagementRules.mayRename(state)) return false;
+            CompanionRoster.rename(ownerProfile, instanceId, newName);
+            try {
+                save(ownerProfile);
+            } catch (RuntimeException failure) {
+                ownerProfile.updateContentInstance(previous);
+                throw failure;
+            }
+            String rawEntity = previous.metadata().get(CompanionRoster.ENTITY_UUID);
+            if (rawEntity != null) {
+                Entity entity = plugin.getServer().getEntity(UUID.fromString(rawEntity));
+                if (entity instanceof Tameable tameable && tameable.isValid()
+                        && restoreCompanionMarker(tameable)) {
+                    applyCompanionName(tameable, CompanionRoster.findByInstanceId(
+                            ownerProfile, instanceId).orElseThrow());
+                }
+            }
+            return true;
+        } catch (RuntimeException failure) {
+            if (ownerProfile != null && previous != null) {
+                ownerProfile.updateContentInstance(previous);
+                try { save(ownerProfile); } catch (RuntimeException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+            }
+            plugin.getLogger().warning("Companion rename request failed safely: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    public boolean releaseCompanion(Player player, UUID instanceId) {
+        if (player == null || instanceId == null || !enabled("pets.enabled")) return false;
+        PlayerProfile ownerProfile = null;
+        com.platinum.core.content.ContentInstance previous = null;
+        long previousActive = 0L;
+        try {
+            ownerProfile = profile(player);
+            previous = CompanionRoster.findByInstanceId(ownerProfile, instanceId).orElse(null);
+            if (previous == null) return false;
+            CompanionRoster.State state = CompanionRoster.State.valueOf(
+                    previous.metadata().getOrDefault(CompanionRoster.STATE, "active").toUpperCase(Locale.ROOT));
+            if (!CompanionManagementRules.mayRelease(state)) return false;
+            previousActive = ownerProfile.longStatistic("adventure.pets.active");
+            CompanionRoster.remove(ownerProfile, instanceId);
+            ownerProfile.setLongStatistic("adventure.pets.active", CompanionRoster.activeCount(ownerProfile));
+            try {
+                save(ownerProfile);
+            } catch (RuntimeException failure) {
+                ownerProfile.addContentInstance(previous);
+                ownerProfile.setLongStatistic("adventure.pets.active", previousActive);
+                throw failure;
+            }
+            String rawEntity = previous.metadata().get(CompanionRoster.ENTITY_UUID);
+            if (rawEntity != null) {
+                try {
+                    Entity entity = plugin.getServer().getEntity(UUID.fromString(rawEntity));
+                    if (entity instanceof Tameable tameable) clearCompanionMarkers(
+                            tameable.getPersistentDataContainer());
+                } catch (IllegalArgumentException ignored) { }
+            }
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Companion release request failed safely: " + failure.getMessage());
+            return false;
+        }
+    }
+
     public boolean retrieveCompanion(Player player, UUID instanceId) {
         if (!enabled("pets.enabled") || !enabled("pets.stable.enabled")) return false;
         PlayerProfile profile = null;
