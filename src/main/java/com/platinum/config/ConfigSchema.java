@@ -2,6 +2,7 @@ package com.platinum.config;
 
 import org.bukkit.configuration.ConfigurationSection;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -153,6 +154,31 @@ public final class ConfigSchema {
             new Rule("core.professions.maximum-level", Kind.INTEGER, 1, 1000, 100),
             new Rule("core.professions.action-cooldown-ms", Kind.LONG, 250, 60_000, 2_000L),
             new Rule("core.professions.exploration-cooldown-ms", Kind.LONG, 30_000, 3_600_000, 300_000L),
+            new Rule("core.professions.require-active-job", Kind.BOOLEAN, 0, 1, false),
+            new Rule("core.professions.money-payouts.blacksmith", Kind.DECIMAL, 0, 1000, 2.00D),
+            new Rule("core.professions.money-payouts.engineer", Kind.DECIMAL, 0, 1000, 1.75D),
+            new Rule("core.professions.money-payouts.chef", Kind.DECIMAL, 0, 1000, 1.00D),
+            new Rule("core.professions.money-payouts.alchemist", Kind.DECIMAL, 0, 1000, 2.00D),
+            new Rule("core.professions.money-payouts.hunter", Kind.DECIMAL, 0, 1000, 2.50D),
+            new Rule("core.professions.money-payouts.farmer", Kind.DECIMAL, 0, 1000, 0.75D),
+            new Rule("core.professions.money-payouts.miner", Kind.DECIMAL, 0, 1000, 1.25D),
+            new Rule("core.professions.money-payouts.fisher", Kind.DECIMAL, 0, 1000, 1.50D),
+            new Rule("core.professions.money-payouts.explorer", Kind.DECIMAL, 0, 1000, 0.75D),
+            new Rule("core.professions.money-payouts.forager", Kind.DECIMAL, 0, 1000, 0.50D),
+            new Rule("core.professions.money-payouts.enchanting", Kind.DECIMAL, 0, 1000, 2.00D),
+            new Rule("core.professions.money-payouts.merchant", Kind.DECIMAL, 0, 1000, 1.00D),
+            new Rule("core.professions.money-daily-caps.blacksmith", Kind.DECIMAL, 0, 1000000, 150.00D),
+            new Rule("core.professions.money-daily-caps.engineer", Kind.DECIMAL, 0, 1000000, 125.00D),
+            new Rule("core.professions.money-daily-caps.chef", Kind.DECIMAL, 0, 1000000, 100.00D),
+            new Rule("core.professions.money-daily-caps.alchemist", Kind.DECIMAL, 0, 1000000, 125.00D),
+            new Rule("core.professions.money-daily-caps.hunter", Kind.DECIMAL, 0, 1000000, 175.00D),
+            new Rule("core.professions.money-daily-caps.farmer", Kind.DECIMAL, 0, 1000000, 100.00D),
+            new Rule("core.professions.money-daily-caps.miner", Kind.DECIMAL, 0, 1000000, 150.00D),
+            new Rule("core.professions.money-daily-caps.fisher", Kind.DECIMAL, 0, 1000000, 125.00D),
+            new Rule("core.professions.money-daily-caps.explorer", Kind.DECIMAL, 0, 1000000, 75.00D),
+            new Rule("core.professions.money-daily-caps.forager", Kind.DECIMAL, 0, 1000000, 75.00D),
+            new Rule("core.professions.money-daily-caps.enchanting", Kind.DECIMAL, 0, 1000000, 125.00D),
+            new Rule("core.professions.money-daily-caps.merchant", Kind.DECIMAL, 0, 1000000, 100.00D),
             new Rule("core.modules.placeholders.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.progression-gameplay.enabled", Kind.BOOLEAN, 0, 1, true),
             new Rule("core.modules.survival.enabled", Kind.BOOLEAN, 0, 1, true),
@@ -295,7 +321,22 @@ public final class ConfigSchema {
         List<ValidationIssue> issues = new ArrayList<>();
         for (Rule rule : RULES) {
             Object value = configuration.get(rule.path());
-            if (value == null || valid(rule, value)) continue;
+            if (value == null) continue;
+            if (valid(rule, value)) {
+                // Older hand-edited YAML files sometimes quote numeric values.
+                // Normalise those values in memory so Bukkit's typed getters read them.
+                if (value instanceof String text && rule.kind() != Kind.BOOLEAN) {
+                    BigDecimal parsed = new BigDecimal(text.trim());
+                    Object normalized = switch (rule.kind()) {
+                        case INTEGER -> parsed.intValueExact();
+                        case LONG -> parsed.longValueExact();
+                        case DECIMAL -> parsed.doubleValue();
+                        case BOOLEAN -> throw new IllegalStateException("Unexpected boolean conversion.");
+                    };
+                    configuration.set(rule.path(), normalized);
+                }
+                continue;
+            }
             configuration.set(rule.path(), rule.fallback());
             issues.add(new ValidationIssue(rule.path(), expected(rule), rule.fallback()));
         }
@@ -304,11 +345,19 @@ public final class ConfigSchema {
 
     private static boolean valid(Rule rule, Object value) {
         if (rule.kind() == Kind.BOOLEAN) return value instanceof Boolean;
-        if (!(value instanceof Number number)) return false;
-        double numeric = number.doubleValue();
-        if (!Double.isFinite(numeric) || numeric < rule.minimum() || numeric > rule.maximum()) return false;
+        BigDecimal numeric;
+        try {
+            if (value instanceof BigDecimal decimal) numeric = decimal;
+            else if (value instanceof Number number) numeric = BigDecimal.valueOf(number.doubleValue());
+            else if (value instanceof String text) numeric = new BigDecimal(text.trim());
+            else return false;
+        } catch (NumberFormatException invalidNumber) {
+            return false;
+        }
+        if (numeric.compareTo(BigDecimal.valueOf(rule.minimum())) < 0
+                || numeric.compareTo(BigDecimal.valueOf(rule.maximum())) > 0) return false;
         if (rule.kind() == Kind.INTEGER || rule.kind() == Kind.LONG) {
-            return numeric == Math.rint(numeric);
+            return numeric.stripTrailingZeros().scale() <= 0;
         }
         return true;
     }
