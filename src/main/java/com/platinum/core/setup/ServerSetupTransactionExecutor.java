@@ -302,7 +302,10 @@ public final class ServerSetupTransactionExecutor {
                                     String detail) throws IOException {
         String name = backupFile == null ? "" : backupFile.getFileName().toString();
         String digest = backup == null ? "" : backup.sha256();
-        journal.write(new ServerSetupTransactionJournal.Record(System.currentTimeMillis(),
+        ServerSetupTransactionJournal.Record previous = journal.read();
+        long timestamp = Math.max(System.currentTimeMillis(),
+                previous == null ? 1L : previous.updatedAtEpochMillis() + 1L);
+        journal.write(new ServerSetupTransactionJournal.Record(timestamp,
                 state.transactionId(), state.phase(), state.ownerId(), state.planFingerprint(),
                 state.snapshotFingerprint(), state.originalConfigSha256(), candidateSha,
                 name, digest, compact(detail)));
