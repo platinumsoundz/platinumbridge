@@ -170,6 +170,39 @@ class FeatureRegistryTest {
                 snapshot.get("forge.upgrade.leather-survival-treatment").state());
     }
 
+    @Test void serverWorldAndEconomyDomainsExposeTheirMasterFeatureGates() {
+        FeatureRegistry registry = new FeatureRegistry();
+        registry.registerAll("properties", new com.platinum.core.property.PropertyModule().features());
+        registry.registerAll("quests", new com.platinum.core.quest.QuestModule().features());
+        registry.registerAll("marketplace", new com.platinum.core.marketplace.MarketplaceModule().features());
+        registry.registerAll("spawn-village", new com.platinum.core.spawn.SpawnVillageModule().features());
+        registry.registerAll("professions", new com.platinum.core.profession.ProfessionModule(
+                null, null, null).features());
+
+        var states = Map.of(
+                "properties", ModuleState.ENABLED,
+                "quests", ModuleState.ENABLED,
+                "marketplace", ModuleState.ENABLED,
+                "spawn-village", ModuleState.ENABLED,
+                "professions", ModuleState.ENABLED);
+        var snapshot = registry.resolve(states, Map.of(
+                "core.properties.enabled", false,
+                "core.quests.enabled", true,
+                "core.dungeons.enabled", true,
+                "core.dungeons.arena.enabled", false,
+                "core.marketplace.enabled", false,
+                "core.spawn-village.enabled", true,
+                "core.professions.enabled", true));
+
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("properties.core").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("quests.core").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("dungeons.core").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("dungeons.arena").state());
+        assertEquals(FeatureRegistry.State.DISABLED, snapshot.get("marketplace.core").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("spawn-village.core").state());
+        assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("professions.core").state());
+    }
+
     @Test void rejectsInvalidAndDuplicateDefinitionsWithoutPartialRegistration() {
         FeatureRegistry registry = new FeatureRegistry();
         assertThrows(IllegalArgumentException.class, () -> registry.registerAll("hud", List.of(
