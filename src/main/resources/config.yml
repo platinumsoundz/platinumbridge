@@ -30,6 +30,14 @@ core:
       # Defeated registered companions recover after this delay at their last safe home anchor.
       # Recovery waits for the owner and an already-loaded, safe home area; it never force-loads chunks.
       recovery-delay-seconds: 60
+      marketplace:
+        # Purchases use Platinum's in-game currency only. Disabled and unpriced by default.
+        enabled: false
+        prices:
+          wolf: -1
+          cat: -1
+          horse: -1
+          parrot: -1
       progression:
         # Companion XP is opt-in until gameplay balance and restart acceptance.
         enabled: false
