@@ -29,6 +29,8 @@ public final class AtomicConfigStore {
         if (Files.exists(targetPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             loadStrict(targetPath);
             Files.copy(targetPath, backup, StandardCopyOption.REPLACE_EXISTING);
+            forceFile(backup);
+            loadStrict(backup);
         }
         try {
             if (configuration.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
