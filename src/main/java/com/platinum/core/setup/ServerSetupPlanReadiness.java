@@ -12,6 +12,9 @@ import java.util.Objects;
  * the apply operation.
  */
 public final class ServerSetupPlanReadiness {
+    /** Owner approvals must be re-confirmed after this short review window. */
+    public static final long APPROVAL_VALIDITY_MILLIS = 15L * 60L * 1000L;
+
     private ServerSetupPlanReadiness() {
     }
 
@@ -30,10 +33,25 @@ public final class ServerSetupPlanReadiness {
             ServerSetupSnapshot latestSnapshot,
             ServerSetupApprovalSet approvals,
             String expectedOwnerId) {
+        return check(plan, latestSnapshot, approvals, expectedOwnerId,
+                System.currentTimeMillis(), APPROVAL_VALIDITY_MILLIS);
+    }
+
+    /** Clock-injected overload keeps expiry checks deterministic in source tests. */
+    public static ReadinessResult check(
+            ServerSetupPlan plan,
+            ServerSetupSnapshot latestSnapshot,
+            ServerSetupApprovalSet approvals,
+            String expectedOwnerId,
+            long nowEpochMillis,
+            long maximumApprovalAgeMillis) {
         Objects.requireNonNull(plan, "plan");
         Objects.requireNonNull(latestSnapshot, "latestSnapshot");
         Objects.requireNonNull(approvals, "approvals");
         Objects.requireNonNull(expectedOwnerId, "expectedOwnerId");
+        if (nowEpochMillis <= 0 || maximumApprovalAgeMillis <= 0) {
+            throw new IllegalArgumentException("Approval time and maximum age must be positive");
+        }
 
         List<String> blockers = new ArrayList<>();
         for (ServerSetupChange change : plan.changes()) {
@@ -48,9 +66,11 @@ public final class ServerSetupPlanReadiness {
                 ServerSetupSpawnValidator.validate(plan, latestSnapshot);
         blockers.addAll(spawnValidation.errors());
 
-        if (!approvals.fullyApproves(plan, latestSnapshot, expectedOwnerId)) {
-            blockers.add("Every effective setting change requires an individual approval from the expected owner "
-                    + "for this exact plan and current configuration snapshot.");
+        if (!approvals.fullyApprovesWithin(
+                plan, latestSnapshot, expectedOwnerId, nowEpochMillis, maximumApprovalAgeMillis)) {
+            blockers.add("Every effective setting change requires a recent individual approval from the expected "
+                    + "owner for this exact plan and current configuration snapshot; expired or future-dated "
+                    + "approvals do not count.");
         }
 
         return new ReadinessResult(blockers);
