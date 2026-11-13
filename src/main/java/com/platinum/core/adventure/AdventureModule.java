@@ -119,7 +119,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
     public CompanionCatalogueEntry marketplaceEntry(String catalogueId) {
         CompanionCatalogueEntry base = CompanionCatalogue.find(catalogueId).orElse(null);
         if (base == null) return null;
-        if (!plugin.getConfig().getBoolean("core.adventure.pets.marketplace.enabled", false)) {
+        if (companionMarketplaceService == null || plugin.getEconomyModule() == null
+                || !plugin.getConfig().getBoolean("core.adventure.pets.marketplace.enabled", false)) {
             return base.withMarketplacePrice(-1L);
         }
         long price = plugin.getConfig().getLong(
