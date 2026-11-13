@@ -174,8 +174,8 @@ public final class SpawnVillageService implements Listener {
         File directory = new File(plugin.getDataFolder(), "spawn-village");
         this.blueprintFile = new File(directory, "blueprints.yml");
         this.backupFile = new File(directory, "blueprints.yml.bak");
-        this.npcRoleKey = new NamespacedKey(plugin, "spawn_npc_role");
-        this.regionWandKey = new NamespacedKey(plugin, "spawn_region_wand");
+        this.npcRoleKey = com.platinum.core.persistence.PersistentDataKeys.key("spawn_npc_role");
+        this.regionWandKey = com.platinum.core.persistence.PersistentDataKeys.key("spawn_region_wand");
     }
 
     public boolean enabled() {
