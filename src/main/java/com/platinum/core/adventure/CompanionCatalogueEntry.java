@@ -35,8 +35,13 @@ public record CompanionCatalogueEntry(
         }
     }
 
+    public CompanionCatalogueEntry withMarketplacePrice(long price) {
+        return new CompanionCatalogueEntry(catalogueId, displayName, entityType, family,
+                acquisitionSources, price);
+    }
+
     public boolean marketplaceEnabled() {
         return acquisitionSources.contains(CompanionAcquisitionSource.MARKETPLACE)
-                && marketplacePrice >= 0L;
+                && marketplacePrice >= 1L;
     }
 }
