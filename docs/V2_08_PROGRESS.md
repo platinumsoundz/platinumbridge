@@ -356,3 +356,19 @@ B40 — harden the production setup transaction wiring and durable journal/backu
 ## Next
 
 B41 — final V2-08 source/readiness audit and roadmap reconciliation. The owner-run build, tests, Paper runtime and Java/Bedrock compatibility gate remains mandatory and has not been performed.
+
+
+## B41 checkpoint — audit reconciliation and exact-byte reload hardening (2026-11-13)
+
+- Added configured-owner `/platinum setup reconcile` for terminal audit/journal mismatches. It verifies owner, terminal phase and backup evidence; reuses matching audit events rather than duplicating them; restores missing events or journal markers; and never modifies `config.yml`.
+- `RECOVERY_FAILED` can have its audit reconciled but remains a manual-recovery state and cannot be followed by another apply.
+- Added an operating-system file lock around audit-store appends to prevent concurrent writers from overwriting audit history.
+- Bound the setup reload allowlist comparison and active-config loading to the same exact captured YAML bytes, avoiding a second file read between verification and activation.
+- Added regression test sources for audit reconciliation, duplicate prevention, owner/backup mismatch refusal and concurrent append locking. Tests remain **unrun**.
+- No build/Gradle/CI/Paper runtime/client checks; no live config/permission/player-data/server changes; no merge/release/deployment.
+- Remaining constraints: bounded audit history without a tamper-evident hash chain, bounded non-pinned backup retention, and manual handling of interrupted configuration recovery.
+- Batch notes: [B41 audit reconciliation](PLATINUMBRIDGE_V2_08_BATCH_B41_AUDIT_RECONCILIATION_2026-11-13.md)
+
+## Next
+
+B42 — final V2-08 source/readiness audit and roadmap reconciliation. Owner-run build/tests/Paper runtime/Java/Bedrock verification remains outstanding.
