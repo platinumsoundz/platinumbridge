@@ -44,10 +44,68 @@ public final class PopulationNpcRespawnCoordinator {
     public PopulationRespawnTickResult tick(long nowEpochMillis, long currentTick,
                                              Predicate<Location> regionAllows) {
         Objects.requireNonNull(regionAllows, "regionAllows");
+        int inspected = 0, spawned = 0, reconciled = 0, deferred = 0, review = 0;
+        boolean budgetExhausted = false;
+
+        // A spawn attempt is durably moved to RECOVERY_REVIEW before the entity
+        // is created. If the server stops between spawn and the ACTIVE commit,
+        // the next pass can adopt the already-loaded matching entity. If no
+        // entity is visible, it remains for manual review rather than spawning
+        // a possible duplicate.
+        Map<UUID, PopulationNpcLifeState> uncertain = lifeStates.recoveryReviews(
+                limits.maximumUpdatesPerTick());
+        for (Map.Entry<UUID, PopulationNpcLifeState> entry : uncertain.entrySet()) {
+            if (!budget.tryAcquire(currentTick)) {
+                budgetExhausted = true;
+                break;
+            }
+            inspected++;
+            UUID npcId = entry.getKey();
+            PopulationNpcIdentity identity = npcs.find(npcId).orElse(null);
+            if (identity == null) {
+                review++;
+                continue;
+            }
+            World world = Bukkit.getWorlds().stream()
+                    .filter(candidate -> candidate.getKey().toString().equals(identity.home().worldKey()))
+                    .findFirst().orElse(null);
+            if (world == null) {
+                deferred++;
+                continue;
+            }
+            Location home = new Location(world, identity.home().x() + 0.5D,
+                    identity.home().y(), identity.home().z() + 0.5D);
+            if (home.getBlockY() < world.getMinHeight()
+                    || home.getBlockY() >= world.getMaxHeight() - 1
+                    || !PopulationRespawnPlanner.isSearchAreaLoaded(
+                            world, home, limits.spawnSearchRadius() + 1)) {
+                deferred++;
+                continue;
+            }
+            List<Entity> existing = world.getNearbyEntities(home,
+                    limits.spawnSearchRadius() + 1.0D, 16.0D,
+                    limits.spawnSearchRadius() + 1.0D,
+                    entity -> entities.identityId(entity).filter(npcId::equals).isPresent());
+            if (existing.size() == 1 && existing.getFirst() instanceof Mannequin mannequin
+                    && entities.isPopulationNpc(mannequin)
+                    && entities.role(mannequin).filter(identity.role()::equals).isPresent()
+                    && identity.factionId().equals(entities.factionId(mannequin).orElse(""))) {
+                try {
+                    lifeStates.markActive(npcId, nowEpochMillis);
+                    reconciled++;
+                } catch (IOException | RuntimeException failure) {
+                    deferred++;
+                }
+            } else if (existing.size() > 1) {
+                review++;
+            } else {
+                deferred++;
+            }
+        }
+
         Map<UUID, PopulationNpcLifeState> due = lifeStates.dueRespawns(
                 nowEpochMillis, limits.maximumUpdatesPerTick());
-        int inspected = 0, spawned = 0, reconciled = 0, deferred = 0, review = 0;
-        for (Map.Entry<UUID, PopulationNpcLifeState> entry : due.entrySet()) {
+        if (!budgetExhausted) for (Map.Entry<UUID, PopulationNpcLifeState> entry : due.entrySet()) {
             if (!budget.tryAcquire(currentTick)) {
                 return new PopulationRespawnTickResult(inspected, spawned, reconciled,
                         deferred, review, true);
@@ -112,20 +170,34 @@ public final class PopulationNpcRespawnCoordinator {
                 continue;
             }
 
+            try {
+                // Persist uncertainty before creating the world entity. This
+                // closes the dangerous unjournalled spawn/commit crash window.
+                lifeStates.requireReview(npcId, nowEpochMillis);
+            } catch (IOException | RuntimeException failure) {
+                deferred++;
+                continue;
+            }
             Mannequin created = null;
             try {
                 created = entities.spawn(identity, destination, null);
                 lifeStates.markActive(npcId, nowEpochMillis);
                 spawned++;
             } catch (IOException | RuntimeException failure) {
-                if (created != null && created.isValid()) created.remove();
+                if (created != null && created.isValid()) {
+                    try { created.remove(); }
+                    catch (RuntimeException cleanupFailure) {
+                        plugin.getLogger().severe("Could not remove uncertain NPC respawn entity "
+                                + created.getUniqueId() + "; recovery review is required.");
+                    }
+                }
                 deferred++;
                 plugin.getLogger().warning("Population NPC respawn deferred for " + npcId
                         + ": " + failure.getMessage());
             }
         }
         return new PopulationRespawnTickResult(inspected, spawned, reconciled,
-                deferred, review, false);
+                deferred, review, budgetExhausted);
     }
 
     private void deferToReview(UUID npcId, long nowEpochMillis) {
