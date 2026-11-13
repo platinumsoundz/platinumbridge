@@ -99,6 +99,13 @@ public final class MannequinPopulationEntityAdapter {
         }
     }
 
+
+    public Optional<String> factionId(Entity entity) {
+        if (!(entity instanceof Mannequin mannequin)) return Optional.empty();
+        String faction = mannequin.getPersistentDataContainer().get(factionKey, PersistentDataType.STRING);
+        return faction == null || faction.isBlank() ? Optional.empty() : Optional.of(faction);
+    }
+
     /** Directs a vanilla mob at this living NPC using the public Mob API. */
     public boolean assignTarget(Mob attacker, Entity target) {
         if (attacker == null || !attacker.isValid() || !isPopulationNpc(target)
