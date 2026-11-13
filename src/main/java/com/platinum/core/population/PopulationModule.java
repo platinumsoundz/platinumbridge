@@ -138,6 +138,8 @@ public final class PopulationModule implements PlatinumModule {
         }
         if (featureFlags.isFeatureEnabled("combat")) {
             context.registerListener(new PopulationNpcCombatListener(entityAdapter, directory, this::mayRoamTo));
+        }
+        if (featureFlags.isFeatureEnabled("combat") || featureFlags.isFeatureEnabled("respawning")) {
             context.registerListener(new PopulationNpcDefeatListener(
                     plugin, entityAdapter, lifeDirectory, inventoryDirectory));
         }
