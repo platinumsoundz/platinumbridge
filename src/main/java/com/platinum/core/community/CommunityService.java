@@ -136,7 +136,7 @@ public final class CommunityService implements Listener {
         return !ModerationTargetRules.mayAct(plugin.getCapabilityService().allows(moderator,"admin.panel"),protectedStaff);
     }
     public synchronized boolean warn(Player moderator,Player target,String reason){
-        if(!plugin.getConfig().getBoolean("core.community.moderation.enabled",true)
+        if(!featureEnabled("community.moderation")
                 ||!canModerate(moderator,"moderator.players.warn")
                 ||target==null||moderator.getUniqueId().equals(target.getUniqueId())||protectedStaffTarget(moderator,target))return false;
         String clean=cleanModerationReason(reason);if(clean==null)return false;
@@ -460,7 +460,7 @@ public final class CommunityService implements Listener {
         return List.copyOf(states);
     }
     public synchronized void advanceGuildChallenge(Player member,String objective){
-        if(!plugin.getConfig().getBoolean("core.community.enabled",true))return;
+        if(!featureEnabled("community.core"))return;
         UUID id=guildId(member.getUniqueId());if(id==null)return;
         for(GuildChallenge challenge:GUILD_CHALLENGES){
             if(!challenge.objective().equals(objective))continue;
@@ -523,7 +523,7 @@ public final class CommunityService implements Listener {
     public synchronized String guildNameById(UUID id){return id==null?null:load().getString("guilds."+id+".name");}
     public synchronized void beginReport(Player reporter,UUID target){
         if(reporter==null||target==null||reporter.getUniqueId().equals(target))return;
-        if(!plugin.getConfig().getBoolean("core.community.reports.enabled",true)){reporter.sendMessage("§cPlayer reports are unavailable.");return;}
+        if(!featureEnabled("community.reports")){reporter.sendMessage("§cPlayer reports are unavailable.");return;}
         long last=load().getLong("report-cooldowns."+reporter.getUniqueId(),0L);
         if(ReportCooldownRules.isActive(last,System.currentTimeMillis(),30_000L)){reporter.sendMessage("§cPlease wait before submitting another report.");return;}
         pendingMail.remove(reporter.getUniqueId());pendingReports.put(reporter.getUniqueId(),target);
@@ -651,7 +651,7 @@ public final class CommunityService implements Listener {
         requests.removeIf(request->TeleportRequestRules.expired(currentTime,request.expiresAtMillis()));
         boolean duplicate=requests.stream().anyMatch(request->request.requester().equals(requester.getUniqueId()));
         boolean allowed=TeleportRequestRules.mayRequest(
-                plugin.getConfig().getBoolean("core.community.teleport-requests.enabled",true),
+                featureEnabled("community.teleport-requests"),
                 requester.getUniqueId().equals(target.getUniqueId()),requester.isOnline()&&target.isOnline(),
                 isCombatTagged(requester)||isCombatTagged(target),cooldownActive,requests.size(),duplicate);
         if(!allowed){if(requests.isEmpty())pendingTeleports.remove(target.getUniqueId());return false;}
@@ -804,4 +804,9 @@ public final class CommunityService implements Listener {
             return false;
         }
     }
+    private boolean featureEnabled(String featureId) {
+        var registry = plugin.getModuleRegistry();
+        return registry != null && registry.isFeatureEnabled(featureId);
+    }
+
 }
