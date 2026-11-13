@@ -157,6 +157,27 @@ public class Platinum extends JavaPlugin implements Listener {
                         + captureFailure.getMessage());
             }
             var assessment = ServerSetupTransactionJournal.assess(record, liveDigest);
+            if (ServerSetupTransactionJournal.backupRequired(record.phase())
+                    || !record.backupFileName().isBlank()) {
+                try {
+                    if (record.backupFileName().isBlank() || record.backupSha256().isBlank()) {
+                        throw new IOException("Journal is missing required backup evidence");
+                    }
+                    var backupStore = new com.platinum.core.setup.ServerSetupConfigBackupStore(
+                            getDataFolder().toPath().resolve("setup-backups"));
+                    var backup = backupStore.readVerified(
+                            getDataFolder().toPath().resolve("setup-backups").resolve(record.backupFileName()));
+                    if (!backup.sourceFileName().equals("config.yml")
+                            || !backup.sha256().equals(record.backupSha256())
+                            || !backup.sha256().equals(record.originalSha256())) {
+                        throw new IOException("Journal backup evidence does not match the captured original config");
+                    }
+                } catch (IOException | RuntimeException backupFailure) {
+                    assessment = ServerSetupTransactionJournal.RecoveryAssessment.MANUAL_REVIEW;
+                    getLogger().severe("[Setup Recovery] Transaction backup could not be independently verified: "
+                            + backupFailure.getMessage());
+                }
+            }
             if (assessment == ServerSetupTransactionJournal.RecoveryAssessment.TERMINAL) {
                 getLogger().info("[Setup Recovery] Previous transaction " + record.transactionId()
                         + " has a terminal, audit-reconciled state: " + record.phase() + ".");
