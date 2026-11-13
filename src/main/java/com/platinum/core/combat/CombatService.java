@@ -17,6 +17,7 @@ public final class CombatService {
 
     private final JavaPlugin plugin;
     private final Map<String, CombatModifier> modifiers = new LinkedHashMap<>();
+    private List<CombatModifier> orderedModifiers = List.of();
 
     public CombatService(JavaPlugin plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -29,11 +30,14 @@ public final class CombatService {
         if (modifiers.putIfAbsent(id, modifier) != null) {
             throw new IllegalArgumentException("Combat modifier already registered: " + id);
         }
+        rebuildOrder();
     }
 
     public boolean unregister(String id) {
         requirePrimaryThread();
-        return modifiers.remove(normalize(id)) != null;
+        boolean removed = modifiers.remove(normalize(id)) != null;
+        if (removed) rebuildOrder();
+        return removed;
     }
 
     public double calculate(CombatContext context) {
@@ -41,11 +45,9 @@ public final class CombatService {
         Objects.requireNonNull(context, "context");
         double damage = CombatDamageRules.normalize(context.originalDamage(), 0.0D);
 
-        List<CombatModifier> ordered = new ArrayList<>(modifiers.values());
-        ordered.sort(Comparator.comparingInt(CombatModifier::priority)
-                .thenComparing(modifier -> normalize(modifier.id())));
-
-        for (CombatModifier modifier : ordered) {
+        // The immutable priority order is rebuilt only when registration changes,
+        // not for every high-frequency damage event.
+        for (CombatModifier modifier : orderedModifiers) {
             try {
                 double modified = modifier.modify(context, damage);
                 if (!Double.isFinite(modified) || modified < 0.0D) {
@@ -60,6 +62,13 @@ public final class CombatService {
             }
         }
         return damage;
+    }
+
+    private void rebuildOrder() {
+        orderedModifiers = modifiers.values().stream()
+                .sorted(Comparator.comparingInt(CombatModifier::priority)
+                        .thenComparing(modifier -> normalize(modifier.id())))
+                .toList();
     }
 
     public Map<String, CombatModifier> modifiers() {
