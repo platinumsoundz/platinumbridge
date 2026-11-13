@@ -893,3 +893,14 @@ The default profession catalogue contains 13 entries, including Woodcutter. Lead
 Focused tests cover all 13 default professions and a custom server catalogue. No test/build/runtime verification was run.
 
 **V2-08 source slices delivered:** shared read-only character-stat provider and catalogue-driven leaderboard totals. Classes/multiclass rules, configurable build trees, repeatable prestige, XP overflow and actual combat/survival/gathering stat effects remain separate design or implementation work; no balance policy has been silently invented.
+
+
+## 17. Source implementation continuation — configurable skill definitions (2026-11-13)
+
+The skill ID list now loads through a validated `SkillDefinitionCatalog`. Each active skill has immutable metadata for display name, category, its own XP curve and cap, linked attributes and known reward-source identifiers. Existing shared XP settings remain the fallback, so existing configurations and persisted `skills.<id>` counters remain compatible. Optional per-skill overrides are supported beneath `core.skills.definitions.<id>`.
+
+`SkillProgressionService` now applies the per-skill curve to level calculation and snapshots while retaining its previous constructor and shared-curve helper methods. The player skill list and detail view show configured display names, category, XP curve and linked attributes. The click-slot mapping for the final skill entry was corrected. The current menu capacity is 12; startup rejects larger catalogues rather than silently hiding entries until pagination is delivered.
+
+Reward-source metadata is restricted to the known existing event-source identifiers. It is descriptive only and does not create new XP award handlers. Source tests cover defaults, per-skill overrides, curve calculation and invalid catalogue entries; not run.
+
+See [V2-08 P2-03 Configurable Skill Catalogue](PLATINUMBRIDGE_V2_08_BATCH_P2_03_CONFIGURABLE_SKILL_CATALOGUE_2026-11-13.md).
