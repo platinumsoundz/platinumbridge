@@ -64,6 +64,7 @@ core:
       spawning: false
       roaming: false
       combat: false
+      respawning: false
       gathering: false
       interactions: false
       companions: false
