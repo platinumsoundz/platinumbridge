@@ -39,6 +39,16 @@ These items must not be treated as abandoned merely because an earlier implement
 
 The archive branch is a preservation snapshot, not a decision to abandon Owner-requested features. Reconcile its unique work against active source and the V2 feature register; do not copy duplicate implementations or mark an existing feature missing just because its first design appeared in the archive.
 
+## 3A. CMD-01 command-root completion
+
+CMD-01's source scope is complete on the working branch:
+
+- `/population` is a declared direct root and dispatches to the existing population handler.
+- `/platinum:menu` is registered through the Bukkit fallback namespace using the correct fallback-prefix/label order, with collision detection.
+- `/grave` and `/tombstones` are declared command roots sharing one handler.
+- Tombstone commands support owner listing, paginated public listing after the ten-minute protection window, UUID retrieval and permission-gated read-only recovery review.
+
+The plugin descriptor is intentionally still `platinum-core-v1`. The requested descriptor rename is not silently folded into CMD-01: it is now explicitly CORE-01 because the active source contains many plugin-derived persistent-data keys and uses the plugin data-folder path for durable state. Changing the descriptor without preserving those keys and migrating the old folder would risk existing item/entity/chunk metadata and player/server records.
 ## 4. Current approved source work
 
 ### CMD-01 — command naming and routing
@@ -67,7 +77,7 @@ These are deliberately small, infrastructure-first slices mapped to the existing
 
 | Proposed V1 slice | Focus | Existing V2 alignment |
 |---|---|---|
-| CORE-01 | Finish command/plugin identity compatibility and migration audit | CMD-01; V2-04G |
+| CORE-01 | Rename descriptor to platinum-core only after every plugin-derived persistent-data key and the old data-folder path have a verified compatibility/migration path | V2-04G |
 | CORE-02 | Complete source review and acceptance documentation for death recovery | ER-01–ER-05; V2-03D |
 | CORE-03 | Module listener/task/service ownership, clean startup failure and shutdown | V2-02C3 |
 | CORE-04 | Stable feature IDs, independent gates, readiness reasons and safe disabled routing | V2-02D |
