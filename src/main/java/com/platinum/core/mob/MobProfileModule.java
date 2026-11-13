@@ -63,15 +63,15 @@ public final class MobProfileModule implements PlatinumModule, Listener {
     @Override
     public void enable(ModuleContext context) {
         plugin = context.plugin();
-        levelKey = new NamespacedKey(plugin, "mob_level");
-        rankKey = new NamespacedKey(plugin, "mob_rank");
-        scaledKey = new NamespacedKey(plugin, "mob_profile_scaled");
-        nameplateKey = new NamespacedKey(plugin, "mob_profile_nameplate");
-        archetypeKey = new NamespacedKey(plugin, "mob_archetype");
-        templateKey = new NamespacedKey(plugin, "mob_elite_template");
-        abilityCooldownKey = new NamespacedKey(plugin, "mob_elite_ability_until");
-        abilityTelegraphKey = new NamespacedKey(plugin, "mob_elite_telegraph_at");
-        packKey = new NamespacedKey(plugin, "mob_pack_id");
+        levelKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_level");
+        rankKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_rank");
+        scaledKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_profile_scaled");
+        nameplateKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_profile_nameplate");
+        archetypeKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_archetype");
+        templateKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_elite_template");
+        abilityCooldownKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_elite_ability_until");
+        abilityTelegraphKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_elite_telegraph_at");
+        packKey = com.platinum.core.persistence.PersistentDataKeys.key("mob_pack_id");
         context.registerListener(this);
         context.runTaskLater(this::refreshLoadedEntities, 1L);
         healthNameplateTask = context.runTaskTimer(this::refreshHealthNameplates, 10L, 10L);
