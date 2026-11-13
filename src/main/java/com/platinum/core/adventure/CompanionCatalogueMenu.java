@@ -60,6 +60,7 @@ public final class CompanionCatalogueMenu implements Listener {
             switch (action) {
                 case "back-catalogue" -> openCatalogue(player);
                 case "roster" -> openRoster(player, 0);
+                case "purchase-history" -> openPurchaseHistory(player);
                 case "back-roster" -> openRoster(player, holder.page);
                 case "previous-roster" -> openRoster(player, Math.max(0, holder.page - 1));
                 case "next-roster" -> openRoster(player, holder.page + 1);
@@ -160,7 +161,43 @@ public final class CompanionCatalogueMenu implements Listener {
             item.setItemMeta(meta);
             inventory.setItem(slots[i], item);
         }
-        inventory.setItem(22, actionItem(Material.BOOK, "My Companions", "roster", null));
+        inventory.setItem(21, actionItem(Material.BOOK, "My Companions", "roster", null));
+        inventory.setItem(23, actionItem(Material.PAPER, "Purchase History", "purchase-history", null));
+        player.openInventory(inventory);
+    }
+
+    private void openPurchaseHistory(Player player) {
+        List<CompanionPurchaseRecord> history = plugin.getAdventureModule().companionPurchaseHistory(player);
+        CatalogueHolder holder = new CatalogueHolder(player.getUniqueId(), 0);
+        Inventory inventory = Bukkit.createInventory(holder, 27, Component.text("Companion Purchase History"));
+        holder.inventory = inventory;
+        if (history.isEmpty()) {
+            inventory.setItem(13, infoItem(Material.PAPER, "No purchases recorded",
+                    "Completed, refunded and pending purchases will appear here."));
+        } else {
+            for (int index = 0; index < history.size(); index++) {
+                CompanionPurchaseRecord record = history.get(index);
+                Material icon = switch (record.status()) {
+                    case GRANTED -> Material.EMERALD;
+                    case REFUNDED -> Material.GOLD_INGOT;
+                    case ABORTED -> Material.REDSTONE;
+                    case PREPARED, DEBITED, REVIEW_REQUIRED -> Material.CLOCK;
+                };
+                ItemStack item = new ItemStack(icon);
+                ItemMeta meta = item.getItemMeta();
+                meta.displayName(Component.text(record.catalogueId() + " — "
+                        + record.status().name().toLowerCase(java.util.Locale.ROOT), NamedTextColor.GOLD));
+                meta.lore(List.of(
+                        Component.text("Cost: " + record.price() + " Platinum currency", NamedTextColor.GRAY),
+                        Component.text("Updated: " + java.time.format.DateTimeFormatter
+                                .ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(java.time.ZoneOffset.UTC)
+                                .format(java.time.Instant.ofEpochMilli(record.updatedAtMillis())), NamedTextColor.DARK_GRAY),
+                        Component.text("Receipt: " + record.purchaseId(), NamedTextColor.DARK_GRAY)));
+                item.setItemMeta(meta);
+                inventory.setItem(index, item);
+            }
+        }
+        inventory.setItem(22, actionItem(Material.ARROW, "Back to Companions", "back-catalogue", null));
         player.openInventory(inventory);
     }
 
