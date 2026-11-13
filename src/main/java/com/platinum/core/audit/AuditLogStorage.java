@@ -75,7 +75,7 @@ final class AuditLogStorage {
             target = segments.get(segments.size() - 1);
             requireSafeRegularFile(target);
             if (Files.size(target) > MAX_FILE_BYTES - payload.length) {
-                int next = segments.size();
+                int next = segmentNumber(segments.get(segments.size() - 1)) + 1;
                 if (next >= MAX_DAILY_SEGMENTS) {
                     throw new IOException("Daily audit segment limit reached for " + date + ".");
                 }
