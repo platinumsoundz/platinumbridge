@@ -288,7 +288,9 @@ public final class SpawnVillageService implements Listener {
 
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onRespawn(PlayerRespawnEvent event){
-        if(!configuredSpawnMode().shouldOverrideRespawn())return;
+        if(!SpawnRespawnMode.fromConfig(plugin.getConfig().getString(
+                "core.spawn-village.respawn-mode","WORLD_DEFAULT")).usesConfiguredLocation())return;
+        if(!configuredSpawnMode().usesConfiguredLocation())return;
         Location target=configuredArrival(event.getPlayer());
         if(target!=null)event.setRespawnLocation(target);
         // An unavailable custom destination leaves Bukkit's original respawn point untouched.
