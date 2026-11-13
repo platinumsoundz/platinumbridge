@@ -48,7 +48,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 | CP-01 | Companion ownership, recovery and respawning | Source complete: stable owner-bound roster, delayed safe recovery, health/equipment/horse-inventory snapshots and duplicate-drop prevention; runtime proof deferred |
 | CP-02 | Acquisition catalogue, recruitment/rescue and menus | Partial: four-family catalogue, explicit non-capture acquisition sources, owned/stabled roster records and one-active-companion limit; marketplace transaction coordinator and player menus remain open |
 | CP-03 | Follow/stay/defend/attack/stable management | Partial legacy controls; reconcile and extend |
-| LP-06 | Safe NPC interactions and registered actions | Not started |
+| LP-06 | Safe NPC interactions and registered actions | Partial: bounded frozen action registry, player-only context, stable permission mapping, role/owner/protection checks and fail-closed handler results; built-in NPC services and menu wiring remain open |
 | LP-07 | Configuration, permissions, performance and acceptance | Not started |
 
 ## Verification and safety
@@ -86,7 +86,8 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 - Added `PopulationNpcDefeatListener`: when `core.population.enabled` is explicitly enabled, captures tagged Mannequin deaths into durable life state, clears vanilla XP/drops, and blocks automatic respawn if the stable NPC ID or persistence is invalid. Respawn delay is bounded to seven days (default 60 seconds).
 - Added opt-in `core.population.enabled: false` and `core.population.respawn-delay-seconds: 60` defaults. The listener is not registered while the feature remains disabled.
 - Added `PopulationRespawnPlanner`: selects a safe home-area spawn only in already-loaded chunks, inside the world border and caller-approved region, with solid support, clear space, no nearby players and no nearby living-entity crowding. Proximity checks refuse to inspect a radius if any intersecting chunk is unloaded.
-- Added source tests for combat decisions, life-state transitions, persistence, inventory record/deposit behaviour, catalogue/acquisition rules and stabled roster acquisition. They have not been executed.
+- Added `PopulationActionContext`, `PopulationActionDefinition`, `PopulationActionHandler`, `PopulationActionResult` and `PopulationActionRegistry` as the LP-06 action framework. It requires player UUID actors (no console actor), stable permission-to-action mapping, role allowlists, optional owner checks, safe-zone/protected-target blocks for world mutations, unique bounded registration and explicit freeze before execution. It never dispatches commands or impersonates console; permission and handler failures return fail-closed results.
+- Added source tests for combat decisions, life-state transitions, persistence, inventory record/deposit behaviour, catalogue/acquisition rules, stabled roster acquisition and action-registry safety. They have not been executed.
 - Started LP-05 with `PopulationNpcInventoryRecord`, a defensive serialized item snapshot bounded to 64 slots and 64 KiB.
 - Added `PopulationNpcInventoryRepository` with a 32 MiB file bound, 5,000-inventory cap, schema/count checks, malformed-item rejection, backup recovery, forced temporary writes and mandatory atomic replacement.
 - Added `PopulationNpcInventoryDirectory`, which validates stable NPC identity references and persists replacements/deposits before publishing them. Resource deposits merge compatible stacks into the 36 carried slots, preserve six equipment slots, return leftovers, and do not report accepted quantities until persistence succeeds.
@@ -115,6 +116,7 @@ Paper's `Mob#setTarget(LivingEntity)` accepts a living entity, so hostile mobs c
 2. Finish LP-04 with a transactional respawn/spawn-reconciliation coordinator that detects an existing stable NPC entity before spawning and safely handles interrupted persistence.
 3. Continue LP-05 with a journalled resource extraction/loot transfer that cannot duplicate or lose blocks/items across crashes. Do not enable direct block breaking or death drops before that transaction is complete.
 4. Finish CP-02 with server-verified recruitment/rescue/unlock flows, an EconomyService-backed marketplace transaction with idempotent refund/reconciliation, and the player-facing companion catalogue/menu.
+5. Continue LP-06 by registering the first safe read-only NPC services (guide/info) and then transactional services (banker, quest giver, recruiter) through the same action registry.
 3. Continue CP-02 acquisition catalogue/recruitment and CP-03 menu command integration using the existing content, economy, permission and UI services rather than duplicate systems.
 4. Continue source-only implementation; do not execute builds, tests, CI or server operations.
 
