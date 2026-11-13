@@ -4140,7 +4140,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
         if (safePage + 1 < pageCount) inventory.setItem(MARKET_NEXT_SLOT,
                 button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next Page"));
-        inventory.setItem(MARKET_BACK_SLOT, button(Material.BARRIER, legacy(NamedTextColor.YELLOW, "") + "Categories"));
+        inventory.setItem(MARKET_BACK_SLOT, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Categories"));
         player.openInventory(inventory);
     }
 
