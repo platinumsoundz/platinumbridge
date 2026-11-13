@@ -58,4 +58,22 @@ class ServerSetupPlanTest {
         assertThrows(NullPointerException.class,
                 () -> new ServerSetupChange("core.spawn.mode", null, "b", "Reason."));
     }
+
+    @Test
+    void fingerprintIsStableAcrossOrderingButChangesWithPlanContent() {
+        ServerSetupChange spawn = new ServerSetupChange(
+                "core.spawn.mode", "WORLD_SPAWN", "CUSTOM", "Use the configured safe arrival.");
+        ServerSetupChange respawn = new ServerSetupChange(
+                "core.spawn.respawn-mode", "WORLD_DEFAULT", "SERVER_SPAWN", "Use server arrival on respawn.");
+
+        ServerSetupPlan first = new ServerSetupPlan(ServerSetupProfile.SURVIVAL, List.of(spawn, respawn));
+        ServerSetupPlan reordered = new ServerSetupPlan(ServerSetupProfile.SURVIVAL, List.of(respawn, spawn));
+        ServerSetupPlan changed = new ServerSetupPlan(ServerSetupProfile.SURVIVAL, List.of(
+                new ServerSetupChange("core.spawn.mode", "WORLD_SPAWN", "CUSTOM", "A different explanation."),
+                respawn));
+
+        assertEquals(first.previewFingerprint(), reordered.previewFingerprint());
+        assertNotEquals(first.previewFingerprint(), changed.previewFingerprint());
+        assertEquals(64, first.previewFingerprint().length());
+    }
 }
