@@ -273,6 +273,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             player.sendMessage(LEGACY_YELLOW + "/platinum companions rename <instance-uuid> <name>");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions release <instance-uuid> confirm");
             player.sendMessage(LEGACY_YELLOW + "/platinum companions stance <instance-uuid> follow|stay|defend");
+            player.sendMessage(LEGACY_YELLOW + "/platinum companions attack <instance-uuid>");
             return;
         }
         if ("roster".equals(action)) {
@@ -312,6 +313,9 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     () -> player.sendMessage(LEGACY_RED + "That companion is not in your roster."));
             case "summon" -> player.sendMessage(adventure.summonCompanion(player, instanceId)
                     ? LEGACY_GREEN + "Companion summoned." : LEGACY_RED + "That companion could not be summoned safely.");
+            case "attack" -> player.sendMessage(adventure.commandCompanionAttack(player, instanceId)
+                    ? LEGACY_GREEN + "Your companion is attacking the hostile mob you targeted."
+                    : LEGACY_RED + "No safe hostile target was found in your line of sight, or your companion is unavailable.");
             case "stable" -> player.sendMessage(adventure.stableCompanion(player, instanceId)
                     ? LEGACY_GREEN + "Companion stabled." : LEGACY_RED + "That companion could not be stabled safely.");
             case "rename" -> {
