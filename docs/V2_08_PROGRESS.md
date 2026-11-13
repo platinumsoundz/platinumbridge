@@ -13,7 +13,7 @@ This document tracks V2-08 source work separately from the completed V2-07 setup
 | B23 | Protected allowlisted configuration writer | Source and tests committed; verification deferred |
 | B24 | Final execution gate and concurrent-change recheck | Source, tests and documentation committed; verification deferred |
 | B25 | Safe durable configuration save | Source, tests and documentation committed; verification deferred |
-| B26 | Reload and persisted/runtime verification | Not started |
+| B26 | Reload and persisted/runtime verification | Source, tests and documentation committed; verification deferred |
 | B27 | Exact-byte rollback and critical recovery failure | Not started |
 | B28 | Audit integration for every transaction outcome | Not started |
 | B29 | Explicit owner execution command | Not started |
@@ -105,3 +105,19 @@ The caller must freshly capture the live file immediately before a future write 
 - Documentation commit: `4421869b202a9c4abd7782fabed931cc60d4f228`
 
 This is a file-write primitive only; it is not wired to commands or the live plugin lifecycle. It does not reload Bukkit, verify runtime state, rollback or audit. The lock coordinates only cooperating writers, not arbitrary external processes. B26 must verify the persisted file and reloaded runtime; B27 must provide exact-byte rollback for any post-write failure.
+
+
+## B26 checkpoint — post-save reload and runtime verification
+
+- Added `ServerSetupPostSaveVerifier` to verify the exact persisted config after B25's atomic replacement, before any reload is attempted.
+- Persisted verification uses bounded exact-byte capture and requires the byte count, SHA-256 digest and parsed allowlisted snapshot fingerprint to match the durable writer's `SaveResult`.
+- Only after persisted verification succeeds does the verifier invoke a caller-supplied reload action.
+- After reload, it reads a caller-supplied active runtime snapshot and requires its fingerprint to match the saved result.
+- Returns explicit persisted/reload/runtime outcomes, blockers and a recovery-required flag. Any incomplete post-save stage requires recovery; no automatic rollback is attempted.
+- Added five source tests: successful full verification, persisted-byte mismatch, reload failure, runtime mismatch and parser failure. Tests authored, not run.
+- Important boundary: the verifier does not call `JavaPlugin.reloadConfig()`. Existing `ConfigurationEngine.reloadValidated()` refuses changed settings until their owning modules have a safe prepare/apply/rollback lifecycle. The caller must supply a settings-safe reload action and verify runtime state on the correct Paper thread. Runtime snapshot equality does not prove that every module's cached state has refreshed.
+- No command/lifecycle wiring. No build/test/CI/Paper runtime/client test/deployment/merge/release/live-server action.
+- Batch notes: [B26 post-save reload and runtime verification](PLATINUMBRIDGE_V2_08_BATCH_B26_POST_SAVE_VERIFICATION_2026-11-13.md)
+- Source commit: `1c8caf7db9bf13085e5b208b8854ed33ed4a202f`
+- Test commit: `40edec0c00918c8ebace32ffa1f5b36dc11a3378`
+- Documentation commit: `e86de231422ebc63745c12ccc4265d588ced9d25`
