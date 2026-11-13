@@ -1,5 +1,9 @@
 # PlatinumBridge Core Modules
 core:
+  setup:
+    # Set this to the server owner's Minecraft UUID before enabling setup approvals.
+    # Blank or invalid values deliberately disable owner identity verification.
+    owner-uuid: ""
   vip:
     ender-chest:
       enabled: true
