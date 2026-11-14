@@ -142,7 +142,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private VehicleModule vehicleModule;
     private ExplorerModule explorerModule;
     private TeleportCountdownService teleportCountdownService;
-    private TombstoneService tombstoneService;
+    private TombstoneService tombstoneService;\n    private com.platinum.core.dungeon.DungeonInstanceLeaseRegistry dungeonInstanceLeaseRegistry;\n    private com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider dungeonInstanceWorldProvider;
 
     /**
      * Classifies an interrupted setup transaction without attempting an
@@ -434,6 +434,42 @@ public class Platinum extends JavaPlugin implements Listener {
         commandMap.register(namespace, "menu", menuCommand);
         if (commandMap.getCommand(qualified) != menuCommand) {
             getLogger().warning("Could not register the /" + qualified + " compatibility alias.");
+        }
+    }
+
+    private void initialiseDungeonInstanceWorldProvider() {
+        dungeonInstanceLeaseRegistry = null;
+        dungeonInstanceWorldProvider = null;
+        if (!getConfig().getBoolean("core.dungeons.enabled", false)
+                || !getConfig().getBoolean("core.dungeons.instances.enabled", false)) {
+            return;
+        }
+        java.util.Set<String> approvedTemplates = new java.util.LinkedHashSet<>(
+                getConfig().getStringList("core.dungeons.instances.approved-templates"));
+        if (approvedTemplates.isEmpty()) {
+            getLogger().warning("[Dungeon Instances] Instance worlds remain unavailable: no approved templates are configured.");
+            return;
+        }
+        try {
+            int maximum = getConfig().getInt("core.dungeons.instances.maximum-active", 4);
+            var registry = new com.platinum.core.dungeon.DungeonInstanceLeaseRegistry(
+                    new com.platinum.core.dungeon.DungeonInstanceLeaseStore(getDataFolder().toPath()),
+                    approvedTemplates, maximum);
+            var provider = new com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider(
+                    getServer(), getDataFolder().toPath(), registry, approvedTemplates);
+            dungeonInstanceLeaseRegistry = registry;
+            dungeonInstanceWorldProvider = provider;
+            long orphaned = registry.snapshots().stream()
+                    .filter(lease -> lease.state()
+                            == com.platinum.core.dungeon.DungeonInstanceLeaseRules.State.ORPHANED)
+                    .count();
+            getLogger().info("[Dungeon Instances] Durable registry ready; " + orphaned
+                    + " restart orphan(s) require reconciliation. No world was automatically deleted.");
+        } catch (IOException | RuntimeException | LinkageError failure) {
+            dungeonInstanceLeaseRegistry = null;
+            dungeonInstanceWorldProvider = null;
+            getLogger().log(java.util.logging.Level.SEVERE,
+                    "[Dungeon Instances] Provider startup failed closed; existing worlds were not changed.", failure);
         }
     }
 
@@ -785,6 +821,20 @@ public class Platinum extends JavaPlugin implements Listener {
     public TeleportCountdownService getTeleportCountdownService() {
         if (teleportCountdownService == null) throw new IllegalStateException("Teleport countdown service is not initialized.");
         return teleportCountdownService;
+    }
+
+    public com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider getDungeonInstanceWorldProvider() {
+        if (dungeonInstanceWorldProvider == null) {
+            throw new IllegalStateException("Dungeon instance worlds are disabled or not safely configured.");
+        }
+        return dungeonInstanceWorldProvider;
+    }
+
+    public com.platinum.core.dungeon.DungeonInstanceLeaseRegistry getDungeonInstanceLeaseRegistry() {
+        if (dungeonInstanceLeaseRegistry == null) {
+            throw new IllegalStateException("Dungeon instance registry is disabled or not safely configured.");
+        }
+        return dungeonInstanceLeaseRegistry;
     }
 
     public TombstoneService getTombstoneService() {
