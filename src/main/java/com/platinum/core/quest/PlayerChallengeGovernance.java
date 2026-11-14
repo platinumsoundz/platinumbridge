@@ -34,10 +34,15 @@ public final class PlayerChallengeGovernance {
                              Status status, long createdAt, UUID reviewer, long reviewedAt) { }
 
     public static final int MAXIMUM_RECORDS = 128;
-    public static final int MAXIMUM_APPROVED = 8;
+    public static final int MAXIMUM_APPROVED = 5;
     public static final int MAXIMUM_PENDING_PER_CREATOR = 3;
     public static final int MAXIMUM_TARGET = 500;
     public static final int MAXIMUM_REWARD_XP = 200;
+    private static final Set<String> SUBMISSION_OBJECTIVES = Set.of(
+            "gather_wood", "monster_hunter", "angler", "mine_ore", "craft_item",
+            "explore_biome", "complete_dungeon", "deliver_item", "survive_night",
+            "interact_npc", "archaeology", "archery_hit", "target_hit",
+            "complete_parkour", "complete_puzzle", "complete_race");
     private static final int SCHEMA = 1;
     private static final long MAXIMUM_FILE_BYTES = 256L * 1024L;
 
@@ -79,7 +84,7 @@ public final class PlayerChallengeGovernance {
         String safeObjective = QuestObjectiveRules.normalize(objective);
         String safePeriod = period == null ? "" : period.trim().toLowerCase(java.util.Locale.ROOT);
         if (creator == null || safeTitle == null || safeDescription == null
-                || !QuestObjectiveRules.isSupported(safeObjective)
+                || !SUBMISSION_OBJECTIVES.contains(safeObjective)
                 || !Set.of("daily", "weekly").contains(safePeriod)
                 || target < 1 || target > MAXIMUM_TARGET
                 || rewardXp < 1 || rewardXp > MAXIMUM_REWARD_XP || now < 0L
@@ -265,7 +270,7 @@ public final class PlayerChallengeGovernance {
                 || definition.creator() == null
                 || cleanText(definition.title(), 32) == null
                 || cleanText(definition.description(), 120) == null
-                || !QuestObjectiveRules.isSupported(definition.objective())
+                || !SUBMISSION_OBJECTIVES.contains(definition.objective())
                 || !Set.of("daily", "weekly").contains(definition.period())
                 || definition.target() < 1 || definition.target() > MAXIMUM_TARGET
                 || definition.rewardXp() < 1 || definition.rewardXp() > MAXIMUM_REWARD_XP
