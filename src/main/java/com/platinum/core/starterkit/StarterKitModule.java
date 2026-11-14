@@ -14,6 +14,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionType;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -119,6 +121,10 @@ public final class StarterKitModule implements PlatinumModule, Listener {
 
             ItemStack item = new ItemStack(material, amount);
             ItemMeta meta = item.getItemMeta();
+            if ("water-bottle".equals(definition.id()) && meta instanceof PotionMeta potionMeta) {
+                // The thirst system recognises clean vanilla water by its explicit base potion type.
+                potionMeta.setBasePotionType(PotionType.WATER);
+            }
             meta.getPersistentDataContainer().set(
                     starterItemKey, PersistentDataType.STRING, definition.id());
             item.setItemMeta(meta);
