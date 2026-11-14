@@ -75,7 +75,7 @@ public final class QuestService implements Listener {
             new Challenge("weekly_hunter","Weekly Bounty","Defeat twenty hostile monsters this week.","monster_hunter","weekly",20,120,Material.IRON_SWORD),
             new Challenge("monthly_angler","Monthly Catch","Catch thirty fish this month.","angler","monthly",30,250,Material.FISHING_ROD),
             new Challenge("weekly_angler","Weekly Fishing Trial","Catch ten fish this week.","angler","weekly",10,90,Material.FISHING_ROD),
-            new Challenge("weekly_marksman","Weekly Marksman","Land fifteen bow hits on hostile monsters this week.","archery_hit","weekly",15,120,Material.BOW),
+            new Challenge("weekly_marksman","Weekly Marksman","Land fifteen arrow hits on hostile monsters this week.","archery_hit","weekly",15,120,Material.BOW),
             new Challenge("weekly_night_watch","Weekly Night Watch","Sleep through three nights this week.","survive_night","weekly",3,100,Material.RED_BED),
             new Challenge("daily_miner","Daily Miner","Mine ten ore blocks today.","mine_ore","daily",10,60,Material.IRON_PICKAXE),
             new Challenge("weekly_explorer","Weekly Explorer","Discover ten new biomes this week.","explore_biome","weekly",10,150,Material.COMPASS),
