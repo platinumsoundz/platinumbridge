@@ -366,9 +366,9 @@ public final class PropertyService implements Listener {
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void onSiegeAttackerMove(PlayerMoveEvent event){
         if(event.getTo()==null||event.getFrom().getWorld()==null||event.getTo().getWorld()==null)return;
-        if(event.getFrom().getWorld().equals(event.getTo().getWorld())
-                &&(event.getFrom().getBlockX()>>4)==(event.getTo().getBlockX()>>4)
-                &&(event.getFrom().getBlockZ()>>4)==(event.getTo().getBlockZ()>>4))return;
+        if(!SiegePresenceRules.hasLeftChunk(
+                event.getFrom().getWorld().getUID(),event.getFrom().getBlockX()>>4,event.getFrom().getBlockZ()>>4,
+                event.getTo().getWorld().getUID(),event.getTo().getBlockX(),event.getTo().getBlockZ()))return;
         UUID playerId=event.getPlayer().getUniqueId();
         Set<String> active=activeSiegesByAttacker.get(playerId);
         if(active==null||active.isEmpty())return;
