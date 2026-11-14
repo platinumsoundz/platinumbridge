@@ -58,6 +58,7 @@ public final class CommunityService implements Listener {
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingMail=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingReports=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,PendingModeration> pendingModeration=new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<UUID> partyChatEnabled=java.util.concurrent.ConcurrentHashMap.newKeySet();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
         this.moderationFile=new File(dir,"moderation.yml");loadActiveMutes();
@@ -435,6 +436,16 @@ public final class CommunityService implements Listener {
         List<UUID> result=new ArrayList<>();for(String value:load().getStringList("guild-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
     }
     public synchronized int partySize(UUID member){UUID leader=partyLeader(member);return leader==null?0:load().getStringList("parties."+leader+".members").size();}
+    public boolean partyChatEnabled(UUID member){return member!=null&&partyChatEnabled.contains(member);}
+    public boolean togglePartyChat(Player actor){
+        if(actor==null||partyLeader(actor.getUniqueId())==null)return false;
+        UUID id=actor.getUniqueId();
+        if(!partyChatEnabled.remove(id)){
+            partyChatEnabled.add(id);
+            actor.sendMessage(Component.text("Party chat enabled. Your messages will only be sent to your party.",NamedTextColor.AQUA));
+        }else actor.sendMessage(Component.text("Party chat disabled. Your messages will return to public chat.",NamedTextColor.GRAY));
+        return true;
+    }
     public synchronized boolean createParty(Player actor){
         YamlConfiguration y=copy();if(partyLeader(actor.getUniqueId())!=null)return false;
         String leader=actor.getUniqueId().toString();y.set("parties."+leader+".members",List.of(leader));
@@ -468,6 +479,7 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=copy();UUID leader=partyLeader(actor.getUniqueId());if(leader==null)return false;
         String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
         members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
+        partyChatEnabled.remove(actor.getUniqueId());
         if(members.isEmpty()){
             y.set(path,null);
         } else {
@@ -717,7 +729,31 @@ public final class CommunityService implements Listener {
         }
         UUID reportTarget=pendingReports.remove(sender);
         UUID recipient=reportTarget==null?pendingMail.remove(sender):null;
-        if(reportTarget==null&&recipient==null)return;
+        if(reportTarget==null&&recipient==null){
+            if(!partyChatEnabled.contains(sender))return;
+            event.setCancelled(true);
+            String partyMessage=plainText(event.message()).trim();
+            Bukkit.getScheduler().runTask(plugin,()->{
+                if(partyMessage.isBlank()||partyMessage.length()>300){
+                    senderPlayer.sendMessage(Component.text("Party messages must contain 1–300 characters.",NamedTextColor.RED));
+                    return;
+                }
+                if(!partyChatEnabled.contains(sender))return;
+                if(partyLeader(sender)==null){
+                    partyChatEnabled.remove(sender);
+                    senderPlayer.sendMessage(Component.text("You are no longer in a party. Party chat has been disabled.",NamedTextColor.RED));
+                    return;
+                }
+                Component message=Component.text("[Party] ",NamedTextColor.DARK_AQUA)
+                        .append(Component.text(senderPlayer.getName()+": ",NamedTextColor.AQUA))
+                        .append(Component.text(partyMessage,NamedTextColor.WHITE));
+                for(UUID member:partyMembers(sender)){
+                    Player online=Bukkit.getPlayer(member);
+                    if(online!=null)online.sendMessage(message);
+                }
+            });
+            return;
+        }
         event.setCancelled(true);String body=plainText(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin,()->{
             if(body.equalsIgnoreCase("cancel")){senderPlayer.sendMessage("§7Composition cancelled.");return;}
@@ -733,7 +769,7 @@ public final class CommunityService implements Listener {
     }
     @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
     @EventHandler public void onQuit(PlayerQuitEvent event){
-        UUID id=event.getPlayer().getUniqueId();        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);
+        UUID id=event.getPlayer().getUniqueId();        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);partyChatEnabled.remove(id);
         pendingTeleports.remove(id);
         pendingTeleports.values().forEach(requests->requests.removeIf(request->request.requester().equals(id)));
         pendingTeleports.entrySet().removeIf(entry->entry.getValue().isEmpty());
