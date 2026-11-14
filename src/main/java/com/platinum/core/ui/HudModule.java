@@ -315,19 +315,19 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         if (balance == null) balance = BigDecimal.ZERO;
 
         List<String> lines = new ArrayList<>();
-        // Thirst and stamina are essential survival resources: keep them fixed
-        // above the rotating information so players never have to wait for them.
+        // These two custom survival resources stay fixed above the rotating
+        // information. Health and hunger remain in Minecraft's native HUD.
         var survival = plugin.getSurvivalModule();
         if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
             if (survivalResourceVisible(survival != null,
                     survival != null && survival.isFeatureEnabled("thirst"))) {
-                lines.add(legacy(NamedTextColor.AQUA, "Thirst: ")
-                        + legacy(NamedTextColor.WHITE, stat(profile, "survival.thirst", 100)));
+                lines.add(renderResourceBar("♦", "THIRST",
+                        statValue(profile, "survival.thirst", 100.0D), NamedTextColor.AQUA));
             }
             if (survivalResourceVisible(survival != null,
                     survival != null && survival.isFeatureEnabled("stamina"))) {
-                lines.add(legacy(NamedTextColor.GREEN, "Stamina: ")
-                        + legacy(NamedTextColor.WHITE, stat(profile, "survival.stamina", 100)));
+                lines.add(renderResourceBar("✦", "STAMINA",
+                        statValue(profile, "survival.stamina", 100.0D), NamedTextColor.GREEN));
             }
         }
         lines.add(legacy(NamedTextColor.DARK_GRAY, "----------------"));
@@ -343,15 +343,7 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-balance", true)) {
                 lines.add(legacy(NamedTextColor.GRAY, "Cash: ") + legacy(NamedTextColor.GREEN, balance.toPlainString()));
             }
-            if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + legacy(healthColour(player.getHealth(), maxHealth(player)), formatHealth(player.getHealth()))
-                        + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, formatHealth(maxHealth(player))));
-            }
         } else {
-            if (plugin.getConfig().getBoolean("core.hud.sidebar.show-health", true) && healthEnabled(player)) {
-                lines.add(legacy(NamedTextColor.GRAY, "Health: ") + legacy(healthColour(player.getHealth(), maxHealth(player)), formatHealth(player.getHealth()))
-                        + legacy(NamedTextColor.DARK_GRAY, "/") + legacy(NamedTextColor.WHITE, formatHealth(maxHealth(player))));
-            }
             if (plugin.getConfig().getBoolean("core.hud.sidebar.show-survival", true)) {
                 lines.add(legacy(NamedTextColor.GRAY, "Agility: ") + legacy(NamedTextColor.WHITE, Integer.toString(skillLevel(profile, "agility"))));
                 if (survival != null && survival.isFeatureEnabled("temperature")) {
@@ -445,9 +437,38 @@ public final class HudModule implements com.platinum.core.module.PlatinumModule,
         return survivalModuleAvailable && featureEnabled;
     }
 
-    private String stat(PlayerProfile profile, String key, int fallback) {
-        if (profile == null) return Integer.toString(fallback);
-        return Integer.toString((int) Math.round(profile.statistic(key)));
+    static int resourceBarSegments(double rawValue) {
+        double value = Double.isFinite(rawValue) ? Math.max(0.0D, Math.min(100.0D, rawValue)) : 0.0D;
+        return (int) Math.round(value / 10.0D);
+    }
+
+    static NamedTextColor resourceBarColor(double rawValue, NamedTextColor healthyColor) {
+        double value = Double.isFinite(rawValue) ? Math.max(0.0D, Math.min(100.0D, rawValue)) : 0.0D;
+        return value <= 20.0D ? NamedTextColor.RED
+                : value <= 50.0D ? NamedTextColor.YELLOW : healthyColor;
+    }
+
+    static String renderResourceBar(String icon, String label, double value, NamedTextColor healthyColor) {
+        int filled = resourceBarSegments(value);
+        StringBuilder active = new StringBuilder();
+        StringBuilder empty = new StringBuilder();
+        for (int i = 0; i < 10; i++) {
+            if (i < filled) active.append('■');
+            else empty.append('□');
+        }
+        NamedTextColor statusColor = resourceBarColor(value, healthyColor);
+        String warning = Double.isFinite(value) && value <= 20.0D
+                ? legacy(NamedTextColor.RED, " !") : "";
+        return legacy(healthyColor, icon + " " + label + " ")
+                + legacy(statusColor, active.toString())
+                + legacy(NamedTextColor.DARK_GRAY, empty.toString())
+                + warning;
+    }
+
+    private double statValue(PlayerProfile profile, String key, double fallback) {
+        if (profile == null) return fallback;
+        double value = profile.statistic(key);
+        return Double.isFinite(value) ? Math.max(0.0D, Math.min(100.0D, value)) : fallback;
     }
 
     @Override
