@@ -657,6 +657,18 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         UUID playerId = event.getEntity().getUniqueId();
         for (var run : runs.activeRuns()) {
             if (!run.participants().contains(playerId)) continue;
+            if (run.state() == DungeonRunCoordinator.State.LOBBY) {
+                if (run.leader().equals(playerId)) {
+                    runs.leave(run.id(), playerId, System.currentTimeMillis());
+                    cleanupRun(run.id());
+                    notifyParticipants(run, LEGACY_YELLOW + "The dungeon lobby was cancelled after its leader was defeated.");
+                } else {
+                    runs.leave(run.id(), playerId, System.currentTimeMillis());
+                    persistRunState();
+                    notifyParticipants(run, LEGACY_YELLOW + "A defeated player was removed from the dungeon lobby.");
+                }
+                continue;
+            }
             var objectiveState = objectives.snapshot(run.id());
             String reviveKey = run.id() + ":" + playerId;
             if (objectiveState != null
