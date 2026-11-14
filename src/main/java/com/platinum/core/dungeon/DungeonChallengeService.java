@@ -549,6 +549,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         boolean fromInstance = fromWorld != null && fromWorld.getName().startsWith("pb-dungeon-");
         boolean toInstance = toWorld != null && toWorld.getName().startsWith("pb-dungeon-");
         if (!fromInstance && !toInstance) return;
+        if (fromInstance && toInstance && !fromWorld.equals(toWorld)) {
+            event.setCancelled(true);
+            return;
+        }
 
         var lease = instanceLeases.values().stream()
                 .filter(item -> (fromInstance && item.worldName().equals(fromWorld.getName()))
