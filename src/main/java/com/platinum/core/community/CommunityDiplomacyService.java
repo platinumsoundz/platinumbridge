@@ -259,21 +259,62 @@ public final class CommunityDiplomacyService {
         return result;
     }
 
-    private boolean writeTreasuryIntent(GroupRef group, TransactionId id, UUID actor,
-                                         String action, BigDecimal amount, UUID sender, UUID recipient) {
+    private enum TreasuryIntentResult { READY, ALREADY_COMMITTED, BLOCKED }
+
+    private TreasuryIntentResult prepareTreasuryIntent(GroupRef group, TransactionId id, UUID actor,
+                                                        String action, BigDecimal amount,
+                                                        UUID sender, UUID recipient) {
         String root = "treasury-history." + group.key() + "." + id.value();
         YamlConfiguration yaml = copy();
-        if (yaml.contains(root)) return false;
-        yaml.set(root + ".transaction-id", id.toString());
-        yaml.set(root + ".group", group.key());
-        yaml.set(root + ".actor", actor == null ? "" : actor.toString());
-        yaml.set(root + ".action", action);
-        yaml.set(root + ".amount", amount.toPlainString());
-        yaml.set(root + ".sender", sender.toString());
-        yaml.set(root + ".recipient", recipient.toString());
-        yaml.set(root + ".status", "PREPARED");
-        yaml.set(root + ".created-at", System.currentTimeMillis());
-        return save(yaml, null, "community.treasury.intent", id.toString());
+        if (!yaml.contains(root)) {
+            yaml.set(root + ".transaction-id", id.toString());
+            yaml.set(root + ".group", group.key());
+            yaml.set(root + ".actor", actor == null ? "" : actor.toString());
+            yaml.set(root + ".action", action);
+            yaml.set(root + ".amount", amount.toPlainString());
+            yaml.set(root + ".sender", sender.toString());
+            yaml.set(root + ".recipient", recipient.toString());
+            yaml.set(root + ".status", "PREPARED");
+            yaml.set(root + ".created-at", System.currentTimeMillis());
+            return save(yaml, null, "community.treasury.intent", id.toString())
+                    ? TreasuryIntentResult.READY : TreasuryIntentResult.BLOCKED;
+        }
+
+        boolean sameIntent = id.toString().equals(yaml.getString(root + ".transaction-id", ""))
+                && group.key().equals(yaml.getString(root + ".group", ""))
+                && action.equals(yaml.getString(root + ".action", ""))
+                && amount.toPlainString().equals(yaml.getString(root + ".amount", ""))
+                && sender.toString().equals(yaml.getString(root + ".sender", ""))
+                && recipient.toString().equals(yaml.getString(root + ".recipient", ""))
+                && (actor == null ? yaml.getString(root + ".actor", "").isBlank()
+                : actor.toString().equals(yaml.getString(root + ".actor", "")));
+        if (!sameIntent) {
+            plugin.getLogger().severe("Treasury transaction ID is already bound to a different intent: " + id);
+            return TreasuryIntentResult.BLOCKED;
+        }
+
+        String status = yaml.getString(root + ".status", "REVIEW_REQUIRED");
+        if ("COMMITTED".equals(status)) return TreasuryIntentResult.ALREADY_COMMITTED;
+        if (!"PREPARED".equals(status) && !"REVIEW_REQUIRED".equals(status))
+            return TreasuryIntentResult.BLOCKED;
+
+        try {
+            if (!economy.supportsDurableTransferReceipts()) return TreasuryIntentResult.BLOCKED;
+            boolean receipt = economy.hasProcessedTransfer(sender, recipient, amount,
+                    BigDecimal.ZERO, null, id);
+            if (receipt) {
+                yaml.set(root + ".status", "COMMITTED");
+                yaml.set(root + ".updated-at", System.currentTimeMillis());
+                return save(yaml, null, "community.treasury.reconcile", id.toString())
+                        ? TreasuryIntentResult.ALREADY_COMMITTED : TreasuryIntentResult.BLOCKED;
+            }
+            // A completed negative receipt lookup permits retry with the SAME deterministic ID.
+            return TreasuryIntentResult.READY;
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("Treasury intent receipt lookup failed for " + id
+                    + "; retry is blocked: " + unavailable.getMessage());
+            return TreasuryIntentResult.BLOCKED;
+        }
     }
 
     private void finishTreasuryIntent(GroupRef group, TransactionId id, String status) {
@@ -538,10 +579,9 @@ public final class CommunityDiplomacyService {
             attempted++;
             TransactionId id = TransactionId.deterministic("settlement-tax",
                     group.key() + ":" + period + ":" + member);
-            if (!writeTreasuryIntent(group,id,member,"TAX",tax,member,treasury)) {
-                errors++;
-                continue;
-            }
+            TreasuryIntentResult intent=prepareTreasuryIntent(group,id,member,"TAX",tax,member,treasury);
+            if(intent==TreasuryIntentResult.ALREADY_COMMITTED){paid++;continue;}
+            if(intent!=TreasuryIntentResult.READY){errors++;continue;}
             String status;
             try {
                 EconomyTransferResult result = economy.transfer(member, treasury, tax,
@@ -580,7 +620,9 @@ public final class CommunityDiplomacyService {
         if (!economy.supportsDurableTransferReceipts()) return false;
         TransactionId id = TransactionId.deterministic("settlement-upkeep", group.key() + ":" + period);
         UUID sender=treasuryAccountId(group);
-        if(!writeTreasuryIntent(group,id,null,"UPKEEP",amount,sender,UPKEEP_SINK))return false;
+        TreasuryIntentResult intent=prepareTreasuryIntent(group,id,null,"UPKEEP",amount,sender,UPKEEP_SINK);
+        if(intent==TreasuryIntentResult.ALREADY_COMMITTED)return true;
+        if(intent!=TreasuryIntentResult.READY)return false;
         boolean paid;
         String transferStatus;
         try {
