@@ -668,6 +668,52 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (!trustedEncounterSpawn) event.setCancelled(true);
     }
 
+    // Cover common vanilla block mutations that are not represented by explosions or entity block changes.
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockSpread(org.bukkit.event.block.BlockSpreadEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceFluidFlow(org.bukkit.event.block.BlockFromToEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstancePistonExtend(org.bukkit.event.block.BlockPistonExtendEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstancePistonRetract(org.bukkit.event.block.BlockPistonRetractEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceLeavesDecay(org.bukkit.event.block.LeavesDecayEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockForm(org.bukkit.event.block.BlockFormEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceEntityBlockForm(org.bukkit.event.entity.EntityBlockFormEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceBlockFertilize(org.bukkit.event.block.BlockFertilizeEvent event) {
+        if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public synchronized void onDungeonInstanceStructureGrow(org.bukkit.event.world.StructureGrowEvent event) {
+        if (isManagedDungeonWorld(event.getLocation().getWorld())) event.setCancelled(true);
+    }
+
     @EventHandler(ignoreCancelled = true)
     public synchronized void onDungeonMobCombust(EntityCombustEvent event) {
         if (event.getEntity().getPersistentDataContainer().has(runKey, PersistentDataType.STRING)) {
