@@ -1,0 +1,194 @@
+package com.platinum.core.dungeon;
+
+import com.platinum.config.AtomicConfigStore;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Atomic, bounded persistence for dungeon run audit and restart-interruption state. */
+public final class DungeonRunStore {
+    private static final int SCHEMA = 1;
+    private static final int MAXIMUM_RECORDS = DungeonRunCoordinator.MAXIMUM_ACTIVE_RUNS * 4;
+    private static final long MAXIMUM_FILE_BYTES = 2L * 1024L * 1024L;
+
+    private final Path file;
+    private final Path backup;
+
+    public DungeonRunStore(Path dataFolder) {
+        Path root = dataFolder.toAbsolutePath().normalize();
+        this.file = root.resolve("dungeons").resolve("runs.yml");
+        this.backup = root.resolve("dungeons").resolve("runs.yml.bak");
+    }
+
+    public synchronized List<DungeonRunCoordinator.Snapshot> load() throws IOException {
+        if (!safePath(file) || !safePath(backup)) {
+            throw new IOException("Dungeon run storage path is unsafe.");
+        }
+        boolean primaryExists = Files.exists(file, LinkOption.NOFOLLOW_LINKS);
+        boolean backupExists = Files.exists(backup, LinkOption.NOFOLLOW_LINKS);
+        if (!primaryExists && !backupExists) return List.of();
+        IOException primaryFailure = null;
+        if (primaryExists) {
+            try { return decode(file); }
+            catch (IOException failure) { primaryFailure = failure; }
+        }
+        if (backupExists) {
+            try { return decode(backup); }
+            catch (IOException backupFailure) {
+                if (primaryFailure != null) primaryFailure.addSuppressed(backupFailure);
+                else primaryFailure = backupFailure;
+            }
+        }
+        throw primaryFailure == null ? new IOException("No valid dungeon run store exists.") : primaryFailure;
+    }
+
+    public synchronized void save(List<DungeonRunCoordinator.Snapshot> snapshots) throws IOException {
+        if (snapshots == null || snapshots.size() > MAXIMUM_RECORDS) {
+            throw new IOException("Dungeon run history exceeds its record limit.");
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("schema", SCHEMA);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (DungeonRunCoordinator.Snapshot snapshot : snapshots) {
+            if (snapshot == null || snapshot.leader() == null || snapshot.access() == null
+                    || snapshot.state() == null || snapshot.participants().isEmpty()
+                    || snapshot.participants().size() > DungeonRunCoordinator.MAXIMUM_PARTICIPANTS
+                    || !snapshot.participants().contains(snapshot.leader())
+                    || snapshot.wave() < 0 || snapshot.wave() > snapshot.totalWaves()
+                    || snapshot.totalWaves() < 1
+                    || snapshot.totalWaves() > DungeonRunCoordinator.MAXIMUM_WAVES
+                    || snapshot.createdAt() < 0L || snapshot.updatedAt() < snapshot.createdAt()
+                    || snapshot.expiresAt() <= snapshot.createdAt()) {
+                throw new IOException("Dungeon run snapshot failed validation.");
+            }
+            Map<String, Object> row = new HashMap<>();
+            row.put("id", snapshot.id());
+            row.put("dungeon", snapshot.dungeonId());
+            row.put("leader", snapshot.leader().toString());
+            row.put("participants", snapshot.participants().stream().map(UUID::toString).toList());
+            row.put("wave", snapshot.wave());
+            row.put("total-waves", snapshot.totalWaves());
+            row.put("state", snapshot.state().name());
+            row.put("access", snapshot.access().name());
+            row.put("created-at", snapshot.createdAt());
+            row.put("updated-at", snapshot.updatedAt());
+            row.put("expires-at", snapshot.expiresAt());
+            rows.add(row);
+        }
+        yaml.set("runs", rows);
+        try {
+            AtomicConfigStore.save(file.toFile(), yaml);
+        } catch (IOException failure) {
+            throw new IOException("Dungeon run state could not be committed atomically.", failure);
+        }
+    }
+
+    private static List<DungeonRunCoordinator.Snapshot> decode(Path source) throws IOException {
+        if (!safePath(source) || !Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Dungeon run store is not a safe regular file.");
+        }
+        if (Files.size(source) < 1L || Files.size(source) > MAXIMUM_FILE_BYTES) {
+            throw new IOException("Dungeon run store size is invalid.");
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        try { yaml.load(source.toFile()); }
+        catch (InvalidConfigurationException invalid) {
+            throw new IOException("Dungeon run YAML is invalid.", invalid);
+        }
+        if (yaml.getInt("schema", -1) != SCHEMA) throw new IOException("Unsupported dungeon run schema.");
+        List<?> rows = yaml.getList("runs");
+        if (rows == null || rows.size() > MAXIMUM_RECORDS) throw new IOException("Dungeon run history is missing or oversized.");
+        List<DungeonRunCoordinator.Snapshot> snapshots = new ArrayList<>();
+        LinkedHashSet<String> ids = new LinkedHashSet<>();
+        for (Object value : rows) {
+            if (!(value instanceof Map<?, ?> row)) throw new IOException("Invalid dungeon run record.");
+            String id = string(row, "id");
+            String dungeon = string(row, "dungeon");
+            UUID leader = uuid(row, "leader");
+            Object participantsValue = row.get("participants");
+            if (!(participantsValue instanceof List<?> participantsList)
+                    || participantsList.isEmpty()
+                    || participantsList.size() > DungeonRunCoordinator.MAXIMUM_PARTICIPANTS) {
+                throw new IOException("Invalid dungeon run participants.");
+            }
+            LinkedHashSet<UUID> participants = new LinkedHashSet<>();
+            for (Object participant : participantsList) {
+                if (!(participant instanceof String text)) throw new IOException("Invalid dungeon participant ID.");
+                UUID player;
+                try { player = UUID.fromString(text); }
+                catch (IllegalArgumentException invalid) { throw new IOException("Invalid dungeon participant UUID.", invalid); }
+                if (!participants.add(player)) throw new IOException("Duplicate dungeon participant.");
+            }
+            int wave = integer(row, "wave");
+            int totalWaves = integer(row, "total-waves");
+            DungeonRunCoordinator.State state;
+            DungeonRunCoordinator.Access access;
+            try {
+                state = DungeonRunCoordinator.State.valueOf(string(row, "state"));
+                access = DungeonRunCoordinator.Access.valueOf(string(row, "access"));
+            } catch (IllegalArgumentException invalid) {
+                throw new IOException("Invalid dungeon run state or access mode.", invalid);
+            }
+            long createdAt = number(row, "created-at");
+            long updatedAt = number(row, "updated-at");
+            long expiresAt = number(row, "expires-at");
+            if (!ids.add(id) || !participants.contains(leader)
+                    || wave < 0 || totalWaves < 1 || totalWaves > DungeonRunCoordinator.MAXIMUM_WAVES
+                    || wave > totalWaves || createdAt < 0L || updatedAt < createdAt
+                    || expiresAt <= createdAt) throw new IOException("Dungeon run record failed validation.");
+            snapshots.add(new DungeonRunCoordinator.Snapshot(id, dungeon, leader, participants,
+                    wave, totalWaves, state, access, createdAt, updatedAt, expiresAt));
+        }
+        return List.copyOf(snapshots);
+    }
+
+    private static String string(Map<?, ?> row, String key) throws IOException {
+        Object value = row.get(key);
+        if (!(value instanceof String text) || text.isBlank()) throw new IOException("Missing dungeon field: " + key);
+        return text;
+    }
+
+    private static UUID uuid(Map<?, ?> row, String key) throws IOException {
+        try { return UUID.fromString(string(row, key)); }
+        catch (IllegalArgumentException invalid) { throw new IOException("Invalid dungeon UUID: " + key, invalid); }
+    }
+
+    private static int integer(Map<?, ?> row, String key) throws IOException {
+        Object value = row.get(key);
+        if (!(value instanceof Number number)) throw new IOException("Invalid dungeon integer: " + key);
+        long result = number.longValue();
+        if (result < Integer.MIN_VALUE || result > Integer.MAX_VALUE) throw new IOException("Dungeon integer out of range: " + key);
+        return (int) result;
+    }
+
+    private static long number(Map<?, ?> row, String key) throws IOException {
+        Object value = row.get(key);
+        if (!(value instanceof Number number)) throw new IOException("Invalid dungeon number: " + key);
+        return number.longValue();
+    }
+
+    private static boolean safePath(Path path) {
+        Path current = path.toAbsolutePath().normalize();
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+}
