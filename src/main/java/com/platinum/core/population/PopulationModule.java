@@ -743,4 +743,18 @@ public final class PopulationModule implements PlatinumModule {
         }
         return entityAdapter;
     }
+
+    /** Applies a bounded adaptive allowance to Platinum-owned NPC work only. */
+    public synchronized void setAdaptiveUpdateBudgetPercent(int percent) {
+        if (percent < 50 || percent > 100) {
+            throw new IllegalArgumentException("Adaptive NPC workload allowance must be 50..100 percent.");
+        }
+        if (tickBudget == null || runtimeLimits == null) return;
+        int adjusted = Math.max(1, runtimeLimits.maximumUpdatesPerTick() * percent / 100);
+        tickBudget.setMaximumOperations(adjusted);
+    }
+
+    public synchronized int adaptiveUpdateBudget() {
+        return tickBudget == null ? 0 : tickBudget.maximumOperations();
+    }
 }
