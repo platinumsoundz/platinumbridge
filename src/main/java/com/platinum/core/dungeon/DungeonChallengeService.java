@@ -938,27 +938,20 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             for (int index = 0; index < participants.size(); index++) {
                 Player participant = participants.get(index);
                 Location destination = spawn.clone().add((index % 3) - 1, 0, index / 3);
+                Location original = participant.getLocation().clone();
                 if (!safeInstancePosition(destination)
                         || !participant.teleport(destination, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN)) {
                     for (Player returned : moved) {
-                        Location original = instanceReturnLocations.remove(returned.getUniqueId());
+                        Location returnPoint = instanceReturnLocations.remove(returned.getUniqueId());
                         instanceReturnRuns.remove(returned.getUniqueId());
-                        if (original != null && returned.isOnline()) returned.teleport(original);
+                        if (returnPoint != null && returned.isOnline()) returned.teleport(returnPoint);
                     }
                     provider.release(lease);
                     return false;
                 }
-                instanceReturnLocations.put(participant.getUniqueId(), participant.getLocation().clone());
-                // Replace the just-captured destination with the true pre-entry location below.
+                instanceReturnLocations.put(participant.getUniqueId(), original);
                 instanceReturnRuns.put(participant.getUniqueId(), run.id());
                 moved.add(participant);
-            }
-            // Correct return anchors from the pre-teleport snapshot.
-            for (Player participant : participants) {
-                Location current = instanceReturnLocations.get(participant.getUniqueId());
-                if (current != null && current.getWorld().equals(world)) {
-                    // A pre-entry location is retained separately by the helper's snapshot map.
-                }
             }
             if (!provider.markInUse(leaseId, System.currentTimeMillis())) {
                 for (Player returned : moved) {
@@ -1019,9 +1012,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         for (UUID participantId : run.participants()) {
             Player participant = Bukkit.getPlayer(participantId);
             Location original = instanceReturnLocations.get(participantId);
+            if (original != null && (participant == null || !participant.isOnline())) {
+                // Keep the world loaded until this participant can be returned safely.
+                return;
+            }
             if (participant != null && participant.isOnline() && original != null
                     && participant.getWorld().getName().equals(lease.worldName())) {
-                participant.teleport(original);
+                if (!participant.teleport(original)) return;
                 instanceReturnLocations.remove(participantId);
                 instanceReturnRuns.remove(participantId);
             }
