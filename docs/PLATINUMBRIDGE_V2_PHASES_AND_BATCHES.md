@@ -263,6 +263,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 **Goal:** connect player effort to meaningful trade, ownership and social play.
 
 ### Batch V2-18 — Economy and market completion
+**Source continuation:** V2-18 P1 audits the existing mailbox player-save-before-receipt ordering; V2-18 P2 now refuses new marketplace settlements unless the active provider supports durable transfer receipts, and leaves unresolved `SETTLING` listings reserved for manual review when a provider cannot prove the outcome. Rule tests authored but not run. See [P1](PLATINUMBRIDGE_V2_18_P1_MARKETPLACE_PARCEL_DURABILITY_2026-11-14.md) and [P2](PLATINUMBRIDGE_V2_18_P2_MARKETPLACE_PAYMENT_RECEIPT_GATE_2026-11-14.md).
 **Source continuation:** V2-18 P1 audited Marketplace Mailbox delivery ordering and confirmed the existing markDelivered helper saves the marked player inventory before committing the parcel receipt; an attempted redundant save was removed. Runtime crash-window acceptance remains open. See [V2-18 P1](PLATINUMBRIDGE_V2_18_P1_MARKETPLACE_PARCEL_DURABILITY_2026-11-14.md).
 - Complete wallet/bank/treasury, NPC and player shops, physical stalls, auctions, buy/sell orders and escrow.
 - Add mail/parcels/offline delivery, stock, dynamic pricing and regional economy.
