@@ -58,6 +58,30 @@ public final class GuildBankService {
                 .toList();
     }
 
+    public record RecoveryEvidence(GuildBankRequestJournal.Request request,
+                                   boolean receiptLookupSupported,
+                                   boolean transferReceiptFound) { }
+
+    /** Read-only exact transfer receipt evidence; this method never retries or mutates a request. */
+    public java.util.List<RecoveryEvidence> recoveryEvidence() {
+        requirePrimaryThread();
+        boolean supported = economy.supportsDurableTransferReceipts();
+        java.util.List<RecoveryEvidence> result = new java.util.ArrayList<>();
+        for (GuildBankRequestJournal.Request request : recoveryRequests()) {
+            boolean found = false;
+            if (supported) {
+                UUID sender = "deposit".equals(request.action())
+                        ? request.memberId() : accountId(request.guildId());
+                UUID recipient = "deposit".equals(request.action())
+                        ? accountId(request.guildId()) : request.memberId();
+                found = economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                        BigDecimal.ZERO, null, request.requestId());
+            }
+            result.add(new RecoveryEvidence(request, supported, found));
+        }
+        return java.util.List.copyOf(result);
+    }
+
     public GuildBankRequestJournal.Request currentRequest(UUID memberId, UUID guildId) {
         requirePrimaryThread();
         return journal.find(memberId, guildId);
