@@ -22,6 +22,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -70,6 +72,8 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     private boolean notifyAdmins;
     private boolean notifyAffectedPlayers;
     private boolean adaptiveBackgroundWork;
+    private final Map<java.util.UUID, Long> lastItemNoticeByPlayer = new HashMap<>();
+    private long lastAdminItemNoticeMillis;
 
     public AdaptivePerformanceService(Platinum plugin, DiagnosticService diagnostics) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -196,18 +200,23 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
         var location = item.getLocation().clone();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!plugin.isEnabled() || item.isValid()) return;
-            String message = "A dropped item has despawned naturally near "
+            String message = "A dropped item despawned naturally near "
                     + location.getBlockX() + ", " + location.getBlockY() + ", "
                     + location.getBlockZ() + ". Platinum did not remove it.";
             if (ownerId != null) {
                 Player owner = Bukkit.getPlayer(ownerId);
-                if (owner != null && owner.isOnline()) owner.sendMessage(Component.text("[Platinum] " + message));
-                return;
-            }
-            for (Player player : location.getWorld().getPlayers()) {
-                if (player.getLocation().distanceSquared(location) <= 256.0) {
-                    player.sendMessage(Component.text("[Platinum] " + message));
+                if (owner != null && owner.isOnline()) notifyItemAffectedPlayer(owner, message);
+            } else if (location.getWorld() != null) {
+                for (Player player : location.getWorld().getPlayers()) {
+                    if (player.getLocation().distanceSquared(location) <= 256.0) {
+                        notifyItemAffectedPlayer(player, message);
+                    }
                 }
+            }
+            long now = System.currentTimeMillis();
+            if (now - lastAdminItemNoticeMillis >= 60_000L) {
+                lastAdminItemNoticeMillis = now;
+                notifyAdmins("One or more dropped items despawned naturally. Affected players were notified where identifiable; Platinum did not run item cleanup.");
             }
         });
     }
