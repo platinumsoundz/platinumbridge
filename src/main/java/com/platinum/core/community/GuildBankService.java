@@ -86,15 +86,16 @@ public final class GuildBankService {
 
     public EconomyTransferResult executeRequest(UUID memberId, UUID requestId) {
         requirePrimaryThread();
-        GuildBankRequestJournal.Request request = journal.find(memberId,
-                community.guildId(memberId));
-        if (request == null || requestId == null || !request.requestId().equals(requestId)) {
+        if (memberId == null || requestId == null) {
             return unavailable(requestId == null ? "" : requestId.toString(), BigDecimal.ZERO,
-                    "No matching prepared Guild Bank request exists.");
+                    "A member and saved request ID are required.");
         }
-        if (request.status() == GuildBankRequestJournal.Status.COMMITTED) {
-            return duplicate(request);
+        GuildBankRequestJournal.Request request = journal.findByRequestId(requestId);
+        if (request == null || !request.memberId().equals(memberId)) {
+            return unavailable(requestId.toString(), BigDecimal.ZERO,
+                    "No matching saved Guild Bank request exists for this player.");
         }
+        if (request.status() == GuildBankRequestJournal.Status.COMMITTED) return duplicate(request);
         if (request.status() == GuildBankRequestJournal.Status.MANUAL_REVIEW) {
             return unavailable(requestId.toString(), request.amount(),
                     "This transfer needs staff reconciliation; it will not be retried automatically.");
@@ -110,23 +111,55 @@ public final class GuildBankService {
         UUID bank = accountId(guild);
         UUID sender = "deposit".equals(request.action()) ? member : bank;
         UUID recipient = "deposit".equals(request.action()) ? bank : member;
+        boolean durableReceipts = economy.supportsDurableTransferReceipts();
+
         if (request.status() == GuildBankRequestJournal.Status.PROCESSING) {
-            if (economy.hasProcessedTransfer(sender, recipient, request.amount(),
-                    BigDecimal.ZERO, null, request.requestId())) {
-                if (!journal.markCommitted(member, guild, System.currentTimeMillis())) {
-                    plugin.getLogger().severe("[Guild Bank] Transfer receipt exists but journal completion could not be saved: "
-                            + request.requestId());
+            try {
+                if (economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                        BigDecimal.ZERO, null, request.requestId())) {
+                    if (!journal.markCommitted(member, guild, System.currentTimeMillis())) {
+                        plugin.getLogger().severe("[Guild Bank] Exact transfer receipt exists but journal completion could not be saved: "
+                                + request.requestId());
+                    }
+                    return duplicate(request);
                 }
-                return duplicate(request);
+            } catch (RuntimeException receiptFailure) {
+                journal.markManualReview(member, guild, System.currentTimeMillis(),
+                        "exact-transfer-receipt-query-failed");
+                return unavailable(requestId.toString(), request.amount(),
+                        "The previous transfer receipt could not be checked. Staff review is required.");
             }
-            if (!economy.supportsDurableTransferReceipts()) {
+            if (!durableReceipts) {
                 journal.markManualReview(member, guild, System.currentTimeMillis(),
                         "provider-cannot-prove-transfer-receipt");
                 return unavailable(requestId.toString(), request.amount(),
                         "The previous transfer outcome cannot be proven by this provider. Staff review is required.");
             }
-        } else {
-            if (!economy.supportsDurableTransferReceipts()) {
+        }
+
+        if (!guild.equals(community.guildId(member))) {
+            if (request.status() == GuildBankRequestJournal.Status.PREPARED) {
+                journal.markFailed(member, guild, System.currentTimeMillis(), "guild-membership-changed");
+            } else {
+                journal.markManualReview(member, guild, System.currentTimeMillis(), "guild-membership-changed-during-transfer");
+            }
+            return unavailable(requestId.toString(), request.amount(),
+                    "Your guild membership changed before this transfer could be safely completed.");
+        }
+        CommunityService.GuildInfo guildInfo = community.guildInfo(member);
+        if (guildInfo == null || ("withdraw".equals(request.action())
+                && !GuildRoleRules.canWithdraw(guildInfo.role()))) {
+            if (request.status() == GuildBankRequestJournal.Status.PREPARED) {
+                journal.markFailed(member, guild, System.currentTimeMillis(), "guild-role-no-longer-authorized");
+            } else {
+                journal.markManualReview(member, guild, System.currentTimeMillis(), "guild-role-changed-during-transfer");
+            }
+            return unavailable(requestId.toString(), request.amount(),
+                    "Your current guild role does not permit this transfer.");
+        }
+
+        if (request.status() == GuildBankRequestJournal.Status.PREPARED) {
+            if (!durableReceipts) {
                 journal.markFailed(member, guild, System.currentTimeMillis(),
                         "provider-does-not-support-atomic-transfer-receipts");
                 return unavailable(requestId.toString(), request.amount(),
@@ -136,19 +169,6 @@ public final class GuildBankService {
                 return unavailable(requestId.toString(), request.amount(),
                         "The Guild Bank request could not be advanced safely.");
             }
-        }
-
-        if (!guild.equals(community.guildId(member))) {
-            journal.markFailed(member, guild, System.currentTimeMillis(), "guild-membership-changed");
-            return unavailable(requestId.toString(), request.amount(),
-                    "Your guild membership changed before this transfer could be completed.");
-        }
-        CommunityService.GuildInfo guildInfo = community.guildInfo(member);
-        if (guildInfo == null || ("withdraw".equals(request.action())
-                && !GuildRoleRules.canWithdraw(guildInfo.role()))) {
-            journal.markFailed(member, guild, System.currentTimeMillis(), "guild-role-no-longer-authorized");
-            return unavailable(requestId.toString(), request.amount(),
-                    "Your current guild role does not permit this transfer.");
         }
 
         EconomyTransferResult result = economy.transfer(sender, recipient, request.amount(),
@@ -161,19 +181,26 @@ public final class GuildBankService {
             }
             return result;
         }
-        if (economy.hasProcessedTransfer(sender, recipient, request.amount(),
-                BigDecimal.ZERO, null, request.requestId())) {
-            if (!journal.markCommitted(member, guild, System.currentTimeMillis())) {
-                plugin.getLogger().severe("[Guild Bank] Exact transfer receipt exists but request completion could not be saved: "
-                        + requestId);
+        try {
+            if (economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                    BigDecimal.ZERO, null, request.requestId())) {
+                if (!journal.markCommitted(member, guild, System.currentTimeMillis())) {
+                    plugin.getLogger().severe("[Guild Bank] Exact transfer receipt exists but request completion could not be saved: "
+                            + requestId);
+                }
+                return duplicate(request);
             }
-            return duplicate(request);
+        } catch (RuntimeException receiptFailure) {
+            journal.markManualReview(member, guild, System.currentTimeMillis(),
+                    "exact-transfer-receipt-query-failed-after-attempt");
+            return unavailable(requestId.toString(), request.amount(),
+                    "The transfer result is uncertain and its receipt could not be checked. Staff review is required.");
         }
         switch (result.status()) {
             case INVALID_AMOUNT, INVALID_ACCOUNT, INSUFFICIENT_FUNDS, NO_PROVIDER ->
                     journal.markFailed(member, guild, System.currentTimeMillis(), result.status().name());
             case PROVIDER_ERROR -> {
-                if (!economy.supportsDurableTransferReceipts()) {
+                if (!durableReceipts) {
                     journal.markManualReview(member, guild, System.currentTimeMillis(), result.status().name());
                 }
                 // With durable provider receipts, keep PROCESSING and retry only with this same request ID.
@@ -184,6 +211,32 @@ public final class GuildBankService {
             case SUCCESS -> { }
         }
         return result;
+    }
+
+    public GuildBankRequestJournal.Request reconcileCurrentRequest(UUID memberId, UUID guildId) {
+        requirePrimaryThread();
+        GuildBankRequestJournal.Request request = journal.find(memberId, guildId);
+        if (request == null || request.status() != GuildBankRequestJournal.Status.PROCESSING) return request;
+        UUID sender = "deposit".equals(request.action()) ? request.memberId() : accountId(request.guildId());
+        UUID recipient = "deposit".equals(request.action()) ? accountId(request.guildId()) : request.memberId();
+        try {
+            if (economy.hasProcessedTransfer(sender, recipient, request.amount(),
+                    BigDecimal.ZERO, null, request.requestId())) {
+                if (!journal.markCommitted(memberId, guildId, System.currentTimeMillis())) {
+                    plugin.getLogger().severe("[Guild Bank] Recovered transfer receipt but could not persist completion: "
+                            + request.requestId());
+                }
+            } else if (!economy.supportsDurableTransferReceipts()) {
+                journal.markManualReview(memberId, guildId, System.currentTimeMillis(),
+                        "provider-cannot-prove-transfer-receipt");
+            }
+        } catch (RuntimeException failure) {
+            journal.markManualReview(memberId, guildId, System.currentTimeMillis(),
+                    "transfer-receipt-reconciliation-failed");
+            plugin.getLogger().severe("[Guild Bank] Could not reconcile request " + request.requestId()
+                    + ": " + failure.getMessage());
+        }
+        return journal.find(memberId, guildId);
     }
 
     public BigDecimal balance(UUID memberId) {
