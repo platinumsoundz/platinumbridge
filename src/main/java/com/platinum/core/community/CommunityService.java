@@ -354,7 +354,7 @@ public final class CommunityService implements Listener {
             Map<?, ?> row = rows.get(index);
             try {
                 result.add(new BlockHistoryEntry(
-                        String.valueOf(row.getOrDefault("action", "UNKNOWN")),
+                        String.valueOf(row.containsKey("action") ? row.get("action") : "UNKNOWN"),
                         UUID.fromString(String.valueOf(row.get("target"))),
                         Long.parseLong(String.valueOf(row.get("created-at")))));
             } catch (RuntimeException invalid) {
