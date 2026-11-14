@@ -14,6 +14,10 @@ core:
   setup:
     # Optional explicit override; otherwise the earliest validated saved profile identifies the owner.
     owner-uuid: ""
+  majority-sleep:
+    # Native Minecraft sleep rule; 40% of eligible players in bed skips night for the Overworld.
+    enabled: true
+    percentage: 40
   starter-kit:
     # One-time grants are tracked per player and per item in starter-kit-grants.yml.
     enabled: true
