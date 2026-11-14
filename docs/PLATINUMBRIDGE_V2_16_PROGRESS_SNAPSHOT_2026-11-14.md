@@ -94,3 +94,8 @@ Added opt-in ordered block-interaction puzzle courses with exact coordinates, bo
 ## P6-05 update — player-created challenge governance
 
 Added bounded, durable player submissions and staff moderation (approve/reject/disable). Approved challenges are data-only, use a curated existing objective allow-list, have bounded targets/rewards and appear dynamically on the Activity Board. Storage is atomic YAML with backup validation; moderation is audited. No scripts, custom commands or arbitrary world effects. Source only; no build/tests/runtime checks were run. See [P6-05](PLATINUMBRIDGE_V2_16_P6_05_PLAYER_CHALLENGE_MODERATION_2026-11-14.md).
+
+
+## P8-01 update — deterministic tournament bracket rules
+
+Added a pure single-elimination opening-bracket policy for 2–64 entrants. Player IDs and seeds must be unique; the highest seeds receive byes; remaining entrants pair highest-versus-lowest. Match winners must be valid entrants, and a round cannot advance until every match is resolved. Focused tests cover seeding, byes, invalid winners, duplicate entrants and round completion. This is only the bracket-rules foundation: persistence, later-round generation, registration, scheduling, staff/player commands or GUI, prize settlement and synchronized multiplayer remain open. Test source authored but not run; no build/tests/runtime checks were run. See [P8-01](PLATINUMBRIDGE_V2_16_P8_01_TOURNAMENT_BRACKET_RULES_2026-11-14.md).
