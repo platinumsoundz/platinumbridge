@@ -78,6 +78,7 @@ public final class QuestService implements Listener {
             new Challenge("weekly_marksman","Weekly Marksman","Land fifteen arrow hits on hostile monsters this week.","archery_hit","weekly",15,120,Material.BOW),
             new Challenge("weekly_night_watch","Weekly Night Watch","Sleep through three nights this week.","survive_night","weekly",3,100,Material.RED_BED),
             new Challenge("weekly_racer","Weekly Racer","Complete three marked minecart races this week.","complete_race","weekly",3,150,Material.MINECART),
+            new Challenge("weekly_dungeoneer","Dungeon Delver","Complete two cooperative dungeon expeditions this week.","complete_dungeon","weekly",2,180,Material.CHEST),
             new Challenge("daily_miner","Daily Miner","Mine ten ore blocks today.","mine_ore","daily",10,60,Material.IRON_PICKAXE),
             new Challenge("weekly_explorer","Weekly Explorer","Discover ten new biomes this week.","explore_biome","weekly",10,150,Material.COMPASS),
             new Challenge("daily_crafter","Daily Artisan","Complete ten crafting actions today.","craft_item","daily",10,80,Material.CRAFTING_TABLE),
