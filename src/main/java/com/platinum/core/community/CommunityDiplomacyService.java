@@ -267,8 +267,7 @@ public final class CommunityDiplomacyService {
             try { balance = economy.balance(member); }
             catch (RuntimeException unavailable) { errors++; continue; }
             if (balance == null || balance.signum() <= 0) continue;
-            BigDecimal tax = balance.multiply(BigDecimal.valueOf(rate))
-                    .divide(BigDecimal.valueOf(10_000L), 2, RoundingMode.DOWN);
+            BigDecimal tax = CommunitySettlementEconomyRules.taxDue(balance, rate);
             if (tax.signum() <= 0) continue;
             attempted++;
             TransactionId id = TransactionId.deterministic("settlement-tax",
