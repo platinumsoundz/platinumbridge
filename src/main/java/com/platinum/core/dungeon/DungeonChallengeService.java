@@ -617,8 +617,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             notifyParticipants(snapshot, LEGACY_RED + "The next encounter transition could not be saved. The run ended without a reward.");
             return;
         }
-        if (!persistRunState()) return;
         var updated = runs.snapshot(runId);
+        if (updated.state() == DungeonRunCoordinator.State.COMPLETED) waveEntities.remove(runId);
+        if (!persistRunState()) {
+            objectives.fail(runId, System.currentTimeMillis());
+            notifyParticipants(updated, LEGACY_RED + "Dungeon completion could not be committed. No reward was issued.");
+            return;
+        }
         if (updated.state() == DungeonRunCoordinator.State.COMPLETED) {
             if (!objectives.complete(runId, System.currentTimeMillis())) {
                 waveEntities.remove(runId);
