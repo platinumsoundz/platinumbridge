@@ -20,6 +20,8 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
 import org.bukkit.entity.Villager;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
@@ -40,6 +42,10 @@ import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -76,6 +82,13 @@ public final class SpawnVillageService implements Listener {
                     && world.getUID().equals(location.getWorld().getUID())
                     && location.getBlockX() >= minX && location.getBlockX() <= maxX
                     && location.getBlockY() >= minY && location.getBlockY() <= maxY
+                    && location.getBlockZ() >= minZ && location.getBlockZ() <= maxZ;
+        }
+        /** The hub's protection footprint spans the full world height. */
+        public boolean containsFootprint(Location location) {
+            return location != null && location.getWorld() != null
+                    && world.getUID().equals(location.getWorld().getUID())
+                    && location.getBlockX() >= minX && location.getBlockX() <= maxX
                     && location.getBlockZ() >= minZ && location.getBlockZ() <= maxZ;
         }
         public boolean intersectsChunk(World targetWorld,int chunkX,int chunkZ){
@@ -628,6 +641,45 @@ public final class SpawnVillageService implements Listener {
     }
 
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    private boolean insideHubFootprint(Location location) {
+        Bounds region = bounds();
+        return region != null && region.containsFootprint(location);
+    }
+
+    /** Hostile creatures cannot spawn inside the configured hub footprint. */
+    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
+    public void onHubHostileSpawn(CreatureSpawnEvent event) {
+        if (event.getEntity() instanceof Monster
+                && insideHubFootprint(event.getLocation())) event.setCancelled(true);
+    }
+
+    /** Hostile creatures cannot acquire players who are inside the hub. */
+    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
+    public void onHubHostileTarget(EntityTargetLivingEntityEvent event) {
+        if (event.getEntity() instanceof Monster && event.getTarget() instanceof Player target
+                && insideHubFootprint(target.getLocation())) event.setCancelled(true);
+    }
+
+    /** No environmental, mob or PvP damage is allowed to players inside the hub. */
+    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
+    public void onHubPlayerDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player player
+                && insideHubFootprint(player.getLocation())) event.setCancelled(true);
+    }
+
+    /** Prevent players and their projectiles from attacking out of the safe hub. */
+    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
+    public void onHubPlayerAttack(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player attacker
+                && insideHubFootprint(attacker.getLocation())) {
+            event.setCancelled(true);
+            return;
+        }
+        if (event.getDamager() instanceof Projectile projectile
+                && projectile.getShooter() instanceof Player attacker
+                && insideHubFootprint(attacker.getLocation())) event.setCancelled(true);
+    }
+
     public void onVillageNpcInteract(PlayerInteractEntityEvent event){
         if(!(event.getRightClicked() instanceof Villager villager))return;
         String role=villager.getPersistentDataContainer().get(npcRoleKey,PersistentDataType.STRING);
