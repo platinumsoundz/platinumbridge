@@ -10,7 +10,7 @@
 - Every operation stores a stable transaction ID, group, actor, action, amount, sender, recipient and timestamp.
 - After the economy call, the operation is marked COMMITTED, FAILED or REVIEW_REQUIRED. An ambiguous provider exception never becomes an assumed failure or triggers an automatic retry.
 - If the final history update fails after the economy transfer, the PREPARED intent remains available for reconciliation.
-- Recent history is bounded to 500 entries per settlement; unresolved PREPARED/REVIEW_REQUIRED entries are retained during trimming.
+- History normally trims to 500 entries per settlement; unresolved PREPARED/REVIEW_REQUIRED entries are retained even if that means the ledger temporarily exceeds 500 entries.
 - Current settlement members can view the latest 20 movements, including exact durable transfer receipt evidence where supported.
 - The Towns & Nations Community Hub now includes a Treasury History page across the player's town and nation.
 - Receipt lookup distinguishes FOUND, NOT FOUND, UNSUPPORTED and LOOKUP FAILED.
