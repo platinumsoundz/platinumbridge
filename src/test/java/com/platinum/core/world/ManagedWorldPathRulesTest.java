@@ -20,12 +20,12 @@ class ManagedWorldPathRulesTest {
 
         var missing = ManagedWorldPathRules.resolve(root, "Resource");
         assertTrue(missing.permitted());
-        assertEquals("resource", missing.worldName());
-        assertEquals(root.resolve("resource"), missing.path());
+        assertEquals("Resource", missing.worldName());
+        assertEquals(root.resolve("Resource"), missing.path());
         assertFalse(missing.targetExists());
 
-        Files.createDirectory(root.resolve("resource"));
-        var existing = ManagedWorldPathRules.resolve(root, "resource");
+        Files.createDirectory(root.resolve("Resource"));
+        var existing = ManagedWorldPathRules.resolve(root, "Resource");
         assertTrue(existing.permitted());
         assertTrue(existing.targetExists());
 
