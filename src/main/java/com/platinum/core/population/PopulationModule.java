@@ -406,10 +406,10 @@ public final class PopulationModule implements PlatinumModule {
                 world, home, runtimeLimits.spawnSearchRadius() + 1)) {
             return new SpawnResult(SpawnResult.Status.INDEX_NOT_READY, npcId);
         }
-        java.util.List<org.bukkit.entity.Entity> existing = world.getNearbyEntities(home,
+        java.util.List<org.bukkit.entity.Entity> existing = new java.util.ArrayList<>(world.getNearbyEntities(home,
                 runtimeLimits.spawnSearchRadius() + 1.0D, 16.0D,
                 runtimeLimits.spawnSearchRadius() + 1.0D,
-                entity -> entityAdapter.identityId(entity).filter(npcId::equals).isPresent());
+                entity -> entityAdapter.identityId(entity).filter(npcId::equals).isPresent()));
         if (!existing.isEmpty()) return new SpawnResult(SpawnResult.Status.ALREADY_PRESENT, npcId);
         org.bukkit.Location destination = PopulationRespawnPlanner.findHomeSpawn(
                 world, identity.home(), runtimeLimits.spawnSearchRadius(), this::mayRoamTo,
