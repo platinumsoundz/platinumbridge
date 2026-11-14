@@ -28,6 +28,9 @@ core:
       spyglass:
         enabled: true
         material: SPYGLASS
+      water-bottle:
+        enabled: true
+        material: POTION
   tester:
     # Grants the verified owner scoped Platinum admin/developer test permissions,
     # maximum registered progression/abilities and journalled test funds.
