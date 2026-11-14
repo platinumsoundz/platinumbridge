@@ -6,7 +6,7 @@ The Starter Kit module grants configured items once per player, including player
 
 - One empty map (`MAP`)
 - One spyglass (`SPYGLASS`)
-- One water bottle (`POTION`)
+- One clean vanilla water bottle (`POTION`, explicitly typed as `WATER`), which restores the configured thirst amount when consumed while thirst is enabled
 
 ## Configuration
 
