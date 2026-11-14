@@ -1550,7 +1550,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 guild == null ? "Guild: not joined" : "Guild: " + guild.name() + " • Level " + guild.level(),
                 faction == null ? "Faction: not joined" : "Faction: " + faction.name() + " • " + faction.role(),
                 "Guilds, factions and territory use separate membership records."));
-        inventory.setItem(8, button(Material.ENDER_PEARL,\n                legacy(NamedTextColor.GREEN, "") + "Party Travel",\n                "Party leader: invite online party members to your location.",\n                "Members: accept or decline travel invitations."));\n        inventory.setItem(10, button(guild == null ? Material.GRAY_STAINED_GLASS_PANE : Material.CHEST,
+        inventory.setItem(8, button(Material.ENDER_PEARL,
+                legacy(NamedTextColor.GREEN, "") + "Party Travel",
+                "Party leader: invite online party members to your location.",
+                "Members: accept or decline travel invitations."));
+        inventory.setItem(10, button(guild == null ? Material.GRAY_STAINED_GLASS_PANE : Material.CHEST,
                 legacy(guild == null ? NamedTextColor.GRAY : NamedTextColor.GOLD, "") + "Guild Storage",
                 guild == null ? "Join a guild to access its shared item storage."
                         : "Shared 54-slot storage for all guild members."));
