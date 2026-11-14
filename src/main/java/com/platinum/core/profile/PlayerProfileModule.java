@@ -12,6 +12,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.permissions.PermissionAttachment;
 
 /**
  * Loads and saves Platinum-owned player profiles for active sessions.
@@ -21,6 +25,8 @@ public final class PlayerProfileModule implements PlatinumModule {
     private PlayerProfileService profiles;
     private PlayerOnboardingService onboarding;
     private JavaPlugin plugin;
+    private UUID ownerId;
+    private final Map<UUID, PermissionAttachment> testerAttachments = new LinkedHashMap<>();
 
     @Override
     public String id() {
@@ -37,6 +43,14 @@ public final class PlayerProfileModule implements PlatinumModule {
         plugin = context.plugin();
         profiles = new PlayerProfileService(plugin);
         onboarding = new PlayerOnboardingService();
+        try {
+            ownerId = new OwnerIdentityService(plugin).resolve(
+                    plugin.getConfig().getString("core.setup.owner-uuid", "")).orElse(null);
+        } catch (IOException failure) {
+            ownerId = null;
+            plugin.getLogger().severe("[Owner] Owner identity could not be verified; tester permissions remain disabled: "
+                    + failure.getMessage());
+        }
         context.registerListener(new SessionListener());
         context.plugin().getServer().getOnlinePlayers().forEach(this::loadSession);
         // Bound the interval so hostile or accidental config values cannot
@@ -50,6 +64,8 @@ public final class PlayerProfileModule implements PlatinumModule {
 
     @Override
     public void disable() {
+        testerAttachments.values().forEach(PermissionAttachment::remove);
+        testerAttachments.clear();
         if (profiles != null) {
             profiles.saveAll();
         }
@@ -105,7 +121,29 @@ public final class PlayerProfileModule implements PlatinumModule {
             Bukkit.getPluginManager().callEvent(new PlatinumProfileLoadedEvent(playerId,
                     result.newlyCreated(), result.recoveredFromBackup(), profile.level(), profile.experience()));
         }
+        applyOwnerTesterAccess(player);
         if (notice != null) player.sendMessage(notice);
+    }
+
+    private void applyOwnerTesterAccess(Player player) {
+        PermissionAttachment previous = testerAttachments.remove(player.getUniqueId());
+        if (previous != null) previous.remove();
+        if (ownerId == null || !ownerId.equals(player.getUniqueId())
+                || !plugin.getConfig().getBoolean("core.tester.enabled", true)) {
+            return;
+        }
+        PermissionAttachment attachment = player.addAttachment(plugin);
+        attachment.setPermission("platinum.admin", true);
+        attachment.setPermission("platinum.developer", true);
+        attachment.setPermission("platinum.tombstone.admin", true);
+        attachment.setPermission("platinum.population.manage", true);
+        attachment.setPermission("platinum.population.spawn", true);
+        attachment.setPermission("platinum.population.remove", true);
+        attachment.setPermission("platinum.population.debug", true);
+        attachment.setPermission("platinum.population.admin", true);
+        attachment.setPermission("platinum.dungeons.instance.bypass", true);
+        testerAttachments.put(player.getUniqueId(), attachment);
+        player.sendMessage("§bPlatinum Owner Tester access enabled for this session.");
     }
 
     private final class SessionListener implements Listener {
@@ -117,6 +155,8 @@ public final class PlayerProfileModule implements PlatinumModule {
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
+            PermissionAttachment attachment = testerAttachments.remove(event.getPlayer().getUniqueId());
+            if (attachment != null) attachment.remove();
             try {
                 profiles.get(event.getPlayer().getUniqueId()).ifPresent(profile ->
                         profile.recordLeave(System.currentTimeMillis()));
