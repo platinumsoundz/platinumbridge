@@ -13,6 +13,7 @@ import com.platinum.core.profile.PlayerProfileService;
 import com.platinum.core.spawn.SpawnVillageSafetyRules;
 import com.platinum.core.vehicle.MountTraversalRules;
 import org.bukkit.Location;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.AbstractHorse;
@@ -484,7 +485,9 @@ public final class AdventureModule implements PlatinumModule, Listener {
         var data = tameable.getPersistentDataContainer();
         if (data.getOrDefault(petKey, PersistentDataType.BYTE, (byte) 0) != 1
                 || event.getFinalDamage() < living.getHealth()) return;
-        double maximum = living.getMaxHealth();
+        var maxHealth = living.getAttribute(Attribute.MAX_HEALTH);
+        if (maxHealth == null) return;
+        double maximum = maxHealth.getValue();
         if (!Double.isFinite(maximum) || maximum <= 0.0D) return;
         double fraction = Math.max(0.05D, Math.min(1.0D, living.getHealth() / maximum));
         data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE, fraction);
@@ -1463,7 +1466,8 @@ public final class AdventureModule implements PlatinumModule, Listener {
             data.set(petOwnerKey, PersistentDataType.STRING, ownerId.toString());
             data.set(petInstanceKey, PersistentDataType.STRING, record.instanceId().toString());
             if (!data.has(petRecoveryHealthKey, PersistentDataType.DOUBLE)) {
-                double maximum = tameable.getMaxHealth();
+                var maxHealth = tameable.getAttribute(Attribute.MAX_HEALTH);
+                double maximum = maxHealth == null ? 0.0D : maxHealth.getValue();
                 double fraction = maximum > 0.0D ? tameable.getHealth() / maximum : 1.0D;
                 data.set(petRecoveryHealthKey, PersistentDataType.DOUBLE,
                         Math.max(0.05D, Math.min(1.0D, fraction)));
