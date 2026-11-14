@@ -1253,6 +1253,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (world == null) return null;
         Location spawn = world.getSpawnLocation();
         int x = spawn.getBlockX(), z = spawn.getBlockZ();
+        // Do not trigger an implicit chunk load while resolving an instance spawn.
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) return null;
         int y = Math.max(world.getHighestBlockYAt(x, z) + 1, spawn.getBlockY());
         Location candidate = new Location(world, x + 0.5D, y, z + 0.5D, spawn.getYaw(), spawn.getPitch());
         return safeInstancePosition(candidate) ? candidate : null;
