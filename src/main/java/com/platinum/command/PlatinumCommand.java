@@ -3266,16 +3266,22 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (!forgeTransactions.recoveryAvailable()) {
                     sender.sendMessage(LEGACY_RED + "Forge recovery journal is unavailable; paid upgrades are blocked.");
                 } else {
-                    var entries = forgeTransactions.recoveryEntries();
+                    var entries = forgeTransactions.recoveryEvidence();
                     sender.sendMessage(LEGACY_AQUA + "Forge unresolved: " + entries.size());
-                for (var entry : entries) {
-                    sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.transactionId()
-                            + " • player=" + entry.playerId() + " • upgrade=" + entry.upgradeId()
-                            + " • amount=" + entry.amount());
-                }
-                if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
-                        sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
-                        "recovery.queue.view", "forge", "SUCCESS", "unresolved=" + entries.size());
+                    for (var evidence : entries) {
+                        var entry = evidence.entry();
+                        String debit = !evidence.receiptLookupSupported() ? "UNSUPPORTED"
+                                : evidence.debitReceiptFound() ? "FOUND" : "NOT FOUND";
+                        String refund = !evidence.receiptLookupSupported() ? "UNSUPPORTED"
+                                : evidence.refundReceiptFound() ? "FOUND" : "NOT FOUND";
+                        sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.transactionId()
+                                + " • player=" + entry.playerId() + " • upgrade=" + entry.upgradeId()
+                                + " • amount=" + entry.amount() + " • debit receipt=" + debit
+                                + " • refund receipt=" + refund);
+                    }
+                    if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                            sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                            "recovery.queue.view", "forge", "SUCCESS", "unresolved=" + entries.size());
                 }
             } catch (RuntimeException unavailable) {
                 sender.sendMessage(LEGACY_RED + "Forge recovery journal is unavailable.");
@@ -3287,16 +3293,20 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (!guildBank.journalAvailable()) {
                     sender.sendMessage(LEGACY_RED + "Guild Bank recovery journal is unavailable; transfers are disabled.");
                 } else {
-                    var entries = guildBank.recoveryRequests();
+                    var entries = guildBank.recoveryEvidence();
                     sender.sendMessage(LEGACY_AQUA + "Guild Bank unresolved: " + entries.size());
-                for (var entry : entries) {
-                    sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.requestId()
-                            + " • member=" + entry.memberId() + " • guild=" + entry.guildId()
-                            + " • " + entry.action() + " " + entry.amount());
-                }
-                if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
-                        sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
-                        "recovery.queue.view", "guild-bank", "SUCCESS", "unresolved=" + entries.size());
+                    for (var evidence : entries) {
+                        var entry = evidence.request();
+                        String receipt = !evidence.receiptLookupSupported() ? "UNSUPPORTED"
+                                : evidence.transferReceiptFound() ? "FOUND" : "NOT FOUND";
+                        sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.requestId()
+                                + " • member=" + entry.memberId() + " • guild=" + entry.guildId()
+                                + " • " + entry.action() + " " + entry.amount()
+                                + " • exact transfer receipt=" + receipt);
+                    }
+                    if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                            sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                            "recovery.queue.view", "guild-bank", "SUCCESS", "unresolved=" + entries.size());
                 }
             } catch (RuntimeException unavailable) {
                 sender.sendMessage(LEGACY_RED + "Guild Bank recovery journal is unavailable.");
