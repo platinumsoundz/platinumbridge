@@ -1447,6 +1447,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleGuildBankClick(Player player,int slot) {
+        if(!moduleEnabled("community")||!moduleEnabled("economy")||!moduleEnabled("marketplace")){
+            unavailable(player,"Guild banking is unavailable.");return;
+        }
         if(slot==49){openCommunity(player);return;}
         int[] depositSlots={20,22,24},withdrawSlots={29,31,33};
         String[] amounts={"10.00","100.00","500.00"};
@@ -1467,6 +1470,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleGuildBankConfirmClick(Player player,String payload,int slot) {
+        if(!moduleEnabled("community")||!moduleEnabled("economy")||!moduleEnabled("marketplace")){
+            unavailable(player,"Guild banking is unavailable.");return;
+        }
         if(slot==26){openCommunity(player);return;}
         if(payload==null)return;
         com.platinum.core.transaction.TransactionId requestId;
@@ -1495,6 +1501,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     private void handleGuildBankReceiptClick(Player player,String payload,int slot) {
+        if(!moduleEnabled("community")||!moduleEnabled("economy")||!moduleEnabled("marketplace")){
+            unavailable(player,"Guild banking is unavailable.");return;
+        }
         if(slot==26){openCommunity(player);return;}
         if(slot!=22||payload==null)return;
         var community=plugin.getCommunityModule().service();
