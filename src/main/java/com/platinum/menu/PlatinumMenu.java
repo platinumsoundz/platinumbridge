@@ -1333,7 +1333,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         try {
             var challenges = service.challengeStates(player);
             activeChallenges = challenges.stream().filter(state -> !state.completed()).count();
-            int[] challengeSlots = {24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38};
+            int[] challengeSlots = {24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39};
             for (int i = 0; i < challenges.size() && i < challengeSlots.length; i++) {
                 var state = challenges.get(i);
                 var challenge = state.challenge();
