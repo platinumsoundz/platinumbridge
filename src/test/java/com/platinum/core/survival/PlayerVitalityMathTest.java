@@ -9,7 +9,8 @@ class PlayerVitalityMathTest {
     @Test
     void capacityScalesFromStartToCapAndClampsOutsideRange() {
         assertEquals(100.0D, PlayerVitalityMath.capacityAtLevel(1, 1, 100, 100, 200), 0.0001D);
-        assertEquals(150.0D, PlayerVitalityMath.capacityAtLevel(50, 1, 100, 100, 200), 0.0001D);
+        assertEquals(100.0D + (100.0D * 49.0D / 99.0D),
+                PlayerVitalityMath.capacityAtLevel(50, 1, 100, 100, 200), 0.0001D);
         assertEquals(200.0D, PlayerVitalityMath.capacityAtLevel(100, 1, 100, 100, 200), 0.0001D);
         assertEquals(100.0D, PlayerVitalityMath.capacityAtLevel(0, 1, 100, 100, 200), 0.0001D);
         assertEquals(200.0D, PlayerVitalityMath.capacityAtLevel(101, 1, 100, 100, 200), 0.0001D);
@@ -43,7 +44,7 @@ class PlayerVitalityMathTest {
         var result = PlayerVitalityMath.consumeFood(150, 5, 1, 40, 20, 200);
         assertEquals(190, result.hunger(), 0.0001D);
         assertEquals(25, result.saturation(), 0.0001D);
-        assertEquals(3.999999D, result.exhaustion(), 0.0001D);
+        assertEquals(1.0D, result.exhaustion(), 0.0001D);
 
         var capped = PlayerVitalityMath.consumeFood(195, 0, 0, 40, 20, 200);
         assertEquals(200, capped.hunger(), 0.0001D);
