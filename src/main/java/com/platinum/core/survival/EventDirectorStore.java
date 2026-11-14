@@ -77,12 +77,15 @@ public final class EventDirectorStore {
                     // Never overwrite a known-good backup with a corrupt primary file.
                     try {
                         decode(file);
-                        rotateBackupAtomically(backup, backupTemporary);
                     } catch (Exception invalidPreviousState) {
                         if (!isValidStoreFile(backup)) {
                             throw new IOException("Refusing to replace an invalid event director primary without a validated backup.",
                                     invalidPreviousState);
                         }
+                    }
+                    if (isValidStoreFile(file)) {
+                        // Rotation failure aborts this save; both the current primary and old backup stay intact.
+                        rotateBackupAtomically(backup, backupTemporary);
                     }
                 }
             }
