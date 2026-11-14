@@ -32,14 +32,14 @@ class DungeonInstanceLeaseStoreTest {
         List<DungeonInstanceLeaseRules.Lease> loaded = store.load(Set.of("crypt"));
         assertEquals(2, loaded.size());
         assertEquals(DungeonInstanceLeaseRules.State.ORPHANED, loaded.get(0).state());
-        assertEquals(DungeonInstanceLeaseRules.State.RELEASING, loaded.get(1).state());
+        assertEquals(DungeonInstanceLeaseRules.State.ORPHANED, loaded.get(1).state());
     }
 
     @Test
-    void releasedLeaseStateRoundTripsWithoutBeingReopened() throws IOException {
+    void interruptedReleaseIsOrphanedAfterRestart() throws IOException {
         DungeonInstanceLeaseStore store = new DungeonInstanceLeaseStore(temporary);
         store.save(List.of(lease(DungeonInstanceLeaseRules.State.RELEASING)), Set.of("crypt"));
-        assertEquals(DungeonInstanceLeaseRules.State.RELEASING,
+        assertEquals(DungeonInstanceLeaseRules.State.ORPHANED,
                 store.load(Set.of("crypt")).get(0).state());
     }
 
