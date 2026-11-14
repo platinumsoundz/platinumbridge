@@ -147,7 +147,9 @@ public final class PlayerChallengeGovernance {
     }
 
     private List<Definition> load() throws IOException {
-        if (!safePath(file) || !safePath(backup)) throw new IOException("Player challenge storage path is unsafe.");
+        if (!safePath(file) || !safePath(backup) || !safePath(temporary)) {
+            throw new IOException("Player challenge storage path is unsafe.");
+        }
         boolean primary = Files.exists(file, LinkOption.NOFOLLOW_LINKS);
         boolean fallback = Files.exists(backup, LinkOption.NOFOLLOW_LINKS);
         if (!primary && !fallback) return List.of();
@@ -157,10 +159,20 @@ public final class PlayerChallengeGovernance {
             catch (IOException invalid) { failure = invalid; }
         }
         if (fallback) {
-            try { return decode(backup); }
-            catch (IOException invalidBackup) {
-                if (failure != null) failure.addSuppressed(invalidBackup);
-                else failure = invalidBackup;
+            try {
+                List<Definition> recovered = decode(backup);
+                Files.createDirectories(file.getParent());
+                Files.copy(backup, temporary, StandardCopyOption.REPLACE_EXISTING);
+                force(temporary);
+                decode(temporary);
+                atomicMove(temporary, file);
+                force(file);
+                return recovered;
+            } catch (IOException recoveryFailure) {
+                if (failure != null) recoveryFailure.addSuppressed(failure);
+                throw recoveryFailure;
+            } finally {
+                Files.deleteIfExists(temporary);
             }
         }
         throw failure == null ? new IOException("No valid player challenge registry exists.") : failure;
