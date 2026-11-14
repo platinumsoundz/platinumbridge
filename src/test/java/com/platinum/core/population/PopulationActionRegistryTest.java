@@ -2,6 +2,8 @@ package com.platinum.core.population;
 
 import org.junit.jupiter.api.Test;
 
+import com.platinum.core.security.CapabilityService;
+
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -98,5 +100,26 @@ class PopulationActionRegistryTest {
                 npc(PopulationNpcIdentity.Role.FRIENDLY), null, false, false);
         assertEquals(PopulationActionResult.Status.FAILED,
                 registry.execute("guide.info", context, (id, permission) -> true).status());
+    }
+
+    @Test
+    void everyBuiltInNpcActionMapsToARegisteredCapability() {
+        PopulationActionRegistry registry = new PopulationActionRegistry();
+        PopulationBuiltInActions.registerGuideActions(registry);
+        PopulationBuiltInActions.registerQuestActions(registry, null);
+        PopulationBuiltInActions.registerEconomyActions(registry, null);
+        PopulationBuiltInActions.registerRecruitmentActions(registry, null);
+        PopulationBuiltInActions.registerRescueActions(registry, null);
+        registry.freeze();
+
+        CapabilityService capabilities = CapabilityService.standard();
+        assertEquals(29, registry.snapshot().size(), "Update this baseline when built-in actions change.");
+        for (PopulationActionDefinition action : registry.snapshot().values()) {
+            String capabilityId = "population.action." + action.actionId();
+            CapabilityService.Capability capability = capabilities.find(capabilityId);
+            assertNotNull(capability, action.actionId() + " has no registered capability.");
+            assertEquals(action.permission(), capability.permission(),
+                    action.actionId() + " permission differs from its capability mapping.");
+        }
     }
 }
