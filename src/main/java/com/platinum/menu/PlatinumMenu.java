@@ -1468,6 +1468,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 .filter(target -> target.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D)
                 .sorted(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
                 .limit(28).toList();
+        String invitees = online.stream().map(target -> target.getUniqueId().toString())
+                .collect(java.util.stream.Collectors.joining(","));
+        inventory = createInventory(MenuPage.DUNGEON_LOBBIES, 0,
+                legacy(NamedTextColor.LIGHT_PURPLE, "") + "Invite Players • Dungeon", 54,
+                "invite|" + runId + "|" + invitees);
+        inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.GOLD, "") + "Choose invitees",
+                "Only nearby online players are listed.",
+                "Invitations expire when the lobby starts or times out."));
         for (int i = 0; i < online.size(); i++) {
             Player target = online.get(i);
             inventory.setItem(10 + i, button(Material.PLAYER_HEAD,
@@ -1480,17 +1488,24 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleDungeonLobbiesClick(Player player, String payload, int slot) {
         var service = plugin.getQuestModule().dungeonService();
         if (payload != null && payload.startsWith("invite|")) {
-            String runId = payload.substring("invite|".length());
-            if (slot == 49) { openQuestBoard(player); return; }
-            List<Player> online = Bukkit.getOnlinePlayers().stream()
-                    .filter(target -> !target.getUniqueId().equals(player.getUniqueId()))
-                    .filter(target -> target.getWorld().equals(player.getWorld()))
-                    .filter(target -> target.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D)
-                    .sorted(java.util.Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
-                    .limit(28).toList();
+            String[] parts = payload.split("\\|", 3);
+            String runId = parts.length > 1 ? parts[1] : "";
+            if (slot == 49) { openDungeonLobbies(player,
+                    java.util.Optional.ofNullable(plugin.getQuestModule().dungeonRuns().snapshot(runId))
+                            .map(com.platinum.core.dungeon.DungeonRunCoordinator.Snapshot::dungeonId).orElse("crypt")); return; }
+            String[] invitees = parts.length > 2 && !parts[2].isBlank() ? parts[2].split(",") : new String[0];
             int index = slot - 10;
-            if (index >= 0 && index < online.size()) {
-                service.inviteLobby(player, runId, online.get(index));
+            if (index >= 0 && index < invitees.length) {
+                try {
+                    Player target = Bukkit.getPlayer(UUID.fromString(invitees[index]));
+                    if (target != null && target.isOnline()
+                            && target.getWorld().equals(player.getWorld())
+                            && target.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D) {
+                        service.inviteLobby(player, runId, target);
+                    } else player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "That player is no longer nearby.");
+                } catch (IllegalArgumentException invalidId) {
+                    player.sendMessage(legacy(NamedTextColor.RED, "") + "That invitation target is invalid.");
+                }
                 openDungeonInvitePlayers(player, runId);
             }
             return;
