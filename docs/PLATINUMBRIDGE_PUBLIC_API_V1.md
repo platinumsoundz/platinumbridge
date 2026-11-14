@@ -1,4 +1,4 @@
-# PlatinumBridge Public API v1
+# PlatinumBridge Public API v1.1
 
 **Status:** Source implementation complete; automated verification pending  
 **API version:** 1.1  
