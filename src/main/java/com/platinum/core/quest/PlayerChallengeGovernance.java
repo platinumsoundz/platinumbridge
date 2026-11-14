@@ -270,8 +270,8 @@ public final class PlayerChallengeGovernance {
                 || definition.creator() == null
                 || cleanText(definition.title(), 32) == null
                 || cleanText(definition.description(), 120) == null
-                || !SUBMISSION_OBJECTIVES.contains(definition.objective())
-                || !Set.of("daily", "weekly").contains(definition.period())
+                || definition.objective() == null || !SUBMISSION_OBJECTIVES.contains(definition.objective())
+                || definition.period() == null || !Set.of("daily", "weekly").contains(definition.period())
                 || definition.target() < 1 || definition.target() > MAXIMUM_TARGET
                 || definition.rewardXp() < 1 || definition.rewardXp() > MAXIMUM_REWARD_XP
                 || definition.createdAt() < 0L || definition.status() == null
