@@ -254,12 +254,7 @@ public final class PropertyService implements Listener {
         return plugin.getTeleportCountdownService().begin(actor, target,
                 "§aYou arrived at your property home.",
                 () -> safeHome(target) && !isCombatTagged(actor),
-                () -> {
-                    try {
-                        if(plugin.getAuditModule()!=null)plugin.getAuditModule().audit()
-                                .record(actor.getName(),actor.getUniqueId(),"property.home.teleport",path,"SUCCESS","");
-                    } catch(RuntimeException ignored) { }
-                });
+                () -> audit(actor,"property.home.teleport",path,"SUCCESS",""));
     }
     public synchronized List<UUID> trusted(Player actor){Claim claim=current(actor);if(claim==null)return List.of();return claim.members();}
     /**
