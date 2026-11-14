@@ -3,7 +3,7 @@
 ## Added
 
 - Managed dungeon worlds now reject block breaking/placing, bucket empty/fill, block and entity explosions, entity block changes, burning and ignition.
-- Non-CUSTOM creature spawning is cancelled in managed dungeon worlds so ambient/spawner/patrol/raid spawns do not leak into a run.
+- Creature spawning is cancelled in managed dungeon worlds unless it is a scoped CUSTOM spawn made synchronously by the dungeon encounter service itself. Ambient/spawner/patrol/raid and unrelated third-party CUSTOM spawn calls are rejected.
 - Player-versus-player damage is disabled in managed dungeon worlds.
 - Existing run-tagged mob targeting and damage checks remain responsible for participant-only encounter combat.
 - The existing teleport boundary still prevents unregistered players entering managed worlds and limits participant exits to their recorded return point.
@@ -11,9 +11,9 @@
 ## Boundaries
 
 - These are PlatinumBridge-owned protections. They do not guarantee isolation from every third-party plugin, administrative command, custom entity spawner, claim system, or server-level world-management plugin.
-- CUSTOM creature spawns are allowed because the dungeon encounter service uses the Bukkit custom spawn path. Other plugins that also use CUSTOM remain outside this filter.
+- The encounter service uses a scoped spawn-depth guard for its own CUSTOM spawn call. A third-party listener that synchronously creates another entity while that trusted spawn event is being dispatched may still share the same scope; disposable-server integration review is required. Plugin commands, admin tools, claims and other plugin-owned world mutations are not comprehensively sandboxed.
 - The feature remains disabled by default and must not be enabled on a live server before disposable Paper testing.
-- Return locations remain in memory. Restarted leases are ORPHANED and are never auto-deleted; staff review is required.
+- Durable participant return records are covered by [P3-06](PLATINUMBRIDGE_V2_16_P3_06_DURABLE_INSTANCE_RETURN_POINTS_2026-11-14.md). Restarted leases are ORPHANED and are never auto-deleted; staff review is required.
 
 ## Verification
 
