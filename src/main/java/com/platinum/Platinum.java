@@ -6,6 +6,7 @@ import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
 import com.platinum.core.diagnostics.RuntimeHealthMonitor;
+import com.platinum.core.performance.AdaptivePerformanceService;
 import com.platinum.core.diagnostics.GuardedEventRegistrar;
 import com.platinum.core.diagnostics.BootstrapStageRunner;
 import com.platinum.core.security.CapabilityService;
@@ -95,6 +96,7 @@ public class Platinum extends JavaPlugin implements Listener {
     private ModuleRegistry moduleRegistry;
     private DiagnosticService diagnosticService;
     private RuntimeHealthMonitor runtimeHealthMonitor;
+    private AdaptivePerformanceService adaptivePerformanceService;
     private CapabilityService capabilityService;
     private PlatinumApi platinumApi;
     private PluginInventoryService pluginInventoryService;
@@ -324,6 +326,16 @@ public class Platinum extends JavaPlugin implements Listener {
                         "Periodic health monitoring could not start; independent startup will continue.", failure);
             }
 
+            try {
+                adaptivePerformanceService = new AdaptivePerformanceService(this, diagnosticService);
+                adaptivePerformanceService.start();
+            } catch (RuntimeException | LinkageError failure) {
+                adaptivePerformanceService = null;
+                diagnosticService.record(DiagnosticSeverity.ERROR, "adaptive-performance",
+                        DiagnosticPhase.BOOTSTRAP,
+                        "Adaptive performance monitoring could not start; other systems will continue.", failure);
+            }
+
             BootstrapStageRunner.runAll(diagnosticService,
                     new BootstrapStageRunner.Stage("events", () -> {
                         new com.platinum.events.EventsRegister(this).registerAll();
@@ -502,6 +514,14 @@ public class Platinum extends JavaPlugin implements Listener {
                         "Runtime health monitor cleanup failed.", failure);
             }
         }
+        if (adaptivePerformanceService != null) {
+            try { adaptivePerformanceService.close(); }
+            catch (RuntimeException failure) {
+                if (diagnosticService != null) diagnosticService.record(DiagnosticSeverity.WARNING,
+                        "adaptive-performance", DiagnosticPhase.MODULE_SHUTDOWN,
+                        "Adaptive performance monitor cleanup failed.", failure);
+            }
+        }
         if (moduleRegistry != null) {
             try {
                 moduleRegistry.disableAll();
@@ -569,6 +589,10 @@ public class Platinum extends JavaPlugin implements Listener {
 
     public DiagnosticService getDiagnosticService() {
         return diagnosticService;
+    }
+
+    public AdaptivePerformanceService getAdaptivePerformanceService() {
+        return adaptivePerformanceService;
     }
 
     /** Read-only snapshot of every Bukkit plugin discovered at the last inventory scan. */
