@@ -6,7 +6,7 @@
 
 ## Public API v1
 
-- `com.platinum.api.PlatinumApi` exposes semantic API version `1.0`, separate from the plugin implementation version.
+- `com.platinum.api.PlatinumApi` exposes semantic API version `1.1`, separate from the plugin implementation version.
 - Platinum registers `DefaultPlatinumApi` through Bukkit `ServicesManager` after module startup and unregisters it during plugin shutdown.
 - The surface is read-only: module/feature status, named capability checks and progression snapshots.
 - Mutable profile objects, internal services and persistence stores are not exposed.
@@ -22,6 +22,7 @@ The following public events are present and wired into their owning flows:
 - `PlatinumAbilityActivatedEvent`: synchronous notification after a successful ability action.
 - `PlatinumQuestCompletedEvent`: synchronous notification after the quest reward transaction commits.
 - `PlatinumChallengeCompletedEvent`: synchronous notification after the daily/weekly challenge reward commits.
+- `PlatinumBossDefeatedEvent`: synchronous notification after the Encounter Director commits a boss defeat, with immutable entity/world identity and contribution snapshot.
 
 These events expose Bukkit `Player` references and immutable scalar identifiers/metadata. Consumers must respect Bukkit's main-thread event model and must not block the server thread.
 
@@ -48,4 +49,4 @@ These events expose Bukkit `Player` references and immutable scalar identifiers/
 
 ## CORE-11 exit status
 
-**API v1, public events, legacy reward boundary and canonical content contract are documented and source-reviewed.** Added bounded/safe content loading, schema limits and a frozen registry with authored tests. API/content tests were not run; third-party plugin, resource-pack and Java/Bedrock compatibility acceptance remains pending. No tests/builds were run.
+**API v1.1, public events, legacy reward boundary and canonical content contract are documented and source-reviewed.** Added bounded/safe content loading, schema limits and a frozen registry with authored tests. API/content tests were not run; third-party plugin, resource-pack and Java/Bedrock compatibility acceptance remains pending. No tests/builds were run.
