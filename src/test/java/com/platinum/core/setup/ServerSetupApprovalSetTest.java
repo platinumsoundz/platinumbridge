@@ -36,9 +36,9 @@ class ServerSetupApprovalSetTest {
                 approval(plan, snapshot, "core.spawn-village.mode")));
 
         assertFalse(none.fullyApprovesWithin(plan, snapshot, "owner-uuid", 1_800_000_000_000L, 10_000_000L));
-        assertEquals(0, none.matchingApprovalCount(plan, snapshot, "owner-uuid", 1_800_000_000_000L, 10_000_000L));
+        assertEquals(0, none.matchingApprovalCount(plan, snapshot, "owner-uuid"));
         assertTrue(one.fullyApprovesWithin(plan, snapshot, "owner-uuid", 1_800_000_000_000L, 10_000_000L));
-        assertEquals(1, one.matchingApprovalCount(plan, snapshot, "owner-uuid", 1_800_000_000_000L, 10_000_000L));
+        assertEquals(1, one.matchingApprovalCount(plan, snapshot, "owner-uuid"));
     }
 
     @Test
