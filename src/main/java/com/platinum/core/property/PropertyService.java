@@ -224,6 +224,14 @@ public final class PropertyService implements Listener {
         if(actor==null||!featureEnabled("properties.core"))return new SiegeResult(SiegeStatus.INVALID,0L);
         Claim claim=current(actor);
         if(claim==null||claim.unavailable())return new SiegeResult(SiegeStatus.INVALID,0L);
+        if(plugin.getConfig().getBoolean("core.modules.spawn-village.enabled",true)
+                &&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){
+            try{
+                var spawn=plugin.getSpawnVillageModule().service().bounds();
+                if(spawn!=null&&spawn.intersectsChunk(actor.getWorld(),claim.chunkX(),claim.chunkZ()))
+                    return new SiegeResult(SiegeStatus.INVALID,0L);
+            }catch(RuntimeException unavailable){return new SiegeResult(SiegeStatus.INVALID,0L);}
+        }
         var defender=ownerGroup(claim);
         if(defender==null)return new SiegeResult(SiegeStatus.INVALID,0L);
         var diplomacy=plugin.getCommunityModule().diplomacy();
