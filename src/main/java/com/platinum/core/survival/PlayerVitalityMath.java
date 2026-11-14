@@ -1,7 +1,5 @@
 package com.platinum.core.survival;
 
-import java.util.Objects;
-
 /**
  * Pure calculations for level-scaled health and virtual hunger.
  * RPG resource values are independent of Minecraft's fixed HUD ranges.
@@ -55,15 +53,15 @@ public final class PlayerVitalityMath {
         }
         double nextSaturation = Math.min(capacity, saturation);
         double nextHunger = Math.min(capacity, hunger);
-        double nextExhaustion = exhaustion + incomingExhaustion * depletionMultiplier;
-        while (nextExhaustion >= 4.0D && (nextSaturation > 0.0D || nextHunger > 0.0D)) {
-            nextExhaustion -= 4.0D;
-            if (nextSaturation > 0.0D) {
-                nextSaturation = Math.max(0.0D, nextSaturation - 5.0D);
-            } else {
-                nextHunger = Math.max(0.0D, nextHunger - 5.0D);
-            }
+        double nextExhaustion = exhaustion + Math.min(100.0D, incomingExhaustion) * depletionMultiplier;
+        double drainSteps = Math.floor(nextExhaustion / 4.0D);
+        nextExhaustion -= drainSteps * 4.0D;
+        if (drainSteps > 0.0D && nextSaturation > 0.0D) {
+            double saturationSteps = Math.min(drainSteps, Math.ceil(nextSaturation / 5.0D));
+            nextSaturation = Math.max(0.0D, nextSaturation - saturationSteps * 5.0D);
+            drainSteps -= saturationSteps;
         }
+        if (drainSteps > 0.0D) nextHunger = Math.max(0.0D, nextHunger - drainSteps * 5.0D);
         if (nextHunger <= 0.0D && nextSaturation <= 0.0D) nextExhaustion = Math.min(3.999999D, nextExhaustion);
         return new HungerState(nextHunger, nextSaturation, nextExhaustion);
     }
