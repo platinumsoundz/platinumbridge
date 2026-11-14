@@ -6,8 +6,13 @@ This is the current handover document. Read this before changing code.
 
 PlatinumBridge is one standalone Paper plugin JAR with modular internals, intended to become a universal gameplay platform for multiple Minecraft server styles. The Owner-approved V2 future-scope source of truth is [Universal Platform Plan](PLATINUMBRIDGE_V2_UNIVERSAL_PLATFORM_PLAN.md), [Phases and Batches](PLATINUMBRIDGE_V2_PHASES_AND_BATCHES.md), [Minecraft Loop Reuse Register](PLATINUMBRIDGE_V2_MINECRAFT_LOOP_REGISTER.md) and [V2 Checkpoint](PLATINUMBRIDGE_V2_CHECKPOINT_2026-11-12.md). The 5 Sleeves is on hold and excluded from this universal roadmap.
 
+## Current delivery priority — 2026-11-14
+
+The Owner has reset the immediate priority to foundations-first stabilisation and a private playtest candidate. Read [Foundations-First Stabilisation and Playtest Plan](FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md) before selecting new work. Build the shared foundations, connect the existing systems, review what is already implemented, and prepare one small playable slice. Do not wait for all advanced V2 roadmap content. Current branch work remains source/unverified until the separate build, test and disposable Paper gates have passed.
+
 ## Current source of truth
 
+- [Foundations-First Stabilisation and Playtest Plan](FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md) — new immediate delivery strategy and first build/playtest gate.
 - [V2-01B Feature Reconciliation](PLATINUMBRIDGE_V2_01B_FEATURE_RECONCILIATION_2026-11-13.md) — completed source-level family-row reconciliation.
 - [V2-01B Feature Crosswalk](PLATINUMBRIDGE_V2_01B_FEATURE_CROSSWALK_2026-11-13.md), [Source Package Index](PLATINUMBRIDGE_V2_01B_SOURCE_PACKAGE_EVIDENCE_2026-11-13.md) and [Module Dependency Recheck](PLATINUMBRIDGE_V2_01B_MODULE_DEPENDENCY_RECHECK_2026-11-13.md) — current source/config/route/capability/persistence/test evidence.
 
