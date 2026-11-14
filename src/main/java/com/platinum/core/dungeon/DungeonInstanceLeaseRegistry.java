@@ -44,7 +44,7 @@ public final class DungeonInstanceLeaseRegistry {
     public synchronized DungeonInstanceLeaseRules.Lease reserve(
             String leaseId, String runId, String templateId, int capacity, long now, long lifetimeMillis)
             throws IOException {
-        if (leaseId == null || leases.containsKey(leaseId) || !approvedTemplates.contains(templateId)
+        if (leaseId == null || templateId == null || leases.containsKey(leaseId) || !approvedTemplates.contains(templateId)
                 || !DungeonInstanceLeaseRules.mayAllocate(activeLeaseCount(), configuredMaximum)
                 || lifetimeMillis < 1L || lifetimeMillis > DungeonInstanceLeaseRules.MAX_LEASE_MILLIS
                 || now < 0L) return null;
