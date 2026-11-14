@@ -337,6 +337,9 @@ public final class CommunityService implements Listener {
         removeValue(y, "friend-requests." + other, owner);
         boolean saved = save(y, actor, "community.block", other);
         if (saved) {
+            pendingMail.entrySet().removeIf(entry -> entry.getKey().equals(actor.getUniqueId())
+                    || entry.getKey().equals(target) || entry.getValue().equals(actor.getUniqueId())
+                    || entry.getValue().equals(target));
             pendingTeleports.remove(actor.getUniqueId());
             pendingTeleports.remove(target);
             pendingTeleports.values().forEach(requests ->
