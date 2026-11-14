@@ -30,6 +30,8 @@
 - CombatRulesListener applies the configured war damage multiplier to hostile player-vs-player damage when the players' groups are at war.
 - Default multiplier is 1.10 and is bounded to 1.00–2.00.
 - Existing safe-zone protection runs at LOWEST and remains authoritative; missing/corrupt diplomacy data never grants the bonus.
+- PropertyService now supports a persisted five-minute siege against group-owned claims. The attacker must return to the same chunk after the timer; online defenders in that chunk contest the attempt and restart the timer. A successful capture transfers the claim's group ownership in the same atomic property-store save.
+- The Towns & Nations menu exposes siege start/progress/contest/capture feedback.
 - CombatModule now depends on CommunityModule so the diplomacy service is available before combat rules are registered.
 
 ### Cross-server contracts
@@ -44,7 +46,7 @@
 
 - No Velocity, BungeeCord or other proxy-specific adapter was selected or implemented.
 - No shared database, distributed transaction authority implementation, profile replication, cross-server treasury settlement or live message consumer is active.
-- No siege timer, territory contest, automatic claim capture, war declaration cooldown, peace treaty cost or war exhaustion system is implemented. The delivered war gameplay effect is the bounded PvP damage modifier only.
+- No continuous attacker-presence tracking, siege weapons, war declaration cooldown, peace treaty cost or war exhaustion system is implemented. The siege timer persists between interactions; defender presence is checked when the capture attempt is made.
 - No service-level or Paper integration tests were run.
 
 ## Safety and verification
