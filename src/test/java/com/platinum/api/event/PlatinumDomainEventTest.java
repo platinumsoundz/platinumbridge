@@ -54,6 +54,39 @@ class PlatinumDomainEventTest {
     }
 
     @Test
+    void bossDefeatEventCarriesImmutableEncounterSnapshot() {
+        java.util.UUID entity = java.util.UUID.randomUUID();
+        java.util.UUID world = java.util.UUID.randomUUID();
+        java.util.UUID contributor = java.util.UUID.randomUUID();
+        java.util.Map<java.util.UUID, Double> source = new java.util.LinkedHashMap<>();
+        source.put(contributor, 12.5D);
+
+        PlatinumBossDefeatedEvent event =
+                new PlatinumBossDefeatedEvent("ENDER_DRAGON", entity, world, source);
+        source.clear();
+
+        assertEquals("ender_dragon", event.getBossType());
+        assertEquals(entity, event.getEntityId());
+        assertEquals(world, event.getWorldId());
+        assertEquals(12.5D, event.getContributions().get(contributor));
+        assertThrows(UnsupportedOperationException.class,
+                () -> event.getContributions().clear());
+        assertSame(PlatinumBossDefeatedEvent.getHandlerList(), event.getHandlers());
+    }
+
+    @Test
+    void bossDefeatEventRejectsInvalidContributionSnapshots() {
+        java.util.UUID entity = java.util.UUID.randomUUID();
+        java.util.UUID world = java.util.UUID.randomUUID();
+        java.util.UUID contributor = java.util.UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class,
+                () -> new PlatinumBossDefeatedEvent("dragon", entity, world,
+                        java.util.Map.of(contributor, Double.NaN)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new PlatinumBossDefeatedEvent("../dragon", entity, world, java.util.Map.of()));
+    }
+
+    @Test
     void rejectsInvalidRewardAndCooldownValues() {
         assertThrows(IllegalArgumentException.class,
                 () -> new PlatinumAbilityActivatedEvent(player, "movement.jump", -1L));
