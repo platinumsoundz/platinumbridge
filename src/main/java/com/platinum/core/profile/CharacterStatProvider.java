@@ -61,7 +61,7 @@ public final class CharacterStatProvider {
         }
     }
 
-    private static final Map<String, Definition> DEFINITIONS = definitions();
+    private static final Map<String, Definition> DEFINITIONS = createDefinitions();
     private final CharacterBuildService builds;
 
     public CharacterStatProvider(CharacterBuildService builds) {
@@ -89,7 +89,7 @@ public final class CharacterStatProvider {
         return new Snapshot(true, values, derived.prestige());
     }
 
-    private static Map<String, Definition> definitions() {
+    private static Map<String, Definition> createDefinitions() {
         Map<String, Definition> values = new LinkedHashMap<>();
         add(values, new Definition("health", "Maximum Health", Unit.HEARTS, 20.0D,
                 "A derived health-cap value; consumers must preserve current health and vanilla modifiers."));
