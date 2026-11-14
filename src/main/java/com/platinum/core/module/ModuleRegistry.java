@@ -1,6 +1,7 @@
 package com.platinum.core.module;
 
 import org.bukkit.plugin.java.JavaPlugin;
+import com.platinum.api.event.PlatinumModuleReadinessChangedEvent;
 import com.platinum.core.diagnostics.DiagnosticPhase;
 import com.platinum.core.diagnostics.DiagnosticService;
 import com.platinum.core.diagnostics.DiagnosticSeverity;
@@ -106,6 +107,7 @@ public final class ModuleRegistry {
         if (started) {
             return;
         }
+        Map<String, ModuleState> previousStates = states();
         started = true;
         Map<String, List<String>> dependencyGraph = dependencyGraph();
         moduleDependencies = Collections.unmodifiableMap(new LinkedHashMap<>(dependencyGraph));
@@ -180,12 +182,14 @@ public final class ModuleRegistry {
             }
         }
         resolveFeatureStates(true);
+        publishReadinessChanges(previousStates);
     }
 
     public synchronized void disableAll() {
         if (closed) {
             return;
         }
+        Map<String, ModuleState> previousStates = states();
         List<String> reverse = new ArrayList<>(lifecycleOrder.isEmpty()
                 ? entries.keySet() : lifecycleOrder);
         Collections.reverse(reverse);
@@ -221,6 +225,7 @@ public final class ModuleRegistry {
         }
         closed = true;
         resolveFeatureStates(true);
+        publishReadinessChanges(previousStates);
     }
 
     public synchronized ModuleState stateOf(String moduleId) {
@@ -418,6 +423,23 @@ public final class ModuleRegistry {
                         .trim().toLowerCase(Locale.ROOT))
                 .filter(dependency -> currentStates.get(dependency) != ModuleState.ENABLED)
                 .toList();
+    }
+
+    private void publishReadinessChanges(Map<String, ModuleState> previousStates) {
+        for (Map.Entry<String, Entry> stored : entries.entrySet()) {
+            String id = stored.getKey();
+            Entry entry = stored.getValue();
+            ModuleState previous = previousStates.getOrDefault(id, ModuleState.REGISTERED);
+            if (previous == entry.state) continue;
+            try {
+                plugin.getServer().getPluginManager().callEvent(
+                        new PlatinumModuleReadinessChangedEvent(id, entry.module.displayName(),
+                                previous.name(), entry.state.name(), entry.lastError));
+            } catch (RuntimeException failure) {
+                plugin.getLogger().warning("[Modules] Could not publish readiness event for "
+                        + id + ": " + safeMessage(failure));
+            }
+        }
     }
 
     private void rollback(Entry entry) {
