@@ -1675,7 +1675,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             if(!success)player.sendMessage(legacy(NamedTextColor.RED, "")+"Teleport request unavailable: check combat status, cooldown and pending-request limits.");
             openCommunity(player);return;
         }
-        player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Request saved for "+target.getName()+".":legacy(NamedTextColor.RED, "")+"That action is unavailable (check ownership, membership and limits).");
+        if("block".equals(action)){
+            player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Blocked "+target.getName()+". Direct social contact is now restricted."
+                    :legacy(NamedTextColor.RED, "")+"That player could not be blocked.");
+            openCommunityPlayers(player,"block");return;
+        }
+                player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Request saved for "+target.getName()+".":legacy(NamedTextColor.RED, "")+"That action is unavailable (check ownership, membership and limits).");
         if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit")
                 &&!action.equals("block")&&!action.equals("unblock"))target.sendMessage(legacy(NamedTextColor.YELLOW, "")+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
         if("trust".equals(action))openProperty(player,0);
