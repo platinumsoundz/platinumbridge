@@ -1233,3 +1233,5 @@ No build, compile, tests, CI, JAR, Paper runtime, Java/Bedrock client, live serv
 ## V2-24 P3 — Durable sync contracts (2026-11-14)
 
 Adapter-neutral durable state transport and global transaction-authority contracts are now in source, with readiness checks exposed through NetworkIdentityService. No concrete proxy or shared database is active. Select proxy target and durable shared-state strategy before implementing a real cross-server adapter. See [V2-24 P3](PLATINUMBRIDGE_V2_24_P3_DURABLE_SYNC_CONTRACTS_2026-11-14.md).
+
+> **V2-16 P3-05 boundary expansion — 2026-11-14:** Added a first-party deny-list for common home/warp/TP/claim/world-management commands inside managed instances, blocked entity portals and hanging/armour-stand changes, and protected unowned non-player entities from damage. The `platinum.dungeons.instance.bypass` permission is staff-only. This does not sandbox arbitrary plugin APIs or unknown third-party command aliases; runtime compatibility review remains necessary.
