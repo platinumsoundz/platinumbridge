@@ -41,7 +41,7 @@ V2-24 now includes adapter-neutral contracts for durable at-least-once state tra
 
 - Source files were committed individually to `feature/standalone-core` and fetched back from GitHub for presence checks.
 - Authored test coverage includes guild progression milestones, shared guild-role rules, deterministic election results, tax calculation, network envelope validation and adapter readiness. These tests are **not run**.
-- V2-19 P13 adds town/nation territory, treasury contribution/withdrawal workflows and war PvP damage effects. See [P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
+- V2-19 P13 adds town/nation territory, treasury contribution/withdrawal workflows, war PvP damage effects and contested five-minute siege capture. See [P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
 - No Gradle build, compilation, CI, JAR, Paper runtime, Java/Bedrock acceptance, live-server, deployment, merge or release verification has been performed.
 - `master` remains untouched.
 - This checkpoint is source implementation evidence, not a runtime-ready or release-ready claim.
