@@ -381,31 +381,34 @@ public final class TownNationService {
 
     public synchronized boolean finalizeNationElection(Player nationOwner) {
         requirePrimaryThread();
-        NationInfo nation = nationOwner == null ? null : nationInfo(nationOwner.getUniqueId());
-        if (nation == null || !nation.leader()) return false;
+        TownInfo actorTown = nationOwner == null ? null : townInfo(nationOwner.getUniqueId());
+        if (actorTown == null || !actorTown.mayor().equals(nationOwner.getUniqueId())
+                || actorTown.nationId() == null) return false;
         YamlConfiguration yaml = copy();
-        String root = "nations." + nation.id() + ".election";
-        if (yaml.getLong(root + ".ends-at", 0L) <= 0L
-                || System.currentTimeMillis() < yaml.getLong(root + ".ends-at", 0L)) return false;
-        ConfigurationSection votes = yaml.getConfigurationSection(root + ".votes");
+        String root = "nations." + actorTown.nationId();
+        if (!yaml.contains(root + ".owner")) return false;
+        String election = root + ".election";
+        if (yaml.getLong(election + ".ends-at", 0L) <= 0L
+                || System.currentTimeMillis() < yaml.getLong(election + ".ends-at", 0L)) return false;
+        ConfigurationSection votes = yaml.getConfigurationSection(election + ".votes");
         if (votes == null || votes.getKeys(false).isEmpty()) {
-            yaml.set(root, null);
-            return save(yaml, nationOwner, "nation.election.no-result", nation.id().toString());
+            yaml.set(election, null);
+            return save(yaml, nationOwner, "nation.election.no-result", actorTown.nationId().toString());
         }
         java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
-        List<String> currentTowns = yaml.getStringList("nations." + actorTown.nationId() + ".towns");
+        List<String> currentTowns = yaml.getStringList(root + ".towns");
         for (String townId : votes.getKeys(false)) {
-            String candidate = yaml.getString(root + ".votes." + townId, "");
+            String candidate = yaml.getString(election + ".votes." + townId, "");
             if (currentTowns.contains(townId) && currentTowns.contains(candidate))
                 counts.merge(candidate, 1, Integer::sum);
         }
-        String fallbackTown = currentTowns.get(0);
-        String winnerTown = CommunityElectionRules.winner(counts, fallbackTown);
+        if (currentTowns.isEmpty()) return false;
+        String winnerTown = CommunityElectionRules.winner(counts, currentTowns.get(0));
         String newOwner = yaml.getString("towns." + winnerTown + ".mayor", "");
         try { UUID.fromString(newOwner); }
         catch (IllegalArgumentException invalid) { return false; }
-        yaml.set("nations." + nation.id() + ".owner", newOwner);
-        yaml.set(root, null);
+        yaml.set(root + ".owner", newOwner);
+        yaml.set(election, null);
         return save(yaml, nationOwner, "nation.election.result", winnerTown);
     }
 
