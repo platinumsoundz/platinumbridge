@@ -28,7 +28,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -104,11 +104,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
-    public void onShopSearchChat(AsyncPlayerChatEvent event) {
+    public void onShopSearchChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         if (!pendingShopSearch.remove(player.getUniqueId())) return;
         event.setCancelled(true);
-        String query = event.getMessage() == null ? "" : event.getMessage().trim();
+        String query = PlainTextComponentSerializer.plainText().serialize(event.message()) == null ? "" : event.getMessage().trim();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             if (query.isBlank() || query.equalsIgnoreCase("cancel")) {
