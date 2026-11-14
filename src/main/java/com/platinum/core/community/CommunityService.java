@@ -1173,8 +1173,11 @@ public final class CommunityService implements Listener {
         PendingPartyTravel request=requests.stream().filter(value->value.leader().equals(leaderId)).findFirst().orElse(null);
         Player leader=Bukkit.getPlayer(leaderId);
         boolean member=partyMembers(leaderId).contains(recipient.getUniqueId());
-        if(request==null||request.expiresAtMillis()<=now||leader==null||!leader.isOnline()||!member
-                ||isCombatTagged(recipient)||isCombatTagged(leader)||!safeTeleportDestination(request.destination())) {
+        boolean eligible=PartyTravelRules.mayAccept(featureEnabled("community.party-travel"),member,
+                leader!=null&&leader.isOnline(),request!=null&&request.expiresAtMillis()>now,
+                isCombatTagged(recipient)||(leader!=null&&isCombatTagged(leader)),
+                request!=null&&safeTeleportDestination(request.destination()));
+        if(request==null||leader==null||!eligible) {
             requests.removeIf(value->value.leader().equals(leaderId));
             if(requests.isEmpty())pendingPartyTravel.remove(recipient.getUniqueId());
             return false;
@@ -1182,11 +1185,12 @@ public final class CommunityService implements Listener {
         Location destination=request.destination().clone();
         boolean started=plugin.getTeleportCountdownService().begin(recipient,destination,
                 "§aYou have joined your party leader.",
-                ()->featureEnabled("community.party-travel")
-                        &&Bukkit.getPlayer(leaderId)!=null
-                        &&partyMembers(leaderId).contains(recipient.getUniqueId())
-                        &&!isCombatTagged(recipient)&&!isCombatTagged(Bukkit.getPlayer(leaderId))
-                        &&safeTeleportDestination(destination),
+                ()->PartyTravelRules.mayComplete(featureEnabled("community.party-travel"),
+                        partyMembers(leaderId).contains(recipient.getUniqueId()),
+                        Bukkit.getPlayer(leaderId)!=null, true,
+                        isCombatTagged(recipient)||(Bukkit.getPlayer(leaderId)!=null
+                                &&isCombatTagged(Bukkit.getPlayer(leaderId))),
+                        safeTeleportDestination(destination)),
                 ()->{synchronized(CommunityService.this){
                     List<PendingPartyTravel> current=pendingPartyTravel.get(recipient.getUniqueId());
                     if(current!=null){current.removeIf(value->value.leader().equals(leaderId));
