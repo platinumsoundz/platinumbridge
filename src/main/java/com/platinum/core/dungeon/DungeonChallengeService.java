@@ -58,6 +58,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final NamespacedKey runKey;
     private final NamespacedKey waveKey;
     private final Map<String, Set<UUID>> waveEntities = new LinkedHashMap<>();
+    private final DungeonObjectiveTracker objectives = new DungeonObjectiveTracker();
     private boolean closed;
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
@@ -304,6 +305,17 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (anchor == null || !anchor.isOnline()) return false;
         int wave = run.wave() + 1;
         int count = wave + 2;
+        if (wave == 1) {
+            var objectiveRun = objectives.create(run.id(), run.participants(), List.of(
+                    new DungeonObjectiveTracker.Definition("wave-1", DungeonObjectiveTracker.Type.DEFEAT_ENEMIES, 3),
+                    new DungeonObjectiveTracker.Definition("wave-2", DungeonObjectiveTracker.Type.DEFEAT_ENEMIES, 4),
+                    new DungeonObjectiveTracker.Definition("wave-3", DungeonObjectiveTracker.Type.DEFEAT_ENEMIES, 5)),
+                    System.currentTimeMillis());
+            if (objectiveRun == null) return false;
+        } else {
+            var objectiveRun = objectives.snapshot(run.id());
+            if (objectiveRun == null || objectiveRun.state() != DungeonObjectiveTracker.State.ACTIVE) return false;
+        }
         List<EntityType> types = run.dungeonId().equals("arena")
                 ? List.of(EntityType.ZOMBIE, EntityType.SKELETON, EntityType.HUSK)
                 : List.of(EntityType.ZOMBIE, EntityType.SPIDER, EntityType.SKELETON);
@@ -509,6 +521,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             notifyParticipants(snapshot, LEGACY_RED + "Encounter records could not be saved. The run ended without a reward.");
             return;
         }
+        long objectiveTime = System.currentTimeMillis();
+        if (!objectives.contribute(runId, "wave-" + wave, killer.getUniqueId(), 1, objectiveTime)) {
+            runs.fail(runId, objectiveTime);
+            cleanupRun(runId);
+            notifyParticipants(snapshot, LEGACY_RED + "Dungeon objective progress could not be saved. The run ended without a reward.");
+            return;
+        }
         if (!remaining.isEmpty()) return;
         boolean encounterCompleted;
         try { encounterCompleted = encounters.complete(runId + ":wave:" + wave, EncounterDirector.State.COMPLETED); }
@@ -519,6 +538,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             notifyParticipants(snapshot, LEGACY_RED + "Encounter completion could not be saved. The run ended without a reward.");
             return;
         }
+        if (!objectives.recordCheckpoint(runId, "wave-" + wave, "wave-" + wave,
+                killer.getUniqueId(), System.currentTimeMillis())) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(snapshot, LEGACY_RED + "Dungeon checkpoint could not be recorded. The run ended without a reward.");
+            return;
+        }
         if (!runs.advanceWave(runId, 0L, System.currentTimeMillis())) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
@@ -527,6 +553,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         var updated = runs.snapshot(runId);
         if (updated.state() == DungeonRunCoordinator.State.COMPLETED) {
+            if (!objectives.complete(runId, System.currentTimeMillis())) {
+                waveEntities.remove(runId);
+                notifyParticipants(updated, LEGACY_RED + "Dungeon objectives did not reach a complete state. No reward was issued.");
+                return;
+            }
             waveEntities.remove(runId);
             for (UUID participantId : updated.participants()) {
                 Player participant = Bukkit.getPlayer(participantId);
@@ -623,6 +654,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private void cleanupRun(String runId) {
         var run = runs.snapshot(runId);
         if (run != null && run.state() != DungeonRunCoordinator.State.COMPLETED) {
+            objectives.fail(runId, System.currentTimeMillis());
             try { encounters.complete(runId + ":wave:" + (run.wave() + 1), EncounterDirector.State.CANCELLED); }
             catch (RuntimeException failure) {
                 plugin.getLogger().warning("Interrupted dungeon encounter could not be closed: " + failure.getMessage());
