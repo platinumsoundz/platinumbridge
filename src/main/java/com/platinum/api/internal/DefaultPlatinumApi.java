@@ -32,7 +32,7 @@ public final class DefaultPlatinumApi implements PlatinumApi {
 
     @Override
     public String implementationVersion() {
-        return plugin.getDescription().getVersion();
+        return plugin.getPluginMeta().getVersion();
     }
 
     @Override
