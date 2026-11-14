@@ -122,8 +122,13 @@ public final class CommunityDiplomacyService {
 
     public synchronized Relation relation(GroupRef first, GroupRef second) {
         if (!validPair(first, second)) return Relation.NONE;
-        try { return Relation.valueOf(load().getString("relations." + pairKey(first, second) + ".status", "NONE")); }
-        catch (IllegalArgumentException corrupt) { return Relation.WAR; }
+        return relation(load(),first,second);
+    }
+
+    private Relation relation(YamlConfiguration yaml,GroupRef first,GroupRef second) {
+        if(!validPair(first,second))return Relation.NONE;
+        try{return Relation.valueOf(yaml.getString("relations."+pairKey(first,second)+".status","NONE"));}
+        catch(IllegalArgumentException corrupt){return Relation.WAR;}
     }
 
     public synchronized boolean proposeAlliance(Player actor, GroupRef source, GroupRef target) {
@@ -218,8 +223,9 @@ public final class CommunityDiplomacyService {
         Set<GroupRef> shared=new HashSet<>(first);
         shared.retainAll(second);
         if(!shared.isEmpty())return false;
+        YamlConfiguration relations=load();
         for(GroupRef left:first)for(GroupRef right:second)
-            if(!left.equals(right)&&relation(left,right)==Relation.WAR)return true;
+            if(!left.equals(right)&&relation(relations,left,right)==Relation.WAR)return true;
         return false;
     }
 
@@ -228,8 +234,9 @@ public final class CommunityDiplomacyService {
         if(playerId==null||defender==null||!exists(defender))return null;
         List<GroupRef> playerGroups=groupsFor(playerId);
         if(playerGroups.contains(defender))return null;
+        YamlConfiguration relations=load();
         for(GroupRef candidate:playerGroups)
-            if(!candidate.equals(defender)&&relation(candidate,defender)==Relation.WAR)return candidate;
+            if(!candidate.equals(defender)&&relation(relations,candidate,defender)==Relation.WAR)return candidate;
         return null;
     }
 
