@@ -32,6 +32,7 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -192,6 +193,15 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             }
             openTownNationHub(player);
         });
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID playerId=event.getPlayer().getUniqueId();
+        pendingShopSearch.remove(playerId);
+        pendingFactionCreate.remove(playerId);
+        pendingSettlementName.remove(playerId);
+        pendingSettlementTreasury.remove(playerId);
     }
 
     @EventHandler
