@@ -67,6 +67,9 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     private Snapshot latest;
     private Pressure pressure = Pressure.NORMAL;
     private boolean closed;
+    private boolean notifyAdmins;
+    private boolean notifyAffectedPlayers;
+    private boolean adaptiveBackgroundWork;
 
     public AdaptivePerformanceService(Platinum plugin, DiagnosticService diagnostics) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -77,9 +80,16 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     public synchronized void start() {
         if (closed) throw new IllegalStateException("Performance service is closed.");
         if (task != null) return;
+        if (!plugin.getConfig().getBoolean("core.performance.enabled", true)) return;
+        notifyAdmins = plugin.getConfig().getBoolean("core.performance.notify-admins", true);
+        notifyAffectedPlayers = plugin.getConfig().getBoolean("core.performance.notify-affected-players", true);
+        adaptiveBackgroundWork = plugin.getConfig().getBoolean("core.performance.adaptive-background-work", true);
+        long intervalSeconds = Math.max(10L, Math.min(3600L,
+                plugin.getConfig().getLong("core.performance.sample-interval-seconds", 60L)));
+        long intervalTicks = intervalSeconds * 20L;
         Bukkit.getPluginManager().registerEvents(this, plugin);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::sampleSafely,
-                SAMPLE_INTERVAL_TICKS, SAMPLE_INTERVAL_TICKS);
+                intervalTicks, intervalTicks);
         sampleSafely();
     }
 
@@ -149,6 +159,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     }
 
     private void notifyAdmins(String message) {
+        if (!notifyAdmins) return;
         Component notice = Component.text("[Platinum Performance] " + message);
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player.hasPermission("platinum.performance.notify")
@@ -161,8 +172,8 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
 
     @EventHandler
     public void onItemDespawn(ItemDespawnEvent event) {
+        if (!notifyAffectedPlayers) return;
         Item item = event.getEntity();
-        var itemId = item.getUniqueId();
         var ownerId = item.getOwner();
         var location = item.getLocation().clone();
         Bukkit.getScheduler().runTask(plugin, () -> {
@@ -203,6 +214,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
 
     /** Recommended allowance for Platinum-owned background work; it does not alter server-wide rules. */
     public int platinumWorkBudgetPercent() {
+        if (!adaptiveBackgroundWork) return ADMIN_BUDGET_NORMAL;
         return latest == null ? ADMIN_BUDGET_NORMAL : latest.platinumWorkBudgetPercent();
     }
 
