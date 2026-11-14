@@ -218,6 +218,7 @@ public class Platinum extends JavaPlugin implements Listener {
         try {
             configEngine = new ConfigurationEngine(this, diagnosticService);
             configEngine.loadConfigurations();
+            initialiseDungeonInstanceWorldProvider();
             String configuredServerId = getConfig().getString("core.network.server-id", "standalone");
             try {
                 networkIdentityService = new NetworkIdentityService(
