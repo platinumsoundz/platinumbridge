@@ -9,6 +9,7 @@ public final class CommunityModule implements PlatinumModule {
     private CommunityService service;
     private GuildStorageService storage;
     private FactionService factions;
+    private TownNationService settlements;
     @Override public String id(){return "community";}
     @Override public String displayName(){return "Community, Guilds, Property Links and Moderation";}
     @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles","audit","economy");}
@@ -34,9 +35,11 @@ public final class CommunityModule implements PlatinumModule {
         service=new CommunityService(plugin);
         storage=new GuildStorageService(plugin.getDataFolder(),service);
         factions=new FactionService(plugin);
+        settlements=new TownNationService(plugin);
         if(context.isFeatureEnabled("community.core"))context.registerListener(service);
     }
     public CommunityService service(){if(service==null)throw new IllegalStateException("Community module unavailable.");return service;}
     public GuildStorageService storage(){if(storage==null)throw new IllegalStateException("Guild storage service unavailable.");return storage;}
     public FactionService factions(){if(factions==null)throw new IllegalStateException("Faction service unavailable.");return factions;}
+    public TownNationService settlements(){if(settlements==null)throw new IllegalStateException("Town/nation service unavailable.");return settlements;}
 }
