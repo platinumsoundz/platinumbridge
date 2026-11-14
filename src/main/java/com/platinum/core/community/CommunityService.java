@@ -59,6 +59,7 @@ public final class CommunityService implements Listener {
     private final java.util.concurrent.ConcurrentHashMap<UUID,UUID> pendingReports=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<UUID,PendingModeration> pendingModeration=new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Set<UUID> partyChatEnabled=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.Set<UUID> guildChatEnabled=java.util.concurrent.ConcurrentHashMap.newKeySet();
     public CommunityService(Platinum plugin){
         this.plugin=plugin;File dir=new File(plugin.getDataFolder(),"community");this.file=new File(dir,"community.yml");
         this.moderationFile=new File(dir,"moderation.yml");loadActiveMutes();
@@ -437,13 +438,25 @@ public final class CommunityService implements Listener {
     }
     public synchronized int partySize(UUID member){UUID leader=partyLeader(member);return leader==null?0:load().getStringList("parties."+leader+".members").size();}
     public boolean partyChatEnabled(UUID member){return member!=null&&partyChatEnabled.contains(member);}
+    public boolean guildChatEnabled(UUID member){return member!=null&&guildChatEnabled.contains(member);}
     public boolean togglePartyChat(Player actor){
         if(actor==null||partyLeader(actor.getUniqueId())==null)return false;
         UUID id=actor.getUniqueId();
         if(!partyChatEnabled.remove(id)){
+            guildChatEnabled.remove(id);
             partyChatEnabled.add(id);
             actor.sendMessage(Component.text("Party chat enabled. Your messages will only be sent to your party.",NamedTextColor.AQUA));
         }else actor.sendMessage(Component.text("Party chat disabled. Your messages will return to public chat.",NamedTextColor.GRAY));
+        return true;
+    }
+    public boolean toggleGuildChat(Player actor){
+        if(actor==null||guildId(actor.getUniqueId())==null)return false;
+        UUID id=actor.getUniqueId();
+        if(!guildChatEnabled.remove(id)){
+            partyChatEnabled.remove(id);
+            guildChatEnabled.add(id);
+            actor.sendMessage(Component.text("Guild chat enabled. Your messages will only be sent to your guild.",NamedTextColor.GOLD));
+        }else actor.sendMessage(Component.text("Guild chat disabled. Your messages will return to public chat.",NamedTextColor.GRAY));
         return true;
     }
     public synchronized boolean createParty(Player actor){
@@ -480,6 +493,7 @@ public final class CommunityService implements Listener {
         String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
         members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
         partyChatEnabled.remove(actor.getUniqueId());
+        guildChatEnabled.remove(actor.getUniqueId());
         if(members.isEmpty()){
             y.set(path,null);
         } else {
@@ -551,6 +565,7 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=copy();String path="guilds."+id;
         List<String> members=new ArrayList<>(y.getStringList(path+".members"));
         members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
+        guildChatEnabled.remove(actor.getUniqueId());
         if(members.isEmpty()) {
             try {
                 java.math.BigDecimal bankBalance = plugin.getEconomyModule().service()
@@ -730,7 +745,33 @@ public final class CommunityService implements Listener {
         UUID reportTarget=pendingReports.remove(sender);
         UUID recipient=reportTarget==null?pendingMail.remove(sender):null;
         if(reportTarget==null&&recipient==null){
-            if(!partyChatEnabled.contains(sender))return;
+            if(!partyChatEnabled.contains(sender)){
+                if(!guildChatEnabled.contains(sender))return;
+                event.setCancelled(true);
+                String guildMessage=PartyChatRules.clean(plainText(event.message()));
+                Bukkit.getScheduler().runTask(plugin,()->{
+                    if(!PartyChatRules.valid(guildMessage)){
+                        senderPlayer.sendMessage(Component.text("Guild messages must contain 1–300 characters.",NamedTextColor.RED));
+                        return;
+                    }
+                    if(!guildChatEnabled.contains(sender))return;
+                    UUID guild=guildId(sender);
+                    if(guild==null){
+                        guildChatEnabled.remove(sender);
+                        senderPlayer.sendMessage(Component.text("You are no longer in a guild. Guild chat has been disabled.",NamedTextColor.RED));
+                        return;
+                    }
+                    String name=guildNameById(guild);
+                    Component message=Component.text("[Guild"+(name==null?"":": "+name)+"] ",NamedTextColor.GOLD)
+                            .append(Component.text(senderPlayer.getName()+": ",NamedTextColor.YELLOW))
+                            .append(Component.text(guildMessage,NamedTextColor.WHITE));
+                    for(UUID member:guildMembers(sender)){
+                        Player online=Bukkit.getPlayer(member);
+                        if(online!=null)online.sendMessage(message);
+                    }
+                });
+                return;
+            }
             event.setCancelled(true);
             String partyMessage=PartyChatRules.clean(plainText(event.message()));
             Bukkit.getScheduler().runTask(plugin,()->{
@@ -769,7 +810,7 @@ public final class CommunityService implements Listener {
     }
     @EventHandler public void onJoin(PlayerJoinEvent event){if(isMuted(event.getPlayer().getUniqueId()))event.getPlayer().sendMessage("§cYour chat mute is still active.");}
     @EventHandler public void onQuit(PlayerQuitEvent event){
-        UUID id=event.getPlayer().getUniqueId();        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);partyChatEnabled.remove(id);
+        UUID id=event.getPlayer().getUniqueId();        pendingMail.remove(id);pendingReports.remove(id);pendingModeration.remove(id);partyChatEnabled.remove(id);guildChatEnabled.remove(id);
         pendingTeleports.remove(id);
         pendingTeleports.values().forEach(requests->requests.removeIf(request->request.requester().equals(id)));
         pendingTeleports.entrySet().removeIf(entry->entry.getValue().isEmpty());
