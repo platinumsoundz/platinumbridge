@@ -56,7 +56,7 @@ class WorldLifecyclePreviewServiceTest {
         Path root = Files.createDirectory(temporary.resolve("managed"));
         Files.createDirectory(root.resolve("existing"));
         WorldLifecyclePreviewService service = new WorldLifecyclePreviewService(root,
-                (name, path) -> { throw new IllegalStateException("snapshot unavailable"); });
+                (operation, name, path) -> { throw new IllegalStateException("snapshot unavailable"); });
 
         var result = service.preview(WorldLifecycleRules.Operation.EXPORT, "existing");
 
