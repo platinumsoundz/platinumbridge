@@ -10,7 +10,7 @@
 - Added block/unblock actions to the Community Hub, with one-page management capped at 36 blocked users.
 - Blocking removes the friendship in both directions and removes pending friend requests in both directions.
 - Blocking cancels pending mail composition and in-memory teleport requests between the two players.
-- Bilateral block checks now guard friend requests/acceptance, party invitations/acceptance, guild invitations/acceptance, private mail composition/delivery and teleport requests/acceptance.
+- Bilateral block checks guard friend requests/acceptance, party invitations/acceptance, guild invitations/acceptance, private mail composition/delivery and teleport requests/acceptance. P2 extends this to each recipient of private party and guild chat.
 - Existing shared party/guild membership is not silently removed; direct invitations between blocked players are refused.
 - Reports remain available so players can still report abuse by a blocked user.
 - Block and unblock changes use the existing durable CommunityStore save and audit path.
@@ -27,7 +27,7 @@
 ## Remaining
 
 - Add a full block-management audit/history view and optional report-to-moderator workflow.
-- Review channel/party chat and any future cross-server messages against the same policy before enabling those features.
+- Review any future cross-server messages and additional private channels against the same policy before enabling those features. P2 closes the current party/guild chat gap.
 - Complete Java 25 / Paper 26.1.2 compile, tests and multi-client acceptance later.
 
 ## Verification boundary
