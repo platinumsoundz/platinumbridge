@@ -2858,6 +2858,11 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (!requireCapability(sender, "admin.economy.manage")) {
             return;
         }
+        if (plugin.getModuleRegistry().stateOf("economy")
+                != com.platinum.core.module.ModuleState.ENABLED) {
+            sender.sendMessage(LEGACY_RED + "The Platinum economy is unavailable; no balance change was attempted.");
+            return;
+        }
         if (args.length != 4 || !("add".equalsIgnoreCase(args[2])
                 || "take".equalsIgnoreCase(args[2]))) {
             sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum money <online-player> <add|take> <amount>");
@@ -2882,12 +2887,31 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         try {
             var economy = plugin.getEconomyModule().service();
             String transactionId = "admin:" + java.util.UUID.randomUUID();
-            var result = "add".equalsIgnoreCase(args[2])
+            boolean deposit = "add".equalsIgnoreCase(args[2]);
+            var result = deposit
                     ? economy.deposit(target.getUniqueId(), amount, transactionId, "Admin balance adjustment")
                     : economy.withdraw(target.getUniqueId(), amount, transactionId, "Admin balance adjustment");
             if (!result.successful()) {
                 sender.sendMessage(LEGACY_RED + "Balance adjustment failed: " + result.message());
                 return;
+            }
+            try {
+                boolean audited = plugin.getAuditModule().audit().record(sender.getName(),
+                        sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "admin.economy.balance_adjustment", target.getUniqueId().toString(), "SUCCESS",
+                        "mode=" + (deposit ? "add" : "take")
+                                + ", amount=" + amount.toPlainString()
+                                + ", balance_after=" + result.balanceAfter().toPlainString()
+                                + ", transaction=" + transactionId);
+                if (!audited) {
+                    plugin.getLogger().severe("[Economy] Audit record rejected after committed admin balance adjustment "
+                            + transactionId + ".");
+                }
+            } catch (RuntimeException auditFailure) {
+                // The economy transaction is already committed. Never imply it failed or replay it
+                // merely because the separate audit writer could not record the outcome.
+                plugin.getLogger().severe("[Economy] Audit recording failed after committed admin balance adjustment "
+                        + transactionId + ": " + auditFailure.getMessage());
             }
             sender.sendMessage(LEGACY_GREEN + "Updated " + target.getName() + "'s balance to "
                     + result.balanceAfter().toPlainString() + ".");
