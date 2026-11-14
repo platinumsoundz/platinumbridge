@@ -1,0 +1,62 @@
+package com.platinum.core.dungeon;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DungeonRunStoreTest {
+    @TempDir Path temporaryDirectory;
+
+    @Test void savesAndRestoresRunSnapshots() throws Exception {
+        DungeonRunCoordinator coordinator = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        var run = coordinator.create("stored-run", "crypt", leader, 3,
+                1_000L, 600_000L, DungeonRunCoordinator.Access.PRIVATE);
+        assertNotNull(run);
+        DungeonRunStore store = new DungeonRunStore(temporaryDirectory);
+        store.save(coordinator.allRuns());
+
+        var loaded = store.load();
+        assertEquals(1, loaded.size());
+        assertEquals(run.id(), loaded.getFirst().id());
+        assertEquals(DungeonRunCoordinator.Access.PRIVATE, loaded.getFirst().access());
+        assertEquals(Set.of(leader), loaded.getFirst().participants());
+    }
+
+    @Test void fallsBackToValidatedBackupAndRepairsPrimary() throws Exception {
+        DungeonRunCoordinator coordinator = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        var first = coordinator.create("first-run", "crypt", leader, 2,
+                1_000L, 600_000L);
+        DungeonRunStore store = new DungeonRunStore(temporaryDirectory);
+        store.save(coordinator.allRuns());
+
+        var second = coordinator.create("second-run", "arena", leader, 3,
+                2_000L, 600_000L);
+        store.save(coordinator.allRuns());
+
+        Path primary = temporaryDirectory.resolve("dungeons").resolve("runs.yml");
+        Files.writeString(primary, "invalid: [yaml");
+        var fallback = store.load();
+        assertEquals(1, fallback.size());
+        assertEquals(first.id(), fallback.getFirst().id());
+
+        DungeonRunCoordinator recovered = new DungeonRunCoordinator();
+        assertTrue(recovered.restoreInterrupted(fallback));
+        store.save(recovered.allRuns());
+        assertEquals(DungeonRunCoordinator.State.INTERRUPTED,
+                store.load().getFirst().state());
+    }
+
+    @Test void refusesUnsafeOrOversizedHistory() throws Exception {
+        DungeonRunStore store = new DungeonRunStore(temporaryDirectory);
+        assertThrows(IOException.class, () -> store.save(java.util.Collections.nCopies(257, null)));
+    }
+}
