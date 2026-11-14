@@ -83,6 +83,7 @@ public final class BukkitDungeonInstanceWorldProvider {
             World loaded = server.createWorld(new WorldCreator(lease.worldName())
                     .environment(World.Environment.NORMAL));
             if (loaded == null) throw new IOException("Paper did not load the staged dungeon world.");
+            loaded.setPVP(false);
             if (!leases.markLoaded(lease.leaseId(), now)) {
                 server.unloadWorld(loaded, false);
                 throw new IOException("Dungeon lease could not transition to LOADED.");
