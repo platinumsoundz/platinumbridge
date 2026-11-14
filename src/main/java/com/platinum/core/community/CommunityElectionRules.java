@@ -1,0 +1,28 @@
+package com.platinum.core.community;
+
+import java.util.Map;
+
+/** Deterministic election result policy: an empty or tied vote preserves the current leader. */
+public final class CommunityElectionRules {
+    private CommunityElectionRules() { }
+
+    public static String winner(Map<String, Integer> votes, String currentLeader) {
+        if (votes == null || votes.isEmpty()) return currentLeader;
+        int highest = 0;
+        String winner = null;
+        boolean tied = false;
+        for (Map.Entry<String, Integer> entry : votes.entrySet()) {
+            String candidate = entry.getKey();
+            Integer count = entry.getValue();
+            if (candidate == null || candidate.isBlank() || count == null || count <= 0) continue;
+            if (count > highest) {
+                highest = count;
+                winner = candidate;
+                tied = false;
+            } else if (count == highest) {
+                tied = true;
+            }
+        }
+        return highest == 0 || tied ? currentLeader : winner;
+    }
+}
