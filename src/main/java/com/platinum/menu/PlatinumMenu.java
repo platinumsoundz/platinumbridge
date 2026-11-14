@@ -1350,7 +1350,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Pending requests: "+service.pendingFriendRequests(player.getUniqueId()).size(),
                 "Click to accept the first request or browse online players."));
         if(leader!=null&&leader.equals(player.getUniqueId()))
-            inventory.setItem(2,button(Material.CROWN,legacy(NamedTextColor.GOLD, "")+"Transfer Party Leadership",
+            inventory.setItem(2,button(Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Transfer Party Leadership",
                     "Choose an online party member to become the new owner.",
                     "You will become an Officer."));
         if(leader!=null&&leader.equals(player.getUniqueId()))
