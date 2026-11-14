@@ -3073,6 +3073,20 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             sender.sendMessage(LEGACY_GRAY + "Client platform: console sender (not applicable)");
         }
 
+        try {
+            var network = plugin.getNetworkIdentityService();
+            sender.sendMessage(LEGACY_GOLD + "Network identity and shared-state readiness");
+            sender.sendMessage(LEGACY_GRAY + "Server ID: " + network.serverIdentity().value());
+            sender.sendMessage(LEGACY_GRAY + "Proxy route: "
+                    + (network.proxyConnected() ? LEGACY_GREEN + "connected" : LEGACY_YELLOW + "standalone / not detected"));
+            sender.sendMessage(LEGACY_GRAY + "Durable cross-server state transport: "
+                    + (network.crossServerTransportAvailable() ? LEGACY_GREEN + "ready" : LEGACY_YELLOW + "not configured"));
+            sender.sendMessage(LEGACY_GRAY + "Global transaction authority: "
+                    + (network.crossServerTransactionsAvailable() ? LEGACY_GREEN + "ready" : LEGACY_YELLOW + "not configured"));
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(LEGACY_RED + "Network identity service: unavailable");
+        }
+
         boolean geyserBackend = Bukkit.getPluginManager().isPluginEnabled("Geyser-Spigot")
                 || Bukkit.getPluginManager().isPluginEnabled("Geyser");
         boolean floodgateBackend = Bukkit.getPluginManager().isPluginEnabled("floodgate")
