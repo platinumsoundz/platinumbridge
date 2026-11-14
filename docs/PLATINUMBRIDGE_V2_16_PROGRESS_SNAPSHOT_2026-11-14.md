@@ -2,7 +2,7 @@
 
 ## Repository safety and source baseline
 
-- Latest source checkpoint before this snapshot refresh: `8d9562e24dda37cc50db425fc78005d0ee264e52`.
+- Latest source checkpoint: `1656f731286090cff79cc2479325010ec8146159`.
 
 - Repository: `platinumsoundz/PlatinumBridge`
 - Active development branch: `feature/standalone-core`
@@ -28,7 +28,7 @@ Each implemented slice has a focused document linked from `docs/ACTIVE_WORK.md` 
 
 ## Remaining V2-16 work
 
-The P3-03 provider and P3-04 run routing are source-authored behind disabled-by-default configuration. The existing dungeon start paths now call the provider when enabled, but return locations are in-memory only and broader third-party/claim/command isolation plus disposable-server acceptance remain outstanding. Do not enable it on a live server.
+The P3-03 provider and P3-04 run routing are source-authored behind disabled-by-default configuration. Existing lobby and direct-party starts now use approved templates, move participants, retain original return points, and return online players on completion/failure. Death-respawn and reconnect handling were extended, and managed-world teleports are participant-gated. Return points remain in-memory only; broader third-party/claim/command isolation and disposable-server acceptance remain outstanding. Do not enable it on a live server.
 
 - **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Remaining work is persistent return-point recovery, comprehensive third-party/claim/command isolation, owner-reviewed recovery of existing orphan folders and disposable-server acceptance.
 - **Durable dungeon progress:** persist objective/checkpoint/revival state safely if a future continuation model is introduced. Current restart behavior deliberately interrupts runs; no unsafe resume.
@@ -40,7 +40,7 @@ The P3-03 provider and P3-04 run routing are source-authored behind disabled-by-
 
 - GitHub tree and source files were inspected at baseline commit `08a1d71ae6af13839b8abbce606bf56588b17091`.
 - Focused test source files exist, including P3-01 policy, P3-02 durable-store and registry tests, but no claim is made that tests pass.
-- GitHub Actions runs for the recent branch commits are reporting immediate `failure` for both the Maven Paper Build and project-navigation validation workflows. The Maven job exposes no step summaries, and the log-download endpoint returns `BlobNotFound`; the cause is unknown. A rerun of the latest Maven job also failed immediately. This is a CI blocker requiring investigation; it is not evidence that source compilation or tests completed.
+- GitHub Actions runs for the recent branch commits are reporting immediate `failure` for the Maven Paper Build, Platinum Core V1 build/tests and project-navigation validation workflows. The Maven job exposes no step summaries, and the log-download endpoint returns `BlobNotFound`; the cause is unknown. A rerun of the latest Maven job also failed immediately. This is a CI blocker requiring investigation; it is not evidence that source compilation or tests completed.
 - No Gradle build/compile, CI result, JAR, Paper runtime, Java/Bedrock acceptance, deployment or live-server test has been confirmed in this work session.
 - Treat all recorded implementation as **source-authored / verification-pending** until actual build and runtime evidence is available. Current CI failure status is explicitly unresolved.
 
