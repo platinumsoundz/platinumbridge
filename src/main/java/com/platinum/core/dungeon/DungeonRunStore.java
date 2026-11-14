@@ -1,6 +1,5 @@
 package com.platinum.core.dungeon;
 
-import com.platinum.config.AtomicConfigStore;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -8,6 +7,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.channels.FileChannel;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -23,11 +26,15 @@ public final class DungeonRunStore {
 
     private final Path file;
     private final Path backup;
+    private final Path temporary;
+    private final Path backupTemporary;
 
     public DungeonRunStore(Path dataFolder) {
         Path root = dataFolder.toAbsolutePath().normalize();
         this.file = root.resolve("dungeons").resolve("runs.yml");
         this.backup = root.resolve("dungeons").resolve("runs.yml.bak");
+        this.temporary = root.resolve("dungeons").resolve("runs.yml.tmp");
+        this.backupTemporary = root.resolve("dungeons").resolve("runs.yml.bak.tmp");
     }
 
     public synchronized List<DungeonRunCoordinator.Snapshot> load() throws IOException {
@@ -86,10 +93,41 @@ public final class DungeonRunStore {
             rows.add(row);
         }
         yaml.set("runs", rows);
+        if (!safePath(file) || !safePath(backup) || !safePath(temporary) || !safePath(backupTemporary)) {
+            throw new IOException("Dungeon run storage path is unsafe.");
+        }
+        Files.createDirectories(file.getParent());
         try {
-            AtomicConfigStore.save(file.toFile(), yaml);
-        } catch (IOException failure) {
-            throw new IOException("Dungeon run state could not be committed atomically.", failure);
+            yaml.save(temporary.toFile());
+            force(temporary);
+            decode(temporary);
+            if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
+                if (safeRegularFile(file)) {
+                    try {
+                        decode(file);
+                        Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
+                        force(backupTemporary);
+                        decode(backupTemporary);
+                        atomicMove(backupTemporary, backup);
+                    } catch (IOException invalidPrimary) {
+                        if (!safeRegularFile(backup)) throw new IOException(
+                                "Existing dungeon state is invalid and no valid backup is available.", invalidPrimary);
+                        decode(backup);
+                    }
+                } else {
+                    if (!safeRegularFile(backup)) throw new IOException(
+                            "Refusing to replace an unsafe dungeon primary without a valid backup.");
+                    decode(backup);
+                }
+            } else if (Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
+                if (!safeRegularFile(backup)) throw new IOException("Existing dungeon backup is unsafe.");
+                decode(backup);
+            }
+            atomicMove(temporary, file);
+            force(file);
+        } finally {
+            Files.deleteIfExists(temporary);
+            Files.deleteIfExists(backupTemporary);
         }
     }
 
@@ -175,6 +213,25 @@ public final class DungeonRunStore {
         Object value = row.get(key);
         if (!(value instanceof Number number)) throw new IOException("Invalid dungeon number: " + key);
         return number.longValue();
+    }
+
+    private static boolean safeRegularFile(Path path) {
+        return path != null && !Files.isSymbolicLink(path)
+                && Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static void force(Path path) throws IOException {
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
+            channel.force(true);
+        }
+    }
+
+    private static void atomicMove(Path source, Path target) throws IOException {
+        try {
+            Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            throw new IOException("Atomic dungeon state replacement is unavailable.", unsupported);
+        }
     }
 
     private static boolean safePath(Path path) {
