@@ -72,6 +72,8 @@ class DungeonInstanceReturnStoreTest {
         var recovered = new DungeonInstanceReturnStore(temporary).load();
         assertEquals(1, recovered.size());
         assertEquals(firstPlayer, recovered.get(0).playerId());
+        assertEquals(1, new DungeonInstanceReturnStore(temporary).load().size(),
+                "the verified backup should repair the primary store for subsequent boots");
     }
 
     @Test
