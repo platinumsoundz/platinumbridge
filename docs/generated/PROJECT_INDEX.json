@@ -8497,14 +8497,1001 @@
       "source_matches": [],
       "source_matches_are_heuristic": false,
       "value": "1.5"
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.tabs.player",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Player\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.tabs.progression",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Progress\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.tabs.world",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"World\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.tabs.community",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Community\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.tabs.economy",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Economy\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.tabs.settings",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Settings\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.tabs.admin",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Admin\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.category.current",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Current category\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.category.switch_to",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Switch to {category}\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.close.title",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Close Menu\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.menu.close.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Close the Platinum menu.\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.profile.title",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Review your profile\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.profile.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Check your profile and privacy preferences.\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.controls.title",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Explore your controls\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.controls.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Learn the menu and available player controls.\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.world.title",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Explore the world\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.world.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Find the atlas, spawn hub and safe places.\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.community.title",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Meet the community\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.community.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Review friends, parties, guilds and player safety.\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.progression.title",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Understand progression\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.progression.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Review skills, professions and progression.\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.safety.title",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Review safety and recovery\""
+    },
+    {
+      "file": "src/main/resources/messages/en_us.yml",
+      "key": "messages.onboarding.safety.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Learn about claims, reports and permanent tombstones.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "name",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "platinum-core"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "version",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"0.1.0-test\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "main",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "com.platinum.Platinum"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "api-version",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"26.1\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "\"Platinum Core V1: standalone survival, gameplay, and server systems.\""
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.explorer.atlas.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Access the personal World Atlas and waypoint commands."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.explorer.atlas.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.vip.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "VIP cosmetics and reward eligibility only; grants no staff capabilities."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.vip.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.admin.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Access Platinum administration tools."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.admin.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.developer.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Access validated Platinum developer tools."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.developer.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.view.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "View registered Living Population NPC information."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.view.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.tombstone.admin.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Review interrupted permanent tombstone claims without replaying them."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.tombstone.admin.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.dungeons.instance.bypass.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Staff-only bypass for managed dungeon instance teleport boundaries."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.dungeons.instance.bypass.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.interact.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Interact with enabled Living Population services."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.interact.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.manage.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Manage Living Population identities and behaviour."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.manage.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.spawn.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Spawn registered Living Population NPCs."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.spawn.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.remove.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Remove registered Living Population NPCs."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.remove.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.debug.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "View read-only Living Population diagnostics."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.debug.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.admin.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Administer Living Population systems."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.admin.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "op"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.welcome.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Use the read-only friendly guide welcome service."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.welcome.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.quests.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Use the read-only friendly guide quest service."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.quests.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.exploration.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Use the read-only friendly guide exploration service."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.exploration.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.dungeons.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Use the read-only friendly guide expedition service."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.guide.dungeons.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.recruit.wolf.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Recruit a wolf companion from a trusted friendly inhabitant."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.recruit.wolf.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.recruit.horse.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Recruit a horse companion from a trusted friendly inhabitant."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.recruit.horse.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.board.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "View the friendly NPC quest board."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.board.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.banker.balance.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "View a read-only Platinum account balance at a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.banker.balance.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.gather_wood.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the gather wood quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.gather_wood.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.monster_hunter.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the monster hunter quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.monster_hunter.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.angler.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the angler quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.angler.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.mine_ore.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the mine ore quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.mine_ore.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.craft_item.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the craft item quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.craft_item.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.explore_biome.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the explore biome quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.explore_biome.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.complete_dungeon.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the complete dungeon quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.complete_dungeon.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.event_participant.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the event participant quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.event_participant.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.interact_npc.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the interact npc quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.interact_npc.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.survive_night.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the survive night quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.survive_night.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.archaeology.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the archaeology quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.archaeology.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.treasure_hunter.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the treasure hunter quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.treasure_hunter.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.deliver_item.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Accept the deliver item quest from a friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.quest.accept.deliver_item.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.wolf.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Begin a wolf companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.wolf.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.wolf.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Claim a wolf companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.wolf.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.cat.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Begin a cat companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.cat.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.cat.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Claim a cat companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.cat.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.horse.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Begin a horse companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.horse.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.horse.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Claim a horse companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.horse.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.parrot.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Begin a parrot companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.begin.parrot.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.parrot.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Claim a parrot companion rescue from a trusted friendly NPC."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.population.action.companion.rescue.claim.parrot.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Platinum Moderator role; grants only the listed moderation capabilities."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.reports",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.warn",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.mute",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.kick",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.children.platinum.moderator.tempban",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "true"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.reports.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Review and resolve player reports without administrator or developer access."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.reports.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.warn.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Issue and record player warnings."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.warn.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.mute.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Apply and remove time-limited chat mutes."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.mute.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.kick.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Kick players with a recorded reason."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.kick.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.tempban.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Apply and remove time-limited player bans."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "permissions.platinum.moderator.tempban.default",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "false"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.platinum.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Platinum Core player menu and command root; use /platinum admin for staff controls."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.platinum.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/platinum [menu|admin|debug|population|companions|plugins|pay|guildbank|market|trade|balance|economy|shop|survival|event|dragon|wither|moderate|skills|health|modules|diagnostics|platform|config|setup|onboarding|profile|dungeon-recovery|challenge]"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.menu.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Opens the Platinum Core main menu."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.menu.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/menu"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.population.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Manages Living Population NPCs and read-only diagnostics."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.population.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/population [status|create|spawn]"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.grave.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "View and recover permanent death tombstones."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.grave.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/grave [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]]"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.tombstones.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "View and recover permanent death tombstones."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.tombstones.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/tombstones [list [page]|public [page]|open <tombstone-uuid>|review [tombstone-uuid]]"
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.atlas.description",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "Opens your World Atlas and manages personal waypoints."
+    },
+    {
+      "file": "src/main/resources/plugin.yml",
+      "key": "commands.atlas.usage",
+      "source_matches": [],
+      "source_matches_are_heuristic": false,
+      "value": "/atlas [list|waypoint]"
     }
   ],
   "counts": {
-    "configuration_entries": 1214,
+    "configuration_entries": 1355,
     "github_workflows": 5,
     "main_java_files": 436,
     "main_resources": 4,
-    "markdown_documents": 309,
+    "markdown_documents": 310,
     "reference_jars": 52,
     "test_java_files": 256
   },
@@ -8806,6 +9793,7 @@
     "docs/SURVIVAL_CORE_BATCH_6.md",
     "docs/SURVIVAL_CORE_BATCH_7.md",
     "docs/SURVIVAL_RPG_PLAYABLE_PRIORITY_2026-11-14.md",
+    "docs/TEST_BUILD_READINESS_CHECKPOINT_2026-11-14.md",
     "docs/THIRD_PARTY_DOCUMENTATION_REVIEW.md",
     "docs/TITAN_ECONOMY_MARKETPLACE_REBUILD.md",
     "docs/UI_INTEGRATION_AND_PRESERVATION.md",
