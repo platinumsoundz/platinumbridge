@@ -38,6 +38,12 @@ class GuildRoleRulesTest {
                 "member", "old-owner", null, "officer"));
     }
 
+    @Test void allGuildRanksMayAccessSharedStorage() {
+        assertTrue(GuildRoleRules.canAccessStorage("owner"));
+        assertTrue(GuildRoleRules.canAccessStorage("officer"));
+        assertTrue(GuildRoleRules.canAccessStorage("member"));
+    }
+
     @Test void membersAndUnknownRolesReceiveNoPrivilegedRights() {
         for (String role : new String[] {"member", "admin", "moderator", "", null}) {
             assertFalse(GuildRoleRules.canInvite(role));
