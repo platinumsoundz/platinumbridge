@@ -22,4 +22,4 @@
 
 ## Verification
 
-No tests/build/runtime were run. No deployment, merge or release was performed.
+Added pure tests for checkpoint-required, single-use revival policy; tests were authored but not run. No build/runtime, deployment, merge or release was performed.
