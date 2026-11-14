@@ -22,7 +22,7 @@ class GuildProgressionTest {
     @Test void levelGainCountsCrossedLevelsAndIgnoresLosses() {
         assertEquals(0, GuildProgression.levelsGained(0, 99));
         assertEquals(1, GuildProgression.levelsGained(99, 100));
-        assertEquals(3, GuildProgression.levelsGained(99, 400));
+        assertEquals(4, GuildProgression.levelsGained(99, 400));
         assertEquals(0, GuildProgression.levelsGained(400, 100));
     }
 

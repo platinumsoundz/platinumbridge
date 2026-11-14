@@ -85,7 +85,7 @@ public record PopulationNpcIdentity(
                 required(values, "display-name"), home);
     }
 
-    private static String validateFactionId(String value) {
+    static String validateFactionId(String value) {
         if (value == null || !FACTION_ID.matcher(value).matches()
                 || value.contains("..") || value.endsWith("/")) {
             throw new IllegalArgumentException("Faction ID must be a stable lowercase identifier.");

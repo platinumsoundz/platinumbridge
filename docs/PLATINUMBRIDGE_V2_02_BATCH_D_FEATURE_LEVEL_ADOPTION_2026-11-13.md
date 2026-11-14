@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-13  
 **Branch:** `feature/standalone-core`  
-**Status:** COMPLETE at registered-module feature-adoption scope — all 35 module entry points reviewed; 21 feature-owning modules / 85 stable feature IDs adopted or migrated. The remaining 14 module entry points expose module switches or tuning values rather than additional independent runtime feature switches. Plugin/bootstrap-owned systems remain separately documented. Tests authored, not run.
+**Status:** COMPLETE at registered-module feature-adoption scope — all 35 module entry points reviewed; 21 feature-owning modules / 90 stable feature IDs adopted or migrated. The remaining 14 module entry points expose module switches or tuning values rather than additional independent runtime feature switches. Plugin/bootstrap-owned systems remain separately documented. Tests authored, not run.
 
 ## Adopted feature owners
 
@@ -44,7 +44,7 @@
 
 - 35 registered modules remain the module inventory baseline.
 - 21 modules currently declare one or more FeatureRegistry definitions.
-- 85 stable feature IDs are declared across those owners.
+- 90 stable feature IDs are declared across those owners.
 - Authored source test coverage now includes a combined registration inventory test, parent/child resolution, independent toggles, blocked reasons, disabled defaults and no duplicate feature IDs.
 - Fourteen registered modules have no FeatureRegistry definitions in this slice: profiles, abilities, content, items, platform, ui, audit, economy, skills, character-build, admin, sleeves, placeholders and progression-gameplay. This is an inventory statement, **not** a claim that all nested configuration switches in those modules have been proven unnecessary. Their source/config routes and any plugin/bootstrap-owned gates remain in the next audit slice.
 

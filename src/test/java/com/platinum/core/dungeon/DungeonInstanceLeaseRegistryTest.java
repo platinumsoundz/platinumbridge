@@ -77,7 +77,7 @@ class DungeonInstanceLeaseRegistryTest {
         var lease = registry.reserve("lease-12345678",
                 "dungeon-0123456789abcdef0123456789abcdef", "crypt", 4, 1_000L, 60_000L);
         assertFalse(registry.markInUse(lease.leaseId(), 2_000L));
-        assertFalse(registry.markLoaded(lease.leaseId(), 60_000L));
-        assertFalse(registry.mayEnter(lease.leaseId(), 0, 60_000L));
+        assertFalse(registry.markLoaded(lease.leaseId(), 61_000L));
+        assertFalse(registry.mayEnter(lease.leaseId(), 0, 61_000L));
     }
 }

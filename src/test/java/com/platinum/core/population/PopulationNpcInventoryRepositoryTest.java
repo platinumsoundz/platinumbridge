@@ -3,6 +3,9 @@ package com.platinum.core.population;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
@@ -14,6 +17,12 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PopulationNpcInventoryRepositoryTest {
+    @BeforeAll
+    static void startMockServer() { MockBukkit.mock(); }
+
+    @AfterAll
+    static void stopMockServer() { MockBukkit.unmock(); }
+
     @TempDir Path directory;
 
     @Test

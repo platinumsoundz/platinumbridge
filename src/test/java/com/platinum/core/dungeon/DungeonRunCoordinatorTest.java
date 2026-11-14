@@ -107,9 +107,17 @@ class DungeonRunCoordinatorTest {
                 1_000L, 600_000L, DungeonRunCoordinator.Access.PRIVATE);
         assertTrue(service.invite(run.id(), leader, member, 2_000L));
         assertTrue(service.join(run.id(), member, 3_000L));
-        assertFalse(service.invite(run.id(), leader, UUID.randomUUID(), 4_000L));
-        assertTrue(service.start(run.id(), leader, 4_000L));
-        assertFalse(service.invite(run.id(), leader, UUID.randomUUID(), 5_000L));
+
+        long now = 4_000L;
+        for (int index = 0; index < DungeonRunCoordinator.MAXIMUM_PARTICIPANTS - 2; index++) {
+            UUID additional = UUID.randomUUID();
+            assertTrue(service.invite(run.id(), leader, additional, now));
+            assertTrue(service.join(run.id(), additional, now + 1L));
+            now += 2L;
+        }
+        assertFalse(service.invite(run.id(), leader, UUID.randomUUID(), now));
+        assertTrue(service.start(run.id(), leader, now));
+        assertFalse(service.invite(run.id(), leader, UUID.randomUUID(), now + 1L));
     }
 
     @Test void privateInvitationsAreDiscoverableAndConsumedOnJoin() {

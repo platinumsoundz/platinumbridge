@@ -15,7 +15,9 @@ public final class PersistentDataKeys {
     private PersistentDataKeys() { }
 
     public static NamespacedKey key(String value) {
-        if (value == null || !value.matches("[a-z0-9._/-]+")) {
+        if (value == null || !value.matches("[a-z0-9._/-]+")
+                || value.contains("..") || value.startsWith("/")
+                || value.endsWith("/") || value.contains("//")) {
             throw new IllegalArgumentException("Invalid Platinum persistent-data key.");
         }
         return new NamespacedKey(LEGACY_NAMESPACE, value);

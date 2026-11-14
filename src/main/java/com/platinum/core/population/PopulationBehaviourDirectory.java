@@ -126,11 +126,16 @@ public final class PopulationBehaviourDirectory {
 
     private void persist(Map<UUID, PopulationSchedule> nextSchedules,
                          Map<UUID, PopulationPatrolGroup> nextPatrols) throws IOException {
-        repository.save(new PopulationBehaviourRepository.Snapshot(nextSchedules, nextPatrols));
+        // Callers may pass the live map for the dimension that is not changing.
+        // Snapshot both maps before clearing the published state to avoid erasing
+        // that dimension when the argument aliases the backing map.
+        Map<UUID, PopulationSchedule> scheduleSnapshot = new LinkedHashMap<>(nextSchedules);
+        Map<UUID, PopulationPatrolGroup> patrolSnapshot = new LinkedHashMap<>(nextPatrols);
+        repository.save(new PopulationBehaviourRepository.Snapshot(scheduleSnapshot, patrolSnapshot));
         schedules.clear();
-        schedules.putAll(nextSchedules);
+        schedules.putAll(scheduleSnapshot);
         patrols.clear();
-        patrols.putAll(nextPatrols);
+        patrols.putAll(patrolSnapshot);
     }
 
     private static void validateSchedule(PopulationNpcIdentity npc, PopulationSchedule schedule) {

@@ -72,10 +72,6 @@ public record PopulationPatrolGroup(
     }
 
     private static String validateFaction(String value) {
-        if (value == null || !value.matches("[a-z0-9][a-z0-9._/-]{0,63}")
-                || value.contains("..") || value.endsWith("/")) {
-            throw new IllegalArgumentException("Faction ID must be a stable lowercase identifier.");
-        }
-        return value;
+        return PopulationNpcIdentity.validateFactionId(value);
     }
 }
