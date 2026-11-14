@@ -851,6 +851,7 @@ public final class PlatinumMenu implements Listener {
                         "Character Build", "Your build tree, specialisation and derived attributes."),
                 new CategoryEntry(16, moduleEnabled("survival") ? Material.POTION : Material.GRAY_STAINED_GLASS_PANE,
                         "Survival & Health", "Hydration, stamina, injuries and conditions."),
+                new CategoryEntry(20, Material.WRITABLE_BOOK, "Feedback Centre", "Send a positive review or report a problem to the Platinum team."),
                 new CategoryEntry(18, plugin.getConfig().getBoolean("core.death-recovery.enabled", false)
                         && plugin.getConfig().getBoolean("core.death-recovery.emergency-respawn.enabled", false)
                         && plugin.getConfig().getBoolean("core.death-recovery.tombstones.enabled", false)
@@ -1021,6 +1022,10 @@ public final class PlatinumMenu implements Listener {
             case PLAYER_HUB -> {
                 if (slot == 10) openProfile(player);
                 else if (slot == 12) openCharacterBuild(player);
+                else if (slot == 20) {
+                    if (plugin.getFeedbackCentre() != null) plugin.getFeedbackCentre().begin(player);
+                    else unavailable(player, "The Feedback Centre is unavailable right now.");
+                }
                 else if (slot == 16) openSurvival(player);
                 else if (slot == 18) openEmergencyRespawnConfirm(player);
             }
