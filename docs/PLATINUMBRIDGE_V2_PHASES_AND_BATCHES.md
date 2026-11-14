@@ -273,7 +273,11 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Route every teleport through one shared cancellation/refund/audit pipeline.
 
 ### Batch V2-16 — Dungeons, instances and challenge activities
-
+**Source continuation:** V2-16 P1 adds PUBLIC/PRIVATE access to the run coordinator. Existing callers remain public; private joins require a leader-issued invitation and reject duplicate, self, non-leader, post-start and full-run invitations. Tests authored but not run. Player-facing lobby discovery/invite controls, dedicated instance-world allocation, checkpoints, reconnect recovery, revival/restart and broader challenge catalogue remain open. See [V2-16 P1](PLATINUMBRIDGE_V2_16_P1_PUBLIC_PRIVATE_LOBBIES_2026-11-14.md).
+- Add public/private instances, party matchmaking, rooms, objectives, bosses and checkpoints.
+- Add failure/revival/restart/disconnect recovery.
+- Add wave arenas, tournaments, parkour, races, archery, fishing, treasure, puzzles and survival challenges.
+- Add player-created challenge definitions with moderation and reward controls.
 **Source continuation:** V2-16 P5-01 enforces monotonic lobby/party/start/fail/expiry timestamps and prevents an expired run from becoming a rewardable failure. See [V2-16 P5-01](PLATINUMBRIDGE_V2_16_BATCH_P5_01_DUNGEON_LIFECYCLE_SAFETY_2026-11-13.md).
 - Add public/private instances, party matchmaking, rooms, objectives, bosses and checkpoints.
 - Add failure/revival/restart/disconnect recovery.
