@@ -60,12 +60,19 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final NamespacedKey waveKey;
     private final Map<String, Set<UUID>> waveEntities = new LinkedHashMap<>();
     private final DungeonObjectiveTracker objectives = new DungeonObjectiveTracker();
+    private final DungeonRunStore runStore;
     private boolean closed;
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
+        this(plugin, runs, quests, null);
+    }
+
+    public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs,
+                                   QuestService quests, DungeonRunStore runStore) {
         this.plugin = plugin;
         this.runs = runs;
         this.quests = quests;
+        this.runStore = runStore;
         this.encounters = plugin.getCombatModule().encounters();
         this.runKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_run_id");
         this.waveKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_wave");
@@ -99,6 +106,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             leader.sendMessage(LEGACY_RED + "A new dungeon lobby could not be created.");
             return null;
         }
+        if (!persistRunState()) return null;
         leader.sendMessage(LEGACY_GOLD + "Dungeon lobby created: " + lobby.id()
                 + " • " + (access == DungeonRunCoordinator.Access.PRIVATE ? "Private" : "Public")
                 + ". Start it when your group is ready.");
@@ -134,6 +142,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             player.sendMessage(LEGACY_RED + "You cannot join that lobby. It may be private, full or closed.");
             return false;
         }
+        if (!persistRunState()) return false;
         notifyParticipants(runs.snapshot(runId), LEGACY_GREEN + player.getName() + " joined the dungeon lobby.");
         return true;
     }
@@ -178,6 +187,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (!canCreateLobby(leader, lobby.dungeonId())
                 || activeMobCount() >= MAXIMUM_SPAWNED_MOBS) return false;
         if (!runs.start(runId, leader.getUniqueId(), System.currentTimeMillis())) return false;
+        if (!persistRunState()) return false;
         var active = runs.snapshot(runId);
         notifyParticipants(active, LEGACY_GOLD + "Dungeon started: "
                 + (active.dungeonId().equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves.");
@@ -200,8 +210,42 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         var lobby = runs.snapshot(runId);
         if (lobby == null || lobby.state() != DungeonRunCoordinator.State.LOBBY
                 || !runs.leave(runId, leader == null ? null : leader.getUniqueId(), System.currentTimeMillis())) return false;
+        boolean saved = persistRunState();
         notifyParticipants(lobby, LEGACY_YELLOW + "The dungeon lobby was cancelled by its leader.");
-        return true;
+        return saved;
+    }
+
+    /**
+     * Persist run transitions before rewards or continued activity. If storage fails,
+     * all active runs are interrupted and their loaded dungeon mobs are removed.
+     */
+    private synchronized boolean persistRunState() {
+        if (runStore == null) return true;
+        try {
+            runStore.save(runs.allRuns());
+            return true;
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("[Dungeons] Run state could not be committed; interrupting active runs: "
+                    + failure.getMessage());
+            long now = System.currentTimeMillis();
+            List<DungeonRunCoordinator.Snapshot> active = runs.activeRuns();
+            runs.interruptAll(now);
+            objectives.interruptAll(now);
+            for (var run : active) {
+                try { encounters.complete(run.id() + ":wave:" + (run.wave() + 1),
+                        EncounterDirector.State.CANCELLED); }
+                catch (RuntimeException ignored) { }
+                Set<UUID> ids = waveEntities.remove(run.id());
+                if (ids != null) removeEntities(ids);
+                notifyParticipants(run, LEGACY_RED + "Dungeon storage failed. This run was safely interrupted without a reward.");
+            }
+            try { runStore.save(runs.allRuns()); }
+            catch (IOException | RuntimeException recoveryFailure) {
+                plugin.getLogger().severe("[Dungeons] Interrupted run state could not be saved: "
+                        + recoveryFailure.getMessage());
+            }
+            return false;
+        }
     }
 
     private boolean canCreateLobby(Player leader, String dungeonId) {
@@ -283,7 +327,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             leader.sendMessage(LEGACY_RED + "The dungeon run could not start.");
             return false;
         }
-        participants.forEach(player -> player.sendMessage(LEGACY_GOLD + "Dungeon started: "
+        if (!persistRunState()) return false;
+        participants.forEach(player -> player.sendMessage(LEGACY_GOLD + "Dungeon started: 
                 + (id.equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves."));
         boolean waveSpawned;
         try { waveSpawned = spawnWave(runs.snapshot(runId)); }
@@ -571,6 +616,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             notifyParticipants(snapshot, LEGACY_RED + "The next encounter transition could not be saved. The run ended without a reward.");
             return;
         }
+        if (!persistRunState()) return;
         var updated = runs.snapshot(runId);
         if (updated.state() == DungeonRunCoordinator.State.COMPLETED) {
             if (!objectives.complete(runId, System.currentTimeMillis())) {
@@ -682,6 +728,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         Set<UUID> ids = waveEntities.remove(runId);
         if (ids != null) removeEntities(ids);
+        persistRunState();
     }
 
     private void removeEntities(Set<UUID> ids) {
