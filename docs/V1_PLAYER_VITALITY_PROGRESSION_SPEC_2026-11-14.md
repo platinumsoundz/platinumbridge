@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-14  
 **Branch:** `feature/standalone-core`  
-**Status:** Approved scope; implementation design checkpoint. Source-only delivery applies. No build, tests, server operation, JAR, deployment or live-data change performed.
+**Status:** Source implementation and focused calculation tests authored; Paper build and gameplay acceptance still pending. Feature remains disabled by default.
 
 ## Owner-approved outcome
 
@@ -48,7 +48,7 @@ Use a deterministic, level-derived linear progression between the configured sta
 Initial proposed defaults (all configurable):
 - `core.vitality.enabled: false` until implementation and acceptance tests pass.
 - `core.vitality.start-level: 1`
-- `core.vitality.cap-level: <configured progression maximum>`
+- `core.vitality.cap-level: 100` (configurable; this is a vitality milestone, not a change to the overall RPG level cap)
 - `core.vitality.health.start: 100`
 - `core.vitality.health.maximum: 200`
 - `core.vitality.hunger.start: 100`
@@ -56,7 +56,7 @@ Initial proposed defaults (all configurable):
 - `core.vitality.hunger.base-depletion-multiplier: 1.0`
 - `core.vitality.hunger.maximum-level-depletion-multiplier: 0.5`
 
-The cap level must be read from the authoritative ProgressionService/configuration rather than assuming a hard-coded level. Exact nutrition values and saturation rules must be inventoried against the existing food catalogue before activation.
+The cap level is configurable and defaults to level 100; the overall RPG maximum remains owned by ProgressionService. Vanilla food nutrition and saturation values are translated into RPG points, with a conservative fallback for custom edible materials.
 
 ## Integration boundaries
 
@@ -66,6 +66,17 @@ The cap level must be read from the authoritative ProgressionService/configurati
 - Preserve current water/thirst behaviour: clean water continues to restore thirst, not hunger.
 - Keep the current HUD direction: native health/hunger icons remain authoritative; no duplicate sidebar rows.
 - Do not change the existing XP/cash economy or starter-kit grant behaviour.
+
+## Current source implementation
+
+- Added `PlayerVitalityMath` for level scaling, 20-point HUD mapping, health conversion, nutrition, saturation and bounded exhaustion calculations.
+- Added `PlayerVitalityModule`, registered after Survival and dependent on Profiles. It uses the existing profile statistics store; it does not create another XP/level system.
+- Health uses the native max-health attribute and a fixed 20-point health scale. The module records the original attribute baseline, adds earned maximum health when a player was at full health, and reconciles on join, level progression heartbeat and respawn.
+- Hunger uses profile-backed current hunger, saturation and exhaustion. The vanilla hunger display is a percentage view of the larger pool. Native exhaustion is translated into the virtual pool; saturation is consumed before hunger. Food nutrition stays at its vanilla value in RPG points, so a larger capacity requires more food.
+- Event-driven external hunger changes are translated into the virtual pool. Native saturation/exhaustion are zeroed while the feature owns hunger to prevent double depletion.
+- Legacy hunger and saturation are migrated from the player's current native values, preserving their current bar percentage on first enable.
+- Default vitality cap is level 100; configuration is under `core.vitality`.
+- The feature is intentionally `enabled: false` until the build and disposable Paper gameplay tests pass.
 
 ## Required implementation and acceptance slices
 
@@ -82,5 +93,6 @@ The cap level must be read from the authoritative ProgressionService/configurati
 - Do not claim that the feature is implemented or runtime-tested based only on this design.
 - Never silently reset, duplicate, or inflate virtual hunger during join/reload.
 - Never let a repeated health reconciliation stack attribute modifiers.
-- No build/test/CI/Paper/MineKeep operation under the current source-only delivery boundary.
+- Focused math tests have been authored but have not been executed. GitHub Actions currently reports jobs as failed before a runner starts (runner ID 0, no steps), so this is not evidence of a Java compile/test failure or success.
+- No disposable Paper/MineKeep gameplay acceptance has been run. Do not enable the feature or install a JAR until a real build and gameplay acceptance pass.
 - No live JAR installation, deployment, merge or release.
