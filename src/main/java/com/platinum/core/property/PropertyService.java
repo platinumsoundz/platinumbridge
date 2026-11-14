@@ -263,6 +263,21 @@ public final class PropertyService implements Listener {
                 return new SiegeResult(SiegeStatus.CONTESTED,now+SIEGE_DURATION_MILLIS);
             }
         }
+        String ownershipField=switch(attacker.type()){
+            case GUILD -> "guild-id";
+            case FACTION -> "faction-id";
+            case TOWN -> "town-id";
+            case NATION -> "nation-id";
+        };
+        if(attacker.type()!=com.platinum.core.community.CommunityDiplomacyService.GroupType.GUILD){
+            ConfigurationSection claims=data.getConfigurationSection("claims");int owned=0;
+            if(claims!=null)for(String id:claims.getKeys(false))
+                if(attacker.id().toString().equals(data.getString("claims."+id+"."+ownershipField)))owned++;
+            int maximum=attacker.type()==com.platinum.core.community.CommunityDiplomacyService.GroupType.FACTION
+                    ?Math.max(1,Math.min(1000,plugin.getConfig().getInt("core.factions.maximum-territory-claims",20)))
+                    :Math.max(1,Math.min(500,plugin.getConfig().getInt("core.settlements.maximum-territory-claims",50)));
+            if(owned>=maximum)return new SiegeResult(SiegeStatus.INVALID,0L);
+        }
         String claimPath="claims."+claim.key();
         data.set(claimPath+".guild-id",null);data.set(claimPath+".faction-id",null);
         data.set(claimPath+".town-id",null);data.set(claimPath+".nation-id",null);
