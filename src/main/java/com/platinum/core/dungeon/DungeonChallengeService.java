@@ -24,6 +24,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -659,18 +660,34 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     @EventHandler
+    public synchronized void onDungeonParticipantJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        for (var run : runs.activeRuns()) {
+            if (!run.participants().contains(player.getUniqueId())) continue;
+            Player leader = Bukkit.getPlayer(run.leader());
+            if (leader != null && leader.isOnline()
+                    && leader.getWorld().equals(player.getWorld())
+                    && leader.getLocation().distanceSquared(player.getLocation()) <= 32.0D * 32.0D) {
+                player.sendMessage(LEGACY_GREEN + "You have rejoined your dungeon group. Stay near the leader.");
+            } else {
+                player.sendMessage(LEGACY_YELLOW + "Your dungeon group is still active. Return to its leader to rejoin before the session expires.");
+            }
+        }
+    }
+
+    @EventHandler
     public synchronized void onQuit(PlayerQuitEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();
         for (var run : runs.activeRuns()) {
             if (!run.participants().contains(playerId)) continue;
-            runs.leave(run.id(), playerId, System.currentTimeMillis());
-            var after = runs.snapshot(run.id());
-            if (after != null && after.state() == DungeonRunCoordinator.State.CANCELLED) {
-                cleanupRun(run.id());
-                notifyParticipants(run, LEGACY_YELLOW + "The dungeon leader disconnected; the run was cancelled.");
-            } else {
-                persistRunState();
+            if (!run.leader().equals(playerId)) {
+                notifyParticipants(run, LEGACY_YELLOW + event.getPlayer().getName()
+                        + " disconnected and may rejoin before this dungeon session expires.");
+                continue;
             }
+            runs.leave(run.id(), playerId, System.currentTimeMillis());
+            cleanupRun(run.id());
+            notifyParticipants(run, LEGACY_YELLOW + "The dungeon leader disconnected; the run was cancelled.");
         }
     }
 
