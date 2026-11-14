@@ -1326,7 +1326,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
         List<UUID> teleportRequests=service.pendingTeleportRequests(player.getUniqueId());
         inventory.setItem(6,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Block Online Player",
-                "Prevent direct friend requests, mail and teleport requests.",
+                "Prevent friend requests, mail, teleport and new party/guild invites.",
                 "Shared party/guild membership is not automatically removed."));
         inventory.setItem(7,button(Material.SHIELD,legacy(NamedTextColor.YELLOW, "")+"Manage Blocks",
                 "Review and unblock players you have blocked."));
