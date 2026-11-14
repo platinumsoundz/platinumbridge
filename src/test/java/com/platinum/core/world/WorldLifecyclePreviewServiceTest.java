@@ -15,7 +15,7 @@ class WorldLifecyclePreviewServiceTest {
         Path root = Files.createDirectory(temporary.resolve("managed"));
         Path existing = Files.createDirectory(root.resolve("resource"));
         WorldLifecyclePreviewService service = new WorldLifecyclePreviewService(root,
-                (name, path) -> new WorldLifecycleRules.Snapshot(
+                (operation, name, path) -> new WorldLifecycleRules.Snapshot(
                         true, false, 0, 0, 0, 0, false, true, true, true));
 
         var result = service.preview(WorldLifecycleRules.Operation.RESET, "resource");
@@ -31,7 +31,7 @@ class WorldLifecyclePreviewServiceTest {
         Path root = Files.createDirectory(temporary.resolve("managed"));
         boolean[] called = {false};
         WorldLifecyclePreviewService service = new WorldLifecyclePreviewService(root,
-                (name, path) -> { called[0] = true; return null; });
+                (operation, name, path) -> { called[0] = true; return null; });
 
         var result = service.preview(WorldLifecycleRules.Operation.CREATE, "../outside");
 
