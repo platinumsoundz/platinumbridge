@@ -82,7 +82,7 @@ Batch IDs below are roadmap identifiers, not Git branches. A batch can contain s
 
 ### Phase 0 — Baseline, direction and session controls
 
-<badge>Planning baseline established</badge>
+**Status:** Planning baseline established.
 
 | Batch | Scope | Exit condition |
 |---|---|---|
@@ -98,7 +98,7 @@ Batch IDs below are roadmap identifiers, not Git branches. A batch can contain s
 
 | Batch | Work package | Scope and completion checks |
 |---|---|---|
-| 1.1 | Emergency Respawn and Permanent Tombstones | Implement the approved death/recovery flow. Tombstone contents are owner-retrievable for the first 10 minutes; after that they become publicly retrievable. Tombstones do not automatically expire. Preserve item ownership and prevent duplicate retrieval, overwrite or loss during retries/restarts. |
+| 1.1 | Emergency Respawn and Permanent Tombstones | Implement the approved death/recovery flow. Tombstone contents are retrievable only by the player who owns the tombstone for the first 10 minutes; after that they become publicly retrievable. Tombstones do not automatically expire. Preserve item ownership and prevent duplicate retrieval, overwrite or loss during retries/restarts. |
 | 1.2 | Tombstone interaction and recovery safety | Add clear player-facing access, permissions, feedback and staff recovery/audit paths as needed. Validate full inventory, disconnect, death, restart, unavailable storage and competing retrieval cases. |
 | 1.3 | Survival systems integration review | Trace thirst, stamina, temperature, injuries/conditions, food/water, treatment and environmental effects through their existing shared profile/config/HUD services. Fix genuine gaps rather than duplicating systems. |
 | 1.4 | Player Vitality integration review | Review the already implemented virtual health/hunger progression and its interaction with native Minecraft HUD, food, profile persistence and other survival modules. Keep `core.vitality.enabled: false` until the later verification gate passes. |
@@ -151,7 +151,7 @@ Batch IDs below are roadmap identifiers, not Git branches. A batch can contain s
 
 ### Phase 5 — Consolidated build and disposable-server verification (deferred)
 
-<badge color="warning">Wait for Owner instruction</badge>
+**Status:** Deferred — wait for explicit Owner instruction.
 
 This phase is deliberately separate from overnight source-build sessions. Do not begin it merely because Phases 1–4 are complete.
 
