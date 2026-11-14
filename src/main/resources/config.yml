@@ -144,6 +144,8 @@ core:
     maximum-mailbox-size: 50
     # Zero preserves existing non-expiring party invitations; set seconds to opt in.
     party-invite-expiry-seconds: 0
+    # Zero preserves existing non-expiring guild invitations; set seconds to opt in.
+    guild-invite-expiry-seconds: 0
     teleport-requests:
       enabled: true
     reports:
