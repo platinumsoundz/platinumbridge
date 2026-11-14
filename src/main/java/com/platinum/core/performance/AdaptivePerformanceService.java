@@ -151,7 +151,7 @@ public final class AdaptivePerformanceService implements Listener, AutoCloseable
     private void applyPopulationBudget(int percent) {
         if (!adaptiveBackgroundWork) return;
         var population = plugin.getPopulationModule();
-        if (population == null) return;
+        if (population == null || !population.isAdaptiveRuntimeActive()) return;
         int before = population.adaptiveUpdateBudget();
         population.setAdaptiveUpdateBudgetPercent(percent);
         int after = population.adaptiveUpdateBudget();
