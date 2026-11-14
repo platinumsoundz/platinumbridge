@@ -197,8 +197,10 @@ public final class ForgeTransactionService {
             if (paid) {
                 if (!profileRollbackPersisted) {
                     refundStatus = "MANUAL_REVIEW";
-                    compensationJournal.markManualReview(transactionKey, System.currentTimeMillis(),
-                            "profile-rollback-not-persisted");
+                    if (!compensationJournal.markManualReview(transactionKey, System.currentTimeMillis(),
+                            "profile-rollback-not-persisted")) {
+                        plugin.getLogger().severe("[Forge] Could not persist manual-review state for " + transactionId);
+                    }
                 } else {
                     if (!compensationJournal.markCompensationPending(transactionKey,
                             System.currentTimeMillis(), failure.getClass().getSimpleName())) {
