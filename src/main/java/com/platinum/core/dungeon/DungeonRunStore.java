@@ -103,15 +103,17 @@ public final class DungeonRunStore {
             decode(temporary);
             if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 if (safeRegularFile(file)) {
-                    try {
-                        decode(file);
+                    boolean primaryValid = true;
+                    try { decode(file); }
+                    catch (IOException invalidPrimary) { primaryValid = false; }
+                    if (primaryValid) {
                         Files.copy(file, backupTemporary, StandardCopyOption.REPLACE_EXISTING);
                         force(backupTemporary);
                         decode(backupTemporary);
                         atomicMove(backupTemporary, backup);
-                    } catch (IOException invalidPrimary) {
+                    } else {
                         if (!safeRegularFile(backup)) throw new IOException(
-                                "Existing dungeon state is invalid and no valid backup is available.", invalidPrimary);
+                                "Existing dungeon state is invalid and no valid backup is available.");
                         decode(backup);
                     }
                 } else {
