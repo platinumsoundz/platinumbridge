@@ -169,11 +169,24 @@ public final class PlayerProfileModule implements PlatinumModule {
     private void applyMaximumTesterProgress(Player player) throws IOException {
         UUID id = player.getUniqueId();
         Path backup = plugin.getDataFolder().toPath().resolve("profile-exports").resolve(id + ".profile.yml");
-        if (!Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
+        Path statePath = testerStatePath();
+        YamlConfiguration state = loadTesterState(statePath);
+        String stateOwner = state.getString("owner-uuid", "");
+        if (!stateOwner.isBlank() && !stateOwner.equalsIgnoreCase(id.toString())) {
+            throw new IOException("Tester state belongs to another owner UUID.");
+        }
+        boolean backupReady = state.getBoolean("profile-backup-ready", false);
+        if (!backupReady) {
+            if (Files.exists(backup, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("A profile export already exists and is not marked as the tester restore point; refusing to use or overwrite it.");
+            }
             profiles.exportProfile(id);
+            state.set("owner-uuid", id.toString());
+            state.set("profile-backup-ready", true);
+            saveTesterState(statePath, state);
         } else if (Files.isSymbolicLink(backup) || !Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)
                 || Files.size(backup) > 16L * 1024L * 1024L) {
-            throw new IOException("Existing tester profile backup is unsafe; refusing to overwrite it.");
+            throw new IOException("The saved tester profile restore point is unsafe or missing.");
         }
 
         PlayerProfile profile = profiles.get(id).orElseThrow(
@@ -261,8 +274,11 @@ public final class PlayerProfileModule implements PlatinumModule {
             return "No safe pre-tester profile backup exists; no reset was made.";
         }
         try {
-            profiles.importProfile(ownerId, backup);
             YamlConfiguration state = loadTesterState(testerStatePath());
+            if (!state.getBoolean("profile-backup-ready", false)) {
+                return "The profile export is not verified as a tester restore point; no reset was made.";
+            }
+            profiles.importProfile(ownerId, backup);
             if (!ownerId.toString().equalsIgnoreCase(state.getString("owner-uuid", ""))) {
                 return "Tester balance baseline is missing or belongs to another UUID; profile restored, balance unchanged.";
             }
@@ -270,14 +286,16 @@ public final class PlayerProfileModule implements PlatinumModule {
             var economy = ((Platinum) plugin).getEconomyModule().service();
             BigDecimal current = economy.balance(ownerId);
             BigDecimal difference = baseline.subtract(current).setScale(2);
-            if (difference.signum() > 0) {
-                EconomyResult result = economy.deposit(ownerId, difference,
-                        "owner-tester-reset-" + UUID.randomUUID(), "Restore pre-tester balance; audited reset.");
+            BigDecimal chunkLimit = new BigDecimal("1000000000000.00");
+            while (difference.signum() != 0) {
+                BigDecimal chunk = difference.abs().min(chunkLimit);
+                EconomyResult result = difference.signum() > 0
+                        ? economy.deposit(ownerId, chunk, "owner-tester-reset-" + UUID.randomUUID(),
+                                "Restore pre-tester balance; audited reset.")
+                        : economy.withdraw(ownerId, chunk, "owner-tester-reset-" + UUID.randomUUID(),
+                                "Restore pre-tester balance; audited reset.");
                 if (!result.successful()) return "Profile restored, but balance restoration failed: " + result.message();
-            } else if (difference.signum() < 0) {
-                EconomyResult result = economy.withdraw(ownerId, difference.abs(),
-                        "owner-tester-reset-" + UUID.randomUUID(), "Restore pre-tester balance; audited reset.");
-                if (!result.successful()) return "Profile restored, but balance restoration failed: " + result.message();
+                difference = difference.signum() > 0 ? difference.subtract(chunk) : difference.add(chunk);
             }
             plugin.getConfig().set("core.tester.enabled", false);
             plugin.saveConfig();
