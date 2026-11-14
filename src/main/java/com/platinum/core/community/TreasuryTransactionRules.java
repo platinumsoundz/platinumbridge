@@ -11,7 +11,8 @@ public final class TreasuryTransactionRules {
     public static Outcome classify(EconomyTransferResult result) {
         if (result == null) return Outcome.REVIEW_REQUIRED;
         return switch (result.status()) {
-            case SUCCESS, DUPLICATE_TRANSACTION -> Outcome.COMMITTED;
+            case SUCCESS -> Outcome.COMMITTED;
+            case DUPLICATE_TRANSACTION -> Outcome.REVIEW_REQUIRED;
             case INVALID_AMOUNT, INVALID_ACCOUNT, INSUFFICIENT_FUNDS -> Outcome.FAILED;
             case NO_PROVIDER, PROVIDER_ERROR -> Outcome.REVIEW_REQUIRED;
         };
