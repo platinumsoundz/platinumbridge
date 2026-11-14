@@ -159,6 +159,11 @@ public final class DragonStewardshipLedger {
             if (processedEntities.size() != worlds.values().stream().mapToLong(w -> w.totalDefeats).sum()) {
                 throw new IOException("Processed entity history does not match recorded defeat totals.");
             }
+            for (Map.Entry<UUID, MutableWorld> entry : worlds.entrySet()) {
+                if (!entry.getKey().equals(processedEntities.get(entry.getValue().firstEntityId))) {
+                    throw new IOException("First-defeat entity receipt does not match its world.");
+                }
+            }
         } catch (Exception failure) {
             worlds.clear();
             processedEntities.clear();
