@@ -1,6 +1,7 @@
 package com.platinum.core.dungeon;
 
 import org.bukkit.Server;
+import org.bukkit.GameRules;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 
@@ -97,7 +98,7 @@ public final class BukkitDungeonInstanceWorldProvider {
             World loaded = server.createWorld(new WorldCreator(lease.worldName())
                     .environment(World.Environment.NORMAL));
             if (loaded == null) throw new IOException("Paper did not load the staged dungeon world.");
-            loaded.setPVP(false);
+            loaded.setGameRule(GameRules.PVP, false);
             if (!leases.markLoaded(lease.leaseId(), now)) {
                 server.unloadWorld(loaded, false);
                 throw new IOException("Dungeon lease could not transition to LOADED.");
