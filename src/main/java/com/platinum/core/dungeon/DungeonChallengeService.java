@@ -64,6 +64,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final DungeonObjectiveTracker objectives = new DungeonObjectiveTracker();
     private final DungeonRunStore runStore;
     private final Map<UUID, String> pendingRevives = new LinkedHashMap<>();
+    private final Map<UUID, Location> pendingReviveAnchors = new LinkedHashMap<>();
     private final Set<String> usedRevives = new LinkedHashSet<>();
     private boolean closed;
 
@@ -661,6 +662,9 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (objectiveState != null && !objectiveState.checkpointId().isBlank()
                     && usedRevives.add(reviveKey)) {
                 pendingRevives.put(playerId, run.id());
+                Player leader = Bukkit.getPlayer(run.leader());
+                Location anchor = leader == null ? event.getEntity().getLocation() : leader.getLocation();
+                pendingReviveAnchors.put(playerId, anchor.clone());
                 notifyParticipants(run, LEGACY_YELLOW + event.getEntity().getName()
                         + " was defeated. One checkpoint revival is available.");
                 continue;
@@ -675,19 +679,18 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     public synchronized void onDungeonPlayerRespawn(PlayerRespawnEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();
         String runId = pendingRevives.remove(playerId);
+        Location anchor = pendingReviveAnchors.remove(playerId);
         if (runId == null) return;
         var run = runs.snapshot(runId);
-        Player leader = run == null ? null : Bukkit.getPlayer(run.leader());
-        if (run == null || run.state() != DungeonRunCoordinator.State.ACTIVE
-                || leader == null || !leader.isOnline()) {
+        if (run == null || run.state() != DungeonRunCoordinator.State.ACTIVE || anchor == null) {
             if (run != null && run.state() == DungeonRunCoordinator.State.ACTIVE) {
                 runs.fail(runId, System.currentTimeMillis());
                 cleanupRun(runId);
-                notifyParticipants(run, LEGACY_RED + "The checkpoint revival could not find the expedition leader. The run ended without a reward.");
+                notifyParticipants(run, LEGACY_RED + "The checkpoint revival location was unavailable. The run ended without a reward.");
             }
             return;
         }
-        Location checkpoint = safeSpawn(leader.getLocation());
+        Location checkpoint = safeSpawn(anchor);
         if (checkpoint == null) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
@@ -699,6 +702,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     private void clearReviveState(String runId) {
+        Set<UUID> pending = pendingRevives.entrySet().stream()
+                .filter(entry -> entry.getValue().equals(runId)).map(Map.Entry::getKey)
+                .collect(java.util.stream.Collectors.toSet());
+        pending.forEach(pendingReviveAnchors::remove);
         pendingRevives.entrySet().removeIf(entry -> entry.getValue().equals(runId));
         usedRevives.removeIf(key -> key.startsWith(runId + ":"));
     }
