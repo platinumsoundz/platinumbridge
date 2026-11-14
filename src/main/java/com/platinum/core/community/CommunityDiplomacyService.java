@@ -35,7 +35,7 @@ public final class CommunityDiplomacyService {
     private static final UUID UPKEEP_SINK = UUID.nameUUIDFromBytes(
             "platinum:settlement-upkeep-sink".getBytes(StandardCharsets.UTF_8));
 
-    public enum GroupType { FACTION, TOWN, NATION }
+    public enum GroupType { GUILD, FACTION, TOWN, NATION }
     public enum Relation { NONE, ALLIANCE, WAR, PEACE }
     public record GroupRef(GroupType type, UUID id) {
         public GroupRef {
@@ -47,6 +47,7 @@ public final class CommunityDiplomacyService {
     public record TaxCollection(int attempted, int paid, int unpaid, int errors, String period) { }
 
     private final Platinum plugin;
+    private final CommunityService community;
     private final FactionService factions;
     private final TownNationService settlements;
     private final EconomyService economy;
@@ -55,6 +56,7 @@ public final class CommunityDiplomacyService {
     public CommunityDiplomacyService(Platinum plugin, FactionService factions,
                                      TownNationService settlements, EconomyService economy) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.community = plugin.getCommunityModule().service();
         this.factions = Objects.requireNonNull(factions, "factions");
         this.settlements = Objects.requireNonNull(settlements, "settlements");
         this.economy = Objects.requireNonNull(economy, "economy");
@@ -63,6 +65,8 @@ public final class CommunityDiplomacyService {
 
     public synchronized List<GroupRef> allGroups() {
         List<GroupRef> result = new ArrayList<>();
+        for (UUID id : community.allGuildIds()) if (exists(new GroupRef(GroupType.GUILD, id)))
+            result.add(new GroupRef(GroupType.GUILD, id));
         for (UUID id : factions.allFactionIds()) if (exists(new GroupRef(GroupType.FACTION, id)))
             result.add(new GroupRef(GroupType.FACTION, id));
         for (UUID id : settlements.allTownIds()) if (exists(new GroupRef(GroupType.TOWN, id)))
@@ -80,6 +84,7 @@ public final class CommunityDiplomacyService {
     public synchronized String groupName(GroupRef group) {
         if (group == null) return "Unknown group";
         return switch (group.type()) {
+            case GUILD -> community.guildNameById(group.id());
             case FACTION -> factions.nameById(group.id());
             case TOWN -> settlements.townNameById(group.id());
             case NATION -> settlements.nationNameById(group.id());
@@ -175,7 +180,8 @@ public final class CommunityDiplomacyService {
 
     public synchronized boolean setTaxRate(Player actor, GroupRef group, int basisPoints) {
         requirePrimaryThread();
-        if (actor == null || group == null || group.type() == GroupType.FACTION
+        if (actor == null || group == null
+                || (group.type() != GroupType.TOWN && group.type() != GroupType.NATION)
                 || basisPoints < 0 || basisPoints > MAXIMUM_TAX_BASIS_POINTS
                 || !exists(group) || !isLeader(actor.getUniqueId(), group)) return false;
         YamlConfiguration yaml = copy();
@@ -184,14 +190,15 @@ public final class CommunityDiplomacyService {
     }
 
     public synchronized int taxRateBasisPoints(GroupRef group) {
-        if (group == null || group.type() == GroupType.FACTION) return 0;
+        if (group == null || (group.type() != GroupType.TOWN && group.type() != GroupType.NATION)) return 0;
         return Math.max(0, Math.min(MAXIMUM_TAX_BASIS_POINTS,
                 load().getInt("economy." + group.key() + ".tax-basis-points", 0)));
     }
 
     public synchronized boolean setMonthlyUpkeep(Player actor, GroupRef group, BigDecimal amount) {
         requirePrimaryThread();
-        if (actor == null || group == null || group.type() == GroupType.FACTION
+        if (actor == null || group == null
+                || (group.type() != GroupType.TOWN && group.type() != GroupType.NATION)
                 || !exists(group) || !isLeader(actor.getUniqueId(), group) || amount == null) return false;
         BigDecimal normalized;
         try { normalized = amount.setScale(2, RoundingMode.UNNECESSARY); }
@@ -203,7 +210,8 @@ public final class CommunityDiplomacyService {
     }
 
     public synchronized BigDecimal monthlyUpkeep(GroupRef group) {
-        if (group == null || group.type() == GroupType.FACTION) return BigDecimal.ZERO.setScale(2);
+        if (group == null || (group.type() != GroupType.TOWN && group.type() != GroupType.NATION))
+            return BigDecimal.ZERO.setScale(2);
         try {
             BigDecimal amount = new BigDecimal(load().getString("economy." + group.key() + ".monthly-upkeep", "0.00"));
             return amount.signum() < 0 || amount.compareTo(MAXIMUM_UPKEEP) > 0
@@ -214,12 +222,14 @@ public final class CommunityDiplomacyService {
     }
 
     public synchronized BigDecimal treasuryBalance(GroupRef group) {
-        return group == null || group.type() == GroupType.FACTION ? null : economy.balance(treasuryAccountId(group));
+        return group == null || (group.type() != GroupType.TOWN && group.type() != GroupType.NATION)
+                ? null : economy.balance(treasuryAccountId(group));
     }
 
     public synchronized TaxCollection collectTaxes(Player actor, GroupRef group) {
         requirePrimaryThread();
-        if (actor == null || group == null || group.type() == GroupType.FACTION
+        if (actor == null || group == null
+                || (group.type() != GroupType.TOWN && group.type() != GroupType.NATION)
                 || !exists(group) || !isLeader(actor.getUniqueId(), group)) {
             return new TaxCollection(0, 0, 0, 1, currentPeriod());
         }
@@ -228,7 +238,8 @@ public final class CommunityDiplomacyService {
 
     public synchronized boolean payMonthlyUpkeep(Player actor, GroupRef group) {
         requirePrimaryThread();
-        if (actor == null || group == null || group.type() == GroupType.FACTION
+        if (actor == null || group == null
+                || (group.type() != GroupType.TOWN && group.type() != GroupType.NATION)
                 || !exists(group) || !isLeader(actor.getUniqueId(), group)) return false;
         return payUpkeepInternal(group, currentPeriod());
     }
@@ -293,6 +304,7 @@ public final class CommunityDiplomacyService {
 
     private List<UUID> members(GroupRef group) {
         return switch (group.type()) {
+            case GUILD -> community.guildMembersById(group.id());
             case FACTION -> factions.members(group.id());
             case TOWN -> settlements.townMembersById(group.id());
             case NATION -> {
@@ -306,6 +318,7 @@ public final class CommunityDiplomacyService {
 
     private boolean exists(GroupRef group) {
         return switch (group.type()) {
+            case GUILD -> community.guildNameById(group.id()) != null && community.guildOwnerId(group.id()) != null;
             case FACTION -> factions.infoById(group.id()) != null;
             case TOWN -> settlements.townNameById(group.id()) != null
                     && settlements.townMayorById(group.id()) != null;
@@ -317,6 +330,7 @@ public final class CommunityDiplomacyService {
     private boolean isLeader(UUID playerId, GroupRef group) {
         if (playerId == null || group == null) return false;
         return switch (group.type()) {
+            case GUILD -> playerId.equals(community.guildOwnerId(group.id()));
             case FACTION -> playerId.equals(factions.ownerId(group.id()));
             case TOWN -> playerId.equals(settlements.townMayorById(group.id()));
             case NATION -> playerId.equals(settlements.nationOwnerById(group.id()));
