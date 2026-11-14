@@ -50,6 +50,10 @@ class DungeonInstanceReturnStoreTest {
                 valid.leaseId(), valid.worldId(), "pb-dungeon-owned", valid.x(), valid.y(),
                 valid.z(), valid.yaw(), valid.pitch());
         assertThrows(IOException.class, () -> store.put(managed));
+        var managedUppercase = new DungeonInstanceReturnStore.ReturnPoint(valid.playerId(), valid.runId(),
+                valid.leaseId(), valid.worldId(), "PB-DUNGEON-owned", valid.x(), valid.y(),
+                valid.z(), valid.yaw(), valid.pitch());
+        assertThrows(IOException.class, () -> store.put(managedUppercase));
         var invalidCoordinates = new DungeonInstanceReturnStore.ReturnPoint(valid.playerId(),
                 valid.runId(), valid.leaseId(), valid.worldId(), valid.worldName(),
                 Double.NaN, valid.y(), valid.z(), valid.yaw(), valid.pitch());
