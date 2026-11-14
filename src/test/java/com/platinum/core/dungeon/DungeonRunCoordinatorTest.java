@@ -137,4 +137,30 @@ class DungeonRunCoordinatorTest {
         assertTrue(service.invitedRuns(invited).isEmpty());
     }
 
+    @Test void restartRestoreInterruptsActiveRunsWithoutResumingThem() {
+        DungeonRunCoordinator source = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        var active = source.create("restart-run", "crypt", leader, 3, 1_000L, 600_000L,
+                DungeonRunCoordinator.Access.PRIVATE);
+        assertNotNull(active);
+        assertTrue(source.start(active.id(), leader, 2_000L));
+
+        DungeonRunCoordinator restored = new DungeonRunCoordinator();
+        assertTrue(restored.restoreInterrupted(source.allRuns()));
+        assertEquals(DungeonRunCoordinator.State.INTERRUPTED,
+                restored.snapshot(active.id()).state());
+        assertTrue(restored.activeRuns().isEmpty());
+        assertFalse(restored.start(active.id(), leader, 3_000L));
+    }
+
+    @Test void invalidRestartSnapshotIsRejectedWithoutPartialRestore() {
+        DungeonRunCoordinator restored = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        var invalid = new DungeonRunCoordinator.Snapshot("bad-run", "crypt", leader,
+                Set.of(UUID.randomUUID()), 0, 3, DungeonRunCoordinator.State.ACTIVE,
+                DungeonRunCoordinator.Access.PUBLIC, 1_000L, 1_000L, 601_000L);
+        assertFalse(restored.restoreInterrupted(java.util.List.of(invalid)));
+        assertTrue(restored.allRuns().isEmpty());
+    }
+
 }
