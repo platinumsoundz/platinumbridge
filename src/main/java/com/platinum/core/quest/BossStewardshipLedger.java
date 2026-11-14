@@ -110,7 +110,7 @@ public class BossStewardshipLedger {
 
     private void load() {
         if (!safePath(file)) {
-            failClosed("Dragon stewardship path is unsafe.");
+            failClosed(displayLabel() + " stewardship path is unsafe.");
             return;
         }
         if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) return;
@@ -173,22 +173,22 @@ public class BossStewardshipLedger {
         } catch (Exception failure) {
             worlds.clear();
             processedEntities.clear();
-            failClosed("Could not load Dragon stewardship ledger: " + safeMessage(failure));
+            failClosed("Could not load " + displayLabel() + " stewardship ledger: " + safeMessage(failure));
         }
     }
 
     private boolean persist() {
         if (!available || !safePath(file)) {
-            failClosed("Dragon stewardship path became unsafe.");
+            failClosed(displayLabel() + " stewardship path became unsafe.");
             return false;
         }
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         boolean temporaryOwned = false;
         try {
-            if (!safePath(temporary)) throw new IOException("Dragon stewardship temporary path is unsafe.");
+            if (!safePath(temporary)) throw new IOException(displayLabel() + " stewardship temporary path is unsafe.");
             Files.createDirectories(file.getParent());
             if (!safePath(file) || !safePath(temporary)) {
-                throw new IOException("Dragon stewardship path changed during save.");
+                throw new IOException(displayLabel() + " stewardship path changed during save.");
             }
 
             YamlConfiguration yaml = new YamlConfiguration();
@@ -218,7 +218,7 @@ public class BossStewardshipLedger {
                 channel.force(true);
             }
             if (Files.size(temporary) != bytes.length || !safePath(temporary) || !safePath(file)) {
-                throw new IOException("Dragon stewardship temporary snapshot failed validation.");
+                throw new IOException(displayLabel() + " stewardship temporary snapshot failed validation.");
             }
             // Never fall back to a non-atomic replacement: the previous committed file must survive.
             Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -278,8 +278,14 @@ public class BossStewardshipLedger {
         return message.length() > 200 ? message.substring(0, 200) : message;
     }
 
-    private static void requirePrimaryThread() {
-        if (!org.bukkit.Bukkit.isPrimaryThread()) throw new IllegalStateException("Dragon stewardship is server-thread only.");
+    private String displayLabel() {
+        return label.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + label.substring(1);
+    }
+
+    private void requirePrimaryThread() {
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException(displayLabel() + " stewardship is server-thread only.");
+        }
     }
 
     private static final class MutableWorld {
