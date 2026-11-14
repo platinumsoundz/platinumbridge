@@ -28,12 +28,13 @@ Each implemented slice has a focused document linked from `docs/ACTIVE_WORK.md` 
 
 ## Remaining V2-16 work
 
-P3-03 through P3-06 are source-authored behind disabled-by-default configuration. Both start paths use approved templates; participant return points are durable and written before entry. First-party managed-world protections and scoped encounter spawning are in place. Staff-reviewed orphan inspection/quarantine is now source-authored in P3-07; broader third-party/claim/command isolation and disposable-server acceptance remain outstanding. Do not enable it on a live server.
+P3-01 through P3-07 are source-authored behind disabled-by-default gameplay configuration. Both start paths use approved templates; participant return points are durable and written before entry. First-party managed-world protections, common player-command/entity guards and scoped encounter spawning are in place. Staff-reviewed orphan inspection/quarantine is now source-authored in P3-07; universal third-party plugin/API and external claim-system isolation plus disposable-server acceptance remain outstanding. Do not enable it on a live server.
 
-- **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Persistent return-point recovery is now source-authored in P3-06. P3-07 now provides staff-reviewed orphan inspection/quarantine and recovery-only registry startup. Remaining work is broader third-party/claim/command isolation and disposable-server acceptance.
+- **Dedicated instances:** staged-template validation, durable lease registry, opt-in Paper provider and first-party dungeon run routing/return handling now exist. Persistent return-point recovery is now source-authored in P3-06. P3-07 now provides staff-reviewed orphan inspection/quarantine and recovery-only registry startup. Remaining work is universal third-party plugin/API and external claim-system isolation plus disposable-server acceptance.
 - **Durable dungeon progress:** persist objective/checkpoint/revival state safely if a future continuation model is introduced. Current restart behavior deliberately interrupts runs; no unsafe resume.
-- **Activity expansion:** tournament brackets, on-foot parkour, synchronized multiplayer races, target ranges, treasure/puzzle activities and timed survival arenas. Reuse existing quest/objective authorities; avoid duplicate progression systems.
+- **Activity expansion:** tournament brackets, on-foot parkour, synchronized multiplayer races, dedicated target-range arenas/leaderboards, treasure/puzzle activities and timed survival arenas. Reuse existing quest/objective authorities; avoid duplicate progression systems.
 - **Player-created challenges:** submission, moderation/approval, validation, safe objective allowlist, bounded rewards, persistence and audit.
+- **Target practice:** weekly Bullseye now counts player-fired arrows hitting TARGET blocks through the shared challenge path; a dedicated range, score/accuracy leaderboard and tournament remain open.
 - **Acceptance and integration:** compile/build, focused and full automated tests, disposable Paper-server tests, multiplayer acceptance and regression checks. These have not yet been verified for the recorded slices.
 
 ## Verification status
