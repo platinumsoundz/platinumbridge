@@ -755,18 +755,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         String runId = pendingRevives.remove(playerId);
         Location anchor = pendingReviveAnchors.remove(playerId);
         if (runId == null) {
-            String returnRunId = instanceReturnRuns.get(playerId);
-            Location returnLocation = instanceReturnLocations.get(playerId);
-            var returnRun = returnRunId == null ? null : runs.snapshot(returnRunId);
-            if (returnRunId != null && returnLocation != null
-                    && (returnRun == null || returnRun.state() != DungeonRunCoordinator.State.ACTIVE)) {
-                event.setRespawnLocation(returnLocation);
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    instanceReturnRuns.remove(playerId);
-                    instanceReturnLocations.remove(playerId);
-                    if (returnRun != null) releaseDungeonInstance(returnRunId, returnRun);
-                });
-            }
+            routeInstanceRespawn(event, playerId);
             return;
         }
         var run = runs.snapshot(runId);
@@ -776,6 +765,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 cleanupRun(runId);
                 notifyParticipants(run, LEGACY_RED + "The checkpoint revival location was unavailable. The run ended without a reward.");
             }
+            routeInstanceRespawn(event, playerId);
             return;
         }
         Location checkpoint = safeSpawn(anchor);
@@ -783,10 +773,24 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
             notifyParticipants(run, LEGACY_RED + "No safe checkpoint respawn location was available. The run ended without a reward.");
+            routeInstanceRespawn(event, playerId);
             return;
         }
         event.setRespawnLocation(checkpoint);
         event.getPlayer().sendMessage(LEGACY_GREEN + "Checkpoint revival used. Return to the group and finish the expedition.");
+    }
+
+    private void routeInstanceRespawn(PlayerRespawnEvent event, UUID playerId) {
+        String returnRunId = instanceReturnRuns.get(playerId);
+        Location returnLocation = instanceReturnLocations.get(playerId);
+        if (returnRunId == null || returnLocation == null) return;
+        event.setRespawnLocation(returnLocation);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            instanceReturnRuns.remove(playerId);
+            instanceReturnLocations.remove(playerId);
+            var returnRun = runs.snapshot(returnRunId);
+            if (returnRun != null) releaseDungeonInstance(returnRunId, returnRun);
+        });
     }
 
     private void clearReviveState(String runId) {
