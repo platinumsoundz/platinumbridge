@@ -152,6 +152,52 @@ public final class DungeonRunCoordinator {
                 .map(MutableRun::snapshot).toList();
     }
 
+    public synchronized List<Snapshot> allRuns() {
+        return runs.values().stream().map(MutableRun::snapshot).toList();
+    }
+
+    /**
+     * Restores bounded history after a restart. Any previously active lobby/run is
+     * converted to INTERRUPTED so it can never silently resume or replay a reward.
+     */
+    public synchronized boolean restoreInterrupted(List<Snapshot> snapshots) {
+        if (snapshots == null || snapshots.size() > MAXIMUM_ACTIVE_RUNS * 4) return false;
+        Map<String, MutableRun> restored = new LinkedHashMap<>();
+        for (Snapshot snapshot : snapshots) {
+            if (snapshot == null || snapshot.leader() == null || snapshot.access() == null
+                    || snapshot.participants() == null || snapshot.participants().isEmpty()
+                    || snapshot.participants().size() > MAXIMUM_PARTICIPANTS
+                    || snapshot.participants().stream().anyMatch(java.util.Objects::isNull)
+                    || snapshot.totalWaves() < 1 || snapshot.totalWaves() > MAXIMUM_WAVES
+                    || snapshot.wave() < 0 || snapshot.wave() > snapshot.totalWaves()
+                    || snapshot.createdAt() < 0L || snapshot.updatedAt() < snapshot.createdAt()
+                    || snapshot.expiresAt() <= snapshot.createdAt()) return false;
+            final String id;
+            final String dungeonId;
+            try {
+                id = normalize(snapshot.id());
+                dungeonId = normalize(snapshot.dungeonId());
+            } catch (IllegalArgumentException invalid) {
+                return false;
+            }
+            if (!snapshot.participants().contains(snapshot.leader())
+                    || restored.containsKey(id) || snapshot.state() == null) return false;
+            State restoredState = snapshot.state() == State.LOBBY || snapshot.state() == State.ACTIVE
+                    ? State.INTERRUPTED : snapshot.state();
+            MutableRun run = new MutableRun(id, dungeonId, snapshot.leader(),
+                    snapshot.totalWaves(), snapshot.createdAt(), snapshot.expiresAt(), snapshot.access());
+            run.participants.clear();
+            run.participants.addAll(snapshot.participants());
+            run.wave = snapshot.wave();
+            run.state = restoredState;
+            run.updatedAt = snapshot.updatedAt();
+            restored.put(id, run);
+        }
+        runs.clear();
+        runs.putAll(restored);
+        return true;
+    }
+
     public synchronized List<Snapshot> activeRuns() {
         return runs.values().stream()
                 .filter(run -> run.state == State.LOBBY || run.state == State.ACTIVE)
