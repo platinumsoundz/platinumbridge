@@ -95,7 +95,11 @@ public final class BossPhaseListener implements Listener {
         Map<UUID, Double> contributions = encounters.contributions(boss);
         awardContributors(boss, contributions);
         rollBonusLoot(boss, event);
-        encounters.complete(boss, EncounterDirector.State.COMPLETED);
+        if (encounters.complete(boss, EncounterDirector.State.COMPLETED)) {
+            org.bukkit.Bukkit.getPluginManager().callEvent(
+                    new com.platinum.api.event.PlatinumBossDefeatedEvent(
+                            boss.getType().name(), boss.getUniqueId(), boss.getWorld().getUID(), contributions));
+        }
     }
 
     private void awardContributors(LivingEntity boss, Map<UUID, Double> contributions) {
