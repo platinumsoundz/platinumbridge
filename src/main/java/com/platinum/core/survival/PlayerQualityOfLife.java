@@ -68,7 +68,7 @@ public final class PlayerQualityOfLife implements Listener {
         pendingFood.remove(id);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onFoodConsume(PlayerItemConsumeEvent event) {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
