@@ -21,7 +21,6 @@ core:
       map:
         enabled: true
         material: MAP
-        amount: 1
       spyglass:
         enabled: true
         material: SPYGLASS
