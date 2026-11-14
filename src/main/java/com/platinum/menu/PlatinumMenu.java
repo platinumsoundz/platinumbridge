@@ -1627,7 +1627,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                             "teleport".equals(action)?"Request consent to teleport to this player.":"Click to "+action+" with this player."));
         }
         if(choices.isEmpty())inventory.setItem(22,button(Material.BARRIER,legacy(NamedTextColor.GRAY, "")+
-                ("visit".equals(action)?"No Public Homes Available":"No Matching Players Online"),
+                "unblock".equals(action)?"No Blocked Players":"block".equals(action)?"No Eligible Online Players":("visit".equals(action)?"No Public Homes Available":"No Matching Players Online"),
                 "There are no eligible online players for this list right now."));
         inventory.setItem(49,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
