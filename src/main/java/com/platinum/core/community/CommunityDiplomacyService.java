@@ -234,12 +234,7 @@ public final class CommunityDiplomacyService {
         try {
             result=economy.transfer(sender,recipient,amount,BigDecimal.ZERO,null,transactionId,
                     "Settlement treasury "+action.toLowerCase(java.util.Locale.ROOT)+" "+group.key());
-            status=result.successful()||result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION
-                    ?"COMMITTED"
-                    :result.status()==EconomyTransferResult.Status.INSUFFICIENT_FUNDS
-                    ||result.status()==EconomyTransferResult.Status.INVALID_AMOUNT
-                    ||result.status()==EconomyTransferResult.Status.INVALID_ACCOUNT
-                    ?"FAILED":"REVIEW_REQUIRED";
+            status=TreasuryTransactionRules.classify(result).name();
         } catch(RuntimeException failure) {
             plugin.getLogger().severe("Settlement treasury transfer outcome is ambiguous for "
                     +transactionId+": "+failure.getMessage());
