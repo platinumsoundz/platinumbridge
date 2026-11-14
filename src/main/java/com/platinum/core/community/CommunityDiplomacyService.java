@@ -179,6 +179,71 @@ public final class CommunityDiplomacyService {
         return save(yaml, actor, "community.diplomacy.war.peace", pairKey(first, second));
     }
 
+    private static final BigDecimal MAXIMUM_TREASURY_ACTION = new BigDecimal("100000.00");
+
+    /** Any current town/nation member may contribute funds to its shared treasury. */
+    public synchronized EconomyTransferResult depositTreasury(Player actor, GroupRef group, BigDecimal amount) {
+        requirePrimaryThread();
+        BigDecimal normalized=normalizeTreasuryAmount(amount);
+        if(actor==null||!isSettlementGroup(group)||!exists(group)||normalized==null
+                ||!members(group).contains(actor.getUniqueId()))return null;
+        return economy.transfer(actor.getUniqueId(),treasuryAccountId(group),normalized,BigDecimal.ZERO,null,
+                TransactionId.random("settlement-deposit"),"Settlement treasury contribution "+group.key());
+    }
+
+    /** Only the current town mayor or nation leader may withdraw treasury funds. */
+    public synchronized EconomyTransferResult withdrawTreasury(Player actor, GroupRef group, BigDecimal amount) {
+        requirePrimaryThread();
+        BigDecimal normalized=normalizeTreasuryAmount(amount);
+        if(actor==null||!isSettlementGroup(group)||!exists(group)||normalized==null
+                ||!isLeader(actor.getUniqueId(),group))return null;
+        return economy.transfer(treasuryAccountId(group),actor.getUniqueId(),normalized,BigDecimal.ZERO,null,
+                TransactionId.random("settlement-withdraw"),"Settlement treasury withdrawal "+group.key());
+    }
+
+    public synchronized boolean canDepositTreasury(UUID playerId, GroupRef group) {
+        return playerId!=null&&isSettlementGroup(group)&&exists(group)&&members(group).contains(playerId);
+    }
+
+    public synchronized boolean canWithdrawTreasury(UUID playerId, GroupRef group) {
+        return playerId!=null&&isSettlementGroup(group)&&exists(group)&&isLeader(playerId,group);
+    }
+
+    /** Returns true when any two groups represented by the players are formally at war. */
+    public synchronized boolean isAtWar(UUID firstPlayer, UUID secondPlayer) {
+        if(firstPlayer==null||secondPlayer==null||firstPlayer.equals(secondPlayer))return false;
+        List<GroupRef> first=groupsFor(firstPlayer),second=groupsFor(secondPlayer);
+        for(GroupRef left:first)for(GroupRef right:second)
+            if(!left.equals(right)&&relation(left,right)==Relation.WAR)return true;
+        return false;
+    }
+
+    private List<GroupRef> groupsFor(UUID playerId) {
+        List<GroupRef> result=new ArrayList<>();
+        UUID guild=community.guildId(playerId);
+        if(guild!=null)result.add(new GroupRef(GroupType.GUILD,guild));
+        var faction=factions.factionInfo(playerId);
+        if(faction!=null)result.add(new GroupRef(GroupType.FACTION,faction.id()));
+        var town=settlements.townInfo(playerId);
+        if(town!=null){
+            result.add(new GroupRef(GroupType.TOWN,town.id()));
+            if(town.nationId()!=null)result.add(new GroupRef(GroupType.NATION,town.nationId()));
+        }
+        return List.copyOf(result);
+    }
+
+    private static boolean isSettlementGroup(GroupRef group) {
+        return group!=null&&(group.type()==GroupType.TOWN||group.type()==GroupType.NATION);
+    }
+
+    private static BigDecimal normalizeTreasuryAmount(BigDecimal amount) {
+        if(amount==null)return null;
+        try {
+            BigDecimal normalized=amount.setScale(2,RoundingMode.UNNECESSARY);
+            return normalized.signum()>0&&normalized.compareTo(MAXIMUM_TREASURY_ACTION)<=0?normalized:null;
+        } catch(ArithmeticException invalid) { return null; }
+    }
+
     public synchronized boolean setTaxRate(Player actor, GroupRef group, int basisPoints) {
         requirePrimaryThread();
         if (actor == null || group == null
