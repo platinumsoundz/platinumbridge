@@ -178,3 +178,9 @@ commands:
   atlas:
     description: Opens your World Atlas and manages personal waypoints.
     usage: /atlas [list|waypoint]
+  feedback:
+    description: Submit positive or negative feedback to the Platinum team.
+    usage: /feedback [good|bad <message>|review]
+  vitals:
+    description: View your current Platinum survival status.
+    usage: /vitals
