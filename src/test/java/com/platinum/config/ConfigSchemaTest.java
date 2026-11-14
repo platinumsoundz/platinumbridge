@@ -26,6 +26,19 @@ class ConfigSchemaTest {
 
 
     @Test
+    void onlyTheDynamicWarDamageMultiplierIsExplicitlyLiveReloadable() {
+        assertEquals(ConfigSchema.ReloadPolicy.LIVE,
+                ConfigSchema.reloadPolicy("core.community.diplomacy.war-damage-multiplier"));
+        assertEquals(ConfigSchema.ReloadPolicy.RESTART_REQUIRED,
+                ConfigSchema.reloadPolicy("core.combat.tag-duration-ms"));
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("core.community.diplomacy.war-damage-multiplier", 2.5D);
+        var issues = ConfigSchema.validate(config);
+        assertEquals(1, issues.size());
+        assertEquals(1.10D, config.getDouble("core.community.diplomacy.war-damage-multiplier"), 0.000001D);
+    }
+
+    @Test
     void normalizesQuotedNumericGatheringAndProfessionSettings() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("core.gathering.maximum-chain-blocks", "8");
