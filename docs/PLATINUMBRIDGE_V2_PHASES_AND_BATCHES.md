@@ -1,3 +1,5 @@
+> **V2-18 P3 checkpoint — 2026-11-14:** Added read-only Marketplace SETTLING evidence to `/platinum recovery marketplace`, with exact payment receipt status and an audit record. No listing or payment mutation is exposed; mailbox delivery still needs separate proof. Verification pending. See [P3](PLATINUMBRIDGE_V2_18_P3_MARKETPLACE_RECOVERY_INSPECTION_2026-11-14.md).
+
 > **V2-26 P2 checkpoint — 2026-11-14:** Added bounded, fail-isolated, namespaced data-only content-pack loading into the canonical registry before freeze. No script execution, Java class loading, signatures, dependency resolution or hot reload. Focused tests authored, not run. See [P2](PLATINUMBRIDGE_V2_26_P2_NAMESPACED_CONTENT_PACKS_2026-11-14.md).
 
 > **V2-23 P8 checkpoint — 2026-11-14:** Export preflight now blocks active property claims and active event/encounter state, preventing a world-folder-only export from omitting external PlatinumBridge records. Focused tests authored, not run. No world executor or verified backup provider. See [P8](PLATINUMBRIDGE_V2_23_P8_EXPORT_STATE_SAFETY_2026-11-14.md).
