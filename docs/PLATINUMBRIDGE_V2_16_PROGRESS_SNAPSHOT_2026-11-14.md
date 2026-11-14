@@ -2,7 +2,7 @@
 
 ## Repository safety and source baseline
 
-- Latest source checkpoint before this snapshot refresh: `df50364eb9e89f43f4940b9d6f9b3e9a95f24ec2`.
+- Latest source checkpoint before this snapshot refresh: `959e329ffb096d94e69bdfbf562755607a7dfe9f`.
 
 - Repository: `platinumsoundz/PlatinumBridge`
 - Active development branch: `feature/standalone-core`
