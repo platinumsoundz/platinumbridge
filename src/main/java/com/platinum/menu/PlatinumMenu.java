@@ -2103,13 +2103,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             return;
         }
         if (slot == 22) {
-            String current = plugin.getConfig().getString("core.combat.logout-policy", "keep-tag");
-            plugin.getConfig().set("core.combat.logout-policy",
-                    "clear-tag".equalsIgnoreCase(current) ? "keep-tag" : "clear-tag");
-            try { saveConfigOrThrow(); }
-            catch (RuntimeException failure) {
-                plugin.getConfig().set("core.combat.logout-policy", current);
-                player.sendMessage(legacy(NamedTextColor.RED, "") + "The logout policy could not be saved; the previous value was restored.");
+            String path = "core.combat.logout-policy";
+            String current = plugin.getConfig().getString(path, "keep-tag");
+            String next = "clear-tag".equalsIgnoreCase(current) ? "keep-tag" : "clear-tag";
+            if (!saveConfigChange(player, path,
+                    () -> plugin.getConfig().set(path, next),
+                    () -> plugin.getConfig().set(path, current))) {
+                openRpgCombatSettings(player);
+                return;
             }
             openRpgCombatSettings(player);
             return;
@@ -2124,11 +2125,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     private void toggleRpgCombatSetting(Player player, String path, boolean fallback) {
         boolean previous = plugin.getConfig().getBoolean(path, fallback);
-        plugin.getConfig().set(path, !previous);
-        try { saveConfigOrThrow(); }
-        catch (RuntimeException failure) {
-            plugin.getConfig().set(path, previous);
-            player.sendMessage(legacy(NamedTextColor.RED, "") + "The setting could not be saved; the previous value was restored.");
+        if (!saveConfigChange(player, path,
+                () -> plugin.getConfig().set(path, !previous),
+                () -> plugin.getConfig().set(path, previous))) {
+            openRpgCombatSettings(player);
+            return;
         }
         openRpgCombatSettings(player);
     }
@@ -2199,6 +2200,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 player.sendMessage(legacy(NamedTextColor.RED, "") + "The survival setting could not be saved. The previous value was restored.");
                 return;
             }
+            recordConfigChange(player, path);
             openRpgSurvivalSettings(player);
             return;
         }
@@ -2334,10 +2336,29 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
     }
 
+    private void recordConfigChange(Player player, String setting) {
+        try {
+            var auditModule = plugin.getAuditModule();
+            if (auditModule == null || !auditModule.audit().record(
+                    player.getName(), player.getUniqueId(),
+                    "admin.config.setting_change", setting, "SUCCESS",
+                    "source=admin-menu")) {
+                plugin.getLogger().warning("[Admin] Config setting changed but its audit record was not accepted: "
+                        + setting);
+            }
+        } catch (RuntimeException auditFailure) {
+            plugin.getLogger().warning("[Admin] Config setting changed but audit recording failed for "
+                    + setting + ": " + auditFailure.getMessage());
+        }
+    }
+
     private boolean saveConfigChange(Player player, String setting, Runnable apply, Runnable rollback) {
         ConfigSaveTransaction.Result result = ConfigSaveTransaction.execute(
                 apply, rollback, this::saveConfigOrThrow);
-        if (result.saved()) return true;
+        if (result.saved()) {
+            recordConfigChange(player, setting);
+            return true;
+        }
 
         String failureType = result.failure() == null
                 ? "UnknownFailure" : result.failure().getClass().getSimpleName();
