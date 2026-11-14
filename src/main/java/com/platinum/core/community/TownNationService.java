@@ -82,6 +82,32 @@ public final class TownNationService {
         }
     }
 
+    public synchronized List<UUID> allTownIds() {
+        ConfigurationSection towns = load().getConfigurationSection("towns");
+        if (towns == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : towns.getKeys(false))
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        return List.copyOf(result);
+    }
+
+    public synchronized List<UUID> allNationIds() {
+        ConfigurationSection nations = load().getConfigurationSection("nations");
+        if (nations == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : nations.getKeys(false))
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        return List.copyOf(result);
+    }
+
+    public synchronized List<UUID> nationTownIdsById(UUID nationId) {
+        if (nationId == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : load().getStringList("nations." + nationId + ".towns"))
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        return List.copyOf(result);
+    }
+
     public synchronized List<UUID> townMembersById(UUID townId) {
         if (townId == null) return List.of();
         List<UUID> result = new ArrayList<>();
