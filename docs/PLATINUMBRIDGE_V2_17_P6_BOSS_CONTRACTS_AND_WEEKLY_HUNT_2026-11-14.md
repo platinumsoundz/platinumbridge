@@ -24,4 +24,4 @@
 
 ## Verification
 
-Focused objective tests are authored but not run. No Gradle build, compilation, CI, JAR, Paper runtime, Java/Bedrock client, MineKeep/live-server, deployment, merge or release operation was performed.
+Focused objective and immutable boss-event contract tests are authored but not run. No Gradle build, compilation, CI, JAR, Paper runtime, Java/Bedrock client, MineKeep/live-server, deployment, merge or release operation was performed.
