@@ -7,7 +7,7 @@
 - The record is persisted atomically before the player is teleported into the managed instance. If persistence fails, instance entry is refused.
 - Records are retained while participants are offline or dead, and are cleared only after a successful return/respawn outside a managed dungeon world.
 - On restart, run state remains INTERRUPTED and lease state remains ORPHANED. A reconnecting participant is returned to the original world when that exact world UUID is loaded; otherwise they are sent to the first loaded non-managed world spawn. If no safe world is available, the record is retained and a warning is logged.
-- The store is bounded to 32 records and 256 KiB, validates UUIDs, run/lease IDs, world names, finite bounded coordinates and rotations, rejects symbolic-link paths, uses atomic replacement, and repairs the primary file from a verified backup.
+- The store is bounded to 40 records (eight active parties of up to five participants) and 256 KiB, validates UUIDs, run/lease IDs, world names, finite bounded coordinates and rotations, rejects symbolic-link paths, uses atomic replacement, and repairs the primary file from a verified backup.
 - Added focused tests for round-trip/reopen, idempotent removal, invalid values, bounded capacity and backup recovery.
 
 ## Related P3-05 hardening
