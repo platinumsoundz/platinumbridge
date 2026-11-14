@@ -160,7 +160,9 @@ public final class PlayerProfileModule implements PlatinumModule {
             topUpTesterBalance(player);
             player.sendMessage("§bPlatinum Owner Tester access enabled: maximum progression, registered abilities and test funds are ready.");
         } catch (Exception failure) {
-            player.sendMessage("§cOwner Tester setup was incomplete. Existing backup has been preserved; check the server log.");
+            PermissionAttachment failedAttachment = testerAttachments.remove(player.getUniqueId());
+            if (failedAttachment != null) failedAttachment.remove();
+            player.sendMessage("§cOwner Tester setup was incomplete. Tester permissions were withheld; the existing backup has been preserved.");
             plugin.getLogger().severe("[Owner Tester] Setup failed for " + player.getUniqueId() + ": " + failure.getMessage());
         }
     }
