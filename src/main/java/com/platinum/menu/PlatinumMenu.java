@@ -1633,6 +1633,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
             int tax = diplomacy.taxRateBasisPoints(townRef);
             var upkeep = diplomacy.monthlyUpkeep(townRef);
+            var treasury = diplomacy.treasuryBalance(townRef);
+            inventory.setItem(3, button(Material.CHEST,
+                    legacy(NamedTextColor.GOLD, "") + "Town Treasury: " + (treasury == null ? "Unavailable" : treasury.toPlainString()),
+                    "Shared town funds. Monthly taxes are paid into this account."));
             inventory.setItem(6, button(Material.GOLD_INGOT,
                     legacy(NamedTextColor.YELLOW, "") + "Town Tax: " + (tax / 100.0) + "%",
                     "Cycle the monthly tax rate on member wallet balances.",
@@ -1640,13 +1644,18 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(8, button(Material.CLOCK,
                     legacy(NamedTextColor.YELLOW, "") + "Town Upkeep: " + upkeep.toPlainString(),
                     "Cycle the monthly amount paid from the town treasury.",
-                    "A zero amount disables town upkeep."));
+                    "A zero amount disables town upkeep.",
+                    diplomacy.upkeepDelinquent(townRef) ? "Status: upkeep overdue" : "Status: up to date"));
         }
         if (nation != null && nation.leader()) {
             var nationRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
                     com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
             int tax = diplomacy.taxRateBasisPoints(nationRef);
             var upkeep = diplomacy.monthlyUpkeep(nationRef);
+            var treasury = diplomacy.treasuryBalance(nationRef);
+            inventory.setItem(5, button(Material.CHEST,
+                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Treasury: " + (treasury == null ? "Unavailable" : treasury.toPlainString()),
+                    "Shared nation funds. Monthly taxes are paid into this account."));
             inventory.setItem(0, button(Material.GOLD_INGOT,
                     legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Tax: " + (tax / 100.0) + "%",
                     "Cycle the monthly tax rate on member wallet balances.",
@@ -1654,7 +1663,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(2, button(Material.CLOCK,
                     legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Upkeep: " + upkeep.toPlainString(),
                     "Cycle the monthly amount paid from the nation treasury.",
-                    "A zero amount disables nation upkeep."));
+                    "A zero amount disables nation upkeep.",
+                    diplomacy.upkeepDelinquent(nationRef) ? "Status: upkeep overdue" : "Status: up to date"));
         }
         inventory.setItem(10, button(town == null ? Material.OAK_SIGN : Material.BARRIER,
                 legacy(NamedTextColor.AQUA, "") + (town == null
