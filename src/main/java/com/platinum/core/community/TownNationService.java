@@ -80,6 +80,49 @@ public final class TownNationService {
         }
     }
 
+    public synchronized List<UUID> townMembers(UUID playerId) {
+        TownInfo town = townInfo(playerId);
+        if (town == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : load().getStringList("towns." + town.id() + ".members"))
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        return List.copyOf(result);
+    }
+
+    public synchronized List<UUID> nationTownMayors(UUID playerId) {
+        TownInfo town = townInfo(playerId);
+        if (town == null || town.nationId() == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        YamlConfiguration yaml = load();
+        for (String townId : yaml.getStringList("nations." + town.nationId() + ".towns")) {
+            try {
+                String mayor = yaml.getString("towns." + townId + ".mayor", "");
+                result.add(UUID.fromString(mayor));
+            } catch (IllegalArgumentException ignored) { }
+        }
+        return List.copyOf(result);
+    }
+
+    public synchronized List<UUID> pendingNationInvites(UUID playerId) {
+        TownInfo town = townInfo(playerId);
+        if (town == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : load().getStringList("nation-invites." + town.id()))
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        return List.copyOf(result);
+    }
+
+    public synchronized long townElectionEndsAt(UUID playerId) {
+        TownInfo town = townInfo(playerId);
+        return town == null ? 0L : load().getLong("towns." + town.id() + ".election.ends-at", 0L);
+    }
+
+    public synchronized long nationElectionEndsAt(UUID playerId) {
+        TownInfo town = townInfo(playerId);
+        return town == null || town.nationId() == null ? 0L
+                : load().getLong("nations." + town.nationId() + ".election.ends-at", 0L);
+    }
+
     public synchronized boolean createTown(Player actor, String name) {
         requirePrimaryThread();
         if (actor == null || townInfo(actor.getUniqueId()) != null) return false;
