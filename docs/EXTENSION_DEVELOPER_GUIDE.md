@@ -1,6 +1,6 @@
 # PlatinumBridge Extension Developer Guide
 
-**Public API:** v1.0  
+**Public API:** v1.1  
 **Runtime target:** Java 25 / Paper 26.1.2  
 **Status:** Initial API and example source implemented; build verification pending.
 
@@ -26,9 +26,9 @@ Discover the service through Bukkit's ServicesManager. Do not use a static singl
 - Treat player, permission and progression reads as server-thread operations.
 - `progression(...)` enforces the primary-thread requirement.
 - The public domain events are synchronous Bukkit events.
-- `PlatinumAbilityPreActivateEvent` is the only cancellable event in v1. Cancelling prevents the ability action.
+- `PlatinumAbilityPreActivateEvent` is the only cancellable event in v1.1. Cancelling prevents the ability action.
 - Ability permission, unlock and use requirements are checked again after pre-activation listeners run.
-- Ability success, quest completion and challenge completion events are notifications after the action/reward commit. They cannot cancel or reverse the completed result.
+- Ability success, quest completion, challenge completion and boss defeat events are notifications after their documented action/encounter commit. They cannot cancel or reverse the completed result.
 - Keep handlers fast. Do not perform blocking network, database or file I/O inside event callbacks. Schedule asynchronous work only after copying the minimal immutable data needed.
 
 ## 4. Permissions
