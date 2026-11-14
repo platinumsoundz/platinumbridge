@@ -227,7 +227,12 @@ public final class ForgeCompensationJournal {
     }
     private static BigDecimal normalizeAmount(BigDecimal amount) {
         if (amount == null) throw new IllegalArgumentException("Forge compensation amount is required.");
-        BigDecimal normalized = amount.setScale(2, RoundingMode.UNNECESSARY);
+        BigDecimal normalized;
+        try {
+            normalized = amount.setScale(2, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException invalidScale) {
+            throw new IllegalArgumentException("Forge compensation amount has more than two decimal places.", invalidScale);
+        }
         if (normalized.signum() <= 0 || normalized.compareTo(MAXIMUM_AMOUNT) > 0) {
             throw new IllegalArgumentException("Forge compensation amount is outside safe bounds.");
         }
