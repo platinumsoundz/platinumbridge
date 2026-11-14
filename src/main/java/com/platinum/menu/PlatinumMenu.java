@@ -1810,6 +1810,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int slot = 9;
         for (var entry : entries.stream().limit(17).toList()) {
             String receipt = !entry.receiptLookupSupported() ? "Receipt: unsupported"
+                    : !entry.receiptLookupCompleted() ? "Receipt: lookup failed"
                     : entry.receiptFound() ? "Receipt: FOUND" : "Receipt: not found";
             String groupName = entry.group().type().name() + " " + entry.group().id().toString().substring(0, 8);
             inventory.setItem(slot++, button(Material.GOLD_NUGGET,
