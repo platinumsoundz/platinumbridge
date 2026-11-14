@@ -6,6 +6,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import com.platinum.Platinum;
 import com.platinum.core.economy.EconomyResult;
 import com.platinum.core.economy.EconomyService;
+import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.transaction.TransactionId;
 import org.bukkit.Material;
 import org.bukkit.Bukkit;
@@ -330,7 +331,11 @@ public final class ShopService implements Listener {
 
         if (applySaleRemoval(player, saleId, lines)) {
             setSaleState(saleId, ShopSaleLedger.State.APPLIED);
-            if (setSaleState(saleId, ShopSaleLedger.State.COMPLETE)) clearSaleMarkers(player, saleId);
+            boolean complete = setSaleState(saleId, ShopSaleLedger.State.COMPLETE);
+            if (complete) clearSaleMarkers(player, saleId);
+            recordShopAudit(player, "shop.sale", saleId, complete ? "SUCCESS" : "PENDING_RECONCILIATION",
+                    "transaction=" + transactionId + ", product=" + product.id()
+                            + ", quantity=" + quantity + ", amount=" + saleAmount);
             recordMerchantProgress(player);
             plugin.getLogger().info("[Shop] " + player.getUniqueId() + " sold " + product.id()
                     + " x" + quantity + " for " + saleAmount + " (sale " + saleId + ").");
@@ -338,6 +343,9 @@ public final class ShopService implements Listener {
                     "Sold " + quantity + " " + product.name() + " for " + saleAmount + ".");
         }
 
+        recordShopAudit(player, "shop.sale", saleId, "PENDING_RECONCILIATION",
+                "transaction=" + transactionId + ", product=" + product.id()
+                        + ", quantity=" + quantity + ", amount=" + saleAmount);
         plugin.getLogger().severe("[Shop] Paid sale " + saleId
                 + " requires inventory reconciliation; its receipt markers were retained.");
         return new SaleResult(true, product, quantity,
@@ -402,13 +410,25 @@ public final class ShopService implements Listener {
                     + " was charged but its order state could not be refreshed; recovery will reconcile it.");
         }
         if (!deliver(player, orderId, delivery)) {
+            recordShopAudit(player, "shop.purchase", orderId, "PENDING_DELIVERY",
+                    "transaction=" + transactionId + ", product=" + product.id() + ", amount=" + product.price());
             return new PurchaseResult(Status.PENDING_DELIVERY, product,
                     "Payment received. Your item is waiting in purchase deliveries; make room and open the Marketplace again to receive it.");
         }
+        recordShopAudit(player, "shop.purchase", orderId, "SUCCESS",
+                "transaction=" + transactionId + ", product=" + product.id() + ", amount=" + product.price());
         recordMerchantProgress(player);
         plugin.getLogger().info("[Shop] " + player.getUniqueId() + " purchased "
                 + product.id() + " for " + product.price() + " (order " + orderId + ").");
         return new PurchaseResult(Status.SUCCESS, product, "Purchase complete.");
+    }
+
+    private void recordShopAudit(Player player, String action, String target, String result, String details) {
+        if (player == null || plugin.getAuditModule() == null) return;
+        PostCommitAudit.record(
+                () -> plugin.getAuditModule().audit().record(player.getName(), player.getUniqueId(),
+                        action, target, result, details),
+                message -> plugin.getLogger().warning("[Shop] " + message));
     }
 
     private boolean hasProductPermission(Player player, ShopProduct product) {
