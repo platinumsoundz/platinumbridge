@@ -48,8 +48,9 @@ public final class DungeonRunCoordinator {
         }
         if (leader == null || access == null || totalWaves < 1 || totalWaves > MAXIMUM_WAVES
                 || now < 0L || timeoutMillis < MINIMUM_TIMEOUT_MILLIS
-                || timeoutMillis > MAXIMUM_TIMEOUT_MILLIS
-                || runs.containsKey(safeId) || activeCount() >= MAXIMUM_ACTIVE_RUNS) return null;
+                || timeoutMillis > MAXIMUM_TIMEOUT_MILLIS || runs.containsKey(safeId)) return null;
+        prune();
+        if (activeCount() >= MAXIMUM_ACTIVE_RUNS || runs.size() >= MAXIMUM_ACTIVE_RUNS * 4) return null;
         long expiresAt;
         try { expiresAt = Math.addExact(now, timeoutMillis); }
         catch (ArithmeticException overflow) { return null; }
@@ -226,7 +227,7 @@ public final class DungeonRunCoordinator {
     }
 
     private void prune() {
-        if (runs.size() <= MAXIMUM_ACTIVE_RUNS * 4) return;
+        if (runs.size() < MAXIMUM_ACTIVE_RUNS * 4) return;
         runs.entrySet().removeIf(entry -> {
             State state = entry.getValue().state;
             return state != State.LOBBY && state != State.ACTIVE
