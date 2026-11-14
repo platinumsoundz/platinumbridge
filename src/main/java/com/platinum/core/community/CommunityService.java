@@ -637,10 +637,11 @@ public final class CommunityService implements Listener {
         if(!found)return false;y.set("reports",reports);return save(y,staff,"community.report.resolve",id);
     }
 
-    public void beginMail(Player sender,UUID recipient){
-        if(sender==null||!interactionAllowed(sender.getUniqueId(),recipient))return;
+    public boolean beginMail(Player sender,UUID recipient){
+        if(sender==null||!interactionAllowed(sender.getUniqueId(),recipient))return false;
         pendingReports.remove(sender.getUniqueId());pendingMail.put(sender.getUniqueId(),recipient);
         sender.sendMessage("§eType your message in chat (maximum 300 characters), or type cancel.");
+        return true;
     }
     @EventHandler
     public void onMailCompose(AsyncChatEvent event){
