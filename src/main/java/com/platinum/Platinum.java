@@ -53,6 +53,8 @@ import com.platinum.core.text.PlaceholderModule;
 import com.platinum.core.shop.ShopModule;
 import com.platinum.core.survival.SurvivalModule;
 import com.platinum.core.survival.PlayerVitalityModule;
+import com.platinum.core.survival.PlayerQualityOfLife;
+import com.platinum.core.feedback.FeedbackCentre;
 import com.platinum.core.starterkit.StarterKitModule;
 import com.platinum.core.sleep.MajoritySleepModule;
 import com.platinum.core.forge.ForgeModule;
@@ -133,6 +135,8 @@ public class Platinum extends JavaPlugin implements Listener {
     private SkillProgressionModule skillProgressionModule;
     private CharacterBuildModule characterBuildModule;
     private SurvivalModule survivalModule;
+    private PlayerQualityOfLife playerQualityOfLife;
+    private FeedbackCentre feedbackCentre;
     private ForgeModule forgeModule;
     private TradeModule tradeModule;
     private ProfessionModule professionModule;
@@ -356,6 +360,8 @@ public class Platinum extends JavaPlugin implements Listener {
                         PlatinumCommand platinumCommand = new PlatinumCommand(this);
                         bindCommand("platinum", platinumCommand);
                         bindCommand("menu", platinumCommand);
+                        bindCommand("feedback", platinumCommand);
+                        bindCommand("vitals", platinumCommand);
                         bindCommand("population", platinumCommand);
                         bindCommand("grave", platinumCommand);
                         bindCommand("tombstones", platinumCommand);
@@ -364,6 +370,11 @@ public class Platinum extends JavaPlugin implements Listener {
                                 this, diagnosticService, "commands");
                     }),
                     new BootstrapStageRunner.Stage("menus", () -> {
+                        feedbackCentre = new FeedbackCentre(this);
+                        GuardedEventRegistrar.register(getServer().getPluginManager(), feedbackCentre,
+                                this, diagnosticService, "feedback");
+                        playerQualityOfLife = new PlayerQualityOfLife(this);
+                        playerQualityOfLife.enable();
                         platinumMenu = new PlatinumMenu(this);
                         GuardedEventRegistrar.register(getServer().getPluginManager(), platinumMenu,
                                 this, diagnosticService, "menus");
@@ -508,6 +519,7 @@ public class Platinum extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (playerQualityOfLife != null) playerQualityOfLife.disable();
         if (platinumApi != null) {
             getServer().getServicesManager().unregister(PlatinumApi.class, this);
             platinumApi = null;
@@ -787,6 +799,10 @@ public class Platinum extends JavaPlugin implements Listener {
     }
 
     public PlatinumMenu getPlatinumMenu() { return platinumMenu; }
+
+    public FeedbackCentre getFeedbackCentre() { return feedbackCentre; }
+
+    public PlayerQualityOfLife getPlayerQualityOfLife() { return playerQualityOfLife; }
 
     public CharacterBuildModule getCharacterBuildModule() {
         return characterBuildModule;
