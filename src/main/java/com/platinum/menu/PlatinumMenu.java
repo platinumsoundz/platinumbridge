@@ -293,6 +293,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case MODERATION_HISTORY -> handleModerationHistoryClick(player, holder.pageIndex, slot);
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case GUILD_BANK -> handleGuildBankClick(player, slot);
+            case GUILD_TRANSFER_CONFIRM -> handleGuildLeadershipTransferConfirmClick(player, holder.payload, slot);
             case GUILD_BANK_CONFIRM -> handleGuildBankConfirmClick(player, holder.payload, slot);
             case GUILD_BANK_RECEIPT -> handleGuildBankReceiptClick(player, holder.payload, slot);
             case MODERATION_ACTIONS -> handleModerationActionsClick(player,holder.payload,slot);
@@ -1607,6 +1608,71 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(slot==15&&canUseModerationActions(player)){openCommunityPlayers(player,"moderate");return;}
         if(slot==23){if(service.guildInfo(player.getUniqueId())!=null&&"owner".equals(service.guildInfo(player.getUniqueId()).role()))openCommunityPlayers(player,"officer");return;}
     }
+    private void openGuildLeadershipTransferConfirm(Player owner, UUID targetId) {
+        var service = plugin.getCommunityModule().service();
+        var ownerGuild = service.guildInfo(owner.getUniqueId());
+        Player target = Bukkit.getPlayer(targetId);
+        if (ownerGuild == null || !"owner".equals(ownerGuild.role())
+                || target == null || !service.guildMembers(owner.getUniqueId()).contains(targetId)) {
+            owner.sendMessage(legacy(NamedTextColor.RED, "") 
+                    + "Guild leadership cannot be transferred: ownership or membership has changed.");
+            openCommunity(owner);
+            return;
+        }
+        Inventory inventory = createInventory(MenuPage.GUILD_TRANSFER_CONFIRM, 0,
+                legacy(NamedTextColor.DARK_RED, "") + "Confirm Guild Transfer", 27, targetId.toString());
+        inventory.setItem(4, button(Material.GOLDEN_HELMET,
+                legacy(NamedTextColor.GOLD, "") + "Transfer Guild Ownership?",
+                "Guild: " + ownerGuild.name(),
+                "New owner: " + target.getName(),
+                "You will become an Officer.",
+                "All other guild ranks will stay unchanged."));
+        inventory.setItem(11, button(Material.LIME_CONCRETE,
+                legacy(NamedTextColor.GREEN, "") + "Confirm Transfer",
+                "Make " + target.getName() + " the guild owner."));
+        inventory.setItem(15, button(Material.RED_CONCRETE,
+                legacy(NamedTextColor.RED, "") + "Cancel",
+                "Return to the Community Hub without making changes."));
+        owner.openInventory(inventory);
+    }
+
+    private void handleGuildLeadershipTransferConfirmClick(Player owner, String payload, int slot) {
+        if (slot == 15 || slot == 26) {
+            openCommunity(owner);
+            return;
+        }
+        if (slot != 11 || payload == null) return;
+        final UUID targetId;
+        try {
+            targetId = UUID.fromString(payload);
+        } catch (IllegalArgumentException invalid) {
+            owner.sendMessage(legacy(NamedTextColor.RED, "") + "That transfer selection is invalid.");
+            openCommunity(owner);
+            return;
+        }
+        var service = plugin.getCommunityModule().service();
+        var ownerGuild = service.guildInfo(owner.getUniqueId());
+        Player target = Bukkit.getPlayer(targetId);
+        if (ownerGuild == null || !"owner".equals(ownerGuild.role())
+                || target == null || !service.guildMembers(owner.getUniqueId()).contains(targetId)) {
+            owner.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Transfer cancelled: you must still own the guild and the selected player must still be a member online.");
+            openCommunity(owner);
+            return;
+        }
+        boolean transferred = service.transferGuildLeadership(owner, targetId);
+        if (transferred) {
+            owner.sendMessage(legacy(NamedTextColor.GREEN, "")
+                    + "Guild leadership transferred to " + target.getName() + ". You are now an Officer.");
+            target.sendMessage(legacy(NamedTextColor.GOLD, "")
+                    + "You are now the owner of " + ownerGuild.name() + ".");
+        } else {
+            owner.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Guild leadership could not be transferred. No change was made.");
+        }
+        openCommunity(owner);
+    }
+
     private void openCommunityPlayers(Player player,String action){
         List<UUID> choices=new ArrayList<>();
         if("friends".equals(action))choices.addAll(plugin.getCommunityModule().service().friends(player.getUniqueId()));
@@ -1689,6 +1755,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Player target=Bukkit.getPlayer(targetId);
         if(target==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"That player is no longer online. Refresh the list and try again.");if("visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
         if("moderate".equals(action)){openModerationActions(player,target);return;}
+        if("guild-transfer".equals(action)){openGuildLeadershipTransferConfirm(player,targetId);return;}
         boolean success=switch(action){
             case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
             case "block"->plugin.getCommunityModule().service().blockUser(player,targetId);
@@ -1700,7 +1767,6 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,targetId);
             case "party-officer"->plugin.getCommunityModule().service().togglePartyOfficer(player,targetId);
             case "party-transfer"->plugin.getCommunityModule().service().transferPartyLeadership(player,targetId);
-            case "guild-transfer"->plugin.getCommunityModule().service().transferGuildLeadership(player,targetId);
             case "visit"->plugin.getPropertyModule().service().visitPublicProperty(player,targetId);
             case "teleport"->plugin.getCommunityModule().service().requestTeleport(player,target);
             default->false;
@@ -4595,7 +4661,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
