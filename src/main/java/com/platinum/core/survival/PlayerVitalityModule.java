@@ -143,8 +143,9 @@ public final class PlayerVitalityModule implements PlatinumModule {
         double capacity = PlayerVitalityMath.capacityAtLevel(profile.level(), startLevel, capLevel, start, maximum);
 
         if (profile.statistic(HUNGER_INITIALISED) < 1.0D) {
-            profile.setStatistic(HUNGER, PlayerVitalityMath.virtualHungerFromNative(player.getFoodLevel(), start));
-            profile.setStatistic(SATURATION, 0.0D);
+            double initialHunger = PlayerVitalityMath.virtualHungerFromNative(player.getFoodLevel(), capacity);
+            profile.setStatistic(HUNGER, initialHunger);
+            profile.setStatistic(SATURATION, Math.min(initialHunger, Math.max(0.0D, player.getSaturation() * 5.0D)));
             profile.setStatistic(EXHAUSTION, 0.0D);
             profile.setStatistic(HUNGER_INITIALISED, 1.0D);
         }
@@ -380,6 +381,7 @@ public final class PlayerVitalityModule implements PlatinumModule {
             PlayerProfile profile = profiles.profiles().getOrLoad(player.getUniqueId());
             reconcileHealth(player, profile);
             reconcileHunger(player, profile);
+            profiles.profiles().save(player.getUniqueId());
         } catch (IOException | RuntimeException failure) {
             context.plugin().getLogger().warning("[Vitality] Player reconciliation failed for "
                     + player.getUniqueId() + ": " + failure.getMessage());
