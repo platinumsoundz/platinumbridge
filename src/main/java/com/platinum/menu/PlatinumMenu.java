@@ -1676,17 +1676,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     town.mayor().equals(player.getUniqueId()) ? "Use the withdrawal control to take funds out." : "Only the mayor can withdraw funds."));
             if(town.mayor().equals(player.getUniqueId()))inventory.setItem(11,button(Material.GOLD_INGOT,
                     legacy(NamedTextColor.YELLOW, "")+"Withdraw from Town Treasury","Enter an amount in chat.","Maximum per transfer: 100,000.00."));
-            int tax = diplomacy.taxRateBasisPoints(townRef);
-            var upkeep = diplomacy.monthlyUpkeep(townRef);
-            inventory.setItem(6, button(Material.GOLD_INGOT,
-                    legacy(NamedTextColor.YELLOW, "") + "Town Tax: " + (tax / 100.0) + "%",
-                    "Cycle the monthly tax rate on member wallet balances.",
-                    "A zero rate disables town tax."));
-            inventory.setItem(8, button(Material.CLOCK,
-                    legacy(NamedTextColor.YELLOW, "") + "Town Upkeep: " + upkeep.toPlainString(),
-                    "Cycle the monthly amount paid from the town treasury.",
-                    "A zero amount disables town upkeep.",
-                    diplomacy.upkeepDelinquent(townRef) ? "Status: upkeep overdue" : "Status: up to date"));
+            if(town.mayor().equals(player.getUniqueId())){
+                int tax = diplomacy.taxRateBasisPoints(townRef);
+                var upkeep = diplomacy.monthlyUpkeep(townRef);
+                inventory.setItem(6, button(Material.GOLD_INGOT,
+                        legacy(NamedTextColor.YELLOW, "") + "Town Tax: " + (tax / 100.0) + "%",
+                        "Cycle the monthly tax rate on member wallet balances.",
+                        "A zero rate disables town tax."));
+                inventory.setItem(8, button(Material.CLOCK,
+                        legacy(NamedTextColor.YELLOW, "") + "Town Upkeep: " + upkeep.toPlainString(),
+                        "Cycle the monthly amount paid from the town treasury.",
+                        "A zero amount disables town upkeep.",
+                        diplomacy.upkeepDelinquent(townRef) ? "Status: upkeep overdue" : "Status: up to date"));
+            }
         }
         if (nation != null) {
             var nationRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
@@ -1698,17 +1700,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     nation.leader() ? "Use the withdrawal control to take funds out." : "Only the nation leader can withdraw funds."));
             if(nation.leader())inventory.setItem(13,button(Material.GOLD_INGOT,
                     legacy(NamedTextColor.LIGHT_PURPLE, "")+"Withdraw from Nation Treasury","Enter an amount in chat.","Maximum per transfer: 100,000.00."));
-            int tax = diplomacy.taxRateBasisPoints(nationRef);
-            var upkeep = diplomacy.monthlyUpkeep(nationRef);
-            inventory.setItem(0, button(Material.GOLD_INGOT,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Tax: " + (tax / 100.0) + "%",
-                    "Cycle the monthly tax rate on member wallet balances.",
-                    "A zero rate disables nation tax."));
-            inventory.setItem(2, button(Material.CLOCK,
-                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Upkeep: " + upkeep.toPlainString(),
-                    "Cycle the monthly amount paid from the nation treasury.",
-                    "A zero amount disables nation upkeep.",
-                    diplomacy.upkeepDelinquent(nationRef) ? "Status: upkeep overdue" : "Status: up to date"));
+            if(nation.leader()){
+                int tax = diplomacy.taxRateBasisPoints(nationRef);
+                var upkeep = diplomacy.monthlyUpkeep(nationRef);
+                inventory.setItem(0, button(Material.GOLD_INGOT,
+                        legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Tax: " + (tax / 100.0) + "%",
+                        "Cycle the monthly tax rate on member wallet balances.",
+                        "A zero rate disables nation tax."));
+                inventory.setItem(2, button(Material.CLOCK,
+                        legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Upkeep: " + upkeep.toPlainString(),
+                        "Cycle the monthly amount paid from the nation treasury.",
+                        "A zero amount disables nation upkeep.",
+                        diplomacy.upkeepDelinquent(nationRef) ? "Status: upkeep overdue" : "Status: up to date"));
+            }
         }
         if(town!=null&&town.mayor().equals(player.getUniqueId()))inventory.setItem(7,button(Material.MAP,
                 legacy(NamedTextColor.GREEN, "")+"Claim Town Territory","Claim the current unclaimed chunk for your town.","Uses the existing protected property claim system."));
