@@ -111,4 +111,30 @@ class DungeonRunCoordinatorTest {
         assertFalse(service.invite(run.id(), leader, UUID.randomUUID(), 5_000L));
     }
 
+    @Test void privateInvitationsAreDiscoverableAndConsumedOnJoin() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        UUID invited = UUID.randomUUID();
+        var run = service.create("invite-view", "crypt", leader, 3, 1_000L, 60_000L,
+                DungeonRunCoordinator.Access.PRIVATE);
+        assertNotNull(run);
+        assertTrue(service.invite(run.id(), leader, invited, 2_000L));
+        assertEquals(1, service.invitedRuns(invited).size());
+        assertTrue(service.invitedRuns(invited).getFirst().id().equals(run.id()));
+        assertTrue(service.join(run.id(), invited, 3_000L));
+        assertTrue(service.invitedRuns(invited).isEmpty());
+    }
+
+    @Test void expiredPrivateLobbyCannotAcceptNewInvitations() {
+        DungeonRunCoordinator service = new DungeonRunCoordinator();
+        UUID leader = UUID.randomUUID();
+        UUID invited = UUID.randomUUID();
+        var run = service.create("expired-invite", "crypt", leader, 2, 1_000L, 60_000L,
+                DungeonRunCoordinator.Access.PRIVATE);
+        assertNotNull(run);
+        assertFalse(service.invite(run.id(), leader, invited, 61_000L));
+        assertEquals(1, service.expire(61_000L).size());
+        assertTrue(service.invitedRuns(invited).isEmpty());
+    }
+
 }
