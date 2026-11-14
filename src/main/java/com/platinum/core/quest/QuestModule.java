@@ -11,6 +11,7 @@ public final class QuestModule implements PlatinumModule {
     private QuestService service;
     private final DungeonRunCoordinator dungeonRuns = new DungeonRunCoordinator();
     private DungeonChallengeService dungeonService;
+    private DragonEndgameService dragonEndgameService;
     @Override public String id(){return "quests";}
     @Override public String displayName(){return "Quests and Onboarding";}
     @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles", "combat", "community", "properties", "spawn-village");}
@@ -18,13 +19,18 @@ public final class QuestModule implements PlatinumModule {
         return java.util.List.of(
                 new com.platinum.core.module.FeatureRegistry.Definition("quests.core", "core.quests.enabled", java.util.List.of(), true),
                 new com.platinum.core.module.FeatureRegistry.Definition("dungeons.core", "core.dungeons.enabled", java.util.List.of(), false),
-                new com.platinum.core.module.FeatureRegistry.Definition("dungeons.arena", "core.dungeons.arena.enabled", java.util.List.of("dungeons.core"), false));
+                new com.platinum.core.module.FeatureRegistry.Definition("dungeons.arena", "core.dungeons.arena.enabled", java.util.List.of("dungeons.core"), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("endgame.dragon", "core.endgame.dragon.enabled", java.util.List.of(), false));
     }
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
         service=new QuestService(plugin,plugin.getPlayerProfileModule());
         if (context.isFeatureEnabled("quests.core")) {
             context.registerListener(service);
+        }
+        if (context.isFeatureEnabled("endgame.dragon")) {
+            dragonEndgameService = context.track(new DragonEndgameService(plugin));
+            context.registerListener(dragonEndgameService);
         }
         if (context.isFeatureEnabled("dungeons.core")) {
             dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service));
@@ -33,6 +39,10 @@ public final class QuestModule implements PlatinumModule {
         }
     }
     public QuestService service(){if(service==null)throw new IllegalStateException("Quest module unavailable.");return service;}
+    public DragonEndgameService dragonEndgameService(){
+        if(dragonEndgameService==null)throw new IllegalStateException("Dragon endgame feature is disabled or unavailable.");
+        return dragonEndgameService;
+    }
     public DungeonRunCoordinator dungeonRuns(){return dungeonRuns;}
     public DungeonChallengeService dungeonService(){
         if(dungeonService==null)throw new IllegalStateException("Dungeon challenge service unavailable.");
