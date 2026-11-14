@@ -920,8 +920,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             plugin.getLogger().warning("[Dungeon Instances] No template is configured for " + run.dungeonId() + ".");
             return false;
         }
+
         String leaseId = UUID.randomUUID().toString();
-        com.platinum.core.dungeon.DungeonInstanceLeaseRules.Lease lease;
+        com.platinum.core.dungeon.DungeonInstanceLeaseRules.Lease lease = null;
+        List<Player> moved = new ArrayList<>();
         try {
             lease = registry.reserve(leaseId, run.id(), templateId,
                     Math.min(DungeonRunCoordinator.MAXIMUM_PARTICIPANTS, participants.size()),
@@ -931,22 +933,17 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (world == null) return false;
             Location spawn = safeInstanceSpawn(world);
             if (spawn == null) {
-                provider.release(lease);
+                releasePreparedInstance(provider, lease, world);
                 return false;
             }
-            List<Player> moved = new ArrayList<>();
             for (int index = 0; index < participants.size(); index++) {
                 Player participant = participants.get(index);
                 Location destination = spawn.clone().add((index % 3) - 1, 0, index / 3);
                 Location original = participant.getLocation().clone();
                 if (!safeInstancePosition(destination)
-                        || !participant.teleport(destination, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN)) {
-                    for (Player returned : moved) {
-                        Location returnPoint = instanceReturnLocations.remove(returned.getUniqueId());
-                        instanceReturnRuns.remove(returned.getUniqueId());
-                        if (returnPoint != null && returned.isOnline()) returned.teleport(returnPoint);
-                    }
-                    provider.release(lease);
+                        || !participant.teleport(destination,
+                        org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                    rollbackInstanceEntry(provider, lease, world, moved);
                     return false;
                 }
                 instanceReturnLocations.put(participant.getUniqueId(), original);
@@ -954,22 +951,52 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 moved.add(participant);
             }
             if (!provider.markInUse(leaseId, System.currentTimeMillis())) {
-                for (Player returned : moved) {
-                    Location original = instanceReturnLocations.remove(returned.getUniqueId());
-                    instanceReturnRuns.remove(returned.getUniqueId());
-                    if (original != null) returned.teleport(original);
-                }
-                provider.release(lease);
+                rollbackInstanceEntry(provider, lease, world, moved);
                 return false;
             }
             var activeLease = registry.snapshots().stream()
                     .filter(item -> item.leaseId().equals(leaseId)).findFirst().orElse(null);
-            if (activeLease == null) return false;
+            if (activeLease == null) {
+                rollbackInstanceEntry(provider, lease, world, moved);
+                return false;
+            }
             instanceLeases.put(run.id(), activeLease);
             return true;
         } catch (IOException | RuntimeException | LinkageError failure) {
-            plugin.getLogger().warning("[Dungeon Instances] Instance preparation failed closed: " + failure.getMessage());
+            rollbackInstanceEntry(provider, lease, Bukkit.getWorld(
+                    lease == null ? "" : lease.worldName()), moved);
+            plugin.getLogger().warning("[Dungeon Instances] Instance preparation failed closed: "
+                    + failure.getMessage());
             return false;
+        }
+    }
+
+    private void rollbackInstanceEntry(
+            com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider provider,
+            com.platinum.core.dungeon.DungeonInstanceLeaseRules.Lease lease,
+            World world, List<Player> moved) {
+        for (Player participant : moved) {
+            Location original = instanceReturnLocations.remove(participant.getUniqueId());
+            instanceReturnRuns.remove(participant.getUniqueId());
+            if (original != null && participant.isOnline()) participant.teleport(original);
+        }
+        if (lease != null) releasePreparedInstance(provider, lease, world);
+    }
+
+    private void releasePreparedInstance(
+            com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider provider,
+            com.platinum.core.dungeon.DungeonInstanceLeaseRules.Lease lease, World world) {
+        try {
+            if (world != null) {
+                if (!world.getPlayers().isEmpty()) return;
+                for (Entity entity : new ArrayList<>(world.getEntities())) {
+                    if (!(entity instanceof Player)) entity.remove();
+                }
+            }
+            provider.release(lease);
+        } catch (IOException | RuntimeException cleanupFailure) {
+            plugin.getLogger().warning("[Dungeon Instances] Failed staging cleanup remains reserved for review: "
+                    + cleanupFailure.getMessage());
         }
     }
 
