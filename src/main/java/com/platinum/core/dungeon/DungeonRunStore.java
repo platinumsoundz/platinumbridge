@@ -4,6 +4,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -204,9 +205,7 @@ public final class DungeonRunStore {
     }
 
     private static int integer(Map<?, ?> row, String key) throws IOException {
-        Object value = row.get(key);
-        if (!(value instanceof Number number)) throw new IOException("Invalid dungeon integer: " + key);
-        long result = number.longValue();
+        long result = number(row, key);
         if (result < Integer.MIN_VALUE || result > Integer.MAX_VALUE) throw new IOException("Dungeon integer out of range: " + key);
         return (int) result;
     }
@@ -214,7 +213,10 @@ public final class DungeonRunStore {
     private static long number(Map<?, ?> row, String key) throws IOException {
         Object value = row.get(key);
         if (!(value instanceof Number number)) throw new IOException("Invalid dungeon number: " + key);
-        return number.longValue();
+        try { return new BigDecimal(number.toString()).longValueExact(); }
+        catch (NumberFormatException | ArithmeticException invalid) {
+            throw new IOException("Dungeon number is not an exact integer: " + key, invalid);
+        }
     }
 
     private static boolean safeRegularFile(Path path) {
