@@ -6,6 +6,7 @@ The Starter Kit module grants configured items once per player, including player
 
 - One empty map (`MAP`)
 - One spyglass (`SPYGLASS`)
+- One water bottle (`POTION`)
 
 ## Configuration
 
@@ -22,13 +23,16 @@ core:
       spyglass:
         enabled: true
         material: SPYGLASS
+      water-bottle:
+        enabled: true
+        material: POTION
 ```
 
 Set `core.starter-kit.enabled` to `false` to disable all starter grants. Each item can also be enabled or disabled independently. The material can be changed to another valid Bukkit material name.
 
 ## Grant and inventory safety
 
-- Grants happen on player join, not on death or every respawn.
+- Grants happen on player join, not on death, every respawn or repeated visits to spawn.
 - The grant ledger is stored in `plugins/PlatinumBridge/starter-kit-grants.yml`.
 - Each player/item pair is tracked separately, so enabling a new item later grants only that item to existing players.
 - Items are added only when there is inventory space. The module never drops starter items on the ground or overwrites inventory slots.
