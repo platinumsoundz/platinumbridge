@@ -12,6 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -309,7 +310,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             var objectiveRun = objectives.create(run.id(), run.participants(), List.of(
                     new DungeonObjectiveTracker.Definition("wave-1", DungeonObjectiveTracker.Type.DEFEAT_ENEMIES, 3),
                     new DungeonObjectiveTracker.Definition("wave-2", DungeonObjectiveTracker.Type.DEFEAT_ENEMIES, 4),
-                    new DungeonObjectiveTracker.Definition("wave-3", DungeonObjectiveTracker.Type.DEFEAT_ENEMIES, 5)),
+                    new DungeonObjectiveTracker.Definition("wave-3", DungeonObjectiveTracker.Type.DEFEAT_ENEMIES, 5),
+                    new DungeonObjectiveTracker.Definition("boss-3", DungeonObjectiveTracker.Type.DEFEAT_BOSS, 1)),
                     System.currentTimeMillis());
             if (objectiveRun == null) return false;
         } else {
@@ -329,8 +331,10 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 return false;
             }
             Entity entity;
+            EntityType spawnType = wave == 3 && index == count - 1
+                    ? EntityType.RAVAGER : types.get((wave + index) % types.size());
             try {
-                entity = location.getWorld().spawnEntity(location, types.get((wave + index) % types.size()));
+                entity = location.getWorld().spawnEntity(location, spawnType);
             } catch (RuntimeException failure) {
                 removeEntities(spawned);
                 return false;
@@ -342,6 +346,15 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             }
             monster.getPersistentDataContainer().set(runKey, PersistentDataType.STRING, run.id());
             monster.getPersistentDataContainer().set(waveKey, PersistentDataType.INTEGER, wave);
+            if (spawnType == EntityType.RAVAGER) {
+                var maxHealth = monster.getAttribute(Attribute.MAX_HEALTH);
+                if (maxHealth != null) {
+                    maxHealth.setBaseValue(120.0D);
+                    monster.setHealth(120.0D);
+                }
+                monster.setCustomName(run.dungeonId().equals("arena") ? "Arena Champion" : "Crypt Warden");
+                monster.setCustomNameVisible(true);
+            }
             boolean encounterSaved;
             try { encounterSaved = encounters.begin(encounterId, monster, EncounterDirector.Type.DUNGEON); }
             catch (RuntimeException failure) { encounterSaved = false; }
@@ -522,7 +535,13 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             return;
         }
         long objectiveTime = System.currentTimeMillis();
-        if (!objectives.contribute(runId, "wave-" + wave, killer.getUniqueId(), 1, objectiveTime)) {
+        boolean objectiveProgress = objectives.contribute(
+                runId, "wave-" + wave, killer.getUniqueId(), 1, objectiveTime);
+        if (objectiveProgress && wave == 3 && entity.getType() == EntityType.RAVAGER) {
+            objectiveProgress = objectives.contribute(
+                    runId, "boss-3", killer.getUniqueId(), 1, objectiveTime);
+        }
+        if (!objectiveProgress) {
             runs.fail(runId, objectiveTime);
             cleanupRun(runId);
             notifyParticipants(snapshot, LEGACY_RED + "Dungeon objective progress could not be saved. The run ended without a reward.");
