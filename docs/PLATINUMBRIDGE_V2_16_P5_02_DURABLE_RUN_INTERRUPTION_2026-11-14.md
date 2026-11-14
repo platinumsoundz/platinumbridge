@@ -21,7 +21,7 @@
 - Objective progress and checkpoint markers remain in-memory; they are not restored because interrupted runs cannot resume.
 - Private invitations remain session-scoped and are not persisted.
 - Player death still fails the current run. A revival/continue mechanic and reconnect grace window are not implemented.
-- Non-leader disconnect removes that participant; leader disconnect cancels the lobby/run.
+- A non-leader disconnect preserves their participant record; on reconnect they are told to return near the leader while the session remains active. The leader disconnect still cancels the lobby/run. There is no separate reconnect grace period beyond the run's 15-minute session timeout.
 
 ## Tests and verification
 
