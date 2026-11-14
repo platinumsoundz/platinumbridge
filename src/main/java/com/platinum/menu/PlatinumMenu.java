@@ -108,7 +108,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Player player = event.getPlayer();
         if (!pendingShopSearch.remove(player.getUniqueId())) return;
         event.setCancelled(true);
-        String query = PlainTextComponentSerializer.plainText().serialize(event.message()) == null ? "" : event.getMessage().trim();
+        String query = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             if (query.isBlank() || query.equalsIgnoreCase("cancel")) {
@@ -120,11 +120,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
-    public void onFactionNameChat(AsyncPlayerChatEvent event) {
+    public void onFactionNameChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         if (!pendingFactionCreate.remove(player.getUniqueId())) return;
         event.setCancelled(true);
-        String name = event.getMessage() == null ? "" : event.getMessage().trim();
+        String name = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             if (name.equalsIgnoreCase("cancel")) {
@@ -139,12 +139,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
-    public void onSettlementNameChat(AsyncPlayerChatEvent event) {
+    public void onSettlementNameChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         String kind = pendingSettlementName.remove(player.getUniqueId());
         if (kind == null) return;
         event.setCancelled(true);
-        String name = event.getMessage() == null ? "" : event.getMessage().trim();
+        String name = PlainTextComponentSerializer.plainText().serialize(event.message()) == null ? "" : PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             if (name.equalsIgnoreCase("cancel")) {
@@ -161,12 +161,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
-    public void onSettlementTreasuryChat(AsyncPlayerChatEvent event) {
+    public void onSettlementTreasuryChat(AsyncChatEvent event) {
         Player player=event.getPlayer();
         PendingSettlementTreasury pending=pendingSettlementTreasury.remove(player.getUniqueId());
         if(pending==null)return;
         event.setCancelled(true);
-        String raw=event.getMessage()==null?"":event.getMessage().trim();
+        String raw=PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         Bukkit.getScheduler().runTask(plugin,()->{
             if(!player.isOnline())return;
             if(raw.equalsIgnoreCase("cancel")){
