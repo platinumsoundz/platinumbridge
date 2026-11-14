@@ -1638,16 +1638,17 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             inventory.setItem(16, button(Material.BOOK,
                     legacy(NamedTextColor.AQUA, "") + "Vote for Town Mayor",
                     "Choose an online town member."));
-        inventory.setItem(18, button(nation == null ? Material.BEACON : Material.BARRIER,
-                legacy(NamedTextColor.LIGHT_PURPLE, "") + (nation == null
-                        ? (town != null && town.mayor().equals(player.getUniqueId()) ? "Create a Nation" : "Nation unavailable")
-                        : "Leave Nation"),
-                nation == null ? "A town mayor can found a nation." : "Your town will leave its current nation."));
+        if (town != null && (nation == null ? town.mayor().equals(player.getUniqueId())
+                : town.mayor().equals(player.getUniqueId()))) {
+            inventory.setItem(18, button(nation == null ? Material.BEACON : Material.BARRIER,
+                    legacy(NamedTextColor.LIGHT_PURPLE, "") + (nation == null ? "Create a Nation" : "Leave Nation"),
+                    nation == null ? "A town mayor can found a nation." : "Your town will leave its current nation."));
+        }
         if (town != null && nation != null && nation.leader())
             inventory.setItem(20, button(Material.WHITE_BANNER,
                     legacy(NamedTextColor.YELLOW, "") + "Invite a Town to Nation",
                     "Invite the mayor of an independent town."));
-        else if (town != null && !nationInvites.isEmpty())
+        else if (town != null && town.mayor().equals(player.getUniqueId()) && !nationInvites.isEmpty())
             inventory.setItem(20, button(Material.LIME_DYE,
                     legacy(NamedTextColor.GREEN, "") + "Accept Nation Invite",
                     "Pending invitations: " + nationInvites.size()));
@@ -1656,7 +1657,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     legacy(NamedTextColor.GOLD, "") + (nationElection == 0L ? "Start Nation Election"
                             : nationElection > System.currentTimeMillis() ? "Nation Election Active" : "Finalize Nation Election"),
                     "Nation leadership is elected by member-town mayors."));
-            if (nationElection > 0L)
+            if (nationElection > 0L && town != null && town.mayor().equals(player.getUniqueId()))
                 inventory.setItem(24, button(Material.BOOK,
                         legacy(NamedTextColor.AQUA, "") + "Vote for Nation Leader",
                         "Choose an online mayor of a member town."));
@@ -1697,9 +1698,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openTownNationHub(player);return;
         }
         if (slot == 16 && town != null) { openCommunityPlayers(player, "town-vote"); return; }
-        if (slot == 18 && town != null) {
+        if (slot == 18 && town != null && town.mayor().equals(player.getUniqueId())) {
             if (nation != null) openSettlementLeaveConfirm(player, "nation");
-            else if (town.mayor().equals(player.getUniqueId())) {
+            else {
                 pendingSettlementName.put(player.getUniqueId(), "nation");
                 player.closeInventory();
                 player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Type a nation name (1–24 characters), or type cancel.");
@@ -1708,7 +1709,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         if (slot == 20 && town != null) {
             if (nation != null && nation.leader()) openCommunityPlayers(player, "nation-invite-town");
-            else {
+            else if (town.mayor().equals(player.getUniqueId())) {
                 var invites = service.pendingNationInvites(player.getUniqueId());
                 if (!invites.isEmpty()) {
                     boolean joined = service.acceptNationInvite(player, invites.get(0));
@@ -1727,7 +1728,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                     : legacy(NamedTextColor.YELLOW, "") + "Only the nation leader can start an election; finalization is available after voting closes.");
             openTownNationHub(player);return;
         }
-        if (slot == 24 && nation != null) { openCommunityPlayers(player, "nation-vote"); return; }
+        if (slot == 24 && town != null && town.mayor().equals(player.getUniqueId()) && nation != null) {
+            openCommunityPlayers(player, "nation-vote"); return;
+        }
     }
 
     private void openSettlementLeaveConfirm(Player player, String type) {
