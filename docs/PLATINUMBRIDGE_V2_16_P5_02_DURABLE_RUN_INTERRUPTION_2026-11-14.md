@@ -20,7 +20,7 @@
 - Restart recovery is safe interruption, not automatic resume. No mob, wave or reward is replayed after restart.
 - Objective progress and checkpoint markers remain in-memory; they are not restored because interrupted runs cannot resume.
 - Private invitations remain session-scoped and are not persisted.
-- Player death still fails the current run. A revival/continue mechanic and reconnect grace window are not implemented.
+- After a checkpoint has been reached, each participant may use one in-memory revival per run. Respawn is redirected to a newly checked safe, already-loaded location near the expedition group; a missing/unsafe location fails the run without a reward. Death before the first checkpoint or a second death still fails the run. This is not a durable continue mechanic.
 - A non-leader disconnect preserves their participant record; on reconnect they are told to return near the leader while the session remains active. The leader disconnect still cancels the lobby/run. There is no separate reconnect grace period beyond the run's 15-minute session timeout.
 
 ## Tests and verification
