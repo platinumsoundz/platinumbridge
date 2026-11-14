@@ -23,9 +23,9 @@ class CapabilityPermissionCoverageTest {
 
         try (InputStream input = getClass().getClassLoader().getResourceAsStream("plugin.yml")) {
             assertNotNull(input, "plugin.yml must be available as a test resource");
-            YamlConfiguration descriptor = YamlConfiguration.loadConfiguration(
-                    new InputStreamReader(input, StandardCharsets.UTF_8));
+            YamlConfiguration descriptor = new YamlConfiguration();
             descriptor.options().pathSeparator('/');
+            descriptor.load(new InputStreamReader(input, StandardCharsets.UTF_8));
             ConfigurationSection permissions = descriptor.getConfigurationSection("permissions");
             assertNotNull(permissions, "plugin.yml must declare its permission catalogue");
 
