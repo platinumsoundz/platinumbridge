@@ -47,6 +47,11 @@ public final class CommunityDiplomacyService {
         public String key() { return type.name().toLowerCase(java.util.Locale.ROOT) + "_" + id; }
     }
     public record TaxCollection(int attempted, int paid, int unpaid, int errors, String period) { }
+    public record TreasuryHistoryEntry(String transactionId, GroupRef group, UUID actor,
+                                       String action, BigDecimal amount, String status,
+                                       long createdAt, boolean receiptLookupSupported,
+                                       boolean receiptFound) { }
+    private static final int MAXIMUM_TREASURY_HISTORY = 500;
 
     private final Platinum plugin;
     private final CommunityService community;
@@ -194,8 +199,7 @@ public final class CommunityDiplomacyService {
         BigDecimal normalized=normalizeTreasuryAmount(amount);
         if(actor==null||!isSettlementGroup(group)||!exists(group)||normalized==null
                 ||!members(group).contains(actor.getUniqueId()))return null;
-        return economy.transfer(actor.getUniqueId(),treasuryAccountId(group),normalized,BigDecimal.ZERO,null,
-                TransactionId.random("settlement-deposit"),"Settlement treasury contribution "+group.key());
+        return executeTreasuryTransfer(actor,group,normalized,true);
     }
 
     /** Only the current town mayor or nation leader may withdraw treasury funds. */
@@ -204,8 +208,108 @@ public final class CommunityDiplomacyService {
         BigDecimal normalized=normalizeTreasuryAmount(amount);
         if(actor==null||!isSettlementGroup(group)||!exists(group)||normalized==null
                 ||!isLeader(actor.getUniqueId(),group))return null;
-        return economy.transfer(treasuryAccountId(group),actor.getUniqueId(),normalized,BigDecimal.ZERO,null,
-                TransactionId.random("settlement-withdraw"),"Settlement treasury withdrawal "+group.key());
+        return executeTreasuryTransfer(actor,group,normalized,false);
+    }
+
+    private EconomyTransferResult executeTreasuryTransfer(Player actor,GroupRef group,
+                                                            BigDecimal amount,boolean deposit) {
+        TransactionId transactionId=TransactionId.random(deposit?"settlement-deposit":"settlement-withdraw");
+        UUID sender=deposit?actor.getUniqueId():treasuryAccountId(group);
+        UUID recipient=deposit?treasuryAccountId(group):actor.getUniqueId();
+        String action=deposit?"DEPOSIT":"WITHDRAW";
+        String root="treasury-history."+group.key()+"."+transactionId.value();
+        YamlConfiguration intent=copy();
+        intent.set(root+".transaction-id",transactionId.toString());
+        intent.set(root+".group",group.key());
+        intent.set(root+".actor",actor.getUniqueId().toString());
+        intent.set(root+".action",action);
+        intent.set(root+".amount",amount.toPlainString());
+        intent.set(root+".sender",sender.toString());
+        intent.set(root+".recipient",recipient.toString());
+        intent.set(root+".status","PREPARED");
+        intent.set(root+".created-at",System.currentTimeMillis());
+        if(!save(intent,actor,"community.treasury.intent",transactionId.toString()))return null;
+        EconomyTransferResult result;
+        String status;
+        try {
+            result=economy.transfer(sender,recipient,amount,BigDecimal.ZERO,null,transactionId,
+                    "Settlement treasury "+action.toLowerCase(java.util.Locale.ROOT)+" "+group.key());
+            status=result.successful()||result.status()==EconomyTransferResult.Status.DUPLICATE_TRANSACTION
+                    ?"COMMITTED"
+                    :result.status()==EconomyTransferResult.Status.INSUFFICIENT_FUNDS
+                    ||result.status()==EconomyTransferResult.Status.INVALID_AMOUNT
+                    ||result.status()==EconomyTransferResult.Status.INVALID_ACCOUNT
+                    ?"FAILED":"REVIEW_REQUIRED";
+        } catch(RuntimeException failure) {
+            plugin.getLogger().severe("Settlement treasury transfer outcome is ambiguous for "
+                    +transactionId+": "+failure.getMessage());
+            result=null;
+            status="REVIEW_REQUIRED";
+        }
+        YamlConfiguration completed=copy();
+        completed.set(root+".status",status);
+        completed.set(root+".updated-at",System.currentTimeMillis());
+        if(!save(completed,actor,"community.treasury."+action.toLowerCase(java.util.Locale.ROOT),transactionId.toString()))
+            plugin.getLogger().severe("Settlement treasury transfer receipt could not be written to the history ledger for "
+                    +transactionId+"; PREPARED intent remains for staff reconciliation.");
+        trimTreasuryHistory(group);
+        return result;
+    }
+
+    private void trimTreasuryHistory(GroupRef group) {
+        YamlConfiguration yaml=copy();
+        String root="treasury-history."+group.key();
+        ConfigurationSection history=yaml.getConfigurationSection(root);
+        if(history==null)return;
+        List<String> keys=new ArrayList<>(history.getKeys(false));
+        if(keys.size()<=MAXIMUM_TREASURY_HISTORY)return;
+        keys.sort(Comparator.comparingLong(key->yaml.getLong(root+"."+key+".created-at",0L)));
+        int remove=keys.size()-MAXIMUM_TREASURY_HISTORY;
+        for(int i=0;i<remove;i++) {
+            String key=keys.get(i);
+            String status=yaml.getString(root+"."+key+".status","");
+            if("PREPARED".equals(status)||"REVIEW_REQUIRED".equals(status))continue;
+            yaml.set(root+"."+key,null);
+        }
+        save(yaml,null,"community.treasury.history.trim",group.key());
+    }
+
+    /** Current group members may inspect recent treasury movements and exact provider receipts. */
+    public synchronized List<TreasuryHistoryEntry> treasuryHistory(UUID requester,GroupRef group) {
+        if(requester==null||!isSettlementGroup(group)||!exists(group)
+                ||!members(group).contains(requester))return List.of();
+        YamlConfiguration yaml=load();
+        String root="treasury-history."+group.key();
+        ConfigurationSection history=yaml.getConfigurationSection(root);
+        if(history==null)return List.of();
+        boolean supported;
+        try{supported=economy.supportsDurableTransferReceipts();}
+        catch(RuntimeException unavailable){supported=false;}
+        List<TreasuryHistoryEntry> result=new ArrayList<>();
+        for(String key:history.getKeys(false)){
+            String entryRoot=root+"."+key;
+            try{
+                String transactionRaw=yaml.getString(entryRoot+".transaction-id","");
+                TransactionId transactionId=TransactionId.parse(transactionRaw);
+                UUID actor=UUID.fromString(yaml.getString(entryRoot+".actor",""));
+                UUID sender=UUID.fromString(yaml.getString(entryRoot+".sender",""));
+                UUID recipient=UUID.fromString(yaml.getString(entryRoot+".recipient",""));
+                BigDecimal amount=new BigDecimal(yaml.getString(entryRoot+".amount",""));
+                boolean receipt=false;
+                if(supported)try{
+                    receipt=economy.hasProcessedTransfer(sender,recipient,amount,BigDecimal.ZERO,
+                            null,transactionId);
+                }catch(RuntimeException ignored){supported=false;}
+                result.add(new TreasuryHistoryEntry(transactionRaw,group,actor,
+                        yaml.getString(entryRoot+".action","UNKNOWN"),amount,
+                        yaml.getString(entryRoot+".status","REVIEW_REQUIRED"),
+                        yaml.getLong(entryRoot+".created-at",0L),supported,receipt));
+            }catch(RuntimeException corrupt){
+                plugin.getLogger().severe("Invalid settlement treasury history entry "+key+"; entry hidden.");
+            }
+        }
+        result.sort(Comparator.comparingLong(TreasuryHistoryEntry::createdAt).reversed());
+        return result.stream().limit(20).toList();
     }
 
     public synchronized boolean canDepositTreasury(UUID playerId, GroupRef group) {
