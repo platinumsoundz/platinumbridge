@@ -51,7 +51,7 @@ import java.util.UUID;
 
 /** Chunk-sized player property claims, trusted builders and persistent home points. */
 public final class PropertyService implements Listener {
-    public record Claim(String key,UUID owner,UUID guildId,String world,int chunkX,int chunkZ,
+    public record Claim(String key,UUID owner,UUID guildId,UUID factionId,String world,int chunkX,int chunkZ,
                         List<UUID> members,String name,boolean unavailable) { }
     private static final UUID UNAVAILABLE_OWNER = new UUID(0L, 0L);
     private final Platinum plugin;
@@ -96,7 +96,13 @@ public final class PropertyService implements Listener {
             if(data.contains(path+".guild-id")&&guildRaw==null)
                 return unavailableClaim(claimKey,location,chunkX,chunkZ);
             UUID guildId=guildRaw==null?null:UUID.fromString(guildRaw);
-            return new Claim(claimKey,owner,guildId,storedWorld,chunkX,chunkZ,List.copyOf(members),
+            String factionRaw=data.getString(path+".faction-id");
+            if(data.contains(path+".faction-id")&&factionRaw==null)
+                return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            UUID factionId=factionRaw==null?null:UUID.fromString(factionRaw);
+            if(factionId!=null&&guildId!=null)
+                return unavailableClaim(claimKey,location,chunkX,chunkZ);
+            return new Claim(claimKey,owner,guildId,factionId,storedWorld,chunkX,chunkZ,List.copyOf(members),
                     data.getString(path+".name","Player Property"),false);
         }catch(IllegalArgumentException corrupt){
             plugin.getLogger().severe("Property claim data is invalid for "+claimKey+"; the affected chunk is protected until repaired.");
@@ -104,7 +110,7 @@ public final class PropertyService implements Listener {
         }
     }
     private Claim unavailableClaim(String claimKey,Location location,int chunkX,int chunkZ){
-        return new Claim(claimKey,UNAVAILABLE_OWNER,null,location.getWorld().getName(),
+        return new Claim(claimKey,UNAVAILABLE_OWNER,null,null,location.getWorld().getName(),
                 chunkX,chunkZ,List.of(),"Property data unavailable",true);
     }
     /** Storage or record corruption must never be interpreted as unclaimed land. */
@@ -148,8 +154,52 @@ public final class PropertyService implements Listener {
         y.set(path+".public-visit",false);y.set(path+".created-at",System.currentTimeMillis());
         boolean saved=save(y,actor,"property.claim",key);if(saved)achievement(actor,"property_owner");return saved;
     }
+    /** Claims the current unclaimed chunk for the actor's faction using the existing property protection store. */
+    public synchronized boolean claimFactionTerritory(Player actor){
+        if(actor==null||!featureEnabled("properties.core"))return false;
+        var faction=plugin.getCommunityModule().factions().factionInfo(actor.getUniqueId());
+        if(faction==null||!com.platinum.core.community.GuildRoleRules.canInvite(faction.role())
+                ||current(actor)!=null)return false;
+        World world=actor.getWorld();int cx=actor.getLocation().getBlockX()>>4,cz=actor.getLocation().getBlockZ()>>4;
+        if(plugin.getConfig().getBoolean("core.modules.spawn-village.enabled",true)
+                &&plugin.getConfig().getBoolean("core.spawn-village.enabled",true)){
+            try { var spawn=plugin.getSpawnVillageModule().service().bounds();
+                if(spawn!=null&&spawn.intersectsChunk(world,cx,cz))return false;
+            } catch(RuntimeException unavailable) { return false; }
+        }
+        YamlConfiguration y=copy();
+        String claimKey=key(world,cx,cz),path="claims."+claimKey;
+        if(y.contains(path))return false;
+        ConfigurationSection claims=y.getConfigurationSection("claims");
+        int owned=0;
+        if(claims!=null)for(String id:claims.getKeys(false))
+            if(faction.id().toString().equals(y.getString("claims."+id+".faction-id")))owned++;
+        int maximum=Math.max(1,Math.min(1000,plugin.getConfig().getInt("core.factions.maximum-territory-claims",20)));
+        if(owned>=maximum)return false;
+        y.set(path+".owner",actor.getUniqueId().toString());
+        y.set(path+".world",world.getName());y.set(path+".chunk-x",cx);y.set(path+".chunk-z",cz);
+        y.set(path+".name",faction.name()+" Territory");y.set(path+".members",List.of());
+        y.set(path+".faction-id",faction.id().toString());y.set(path+".public-visit",false);
+        y.set(path+".created-at",System.currentTimeMillis());
+        return save(y,actor,"property.faction.territory.claim",claimKey);
+    }
+
+    public synchronized boolean hasFactionTerritory(UUID factionId){
+        if(factionId==null)return false;
+        ConfigurationSection claims=load().getConfigurationSection("claims");
+        if(claims==null)return false;
+        for(String id:claims.getKeys(false))
+            if(factionId.toString().equals(load().getString("claims."+id+".faction-id")))return true;
+        return false;
+    }
+
     public synchronized boolean unclaim(Player actor){
-        Claim claim=current(actor);if(claim==null||!claim.owner().equals(actor.getUniqueId()))return false;
+        Claim claim=current(actor);if(claim==null)return false;
+        if(claim.factionId()!=null){
+            var faction=plugin.getCommunityModule().factions().factionInfo(actor.getUniqueId());
+            if(faction==null||!faction.id().equals(claim.factionId())
+                    ||!com.platinum.core.community.GuildRoleRules.canInvite(faction.role()))return false;
+        }else if(!claim.owner().equals(actor.getUniqueId()))return false;
         // Do not orphan persistent furniture displays outside the protection boundary.
         var chunk=actor.getWorld().getChunkAt(claim.chunkX(),claim.chunkZ());
         for(org.bukkit.entity.Entity entity:chunk.getEntities()){
@@ -451,6 +501,14 @@ public final class PropertyService implements Listener {
 
     private boolean canBuild(Claim claim,UUID player){
         if(claim==null||player==null)return false;
+        if(claim.factionId()!=null){
+            try {
+                boolean member=plugin.getCommunityModule().factions().isMember(claim.factionId(),player);
+                return ClaimProtectionRules.mayBuild(!claim.unavailable(),member);
+            } catch(RuntimeException unavailable) {
+                return false;
+            }
+        }
         boolean trusted=claim.owner().equals(player)||claim.members().contains(player);
         if(!trusted&&claim.guildId()!=null)try{
             var community=plugin.getCommunityModule().service();
