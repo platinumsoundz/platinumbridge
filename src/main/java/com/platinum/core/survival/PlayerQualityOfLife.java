@@ -150,24 +150,27 @@ public final class PlayerQualityOfLife implements Listener {
                 player.sendMessage("§6✦ Level Up! §eYou reached Platinum level " + level + "§6.");
                 player.sendMessage("§7Your progression has improved. Use §f/vitals §7to check your current status.");
             }
-            warn(player, "health", player.getHealth() / Math.max(1.0D, player.getAttribute(
-                    org.bukkit.attribute.Attribute.MAX_HEALTH) == null ? 20.0D
-                    : player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue()) * 100.0D,
-                    "Your health is critically low. Find safety and recover.");
-            warn(player, "hunger", player.getFoodLevel() * 5.0D,
-                    "Your hunger is low. Find something to eat.");
+            List<String> warnings = new java.util.ArrayList<>();
+            double maxHealth = player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH) == null
+                    ? 20.0D : player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
+            if (shouldWarn(player, "health", player.getHealth() / Math.max(1.0D, maxHealth) * 100.0D))
+                warnings.add("Health critical");
+            if (shouldWarn(player, "hunger", player.getFoodLevel() * 5.0D))
+                warnings.add("Hunger low");
             try {
                 var survival = plugin.getSurvivalModule();
-                if (survival.isFeatureEnabled("thirst")) {
-                    warn(player, "thirst", profile.statistic("survival.thirst"),
-                            "You are dehydrated. Find safe drinking water.");
-                }
-                if (survival.isFeatureEnabled("stamina")) {
-                    warn(player, "stamina", profile.statistic("survival.stamina"),
-                            "Your stamina is running low. Slow down and recover.");
-                }
+                if (survival.isFeatureEnabled("thirst")
+                        && shouldWarn(player, "thirst", profile.statistic("survival.thirst")))
+                    warnings.add("Thirst low");
+                if (survival.isFeatureEnabled("stamina")
+                        && shouldWarn(player, "stamina", profile.statistic("survival.stamina")))
+                    warnings.add("Stamina low");
             } catch (RuntimeException unavailable) {
                 // A failed optional survival module must not stop the other player notices.
+            }
+            if (!warnings.isEmpty()) {
+                player.sendActionBar(Component.text("⚠ " + String.join(" • ", warnings)
+                        + " — check /vitals"));
             }
             boolean safe = inSafeZone(player.getLocation());
             Boolean wasSafe = safeZoneState.put(player.getUniqueId(), safe);
@@ -179,14 +182,14 @@ public final class PlayerQualityOfLife implements Listener {
         }
     }
 
-    private void warn(Player player, String key, double value, String message) {
-        if (!Double.isFinite(value) || value > 20.0D) return;
+    private boolean shouldWarn(Player player, String key, double value) {
+        if (!Double.isFinite(value) || value > 20.0D) return false;
         long now = System.currentTimeMillis();
         Map<String, Long> times = warningTimes.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>());
         long last = times.getOrDefault(key, 0L);
-        if (now - last < WARNING_COOLDOWN_MS) return;
+        if (now - last < WARNING_COOLDOWN_MS) return false;
         times.put(key, now);
-        player.sendActionBar(Component.text("⚠ " + message));
+        return true;
     }
 
     private boolean inSafeZone(Location location) {
