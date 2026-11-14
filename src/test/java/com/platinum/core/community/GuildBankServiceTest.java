@@ -15,6 +15,11 @@ class GuildBankServiceTest {
             Method method = GuildBankService.class.getDeclaredMethod("transactionId",
                     UUID.class, UUID.class, String.class, BigDecimal.class, long.class);
             return (String) method.invoke(null, member, guild, action, amount, now);
+        } catch (java.lang.reflect.InvocationTargetException failure) {
+            Throwable cause = failure.getCause();
+            if (cause instanceof RuntimeException runtime) throw runtime;
+            if (cause instanceof Error error) throw error;
+            throw new AssertionError("Legacy transaction identity failed", cause);
         } catch (ReflectiveOperationException failure) {
             throw new AssertionError("Legacy transaction identity contract changed", failure);
         }
