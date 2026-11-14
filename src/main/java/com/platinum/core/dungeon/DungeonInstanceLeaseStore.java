@@ -120,13 +120,12 @@ public final class DungeonInstanceLeaseStore {
 
     private static List<DungeonInstanceLeaseRules.Lease> orphanUnreleased(
             List<DungeonInstanceLeaseRules.Lease> leases) {
-        return leases.stream().map(lease -> {
-            if (lease.state() == DungeonInstanceLeaseRules.State.RELEASING
-                    || lease.state() == DungeonInstanceLeaseRules.State.ORPHANED) return lease;
-            return new DungeonInstanceLeaseRules.Lease(lease.leaseId(), lease.runId(),
-                    lease.templateId(), lease.worldName(), lease.capacity(), lease.createdAt(),
-                    lease.expiresAt(), DungeonInstanceLeaseRules.State.ORPHANED);
-        }).toList();
+        // Even RELEASING is not proof that the world folder was removed before
+        // the process stopped. Every persisted lease must be reconciled after restart.
+        return leases.stream().map(lease -> new DungeonInstanceLeaseRules.Lease(
+                lease.leaseId(), lease.runId(), lease.templateId(), lease.worldName(),
+                lease.capacity(), lease.createdAt(), lease.expiresAt(),
+                DungeonInstanceLeaseRules.State.ORPHANED)).toList();
     }
 
     private static List<DungeonInstanceLeaseRules.Lease> decode(Path source, Set<String> approvedTemplates)
