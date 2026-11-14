@@ -3271,8 +3271,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     for (var evidence : entries) {
                         var entry = evidence.entry();
                         String debit = !evidence.receiptLookupSupported() ? "UNSUPPORTED"
+                                : !evidence.receiptLookupCompleted() ? "LOOKUP FAILED"
                                 : evidence.debitReceiptFound() ? "FOUND" : "NOT FOUND";
                         String refund = !evidence.receiptLookupSupported() ? "UNSUPPORTED"
+                                : !evidence.receiptLookupCompleted() ? "LOOKUP FAILED"
                                 : evidence.refundReceiptFound() ? "FOUND" : "NOT FOUND";
                         sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.transactionId()
                                 + " • player=" + entry.playerId() + " • upgrade=" + entry.upgradeId()
@@ -3298,6 +3300,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     for (var evidence : entries) {
                         var entry = evidence.request();
                         String receipt = !evidence.receiptLookupSupported() ? "UNSUPPORTED"
+                                : !evidence.receiptLookupCompleted() ? "LOOKUP FAILED"
                                 : evidence.transferReceiptFound() ? "FOUND" : "NOT FOUND";
                         sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.requestId()
                                 + " • member=" + entry.memberId() + " • guild=" + entry.guildId()
