@@ -419,6 +419,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case DEVELOPER_CENTRE -> handleDeveloperCentreClick(player, slot);
             case REPORTS -> handleReportsClick(player, holder.pageIndex, holder.payload, slot);
             case MODERATION_HISTORY -> handleModerationHistoryClick(player, holder.pageIndex, slot);
+            case BLOCK_HISTORY -> handleBlockHistoryClick(player, holder.pageIndex, slot);
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
             case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
             case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
@@ -2467,6 +2468,38 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         openCommunity(owner);
     }
 
+    private void openBlockHistory(Player player, int page) {
+        if (!moduleEnabled("community")) { openCommunity(player); return; }
+        var service = plugin.getCommunityModule().service();
+        int total = service.blockHistoryCount(player.getUniqueId());
+        int pageCount = Math.max(1, (total + 35) / 36);
+        int safePage = Math.max(0, Math.min(page, pageCount - 1));
+        var entries = service.blockHistory(player.getUniqueId(), safePage * 36, 36);
+        Inventory inventory = createInventory(MenuPage.BLOCK_HISTORY, safePage,
+                legacy(NamedTextColor.DARK_AQUA, "") + "Your Block History • " + (safePage + 1) + "/" + pageCount, 54);
+        for (int index = 0; index < entries.size(); index++) {
+            var entry = entries.get(index);
+            inventory.setItem(9 + index, button(
+                    "BLOCK".equals(entry.action()) ? Material.BARRIER : Material.SHIELD,
+                    legacy("BLOCK".equals(entry.action()) ? NamedTextColor.RED : NamedTextColor.GREEN, "")
+                            + entry.action() + " • " + offlineName(entry.target().toString()),
+                    "Recorded: " + java.time.Instant.ofEpochMilli(entry.createdAt()),
+                    "This history is visible only to your account."));
+        }
+        if (entries.isEmpty()) inventory.setItem(22, button(Material.BOOK,
+                legacy(NamedTextColor.GRAY, "") + "No Block History Yet"));
+        if (safePage > 0) inventory.setItem(48, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Previous Page"));
+        inventory.setItem(49, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        if (safePage + 1 < pageCount) inventory.setItem(50, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Next Page"));
+        player.openInventory(inventory);
+    }
+
+    private void handleBlockHistoryClick(Player player, int page, int slot) {
+        if (slot == 49) { openCommunityPlayers(player, "unblock"); return; }
+        if (slot == 48) { openBlockHistory(player, page - 1); return; }
+        if (slot == 50) { openBlockHistory(player, page + 1); }
+    }
+
     private void openCommunityPlayers(Player player,String action){
         List<UUID> choices=new ArrayList<>();
         if("friends".equals(action))choices.addAll(plugin.getCommunityModule().service().friends(player.getUniqueId()));
@@ -2521,6 +2554,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "visit".equals(action)?legacy(NamedTextColor.GREEN, "")+"Public Properties":
                         "moderate".equals(action)?legacy(NamedTextColor.DARK_RED, "")+"Choose Player to Moderate":
                         "teleport".equals(action)?legacy(NamedTextColor.GREEN, "")+"Request a Teleport":legacy(NamedTextColor.DARK_AQUA, "")+"Choose an Online Player",54,payload);
+        if ("unblock".equals(action)) {
+            int historyCount = plugin.getCommunityModule().service().blockHistoryCount(player.getUniqueId());
+            inventory.setItem(4, button(Material.BOOK, legacy(NamedTextColor.AQUA, "") + "Block History • " + historyCount,
+                    "Review your recent block and unblock actions.",
+                    "History is private to your account."));
+        }
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
             inventory.setItem(9+i,button(("block".equals(action)||"unblock".equals(action))?Material.BARRIER:
@@ -2545,6 +2584,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         String[] parts=payload==null?new String[0]:payload.split("\\|",2);
         if(parts.length==0)return;String action=parts[0];
         if(slot==49){if("trust".equals(action)||"untrust".equals(action)||"visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
+        if ("unblock".equals(action) && slot == 4) { openBlockHistory(player, 0); return; }
         int index=slot-9;if(index<0||index>=36||parts.length<2)return;
         List<UUID> choices=new ArrayList<>();
         if(!parts[1].isBlank())for(String value:parts[1].split(","))try{choices.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
@@ -5505,7 +5545,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, COMMUNITY_GROUPS, TREASURY_HISTORY, FACTION_LEAVE_CONFIRM, TOWN_NATION_HUB, SETTLEMENT_LEAVE_CONFIRM, DIPLOMACY_HUB, DIPLOMACY_ACTIONS, DIPLOMACY_TARGETS, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, BLOCK_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
