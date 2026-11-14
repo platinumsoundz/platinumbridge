@@ -81,6 +81,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private final NamespacedKey menuItemKey;
     private final NamespacedKey menuItemValue;
     private final java.util.Set<UUID> pendingShopSearch = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.Set<UUID> pendingFactionCreate = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public PlatinumMenu(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -115,8 +116,28 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     }
 
     @EventHandler
+    public void onFactionNameChat(AsyncPlayerChatEvent event) {
+        Player player = event.getPlayer();
+        if (!pendingFactionCreate.remove(player.getUniqueId())) return;
+        event.setCancelled(true);
+        String name = event.getMessage() == null ? "" : event.getMessage().trim();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            if (name.equalsIgnoreCase("cancel")) {
+                player.sendMessage(legacy(NamedTextColor.YELLOW, "") + "Faction creation cancelled.");
+            } else if (plugin.getCommunityModule().factions().create(player, name)) {
+                player.sendMessage(legacy(NamedTextColor.GREEN, "") + "Faction created.");
+            } else {
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "Faction could not be created. Check the name and make sure you are not already in a faction.");
+            }
+            openCommunityGroups(player);
+        });
+    }
+
+    @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         pendingShopSearch.remove(event.getPlayer().getUniqueId());
+        pendingFactionCreate.remove(event.getPlayer().getUniqueId());
         upgradeLegacyMenuItems(event.getPlayer());
         giveAccessItem(event.getPlayer());
     }
@@ -327,6 +348,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case REPORTS -> handleReportsClick(player, holder.pageIndex, holder.payload, slot);
             case MODERATION_HISTORY -> handleModerationHistoryClick(player, holder.pageIndex, slot);
             case GUILD_CHALLENGES -> { if(slot==49)openCommunity(player); }
+            case COMMUNITY_GROUPS -> handleCommunityGroupsClick(player, slot);
+            case FACTION_LEAVE_CONFIRM -> handleFactionLeaveConfirm(player, slot);
             case GUILD_BANK -> handleGuildBankClick(player, slot);
             case GUILD_TRANSFER_CONFIRM -> handleGuildLeadershipTransferConfirmClick(player, holder.payload, slot);
             case GUILD_BANK_CONFIRM -> handleGuildBankConfirmClick(player, holder.payload, slot);
@@ -1398,10 +1421,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
                 "Click to create/leave; use the player list to invite."));
         var guildInfo=service.guildInfo(player.getUniqueId());
-        if(guildInfo!=null)inventory.setItem(0,button(Material.CHEST,
-                legacy(NamedTextColor.GOLD, "")+"Guild Storage",
-                "Shared 54-slot item storage for all guild members.",
-                "Changes are saved when you close the storage."));
+        inventory.setItem(0,button(Material.CHEST,
+                legacy(NamedTextColor.GOLD, "")+"Groups & Territory",
+                "Open guild storage, faction membership and territory controls."));
         if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(1,button(
                 Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Transfer Guild Leadership",
                 "Choose an online guild member to become the new owner.",
@@ -1435,6 +1457,125 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,legacy(NamedTextColor.GOLD, "")+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
         inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
+    private void openCommunityGroups(Player player) {
+        var community = plugin.getCommunityModule().service();
+        var guild = community.guildInfo(player.getUniqueId());
+        var factions = plugin.getCommunityModule().factions();
+        var faction = factions.factionInfo(player.getUniqueId());
+        var invites = factions.pendingInvites(player.getUniqueId());
+        Inventory inventory = createInventory(MenuPage.COMMUNITY_GROUPS, 0,
+                legacy(NamedTextColor.DARK_AQUA, "") + "Guilds, Factions & Territory", 27);
+        inventory.setItem(4, button(Material.BOOK,
+                legacy(NamedTextColor.GOLD, "") + "Community Groups",
+                guild == null ? "Guild: not joined" : "Guild: " + guild.name() + " • Level " + guild.level(),
+                faction == null ? "Faction: not joined" : "Faction: " + faction.name() + " • " + faction.role(),
+                "Guilds, factions and territory use separate membership records."));
+        inventory.setItem(10, button(guild == null ? Material.GRAY_STAINED_GLASS_PANE : Material.CHEST,
+                legacy(guild == null ? NamedTextColor.GRAY : NamedTextColor.GOLD, "") + "Guild Storage",
+                guild == null ? "Join a guild to access its shared item storage."
+                        : "Shared 54-slot storage for all guild members."));
+        inventory.setItem(12, button(faction == null ? Material.WHITE_BANNER : Material.SHIELD,
+                legacy(NamedTextColor.AQUA, "") + (faction == null
+                        ? (invites.isEmpty() ? "Create a Faction" : "Accept Faction Invite")
+                        : "Faction: " + faction.name()),
+                faction == null ? (invites.isEmpty() ? "Create a new faction." : "Pending invitations: " + invites.size())
+                        : "Leader: " + Bukkit.getOfflinePlayer(faction.owner()).getName(),
+                faction == null ? "A player can belong to one faction."
+                        : "Members: " + faction.memberCount() + " • Rank: " + faction.role()));
+        if (faction != null) {
+            inventory.setItem(14, button(Material.MAP,
+                    legacy(NamedTextColor.GREEN, "") + "Faction Territory",
+                    "Claim the current unclaimed chunk for your faction.",
+                    "Owner/officer can unclaim faction territory.",
+                    "Uses existing property protection."));
+            inventory.setItem(16, button(Material.PLAYER_HEAD,
+                    legacy(NamedTextColor.YELLOW, "") + "Invite to Faction",
+                    "Invite an online player who is not already in a faction.",
+                    "Faction owner/officers can invite."));
+            inventory.setItem(18, button(Material.BARRIER,
+                    legacy(NamedTextColor.RED, "") + "Leave Faction",
+                    "Leadership passes to an officer or member.",
+                    "A faction with territory cannot be disbanded."));
+        }
+        inventory.setItem(26, button(Material.ARROW, legacy(NamedTextColor.YELLOW, "") + "Back"));
+        player.openInventory(inventory);
+    }
+
+    private void handleCommunityGroupsClick(Player player, int slot) {
+        if (slot == 26) { openCommunity(player); return; }
+        if (slot == 10) {
+            if (plugin.getCommunityModule().service().guildInfo(player.getUniqueId()) != null) openGuildStorage(player);
+            else player.sendMessage(legacy(NamedTextColor.GRAY, "") + "You must join a guild first.");
+            return;
+        }
+        var factions = plugin.getCommunityModule().factions();
+        var faction = factions.factionInfo(player.getUniqueId());
+        if (slot == 12) {
+            if (faction != null) {
+                openFactionLeaveConfirm(player);
+            } else {
+                var invites = factions.pendingInvites(player.getUniqueId());
+                if (!invites.isEmpty()) {
+                    boolean joined = factions.acceptInvite(player, invites.get(0));
+                    player.sendMessage(joined ? legacy(NamedTextColor.GREEN, "") + "You joined the faction."
+                            : legacy(NamedTextColor.RED, "") + "That faction invitation could not be accepted.");
+                    openCommunityGroups(player);
+                } else {
+                    pendingFactionCreate.add(player.getUniqueId());
+                    player.closeInventory();
+                    player.sendMessage(legacy(NamedTextColor.YELLOW, "")
+                            + "Type a faction name (1–24 characters), or type cancel.");
+                }
+            }
+            return;
+        }
+        if (faction == null) {
+            player.sendMessage(legacy(NamedTextColor.RED, "") + "Join or create a faction first.");
+            return;
+        }
+        if (slot == 14) {
+            var property = plugin.getPropertyModule().service();
+            var claim = property.current(player);
+            boolean changed;
+            if (claim == null) changed = property.claimFactionTerritory(player);
+            else if (faction.id().equals(claim.factionId())) changed = property.unclaim(player);
+            else changed = false;
+            player.sendMessage(changed ? legacy(NamedTextColor.GREEN, "") + "Faction territory updated."
+                    : legacy(NamedTextColor.RED, "") + "This chunk cannot be claimed or unclaimed by your faction.");
+            openCommunityGroups(player);
+            return;
+        }
+        if (slot == 16) {
+            if (com.platinum.core.community.GuildRoleRules.canInvite(faction.role()))
+                openCommunityPlayers(player, "faction-invite");
+            else player.sendMessage(legacy(NamedTextColor.RED, "") + "Only faction owners and officers can invite members.");
+            return;
+        }
+        if (slot == 18) openFactionLeaveConfirm(player);
+    }
+
+    private void openFactionLeaveConfirm(Player player) {
+        var faction = plugin.getCommunityModule().factions().factionInfo(player.getUniqueId());
+        if (faction == null) { openCommunityGroups(player); return; }
+        Inventory inventory = createInventory(MenuPage.FACTION_LEAVE_CONFIRM, 0,
+                legacy(NamedTextColor.RED, "") + "Leave " + faction.name() + "?", 27);
+        inventory.setItem(4, button(Material.BARRIER, legacy(NamedTextColor.GOLD, "") + "Confirm leaving",
+                "Leadership will pass to an officer or another member.",
+                "The final member cannot leave while faction territory remains."));
+        inventory.setItem(20, button(Material.RED_CONCRETE, legacy(NamedTextColor.RED, "") + "Confirm Leave"));
+        inventory.setItem(24, button(Material.LIME_CONCRETE, legacy(NamedTextColor.GREEN, "") + "Cancel"));
+        player.openInventory(inventory);
+    }
+
+    private void handleFactionLeaveConfirm(Player player, int slot) {
+        if (slot == 20) {
+            boolean left = plugin.getCommunityModule().factions().leave(player);
+            player.sendMessage(left ? legacy(NamedTextColor.YELLOW, "") + "You left the faction."
+                    : legacy(NamedTextColor.RED, "") + "You could not leave. Remove faction territory first if you are the final member.");
+        }
+        if (slot == 20 || slot == 24 || slot == 26) openCommunityGroups(player);
+    }
+
     private void openGuildStorage(Player player) {
         if(!moduleEnabled("community")||!plugin.getConfig().getBoolean("core.community.enabled",true)){
             unavailable(player,"Guild storage is unavailable.");return;
@@ -1620,7 +1761,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openCommunityCategory(player);return;}
-        if(slot==0){if(service.guildInfo(player.getUniqueId())!=null)openGuildStorage(player);return;}
+        if(slot==0){openCommunityGroups(player);return;}
         if(slot==1){var guildInfo=service.guildInfo(player.getUniqueId());if(guildInfo!=null&&"owner".equals(guildInfo.role()))openCommunityPlayers(player,"guild-transfer");return;}
         if(slot==3){service.toggleGuildChat(player);openCommunity(player);return;}
         if(slot==4){service.togglePartyChat(player);openCommunity(player);return;}
@@ -1741,6 +1882,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("party-officer".equals(action)||"party-transfer".equals(action)){choices.addAll(plugin.getCommunityModule().service().partyMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("guild-transfer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
+        else if("faction-invite".equals(action)){for(Player online:Bukkit.getOnlinePlayers())
+            if(!online.getUniqueId().equals(player.getUniqueId())
+                    &&plugin.getCommunityModule().factions().factionInfo(online.getUniqueId())==null)choices.add(online.getUniqueId());}
         else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
         else if("moderate".equals(action)){var service=plugin.getCommunityModule().service();for(Player online:Bukkit.getOnlinePlayers())if(service.eligibleModerationTarget(player,online))choices.add(online.getUniqueId());}
         else if("teleport".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId()))choices.add(online.getUniqueId());}
@@ -1759,6 +1903,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "party-officer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Party Members • Officer Ranks":
                         "party-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Party Owner":
                         "guild-transfer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Choose New Guild Owner":
+                        "faction-invite".equals(action)?legacy(NamedTextColor.GOLD, "")+"Invite to Faction":
                         "visit".equals(action)?legacy(NamedTextColor.GREEN, "")+"Public Properties":
                         "moderate".equals(action)?legacy(NamedTextColor.DARK_RED, "")+"Choose Player to Moderate":
                         "teleport".equals(action)?legacy(NamedTextColor.GREEN, "")+"Request a Teleport":legacy(NamedTextColor.DARK_AQUA, "")+"Choose an Online Player",54,payload);
@@ -1809,6 +1954,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(target==null){player.sendMessage(legacy(NamedTextColor.RED, "")+"That player is no longer online. Refresh the list and try again.");if("visit".equals(action))openProperty(player,0);else openCommunity(player);return;}
         if("moderate".equals(action)){openModerationActions(player,target);return;}
         if("guild-transfer".equals(action)){openGuildLeadershipTransferConfirm(player,targetId);return;}
+        if("faction-invite".equals(action)){
+            boolean invited=plugin.getCommunityModule().factions().invite(player,targetId);
+            player.sendMessage(invited?legacy(NamedTextColor.GREEN, "")+"Faction invitation sent."
+                    :legacy(NamedTextColor.RED, "")+"Faction invitation could not be sent.");
+            openCommunityGroups(player);return;
+        }
         boolean success=switch(action){
             case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
             case "block"->plugin.getCommunityModule().service().blockUser(player,targetId);
@@ -4714,7 +4865,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 LegacyComponentSerializer.legacySection().deserialize(value));
     }
 
-    private enum MenuPage { MAIN, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
+    private enum MenuPage { MAIN, COMMUNITY_GROUPS, FACTION_LEAVE_CONFIRM, PLAYER_HUB, EMERGENCY_RESPAWN_CONFIRM, GUILD_TRANSFER_CONFIRM, PROGRESSION_HUB, WORLD_HUB, COMMUNITY_HUB, ECONOMY_HUB, UTILITIES_HUB, DEVELOPER_HUB, ATLAS, HUD_SETTINGS, MOVEMENT, RPG_SYSTEMS, RPG_SYSTEMS_MOBS, RPG_SYSTEMS_ADVANCED, RPG_SYSTEMS_WORLD, RPG_SYSTEMS_HUD, RPG_SYSTEMS_SURVIVAL, RPG_SYSTEMS_COMBAT, HANDBOOK, QUESTS, ACHIEVEMENTS, COMMUNITY, COMMUNITY_PLAYERS, COMMUNITY_MAIL, MODERATION_HISTORY, GUILD_CHALLENGES, GUILD_BANK, GUILD_BANK_CONFIRM, GUILD_BANK_RECEIPT, MODERATION_ACTIONS, PROPERTY, PROPERTY_FURNITURE, DEVELOPER_CENTRE, SPAWN_VILLAGE, REPORTS, PROFILE, PROFILE_SETTINGS, LEADERBOARDS, PROGRESSION, SKILLS, SKILL_DETAIL, EQUIPMENT_MASTERY, CHARACTER_BUILD, CHARACTER_BUILD_RESPEC_CONFIRM, PROFESSION_JOB_CONFIRM, SURVIVAL, FORGE, FORGE_CONFIRM, TRADE_PLAYERS, TRADE_REQUESTS, TRADE_SENT_REQUESTS, TRADE_REQUEST_DECISION, SHOP, SHOP_CATEGORY, SHOP_SEARCH_RESULTS, SELL_INVENTORY, MARKETPLACE, MARKETPLACE_CONFIRM, PROFESSIONS, DIAGNOSTICS, DIAGNOSTIC_DETAIL, TITLES, ADVENTURE, COMPANIONS, ADVENTURE_SETTINGS }
 
     private record CategoryEntry(int slot, Material icon, String title, String description) { }
 
