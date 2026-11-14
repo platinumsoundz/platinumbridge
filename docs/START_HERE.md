@@ -14,6 +14,10 @@ The Owner has reset the immediate priority to foundations-first stabilisation an
 
 Survival and RPG features are the immediate gameplay focus. Minigames and dungeon expansion are on hold without deleting existing work. The V1 sidebar uses visual thirst/stamina bars and leaves health/hunger to Minecraft's native HUD. See [Survival RPG Playable Priority](SURVIVAL_RPG_PLAYABLE_PRIORITY_2026-11-14.md).
 
+## Test build preparation — 2026-11-14
+
+The survival-RPG candidate is saved on `feature/standalone-core`. Build preparation is documented, but no successful build or JAR exists yet. Review [Test Build Readiness Checkpoint](TEST_BUILD_READINESS_CHECKPOINT_2026-11-14.md) before running the build gate.
+
 ## Current source of truth
 
 - [Foundations-First Stabilisation and Playtest Plan](FOUNDATIONS_FIRST_STABILISATION_AND_PLAYTEST_PLAN_2026-11-14.md) — new immediate delivery strategy and first build/playtest gate.
