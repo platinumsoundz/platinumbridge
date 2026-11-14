@@ -122,6 +122,12 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             player.sendMessage(LEGACY_YELLOW + "That lobby is unavailable or too far away.");
             return false;
         }
+        boolean alreadyInRun = runs.activeRuns().stream()
+                .anyMatch(active -> active.participants().contains(player.getUniqueId()));
+        if (alreadyInRun) {
+            player.sendMessage(LEGACY_YELLOW + "You already belong to an active dungeon lobby or run.");
+            return false;
+        }
         if (!runs.join(runId, player.getUniqueId(), System.currentTimeMillis())) {
             player.sendMessage(LEGACY_RED + "You cannot join that lobby. It may be private, full or closed.");
             return false;
@@ -135,6 +141,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                 || leader.getUniqueId().equals(target.getUniqueId())
                 || !leader.getWorld().equals(target.getWorld())
                 || leader.getLocation().distanceSquared(target.getLocation()) > 32.0D * 32.0D
+                || runs.activeRuns().stream().anyMatch(active -> active.participants().contains(target.getUniqueId()))
                 || !runs.invite(runId, leader.getUniqueId(), target.getUniqueId(), System.currentTimeMillis())) {
             if (leader != null) leader.sendMessage(LEGACY_RED + "That invitation could not be sent.");
             return false;
@@ -152,6 +159,11 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         var lobby = runs.snapshot(runId);
         if (lobby == null || lobby.state() != DungeonRunCoordinator.State.LOBBY
                 || !leader.getUniqueId().equals(lobby.leader())) return false;
+        UUID currentPartyLeader = plugin.getCommunityModule().service().partyLeader(leader.getUniqueId());
+        if (currentPartyLeader != null && !currentPartyLeader.equals(leader.getUniqueId())) {
+            leader.sendMessage(LEGACY_YELLOW + "Party leadership changed. Only your current party leader can start this run.");
+            return false;
+        }
         for (UUID participantId : lobby.participants()) {
             Player participant = Bukkit.getPlayer(participantId);
             if (participant == null || !participant.isOnline()
