@@ -102,8 +102,9 @@ core:
       reward-xp: 25
   spawn-village:
     enabled: true
-    # WORLD_SPAWN preserves vanilla world-spawn starts.
-    # CUSTOM uses spawn-location below; VILLAGE_HUB uses that same safe point as the hub arrival.
+    # WORLD_SPAWN preserves vanilla first-join starts; the menu's Kingdom Hub entry
+    # can still visit spawn-location below without changing first-join or respawn routing.
+    # CUSTOM and VILLAGE_HUB use spawn-location for configured arrival routing.
     mode: WORLD_SPAWN
     # WORLD_DEFAULT preserves bed/anchor respawns; SERVER_SPAWN opts into the configured Platinum arrival point.
     respawn-mode: WORLD_DEFAULT
