@@ -5,6 +5,7 @@ import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
 import com.platinum.core.dungeon.DungeonRunCoordinator;
 import com.platinum.core.dungeon.DungeonChallengeService;
+import com.platinum.core.dungeon.DungeonRunStore;
 
 /** Owns the starter quest board and player onboarding. */
 public final class QuestModule implements PlatinumModule {
