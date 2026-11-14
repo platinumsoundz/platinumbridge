@@ -321,7 +321,7 @@ public final class BukkitDungeonInstanceWorldProvider {
                 || Files.isSymbolicLink(template.resolve("region"))) {
             throw new IOException("Approved dungeon template is not a complete Java world folder.");
         }
-        scanTree(template, false);
+        scanTree(template, false, null);
     }
 
     private void copyTemplate(Path source, Path target) throws IOException {
