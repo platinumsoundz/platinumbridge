@@ -50,6 +50,14 @@ public final class GuildBankService {
 
     public boolean journalAvailable() { return journal.available(); }
 
+    public java.util.List<GuildBankRequestJournal.Request> recoveryRequests() {
+        requirePrimaryThread();
+        return journal.snapshot().stream()
+                .filter(request -> request.status() == GuildBankRequestJournal.Status.PROCESSING
+                        || request.status() == GuildBankRequestJournal.Status.MANUAL_REVIEW)
+                .toList();
+    }
+
     public GuildBankRequestJournal.Request currentRequest(UUID memberId, UUID guildId) {
         requirePrimaryThread();
         return journal.find(memberId, guildId);
