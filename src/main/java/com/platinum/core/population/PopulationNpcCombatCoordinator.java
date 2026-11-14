@@ -59,7 +59,7 @@ public final class PopulationNpcCombatCoordinator {
             return new TickResult(0, 0, 0, 0, 0);
         }
         int start = Math.floorMod(cursor, snapshot.size());
-        int inspected = 0, pursuing = 0, attacks = 0, blocked = 0, skipped = 0;
+        int inspected = 0, pursuingCount = 0, attacks = 0, blocked = 0, skipped = 0;
         int visited = 0;
         for (; visited < snapshot.size(); visited++) {
             Mannequin npc = snapshot.get((start + visited) % snapshot.size());
@@ -103,7 +103,7 @@ public final class PopulationNpcCombatCoordinator {
             } else {
                 PopulationMannequinMovementAdapter.Result result = movement.tick(
                         npc, target.getLocation(), limits.movementSpeed(), regionAllows);
-                if (result == PopulationMannequinMovementAdapter.Result.MOVING) pursuing++;
+                if (result == PopulationMannequinMovementAdapter.Result.MOVING) pursuingCount++;
                 else if (result == PopulationMannequinMovementAdapter.Result.UNSAFE
                         || result == PopulationMannequinMovementAdapter.Result.BLOCKED) blocked++;
             }
@@ -114,7 +114,7 @@ public final class PopulationNpcCombatCoordinator {
             lastAttackTick.keySet().removeIf(id -> npcs.find(id).isEmpty());
             pursuing.removeIf(id -> npcs.find(id).isEmpty());
         }
-        return new TickResult(inspected, pursuing, attacks, blocked, skipped);
+        return new TickResult(inspected, pursuingCount, attacks, blocked, skipped);
     }
 
     private static Player nearestEligiblePlayer(Mannequin npc, Predicate<Location> regionAllows) {
