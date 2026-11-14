@@ -14,6 +14,18 @@ core:
   setup:
     # Optional explicit override; otherwise the earliest validated saved profile identifies the owner.
     owner-uuid: ""
+  starter-kit:
+    # One-time grants are tracked per player and per item in starter-kit-grants.yml.
+    enabled: true
+    items:
+      map:
+        enabled: true
+        material: MAP
+        amount: 1
+      spyglass:
+        enabled: true
+        material: SPYGLASS
+        amount: 1
   tester:
     # Grants the verified owner scoped Platinum admin/developer test permissions,
     # maximum registered progression/abilities and journalled test funds.
