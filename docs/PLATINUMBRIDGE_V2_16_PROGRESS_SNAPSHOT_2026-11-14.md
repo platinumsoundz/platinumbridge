@@ -2,7 +2,7 @@
 
 ## Repository safety and source baseline
 
-- Latest source checkpoint before this snapshot refresh: `959e329ffb096d94e69bdfbf562755607a7dfe9f`.
+- Latest source checkpoint before this snapshot refresh: `b4c1466623da23b112f1c41d819ba41e9c1464ca` (durable return store and regression-test source).
 
 - Repository: `platinumsoundz/PlatinumBridge`
 - Active development branch: `feature/standalone-core`
@@ -40,7 +40,7 @@ P3-03 through P3-06 are source-authored behind disabled-by-default configuration
 
 - GitHub tree and source files were inspected at baseline commit `08a1d71ae6af13839b8abbce606bf56588b17091`.
 - Focused test source files exist, including P3-01 policy, P3-02 durable-store and registry tests, but no claim is made that tests pass.
-- GitHub Actions runs for the recent branch commits are reporting immediate `failure` for the Maven Paper Build, Platinum Core V1 build/tests and project-navigation validation workflows. The Maven job exposes no step summaries, and the log-download endpoint returns `BlobNotFound`; the cause is unknown. A rerun of the latest Maven job also failed immediately. This is a CI blocker requiring investigation; it is not evidence that source compilation or tests completed.
+- GitHub Actions runs for the recent branch commits are reporting immediate `failure` for the Maven Paper Build, Platinum Core V1 build/tests and project-navigation validation workflows. The Maven job exposes no step summaries and job-step enumeration is empty; the log-download endpoint previously returned `BlobNotFound`. Latest observed runs on the current source/documentation commits also fail immediately before exposing any step details; the cause remains unknown. This is a CI blocker requiring investigation; it is not evidence that source compilation or tests completed.
 - No Gradle build/compile, CI result, JAR, Paper runtime, Java/Bedrock acceptance, deployment or live-server test has been confirmed in this work session.
 - Treat all recorded implementation as **source-authored / verification-pending** until actual build and runtime evidence is available. Current CI failure status is explicitly unresolved.
 
@@ -51,7 +51,7 @@ Continue from this snapshot on `feature/standalone-core`. Preserve fail-closed b
 
 ## P3-06 update — durable participant return points
 
-- Added `DungeonInstanceReturnStore` with bounded atomic YAML persistence, verified-backup recovery, strict identity/world/coordinate validation and symlink-safe paths.
+- Added `DungeonInstanceReturnStore` with bounded atomic YAML persistence (40 participant records), verified-backup recovery, strict identity/world/coordinate validation and symlink-safe paths.
 - Return points are saved before moving a participant into an instance and retained for offline/dead participants until a successful return. Restarted interrupted runs do not resume; return records route reconnecting players to their original world when available or a safe non-managed world spawn otherwise.
 - Added focused tests for round-trip/reopen, idempotent removal, invalid records, capacity and backup recovery. These tests are source-authored only and remain unrun.
 - P3-05 now scopes CUSTOM creature spawning to the dungeon encounter service's own synchronous spawn path. This reduces unrelated CUSTOM spawns but is not a full plugin sandbox.
