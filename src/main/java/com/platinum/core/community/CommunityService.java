@@ -435,7 +435,7 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=copy();
         String path="party-invites."+player;
         List<String> valid=new ArrayList<>(),removed=new ArrayList<>();
-        List<UUID> result=new ArrayList<>();
+        List<UUID> expiredIds=new ArrayList<>(),result=new ArrayList<>();
         long now=System.currentTimeMillis();
         long expiry=plugin.getConfig().getLong("core.community.party-invite-expiry-seconds",0L);
         for(String value:y.getStringList(path)){
@@ -443,7 +443,7 @@ public final class CommunityService implements Listener {
                 UUID leader=UUID.fromString(value);
                 long createdAt=y.getLong("party-invite-created."+player+"."+leader,0L);
                 if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
-                    removed.add(value);
+                    removed.add(value);expiredIds.add(leader);
                     continue;
                 }
                 valid.add(value);result.add(leader);
@@ -451,7 +451,7 @@ public final class CommunityService implements Listener {
         }
         if(!removed.isEmpty()){
             y.set(path,valid);
-            for(String value:removed)y.set("party-invite-created."+player+"."+value,null);
+            for(UUID expiredId:expiredIds)y.set("party-invite-created."+player+"."+expiredId,null);
             Player actor=Bukkit.getPlayer(player);
             if(actor!=null)save(y,actor,"community.party.invite.expire","count="+removed.size());
         }
@@ -462,7 +462,7 @@ public final class CommunityService implements Listener {
         YamlConfiguration y=copy();
         String path="guild-invites."+player;
         List<String> valid=new ArrayList<>(),removed=new ArrayList<>();
-        List<UUID> result=new ArrayList<>();
+        List<UUID> expiredIds=new ArrayList<>(),result=new ArrayList<>();
         long now=System.currentTimeMillis();
         long expiry=plugin.getConfig().getLong("core.community.guild-invite-expiry-seconds",0L);
         for(String value:y.getStringList(path)){
@@ -470,7 +470,7 @@ public final class CommunityService implements Listener {
                 UUID guild=UUID.fromString(value);
                 long createdAt=y.getLong("guild-invite-created."+player+"."+guild,0L);
                 if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
-                    removed.add(value);
+                    removed.add(value);expiredIds.add(guild);
                     continue;
                 }
                 valid.add(value);result.add(guild);
@@ -478,7 +478,7 @@ public final class CommunityService implements Listener {
         }
         if(!removed.isEmpty()){
             y.set(path,valid);
-            for(String value:removed)y.set("guild-invite-created."+player+"."+value,null);
+            for(UUID expiredId:expiredIds)y.set("guild-invite-created."+player+"."+expiredId,null);
             Player actor=Bukkit.getPlayer(player);
             if(actor!=null)save(y,actor,"community.guild.invite.expire","count="+removed.size());
         }
