@@ -12,6 +12,7 @@ public final class QuestModule implements PlatinumModule {
     private final DungeonRunCoordinator dungeonRuns = new DungeonRunCoordinator();
     private DungeonChallengeService dungeonService;
     private DragonEndgameService dragonEndgameService;
+    private WitherEndgameService witherEndgameService;
     @Override public String id(){return "quests";}
     @Override public String displayName(){return "Quests and Onboarding";}
     @Override public java.util.List<String> dependencies(){return java.util.List.of("profiles", "combat", "community", "properties", "spawn-village");}
@@ -20,7 +21,8 @@ public final class QuestModule implements PlatinumModule {
                 new com.platinum.core.module.FeatureRegistry.Definition("quests.core", "core.quests.enabled", java.util.List.of(), true),
                 new com.platinum.core.module.FeatureRegistry.Definition("dungeons.core", "core.dungeons.enabled", java.util.List.of(), false),
                 new com.platinum.core.module.FeatureRegistry.Definition("dungeons.arena", "core.dungeons.arena.enabled", java.util.List.of("dungeons.core"), false),
-                new com.platinum.core.module.FeatureRegistry.Definition("endgame.dragon", "core.endgame.dragon.enabled", java.util.List.of(), false));
+                new com.platinum.core.module.FeatureRegistry.Definition("endgame.dragon", "core.endgame.dragon.enabled", java.util.List.of(), false),
+                new com.platinum.core.module.FeatureRegistry.Definition("endgame.wither", "core.endgame.wither.enabled", java.util.List.of(), false));
     }
     @Override public void enable(ModuleContext context){
         Platinum plugin=(Platinum)context.plugin();
@@ -32,6 +34,10 @@ public final class QuestModule implements PlatinumModule {
             dragonEndgameService = context.track(new DragonEndgameService(plugin));
             context.registerListener(dragonEndgameService);
         }
+        if (context.isFeatureEnabled("endgame.wither")) {
+            witherEndgameService = context.track(new WitherEndgameService(plugin));
+            context.registerListener(witherEndgameService);
+        }
         if (context.isFeatureEnabled("dungeons.core")) {
             dungeonService = context.track(new DungeonChallengeService(plugin, dungeonRuns, service));
             context.registerListener(dungeonService);
@@ -42,6 +48,10 @@ public final class QuestModule implements PlatinumModule {
     public DragonEndgameService dragonEndgameService(){
         if(dragonEndgameService==null)throw new IllegalStateException("Dragon endgame feature is disabled or unavailable.");
         return dragonEndgameService;
+    }
+    public WitherEndgameService witherEndgameService(){
+        if(witherEndgameService==null)throw new IllegalStateException("Wither endgame feature is disabled or unavailable.");
+        return witherEndgameService;
     }
     public DungeonRunCoordinator dungeonRuns(){return dungeonRuns;}
     public DungeonChallengeService dungeonService(){
