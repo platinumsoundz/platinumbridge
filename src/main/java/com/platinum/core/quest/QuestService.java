@@ -373,38 +373,45 @@ public final class QuestService implements Listener {
     private void advance(Player player,String objective){
         if(!plugin.getConfig().getBoolean("core.quests.enabled", true)
                 || player==null||!player.isOnline() || !QuestObjectiveRules.isSupported(objective))return;
-        PlayerProfile p;
-        try{p=profile(player);}catch(RuntimeException failure){plugin.getLogger().warning("Quest progress could not load player profile.");return;}
-        for(Quest q:QUESTS){
-            if(!q.id().equals(objective)||p.longStatistic("quests."+q.id()+".accepted")!=1
-                    ||p.longStatistic("quests."+q.id()+".completed")==1)continue;
-            long current=p.longStatistic("quests."+q.id()+".progress");
-            long next=QuestObjectiveRules.nextProgress(current,q.target(),1L);
-            p.setLongStatistic("quests."+q.id()+".progress",next);
-            if(next>=q.target()) p.setLongStatistic("quests."+q.id()+".accepted",0);
-            ProfileRewardTransaction.Result<AchievementGrant> reward = null;
-            if(next>=q.target()) {
-                reward = commitReward(player,p,"quests."+q.id()+".completed",q.rewardXp(),"first_quest");
-                if(!reward.committed()) {
-                    p.setLongStatistic("quests."+q.id()+".progress",current);
-                    p.setLongStatistic("quests."+q.id()+".completed",0);
-                    p.setLongStatistic("quests."+q.id()+".accepted",1);
-                    return;
-                }
-            } else if(!persist(player,p)) {
-                p.setLongStatistic("quests."+q.id()+".progress",current);
-                return;
-            }
-            AchievementGrant achievement=reward==null?null:reward.stagedValue();
-            if(next>=q.target()){
-                Bukkit.getPluginManager().callEvent(
-                        new PlatinumQuestCompletedEvent(player, q.id(), q.title(), q.rewardXp()));
-                player.sendMessage(LEGACY_GOLD+"Quest complete: "+q.title()+"! "+LEGACY_GREEN+"+"+q.rewardXp()+" Platinum XP");
-                notifyAchievement(player,achievement);
-                try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
-            }else player.sendMessage(LEGACY_GRAY+q.title()+": "+next+"/"+q.target());
-        }
+        PlayerProfile profile;
+        try{profile=profile(player);}catch(RuntimeException failure){plugin.getLogger().warning("Quest progress could not load player profile.");return;}
+        if(!advanceQuestOnly(player,profile,objective))return;
         advanceChallenges(player,objective);
+    }
+
+    /** Advances accepted quest progress without also advancing the challenge layer. */
+    private boolean advanceQuestOnly(Player player,PlayerProfile profile,String objective){
+        for(Quest quest:QUESTS){
+            if(!quest.id().equals(objective)
+                    ||profile.longStatistic("quests."+quest.id()+".accepted")!=1
+                    ||profile.longStatistic("quests."+quest.id()+".completed")==1)continue;
+            long current=profile.longStatistic("quests."+quest.id()+".progress");
+            long next=QuestObjectiveRules.nextProgress(current,quest.target(),1L);
+            profile.setLongStatistic("quests."+quest.id()+".progress",next);
+            if(next>=quest.target())profile.setLongStatistic("quests."+quest.id()+".accepted",0L);
+            ProfileRewardTransaction.Result<AchievementGrant> reward=null;
+            if(next>=quest.target()){
+                reward=commitReward(player,profile,"quests."+quest.id()+".completed",
+                        quest.rewardXp(),"first_quest");
+                if(!reward.committed()){
+                    profile.setLongStatistic("quests."+quest.id()+".progress",current);
+                    profile.setLongStatistic("quests."+quest.id()+".completed",0L);
+                    profile.setLongStatistic("quests."+quest.id()+".accepted",1L);
+                    return false;
+                }
+            }else if(!persist(player,profile)){
+                profile.setLongStatistic("quests."+quest.id()+".progress",current);
+                return false;
+            }
+            if(next>=quest.target()){
+                Bukkit.getPluginManager().callEvent(
+                        new PlatinumQuestCompletedEvent(player,quest.id(),quest.title(),quest.rewardXp()));
+                player.sendMessage(LEGACY_GOLD+"Quest complete: "+quest.title()+"! "+LEGACY_GREEN+"+"+quest.rewardXp()+" Platinum XP");
+                notifyAchievement(player,reward==null?null:reward.stagedValue());
+                try{plugin.getCommunityModule().service().awardGuildXp(player,10L);}catch(RuntimeException ignored){}
+            }else player.sendMessage(LEGACY_GRAY+quest.title()+": "+next+"/"+quest.target());
+        }
+        return true;
     }
     @EventHandler(ignoreCancelled=true)
     public void onBreak(BlockBreakEvent event){
@@ -616,6 +623,7 @@ public final class QuestService implements Listener {
         PlayerProfile profile = profile(player);
         if (profile.longStatistic(markerKey) != 0L
                 || profile.longStatistic(totalKey) >= maximum) return false;
+        if (!advanceQuestOnly(player, profile, objective)) return false;
 
         Challenge challenge = CHALLENGES.stream()
                 .filter(value -> challengeId.equals(value.id()))
