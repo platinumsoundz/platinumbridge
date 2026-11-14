@@ -14,6 +14,7 @@ import com.platinum.core.profile.PlayerProfileService;
 import org.bukkit.Bukkit;
 import com.platinum.api.event.PlatinumQuestCompletedEvent;
 import com.platinum.api.event.PlatinumChallengeCompletedEvent;
+import com.platinum.api.event.PlatinumBossDefeatedEvent;
 import org.bukkit.Material;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -74,6 +75,7 @@ public final class QuestService implements Listener {
             new Challenge("weekly_explorer","Weekly Explorer","Discover ten new biomes this week.","explore_biome","weekly",10,150,Material.COMPASS),
             new Challenge("daily_crafter","Daily Artisan","Complete ten crafting actions today.","craft_item","daily",10,80,Material.CRAFTING_TABLE),
             new Challenge("weekly_event","Community Helper","Contribute to three world events this week.","event_participant","weekly",3,100,Material.CLOCK),
+            new Challenge("weekly_boss_hunter","Boss Hunter","Help defeat two bosses this week.","boss_hunter","weekly",2,220,Material.DRAGON_HEAD),
             new Challenge("weekly_archaeology","Careful Excavator","Investigate five suspicious sand or gravel sites this week.","archaeology","weekly",5,120,Material.BRUSH),
             new Challenge("weekly_treasure","Treasure Seeker","Discover two buried treasure chests this week.","discover_structure","weekly",2,140,Material.CHEST),
             new Challenge("weekly_landmarks","Landmark Explorer","Discover two new vanilla landmarks this week.","discover_landmark","weekly",2,160,Material.COMPASS),
@@ -86,6 +88,7 @@ public final class QuestService implements Listener {
             new Quest("craft_item","Village Artisan","Complete five crafting actions at a crafting table.",Material.CRAFTING_TABLE,5,45),
             new Quest("explore_biome","Far and Wide","Discover three different biomes.",Material.FILLED_MAP,3,70),
             new Quest("complete_dungeon","Dungeon Delver","Complete a cooperative dungeon run.",Material.IRON_SWORD,1,150),
+            new Quest("boss_hunter","Endgame Champion","Contribute to the defeat of a world boss.",Material.DRAGON_HEAD,1,180),
             new Quest("event_participant","Community Spirit","Contribute to a world event.",Material.CLOCK,1,60),
             new Quest("interact_npc","Meet the Locals","Speak with a village resident.",Material.EMERALD,1,25),
             new Quest("survive_night","A Safe Night","Rest through a night in a bed.",Material.RED_BED,1,35),
@@ -352,6 +355,31 @@ public final class QuestService implements Listener {
         if (!plugin.getConfig().getBoolean("core.quests.enabled", true)
                 || !QuestObjectiveRules.isSupported(objective)) return;
         advance(player, QuestObjectiveRules.normalize(objective));
+    }
+
+    /** Records one boss contribution per defeated boss entity for online contributors. */
+    public boolean recordBossParticipation(Player player, UUID bossEntityId) {
+        if (player == null || !player.isOnline() || bossEntityId == null
+                || !plugin.getConfig().getBoolean("core.quests.enabled", true)) return false;
+        String id = bossEntityId.toString().replace("-", "");
+        try {
+            return recordUniqueActivity(player, "quests.bosses.ids." + id,
+                    "quests.bosses.defeated", 256L, "weekly_boss_hunter", "boss_hunter");
+        } catch (RuntimeException failure) {
+            plugin.getLogger().warning("Boss participation objective could not be saved: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBossDefeated(PlatinumBossDefeatedEvent event) {
+        if (event == null || event.getContributions().isEmpty()) return;
+        for (UUID contributor : event.getContributions().keySet()) {
+            Player player = Bukkit.getPlayer(contributor);
+            if (player != null && player.isOnline()) {
+                recordBossParticipation(player, event.getEntityId());
+            }
+        }
     }
 
     /** Records one successful contribution per unique event, not per action/cooldown tick. */
