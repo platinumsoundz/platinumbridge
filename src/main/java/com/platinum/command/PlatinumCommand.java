@@ -922,7 +922,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         for (org.bukkit.plugin.Plugin external : installed) {
             if (external == plugin) continue;
             lines.add((external.isEnabled() ? LEGACY_GREEN : LEGACY_YELLOW)
-                    + external.getName() + " " + external.getDescription().getVersion()
+                    + external.getName() + " " + external.getPluginMeta().getVersion()
                     + (external.isEnabled() ? " | ENABLED" : " | DISABLED"));
         }
         if (installed.length <= 1) lines.add(LEGACY_GRAY + "No other plugins were found.");
