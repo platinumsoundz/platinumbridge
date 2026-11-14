@@ -23,8 +23,8 @@ public final class ManagedWorldPathRules {
         if (managedRoot == null) return denied("Managed world root is unavailable.");
         if (worldName == null) return denied("World name is invalid.");
 
-        String normalized = worldName.trim().toLowerCase(java.util.Locale.ROOT);
-        if (!normalized.matches("[a-z0-9][a-z0-9._-]{0,63}")) {
+        String normalized = worldName.trim();
+        if (!normalized.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")) {
             return denied("World name must be a safe 1–64 character path segment.");
         }
 
