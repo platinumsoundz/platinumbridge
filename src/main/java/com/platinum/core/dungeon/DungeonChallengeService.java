@@ -25,6 +25,7 @@ import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -62,6 +63,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final Map<String, Set<UUID>> waveEntities = new LinkedHashMap<>();
     private final DungeonObjectiveTracker objectives = new DungeonObjectiveTracker();
     private final DungeonRunStore runStore;
+    private final Map<UUID, String> pendingRevives = new LinkedHashMap<>();
+    private final Set<String> usedRevives = new LinkedHashSet<>();
     private boolean closed;
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
@@ -625,6 +628,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             return;
         }
         if (updated.state() == DungeonRunCoordinator.State.COMPLETED) {
+            clearReviveState(runId);
             if (!objectives.complete(runId, System.currentTimeMillis())) {
                 waveEntities.remove(runId);
                 notifyParticipants(updated, LEGACY_RED + "Dungeon objectives did not reach a complete state. No reward was issued.");
@@ -652,10 +656,51 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         UUID playerId = event.getEntity().getUniqueId();
         for (var run : runs.activeRuns()) {
             if (!run.participants().contains(playerId)) continue;
+            var objectiveState = objectives.snapshot(run.id());
+            String reviveKey = run.id() + ":" + playerId;
+            if (objectiveState != null && !objectiveState.checkpointId().isBlank()
+                    && usedRevives.add(reviveKey)) {
+                pendingRevives.put(playerId, run.id());
+                notifyParticipants(run, LEGACY_YELLOW + event.getEntity().getName()
+                        + " was defeated. One checkpoint revival is available.");
+                continue;
+            }
             runs.fail(run.id(), System.currentTimeMillis());
             cleanupRun(run.id());
             notifyParticipants(run, LEGACY_RED + "The dungeon run failed after a participant was defeated.");
         }
+    }
+
+    @EventHandler
+    public synchronized void onDungeonPlayerRespawn(PlayerRespawnEvent event) {
+        UUID playerId = event.getPlayer().getUniqueId();
+        String runId = pendingRevives.remove(playerId);
+        if (runId == null) return;
+        var run = runs.snapshot(runId);
+        Player leader = run == null ? null : Bukkit.getPlayer(run.leader());
+        if (run == null || run.state() != DungeonRunCoordinator.State.ACTIVE
+                || leader == null || !leader.isOnline()) {
+            if (run != null && run.state() == DungeonRunCoordinator.State.ACTIVE) {
+                runs.fail(runId, System.currentTimeMillis());
+                cleanupRun(runId);
+                notifyParticipants(run, LEGACY_RED + "The checkpoint revival could not find the expedition leader. The run ended without a reward.");
+            }
+            return;
+        }
+        Location checkpoint = safeSpawn(leader.getLocation());
+        if (checkpoint == null) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(run, LEGACY_RED + "No safe checkpoint respawn location was available. The run ended without a reward.");
+            return;
+        }
+        event.setRespawnLocation(checkpoint);
+        event.getPlayer().sendMessage(LEGACY_GREEN + "Checkpoint revival used. Return to the group and finish the expedition.");
+    }
+
+    private void clearReviveState(String runId) {
+        pendingRevives.entrySet().removeIf(entry -> entry.getValue().equals(runId));
+        usedRevives.removeIf(key -> key.startsWith(runId + ":"));
     }
 
     @EventHandler
@@ -742,6 +787,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     private void cleanupRun(String runId) {
+        clearReviveState(runId);
         var run = runs.snapshot(runId);
         if (run != null && run.state() != DungeonRunCoordinator.State.COMPLETED) {
             objectives.fail(runId, System.currentTimeMillis());
