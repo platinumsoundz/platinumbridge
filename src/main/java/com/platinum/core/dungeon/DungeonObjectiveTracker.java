@@ -40,6 +40,7 @@ public final class DungeonObjectiveTracker {
         String id = normalize(runId);
         if (id == null || participants == null || participants.isEmpty()
                 || participants.size() > MAXIMUM_PARTICIPANTS
+                || participants.stream().anyMatch(java.util.Objects::isNull)
                 || definitions == null || definitions.isEmpty()
                 || definitions.size() > MAXIMUM_OBJECTIVES || now < 0L
                 || runs.containsKey(id)) return null;
