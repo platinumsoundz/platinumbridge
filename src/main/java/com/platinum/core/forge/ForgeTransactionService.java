@@ -40,12 +40,28 @@ public final class ForgeTransactionService {
     private final NamespacedKey pathKey;
     private final NamespacedKey tierKey;
     private final ForgeEquipmentIdentityService equipmentIdentities;
+    private final ForgeCompensationJournal compensationJournal;
 
     public ForgeTransactionService(Platinum plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.pathKey = com.platinum.core.persistence.PersistentDataKeys.key("forge_path");
         this.tierKey = com.platinum.core.persistence.PersistentDataKeys.key("forge_tier");
         this.equipmentIdentities = new ForgeEquipmentIdentityService(plugin.getItemModule().identities());
+        this.compensationJournal = new ForgeCompensationJournal(
+                plugin.getDataFolder().toPath().resolve("forge").resolve("operations.yml"),
+                plugin.getLogger());
+        if (compensationJournal.available() && compensationJournal.hasUnresolved()) {
+            for (ForgeCompensationJournal.Entry entry : compensationJournal.unresolved()) {
+                plugin.getLogger().severe("[Forge] Unresolved paid operation " + entry.transactionId()
+                        + " (" + entry.status() + ") for player " + entry.playerId()
+                        + ", upgrade " + entry.upgradeId() + ", amount " + entry.amount()
+                        + ". Paid Forge upgrades are blocked pending manual reconciliation.");
+            }
+        }
+    }
+
+    public java.util.List<ForgeCompensationJournal.Entry> recoveryEntries() {
+        return compensationJournal.unresolved();
     }
 
     static TransactionId refundTransactionId(TransactionId original) {
@@ -60,6 +76,14 @@ public final class ForgeTransactionService {
 
         if (!plugin.getForgeModule().enabled() || !definition.enabled()) {
             return Result.failure(Status.DISABLED, "This Forge upgrade is not currently available.");
+        }
+        if (!compensationJournal.available()) {
+            return Result.failure(Status.RECOVERY_UNAVAILABLE,
+                    "Forge recovery storage is unavailable; paid upgrades are disabled.");
+        }
+        if (compensationJournal.hasUnresolved()) {
+            return Result.failure(Status.RECOVERY_REQUIRED,
+                    "A previous Forge operation needs staff reconciliation before further upgrades.");
         }
 
         PlayerInventory inventory = player.getInventory();
@@ -103,18 +127,32 @@ public final class ForgeTransactionService {
         }
 
         TransactionId transactionKey = TransactionId.random("forge");
+        TransactionId refundKey = refundTransactionId(transactionKey);
         String transactionId = transactionKey.toString();
         boolean paid = definition.currencyCost().signum() > 0;
+        if (paid && !compensationJournal.begin(transactionKey, refundKey, player.getUniqueId(),
+                definition.id(), definition.currencyCost(), System.currentTimeMillis())) {
+            return Result.failure(Status.RECOVERY_UNAVAILABLE,
+                    "Forge could not save a durable transaction intent; no currency was taken.");
+        }
         if (paid) {
             EconomyResult debit = plugin.getEconomyModule().service().withdraw(
                     player.getUniqueId(), definition.currencyCost(), transactionKey,
                     "Platinum Forge upgrade " + definition.id());
             if (!debit.successful()) {
+                if (!compensationJournal.markAborted(transactionKey, System.currentTimeMillis(),
+                        "debit-not-committed")) {
+                    plugin.getLogger().severe("[Forge] Could not close failed prepared operation " + transactionId);
+                }
                 return Result.failure(Status.PAYMENT_FAILED, debit.message());
             }
         }
 
         try {
+            if (paid && (!compensationJournal.markDebited(transactionKey, System.currentTimeMillis())
+                    || !compensationJournal.markCommitting(transactionKey, System.currentTimeMillis()))) {
+                throw new IllegalStateException("Forge operation journal could not advance after debit.");
+            }
             removeIngredients(inventory, inventory.getHeldItemSlot(), definition.ingredients());
             if (definition.experienceCost() > 0L) {
                 plugin.getProgressionService().setExperience(profile,
@@ -136,14 +174,19 @@ public final class ForgeTransactionService {
             if (!audited) {
                 throw new IllegalStateException("Audit queue rejected the Forge transaction record.");
             }
+            if (paid && !compensationJournal.markCommitted(transactionKey, System.currentTimeMillis())) {
+                throw new IllegalStateException("Forge operation could not be marked committed in its durable journal.");
+            }
             return Result.success(definition);
         } catch (java.io.IOException | RuntimeException failure) {
             inventory.setStorageContents(cloneContents(before));
+            boolean profileRollbackPersisted = true;
             if (definition.experienceCost() > 0L) {
-                plugin.getProgressionService().setExperience(profile, profileExperienceBefore);
                 try {
+                    plugin.getProgressionService().setExperience(profile, profileExperienceBefore);
                     plugin.getPlayerProfileModule().profiles().save(player.getUniqueId());
-                } catch (java.io.IOException restoreFailure) {
+                } catch (java.io.IOException | RuntimeException restoreFailure) {
+                    profileRollbackPersisted = false;
                     plugin.getLogger().severe("[Forge] Could not persist XP rollback for "
                             + player.getUniqueId() + ": " + restoreFailure.getMessage());
                 }
@@ -152,16 +195,31 @@ public final class ForgeTransactionService {
             boolean refundSuccessful = !paid;
             String refundStatus = "NOT_REQUIRED";
             if (paid) {
-                try {
-                    EconomyResult refund = plugin.getEconomyModule().service().deposit(
-                            player.getUniqueId(), definition.currencyCost(), refundTransactionId(transactionKey),
-                            "Rollback of failed Forge upgrade " + definition.id());
-                    refundSuccessful = refund.successful();
-                    refundStatus = refund.status().name();
-                } catch (RuntimeException refundFailure) {
-                    refundStatus = "ERROR:" + refundFailure.getClass().getSimpleName();
-                    plugin.getLogger().severe("[Forge] Refund attempt failed for transaction "
-                            + transactionId + ": " + refundFailure.getMessage());
+                if (!profileRollbackPersisted) {
+                    refundStatus = "MANUAL_REVIEW";
+                    compensationJournal.markManualReview(transactionKey, System.currentTimeMillis(),
+                            "profile-rollback-not-persisted");
+                } else {
+                    if (!compensationJournal.markCompensationPending(transactionKey,
+                            System.currentTimeMillis(), failure.getClass().getSimpleName())) {
+                        plugin.getLogger().severe("[Forge] Could not persist pending compensation for " + transactionId);
+                    }
+                    try {
+                        EconomyResult refund = plugin.getEconomyModule().service().deposit(
+                                player.getUniqueId(), definition.currencyCost(), refundKey,
+                                "Rollback of failed Forge upgrade " + definition.id());
+                        refundSuccessful = refund.successful();
+                        refundStatus = refund.status().name();
+                        if (refundSuccessful && !compensationJournal.markRefunded(
+                                transactionKey, System.currentTimeMillis())) {
+                            plugin.getLogger().severe("[Forge] Refund committed but its journal receipt could not be saved for "
+                                    + transactionId + "; manual reconciliation is required.");
+                        }
+                    } catch (RuntimeException refundFailure) {
+                        refundStatus = "ERROR:" + refundFailure.getClass().getSimpleName();
+                        plugin.getLogger().severe("[Forge] Refund attempt failed for transaction "
+                                + transactionId + ": " + refundFailure.getMessage());
+                    }
                 }
             }
             try {
@@ -275,7 +333,8 @@ public final class ForgeTransactionService {
 
     public enum Status {
         SUCCESS, DISABLED, INVALID_ITEM, WRONG_TIER, PROFILE_UNAVAILABLE,
-        SKILL_REQUIREMENT, INSUFFICIENT_EXPERIENCE, MISSING_INGREDIENTS, PAYMENT_FAILED, ROLLED_BACK
+        SKILL_REQUIREMENT, INSUFFICIENT_EXPERIENCE, MISSING_INGREDIENTS, PAYMENT_FAILED,
+        RECOVERY_UNAVAILABLE, RECOVERY_REQUIRED, ROLLED_BACK
     }
 
     public record Result(Status status, String message, String upgradeId) {
