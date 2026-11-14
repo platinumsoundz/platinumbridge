@@ -287,6 +287,10 @@ public final class PopulationBehaviourRepository {
         return value;
     }
     private static boolean exists(Path path) { return Files.exists(path, LinkOption.NOFOLLOW_LINKS); }
+    private static void requireSafe(Path path) throws IOException {
+        if (!safePath(path)) throw new IOException("NPC behaviour storage path is unsafe.");
+    }
+
     private static boolean safeFile(Path path) {
         return safePath(path) && Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS);
     }
