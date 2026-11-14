@@ -1187,4 +1187,8 @@ Corrected the no-arbitration path so it clears previous boss-bar owners before a
 > **LP-04/LP-07 bounded scheduling hardening — 2026-11-13:** Replaced per-tick full life-state scans with a deadline priority queue for due respawns and a rotating queue for RECOVERY_REVIEW entries. Loaded chunk indexing now processes a configured bounded page, and roaming/gathering/combat rotate subsystem priority across shared tick-budget passes. No tests/builds/CI/server operations were run.
 > **LP-04 stable-identity respawn adoption — 2026-11-13:** The respawn coordinator now checks the bounded loaded-entity index for the exact stable NPC UUID before searching near the home anchor. A matching entity that has roamed away can be adopted instead of duplicated; multiple or marker-mismatched matches remain in review. No tests/builds/CI/server operations were run.
 
+## V2-19 P13 — Territory, treasury, war and network foundations (2026-11-14)
 
+Source implementation continued on `feature/standalone-core`: town/nation territory now uses PropertyService's canonical claim store; settlement members can deposit to town/nation treasuries and only current leaders can withdraw; war relations apply a bounded PvP damage multiplier outside safe zones; V2-24 now has adapter-neutral durable state transport and global transaction-authority contracts with strict readiness checks. Source tests were added but not run. Siege/capture gameplay, concrete proxy/shared-store adapters and integration verification remain open. See [P13](PLATINUMBRIDGE_V2_19_P13_TERRITORY_TREASURY_WAR_NETWORK_FOUNDATIONS_2026-11-14.md).
+
+No build, compile, tests, CI, JAR, Paper runtime, Java/Bedrock client, live server, deployment, merge or release was performed. `master` remains untouched.
