@@ -1,0 +1,355 @@
+package com.platinum.core.community;
+
+import com.platinum.Platinum;
+import com.platinum.config.AtomicConfigStore;
+import com.platinum.core.economy.EconomyService;
+import com.platinum.core.economy.EconomyTransferResult;
+import com.platinum.core.transaction.TransactionId;
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+
+import java.io.File;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/** Shared diplomacy, settlement tax policy and durable monthly treasury settlement. */
+public final class CommunityDiplomacyService {
+    private static final int SCHEMA_VERSION = 1;
+    private static final int MAXIMUM_FILE_BYTES = 8 * 1024 * 1024;
+    private static final int MAXIMUM_TAX_BASIS_POINTS = 2_000;
+    private static final BigDecimal MAXIMUM_UPKEEP = new BigDecimal("1000000000.00");
+    private static final UUID UPKEEP_SINK = UUID.nameUUIDFromBytes(
+            "platinum:settlement-upkeep-sink".getBytes(StandardCharsets.UTF_8));
+
+    public enum GroupType { FACTION, TOWN, NATION }
+    public enum Relation { NONE, ALLIANCE, WAR, PEACE }
+    public record GroupRef(GroupType type, UUID id) {
+        public GroupRef {
+            Objects.requireNonNull(type, "type");
+            Objects.requireNonNull(id, "id");
+        }
+        public String key() { return type.name().toLowerCase(java.util.Locale.ROOT) + "_" + id; }
+    }
+    public record TaxCollection(int attempted, int paid, int unpaid, int errors, String period) { }
+
+    private final Platinum plugin;
+    private final FactionService factions;
+    private final TownNationService settlements;
+    private final EconomyService economy;
+    private final File file;
+
+    public CommunityDiplomacyService(Platinum plugin, FactionService factions,
+                                     TownNationService settlements, EconomyService economy) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.factions = Objects.requireNonNull(factions, "factions");
+        this.settlements = Objects.requireNonNull(settlements, "settlements");
+        this.economy = Objects.requireNonNull(economy, "economy");
+        this.file = new File(plugin.getDataFolder(), "community/diplomacy.yml");
+    }
+
+    public synchronized Relation relation(GroupRef first, GroupRef second) {
+        if (!validPair(first, second)) return Relation.NONE;
+        try { return Relation.valueOf(load().getString("relations." + pairKey(first, second) + ".status", "NONE")); }
+        catch (IllegalArgumentException corrupt) { return Relation.NONE; }
+    }
+
+    public synchronized boolean proposeAlliance(Player actor, GroupRef source, GroupRef target) {
+        requirePrimaryThread();
+        if (actor == null || !validPair(source, target) || !isLeader(actor.getUniqueId(), source)
+                || !exists(source) || !exists(target) || relation(source, target) == Relation.ALLIANCE
+                || relation(source, target) == Relation.WAR) return false;
+        YamlConfiguration yaml = copy();
+        String path = "proposals." + pairKey(source, target);
+        yaml.set(path + ".from", source.key());
+        yaml.set(path + ".to", target.key());
+        yaml.set(path + ".created-at", System.currentTimeMillis());
+        return save(yaml, actor, "community.diplomacy.alliance.propose", pairKey(source, target));
+    }
+
+    public synchronized boolean acceptAlliance(Player actor, GroupRef receivingGroup, GroupRef requestingGroup) {
+        requirePrimaryThread();
+        if (actor == null || !validPair(receivingGroup, requestingGroup)
+                || !isLeader(actor.getUniqueId(), receivingGroup)) return false;
+        YamlConfiguration yaml = copy();
+        String key = pairKey(receivingGroup, requestingGroup);
+        String path = "proposals." + key;
+        if (!requestingGroup.key().equals(yaml.getString(path + ".from", ""))
+                || !receivingGroup.key().equals(yaml.getString(path + ".to", ""))) return false;
+        yaml.set("relations." + key + ".status", Relation.ALLIANCE.name());
+        yaml.set("relations." + key + ".updated-at", System.currentTimeMillis());
+        yaml.set(path, null);
+        return save(yaml, actor, "community.diplomacy.alliance.accept", key);
+    }
+
+    public synchronized boolean declareWar(Player actor, GroupRef attacker, GroupRef target) {
+        requirePrimaryThread();
+        if (actor == null || !validPair(attacker, target) || !isLeader(actor.getUniqueId(), attacker)
+                || !exists(attacker) || !exists(target) || relation(attacker, target) == Relation.ALLIANCE
+                || relation(attacker, target) == Relation.WAR) return false;
+        YamlConfiguration yaml = copy();
+        String path = "relations." + pairKey(attacker, target);
+        yaml.set(path + ".status", Relation.WAR.name());
+        yaml.set(path + ".started-at", System.currentTimeMillis());
+        yaml.set(path + ".updated-at", System.currentTimeMillis());
+        yaml.set("proposals." + pairKey(attacker, target), null);
+        return save(yaml, actor, "community.diplomacy.war.declare", pairKey(attacker, target));
+    }
+
+    public synchronized boolean makePeace(Player actor, GroupRef first, GroupRef second) {
+        requirePrimaryThread();
+        if (actor == null || !validPair(first, second) || relation(first, second) != Relation.WAR
+                || (!isLeader(actor.getUniqueId(), first) && !isLeader(actor.getUniqueId(), second))) return false;
+        YamlConfiguration yaml = copy();
+        String path = "relations." + pairKey(first, second);
+        yaml.set(path + ".status", Relation.PEACE.name());
+        yaml.set(path + ".updated-at", System.currentTimeMillis());
+        return save(yaml, actor, "community.diplomacy.war.peace", pairKey(first, second));
+    }
+
+    public synchronized boolean setTaxRate(Player actor, GroupRef group, int basisPoints) {
+        requirePrimaryThread();
+        if (actor == null || group == null || group.type() == GroupType.FACTION
+                || basisPoints < 0 || basisPoints > MAXIMUM_TAX_BASIS_POINTS
+                || !exists(group) || !isLeader(actor.getUniqueId(), group)) return false;
+        YamlConfiguration yaml = copy();
+        yaml.set("economy." + group.key() + ".tax-basis-points", basisPoints);
+        return save(yaml, actor, "community.settlement.tax.configure", group.key());
+    }
+
+    public synchronized int taxRateBasisPoints(GroupRef group) {
+        if (group == null || group.type() == GroupType.FACTION) return 0;
+        return Math.max(0, Math.min(MAXIMUM_TAX_BASIS_POINTS,
+                load().getInt("economy." + group.key() + ".tax-basis-points", 0)));
+    }
+
+    public synchronized boolean setMonthlyUpkeep(Player actor, GroupRef group, BigDecimal amount) {
+        requirePrimaryThread();
+        if (actor == null || group == null || group.type() == GroupType.FACTION
+                || !exists(group) || !isLeader(actor.getUniqueId(), group) || amount == null) return false;
+        BigDecimal normalized;
+        try { normalized = amount.setScale(2, RoundingMode.UNNECESSARY); }
+        catch (ArithmeticException invalid) { return false; }
+        if (normalized.signum() < 0 || normalized.compareTo(MAXIMUM_UPKEEP) > 0) return false;
+        YamlConfiguration yaml = copy();
+        yaml.set("economy." + group.key() + ".monthly-upkeep", normalized.toPlainString());
+        return save(yaml, actor, "community.settlement.upkeep.configure", group.key());
+    }
+
+    public synchronized BigDecimal monthlyUpkeep(GroupRef group) {
+        if (group == null || group.type() == GroupType.FACTION) return BigDecimal.ZERO.setScale(2);
+        try {
+            BigDecimal amount = new BigDecimal(load().getString("economy." + group.key() + ".monthly-upkeep", "0.00"));
+            return amount.signum() < 0 || amount.compareTo(MAXIMUM_UPKEEP) > 0
+                    ? BigDecimal.ZERO.setScale(2) : amount.setScale(2, RoundingMode.UNNECESSARY);
+        } catch (RuntimeException invalid) {
+            return BigDecimal.ZERO.setScale(2);
+        }
+    }
+
+    public synchronized BigDecimal treasuryBalance(GroupRef group) {
+        return group == null || group.type() == GroupType.FACTION ? null : economy.balance(treasuryAccountId(group));
+    }
+
+    public synchronized TaxCollection collectTaxes(Player actor, GroupRef group) {
+        requirePrimaryThread();
+        if (actor == null || group == null || group.type() == GroupType.FACTION
+                || !exists(group) || !isLeader(actor.getUniqueId(), group)) {
+            return new TaxCollection(0, 0, 0, 1, currentPeriod());
+        }
+        return collectTaxesInternal(group, currentPeriod());
+    }
+
+    public synchronized boolean payMonthlyUpkeep(Player actor, GroupRef group) {
+        requirePrimaryThread();
+        if (actor == null || group == null || group.type() == GroupType.FACTION
+                || !exists(group) || !isLeader(actor.getUniqueId(), group)) return false;
+        return payUpkeepInternal(group, currentPeriod());
+    }
+
+    /** Called by the Community module scheduler; deterministic transaction IDs make monthly retries safe. */
+    public synchronized void settleMonthlyPolicies() {
+        requirePrimaryThread();
+        if (!economy.supportsDurableTransferReceipts()) return;
+        String period = currentPeriod();
+        for (UUID townId : settlements.allTownIds()) {
+            GroupRef town = new GroupRef(GroupType.TOWN, townId);
+            collectTaxesInternal(town, period);
+            payUpkeepInternal(town, period);
+        }
+        for (UUID nationId : settlements.allNationIds()) {
+            GroupRef nation = new GroupRef(GroupType.NATION, nationId);
+            collectTaxesInternal(nation, period);
+            payUpkeepInternal(nation, period);
+        }
+    }
+
+    public static UUID treasuryAccountId(GroupRef group) {
+        return UUID.nameUUIDFromBytes(("platinum:settlement-treasury:" + group.key())
+                .getBytes(StandardCharsets.UTF_8));
+    }
+
+    private TaxCollection collectTaxesInternal(GroupRef group, String period) {
+        int rate = taxRateBasisPoints(group);
+        List<UUID> members = members(group);
+        if (rate <= 0 || members.isEmpty() || !economy.supportsDurableTransferReceipts())
+            return new TaxCollection(0, 0, 0, 0, period);
+        int attempted = 0, paid = 0, unpaid = 0, errors = 0;
+        UUID treasury = treasuryAccountId(group);
+        for (UUID member : members) {
+            BigDecimal balance;
+            try { balance = economy.balance(member); }
+            catch (RuntimeException unavailable) { errors++; continue; }
+            if (balance == null || balance.signum() <= 0) continue;
+            BigDecimal tax = balance.multiply(BigDecimal.valueOf(rate))
+                    .divide(BigDecimal.valueOf(10_000L), 2, RoundingMode.DOWN);
+            if (tax.signum() <= 0) continue;
+            attempted++;
+            TransactionId id = TransactionId.deterministic("settlement-tax",
+                    group.key() + ":" + period + ":" + member);
+            EconomyTransferResult result = economy.transfer(member, treasury, tax,
+                    BigDecimal.ZERO, null, id, "Monthly settlement tax " + group.key() + " " + period);
+            if (result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION) paid++;
+            else if (result.status() == EconomyTransferResult.Status.INSUFFICIENT_FUNDS) unpaid++;
+            else errors++;
+        }
+        return new TaxCollection(attempted, paid, unpaid, errors, period);
+    }
+
+    private boolean payUpkeepInternal(GroupRef group, String period) {
+        BigDecimal amount = monthlyUpkeep(group);
+        if (amount.signum() <= 0) return true;
+        if (!economy.supportsDurableTransferReceipts()) return false;
+        TransactionId id = TransactionId.deterministic("settlement-upkeep", group.key() + ":" + period);
+        EconomyTransferResult result = economy.transfer(treasuryAccountId(group), UPKEEP_SINK,
+                amount, BigDecimal.ZERO, null, id, "Monthly settlement upkeep " + group.key() + " " + period);
+        return result.successful() || result.status() == EconomyTransferResult.Status.DUPLICATE_TRANSACTION;
+    }
+
+    private List<UUID> members(GroupRef group) {
+        return switch (group.type()) {
+            case FACTION -> factions.members(group.id());
+            case TOWN -> settlements.townMembersById(group.id());
+            case NATION -> {
+                List<UUID> result = new ArrayList<>();
+                for (UUID townId : settlements.nationTownIdsById(group.id()))
+                    result.addAll(settlements.townMembersById(townId));
+                yield List.copyOf(new java.util.LinkedHashSet<>(result));
+            }
+        };
+    }
+
+    private boolean exists(GroupRef group) {
+        return switch (group.type()) {
+            case FACTION -> factions.infoById(group.id()) != null;
+            case TOWN -> settlements.townNameById(group.id()) != null
+                    && settlements.townMayorById(group.id()) != null;
+            case NATION -> settlements.nationNameById(group.id()) != null
+                    && settlements.nationOwnerById(group.id()) != null;
+        };
+    }
+
+    private boolean isLeader(UUID playerId, GroupRef group) {
+        if (playerId == null || group == null) return false;
+        return switch (group.type()) {
+            case FACTION -> playerId.equals(factions.ownerId(group.id()));
+            case TOWN -> playerId.equals(settlements.townMayorById(group.id()));
+            case NATION -> playerId.equals(settlements.nationOwnerById(group.id()));
+        };
+    }
+
+    private static boolean validPair(GroupRef first, GroupRef second) {
+        return first != null && second != null && !first.equals(second);
+    }
+
+    private static String pairKey(GroupRef first, GroupRef second) {
+        List<String> keys = new ArrayList<>(List.of(first.key(), second.key()));
+        keys.sort(Comparator.naturalOrder());
+        return keys.get(0) + "__" + keys.get(1);
+    }
+
+    private YamlConfiguration copy() {
+        YamlConfiguration source = load(), copy = new YamlConfiguration();
+        try { copy.loadFromString(source.saveToString()); }
+        catch (InvalidConfigurationException impossible) {
+            throw new IllegalStateException("Diplomacy data could not be copied safely.", impossible);
+        }
+        return copy;
+    }
+
+    private YamlConfiguration load() {
+        Path path = file.toPath().toAbsolutePath().normalize();
+        if (!safePath(path)) throw new IllegalStateException("Diplomacy data path is unsafe.");
+        YamlConfiguration yaml = new YamlConfiguration();
+        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+            yaml.set("schema-version", SCHEMA_VERSION);
+            return yaml;
+        }
+        try {
+            if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
+                    || Files.size(path) > MAXIMUM_FILE_BYTES) throw new IOException("Diplomacy file is not a bounded regular file.");
+            yaml.load(file);
+            if (yaml.getInt("schema-version", -1) != SCHEMA_VERSION)
+                throw new IOException("Unsupported diplomacy schema.");
+            return yaml;
+        } catch (IOException | InvalidConfigurationException failure) {
+            throw new IllegalStateException("Diplomacy data is invalid; no changes were made.", failure);
+        }
+    }
+
+    private boolean save(YamlConfiguration yaml, Player actor, String action, String target) {
+        yaml.set("schema-version", SCHEMA_VERSION);
+        try { AtomicConfigStore.save(file, yaml); }
+        catch (IOException | RuntimeException failure) {
+            plugin.getLogger().severe("Diplomacy data could not be saved: " + failure.getMessage());
+            return false;
+        }
+        if (actor != null) {
+            try {
+                if (plugin.getAuditModule() != null && plugin.getAuditModule().audit() != null)
+                    plugin.getAuditModule().audit().record(actor.getName(), actor.getUniqueId(),
+                            action, target, "SUCCESS", "Diplomacy or settlement policy committed.");
+            } catch (RuntimeException failure) {
+                plugin.getLogger().warning("Diplomacy audit failed after commit: " + failure.getMessage());
+            }
+        }
+        return true;
+    }
+
+    private static boolean safePath(Path path) {
+        Path current = path;
+        boolean first = true;
+        while (current != null) {
+            if (Files.isSymbolicLink(current)) return false;
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)) {
+                if (first && !Files.isRegularFile(current, LinkOption.NOFOLLOW_LINKS)) return false;
+                if (!first && !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) return false;
+            }
+            first = false;
+            current = current.getParent();
+        }
+        return true;
+    }
+
+    private static String currentPeriod() {
+        return YearMonth.now(ZoneOffset.UTC).toString();
+    }
+
+    private static void requirePrimaryThread() {
+        if (!Bukkit.isPrimaryThread())
+            throw new IllegalStateException("Diplomacy and settlement economy must run on the server thread.");
+    }
+}
