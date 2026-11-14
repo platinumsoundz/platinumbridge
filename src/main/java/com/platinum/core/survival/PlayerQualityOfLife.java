@@ -1,0 +1,200 @@
+package com.platinum.core.survival;
+
+import com.platinum.Platinum;
+import com.platinum.core.profile.PlayerProfile;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Small survival quality-of-life feedback: warning cooldowns, level-up notices,
+ * food-result feedback, safe-zone boundary notices and /vitals status output.
+ */
+public final class PlayerQualityOfLife implements Listener {
+    private static final long WARNING_COOLDOWN_MS = 45_000L;
+    private final Platinum plugin;
+    private final Map<UUID, Map<String, Long>> warningTimes = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> observedLevels = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> safeZoneState = new ConcurrentHashMap<>();
+    private final Map<UUID, FoodSnapshot> pendingFood = new ConcurrentHashMap<>();
+    private BukkitTask task;
+
+    private record FoodSnapshot(int food, float saturation) { }
+
+    public PlayerQualityOfLife(Platinum plugin) {
+        this.plugin = plugin;
+    }
+
+    public void enable() {
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+        for (Player player : Bukkit.getOnlinePlayers()) initialisePlayer(player);
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 100L, 100L);
+    }
+
+    public void disable() {
+        if (task != null) task.cancel();
+        warningTimes.clear();
+        observedLevels.clear();
+        safeZoneState.clear();
+        pendingFood.clear();
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> initialisePlayer(event.getPlayer()), 1L);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        warningTimes.remove(id);
+        observedLevels.remove(id);
+        safeZoneState.remove(id);
+        pendingFood.remove(id);
+    }
+
+    @EventHandler
+    public void onFoodConsume(PlayerItemConsumeEvent event) {
+        Player player = event.getPlayer();
+        UUID id = player.getUniqueId();
+        pendingFood.put(id, new FoodSnapshot(player.getFoodLevel(), player.getSaturation()));
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            FoodSnapshot before = pendingFood.remove(id);
+            if (before == null || !player.isOnline()) return;
+            int restored = Math.max(0, player.getFoodLevel() - before.food());
+            float saturation = Math.max(0.0F, player.getSaturation() - before.saturation());
+            if (restored > 0 || saturation > 0.01F) {
+                player.sendActionBar(Component.text("Food restored: +" + restored
+                        + " hunger" + (saturation > 0.01F
+                        ? " • +" + String.format(java.util.Locale.ROOT, "%.1f", saturation) + " saturation" : "")));
+            } else {
+                player.sendActionBar(Component.text("Food consumed."));
+            }
+        }, 1L);
+    }
+
+    public void sendVitals(Player player) {
+        if (player == null || !player.isOnline()) return;
+        PlayerProfile profile = profile(player);
+        double maxHealth = player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH) == null
+                ? 20.0D : player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
+        player.sendMessage("§6Your Platinum Vitals");
+        player.sendMessage("§cHealth: §f" + Math.round(player.getHealth() * 5.0D) + " / "
+                + Math.round(maxHealth * 5.0D) + " RPG HP");
+        player.sendMessage("§eHunger: §f" + player.getFoodLevel() + " / 20 (§7native display§f)");
+        if (profile != null) {
+            player.sendMessage("§bThirst: §f" + Math.round(clamp(profile.statistic("survival.thirst"))) + "%");
+            player.sendMessage("§aStamina: §f" + Math.round(clamp(profile.statistic("survival.stamina"))) + "%");
+            player.sendMessage("§7Level: §f" + profile.level());
+        }
+        player.sendMessage("§8Use food and safe water to recover; stamina returns while resting.");
+    }
+
+    private void initialisePlayer(Player player) {
+        if (player == null || !player.isOnline()) return;
+        PlayerProfile profile = profile(player);
+        if (profile != null) observedLevels.put(player.getUniqueId(), profile.level());
+        safeZoneState.put(player.getUniqueId(), inSafeZone(player.getLocation()));
+    }
+
+    private void tick() {
+        long now = System.currentTimeMillis();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) continue;
+            PlayerProfile profile = profile(player);
+            if (profile == null) continue;
+            int level = profile.level();
+            Integer previous = observedLevels.put(player.getUniqueId(), level);
+            if (previous != null && level > previous) {
+                player.sendMessage("§6✦ Level Up! §eYou reached Platinum level " + level + "§6.");
+                player.sendMessage("§7Your progression has improved. Use §f/vitals §7to check your current status.");
+            }
+            warn(player, "health", player.getHealth() / Math.max(1.0D, player.getAttribute(
+                    org.bukkit.attribute.Attribute.MAX_HEALTH) == null ? 20.0D
+                    : player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue()) * 100.0D,
+                    "Your health is critically low. Find safety and recover.");
+            warn(player, "hunger", player.getFoodLevel() * 5.0D,
+                    "Your hunger is low. Find something to eat.");
+            if (plugin.getSurvivalModule() != null) {
+                if (plugin.getSurvivalModule().isFeatureEnabled("thirst")) {
+                    warn(player, "thirst", profile.statistic("survival.thirst"),
+                            "You are dehydrated. Find safe drinking water.");
+                }
+                if (plugin.getSurvivalModule().isFeatureEnabled("stamina")) {
+                    warn(player, "stamina", profile.statistic("survival.stamina"),
+                            "Your stamina is running low. Slow down and recover.");
+                }
+            }
+            boolean safe = inSafeZone(player.getLocation());
+            Boolean wasSafe = safeZoneState.put(player.getUniqueId(), safe);
+            if (wasSafe != null && wasSafe != safe) {
+                player.sendMessage(safe
+                        ? "§aYou entered a protected safe zone. Player combat is disabled here."
+                        : "§eYou left the protected safe zone. Normal combat rules now apply.");
+            }
+        }
+    }
+
+    private void warn(Player player, String key, double value, String message) {
+        if (!Double.isFinite(value) || value > 20.0D) return;
+        long now = System.currentTimeMillis();
+        Map<String, Long> times = warningTimes.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>());
+        long last = times.getOrDefault(key, 0L);
+        if (now - last < WARNING_COOLDOWN_MS) return;
+        times.put(key, now);
+        player.sendActionBar(Component.text("⚠ " + message));
+    }
+
+    private boolean inSafeZone(Location location) {
+        if (!plugin.getConfig().getBoolean("core.combat.safe-zones.enabled", true)
+                || location == null || location.getWorld() == null) return false;
+        List<Map<?, ?>> regions = plugin.getConfig().getMapList("core.combat.safe-zones.regions");
+        for (Map<?, ?> region : regions.stream().limit(256).toList()) {
+            try {
+                Object world = region.get("world");
+                if (!(world instanceof String worldName) || !worldName.equals(location.getWorld().getName())) continue;
+                double minX = number(region, "min-x"), minY = number(region, "min-y"), minZ = number(region, "min-z");
+                double maxX = number(region, "max-x"), maxY = number(region, "max-y"), maxZ = number(region, "max-z");
+                if (location.getX() >= minX && location.getX() <= maxX
+                        && location.getY() >= minY && location.getY() <= maxY
+                        && location.getZ() >= minZ && location.getZ() <= maxZ) return true;
+            } catch (RuntimeException ignored) { }
+        }
+        return false;
+    }
+
+    private static double number(Map<?, ?> region, String key) {
+        Object value = region.get(key);
+        if (!(value instanceof Number number) || !Double.isFinite(number.doubleValue())) {
+            throw new IllegalArgumentException("Invalid safe-zone coordinate.");
+        }
+        return number.doubleValue();
+    }
+
+    private PlayerProfile profile(Player player) {
+        try {
+            return plugin.getPlayerProfileModule().profiles().get(player.getUniqueId()).orElse(null);
+        } catch (RuntimeException unavailable) {
+            return null;
+        }
+    }
+
+    private static double clamp(double value) {
+        return Double.isFinite(value) ? Math.max(0.0D, Math.min(100.0D, value)) : 0.0D;
+    }
+}
