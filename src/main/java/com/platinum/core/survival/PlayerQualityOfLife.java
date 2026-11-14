@@ -130,15 +130,18 @@ public final class PlayerQualityOfLife implements Listener {
                     "Your health is critically low. Find safety and recover.");
             warn(player, "hunger", player.getFoodLevel() * 5.0D,
                     "Your hunger is low. Find something to eat.");
-            if (plugin.getSurvivalModule() != null) {
-                if (plugin.getSurvivalModule().isFeatureEnabled("thirst")) {
+            try {
+                var survival = plugin.getSurvivalModule();
+                if (survival.isFeatureEnabled("thirst")) {
                     warn(player, "thirst", profile.statistic("survival.thirst"),
                             "You are dehydrated. Find safe drinking water.");
                 }
-                if (plugin.getSurvivalModule().isFeatureEnabled("stamina")) {
+                if (survival.isFeatureEnabled("stamina")) {
                     warn(player, "stamina", profile.statistic("survival.stamina"),
                             "Your stamina is running low. Slow down and recover.");
                 }
+            } catch (RuntimeException unavailable) {
+                // A failed optional survival module must not stop the other player notices.
             }
             boolean safe = inSafeZone(player.getLocation());
             Boolean wasSafe = safeZoneState.put(player.getUniqueId(), safe);
