@@ -1187,12 +1187,32 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                     return;
                 }
             }
-            var item = plugin.getSurvivalModule().createMedicalItem(itemId);
+            var survival = plugin.getSurvivalModule();
+            if (survival == null || plugin.getModuleRegistry() == null
+                    || plugin.getModuleRegistry().stateOf("survival")
+                    != com.platinum.core.module.ModuleState.ENABLED) {
+                sender.sendMessage(LEGACY_RED + "Survival services are unavailable; no medical supplies were issued.");
+                return;
+            }
+            var item = survival.createMedicalItem(itemId);
             item.setAmount(amount);
             var leftovers = target.getInventory().addItem(item);
             leftovers.values().forEach(leftover -> target.getWorld().dropItemNaturally(target.getLocation(), leftover));
             sender.sendMessage(LEGACY_GREEN + "Issued " + amount + " " + args[3] + " to " + target.getName() + ".");
             target.sendMessage(LEGACY_GREEN + "You received " + amount + " " + args[3] + ".");
+            try {
+                var auditModule = plugin.getAuditModule();
+                if (auditModule == null || !auditModule.audit().record(
+                        sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                        "admin.survival.supply_issue", target.getUniqueId().toString(), "SUCCESS",
+                        "item=" + itemId + ", amount=" + amount)) {
+                    plugin.getLogger().warning("[Survival] Medical supply issue completed without an accepted audit record for "
+                            + target.getUniqueId() + ".");
+                }
+            } catch (RuntimeException auditFailure) {
+                plugin.getLogger().warning("[Survival] Medical supply issue completed but audit recording failed for "
+                        + target.getUniqueId() + ": " + auditFailure.getMessage());
+            }
             return;
         }
         sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum survival [status|water|shelter|give]");
@@ -2459,10 +2479,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         }
     }
 
-    private boolean requireModerationCapability(CommandSender sender,String capabilityId){
-        if(plugin.getCapabilityService().allows(sender,"admin.panel")
-                ||plugin.getCapabilityService().allows(sender,capabilityId))return true;
+    private boolean requireModerationCapability(CommandSender sender, String capabilityId) {
+        if (plugin.getCapabilityService().allows(sender, "admin.panel")
+                || plugin.getCapabilityService().allows(sender, capabilityId)) return true;
         sender.sendMessage(LEGACY_RED + "You don't have permission to do that.");
+        try {
+            var auditModule = plugin.getAuditModule();
+            if (auditModule != null) {
+                boolean recorded = auditModule.audit().record(sender.getName(),
+                        sender instanceof Player player ? player.getUniqueId() : null,
+                        "permission.denied", capabilityId, "DENIED",
+                        "Moderation capability check failed.");
+                if (!recorded) plugin.getLogger().warning(
+                        "[Security] Audit queue rejected a denied moderation capability request: " + capabilityId);
+            }
+        } catch (RuntimeException auditFailure) {
+            if (plugin.getDiagnosticService() != null) plugin.getDiagnosticService().record(
+                    com.platinum.core.diagnostics.DiagnosticSeverity.WARNING, "permissions",
+                    com.platinum.core.diagnostics.DiagnosticPhase.RUNTIME,
+                    "Could not audit a denied moderation capability request: " + capabilityId, auditFailure);
+        }
         return false;
     }
 
