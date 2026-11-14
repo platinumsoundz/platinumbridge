@@ -45,14 +45,13 @@ public final class BukkitWorldLifecycleSnapshotProvider
         World loaded = server.getWorld(worldName);
         int onlinePlayers = loaded == null ? 0 : loaded.getPlayers().size();
         int claims = properties.countClaimsInWorld(worldName);
-        int activeEvents = (int) events.snapshots().stream()
+        int activeEvents = loaded == null ? Integer.MAX_VALUE : (int) events.snapshots().stream()
                 .filter(snapshot -> snapshot.status() == EventDirectorService.Status.SCHEDULED
                         || snapshot.status() == EventDirectorService.Status.WARNING
                         || snapshot.status() == EventDirectorService.Status.ACTIVE
                         || snapshot.status() == EventDirectorService.Status.PAUSED
                         || snapshot.status() == EventDirectorService.Status.RESOLUTION)
-                .filter(snapshot -> loaded == null
-                        || snapshot.plan().region().worldId().equals(loaded.getUID()))
+                .filter(snapshot -> snapshot.plan().region().worldId().equals(loaded.getUID()))
                 .count();
 
         // The current source does not expose one complete world-scoped recovery index.
