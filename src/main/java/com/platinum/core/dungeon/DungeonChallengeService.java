@@ -759,7 +759,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public synchronized void onDungeonInstanceEntityBlockForm(org.bukkit.event.entity.EntityBlockFormEvent event) {
+    public synchronized void onDungeonInstanceEntityBlockForm(org.bukkit.event.block.EntityBlockFormEvent event) {
         if (isManagedDungeonWorld(event.getBlock().getWorld())) event.setCancelled(true);
     }
 
