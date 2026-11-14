@@ -757,4 +757,13 @@ public final class PopulationModule implements PlatinumModule {
     public synchronized int adaptiveUpdateBudget() {
         return tickBudget == null ? 0 : tickBudget.maximumOperations();
     }
+
+    public synchronized boolean isAdaptiveRuntimeActive() {
+        return featureFlags != null && featureFlags.isFeatureEnabled("population.enabled")
+                && (featureFlags.isFeatureEnabled("population.roaming")
+                || featureFlags.isFeatureEnabled("population.combat")
+                || featureFlags.isFeatureEnabled("population.gathering")
+                || featureFlags.isFeatureEnabled("population.respawning")
+                || featureFlags.isFeatureEnabled("population.spawning"));
+    }
 }
