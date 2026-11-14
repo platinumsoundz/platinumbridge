@@ -243,7 +243,9 @@ public final class CommunityDiplomacyService {
         } catch(RuntimeException failure) {
             plugin.getLogger().severe("Settlement treasury transfer outcome is ambiguous for "
                     +transactionId+": "+failure.getMessage());
-            result=null;
+            result=new EconomyTransferResult(EconomyTransferResult.Status.PROVIDER_ERROR,
+                    transactionId.toString(),"unknown",amount,BigDecimal.ZERO,
+                    null,null,null,"Outcome is ambiguous; inspect treasury history before retrying.");
             status="REVIEW_REQUIRED";
         }
         YamlConfiguration completed=copy();
