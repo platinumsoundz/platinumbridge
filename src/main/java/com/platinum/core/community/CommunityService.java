@@ -408,6 +408,13 @@ public final class CommunityService implements Listener {
         }
         return null;
     }
+    public synchronized String partyRole(UUID member) {
+        UUID leader = partyLeader(member);
+        if (leader == null) return "member";
+        if (leader.equals(member)) return "owner";
+        return PartyRoleRules.normalize(load().getString("parties." + leader + ".roles." + member, "member"));
+    }
+
     public synchronized List<UUID> pendingPartyInvites(UUID player){
         List<UUID> result=new ArrayList<>();for(String value:load().getStringList("party-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
     }
@@ -418,12 +425,13 @@ public final class CommunityService implements Listener {
     public synchronized boolean createParty(Player actor){
         YamlConfiguration y=copy();if(partyLeader(actor.getUniqueId())!=null)return false;
         String leader=actor.getUniqueId().toString();y.set("parties."+leader+".members",List.of(leader));
+        y.set("parties."+leader+".roles."+leader,"owner");
         boolean saved=save(y,actor,"community.party.create",leader);if(saved)achievement(actor,"party_founder");return saved;
     }
     public synchronized boolean inviteParty(Player leader,UUID target){
         YamlConfiguration y=copy();UUID owner=partyLeader(leader.getUniqueId());
-        if(owner==null||!owner.equals(leader.getUniqueId())||!interactionAllowed(leader.getUniqueId(),target)
-                ||partyLeader(target)!=null)return false;
+        if(owner==null||!PartyRoleRules.canInvite(partyRole(leader.getUniqueId()))
+                ||!interactionAllowed(leader.getUniqueId(),target)||partyLeader(target)!=null)return false;
         String path="party-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
         if(invites.size()>=20||invites.contains(owner.toString()))return false;
         invites.add(owner.toString());y.set(path,invites);
@@ -439,6 +447,7 @@ public final class CommunityService implements Listener {
         if(members.isEmpty()||members.size()>=Math.max(2,Math.min(10,plugin.getConfig().getInt("core.community.maximum-party-size",5))))return false;
         if(partyLeader(actor.getUniqueId())!=null)return false;
         members.add(actor.getUniqueId().toString());y.set(partyPath+".members",members);y.set(invitePath,invites);
+        y.set(partyPath+".roles."+actor.getUniqueId(),"member");
         return save(y,actor,"community.party.join",leader.toString());
     }
     public synchronized boolean leaveParty(Player actor){
@@ -449,11 +458,32 @@ public final class CommunityService implements Listener {
             y.set(path,null);
         } else {
             if(leader.equals(actor.getUniqueId())){
-                String next=members.remove(0);y.set(path+".members",members);
-                List<String> remaining=new ArrayList<>(members);remaining.add(next);y.set("parties."+next+".members",remaining);y.set(path,null);
+                String next=members.remove(0);
+                List<String> remaining=new ArrayList<>(members);remaining.add(next);
+                String nextPath="parties."+next;
+                y.set(nextPath+".members",remaining);
+                for(String memberId:remaining){
+                    String role=memberId.equals(next)?"owner":
+                            PartyRoleRules.normalize(y.getString(path+".roles."+memberId,"member"));
+                    y.set(nextPath+".roles."+memberId,role);
+                }
+                y.set(path,null);
             }else y.set(path+".members",members);
         }
         return save(y,actor,"community.party.leave",leader.toString());
+    }
+    public synchronized boolean togglePartyOfficer(Player owner,UUID target) {
+        UUID leader=partyLeader(owner.getUniqueId());
+        if(leader==null||!leader.equals(owner.getUniqueId())
+                ||!PartyRoleRules.canManageRanks(partyRole(owner.getUniqueId())))return false;
+        YamlConfiguration y=copy();
+        String path="parties."+leader;
+        if(!y.getStringList(path+".members").contains(target.toString())
+                ||target.equals(owner.getUniqueId()))return false;
+        String rolePath=path+".roles."+target;
+        String role=PartyRoleRules.normalize(y.getString(rolePath,"member"));
+        y.set(rolePath,"officer".equals(role)?"member":"officer");
+        return save(y,owner,"community.party.rank",target.toString());
     }
     public synchronized UUID guildId(UUID member){
         YamlConfiguration y=load();ConfigurationSection section=y.getConfigurationSection("guilds");if(section==null)return null;
