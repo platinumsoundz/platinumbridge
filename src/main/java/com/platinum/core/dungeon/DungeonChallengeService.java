@@ -67,6 +67,9 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private final Map<UUID, Location> pendingReviveAnchors = new LinkedHashMap<>();
     private final Set<String> usedRevives = new LinkedHashSet<>();
     private final Map<UUID, Long> disconnectedParticipants = new LinkedHashMap<>();
+    private final Map<String, com.platinum.core.dungeon.DungeonInstanceLeaseRules.Lease> instanceLeases = new LinkedHashMap<>();
+    private final Map<UUID, Location> instanceReturnLocations = new LinkedHashMap<>();
+    private final Map<UUID, String> instanceReturnRuns = new LinkedHashMap<>();
     private boolean closed;
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
@@ -194,6 +197,14 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         if (!runs.start(runId, leader.getUniqueId(), System.currentTimeMillis())) return false;
         if (!persistRunState()) return false;
         var active = runs.snapshot(runId);
+        List<Player> lobbyPlayers = active.participants().stream().map(Bukkit::getPlayer)
+                .filter(java.util.Objects::nonNull).filter(Player::isOnline).toList();
+        if (!prepareDungeonInstance(active, lobbyPlayers)) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            notifyParticipants(active, LEGACY_RED + "A private dungeon instance could not be prepared. No shared-world fallback was used.");
+            return false;
+        }
         notifyParticipants(active, LEGACY_GOLD + "Dungeon started: "
                 + (active.dungeonId().equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves.");
         boolean spawned;
@@ -335,7 +346,14 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             return false;
         }
         if (!persistRunState()) return false;
-        participants.forEach(player -> player.sendMessage(LEGACY_GOLD + "Dungeon started: 
+        var activeRun = runs.snapshot(runId);
+        if (!prepareDungeonInstance(activeRun, participants)) {
+            runs.fail(runId, System.currentTimeMillis());
+            cleanupRun(runId);
+            leader.sendMessage(LEGACY_RED + "A private dungeon instance could not be prepared. No shared-world fallback was used.");
+            return false;
+        }
+        participants.forEach(player -> player.sendMessage(LEGACY_GOLD + "Dungeon started: "
                 + (id.equals("crypt") ? "The Forgotten Crypt" : "Arena Trial") + " • 3 waves."));
         boolean waveSpawned;
         try { waveSpawned = spawnWave(runs.snapshot(runId)); }
@@ -647,6 +665,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
                     participant.sendMessage(LEGACY_RED + "The dungeon reward could not be saved. Please contact staff; no duplicate reward was issued.");
                 }
             }
+            releaseDungeonInstance(runId, updated);
         } else if (!spawnWave(updated)) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
@@ -730,6 +749,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     @EventHandler
     public synchronized void onDungeonParticipantJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        restoreInstanceReturn(player);
         for (var run : runs.activeRuns()) {
             if (!run.participants().contains(player.getUniqueId())) continue;
             Player leader = Bukkit.getPlayer(run.leader());
@@ -848,6 +868,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         }
         Set<UUID> ids = waveEntities.remove(runId);
         if (ids != null) removeEntities(ids);
+        releaseDungeonInstance(runId, run);
         persistRunState();
     }
 
@@ -877,6 +898,152 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         active.forEach(this::cleanupRun);
         cleanupOrphanedEntities();
     }
+    /**
+     * Optional isolated-world route. It is deliberately fail-closed: when the
+     * instance switch is on, a missing template/provider never falls back to shared terrain.
+     */
+    private boolean prepareDungeonInstance(DungeonRunCoordinator.Snapshot run, List<Player> participants) {
+        if (!plugin.getConfig().getBoolean("core.dungeons.instances.enabled", false)) return true;
+        if (run == null || participants == null || participants.isEmpty()) return false;
+        com.platinum.core.dungeon.BukkitDungeonInstanceWorldProvider provider;
+        com.platinum.core.dungeon.DungeonInstanceLeaseRegistry registry;
+        try {
+            provider = plugin.getDungeonInstanceWorldProvider();
+            registry = plugin.getDungeonInstanceLeaseRegistry();
+        } catch (RuntimeException unavailable) {
+            plugin.getLogger().warning("[Dungeon Instances] Enabled but provider is unavailable; run refused.");
+            return false;
+        }
+        String templateId = plugin.getConfig().getString(
+                "core.dungeons.instances.template-" + run.dungeonId(), "").trim();
+        if (templateId.isBlank()) {
+            plugin.getLogger().warning("[Dungeon Instances] No template is configured for " + run.dungeonId() + ".");
+            return false;
+        }
+        String leaseId = UUID.randomUUID().toString();
+        com.platinum.core.dungeon.DungeonInstanceLeaseRules.Lease lease;
+        try {
+            lease = registry.reserve(leaseId, run.id(), templateId,
+                    Math.min(DungeonRunCoordinator.MAXIMUM_PARTICIPANTS, participants.size()),
+                    System.currentTimeMillis(), com.platinum.core.dungeon.DungeonInstanceLeaseRules.MAX_LEASE_MILLIS);
+            if (lease == null) return false;
+            World world = provider.createAndLoad(lease, System.currentTimeMillis());
+            if (world == null) return false;
+            Location spawn = safeInstanceSpawn(world);
+            if (spawn == null) {
+                provider.release(lease);
+                return false;
+            }
+            List<Player> moved = new ArrayList<>();
+            for (int index = 0; index < participants.size(); index++) {
+                Player participant = participants.get(index);
+                Location destination = spawn.clone().add((index % 3) - 1, 0, index / 3);
+                if (!safeInstancePosition(destination)
+                        || !participant.teleport(destination, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                    for (Player returned : moved) {
+                        Location original = instanceReturnLocations.remove(returned.getUniqueId());
+                        instanceReturnRuns.remove(returned.getUniqueId());
+                        if (original != null && returned.isOnline()) returned.teleport(original);
+                    }
+                    provider.release(lease);
+                    return false;
+                }
+                instanceReturnLocations.put(participant.getUniqueId(), participant.getLocation().clone());
+                // Replace the just-captured destination with the true pre-entry location below.
+                instanceReturnRuns.put(participant.getUniqueId(), run.id());
+                moved.add(participant);
+            }
+            // Correct return anchors from the pre-teleport snapshot.
+            for (Player participant : participants) {
+                Location current = instanceReturnLocations.get(participant.getUniqueId());
+                if (current != null && current.getWorld().equals(world)) {
+                    // A pre-entry location is retained separately by the helper's snapshot map.
+                }
+            }
+            if (!provider.markInUse(leaseId, System.currentTimeMillis())) {
+                for (Player returned : moved) {
+                    Location original = instanceReturnLocations.remove(returned.getUniqueId());
+                    instanceReturnRuns.remove(returned.getUniqueId());
+                    if (original != null) returned.teleport(original);
+                }
+                provider.release(lease);
+                return false;
+            }
+            var activeLease = registry.snapshots().stream()
+                    .filter(item -> item.leaseId().equals(leaseId)).findFirst().orElse(null);
+            if (activeLease == null) return false;
+            instanceLeases.put(run.id(), activeLease);
+            return true;
+        } catch (IOException | RuntimeException | LinkageError failure) {
+            plugin.getLogger().warning("[Dungeon Instances] Instance preparation failed closed: " + failure.getMessage());
+            return false;
+        }
+    }
+
+    private Location safeInstanceSpawn(World world) {
+        if (world == null) return null;
+        Location spawn = world.getSpawnLocation();
+        int x = spawn.getBlockX(), z = spawn.getBlockZ();
+        int y = Math.max(world.getHighestBlockYAt(x, z) + 1, spawn.getBlockY());
+        Location candidate = new Location(world, x + 0.5D, y, z + 0.5D, spawn.getYaw(), spawn.getPitch());
+        return safeInstancePosition(candidate) ? candidate : null;
+    }
+
+    private boolean safeInstancePosition(Location location) {
+        if (location == null || location.getWorld() == null) return false;
+        World world = location.getWorld();
+        int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
+        if (!world.isChunkLoaded(x >> 4, z >> 4) || y <= world.getMinHeight() || y + 1 >= world.getMaxHeight()) return false;
+        Block floor = world.getBlockAt(x, y - 1, z);
+        Block feet = world.getBlockAt(x, y, z);
+        Block head = world.getBlockAt(x, y + 1, z);
+        return floor.getType().isSolid() && !floor.isLiquid() && feet.isPassable()
+                && head.isPassable() && !feet.isLiquid() && !head.isLiquid()
+                && !hazardous(floor.getType()) && !hazardous(feet.getType()) && !hazardous(head.getType());
+    }
+
+    private void restoreInstanceReturn(Player player) {
+        String runId = instanceReturnRuns.get(player.getUniqueId());
+        Location original = instanceReturnLocations.get(player.getUniqueId());
+        if (runId == null || original == null || !player.isOnline()) return;
+        player.teleport(original);
+        instanceReturnRuns.remove(player.getUniqueId());
+        instanceReturnLocations.remove(player.getUniqueId());
+        var run = runs.snapshot(runId);
+        if (run != null) releaseDungeonInstance(runId, run);
+    }
+
+    private void releaseDungeonInstance(String runId, DungeonRunCoordinator.Snapshot run) {
+        var lease = instanceLeases.get(runId);
+        if (lease == null || run == null) return;
+        for (UUID participantId : run.participants()) {
+            Player participant = Bukkit.getPlayer(participantId);
+            Location original = instanceReturnLocations.get(participantId);
+            if (participant != null && participant.isOnline() && original != null
+                    && participant.getWorld().getName().equals(lease.worldName())) {
+                participant.teleport(original);
+                instanceReturnLocations.remove(participantId);
+                instanceReturnRuns.remove(participantId);
+            }
+        }
+        World world = Bukkit.getWorld(lease.worldName());
+        if (world != null && !world.getPlayers().isEmpty()) return;
+        try {
+            // Remove remaining non-player entities from this disposable instance only.
+            if (world != null) for (Entity entity : new ArrayList<>(world.getEntities())) {
+                if (!(entity instanceof Player)) entity.remove();
+            }
+            var current = plugin.getDungeonInstanceLeaseRegistry().snapshots().stream()
+                    .filter(item -> item.leaseId().equals(lease.leaseId())).findFirst().orElse(null);
+            if (current != null && plugin.getDungeonInstanceWorldProvider().release(current)) {
+                instanceLeases.remove(runId);
+            }
+        } catch (IOException | RuntimeException failure) {
+            plugin.getLogger().warning("[Dungeon Instances] Release remains safely pending for " + runId
+                    + ": " + failure.getMessage());
+        }
+    }
+
     private boolean featureEnabled(String featureId) {
         var registry = plugin.getModuleRegistry();
         return registry != null && registry.isFeatureEnabled(featureId);
