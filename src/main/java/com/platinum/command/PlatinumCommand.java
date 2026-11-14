@@ -1580,6 +1580,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             return;
         }
         if (plugin.getModuleRegistry().stateOf("marketplace")
+                != com.platinum.core.module.ModuleState.ENABLED
+                || plugin.getModuleRegistry().stateOf("community")
+                != com.platinum.core.module.ModuleState.ENABLED
+                || plugin.getModuleRegistry().stateOf("economy")
                 != com.platinum.core.module.ModuleState.ENABLED) {
             player.sendMessage(LEGACY_RED + "Guild bank services are currently unavailable.");
             return;
