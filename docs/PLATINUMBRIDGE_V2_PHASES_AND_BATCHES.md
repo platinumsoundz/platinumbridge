@@ -328,6 +328,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Verify permissions and audit every sensitive action.
 
 ### Batch V2-26 — Public API, extension framework and content packs
+**Source continuation:** V2-26 P1 publishes the additive `PlatinumBossDefeatedEvent` and bumps the public API minor version to 1.1. Existing API v1 methods and legacy compatibility surfaces remain unchanged. Contract tests updated but not run. See [V2-26 P1](PLATINUMBRIDGE_V2_26_P1_PUBLIC_API_1_1_BOSS_EVENT_2026-11-14.md).
 - Publish stable versioned APIs, lifecycle hooks, service contracts and events.
 - Add extension module framework, content pack schemas, validators and sample packs.
 - Allow custom NPCs, menus, items, recipes, quests, mobs, loot, skills, abilities, events and regions without core edits.
