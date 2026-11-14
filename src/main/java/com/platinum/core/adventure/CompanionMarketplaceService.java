@@ -20,6 +20,11 @@ public final class CompanionMarketplaceService {
     @FunctionalInterface
     public interface ProfileSaver { void save(PlayerProfile profile); }
 
+    @FunctionalInterface
+    public interface AuditRecorder {
+        void record(UUID ownerId, String action, String target, String result, String details);
+    }
+
     public enum Result {
         PURCHASED, MARKETPLACE_DISABLED, ALREADY_OWNED, OWNERSHIP_LIMIT,
         INSUFFICIENT_FUNDS, ECONOMY_UNAVAILABLE, REVIEW_REQUIRED, STORAGE_ERROR
@@ -27,11 +32,23 @@ public final class CompanionMarketplaceService {
 
     private final CompanionPurchaseJournal journal;
     private final ProfileSaver saver;
+    private final AuditRecorder audit;
     private final Set<UUID> purchasesThisRuntime = new HashSet<>();
 
     public CompanionMarketplaceService(CompanionPurchaseJournal journal, ProfileSaver saver) {
+        this(journal, saver, (ownerId, action, target, result, details) -> { });
+    }
+
+    public CompanionMarketplaceService(CompanionPurchaseJournal journal, ProfileSaver saver,
+                                       AuditRecorder audit) {
         this.journal = Objects.requireNonNull(journal, "journal");
         this.saver = Objects.requireNonNull(saver, "saver");
+        this.audit = Objects.requireNonNull(audit, "audit");
+    }
+
+    private void recordAudit(UUID ownerId, String action, String target, String result, String details) {
+        try { audit.record(ownerId, action, target, result, details); }
+        catch (RuntimeException ignored) { }
     }
 
     public Result purchase(PlayerProfile owner, CompanionCatalogueEntry entry, EconomyService economy) {
@@ -140,6 +157,10 @@ public final class CompanionMarketplaceService {
         }
         try {
             journal.transition(purchaseId, CompanionPurchaseRecord.Status.GRANTED, System.currentTimeMillis());
+            CompanionPurchaseRecord committed = journal.find(purchaseId).orElse(null);
+            recordAudit(owner.playerId(), "companion.purchase", purchaseId.toString(), "SUCCESS",
+                    "catalogue=" + entry.catalogueId() + ", price=" + entry.marketplacePrice()
+                            + ", provider=" + (committed == null ? "unknown" : committed.providerId()));
             return Result.PURCHASED;
         } catch (Exception failure) {
             // Profile ownership is durable. The DEBITED journal state lets restart
@@ -180,6 +201,8 @@ public final class CompanionMarketplaceService {
                     && "marketplace".equalsIgnoreCase(owned.metadata().get(CompanionRoster.ACQUISITION_SOURCE))) {
                 try {
                     journal.transition(purchaseId, CompanionPurchaseRecord.Status.GRANTED, System.currentTimeMillis());
+                    recordAudit(owner.playerId(), "companion.purchase.recovered", purchaseId.toString(), "SUCCESS",
+                            "catalogue=" + record.catalogueId() + ", price=" + record.price());
                     return Result.PURCHASED;
                 } catch (Exception failure) {
                     return Result.REVIEW_REQUIRED;
@@ -197,6 +220,9 @@ public final class CompanionMarketplaceService {
         }
         try {
             journal.transition(purchaseId, CompanionPurchaseRecord.Status.REFUNDED, System.currentTimeMillis());
+            recordAudit(owner.playerId(), "companion.purchase.refund", purchaseId.toString(), "SUCCESS",
+                    "catalogue=" + record.catalogueId() + ", amount=" + record.price()
+                            + ", refund=" + record.refundTransactionId());
             return Result.STORAGE_ERROR;
         } catch (Exception failure) {
             return Result.REVIEW_REQUIRED;
@@ -209,6 +235,9 @@ public final class CompanionMarketplaceService {
             if (record.status() != CompanionPurchaseRecord.Status.REVIEW_REQUIRED) {
                 journal.transition(record.purchaseId(), CompanionPurchaseRecord.Status.REVIEW_REQUIRED,
                         Math.max(System.currentTimeMillis(), record.updatedAtMillis()));
+                recordAudit(record.ownerId(), "companion.purchase.review", record.purchaseId().toString(),
+                        "REVIEW_REQUIRED", "catalogue=" + record.catalogueId()
+                                + ", previous=" + record.status());
             }
         } catch (Exception ignored) {
             // The previous durable state remains recoverable on the next restart.
