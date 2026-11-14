@@ -48,7 +48,7 @@ class TournamentBracketRulesTest {
         List<TournamentBracketRules.Match> unresolved = round;
         assertThrows(IllegalStateException.class, () -> TournamentBracketRules.roundWinners(unresolved));
         assertThrows(IllegalArgumentException.class,
-                () -> TournamentBracketRules.recordWinner(round, 1, new UUID(0L, 99L)));
+                () -> TournamentBracketRules.recordWinner(unresolved, 1, new UUID(0L, 99L)));
 
         round = TournamentBracketRules.recordWinner(round, 1, entrant(1).playerId());
         round = TournamentBracketRules.recordWinner(round, 2, entrant(2).playerId());
