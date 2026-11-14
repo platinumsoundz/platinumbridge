@@ -564,6 +564,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             notifyParticipants(snapshot, LEGACY_RED + "Dungeon checkpoint could not be recorded. The run ended without a reward.");
             return;
         }
+        notifyParticipants(snapshot, LEGACY_GREEN + "Dungeon checkpoint secured: wave " + wave + " cleared.");
         if (!runs.advanceWave(runId, 0L, System.currentTimeMillis())) {
             runs.fail(runId, System.currentTimeMillis());
             cleanupRun(runId);
