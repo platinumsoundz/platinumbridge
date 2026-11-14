@@ -57,6 +57,21 @@ class DungeonInstanceLeaseRegistryTest {
     }
 
     @Test
+    void orphanReconciliationRequiresWorldAndFolderToBeAbsent() throws IOException {
+        var first = registry(1);
+        first.reserve("lease-12345678", "dungeon-0123456789abcdef0123456789abcdef",
+                "crypt", 4, 1_000L, 60_000L);
+        var restarted = registry(1);
+        var orphan = restarted.snapshots().get(0);
+        assertFalse(restarted.reconcileOrphanAbsent(orphan.leaseId(), true, 0, 0, false));
+        assertFalse(restarted.reconcileOrphanAbsent(orphan.leaseId(), false, 1, 0, false));
+        assertFalse(restarted.reconcileOrphanAbsent(orphan.leaseId(), false, 0, 1, false));
+        assertFalse(restarted.reconcileOrphanAbsent(orphan.leaseId(), false, 0, 0, true));
+        assertTrue(restarted.reconcileOrphanAbsent(orphan.leaseId(), false, 0, 0, false));
+        assertEquals(0, restarted.activeLeaseCount());
+    }
+
+    @Test
     void invalidTransitionsAndExpiredLeasesFailClosed() throws IOException {
         var registry = registry(1);
         var lease = registry.reserve("lease-12345678",
