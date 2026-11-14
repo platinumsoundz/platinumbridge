@@ -137,6 +137,8 @@ core:
       maximum-active: 4
       # Each ID must match a folder under plugins/platinum-core/dungeons/templates/.
       approved-templates: []
+      template-crypt: ""
+      template-arena: ""
     arena:
       enabled: false
   endgame:
