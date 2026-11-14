@@ -1,5 +1,7 @@
 # PlatinumBridge — Unified HUD, Nameplates and Event Displays
 
+> **Owner HUD correction — 2026-11-14:** This current direction supersedes the older health-display notes below. The compact sidebar must show visual thirst/stamina bars and must not duplicate native Minecraft health or hunger. The custom below-name health objective is disabled by default. The source change is implemented but not build- or runtime-verified.
+
 **Status:** Initial native HUD and player-nameplate foundation added to source; not compiled or runtime-tested. Mob nameplates and boss-bar arbitration remain unimplemented.
 **Date:** 2026-11-09
 **Scope:** One coordinated native Paper display system.
@@ -36,20 +38,24 @@ Only one Platinum boss bar is visible per player at a time. Higher priority pre-
 
 Use one Platinum-owned sidebar objective per player. Keep it compact and update only when displayed values change.
 
-Suggested layout:
+Current compact layout:
 
     PLATINUM SURVIVAL
-    Level: 24
-    XP: 1,240 / 1,500
-    Cash: $2,450.00
+    ♦ THIRST   ■■■■■■■□□□
+    ✦ STAMINA  ■■■■■■■■□□
     ----------------
-    Agility: 12
-    Thirst: 78%
-    Stamina: 91%
+    PLAYER / SURVIVAL
+    Level: 24
+    XP: 1,240
+    Cash: $2,450.00
     ----------------
     Event: Blood Moon
 
-Configurable rotating panels may alternate between Player (level, XP, balance, rank), Survival (thirst, stamina, temperature, conditions), Progress (skills, specialisation, next unlock) and World (biome, region, event, objective). Rotation should be slow and configurable. Keep essential values such as cash and level fixed if desired. Avoid rapid animation and excessive updates.
+Thirst and stamina remain fixed at the top as ten-segment visual bars, not raw percentages. Thirst is aqua when healthy; stamina is green. Both change to yellow at 50% or below and red at 20% or below, with a red warning marker at critical levels. Use Minecraft-friendly glyphs such as `♦`, `✦`, `■` and `□`; do not depend on emoji glyphs unless their rendering is verified on each supported client.
+
+Minecraft's native HUD remains responsible for health and hunger. Do not duplicate either as sidebar rows; the custom below-name health objective is disabled by default. Exact survival values may remain available in a detailed status page rather than the compact sidebar.
+
+Configurable rotating panels may alternate between Player (level, XP, balance, rank), Survival (temperature, conditions), Progress (skills, specialisation, next unlock) and World (biome, region, event, objective). Rotation should be slow and configurable. Keep essential values such as cash and level fixed if desired. Avoid rapid animation and excessive updates.
 
 ## 6. Shared ownership and coexistence
 
