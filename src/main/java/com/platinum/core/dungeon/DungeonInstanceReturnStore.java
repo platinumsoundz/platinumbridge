@@ -24,7 +24,7 @@ import java.util.UUID;
  * removed only after a successful return teleport.
  */
 public final class DungeonInstanceReturnStore {
-    public static final int MAXIMUM_RECORDS = 32;
+    public static final int MAXIMUM_RECORDS = 8 * DungeonRunCoordinator.MAXIMUM_PARTICIPANTS;
     private static final int SCHEMA = 1;
     private static final long MAXIMUM_FILE_BYTES = 256L * 1024L;
     private static final double MAXIMUM_COORDINATE = 30_000_000.0D;
