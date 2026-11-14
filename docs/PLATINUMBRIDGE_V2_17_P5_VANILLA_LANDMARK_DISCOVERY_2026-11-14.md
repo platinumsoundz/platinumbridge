@@ -13,7 +13,7 @@ Added a small, allowlisted vanilla advancement adapter to the existing QuestServ
 - End City elytra discovery (minecraft:end/elytra);
 - End Gateway discovery (minecraft:end/enter_end_gateway).
 
-Each player receives one durable profile marker per recognised landmark. Repeated advancement notifications cannot count the same landmark twice. Progress is capped at 64 distinct landmark IDs. A failed profile save restores the in-memory marker and total before returning.
+Each player receives one durable profile marker per recognised landmark. Repeated advancement notifications cannot count the same landmark twice. Progress is capped at 64 distinct landmark IDs. The landmark marker, weekly challenge period/progress and challenge completion are saved together; when the challenge completes, the existing profile reward transaction commits the XP with the same profile snapshot. A failed save/reward commit restores all changed in-memory fields before returning.
 
 Added a separate weekly Landmark Explorer challenge using the new discover_landmark objective. Existing buried-treasure quest/challenge identity and progress remain unchanged.
 
