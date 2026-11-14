@@ -2,6 +2,8 @@ package com.platinum.core.profile;
 
 import com.platinum.core.module.ModuleContext;
 import com.platinum.core.module.PlatinumModule;
+import com.platinum.api.event.PlatinumProfileLoadedEvent;
+import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -91,11 +93,17 @@ public final class PlayerProfileModule implements PlatinumModule {
             notice = "§eYour Platinum profile was restored from a recovery backup. Please contact staff if anything appears to be missing.";
         }
 
+        boolean sessionSaved = false;
         try {
             profiles.save(playerId);
+            sessionSaved = true;
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not save profile session metadata for " + playerId
                     + ": " + exception.getMessage());
+        }
+        if (sessionSaved) {
+            Bukkit.getPluginManager().callEvent(new PlatinumProfileLoadedEvent(playerId,
+                    result.newlyCreated(), result.recoveredFromBackup(), profile.level(), profile.experience()));
         }
         if (notice != null) player.sendMessage(notice);
     }
