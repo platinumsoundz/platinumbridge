@@ -89,15 +89,15 @@ class FeatureRegistryTest {
                 "population", ModuleState.ENABLED,
                 "adventure", ModuleState.ENABLED,
                 "vehicles", ModuleState.ENABLED);
-        var snapshot = registry.resolve(states, Map.of(
-                "core.population.enabled", false,
-                "core.population.features.spawning", true,
-                "core.adventure.enabled", true,
-                "core.adventure.pets.enabled", true,
-                "core.adventure.pets.marketplace.enabled", false,
-                "core.vehicles.enabled", true,
-                "core.vehicles.garage.enabled", true,
-                "core.vehicles.racing.enabled", false));
+        var snapshot = registry.resolve(states, Map.ofEntries(
+                Map.entry("core.population.enabled", false),
+                Map.entry("core.population.features.spawning", true),
+                Map.entry("core.adventure.enabled", true),
+                Map.entry("core.adventure.pets.enabled", true),
+                Map.entry("core.adventure.pets.marketplace.enabled", false),
+                Map.entry("core.vehicles.enabled", true),
+                Map.entry("core.vehicles.garage.enabled", true),
+                Map.entry("core.vehicles.racing.enabled", false)));
 
         assertEquals(FeatureRegistry.State.BLOCKED, snapshot.get("population.spawning").state());
         assertEquals(FeatureRegistry.State.ENABLED, snapshot.get("adventure.pets").state());
