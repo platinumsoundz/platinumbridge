@@ -7,4 +7,10 @@ public interface ServerIdentityProvider {
 
     /** True only when a durable cross-server transport is configured and ready. */
     default boolean durableTransportAvailable() { return false; }
+
+    /** Optional adapter-neutral durable message transport. Null means standalone/local-only mode. */
+    default NetworkStateTransport stateTransport() { return null; }
+
+    /** Optional authority for globally serialized cross-server economy operations. */
+    default NetworkTransactionAuthority transactionAuthority() { return null; }
 }
