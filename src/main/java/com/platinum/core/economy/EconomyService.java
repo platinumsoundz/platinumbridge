@@ -1,6 +1,7 @@
 package com.platinum.core.economy;
 
 import com.platinum.core.audit.AuditLogService;
+import com.platinum.core.audit.PostCommitAudit;
 import com.platinum.core.transaction.TransactionId;
 import org.bukkit.Bukkit;
 
@@ -204,11 +205,11 @@ public final class EconomyService {
             };
             if (status == EconomyTransferResult.Status.SUCCESS) {
                 String providerId = normalizeId(activeProvider.id());
-                try {
-                    audit.record("SYSTEM", null, "economy.transfer", recipient.toString(), "SUCCESS",
-                            "transaction=" + id + ", from=" + sender + ", amount=" + normalized
-                                    + ", fee=" + normalizedFee + ", reason=" + Objects.requireNonNullElse(reason, ""));
-                } catch (RuntimeException ignored) { }
+                PostCommitAudit.record(
+                        () -> audit.record("SYSTEM", null, "economy.transfer", recipient.toString(), "SUCCESS",
+                                "transaction=" + id + ", from=" + sender + ", amount=" + normalized
+                                        + ", fee=" + normalizedFee + ", reason=" + Objects.requireNonNullElse(reason, "")),
+                        message -> Bukkit.getLogger().warning("[Economy] " + message));
                 monitorSafely(sender, id, normalized, false, "transfer sent: " + reason);
                 monitorSafely(recipient, id, normalized.subtract(normalizedFee), true, "transfer received: " + reason);
                 if (normalizedFee.signum() > 0 && feeAccount != null) {
@@ -337,15 +338,12 @@ public final class EconomyService {
      */
     private void auditSafely(boolean deposit, UUID accountId, String transactionId,
                              BigDecimal amount, String providerId, String reason) {
-        try {
-            audit.record("SYSTEM", null, deposit ? "economy.deposit" : "economy.withdraw",
-                    accountId.toString(), "SUCCESS",
-                    "transaction=" + transactionId + ", amount=" + amount + ", provider=" + providerId
-                            + ", reason=" + Objects.requireNonNullElse(reason, ""));
-        } catch (RuntimeException auditFailure) {
-            // Preserve the committed transaction outcome; AuditLogService owns
-            // its queue diagnostics and recovery path.
-        }
+        PostCommitAudit.record(
+                () -> audit.record("SYSTEM", null, deposit ? "economy.deposit" : "economy.withdraw",
+                        accountId.toString(), "SUCCESS",
+                        "transaction=" + transactionId + ", amount=" + amount + ", provider=" + providerId
+                                + ", reason=" + Objects.requireNonNullElse(reason, "")),
+                message -> Bukkit.getLogger().warning("[Economy] " + message));
     }
 
     private EconomyResult result(EconomyResult.Status status, String id,
