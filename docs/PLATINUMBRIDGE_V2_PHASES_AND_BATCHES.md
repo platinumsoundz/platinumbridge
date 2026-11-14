@@ -279,6 +279,7 @@ Completed: V2 master plan, module-level feature register, phases/batches roadmap
 - Reuse one permission and group model where possible.
 
 ### Batch V2-20 — Land, housing and settlement simulation
+**Source continuation:** V2-20 P1 hardens the property claim store's backup rotation: a valid primary is copied to a forced, validated temporary backup and atomically promoted before the primary can be replaced. A symlink-path regression test is authored but not run. See [V2-20 P1](PLATINUMBRIDGE_V2_20_P1_PROPERTY_BACKUP_ATOMICITY_2026-11-14.md).
 - Complete claims, subdivisions, trust, flags, rent, taxes and rollback.
 - Add properties, islands, guild HQs, settlement upgrades and functional buildings.
 - Add residents/NPC populations, resource management, reputation and community projects.
