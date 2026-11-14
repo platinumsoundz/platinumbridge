@@ -161,9 +161,7 @@ public final class ConfigurationEngine {
         }
 
         List<String> changed = changedPaths(plugin.getConfig(), candidate);
-        List<String> unsupported = changed.stream()
-                .filter(path -> ConfigSchema.reloadPolicy(path) != ConfigSchema.ReloadPolicy.LIVE)
-                .toList();
+        List<String> unsupported = ConfigReloadPolicyRules.unsupportedLivePaths(changed);
         if (!unsupported.isEmpty()) {
             logReloadRefusal("Runtime config reload refused; these paths still require restart or an owner-service lifecycle: "
                     + String.join(", ", unsupported));
