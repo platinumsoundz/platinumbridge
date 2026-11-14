@@ -431,7 +431,31 @@ public final class CommunityService implements Listener {
     }
 
     public synchronized List<UUID> pendingPartyInvites(UUID player){
-        List<UUID> result=new ArrayList<>();for(String value:load().getStringList("party-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
+        if(player==null)return List.of();
+        YamlConfiguration y=copy();
+        String path="party-invites."+player;
+        List<String> valid=new ArrayList<>(),removed=new ArrayList<>();
+        List<UUID> result=new ArrayList<>();
+        long now=System.currentTimeMillis();
+        long expiry=plugin.getConfig().getLong("core.community.party-invite-expiry-seconds",0L);
+        for(String value:y.getStringList(path)){
+            try{
+                UUID leader=UUID.fromString(value);
+                long createdAt=y.getLong("party-invite-created."+player+"."+leader,0L);
+                if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
+                    removed.add(value);
+                    continue;
+                }
+                valid.add(value);result.add(leader);
+            }catch(IllegalArgumentException invalid){removed.add(value);}
+        }
+        if(!removed.isEmpty()){
+            y.set(path,valid);
+            for(String value:removed)y.set("party-invite-created."+player+"."+value,null);
+            Player actor=Bukkit.getPlayer(player);
+            if(actor!=null)save(y,actor,"community.party.invite.expire","count="+removed.size());
+        }
+        return List.copyOf(result);
     }
     public synchronized List<UUID> pendingGuildInvites(UUID player){
         List<UUID> result=new ArrayList<>();for(String value:load().getStringList("guild-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
@@ -471,15 +495,38 @@ public final class CommunityService implements Listener {
         if(owner==null||!PartyRoleRules.canInvite(partyRole(leader.getUniqueId()))
                 ||!interactionAllowed(leader.getUniqueId(),target)||partyLeader(target)!=null)return false;
         String path="party-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
+        long now=System.currentTimeMillis();
+        long expiry=plugin.getConfig().getLong("core.community.party-invite-expiry-seconds",0L);
+        invites.removeIf(value->{
+            try{
+                UUID existing=UUID.fromString(value);
+                long createdAt=y.getLong("party-invite-created."+target+"."+existing,0L);
+                if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
+                    y.set("party-invite-created."+target+"."+existing,null);
+                    return true;
+                }
+                return false;
+            }catch(IllegalArgumentException invalid){return true;}
+        });
         if(invites.size()>=20||invites.contains(owner.toString()))return false;
         invites.add(owner.toString());y.set(path,invites);
+        y.set("party-invite-created."+target+"."+owner,now);
         return save(y,leader,"community.party.invite",target.toString());
     }
     public synchronized boolean acceptPartyInvite(Player actor,UUID leader){
         if(actor==null||!interactionAllowed(actor.getUniqueId(),leader))return false;
         YamlConfiguration y=copy();String invitePath="party-invites."+actor.getUniqueId();
         List<String> invites=new ArrayList<>(y.getStringList(invitePath));
-        if(!invites.remove(leader.toString()))return false;
+        if(!invites.contains(leader.toString()))return false;
+        String createdAtPath="party-invite-created."+actor.getUniqueId()+"."+leader;
+        long createdAt=y.getLong(createdAtPath,0L);
+        long expiry=plugin.getConfig().getLong("core.community.party-invite-expiry-seconds",0L);
+        if(CommunityInviteExpiryRules.expired(createdAt,System.currentTimeMillis(),expiry)){
+            invites.remove(leader.toString());y.set(invitePath,invites);y.set(createdAtPath,null);
+            save(y,actor,"community.party.invite.expire",leader.toString());
+            return false;
+        }
+        invites.remove(leader.toString());y.set(createdAtPath,null);
         String partyPath="parties."+leader;
         List<String> members=new ArrayList<>(y.getStringList(partyPath+".members"));
         if(members.isEmpty()||members.size()>=Math.max(2,Math.min(10,plugin.getConfig().getInt("core.community.maximum-party-size",5))))return false;
@@ -493,7 +540,6 @@ public final class CommunityService implements Listener {
         String path="parties."+leader;List<String> members=new ArrayList<>(y.getStringList(path+".members"));
         members.remove(actor.getUniqueId().toString());y.set(path+".roles."+actor.getUniqueId(),null);
         partyChatEnabled.remove(actor.getUniqueId());
-        guildChatEnabled.remove(actor.getUniqueId());
         if(members.isEmpty()){
             y.set(path,null);
         } else {
