@@ -17,8 +17,8 @@
 
 ## Deliberately not included
 
-This is the first small tournament slice, not a player-ready tournament system. It does not create or persist tournaments, register players, schedule events, handle disconnects, award prizes, create later-round pairings, expose commands/menus, or synchronize multiple servers. Those require separate slices and explicit integration with existing permission, audit, profile and event authorities. Automatic prize settlement and synchronized cross-server brackets are deliberately excluded.
+This is the first small tournament slice, not a player-ready tournament system. It does not create or persist tournaments, register players, schedule events, handle disconnects, award prizes, expose commands/menus, or synchronize multiple servers. Those require separate slices and explicit integration with existing permission, audit, profile and event authorities. Automatic prize settlement and synchronized cross-server brackets are deliberately excluded.
 
 ## Source verification boundary
 
-Focused JUnit test source covers byes, seeding, winner validation, round completion and field bounds. Tests were authored but **not run**. No compile/build, CI, Paper runtime, multiplayer, Java/Bedrock, deployment, merge, release or live-server action was performed.
+Focused JUnit test source covers byes, seeding, winner validation, round completion, later-round pairing, final winner and field bounds. Tests were authored but **not run**. No compile/build, CI, Paper runtime, multiplayer, Java/Bedrock, deployment, merge, release or live-server action was performed.
