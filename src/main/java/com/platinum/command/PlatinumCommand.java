@@ -188,6 +188,10 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
             handleDiagnostics(sender, args);
             return true;
         }
+        if (args.length > 0 && "world".equalsIgnoreCase(args[0])) {
+            handleWorldLifecyclePreview(sender, args);
+            return true;
+        }
         if (args.length > 0 && "recovery".equalsIgnoreCase(args[0])) {
             handleRecovery(sender, args);
             return true;
@@ -3250,6 +3254,70 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         if (entries.isEmpty()) sender.sendMessage(LEGACY_GREEN + "No matching diagnostics.");
         sender.sendMessage(LEGACY_GRAY + "Use the Nether Star menu for the clickable dashboard.");
         if (sender instanceof Player player) new PlatinumMenu(plugin).showDiagnostics(player, page, query);
+    }
+
+    /** Read-only world lifecycle preview; no world or filesystem operation is executed. */
+    private void handleWorldLifecyclePreview(CommandSender sender, String[] args) {
+        if (!requireCapability(sender, "admin.panel")) return;
+        if (args.length != 5 || !"preview".equalsIgnoreCase(args[1])) {
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum world preview <create|import|export|reset|delete> <world>");
+            sender.sendMessage(LEGACY_GRAY + "This command only checks safety; it never changes a world.");
+            return;
+        }
+        com.platinum.core.world.WorldLifecycleRules.Operation operation;
+        try {
+            operation = com.platinum.core.world.WorldLifecycleRules.Operation.valueOf(
+                    args[2].trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException invalid) {
+            sender.sendMessage(LEGACY_RED + "Unknown world operation.");
+            return;
+        }
+        try {
+            var properties = plugin.getPropertyModule().service();
+            var events = plugin.getSurvivalModule().eventDirector();
+            java.nio.file.Path managedRoot = Bukkit.getWorldContainer().toPath();
+            var provider = new com.platinum.core.world.BukkitWorldLifecycleSnapshotProvider(
+                    Bukkit.getServer(), properties, events,
+                    worldName -> {
+                        boolean primary = !Bukkit.getWorlds().isEmpty()
+                                && Bukkit.getWorlds().get(0).getName().equalsIgnoreCase(worldName);
+                        boolean configured = plugin.getConfig().getStringList(
+                                "core.world-lifecycle.protected-worlds").stream()
+                                .anyMatch(value -> value.equalsIgnoreCase(worldName));
+                        return primary || configured;
+                    },
+                    worldName -> false);
+            var service = new com.platinum.core.world.WorldLifecyclePreviewService(managedRoot, provider);
+            var result = service.preview(operation, args[3]);
+            sender.sendMessage(LEGACY_GOLD + "World Lifecycle • Read-only Preview");
+            sender.sendMessage(LEGACY_WHITE + "Operation: " + operation
+                    + " | World: " + (result.path().worldName() == null ? args[3] : result.path().worldName()));
+            sender.sendMessage(LEGACY_WHITE + "Managed path: "
+                    + (result.path().permitted() ? LEGACY_GREEN + "SAFE" : LEGACY_RED + "BLOCKED")
+                    + LEGACY_GRAY + " | exists=" + result.path().targetExists());
+            if (!result.path().permitted()) {
+                sender.sendMessage(LEGACY_RED + result.path().blocker());
+            }
+            sender.sendMessage(LEGACY_WHITE + "Lifecycle checks: "
+                    + (result.preview().permitted() ? LEGACY_GREEN + "PASSED" : LEGACY_RED + "BLOCKED"));
+            for (String blocker : result.preview().blockers()) {
+                sender.sendMessage(LEGACY_RED + " • " + blocker);
+            }
+            if (result.preview().requiresOwnerConfirmation()) {
+                sender.sendMessage(LEGACY_YELLOW + "Owner confirmation would be required even if every check passed.");
+            }
+            sender.sendMessage(LEGACY_GRAY + "No backup is currently verified by PlatinumBridge's world lifecycle system.");
+            sender.sendMessage(LEGACY_GRAY + "No create/import/export/reset/delete operation is implemented by this preview.");
+            if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
+                    sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
+                    "world.lifecycle.preview", operation.name().toLowerCase(java.util.Locale.ROOT),
+                    result.permittedForOwnerReview() ? "PREVIEW_PASSED" : "PREVIEW_BLOCKED",
+                    "world=" + (result.path().worldName() == null ? "invalid" : result.path().worldName())
+                            + ", blockers=" + result.preview().blockers().size());
+        } catch (RuntimeException unavailable) {
+            sender.sendMessage(LEGACY_RED + "World lifecycle preview unavailable: required state could not be inspected.");
+            plugin.getLogger().warning("[World Lifecycle] Preview unavailable: " + unavailable.getMessage());
+        }
     }
 
     private void handleRecovery(CommandSender sender, String[] args) {
