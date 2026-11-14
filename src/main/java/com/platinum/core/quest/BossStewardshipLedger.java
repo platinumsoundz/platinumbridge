@@ -19,8 +19,8 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 /**
- * World-scoped, non-rewarding record of Ender Dragon defeats.
- * It records first-defeat stewardship without creating or duplicating vanilla drops.
+ * Shared world-scoped, non-rewarding record of vanilla boss defeats.
+ * Boss-specific facades keep separate files and never create or duplicate vanilla drops.
  */
 public class BossStewardshipLedger {
     public enum Outcome { FIRST_DEFEAT, REPEAT_DEFEAT, DUPLICATE, UNAVAILABLE }
