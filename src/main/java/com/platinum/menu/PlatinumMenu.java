@@ -161,6 +161,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             event.setCancelled(true);
             return;
         }
+        if (event.getView().getTopInventory().getHolder()
+                instanceof com.platinum.core.community.GuildStorageService.Holder storageHolder) {
+            if (event.getWhoClicked() instanceof Player player
+                    && !plugin.getCommunityModule().storage().canUse(player, storageHolder)) {
+                event.setCancelled(true);
+            }
+            return;
+        }
         if (event.getView().getTopInventory().getHolder() instanceof MenuHolder holder) {
             if (holder.page == MenuPage.SELL_INVENTORY) {
                 event.setCancelled(true);
@@ -187,8 +195,25 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
 
     @EventHandler
     public void onMenuClose(InventoryCloseEvent event) {
-        if (!(event.getPlayer() instanceof Player player)
-                || !(event.getInventory().getHolder() instanceof MenuHolder holder)
+        if (!(event.getPlayer() instanceof Player player)) return;
+        if (event.getInventory().getHolder() instanceof com.platinum.core.community.GuildStorageService.Holder) {
+            try {
+                if (!plugin.getCommunityModule().storage().saveOnClose(player, event.getInventory())) {
+                    throw new IllegalStateException("Guild storage view could not be verified.");
+                }
+            } catch (RuntimeException failure) {
+                for (ItemStack item : event.getInventory().getContents()) {
+                    if (item == null || item.getType().isAir()) continue;
+                    Map<Integer, ItemStack> overflow = player.getInventory().addItem(item.clone());
+                    overflow.values().forEach(leftover ->
+                            player.getWorld().dropItemNaturally(player.getLocation(), leftover));
+                }
+                player.sendMessage(legacy(NamedTextColor.RED, "")
+                        + "Guild storage could not be saved. Its items were returned to you where possible.");
+            }
+            return;
+        }
+        if (!(event.getInventory().getHolder() instanceof MenuHolder holder)
                 || holder.page != MenuPage.SELL_INVENTORY) return;
         clearSellPreview(event.getInventory());
         restoreCursorToInventory(player, event.getView().getCursor());
@@ -243,6 +268,16 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 event.setCancelled(true);
                 return;
             }
+        }
+        if (event.getView().getTopInventory().getHolder()
+                instanceof com.platinum.core.community.GuildStorageService.Holder storageHolder) {
+            if (event.getWhoClicked() instanceof Player player
+                    && !plugin.getCommunityModule().storage().canUse(player, storageHolder)) {
+                event.setCancelled(true);
+                player.closeInventory();
+                player.sendMessage(legacy(NamedTextColor.RED, "") + "You are no longer a member of this guild.");
+            }
+            return;
         }
         if (!(event.getView().getTopInventory().getHolder() instanceof MenuHolder holder)) {
             return;
@@ -1363,6 +1398,10 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 "Pending invites: "+service.pendingPartyInvites(player.getUniqueId()).size(),
                 "Click to create/leave; use the player list to invite."));
         var guildInfo=service.guildInfo(player.getUniqueId());
+        if(guildInfo!=null)inventory.setItem(0,button(Material.CHEST,
+                legacy(NamedTextColor.GOLD, "")+"Guild Storage",
+                "Shared 54-slot item storage for all guild members.",
+                "Changes are saved when you close the storage."));
         if(guildInfo!=null&&"owner".equals(guildInfo.role()))inventory.setItem(1,button(
                 Material.GOLDEN_HELMET,legacy(NamedTextColor.GOLD, "")+"Transfer Guild Leadership",
                 "Choose an online guild member to become the new owner.",
@@ -1396,6 +1435,19 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if(canViewModerationHistory(player))inventory.setItem(18,button(Material.IRON_INGOT,legacy(NamedTextColor.GOLD, "")+"Staff Activity History","Recent warnings, mutes, kicks, temporary bans and reversals."));
         inventory.setItem(26,button(Material.ARROW,legacy(NamedTextColor.YELLOW, "")+"Back"));player.openInventory(inventory);
     }
+    private void openGuildStorage(Player player) {
+        if(!moduleEnabled("community")||!plugin.getConfig().getBoolean("core.community.enabled",true)){
+            unavailable(player,"Guild storage is unavailable.");return;
+        }
+        try {
+            player.openInventory(plugin.getCommunityModule().storage().open(player));
+        } catch (RuntimeException failure) {
+            player.sendMessage(legacy(NamedTextColor.RED, "")
+                    + "Guild storage is unavailable; no stored items were changed.");
+            plugin.getLogger().warning("Guild storage could not be opened: "+failure.getMessage());
+        }
+    }
+
     private void openGuildBank(Player player) {
         if(!moduleEnabled("community")||!moduleEnabled("economy")||!moduleEnabled("marketplace")){unavailable(player,"Guild banking is unavailable.");return;}
         var community=plugin.getCommunityModule().service();
@@ -1568,6 +1620,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openCommunityCategory(player);return;}
+        if(slot==0){if(service.guildInfo(player.getUniqueId())!=null)openGuildStorage(player);return;}
         if(slot==1){var guildInfo=service.guildInfo(player.getUniqueId());if(guildInfo!=null&&"owner".equals(guildInfo.role()))openCommunityPlayers(player,"guild-transfer");return;}
         if(slot==3){service.toggleGuildChat(player);openCommunity(player);return;}
         if(slot==4){service.togglePartyChat(player);openCommunity(player);return;}
