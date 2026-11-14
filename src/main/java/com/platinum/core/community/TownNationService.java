@@ -161,6 +161,9 @@ public final class TownNationService {
                         .findFirst().orElse(members.get(0));
                 yaml.set(root + ".mayor", successor);
                 yaml.set(root + ".roles." + successor, "owner");
+                if (town.nationId() != null
+                        && yaml.getString("nations." + town.nationId() + ".owner", "").equals(actor.getUniqueId().toString()))
+                    yaml.set("nations." + town.nationId() + ".owner", successor);
             }
             yaml.set(root + ".members", members);
         }
@@ -186,6 +189,7 @@ public final class TownNationService {
         if (town == null || !town.mayor().equals(mayor.getUniqueId())) return false;
         YamlConfiguration yaml = copy();
         String root = "towns." + town.id() + ".election";
+        if (yaml.getLong(root + ".ends-at", 0L) > System.currentTimeMillis()) return false;
         yaml.set(root + ".ends-at", System.currentTimeMillis() + ELECTION_DURATION_MILLIS);
         yaml.set(root + ".votes", null);
         return save(yaml, mayor, "town.election.start", town.id().toString());
@@ -207,7 +211,7 @@ public final class TownNationService {
     public synchronized boolean finalizeTownElection(Player actor) {
         requirePrimaryThread();
         TownInfo town = actor == null ? null : townInfo(actor.getUniqueId());
-        if (town == null || !town.mayor().equals(actor.getUniqueId())) return false;
+        if (town == null) return false;
         YamlConfiguration yaml = copy();
         String root = "towns." + town.id() + ".election";
         if (yaml.getLong(root + ".ends-at", 0L) <= 0L
@@ -229,6 +233,9 @@ public final class TownNationService {
         String winner = winners.size() == 1 ? winners.get(0) : town.mayor().toString();
         yaml.set("towns." + town.id() + ".mayor", winner);
         yaml.set("towns." + town.id() + ".roles." + winner, "owner");
+        if (town.nationId() != null
+                && yaml.getString("nations." + town.nationId() + ".owner", "").equals(town.mayor().toString()))
+            yaml.set("nations." + town.nationId() + ".owner", winner);
         yaml.set(root, null);
         return save(yaml, actor, "town.election.result", winner);
     }
@@ -261,6 +268,7 @@ public final class TownNationService {
         String townRoot = "towns." + targetTownId;
         if (!yaml.contains(townRoot + ".mayor")
                 || yaml.getString(townRoot + ".nation-id") != null
+                || yaml.getStringList("nations." + nation.id() + ".towns").contains(targetTownId.toString())
                 || yaml.getStringList("nations." + nation.id() + ".towns").size() >= MAXIMUM_NATION_TOWNS) return false;
         String path = "nation-invites." + targetTownId;
         List<String> invites = new ArrayList<>(yaml.getStringList(path));
@@ -301,10 +309,12 @@ public final class TownNationService {
 
     public synchronized boolean startNationElection(Player nationOwner) {
         requirePrimaryThread();
-        NationInfo nation = nationOwner == null ? null : nationInfo(nationOwner.getUniqueId());
-        if (nation == null || !nation.leader()) return false;
+        TownInfo actorTown = nationOwner == null ? null : townInfo(nationOwner.getUniqueId());
+        if (actorTown == null || actorTown.nationId() == null) return false;
+        NationInfo nation = nationInfo(nationOwner.getUniqueId());
         YamlConfiguration yaml = copy();
-        String root = "nations." + nation.id() + ".election";
+        String root = "nations." + actorTown.nationId() + ".election";
+        if (yaml.getLong(root + ".ends-at", 0L) > System.currentTimeMillis()) return false;
         yaml.set(root + ".ends-at", System.currentTimeMillis() + ELECTION_DURATION_MILLIS);
         yaml.set(root + ".votes", null);
         return save(yaml, nationOwner, "nation.election.start", nation.id().toString());
