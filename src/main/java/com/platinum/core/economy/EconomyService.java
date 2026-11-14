@@ -110,6 +110,12 @@ public final class EconomyService {
                 Objects.requireNonNull(transactionId, "transactionId").toString());
     }
 
+    /** Whether the active provider can durably prove exact transfer receipts after restart. */
+    public boolean supportsDurableTransferReceipts() {
+        requirePrimaryThread();
+        return activeProvider instanceof TransactionalEconomyProvider;
+    }
+
     /** Exact idempotency check used before completing dependent item-delivery workflows. */
     public boolean hasProcessedTransfer(UUID sender, UUID recipient, BigDecimal amount,
                                         BigDecimal fee, UUID feeAccount, String transactionId) {
