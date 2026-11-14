@@ -1325,6 +1325,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory=createInventory(MenuPage.COMMUNITY,legacy(NamedTextColor.DARK_AQUA, "")+"Community Hub");
         var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
         List<UUID> teleportRequests=service.pendingTeleportRequests(player.getUniqueId());
+        if(leader!=null)inventory.setItem(4,button(
+                service.partyChatEnabled(player.getUniqueId())?Material.LIME_DYE:Material.PAPER,
+                legacy(service.partyChatEnabled(player.getUniqueId())?NamedTextColor.GREEN:NamedTextColor.AQUA, "")
+                        +"Party Chat: "+(service.partyChatEnabled(player.getUniqueId())?"ON":"OFF"),
+                "Toggle private messages for your current party only."));
         inventory.setItem(6,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Block Online Player",
                 "Prevent friend requests, mail, teleport and new party/guild invites.",
                 "Shared party/guild membership is not automatically removed."));
@@ -1549,6 +1554,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openCommunityCategory(player);return;}
+        if(slot==4){service.togglePartyChat(player);openCommunity(player);return;}
         if(slot==5){UUID partyOwner=service.partyLeader(player.getUniqueId());if(partyOwner!=null&&partyOwner.equals(player.getUniqueId()))openCommunityPlayers(player,"party-officer");return;}
         if(slot==6){openCommunityPlayers(player,"block");return;}
         if(slot==7){openCommunityPlayers(player,"unblock");return;}
