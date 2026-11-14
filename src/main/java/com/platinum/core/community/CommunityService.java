@@ -322,6 +322,52 @@ public final class CommunityService implements Listener {
         return List.copyOf(result);
     }
 
+    public record BlockHistoryEntry(String action, UUID target, long createdAt) { }
+
+    private void recordBlockHistory(YamlConfiguration yaml, UUID owner, String action, UUID target) {
+        String root = "block-history." + owner;
+        List<Map<?, ?>> existing = yaml.getMapList(root);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (Map<?, ?> row : existing) {
+            Map<String, Object> copy = new LinkedHashMap<>();
+            row.forEach((key, value) -> copy.put(String.valueOf(key), value));
+            rows.add(copy);
+        }
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("action", action);
+        entry.put("target", target.toString());
+        entry.put("created-at", System.currentTimeMillis());
+        rows.add(entry);
+        if (rows.size() > 1000) rows = new ArrayList<>(rows.subList(rows.size() - 1000, rows.size()));
+        yaml.set(root, rows);
+    }
+
+    public synchronized List<BlockHistoryEntry> blockHistory(UUID owner, int offset, int limit) {
+        if (owner == null) return List.of();
+        List<Map<?, ?>> rows = load().getMapList("block-history." + owner);
+        int safeLimit = Math.max(1, Math.min(100, limit));
+        int safeOffset = Math.max(0, offset);
+        int end = Math.max(0, rows.size() - safeOffset);
+        int start = Math.max(0, end - safeLimit);
+        List<BlockHistoryEntry> result = new ArrayList<>();
+        for (int index = end - 1; index >= start; index--) {
+            Map<?, ?> row = rows.get(index);
+            try {
+                result.add(new BlockHistoryEntry(
+                        String.valueOf(row.getOrDefault("action", "UNKNOWN")),
+                        UUID.fromString(String.valueOf(row.get("target"))),
+                        Long.parseLong(String.valueOf(row.get("created-at")))));
+            } catch (RuntimeException invalid) {
+                plugin.getLogger().warning("Invalid social block history entry for " + owner + "; entry hidden.");
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    public synchronized int blockHistoryCount(UUID owner) {
+        return owner == null ? 0 : load().getMapList("block-history." + owner).size();
+    }
+
     public synchronized boolean blockUser(Player actor, UUID target) {
         if (!featureEnabled("community.core") || actor == null || target == null
                 || actor.getUniqueId().equals(target)) return false;
@@ -333,6 +379,7 @@ public final class CommunityService implements Listener {
         if (blocked.contains(other) || blocked.size() >= 36) return false;
         blocked.add(other);
         y.set(path, blocked);
+        recordBlockHistory(y, actor.getUniqueId(), "BLOCK", target);
         removeValue(y, "friends." + owner, other);
         removeValue(y, "friends." + other, owner);
         removeValue(y, "friend-requests." + owner, other);
@@ -359,6 +406,7 @@ public final class CommunityService implements Listener {
         List<String> blocked = new ArrayList<>(y.getStringList(path));
         if (!blocked.remove(target.toString())) return false;
         y.set(path, blocked);
+        recordBlockHistory(y, actor.getUniqueId(), "UNBLOCK", target);
         return save(y, actor, "community.unblock", target.toString());
     }
 
