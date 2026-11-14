@@ -60,6 +60,22 @@ class TournamentBracketRulesTest {
     }
 
     @Test
+    void nextRoundPairsOpposingBracketHalvesAndKeepsTopSeedsApart() {
+        List<TournamentBracketRules.Match> round = TournamentBracketRules.openingRound(
+                List.of(entrant(1), entrant(2), entrant(3), entrant(4), entrant(5), entrant(6)));
+        round = TournamentBracketRules.recordWinner(round, 3, entrant(3).playerId());
+        round = TournamentBracketRules.recordWinner(round, 4, entrant(5).playerId());
+
+        List<TournamentBracketRules.Match> next = TournamentBracketRules.nextRound(round);
+        assertEquals(2, next.size());
+        assertEquals(entrant(1).playerId(), next.get(0).first().playerId());
+        assertEquals(entrant(5).playerId(), next.get(0).second().playerId());
+        assertEquals(entrant(2).playerId(), next.get(1).first().playerId());
+        assertEquals(entrant(3).playerId(), next.get(1).second().playerId());
+        assertThrows(IllegalStateException.class, () -> TournamentBracketRules.nextRound(next));
+    }
+
+    @Test
     void rejectsInvalidFieldAndDuplicateEntrantsOrSeeds() {
         assertThrows(IllegalArgumentException.class,
                 () -> TournamentBracketRules.openingRound(List.of(entrant(1))));
