@@ -1,3 +1,5 @@
+> **Overnight development plan — 2026-11-14:** PlatinumBridge now has an Owner-approved [phased and batched overnight source-build roadmap](docs/OVERNIGHT_BUILD_ROADMAP_2026-11-14.md). Future long sessions can run through ready source batches without routine mini-reports and finish with one consolidated report. Build/JAR verification is deferred until Owner instruction; no live deployment is implied.
+
 # PlatinumBridge
 
 <p align="center">
