@@ -177,7 +177,9 @@ public final class PlayerQualityOfLife implements Listener {
     }
 
     private boolean inSafeZone(Location location) {
+        var registry = plugin.getModuleRegistry();
         if (!plugin.getConfig().getBoolean("core.combat.safe-zones.enabled", true)
+                || (registry != null && !registry.isFeatureEnabled("combat.safe-zones"))
                 || location == null || location.getWorld() == null) return false;
         List<Map<?, ?>> regions = plugin.getConfig().getMapList("core.combat.safe-zones.regions");
         for (Map<?, ?> region : regions.stream().limit(256).toList()) {
