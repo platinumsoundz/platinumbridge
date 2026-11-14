@@ -3348,7 +3348,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
      */
     private void handlePlayerChallengeGovernance(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum challenge submit <title | description | objective | period(daily/weekly) | target | rewardXP> OR /platinum challenge pending|approve|reject|disable [id]");
+            sender.sendMessage(LEGACY_YELLOW + "Usage: /platinum challenge submit <title | description | objective | period(daily/weekly) | target | rewardXP> OR /platinum challenge pending [page] | approve|reject|disable <id>");
             return;
         }
         String action = args[1].toLowerCase(java.util.Locale.ROOT);
@@ -3392,17 +3392,26 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 return;
             }
             if (!requireCapability(sender, "admin.panel")) return;
-            if ("pending".equals(action) && args.length == 2) {
+            if ("pending".equals(action) && (args.length == 2 || args.length == 3)) {
                 var pending = governance.pending();
-                sender.sendMessage(LEGACY_GOLD + "Community challenge review queue • " + pending.size());
-                for (var definition : pending.stream().limit(25).toList()) {
+                int page = 1;
+                if (args.length == 3) {
+                    try { page = Integer.parseInt(args[2]); }
+                    catch (NumberFormatException invalid) { page = -1; }
+                }
+                int pages = Math.max(1, (pending.size() + 24) / 25);
+                if (page < 1 || page > pages) {
+                    sender.sendMessage(LEGACY_YELLOW + "Choose a review page from 1 to " + pages + ".");
+                    return;
+                }
+                sender.sendMessage(LEGACY_GOLD + "Community challenge review queue • page "
+                        + page + "/" + pages + " • " + pending.size() + " pending");
+                for (var definition : pending.stream().skip((long) (page - 1) * 25L).limit(25).toList()) {
                     sender.sendMessage(LEGACY_AQUA + definition.id() + LEGACY_GRAY + " • "
                             + definition.title() + " • " + definition.objective() + " • "
                             + definition.period() + " • target " + definition.target()
                             + " • reward " + definition.rewardXp() + " XP • by " + definition.creator());
                 }
-                if (pending.size() > 25) sender.sendMessage(LEGACY_GRAY
-                        + (pending.size() - 25) + " additional submission(s) not shown; review the next batch after decisions.");
                 return;
             }
             if (args.length != 3 || !java.util.Set.of("approve", "reject", "disable").contains(action)) {
