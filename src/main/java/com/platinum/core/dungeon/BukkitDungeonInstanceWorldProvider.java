@@ -63,8 +63,7 @@ public final class BukkitDungeonInstanceWorldProvider {
         this.worldContainer = server.getWorldContainer().toPath().toAbsolutePath().normalize();
         this.leases = Objects.requireNonNull(leases, "leases");
         this.approvedTemplates = Set.copyOf(Objects.requireNonNull(approvedTemplates, "approvedTemplates"));
-        if (this.approvedTemplates.isEmpty()
-                || this.approvedTemplates.stream().anyMatch(id -> id == null
+        if (this.approvedTemplates.stream().anyMatch(id -> id == null
                 || !id.matches("[a-z0-9][a-z0-9_-]{0,47}"))) {
             throw new IllegalArgumentException("Approved dungeon template IDs are invalid.");
         }
