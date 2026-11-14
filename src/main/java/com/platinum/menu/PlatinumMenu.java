@@ -1146,32 +1146,31 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         int pageCount = Math.max(1, (roster.size() + 35) / 36);
         int safePage = Math.max(0, Math.min(pageCount - 1, page));
         int start = safePage * 36;
-        List<com.platinum.core.content.ContentInstance> visible = roster.stream().skip(start).limit(36).toList();
-        List<String> ids = visible.stream().map(instance -> instance.instanceId().toString()).toList();
+        List<com.platinum.core.adventure.CompanionRosterSummary> visible = roster.stream().skip(start).limit(36).toList();
+        List<String> ids = visible.stream().map(summary -> summary.instanceId().toString()).toList();
         Inventory inventory = createInventory(MenuPage.COMPANIONS, safePage,
                 legacy(NamedTextColor.DARK_GREEN, "") + "Companion Roster", 54, String.join(",", ids));
         for (int i = 0; i < ids.size(); i++) {
-            var instance = visible.get(i);
-            String state = instance.metadata().getOrDefault("state", "active");
-            String type = instance.metadata().getOrDefault("entity-type", "companion")
-                    .replace('_', ' ');
-            String name = instance.customName().isBlank()
+            var summary = visible.get(i);
+            String state = summary.state().name().toLowerCase(java.util.Locale.ROOT);
+            String type = summary.entityType().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
+            String name = summary.customName().isBlank()
                     ? type.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + type.substring(1)
-                    : instance.customName();
-            Material icon = "stabled".equalsIgnoreCase(state) ? Material.LEAD
-                    : "deceased".equalsIgnoreCase(state) ? Material.SKELETON_SKULL : Material.BONE;
+                    : summary.customName();
+            Material icon = "stabled".equals(state) ? Material.LEAD
+                    : "deceased".equals(state) ? Material.SKELETON_SKULL : Material.BONE;
             boolean rideable = java.util.Set.of("HORSE", "DONKEY", "MULE", "LLAMA",
                     "TRADER_LLAMA", "SKELETON_HORSE", "ZOMBIE_HORSE").contains(
-                    instance.metadata().getOrDefault("entity-type", "").toUpperCase(java.util.Locale.ROOT));
-            String action = "stabled".equalsIgnoreCase(state) && stableEnabled
+                    summary.entityType().toUpperCase(java.util.Locale.ROOT));
+            String action = "stabled".equals(state) && stableEnabled
                     ? "Click to retrieve at a nearby safe location."
-                    : "active".equalsIgnoreCase(state) && rideable
+                    : "active".equals(state) && rideable
                     ? "Click to mount if the horse is loaded nearby."
                     : "Status: " + state.toUpperCase(java.util.Locale.ROOT);
             inventory.setItem(9 + i, button(icon, legacy(NamedTextColor.GREEN, "") + name,
                     "Type: " + type,
-                    "Level: " + instance.level() + " | XP: " + instance.experience(),
-                    action, "Companion ID: " + instance.instanceId()));
+                    "Level: " + summary.level() + " | XP: " + summary.experience(),
+                    action, "Companion ID: " + summary.instanceId()));
         }
         if (roster.isEmpty()) inventory.setItem(22, button(Material.BONE,
                 legacy(NamedTextColor.GRAY, "") + "No saved companions yet",
@@ -1200,8 +1199,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             var record = plugin.getAdventureModule().companionRoster(player).stream()
                     .filter(value -> value.instanceId().equals(instanceId)).findFirst().orElse(null);
             if (record == null) return;
-            String state = record.metadata().getOrDefault("state", "active");
-            if ("stabled".equalsIgnoreCase(state)) {
+            String state = record.state().name().toLowerCase(java.util.Locale.ROOT);
+            if ("stabled".equals(state)) {
                 if (!stableEnabledForPlayer()) return;
                 plugin.getAdventureModule().retrieveCompanion(player, instanceId);
             } else if ("active".equalsIgnoreCase(state)) {
