@@ -27,6 +27,14 @@ public final class GuildRoleRules {
         return normalize(role).equals("owner");
     }
 
+    public static String roleAfterLeadershipTransfer(String memberId, String currentOwner,
+                                                     String newOwner, String existingRole) {
+        if (memberId == null || currentOwner == null || newOwner == null) return "member";
+        if (memberId.equals(newOwner)) return "owner";
+        if (memberId.equals(currentOwner)) return "officer";
+        return normalize(existingRole);
+    }
+
     public static boolean canDisband(String role) {
         return normalize(role).equals("owner");
     }
