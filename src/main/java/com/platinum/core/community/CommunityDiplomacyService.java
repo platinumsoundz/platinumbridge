@@ -22,7 +22,9 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -158,7 +160,7 @@ public final class CommunityDiplomacyService {
         requirePrimaryThread();
         if (actor == null || !validPair(attacker, target) || !isLeader(actor.getUniqueId(), attacker)
                 || !exists(attacker) || !exists(target) || relation(attacker, target) == Relation.ALLIANCE
-                || relation(attacker, target) == Relation.WAR) return false;
+                || relation(attacker, target) == Relation.WAR || sharesMembers(attacker,target)) return false;
         YamlConfiguration yaml = copy();
         String path = "relations." + pairKey(attacker, target);
         yaml.set(path + ".status", Relation.WAR.name());
@@ -214,7 +216,7 @@ public final class CommunityDiplomacyService {
         if(firstPlayer==null||secondPlayer==null||firstPlayer.equals(secondPlayer))return false;
         List<GroupRef> first=groupsFor(firstPlayer),second=groupsFor(secondPlayer);
         for(GroupRef left:first)for(GroupRef right:second)
-            if(!left.equals(right)&&relation(left,right)==Relation.WAR)return true;
+            if(!left.equals(right)&&!sharesMembers(left,right)&&relation(left,right)==Relation.WAR)return true;
         return false;
     }
 
@@ -222,12 +224,21 @@ public final class CommunityDiplomacyService {
     public synchronized GroupRef warGroupForPlayer(UUID playerId, GroupRef defender) {
         if(playerId==null||defender==null||!exists(defender))return null;
         for(GroupRef candidate:groupsFor(playerId))
-            if(!candidate.equals(defender)&&relation(candidate,defender)==Relation.WAR)return candidate;
+            if(!candidate.equals(defender)&&!sharesMembers(candidate,defender)
+                    &&relation(candidate,defender)==Relation.WAR)return candidate;
         return null;
     }
 
     public synchronized boolean isMemberOfGroup(UUID playerId, GroupRef group) {
         return playerId!=null&&group!=null&&exists(group)&&members(group).contains(playerId);
+    }
+
+    /** Nested/overlapping groups cannot be opponents because that would create self-war. */
+    private boolean sharesMembers(GroupRef first,GroupRef second) {
+        if(first==null||second==null)return true;
+        Set<UUID> firstMembers=new HashSet<>(members(first));
+        for(UUID member:members(second))if(firstMembers.contains(member))return true;
+        return false;
     }
 
     private List<GroupRef> groupsFor(UUID playerId) {
