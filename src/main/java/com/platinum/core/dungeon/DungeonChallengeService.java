@@ -75,18 +75,33 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
     private boolean closed;
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs, QuestService quests) {
-        this(plugin, runs, quests, null);
+        this(plugin, runs, quests, null, null);
     }
 
     public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs,
                                    QuestService quests, DungeonRunStore runStore) {
+        this(plugin, runs, quests, runStore, null);
+    }
+
+    public DungeonChallengeService(Platinum plugin, DungeonRunCoordinator runs,
+                                   QuestService quests, DungeonRunStore runStore,
+                                   DungeonInstanceReturnStore instanceReturnStore) {
         this.plugin = plugin;
         this.runs = runs;
         this.quests = quests;
         this.runStore = runStore;
+        this.instanceReturnStore = instanceReturnStore;
         this.encounters = plugin.getCombatModule().encounters();
         this.runKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_run_id");
         this.waveKey = com.platinum.core.persistence.PersistentDataKeys.key("dungeon_wave");
+        if (instanceReturnStore != null) {
+            for (var point : instanceReturnStore.snapshots()) {
+                instanceReturnRecords.put(point.playerId(), point);
+                instanceReturnRuns.put(point.playerId(), point.runId());
+                Location location = resolveReturnLocation(point);
+                if (location != null) instanceReturnLocations.put(point.playerId(), location);
+            }
+        }
     }
 
     /** Creates a visible lobby without spawning entities or changing the world. */
@@ -579,7 +594,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             Location expected = instanceReturnLocations.get(player.getUniqueId());
             if (expected == null) {
                 var point = instanceReturnRecords.get(player.getUniqueId());
-                if (point != null) expected = resolveReturnLocation(point);
+                if (point != null) expected = safeReturnLocation(point);
             }
             if (expected == null || event.getTo() == null || expected.getWorld() == null
                     || !expected.getWorld().equals(toWorld)
