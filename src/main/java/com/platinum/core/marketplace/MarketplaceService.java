@@ -275,9 +275,6 @@ public final class MarketplaceService implements Listener {
             meta.getPersistentDataContainer().set(deliveryKey, PersistentDataType.STRING, parcel.id());
             item.setItemMeta(meta);
             if (!player.getInventory().addItem(item).isEmpty()) continue;
-            // Persist the inventory marker before committing delivery in the mailbox ledger.
-            // If the server stops between these writes, recovery sees the marker and cannot duplicate the parcel.
-            player.saveData();
             markDelivered(player, parcel.id());
         }
         player.updateInventory();
