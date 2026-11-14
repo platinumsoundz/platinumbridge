@@ -3120,8 +3120,12 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
         sender.sendMessage(LEGACY_GOLD + "Platinum Recovery Queue • Read only");
         if ("all".equals(scope) || "forge".equals(scope)) {
             try {
-                var entries = plugin.getForgeModule().transactions().recoveryEntries();
-                sender.sendMessage(LEGACY_AQUA + "Forge unresolved: " + entries.size());
+                var forgeTransactions = plugin.getForgeModule().transactions();
+                if (!forgeTransactions.recoveryAvailable()) {
+                    sender.sendMessage(LEGACY_RED + "Forge recovery journal is unavailable; paid upgrades are blocked.");
+                } else {
+                    var entries = forgeTransactions.recoveryEntries();
+                    sender.sendMessage(LEGACY_AQUA + "Forge unresolved: " + entries.size());
                 for (var entry : entries) {
                     sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.transactionId()
                             + " • player=" + entry.playerId() + " • upgrade=" + entry.upgradeId()
@@ -3130,14 +3134,19 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
                         sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
                         "recovery.queue.view", "forge", "SUCCESS", "unresolved=" + entries.size());
+                }
             } catch (RuntimeException unavailable) {
                 sender.sendMessage(LEGACY_RED + "Forge recovery journal is unavailable.");
             }
         }
         if ("all".equals(scope) || "guildbank".equals(scope)) {
             try {
-                var entries = plugin.getMarketplaceModule().guildBank().recoveryRequests();
-                sender.sendMessage(LEGACY_AQUA + "Guild Bank unresolved: " + entries.size());
+                var guildBank = plugin.getMarketplaceModule().guildBank();
+                if (!guildBank.journalAvailable()) {
+                    sender.sendMessage(LEGACY_RED + "Guild Bank recovery journal is unavailable; transfers are disabled.");
+                } else {
+                    var entries = guildBank.recoveryRequests();
+                    sender.sendMessage(LEGACY_AQUA + "Guild Bank unresolved: " + entries.size());
                 for (var entry : entries) {
                     sender.sendMessage(LEGACY_WHITE + entry.status() + " • " + entry.requestId()
                             + " • member=" + entry.memberId() + " • guild=" + entry.guildId()
@@ -3146,6 +3155,7 @@ public final class PlatinumCommand implements CommandExecutor, Listener {
                 if (plugin.getAuditModule() != null) plugin.getAuditModule().audit().record(
                         sender.getName(), sender instanceof Player actor ? actor.getUniqueId() : null,
                         "recovery.queue.view", "guild-bank", "SUCCESS", "unresolved=" + entries.size());
+                }
             } catch (RuntimeException unavailable) {
                 sender.sendMessage(LEGACY_RED + "Guild Bank recovery journal is unavailable.");
             }
