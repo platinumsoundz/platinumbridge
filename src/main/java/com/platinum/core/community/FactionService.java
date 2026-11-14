@@ -60,6 +60,30 @@ public final class FactionService {
         return found;
     }
 
+    public synchronized FactionInfo infoById(UUID factionId) {
+        if (factionId == null) return null;
+        YamlConfiguration yaml = load();
+        String root = "factions." + factionId;
+        if (!yaml.contains(root + ".owner")) return null;
+        try {
+            UUID owner = UUID.fromString(yaml.getString(root + ".owner", ""));
+            FactionInfo info = factionInfo(owner);
+            return info != null && factionId.equals(info.id()) ? info : null;
+        } catch (IllegalArgumentException corrupt) {
+            return null;
+        }
+    }
+
+    public synchronized UUID ownerId(UUID factionId) {
+        FactionInfo info = infoById(factionId);
+        return info == null ? null : info.owner();
+    }
+
+    public synchronized String nameById(UUID factionId) {
+        FactionInfo info = infoById(factionId);
+        return info == null ? null : info.name();
+    }
+
     public synchronized UUID factionId(UUID member) {
         FactionInfo info = factionInfo(member);
         return info == null ? null : info.id();
