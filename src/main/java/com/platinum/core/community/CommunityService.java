@@ -458,7 +458,31 @@ public final class CommunityService implements Listener {
         return List.copyOf(result);
     }
     public synchronized List<UUID> pendingGuildInvites(UUID player){
-        List<UUID> result=new ArrayList<>();for(String value:load().getStringList("guild-invites."+player))try{result.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}return List.copyOf(result);
+        if(player==null)return List.of();
+        YamlConfiguration y=copy();
+        String path="guild-invites."+player;
+        List<String> valid=new ArrayList<>(),removed=new ArrayList<>();
+        List<UUID> result=new ArrayList<>();
+        long now=System.currentTimeMillis();
+        long expiry=plugin.getConfig().getLong("core.community.guild-invite-expiry-seconds",0L);
+        for(String value:y.getStringList(path)){
+            try{
+                UUID guild=UUID.fromString(value);
+                long createdAt=y.getLong("guild-invite-created."+player+"."+guild,0L);
+                if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
+                    removed.add(value);
+                    continue;
+                }
+                valid.add(value);result.add(guild);
+            }catch(IllegalArgumentException invalid){removed.add(value);}
+        }
+        if(!removed.isEmpty()){
+            y.set(path,valid);
+            for(String value:removed)y.set("guild-invite-created."+player+"."+value,null);
+            Player actor=Bukkit.getPlayer(player);
+            if(actor!=null)save(y,actor,"community.guild.invite.expire","count="+removed.size());
+        }
+        return List.copyOf(result);
     }
     public synchronized int partySize(UUID member){UUID leader=partyLeader(member);return leader==null?0:load().getStringList("parties."+leader+".members").size();}
     public boolean partyChatEnabled(UUID member){return member!=null&&partyChatEnabled.contains(member);}
@@ -616,13 +640,38 @@ public final class CommunityService implements Listener {
         if(actorRole==null||!GuildRoleRules.canInvite(actorRole.role()))return false;
         if(load().getStringList("guilds."+id+".members").size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
         YamlConfiguration y=copy();String path="guild-invites."+target;List<String> invites=new ArrayList<>(y.getStringList(path));
+        long now=System.currentTimeMillis();
+        long expiry=plugin.getConfig().getLong("core.community.guild-invite-expiry-seconds",0L);
+        invites.removeIf(value->{
+            try{
+                UUID existing=UUID.fromString(value);
+                long createdAt=y.getLong("guild-invite-created."+target+"."+existing,0L);
+                if(CommunityInviteExpiryRules.expired(createdAt,now,expiry)){
+                    y.set("guild-invite-created."+target+"."+existing,null);
+                    return true;
+                }
+                return false;
+            }catch(IllegalArgumentException invalid){return true;}
+        });
         if(invites.size()>=Math.max(1,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50)))||invites.contains(id.toString()))return false;
-        invites.add(id.toString());y.set(path,invites);return save(y,owner,"community.guild.invite",target.toString());
+        invites.add(id.toString());y.set(path,invites);
+        y.set("guild-invite-created."+target+"."+id,now);
+        return save(y,owner,"community.guild.invite",target.toString());
     }
     public synchronized boolean acceptGuildInvite(Player actor,UUID guild){
         if(actor==null||!interactionAllowed(actor.getUniqueId(),guildOwner(guild)))return false;
         YamlConfiguration y=copy();String path="guild-invites."+actor.getUniqueId();List<String> invites=new ArrayList<>(y.getStringList(path));
-        if(!invites.remove(guild.toString())||guildId(actor.getUniqueId())!=null)return false;        String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
+        if(!invites.contains(guild.toString())||guildId(actor.getUniqueId())!=null)return false;
+        String createdAtPath="guild-invite-created."+actor.getUniqueId()+"."+guild;
+        long createdAt=y.getLong(createdAtPath,0L);
+        long expiry=plugin.getConfig().getLong("core.community.guild-invite-expiry-seconds",0L);
+        if(CommunityInviteExpiryRules.expired(createdAt,System.currentTimeMillis(),expiry)){
+            invites.remove(guild.toString());y.set(path,invites);y.set(createdAtPath,null);
+            save(y,actor,"community.guild.invite.expire",guild.toString());
+            return false;
+        }
+        invites.remove(guild.toString());y.set(createdAtPath,null);
+        String membersPath="guilds."+guild+".members";List<String> members=new ArrayList<>(y.getStringList(membersPath));
         if(members.isEmpty()||members.size()>=Math.max(2,Math.min(100,plugin.getConfig().getInt("core.community.maximum-guild-size",50))))return false;
         members.add(actor.getUniqueId().toString());y.set(membersPath,members);y.set(path,invites);
         y.set("guilds."+guild+".roles."+actor.getUniqueId(),"member");
