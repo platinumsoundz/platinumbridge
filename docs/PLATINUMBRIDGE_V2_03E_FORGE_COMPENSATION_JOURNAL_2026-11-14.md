@@ -29,9 +29,10 @@ The journal stores the original and refund transaction IDs, player UUID, upgrade
 - A corrupt, oversized or unsafe journal fails closed; Forge upgrades are disabled rather than proceeding without durable recovery state.
 - Any unresolved operation blocks further Forge upgrades.
 - Startup logs unresolved operation identity and state for staff reconciliation.
-- The journal does **not** automatically refund after restart. Inventory and player-profile state can be ambiguous across a crash; retrying a refund without checking those stores could create a free upgrade or duplicate credit.
+- The journal does **not** automatically refund, either in-session or after restart. Bukkit inventory persistence cannot be proven at the point of a rollback, and player-profile state can also be ambiguous across a crash. Compensation remains queued for staff review until the item, inventory, profile and economy receipts can be reconciled.
 - If the in-session profile rollback cannot be saved, the operation enters `MANUAL_REVIEW` and no automatic refund is attempted.
-- If a refund succeeds but the final journal receipt cannot be saved, the operation remains unresolved and requires manual reconciliation. The refund uses the same deterministic ID.
+- When rollback completes in-session, the operation remains `COMPENSATION_PENDING`; no credit is deposited automatically. A future staff reconciliation action must verify the original debit and player item/profile state before using the stored deterministic refund ID.
+- `REFUNDED` is reserved for a confirmed staff-approved compensation whose exact economy receipt is then recorded in the Forge journal.
 
 ## Tests authored
 
