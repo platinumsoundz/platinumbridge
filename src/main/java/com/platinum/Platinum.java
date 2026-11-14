@@ -443,18 +443,24 @@ public class Platinum extends JavaPlugin implements Listener {
     private void initialiseDungeonInstanceWorldProvider() {
         dungeonInstanceLeaseRegistry = null;
         dungeonInstanceWorldProvider = null;
-        if (!getConfig().getBoolean("core.dungeons.enabled", false)
-                || !getConfig().getBoolean("core.dungeons.instances.enabled", false)) {
-            return;
-        }
-        java.util.Set<String> approvedTemplates = new java.util.LinkedHashSet<>(
-                getConfig().getStringList("core.dungeons.instances.approved-templates"));
-        if (approvedTemplates.isEmpty()) {
-            getLogger().warning("[Dungeon Instances] Instance worlds remain unavailable: no approved templates are configured.");
-            return;
+        // The registry/provider are also loaded in recovery-only mode. This lets
+        // staff inspect old orphan records while all dungeon gameplay switches
+        // remain disabled; allocation is still blocked by the gameplay gate and
+        // the registry's approved-template allow-list.
+        java.util.Set<String> approvedTemplates = new java.util.LinkedHashSet<>();
+        for (String templateId : getConfig().getStringList("core.dungeons.instances.approved-templates")) {
+            if (templateId != null && templateId.matches("[a-z0-9][a-z0-9_-]{0,47}")) {
+                approvedTemplates.add(templateId);
+            } else {
+                getLogger().warning("[Dungeon Instances] Ignoring an invalid approved template ID; existing orphan records remain inspectable.");
+            }
         }
         try {
             int maximum = getConfig().getInt("core.dungeons.instances.maximum-active", 4);
+            if (maximum < 1 || maximum > com.platinum.core.dungeon.DungeonInstanceLeaseRules.MAX_ACTIVE_LEASES) {
+                getLogger().warning("[Dungeon Instances] Invalid maximum-active value; using safe recovery registry limit 4.");
+                maximum = 4;
+            }
             var registry = new com.platinum.core.dungeon.DungeonInstanceLeaseRegistry(
                     new com.platinum.core.dungeon.DungeonInstanceLeaseStore(getDataFolder().toPath()),
                     approvedTemplates, maximum);
@@ -466,13 +472,13 @@ public class Platinum extends JavaPlugin implements Listener {
                     .filter(lease -> lease.state()
                             == com.platinum.core.dungeon.DungeonInstanceLeaseRules.State.ORPHANED)
                     .count();
-            getLogger().info("[Dungeon Instances] Durable registry ready; " + orphaned
-                    + " restart orphan(s) require reconciliation. No world was automatically deleted.");
+            getLogger().info("[Dungeon Instances] Recovery registry ready; " + orphaned
+                    + " restart orphan(s) require review. Dungeon creation remains controlled by its disabled-by-default gameplay switches.");
         } catch (IOException | RuntimeException | LinkageError failure) {
             dungeonInstanceLeaseRegistry = null;
             dungeonInstanceWorldProvider = null;
             getLogger().log(java.util.logging.Level.SEVERE,
-                    "[Dungeon Instances] Provider startup failed closed; existing worlds were not changed.", failure);
+                    "[Dungeon Instances] Recovery registry startup failed closed; existing worlds were not changed.", failure);
         }
     }
 
