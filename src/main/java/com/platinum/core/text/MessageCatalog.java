@@ -121,7 +121,7 @@ public final class MessageCatalog {
 
     public String text(Player player, String key, Map<String, String> placeholders) {
         if (key == null || !KEY.matcher(key).matches()) return "";
-        String locale = normalizeLocale(player == null ? null : player.getLocale());
+        String locale = normalizeLocale(player == null ? null : player.locale().toString().replace('-', '_'));
         Map<String, String> selected = catalogues.getOrDefault(locale, Map.of());
         String template = selected.get(key);
         if (template == null && locale.contains("_")) {
