@@ -82,8 +82,10 @@ public final class ContentPackLoader {
                     int loadedForPack = 0;
                     try (Stream<Path> definitions = Files.list(contentDirectory)) {
                         var files = definitions
-                                .filter(file -> file.getFileName().toString().toLowerCase(java.util.Locale.ROOT)
-                                        .endsWith(".yml"))
+                                .filter(file -> {
+                                    String filename = file.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+                                    return filename.endsWith(".yml") || filename.endsWith(".yaml");
+                                })
                                 .sorted().toList();
                         for (Path file : files) {
                             if (++examined > MAX_DEFINITIONS_PER_PACK
