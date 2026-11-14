@@ -846,7 +846,7 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
         List<String> active = runs.activeRuns().stream().map(DungeonRunCoordinator.Snapshot::id).toList();
         runs.interruptAll(System.currentTimeMillis());
         active.forEach(this::cleanupRun);
-        cleanupOrphanedLoadedEntities();
+        cleanupOrphanedEntities();
     }
     private boolean featureEnabled(String featureId) {
         var registry = plugin.getModuleRegistry();
