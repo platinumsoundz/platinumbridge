@@ -16,6 +16,8 @@ class VanillaStructureDiscoveryRulesTest {
                 VanillaStructureDiscoveryRules.landmarkId("minecraft:end/elytra"));
         assertEquals("end_gateway",
                 VanillaStructureDiscoveryRules.landmarkId("minecraft:end/enter_end_gateway"));
+        assertEquals("stronghold",
+                VanillaStructureDiscoveryRules.landmarkId("minecraft:story/follow_ender_eye"));
     }
 
     @Test
