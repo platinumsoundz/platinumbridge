@@ -274,10 +274,7 @@ public final class TownNationService {
             if (currentMembers.contains(voter) && currentMembers.contains(candidate))
                 counts.merge(candidate, 1, Integer::sum);
         }
-        int highest = counts.values().stream().max(Integer::compareTo).orElse(0);
-        List<String> winners = counts.entrySet().stream().filter(e -> e.getValue() == highest)
-                .map(java.util.Map.Entry::getKey).sorted().toList();
-        String winner = winners.size() == 1 ? winners.get(0) : town.mayor().toString();
+        String winner = CommunityElectionRules.winner(counts, town.mayor().toString());
         yaml.set("towns." + town.id() + ".mayor", winner);
         yaml.set("towns." + town.id() + ".roles." + winner, "owner");
         if (town.nationId() != null
@@ -402,11 +399,8 @@ public final class TownNationService {
             if (currentTowns.contains(townId) && currentTowns.contains(candidate))
                 counts.merge(candidate, 1, Integer::sum);
         }
-        int highest = counts.values().stream().max(Integer::compareTo).orElse(0);
-        List<String> winners = counts.entrySet().stream().filter(e -> e.getValue() == highest)
-                .map(java.util.Map.Entry::getKey).sorted().toList();
-        String winnerTown = winners.size() == 1 ? winners.get(0)
-                : yaml.getStringList("nations." + nation.id() + ".towns").get(0);
+        String fallbackTown = currentTowns.get(0);
+        String winnerTown = CommunityElectionRules.winner(counts, fallbackTown);
         String newOwner = yaml.getString("towns." + winnerTown + ".mayor", "");
         try { UUID.fromString(newOwner); }
         catch (IllegalArgumentException invalid) { return false; }
