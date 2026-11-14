@@ -244,27 +244,6 @@ public final class GuildBankService {
         return guildId == null ? null : economy.balance(accountId(guildId));
     }
 
-    /** Legacy direct API retained for compatibility. New player UI uses prepareRequest/executeRequest. */
-    @Deprecated
-    public EconomyTransferResult deposit(UUID memberId, BigDecimal amount, String transactionId) {
-        UUID guildId = community.guildId(memberId);
-        if (guildId == null) return unavailable(transactionId, amount, "You must belong to a guild.");
-        return economy.transfer(memberId, accountId(guildId), amount, BigDecimal.ZERO, null,
-                transactionId, "Guild bank deposit " + guildId);
-    }
-
-    /** Legacy direct API retained for compatibility. New player UI uses prepareRequest/executeRequest. */
-    @Deprecated
-    public EconomyTransferResult withdraw(UUID memberId, BigDecimal amount, String transactionId) {
-        CommunityService.GuildInfo guild = community.guildInfo(memberId);
-        if (guild == null) return unavailable(transactionId, amount, "You must belong to a guild.");
-        if (!GuildRoleRules.canWithdraw(guild.role())) {
-            return unavailable(transactionId, amount, "Only guild owners and officers may withdraw guild funds.");
-        }
-        return economy.transfer(accountId(guild.id()), memberId, amount, BigDecimal.ZERO, null,
-                transactionId, "Guild bank withdrawal " + guild.id());
-    }
-
     public boolean canDisband(UUID guildId) {
         BigDecimal balance = economy.balance(accountId(guildId));
         return balance != null && balance.signum() == 0;
