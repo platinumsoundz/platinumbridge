@@ -1663,7 +1663,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             case "party"->plugin.getCommunityModule().service().inviteParty(player,targetId);
             case "guild"->plugin.getCommunityModule().service().inviteGuild(player,targetId);
             case "trust"->plugin.getPropertyModule().service().trust(player,targetId);
-            case "mail"->{plugin.getCommunityModule().service().beginMail(player,targetId);yield true;}
+            case "mail"->plugin.getCommunityModule().service().beginMail(player,targetId);
             case "report"->{plugin.getCommunityModule().service().beginReport(player,targetId);yield true;}
             case "officer"->plugin.getCommunityModule().service().toggleGuildOfficer(player,targetId);
             case "visit"->plugin.getPropertyModule().service().visitPublicProperty(player,targetId);
