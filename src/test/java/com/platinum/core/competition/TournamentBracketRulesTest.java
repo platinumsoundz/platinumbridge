@@ -45,7 +45,8 @@ class TournamentBracketRulesTest {
     void winnerMustBelongToAnUndecidedMatchAndRoundAdvancesOnlyWhenComplete() {
         List<TournamentBracketRules.Match> round = TournamentBracketRules.openingRound(
                 List.of(entrant(1), entrant(2), entrant(3), entrant(4)));
-        assertThrows(IllegalStateException.class, () -> TournamentBracketRules.roundWinners(round));
+        List<TournamentBracketRules.Match> unresolved = round;
+        assertThrows(IllegalStateException.class, () -> TournamentBracketRules.roundWinners(unresolved));
         assertThrows(IllegalArgumentException.class,
                 () -> TournamentBracketRules.recordWinner(round, 1, new UUID(0L, 99L)));
 
@@ -69,5 +70,7 @@ class TournamentBracketRulesTest {
                         new TournamentBracketRules.Entrant(new UUID(0L, 99L), 1))));
         assertThrows(IllegalArgumentException.class,
                 () -> TournamentBracketRules.openingRound(java.util.Collections.nCopies(65, entrant(1))));
+        assertThrows(IllegalArgumentException.class,
+                () -> TournamentBracketRules.openingRound(java.util.Arrays.asList(entrant(1), null)));
     }
 }
