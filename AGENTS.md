@@ -112,3 +112,17 @@ At the end of each batch report:
 9. Recommended next batch and its dependencies.
 
 Do not claim completion if required acceptance criteria remain unverified.
+
+
+## 9. Extended unattended source-build sessions
+
+The Owner may explicitly start a long session using the [Overnight Source-Build Roadmap](docs/OVERNIGHT_BUILD_ROADMAP_2026-11-14.md). When asked to run that roadmap:
+
+- Work through all ready, approved batches in dependency order without asking for confirmation after each batch and without routine mini-reports.
+- Commit coherent checkpoints on `feature/standalone-core`; do not create a branch per batch.
+- Keep a session ledger and update the active work log, relevant specifications, roadmap and generated indexes.
+- If one batch needs an unresolved Owner decision, mark it blocked and continue with independent safe work. Do not invent consequential policy.
+- Stop only when a safety/approval boundary is reached, a shared dependency blocks all remaining work, or no approved batch can progress.
+- Source-build sessions are source/docs/tests authoring only unless the Owner explicitly reopens another gate. Do not run the consolidated JAR build, deploy, merge, publish, change MineKeep/live servers or modify live data under this standing instruction.
+- Do not claim authored tests were executed. Keep Player Vitality disabled until its separate build and disposable-Paper acceptance gate passes.
+- Send one consolidated final report at the end, not progress reports between batches.
