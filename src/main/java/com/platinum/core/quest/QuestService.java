@@ -362,20 +362,8 @@ public final class QuestService implements Listener {
         String id = eventId.trim().toLowerCase(java.util.Locale.ROOT);
         if (!id.matches("[a-z0-9][a-z0-9._-]{0,63}")) return false;
         try {
-            PlayerProfile profile = profile(player);
-            String key = "quests.events.ids." + id;
-            if (profile.longStatistic(key) != 0L
-                    || profile.longStatistic("quests.events.discovered") >= 256L) return false;
-            long previous = profile.longStatistic("quests.events.discovered");
-            profile.setLongStatistic(key, 1L);
-            profile.setLongStatistic("quests.events.discovered", previous + 1L);
-            if (!persist(player, profile)) {
-                profile.setLongStatistic(key, 0L);
-                profile.setLongStatistic("quests.events.discovered", previous);
-                return false;
-            }
-            recordActivity(player, "event_participant");
-            return true;
+            return recordUniqueActivity(player, "quests.events.ids." + id,
+                    "quests.events.discovered", 256L, "weekly_event", "event_participant");
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Event participation objective could not be saved: " + failure.getMessage());
             return false;
@@ -613,15 +601,24 @@ public final class QuestService implements Listener {
     }
 
     private boolean recordVanillaLandmark(Player player, String landmark) {
+        return recordUniqueActivity(player, "quests.structures.ids." + landmark,
+                "quests.structures.discovered", 64L, "weekly_landmarks", "discover_landmark");
+    }
+
+    /**
+     * Saves a unique event/landmark marker and its weekly challenge progress
+     * in the same profile transaction, so a failed challenge save cannot lose
+     * the one-time activity receipt.
+     */
+    private boolean recordUniqueActivity(Player player, String markerKey, String totalKey,
+                                          long maximum, String challengeId, String objective) {
         if (player == null || !player.isOnline()) return false;
         PlayerProfile profile = profile(player);
-        String markerKey = "quests.structures.ids." + landmark;
-        String totalKey = "quests.structures.discovered";
         if (profile.longStatistic(markerKey) != 0L
-                || profile.longStatistic(totalKey) >= 64L) return false;
+                || profile.longStatistic(totalKey) >= maximum) return false;
 
         Challenge challenge = CHALLENGES.stream()
-                .filter(value -> "weekly_landmarks".equals(value.id()))
+                .filter(value -> challengeId.equals(value.id()))
                 .findFirst().orElse(null);
         String challengePath = challenge == null ? null : "challenges." + challenge.id() + ".";
         long oldMarker = profile.longStatistic(markerKey);
@@ -636,7 +633,6 @@ public final class QuestService implements Listener {
         profile.setLongStatistic(markerKey, 1L);
         profile.setLongStatistic(totalKey, oldTotal + 1L);
         ProfileRewardTransaction.Result<AchievementGrant> reward = null;
-        long nextProgress = progress;
         if (challenge != null) {
             profile.setLongStatistic(challengePath + "period", period);
             if (oldPeriod != period) {
@@ -644,28 +640,28 @@ public final class QuestService implements Listener {
                 profile.setLongStatistic(challengePath + "completed", 0L);
             }
             if (completed != 1L) {
-                nextProgress = QuestObjectiveRules.nextProgress(progress, challenge.target(), 1L);
+                long nextProgress = QuestObjectiveRules.nextProgress(progress, challenge.target(), 1L);
                 profile.setLongStatistic(challengePath + "progress", nextProgress);
                 if (nextProgress >= challenge.target()) {
                     reward = commitReward(player, profile, challengePath + "completed",
                             challenge.rewardXp(), "challenge_first");
                     if (!reward.committed()) {
-                        rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+                        rollbackUniqueActivity(profile, markerKey, totalKey, oldMarker, oldTotal,
                                 challengePath, oldPeriod, oldProgress, oldCompleted);
                         return false;
                     }
                 } else if (!persist(player, profile)) {
-                    rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+                    rollbackUniqueActivity(profile, markerKey, totalKey, oldMarker, oldTotal,
                             challengePath, oldPeriod, oldProgress, oldCompleted);
                     return false;
                 }
             } else if (!persist(player, profile)) {
-                rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+                rollbackUniqueActivity(profile, markerKey, totalKey, oldMarker, oldTotal,
                         challengePath, oldPeriod, oldProgress, oldCompleted);
                 return false;
             }
         } else if (!persist(player, profile)) {
-            rollbackVanillaLandmark(profile, markerKey, totalKey, oldMarker, oldTotal,
+            rollbackUniqueActivity(profile, markerKey, totalKey, oldMarker, oldTotal,
                     null, 0L, 0L, 0L);
             return false;
         }
@@ -678,12 +674,12 @@ public final class QuestService implements Listener {
             try { plugin.getCommunityModule().service().awardGuildXp(player, 5L); }
             catch (RuntimeException ignored) { }
         }
-        try { plugin.getCommunityModule().service().advanceGuildChallenge(player, "discover_landmark"); }
+        try { plugin.getCommunityModule().service().advanceGuildChallenge(player, objective); }
         catch (RuntimeException ignored) { }
         return true;
     }
 
-    private void rollbackVanillaLandmark(PlayerProfile profile, String markerKey, String totalKey,
+    private void rollbackUniqueActivity(PlayerProfile profile, String markerKey, String totalKey,
                                         long oldMarker, long oldTotal, String challengePath,
                                         long oldPeriod, long oldProgress, long oldCompleted) {
         profile.setLongStatistic(markerKey, oldMarker);
