@@ -1325,6 +1325,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         Inventory inventory=createInventory(MenuPage.COMMUNITY,legacy(NamedTextColor.DARK_AQUA, "")+"Community Hub");
         var leader=service.partyLeader(player.getUniqueId());var guild=service.guildId(player.getUniqueId());
         List<UUID> teleportRequests=service.pendingTeleportRequests(player.getUniqueId());
+        inventory.setItem(6,button(Material.BARRIER,legacy(NamedTextColor.RED, "")+"Block Online Player",
+                "Prevent direct friend requests, mail and teleport requests.",
+                "Shared party/guild membership is not automatically removed."));
+        inventory.setItem(7,button(Material.SHIELD,legacy(NamedTextColor.YELLOW, "")+"Manage Blocks",
+                "Review and unblock players you have blocked."));
         inventory.setItem(9,button(Material.ENDER_PEARL,legacy(NamedTextColor.GREEN, "")+"Request Teleport","Choose an online player and request permission to teleport to them."));
         if(!teleportRequests.isEmpty()){
             String firstName=Bukkit.getOfflinePlayer(teleportRequests.get(0)).getName();
@@ -1541,6 +1546,8 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void handleCommunityClick(Player player,int slot){
         var service=plugin.getCommunityModule().service();
         if(slot==26){openCommunityCategory(player);return;}
+        if(slot==6){openCommunityPlayers(player,"block");return;}
+        if(slot==7){openCommunityPlayers(player,"unblock");return;}
         if(slot==8){if(service.guildInfo(player.getUniqueId())!=null)openGuildBank(player);return;}
         if(slot==9){openCommunityPlayers(player,"teleport");return;}
         if(slot==11||slot==13){
@@ -1577,6 +1584,14 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
     private void openCommunityPlayers(Player player,String action){
         List<UUID> choices=new ArrayList<>();
         if("friends".equals(action))choices.addAll(plugin.getCommunityModule().service().friends(player.getUniqueId()));
+        else if("unblock".equals(action))choices.addAll(plugin.getCommunityModule().service().blockedUsers(player.getUniqueId()));
+        else if("block".equals(action)){
+            var service=plugin.getCommunityModule().service();
+            java.util.Set<UUID> blocked=new java.util.HashSet<>(service.blockedUsers(player.getUniqueId()));
+            for(Player online:Bukkit.getOnlinePlayers())
+                if(!online.getUniqueId().equals(player.getUniqueId())&&!blocked.contains(online.getUniqueId()))
+                    choices.add(online.getUniqueId());
+        }
         else if("untrust".equals(action))choices.addAll(plugin.getPropertyModule().service().trusted(player));
         else if("officer".equals(action)){choices.addAll(plugin.getCommunityModule().service().guildMembers(player.getUniqueId()));choices.remove(player.getUniqueId());choices.removeIf(id->Bukkit.getPlayer(id)==null);}
         else if("visit".equals(action)){for(Player online:Bukkit.getOnlinePlayers())if(!online.getUniqueId().equals(player.getUniqueId())&&plugin.getPropertyModule().service().hasPublicHome(online.getUniqueId()))choices.add(online.getUniqueId());}
@@ -1589,7 +1604,9 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         }
         String payload=action+"|"+String.join(",",choices.stream().map(UUID::toString).toList());
         Inventory inventory=createInventory(MenuPage.COMMUNITY_PLAYERS,0,
-                "friends".equals(action)?legacy(NamedTextColor.DARK_AQUA, "")+"Your Friends":
+                "block".equals(action)?legacy(NamedTextColor.RED, "")+"Block an Online Player":
+                        "unblock".equals(action)?legacy(NamedTextColor.YELLOW, "")+"Blocked Players":
+                        "friends".equals(action)?legacy(NamedTextColor.DARK_AQUA, "")+"Your Friends":
                         "untrust".equals(action)?legacy(NamedTextColor.DARK_AQUA, "")+"Trusted Builders":
                         "officer".equals(action)?legacy(NamedTextColor.GOLD, "")+"Guild Members • Officer Ranks":
                         "visit".equals(action)?legacy(NamedTextColor.GREEN, "")+"Public Properties":
@@ -1597,10 +1614,13 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                         "teleport".equals(action)?legacy(NamedTextColor.GREEN, "")+"Request a Teleport":legacy(NamedTextColor.DARK_AQUA, "")+"Choose an Online Player",54,payload);
         for(int i=0;i<Math.min(36,choices.size());i++){
             UUID id=choices.get(i);String name=Bukkit.getOfflinePlayer(id).getName();
-            inventory.setItem(9+i,button("friends".equals(action)?Material.PLAYER_HEAD:
+            inventory.setItem(9+i,button(("block".equals(action)||"unblock".equals(action))?Material.BARRIER:
+                            "friends".equals(action)?Material.PLAYER_HEAD:
                             "untrust".equals(action)?Material.BARRIER:"officer".equals(action)?Material.GOLDEN_HELMET:"visit".equals(action)?Material.COMPASS:"moderate".equals(action)?Material.IRON_SWORD:"teleport".equals(action)?Material.ENDER_PEARL:Material.PLAYER_HEAD,
                     ("untrust".equals(action)?legacy(NamedTextColor.RED, ""):"officer".equals(action)?legacy(NamedTextColor.GOLD, ""):"visit".equals(action)?legacy(NamedTextColor.GREEN, ""):"moderate".equals(action)?legacy(NamedTextColor.RED, ""):"teleport".equals(action)?legacy(NamedTextColor.GREEN, ""):legacy(NamedTextColor.AQUA, ""))+(name==null?id.toString():name),
-                    "friends".equals(action)?"Click to remove this friend.":
+                    "block".equals(action)?"Click to block this player from direct social contact.":
+                            "unblock".equals(action)?"Click to remove this block.":
+                            "friends".equals(action)?"Click to remove this friend.":
                             "untrust".equals(action)?"Click to revoke property build access.":"officer".equals(action)?"Promote/demote this guild member as Officer.":
                             "visit".equals(action)?"Teleport to their public home as a visitor (no build access).":
                             "moderate".equals(action)?"Choose a reasoned staff action for this player.":
@@ -1619,6 +1639,11 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         List<UUID> choices=new ArrayList<>();
         if(!parts[1].isBlank())for(String value:parts[1].split(","))try{choices.add(UUID.fromString(value));}catch(IllegalArgumentException ignored){}
         if(index>=choices.size())return;UUID targetId=choices.get(index);
+        if("unblock".equals(action)){
+            boolean changed=plugin.getCommunityModule().service().unblockUser(player,targetId);
+            player.sendMessage(changed?legacy(NamedTextColor.GREEN, "")+"Player unblocked.":legacy(NamedTextColor.RED, "")+"Could not remove that block.");
+            openCommunityPlayers(player,"unblock");return;
+        }
         if("friends".equals(action)){
             boolean removed=plugin.getCommunityModule().service().removeFriend(player,targetId);
             player.sendMessage(removed?legacy(NamedTextColor.YELLOW, "")+"Friend removed.":legacy(NamedTextColor.RED, "")+"Friend could not be removed.");
@@ -1634,6 +1659,7 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         if("moderate".equals(action)){openModerationActions(player,target);return;}
         boolean success=switch(action){
             case "friend"->plugin.getCommunityModule().service().requestFriend(player,targetId);
+            case "block"->plugin.getCommunityModule().service().blockUser(player,targetId);
             case "party"->plugin.getCommunityModule().service().inviteParty(player,targetId);
             case "guild"->plugin.getCommunityModule().service().inviteGuild(player,targetId);
             case "trust"->plugin.getPropertyModule().service().trust(player,targetId);
@@ -1650,8 +1676,12 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
             openCommunity(player);return;
         }
         player.sendMessage(success?legacy(NamedTextColor.GREEN, "")+"Request saved for "+target.getName()+".":legacy(NamedTextColor.RED, "")+"That action is unavailable (check ownership, membership and limits).");
-        if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit"))target.sendMessage(legacy(NamedTextColor.YELLOW, "")+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
-        if("trust".equals(action))openProperty(player,0);else openCommunity(player);
+        if(success&&!action.equals("mail")&&!action.equals("report")&&!action.equals("visit")
+                &&!action.equals("block")&&!action.equals("unblock"))target.sendMessage(legacy(NamedTextColor.YELLOW, "")+player.getName()+" sent you a "+(action.equals("friend")?"friend request":action.equals("party")?"party invitation":action.equals("guild")?"guild invitation":action.equals("officer")?"guild rank update":"property access update")+".");
+        if("trust".equals(action))openProperty(player,0);
+        else if("block".equals(action))openCommunityPlayers(player,"block");
+        else if("unblock".equals(action))openCommunityPlayers(player,"unblock");
+        else openCommunity(player);
     }
 
     private void openCommunityMail(Player player){openCommunityMail(player,0);}
