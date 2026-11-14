@@ -1620,6 +1620,35 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
                 legacy(NamedTextColor.GOLD, "") + "Settlement Overview",
                 town == null ? "Town: not joined" : "Town: " + town.name() + " • " + town.role(),
                 nation == null ? "Nation: not joined" : "Nation: " + nation.name() + " • " + nation.townCount() + " towns"));
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+        if (town != null && town.mayor().equals(player.getUniqueId())) {
+            var townRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
+            int tax = diplomacy.taxRateBasisPoints(townRef);
+            var upkeep = diplomacy.monthlyUpkeep(townRef);
+            inventory.setItem(6, button(Material.GOLD_INGOT,
+                    legacy(NamedTextColor.YELLOW, "") + "Town Tax: " + (tax / 100.0) + "%",
+                    "Cycle the monthly tax rate on member wallet balances.",
+                    "A zero rate disables town tax."));
+            inventory.setItem(8, button(Material.CLOCK,
+                    legacy(NamedTextColor.YELLOW, "") + "Town Upkeep: " + upkeep.toPlainString(),
+                    "Cycle the monthly amount paid from the town treasury.",
+                    "A zero amount disables town upkeep."));
+        }
+        if (nation != null && nation.leader()) {
+            var nationRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
+            int tax = diplomacy.taxRateBasisPoints(nationRef);
+            var upkeep = diplomacy.monthlyUpkeep(nationRef);
+            inventory.setItem(0, button(Material.GOLD_INGOT,
+                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Tax: " + (tax / 100.0) + "%",
+                    "Cycle the monthly tax rate on member wallet balances.",
+                    "A zero rate disables nation tax."));
+            inventory.setItem(2, button(Material.CLOCK,
+                    legacy(NamedTextColor.LIGHT_PURPLE, "") + "Nation Upkeep: " + upkeep.toPlainString(),
+                    "Cycle the monthly amount paid from the nation treasury.",
+                    "A zero amount disables nation upkeep."));
+        }
         inventory.setItem(10, button(town == null ? Material.OAK_SIGN : Material.BARRIER,
                 legacy(NamedTextColor.AQUA, "") + (town == null
                         ? (townInvites.isEmpty() ? "Create a Town" : "Accept Town Invite") : "Leave Town"),
@@ -1671,6 +1700,47 @@ public final class PlatinumMenu implements CommandExecutor, Listener {
         var town = service.townInfo(player.getUniqueId());
         var nation = service.nationInfo(player.getUniqueId());
         if (slot == 26) { openCommunityGroups(player); return; }
+        var diplomacy = plugin.getCommunityModule().diplomacy();
+        if (town != null && town.mayor().equals(player.getUniqueId()) && (slot == 6 || slot == 8)) {
+            var townRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.TOWN, town.id());
+            boolean changed;
+            if (slot == 6) {
+                int[] rates = {0, 200, 500, 1000, 2000};
+                int current = diplomacy.taxRateBasisPoints(townRef), next = rates[0];
+                for (int i = 0; i < rates.length; i++) if (rates[i] == current) next = rates[(i + 1) % rates.length];
+                changed = diplomacy.setTaxRate(player, townRef, next);
+            } else {
+                java.math.BigDecimal[] values = {new java.math.BigDecimal("0.00"), new java.math.BigDecimal("10.00"),
+                        new java.math.BigDecimal("25.00"), new java.math.BigDecimal("50.00"), new java.math.BigDecimal("100.00")};
+                java.math.BigDecimal current = diplomacy.monthlyUpkeep(townRef), next = values[0];
+                for (int i = 0; i < values.length; i++) if (values[i].compareTo(current) == 0) next = values[(i + 1) % values.length];
+                changed = diplomacy.setMonthlyUpkeep(player, townRef, next);
+            }
+            player.sendMessage(changed ? legacy(NamedTextColor.GREEN, "") + "Town economy policy updated."
+                    : legacy(NamedTextColor.RED, "") + "Town economy policy could not be saved.");
+            openTownNationHub(player);return;
+        }
+        if (nation != null && nation.leader() && (slot == 0 || slot == 2)) {
+            var nationRef = new com.platinum.core.community.CommunityDiplomacyService.GroupRef(
+                    com.platinum.core.community.CommunityDiplomacyService.GroupType.NATION, nation.id());
+            boolean changed;
+            if (slot == 0) {
+                int[] rates = {0, 200, 500, 1000, 2000};
+                int current = diplomacy.taxRateBasisPoints(nationRef), next = rates[0];
+                for (int i = 0; i < rates.length; i++) if (rates[i] == current) next = rates[(i + 1) % rates.length];
+                changed = diplomacy.setTaxRate(player, nationRef, next);
+            } else {
+                java.math.BigDecimal[] values = {new java.math.BigDecimal("0.00"), new java.math.BigDecimal("10.00"),
+                        new java.math.BigDecimal("25.00"), new java.math.BigDecimal("50.00"), new java.math.BigDecimal("100.00")};
+                java.math.BigDecimal current = diplomacy.monthlyUpkeep(nationRef), next = values[0];
+                for (int i = 0; i < values.length; i++) if (values[i].compareTo(current) == 0) next = values[(i + 1) % values.length];
+                changed = diplomacy.setMonthlyUpkeep(player, nationRef, next);
+            }
+            player.sendMessage(changed ? legacy(NamedTextColor.GREEN, "") + "Nation economy policy updated."
+                    : legacy(NamedTextColor.RED, "") + "Nation economy policy could not be saved.");
+            openTownNationHub(player);return;
+        }
         if (slot == 10) {
             if (town != null) openSettlementLeaveConfirm(player, "town");
             else {
