@@ -60,6 +60,15 @@ public final class FactionService {
         return found;
     }
 
+    public synchronized List<UUID> allFactionIds() {
+        ConfigurationSection factions = load().getConfigurationSection("factions");
+        if (factions == null) return List.of();
+        List<UUID> result = new ArrayList<>();
+        for (String value : factions.getKeys(false))
+            try { result.add(UUID.fromString(value)); } catch (IllegalArgumentException ignored) { }
+        return List.copyOf(result);
+    }
+
     public synchronized FactionInfo infoById(UUID factionId) {
         if (factionId == null) return null;
         YamlConfiguration yaml = load();
