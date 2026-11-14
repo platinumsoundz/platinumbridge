@@ -662,6 +662,8 @@ public final class DungeonChallengeService implements Listener, AutoCloseable {
             if (after != null && after.state() == DungeonRunCoordinator.State.CANCELLED) {
                 cleanupRun(run.id());
                 notifyParticipants(run, LEGACY_YELLOW + "The dungeon leader disconnected; the run was cancelled.");
+            } else {
+                persistRunState();
             }
         }
     }
